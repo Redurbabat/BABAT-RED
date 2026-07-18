@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { BudgetTier } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { werteOpsAus, leseOps, setzeTier, BUDGET_TIERS } from "./services/OpsService";
+import { CHART_AKZENTE, chartAchse, chartGitter, chartTooltip } from "../../../components/standard/chartTheme";
+import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./services/OpsService";
 
 /* ============================================================
  * ⚙️ RED Ops — Traces & Kosten (RED-Max-Report „ops/costs"). Zeigt jeden
@@ -11,7 +13,16 @@ import { werteOpsAus, leseOps, setzeTier, BUDGET_TIERS } from "./services/OpsSer
  * gewählten Budget-Tier und die Kosten je Provider/Agent. Alles lokal.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
+/** Klartext-Labels für die Fehler-Arten aus dem KI-Trace (KiFehlerArt). */
+const FEHLER_LABEL: Record<string, string> = {
+  netzwerk: "🌐 Netzwerk",
+  auth: "🔑 Auth",
+  ratelimit: "⏳ Rate-Limit",
+  modell: "📦 Modell",
+  leer: "␀ Leer",
+  unbekannt: "❓ Unbekannt",
+};
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOps({ showToast, onNavigate }: {
@@ -21,8 +32,12 @@ export function RedOps({ showToast, onNavigate }: {
   const [db, update] = useDB();
   const ops = leseOps(db);
   const a = useMemo(() => werteOpsAus(db), [db]);
+  const verlauf = useMemo(() => kostenProTag(ops.log).map((t) => ({ ...t, label: t.tag.slice(8) + "." + t.tag.slice(5, 7) })), [ops.log]);
+  const verlaufHatDaten = verlauf.some((t) => t.kosten > 0);
   const tier = BUDGET_TIERS[ops.tier];
-  const monatPct = Math.min(100, tier.monat ? (a.monatKosten / tier.monat) * 100 : 0);
+  // Budget-Auslastung gegen das ROLLENDE 30-Tage-Fenster statt des Kalendermonats: am
+  // Monatsanfang zeigte monatKosten sonst ~0, obwohl die 30-Tage-Rate hoch ist (echte Rate).
+  const monatPct = Math.min(100, tier.monat ? (a.tage30Kosten / tier.monat) * 100 : 0);
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -42,15 +57,25 @@ export function RedOps({ showToast, onNavigate }: {
             <Stat label="Diesen Monat" wert={usd(a.monatKosten)} />
             <Stat label="Tokens (Monat)" wert={a.monatTokens.toLocaleString("de-DE")} />
             <Stat label="Aufrufe" wert={String(a.gesamt)} />
-            <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#f472b6" : "#4ade80"} />
+            <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#c9a76a" : "#4ade80"} />
           </div>
+          {a.fehlerNachArt.length > 0 && (
+            <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="status">
+              <span style={{ opacity: 0.55 }}>Fehler nach Art:</span>
+              {a.fehlerNachArt.map((f) => (
+                <span key={f.art} style={{ padding: "1px 7px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>
+                  {FEHLER_LABEL[f.art] ?? f.art}: {f.anzahl}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
               <span>Budget-Tier: <b>{tier.label}</b> ({usd(tier.monat)}/Monat)</span>
-              <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % genutzt</span>
+              <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % (letzte 30 T)</span>
             </div>
-            <div style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#f472b6" : `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
+            <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Budget-Auslastung letzte 30 Tage" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#e8b339" : AKZENT }} />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
               {(Object.keys(BUDGET_TIERS) as BudgetTier[]).map((t) => (
@@ -61,6 +86,29 @@ export function RedOps({ showToast, onNavigate }: {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* 📈 Kosten-Verlauf (TEAM LOOP Welle 6) — Recharts, REGEL 35 */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="ops-verlauf">
+          <div style={{ fontWeight: 700, marginBottom: 2 }}>📈 Kosten-Verlauf (14 Tage)</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 8 }}>
+            Aus dem Trace-Log abgeleitet (Cap 100 Aufrufe — ältere Tage können unvollständig sein).
+          </div>
+          {verlaufHatDaten ? (
+            <div style={{ width: "100%", height: 160 }}>
+              <ResponsiveContainer>
+                <BarChart data={verlauf} margin={{ top: 4, right: 6, left: -18, bottom: 0 }}>
+                  <CartesianGrid {...chartGitter} />
+                  <XAxis dataKey="label" {...chartAchse} interval={1} />
+                  <YAxis {...chartAchse} tickFormatter={(v: number) => `$${v.toFixed(2)}`} />
+                  <Tooltip {...chartTooltip} formatter={(v) => [`$${Number(v ?? 0).toFixed(4)}`, "Kosten"]} />
+                  <Bar dataKey="kosten" fill={CHART_AKZENTE.ai} radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12.5, opacity: 0.6 }}>Noch keine Kosten in den letzten 14 Tagen — der Chart füllt sich mit deinen KI-Aufrufen.</div>
+          )}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 12 }}>

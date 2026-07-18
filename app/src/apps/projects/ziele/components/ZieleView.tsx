@@ -4,9 +4,28 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate } from "../../../../utils/date";
 import { addZiel, archiviereZiel, deleteZiel, markZielDone, toggleMilestone, updateZielPct } from "../services/ZieleService";
+import { ZieleBoard } from "./ZieleBoard";
+import { ZieleTabelle } from "./ZieleTabelle";
 
 interface ZieleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
+}
+
+// 🗂 Notion-artiger Ansichts-Umschalter (additiv): Standard = klassische Liste.
+type ZieleAnsicht = "liste" | "board" | "tabelle";
+const ANSICHT_KEY = "redOs.zieleAnsicht";
+const ANSICHTEN: { id: ZieleAnsicht; label: string; titel: string }[] = [
+  { id: "liste", label: "📋 Liste", titel: "Klassische Liste" },
+  { id: "board", label: "🗂 Board", titel: "Kanban nach Status" },
+  { id: "tabelle", label: "▦ Tabelle", titel: "Datenbank-Tabelle" },
+];
+
+function ladeAnsicht(): ZieleAnsicht {
+  try {
+    const v = localStorage.getItem(ANSICHT_KEY);
+    if (v === "board" || v === "tabelle" || v === "liste") return v;
+  } catch { /* localStorage nicht verfügbar */ }
+  return "liste";
 }
 
 export function ZieleView({ showToast }: ZieleViewProps) {
@@ -17,6 +36,12 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const [pct, setPct] = useState("0");
   const [milestonesText, setMilestonesText] = useState("");
   const [warum, setWarum] = useState(""); // 500er #357
+  const [ansicht, setAnsicht] = useState<ZieleAnsicht>(ladeAnsicht);
+
+  function waehleAnsicht(a: ZieleAnsicht) {
+    setAnsicht(a);
+    try { localStorage.setItem(ANSICHT_KEY, a); } catch { /* ignorieren */ }
+  }
 
   const ziele = db.ziele;
   // 500er #375: archivierte Ziele aus den Alltagslisten raus
@@ -45,7 +70,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#38bdf8" />
+      <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Projects</p>
@@ -56,9 +81,9 @@ export function ZieleView({ showToast }: ZieleViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neues Ziel</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="z.B. 10 kg abnehmen" value={txt} onChange={(e) => setTxt(e.target.value)} />
-          <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 150 }} />
-          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} />
+          <input placeholder="z.B. 10 kg abnehmen" aria-label="Ziel" value={txt} onChange={(e) => setTxt(e.target.value)} />
+          <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 150 }} />
+          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} aria-label="Frist" />
           <input
             type="number"
             min={0}
@@ -69,6 +94,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
           />
         </div>
         <textarea
+          aria-label="Meilensteine"
           placeholder="Meilensteine (einer pro Zeile)"
           value={milestonesText}
           onChange={(e) => setMilestonesText(e.target.value)}
@@ -84,7 +110,26 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         <button onClick={handleAdd}>🎯 Ziel setzen</button>
       </div>
 
-      {aktiv.length > 0 && (
+      {/* 🗂 Ansichts-Umschalter (additiv, Notion-artig) — Standard = Liste */}
+      <div style={{ display: "flex", gap: 4 }} role="group" aria-label="Ansicht wählen">
+        {ANSICHTEN.map((a) => (
+          <button
+            key={a.id}
+            className={ansicht === a.id ? "" : "ghost"}
+            aria-pressed={ansicht === a.id}
+            title={a.titel}
+            onClick={() => waehleAnsicht(a.id)}
+            data-e2e={`ziele-ansicht-${a.id}`}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      {ansicht === "board" && <ZieleBoard />}
+      {ansicht === "tabelle" && <ZieleTabelle />}
+
+      {ansicht === "liste" && aktiv.length > 0 && (
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>🚀 Aktive Ziele ({aktiv.length})</h3>
           {aktiv.map((z) => (
@@ -93,7 +138,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         </div>
       )}
 
-      {done.length > 0 && (
+      {ansicht === "liste" && done.length > 0 && (
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.8 }}>
           <h3 style={{ marginTop: 0 }}>🏆 Erreicht ({done.length})</h3>
           {done.map((z) => (
@@ -103,7 +148,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
       )}
 
       {/* 🗄 500er #375: Archiv mit Learnings */}
-      {archiv.length > 0 && (
+      {ansicht === "liste" && archiv.length > 0 && (
         <details style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: "12px 16px" }} data-e2e="ziel-archiv">
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>🗄 Archiv ({archiv.length})</summary>
           <div style={{ marginTop: 8 }}>
@@ -117,7 +162,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         </details>
       )}
 
-      {ziele.length === 0 && <p>Noch keine Jahresziele. Setze dir Ziele für dieses Jahr.</p>}
+      {ansicht === "liste" && ziele.length === 0 && <p>Noch keine Jahresziele. Setze dir Ziele für dieses Jahr.</p>}
     </div>
   );
 }
@@ -139,7 +184,7 @@ function ZielCard({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700 }}>
-            {z.kat && <span style={{ background: "#962fbf", color: "#fff", borderRadius: 6, padding: "1px 6px", fontSize: 11, marginRight: 4 }}>{z.kat}</span>}
+            {z.kat && <span style={{ background: "#c9a76a", color: "#fff", borderRadius: 6, padding: "1px 6px", fontSize: 11, marginRight: 4 }}>{z.kat}</span>}
             {z.txt}
           </div>
           {z.frist && (
@@ -154,23 +199,23 @@ function ZielCard({
         </div>
         <div style={{ display: "flex", gap: 5 }}>
           <button onClick={() => update(updateZielPct(z.id, Math.min(100, pctVal + 10)))}>+10%</button>
-          {!z.done && <button onClick={() => update(markZielDone(z.id))}>✅</button>}
+          {!z.done && <button onClick={() => update(markZielDone(z.id))} aria-label="Als erledigt markieren" title="Als erledigt markieren">✅</button>}
           {/* 500er #375: archivieren mit Abschluss-Notiz statt löschen */}
-          <button data-e2e="ziel-archivieren" title="Archivieren mit Abschluss-Notiz (Learnings)"
+          <button data-e2e="ziel-archivieren" aria-label="Archivieren mit Abschluss-Notiz (Learnings)" title="Archivieren mit Abschluss-Notiz (Learnings)"
             onClick={() => {
               const n = window.prompt("Abschluss-Notiz / Learnings (optional):", z.abschlussNotiz ?? "");
               if (n === null) return;
               update(archiviereZiel(z.id, n));
             }}>🗄</button>
-          <button onClick={() => onDelete(z.id)}>✕</button>
+          <button onClick={() => onDelete(z.id)} aria-label="Löschen" title="Löschen">✕</button>
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
         <span>Fortschritt</span>
         <span style={{ fontWeight: 700 }}>{pctVal}%</span>
       </div>
-      <div style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
-        <div style={{ background: pctVal >= 100 ? "#22c55e" : "#962fbf", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
+      <div role="progressbar" aria-valuenow={pctVal} aria-valuemin={0} aria-valuemax={100} aria-label="Ziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
+        <div style={{ background: pctVal >= 100 ? "#22c55e" : "#c9a76a", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
       </div>
       {(z.milestones ?? []).length > 0 && (
         <div style={{ marginTop: 10 }}>

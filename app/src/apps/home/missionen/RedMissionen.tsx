@@ -41,8 +41,8 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
             {offen > 0 && <> <strong style={{ color: "#f59f00" }}> {offen} bereit zum Einsammeln!</strong></>}
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-            <span className="wow-chip" style={{ borderColor: "#fb7185" }}>🔥 {g.streak}-Tage-Streak</span>
-            <span className="wow-chip" style={{ borderColor: "#a78bfa" }}>📅 {season.name}: {season.xp} XP</span>
+            <span className="wow-chip" style={{ borderColor: "#c9a76a" }}>🔥 {g.streak}-Tage-Streak</span>
+            <span className="wow-chip" style={{ borderColor: "#8fa5ae" }}>📅 {season.name}: {season.xp} XP</span>
             <span className="wow-chip" style={{ borderColor: "#37b24d" }}>🎖 {abzeichen.filter((b) => b.erreicht).length}/{abzeichen.length} Abzeichen</span>
           </div>
         </div>
@@ -62,7 +62,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 26 }}>🧭</span>
           <div>
-            <p className="wow-hero-eyebrow" style={{ color: "#a78bfa", margin: 0 }}>ENTDECKUNG DES TAGES</p>
+            <p className="wow-hero-eyebrow" style={{ color: "#c9a76a", margin: 0 }}>ENTDECKUNG DES TAGES</p>
             <strong style={{ fontSize: 15 }}>{entdeckungHeute()}</strong>
           </div>
         </div>
@@ -85,7 +85,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
                 </div>
                 <span style={{ fontWeight: 800, color: "#f59f00", whiteSpace: "nowrap" }}>+{m.xp} XP</span>
               </div>
-              <div style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`Mission: ${m.titel}`} style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
                 <div style={{ width: `${Math.min(100, pct)}%`, height: "100%", background: m.erfuellt ? "#37b24d" : "linear-gradient(90deg,#f59f00,#fbbf24)" }} />
               </div>
               <div style={{ marginTop: 10 }}>

@@ -6,6 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { dbStore } from "../../../database/store";
 import { leseArena, spielKarten, beendeSpiel, type ArenaFrage } from "./services/ArenaService";
+import { arenaRang, spielFazit, erfolge, RANG_STUFEN } from "./services/ArenaAuswertung";
 
 /* ============================================================
  * 🎮 RED Arena — echtes Wissens-Roguelike auf Canvas 2D.
@@ -16,7 +17,7 @@ import { leseArena, spielKarten, beendeSpiel, type ArenaFrage } from "./services
  * Klont das RedRealm-Engine-Skelett (Canvas-useEffect + Refs + dt-Bewegung).
  * ============================================================ */
 
-const AKZENT = "#f43f5e";
+const AKZENT = "#8faab5";
 
 type Phase = "bereit" | "laeuft" | "tor" | "aus";
 type Schwierigkeit = "leicht" | "normal" | "hart";
@@ -59,6 +60,9 @@ export function RedArena({ showToast, onNavigate }: {
   const keysRef = useRef<Set<string>>(new Set());
   const reduceRef = useRef(reduce);
   reduceRef.current = reduce;
+  // Highscore VOR dieser Runde festhalten, damit „neuer Rekord" ehrlich bleibt
+  // (beendeSpiel schreibt den Highscore am Rundenende, bevor Game-Over rendert).
+  const vorHighscoreRef = useRef(0);
 
   const [phase, setPhase] = useState<Phase>("bereit");
   const [frage, setFrage] = useState<ArenaFrage | null>(null);
@@ -87,6 +91,7 @@ export function RedArena({ showToast, onNavigate }: {
   }
 
   function start() {
+    vorHighscoreRef.current = leseArena(dbStore.getSnapshot()).highscore;
     const g = neuesSpiel();
     g.spieler.hp = SCHWER[schwer].hp;
     g.spieler.maxHp = SCHWER[schwer].hp;
@@ -333,6 +338,9 @@ export function RedArena({ showToast, onNavigate }: {
   const g = gRef.current;
   const hp = g?.spieler.hp ?? 0;
   const maxHp = g?.spieler.maxHp ?? 100;
+  const rang = arenaRang(stand.besteWelle);
+  const abzeichen = erfolge(stand);
+  const fazit = phase === "aus" ? spielFazit(g?.score ?? 0, g?.welle ?? 0, vorHighscoreRef.current) : null;
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -343,7 +351,10 @@ export function RedArena({ showToast, onNavigate }: {
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🎮 RED Arena</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              Wissens-Roguelike · Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
+              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#c9a76a", fontWeight: 600 }}>
+                {rang.emoji} {rang.titel}
+              </span>
+              {" · "}Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
             </div>
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 8, fontSize: 13, flexWrap: "wrap" }}>
@@ -373,6 +384,27 @@ export function RedArena({ showToast, onNavigate }: {
                 ))}
               </div>
               <button className="wow-btn" style={{ fontWeight: 700, fontSize: 15 }} onClick={start}>▶ Spiel starten</button>
+
+              <div style={{ width: "min(420px, 90%)", marginTop: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, opacity: 0.75, marginBottom: 4 }}>
+                  <span>{rang.emoji} {rang.titel}</span>
+                  <span>{rang.naechsterTitel ? `nächster Rang: ${rang.naechsterTitel} (Welle ${rang.naechsteWelle})` : "Höchster Rang erreicht 🌟"}</span>
+                </div>
+                <div role="progressbar" aria-label={`Rang-Fortschritt: ${rang.titel}`}
+                  aria-valuenow={Math.round(rang.fortschritt * 100)} aria-valuemin={0} aria-valuemax={100}
+                  style={{ height: 7, borderRadius: 99, background: "rgba(255,255,255,0.10)", overflow: "hidden" }}>
+                  <div style={{ width: `${Math.round(rang.fortschritt * 100)}%`, height: "100%", background: "linear-gradient(90deg,#8d6c3c,#c9a76a)" }} />
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center", marginTop: 12 }}>
+                  {abzeichen.map((e) => (
+                    <span key={e.text} title={e.erreicht ? `Freigeschaltet: ${e.text}` : `Gesperrt: ${e.text}`}
+                      className="wow-chip"
+                      style={{ fontSize: 11.5, opacity: e.erreicht ? 1 : 0.4, color: e.erreicht ? "#e2c892" : undefined, filter: e.erreicht ? undefined : "grayscale(1)" }}>
+                      {e.emoji} {e.text}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </Overlay>
           )}
 
@@ -394,10 +426,21 @@ export function RedArena({ showToast, onNavigate }: {
             <Overlay>
               <div style={{ fontSize: 44 }}>💀</div>
               <h2 style={{ margin: "6px 0" }}>Game Over</h2>
+              {fazit && (
+                <>
+                  <div aria-label={`Bewertung: ${fazit.sterne} von 5 Sternen`} style={{ fontSize: 20, letterSpacing: 2, color: "#c9a76a" }}>
+                    {"★".repeat(fazit.sterne)}<span style={{ color: "rgba(255,255,255,0.22)" }}>{"★".repeat(5 - fazit.sterne)}</span>
+                  </div>
+                  <div style={{ fontWeight: 700, color: fazit.rekord ? "#3fb950" : "#e2c892", fontSize: 14 }}>{fazit.note}</div>
+                </>
+              )}
               <p style={{ opacity: 0.8, fontSize: 15 }}>
                 Score <b>{g?.score ?? 0}</b> · Welle <b>{g?.welle ?? 0}</b> · +{Math.floor((g?.score ?? 0) / 10)} XP
               </p>
               <p style={{ fontSize: 12.5, opacity: 0.65 }}>Highscore: {Math.max(stand.highscore, g?.score ?? 0)}</p>
+              {fazit && (
+                <p style={{ fontSize: 12, opacity: 0.7, maxWidth: 360, textAlign: "center", margin: "2px 0 4px" }}>💡 {fazit.tipp}</p>
+              )}
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                 <button className="wow-btn" style={{ fontWeight: 700 }} onClick={start}>🔁 Nochmal</button>
                 <button className="wow-chip" onClick={() => onNavigate("dashboard")}>Zum Dashboard</button>

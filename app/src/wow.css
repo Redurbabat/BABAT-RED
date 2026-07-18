@@ -6,10 +6,13 @@
    ============================================================ */
 
 :root {
-  --wow-accent: #7dd3fc;
-  --wow-accent-2: #a78bfa;
-  --wow-accent-3: #f0abfc;
-  --wow-warm: #f0a675;          /* Claude-warmer Akzent */
+  /* Gold-Graphit-Akzentsystem (RED Visual Standard): Gold primär,
+     Messing sekundär, Champagner tertiär — ersetzt das frühere
+     Sky-Blue/Violett/Fuchsia. */
+  --wow-accent: #c9a76a;
+  --wow-accent-2: #8d6c3c;
+  --wow-accent-3: #e2c892;
+  --wow-warm: #e0a86a;          /* warmer Akzent */
   --wow-glass: rgba(255, 255, 255, 0.055);
   --wow-glass-strong: rgba(255, 255, 255, 0.09);
   --wow-stroke: rgba(255, 255, 255, 0.12);
@@ -787,8 +790,10 @@ html[data-tageszeit="morgen"] .wow-aurora { filter: hue-rotate(18deg) saturate(1
 html[data-tageszeit="abend"]  .wow-aurora { filter: hue-rotate(-14deg) saturate(1.1); }
 html[data-tageszeit="nacht"]  .wow-aurora { filter: saturate(0.75) brightness(0.85); }
 
-/* ♿ A11y (UI-009): sichtbarer Tastatur-Fokus für alle Bedienelemente. */
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+/* ♿ A11y (UI-009): sichtbarer Tastatur-Fokus für alle Bedienelemente —
+   inkl. per role/tabindex tastaturbedienbar gemachter Karten. */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible,
+[role="button"]:focus-visible {
   outline: 2px solid var(--wow-accent, #7dd3fc);
   outline-offset: 2px;
 }

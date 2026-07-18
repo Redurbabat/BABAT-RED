@@ -61,6 +61,7 @@ export type SpaceId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "studio";
 
 export type TabId =
@@ -78,6 +79,12 @@ export type TabId =
   | "auto"
   | "erinnerungen"
   | "kalender"
+  | "kalenderheute"
+  | "kalenderwoche"
+  | "kalendermonat"
+  | "kalenderagenda"
+  | "kalenderjahr"
+  | "kalenderanalyse"
   | "baustelle"
   | "schule"
   | "sprachen"
@@ -152,7 +159,9 @@ export type TabId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "reasoning"
+  | "zweitgehirn"
   | "memoryrank"
   | "dna"
   | "verbindungen"
@@ -176,9 +185,11 @@ export type TabId =
   | "ops"
   | "trust"
   | "conductor"
+  | "loop"
   | "redos"
   | "redmax"
   | "skills"
+  | "toolcall"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -242,7 +253,9 @@ export type TabId =
   | "kontrolle"
   | "diagnose"
   | "board"
+  | "datenbank"
   | "reader"
+  | "sprachpakete"
   | "audionotiz"
   | "schaltsim"
   | "voltarena"
@@ -275,6 +288,10 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   dashboard: "dashboard",
   discover: "discover",
   lernen: "learning",
+  learning: "learning",
+  lexisgraph: "learning",
+  projects: "projects",
+  loop: "council",
   schule: "learning",
   elektriker: "learning",
   schaltsim: "learning",
@@ -298,6 +315,12 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   documents: "documents",
   ziele: "projects",
   kalender: "projects",
+  kalenderheute: "projects",
+  kalenderwoche: "projects",
+  kalendermonat: "projects",
+  kalenderagenda: "projects",
+  kalenderjahr: "projects",
+  kalenderanalyse: "projects",
   baustelle: "projects",
   health: "health",
   gesundheit: "health",
@@ -394,6 +417,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   anatomy: "anatomy",
   space: "space",
   earth: "earth",
+  weltkarte: "weltkarte",
   ocean: "ocean",
   galerie: "galerie",
   city: "city",
@@ -425,6 +449,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wiki: "knowledge",
   handbuch: "knowledge",
   mentor: "knowledge",
+  zweitgehirn: "knowledge",
   muster: "knowledge",
   lesestoff: "knowledge",
   gedankenkette: "knowledge",
@@ -444,6 +469,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   reisen: "atlas",
   business: "projects",
   board: "projects",
+  datenbank: "projects",
   wordgalaxy: "learning",
   mealplan: "alltag",
   contentplan: "projects",
@@ -453,6 +479,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   kontrolle: "settings",
   diagnose: "settings",
   reader: "learning",
+  sprachpakete: "learning",
   music: "dashboard",
   audionotiz: "workshop",
   entscheidung: "council",
@@ -462,6 +489,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   redos: "council",
   redmax: "council",
   skills: "council",
+  toolcall: "council",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

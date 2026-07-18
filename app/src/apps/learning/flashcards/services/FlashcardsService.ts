@@ -52,6 +52,46 @@ export function istGemeistert(k: Flashcard): boolean {
   return (k.fsrsS ?? 0) >= GEMEISTERT_TAGE || (k.srsIntervall ?? 0) >= GEMEISTERT_TAGE;
 }
 
+/* ---------- 📋 Abgeleitete Reife-/Fälligkeits-Felder (Tabellen-Ansicht) ----------
+ * REIN LESEND aus den vorhandenen SR-Feldern (SM-2 + FSRS). Die SR-Engines
+ * bleiben unverändert — hier werden ihre Felder nur interpretiert. */
+
+/** Reife in Tagen — Maximum aus FSRS-Stabilität und SM-2-Intervall. */
+export function reifeTage(k: Flashcard): number {
+  return Math.max(k.fsrsS ?? 0, k.srsIntervall ?? 0);
+}
+
+/** Nächste Fälligkeit als ISO-Datum (die frühere aus SM-2/FSRS), "" wenn nie geplant. */
+export function kartenFaellig(k: Flashcard): string {
+  const termine = [k.srsFaellig, k.fsrsFaellig].filter((d): d is string => !!d);
+  if (!termine.length) return "";
+  return termine.reduce((a, b) => (a < b ? a : b));
+}
+
+/** Wurde die Karte je wiederholt? (irgendein SR-Feld gesetzt) */
+export function jeGelernt(k: Flashcard): boolean {
+  return !!(k.srsFaellig || k.fsrsFaellig || k.srsWdh || k.fsrsWdh || k.srsIntervall || k.fsrsS);
+}
+
+export type KartenReifeStatus = "neu" | "lernen" | "reif" | "gemeistert";
+/** Reife-Kategorie rein aus den SR-Feldern (neu → lernen → reif → gemeistert).
+ * „reif" ab 21 Tagen (Anki-Konvention), „gemeistert" ab GEMEISTERT_TAGE. */
+export function kartenStatus(k: Flashcard): KartenReifeStatus {
+  if (istGemeistert(k)) return "gemeistert";
+  if (!jeGelernt(k)) return "neu";
+  return reifeTage(k) >= 21 ? "reif" : "lernen";
+}
+
+/** Anzeige-Meta je Reife-Status (Label + Palette-Farbe): EINE Quelle für
+ * Tabelle/Galerie/Board — Gold-Graphit (Stahl · Gold · Brass · Grün),
+ * kein Neon. Rein Darstellung, keine Logik. */
+export const KARTEN_STATUS_META: Record<KartenReifeStatus, { label: string; farbe: string }> = {
+  neu: { label: "Neu", farbe: "#8fa5ae" },
+  lernen: { label: "Am Lernen", farbe: "#c9a76a" },
+  reif: { label: "Reif", farbe: "#8d6c3c" },
+  gemeistert: { label: "Gemeistert", farbe: "#3fb950" },
+};
+
 /* ---------- 🃏 Anki-TXT-Import (500er #189) ----------
  * Gleicher Weg wie der Lexis-Import (LX-075): Anki → Exportieren →
  * „Notizen im Klartext (.txt)". Duplikatsicher über die Vorderseite. */

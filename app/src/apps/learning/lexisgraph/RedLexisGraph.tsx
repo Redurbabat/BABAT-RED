@@ -18,7 +18,7 @@ import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
 import { SEED_TR_EDGES, SEED_TR_NODES } from "./data/seedTuerkisch";
 import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
-import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
+import { KennzahlenPanel, PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
 
 const AKZENT = "#9b8cff";
 const TYP_ICON: Record<LexisGraphNodeTyp, string> = {
@@ -34,7 +34,8 @@ function MasteryBalken({ wert }: { wert: number }) {
   const farbe = wert >= MEISTER_SCHWELLE ? "#34d399" : wert >= 50 ? "#fbbf24" : "#f87171";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 90 }}>
-      <div style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+      <div role="progressbar" aria-valuenow={wert} aria-valuemin={0} aria-valuemax={100} aria-label="Lernfortschritt"
+        style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${wert}%`, background: farbe }} />
       </div>
       <span style={{ fontSize: 10.5, opacity: 0.6, width: 30, textAlign: "right" }}>{wert}%</span>
@@ -157,9 +158,9 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
 
         {neuOffen && (
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <input value={nTitel} onChange={(e) => setNTitel(e.target.value)} placeholder="Titel des Micro-Topics"
+            <input value={nTitel} onChange={(e) => setNTitel(e.target.value)} placeholder="Titel des Micro-Topics" aria-label="Titel des Micro-Topics"
               style={{ flex: 1, minWidth: 160, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.25)", color: "inherit" }} />
-            <select value={nTyp} onChange={(e) => setNTyp(e.target.value as LexisGraphNodeTyp)}
+            <select value={nTyp} onChange={(e) => setNTyp(e.target.value as LexisGraphNodeTyp)} aria-label="Knoten-Typ"
               style={{ padding: "8px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)" }}>
               {Object.keys(TYP_ICON).map((t) => <option key={t} value={t}>{TYP_ICON[t as LexisGraphNodeTyp]} {t}</option>)}
             </select>
@@ -218,6 +219,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
+        <KennzahlenPanel db={db} onOeffne={setAktivId} />
         <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
         {nodes.length > 1 && <VorschlaegePanel db={db} update={update} showToast={showToast} />}
 
@@ -226,7 +228,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             placeholder="🔍 Knoten suchen (Titel, Tag) …" aria-label="Knoten suchen"
             style={{ flex: 1, minWidth: 180, padding: "6px 12px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12.5 }} />
           {[["Sprache", fSprache, setFSprache, sprachen], ["Level", fLevel, setFLevel, levels], ["Typ", fTyp, setFTyp, Object.keys(TYP_ICON)]].map(([label, wert, setz, opts]) => (
-            <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)}
+            <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)} aria-label={label as string}
               style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12 }}>
               <option value="">{label as string}: alle</option>
               {(opts as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
@@ -306,7 +308,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="detail">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
               <b style={{ fontSize: 15 }}>{TYP_ICON[aktiv.type]} {aktiv.title}</b>
-              <button className="wow-chip" onClick={() => setAktivId(null)} style={{ cursor: "pointer" }}>✕</button>
+              <button className="wow-chip" onClick={() => setAktivId(null)} aria-label="Schließen" title="Schließen" style={{ cursor: "pointer" }}>✕</button>
             </div>
             <div style={{ fontSize: 12.5, opacity: 0.8, margin: "6px 0" }}>{aktiv.description || "—"}</div>
             <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 8 }}>
@@ -335,7 +337,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             </div>
             <PruefungPanel db={db} zielId={aktiv.id} update={update} showToast={showToast} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-              <select value={prereqWahl} onChange={(e) => setPrereqWahl(e.target.value)}
+              <select value={prereqWahl} onChange={(e) => setPrereqWahl(e.target.value)} aria-label="Voraussetzung wählen"
                 style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, maxWidth: 240 }}>
                 <option value="">＋ Voraussetzung wählen …</option>
                 {nodes.filter((n) => n.id !== aktiv.id).map((n) => <option key={n.id} value={n.id}>{n.title}</option>)}
@@ -375,7 +377,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
                         {edge.explanation} ✏️
                       </button>
                     )}
-                    <button aria-label="Kante lösen" onClick={() => update(removeEdge(edge.id))} style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer" }}>🗑</button>
+                    <button aria-label="Kante lösen" title="Kante lösen" onClick={() => update(removeEdge(edge.id))} style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer" }}>🗑</button>
                   </div>
                 ))}
               </div>
@@ -421,6 +423,15 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             );
           })}
         </div>
+
+        {/* Regel 36: Kein-Treffer-Zustand — Filter/Suche schlucken alle Knoten (eine Aktion statt stiller Leere) */}
+        {nodes.length > 0 && gefiltert.length === 0 && (
+          <div className="wow-card" data-e2e="keine-treffer" style={{ padding: 18, textAlign: "center", opacity: 0.75, marginTop: 4 }}>
+            Keine Knoten passen zu Suche und Filter.
+            <button className="wow-chip" onClick={() => { setSuche(""); setFSprache(""); setFLevel(""); setFTyp(""); setArchiv(false); setNurHaengend(false); }}
+              style={{ marginLeft: 8, cursor: "pointer" }}>Filter zurücksetzen</button>
+          </div>
+        )}
 
         {nodes.length === 0 && (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72, marginTop: 4 }}>

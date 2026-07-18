@@ -1,4 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --prefix app",
+  "buildCommand": "npm run build --prefix app",
+  "outputDirectory": ".",
   "redirects": [
     { "source": "/", "destination": "/react/", "permanent": false },
     { "source": "/classic", "destination": "/index.html", "permanent": false }

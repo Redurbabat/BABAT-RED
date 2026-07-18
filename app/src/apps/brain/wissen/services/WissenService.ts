@@ -56,7 +56,9 @@ function jetzt(): string {
 /* ===== Parsen: Wikilinks & Tags aus dem Markdown ===== */
 export function parseWikilinks(inhalt: string): string[] {
   const out = new Set<string>();
-  for (const m of inhalt.matchAll(/\[\[([^\]|#]+?)(?:\|[^\]]*)?\]\]/g)) {
+  // Titel vor einem optionalen Abschnitts-Anker (#Heading) und optionalem |Alias.
+  // So werden auch [[Notiz#Abschnitt]]-Links für Backlinks/Graph sichtbar.
+  for (const m of inhalt.matchAll(/\[\[([^\]|#]+?)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)) {
     const t = m[1].trim();
     if (t) out.add(t);
   }

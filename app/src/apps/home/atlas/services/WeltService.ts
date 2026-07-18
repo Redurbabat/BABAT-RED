@@ -1,6 +1,12 @@
 import type { DB } from "../../../../database/schema";
+import { iso } from "../../../../utils/date";
 import { atlasDB } from "./AtlasService";
 import { WELT_LAENDER, type WeltLand } from "../data/weltLaenderData";
+import { landZusatz, type LandZusatz } from "../data/laenderZusatz";
+import { landGrenzen } from "../data/landGrenzen";
+
+export { landZusatz };
+export type { LandZusatz };
 
 /* ============================================================
  * RED Atlas — Welt-Service (3D-Globus).
@@ -53,6 +59,99 @@ export function nachbarn(land: WeltLand, max = 8): WeltLand[] {
   return WELT_LAENDER.filter((l) => l.iso3 !== land.iso3 && l.subregion === land.subregion).slice(0, max);
 }
 
+/**
+ * Echte Landgrenzen-Nachbarn (AT-036), gefiltert auf im Datensatz vorhandene
+ * Länder. Leeres Ergebnis (Insel/Kleinstaat/nicht kuratiert) → Aufrufer kann
+ * auf nachbarn() (Subregion) zurückfallen.
+ */
+export function grenzNachbarn(iso3: string): WeltLand[] {
+  return landGrenzen(iso3).map((n) => findeLand(n)).filter((l): l is WeltLand => !!l);
+}
+
+/** Kürzeste Landgrenzen-Kette (BFS über den Grenz-Graph) zwischen zwei Ländern. */
+export function grenzKette(vonIso3: string, zuIso3: string): WeltLand[] | null {
+  if (vonIso3 === zuIso3) { const l = findeLand(vonIso3); return l ? [l] : null; }
+  const queue: string[][] = [[vonIso3]];
+  const gesehen = new Set([vonIso3]);
+  while (queue.length) {
+    const pfad = queue.shift()!;
+    const kopf = pfad[pfad.length - 1];
+    for (const n of landGrenzen(kopf)) {
+      if (gesehen.has(n) || !findeLand(n)) continue;
+      const neu = [...pfad, n];
+      if (n === zuIso3) return neu.map((i) => findeLand(i)!).filter(Boolean);
+      gesehen.add(n);
+      queue.push(neu);
+    }
+  }
+  return null; // kein Landweg (z. B. andere Landmasse / Insel)
+}
+
+export interface KontinentFortschritt {
+  kontinent: string;
+  gesamt: number;
+  gelernt: number;
+  prozent: number;
+  fertig: boolean;
+  naechstes: WeltLand | null; // nächstes ungelerntes Land (grösstes zuerst)
+}
+
+/**
+ * Kontinent-Lernpfad (AT-033): Fortschritt je Kontinent + Empfehlung, welchen
+ * Kontinent man als Nächstes „meistern" sollte (der am weitesten fortgeschrittene,
+ * noch nicht fertige — „erst Europa fertig, dann …"). Rein abgeleitet, kein Speicher.
+ */
+export function kontinentLernpfad(gelernt: string[]): { kontinente: KontinentFortschritt[]; empfehlung: KontinentFortschritt | null } {
+  const gel = new Set(gelernt);
+  const gruppen = laenderNachKontinent();
+  const kontinente: KontinentFortschritt[] = Object.entries(gruppen)
+    .filter(([k]) => k !== "Antarktis")
+    .map(([kontinent, laender]) => {
+      const mitHs = laender.filter((l) => l.hauptstadt);
+      const anzahlGelernt = mitHs.filter((l) => gel.has(l.iso3)).length;
+      const offen = mitHs.filter((l) => !gel.has(l.iso3)).sort((a, b) => b.einwohner - a.einwohner);
+      const gesamt = mitHs.length;
+      return {
+        kontinent,
+        gesamt,
+        gelernt: anzahlGelernt,
+        prozent: gesamt ? Math.round((anzahlGelernt / gesamt) * 100) : 0,
+        fertig: gesamt > 0 && anzahlGelernt === gesamt,
+        naechstes: offen[0] ?? null,
+      };
+    })
+    .sort((a, b) => b.prozent - a.prozent || b.gesamt - a.gesamt);
+  // Empfehlung: der am weitesten fortgeschrittene, aber noch nicht fertige Kontinent.
+  const empfehlung = kontinente.find((k) => !k.fertig && k.naechstes) ?? null;
+  return { kontinente, empfehlung };
+}
+
+/** Ungefähre Zeitzone rein aus dem Längengrad (15° = 1 h). Bewusst als
+ * Näherung gekennzeichnet — echte Zeitzonen folgen politischen Grenzen. */
+export function zeitzoneUngefaehr(lon: number): string {
+  const off = Math.round(lon / 15);
+  if (off === 0) return "UTC";
+  return `UTC${off > 0 ? "+" : "−"}${Math.abs(off)}`;
+}
+/** Ganzzahliger Stunden-Offset zur UTC aus dem Längengrad (Näherung). AT-099. */
+export function zeitzoneOffset(lon: number): number {
+  return Math.round(lon / 15);
+}
+/** Ortszeit (HH:MM) an der gegebenen Länge für einen UTC-Zeitpunkt (Näherung). */
+export function ortsZeit(lon: number, jetzt = new Date()): string {
+  const utcMs = jetzt.getTime() + jetzt.getTimezoneOffset() * 60000;
+  const ort = new Date(utcMs + zeitzoneOffset(lon) * 3600000);
+  return `${String(ort.getHours()).padStart(2, "0")}:${String(ort.getMinutes()).padStart(2, "0")}`;
+}
+/** Fortschritt in der Subregion eines Landes (Regionen-Mission, AT-064). */
+export function subregionFortschritt(land: WeltLand, gelernt: string[]): { gelernt: number; gesamt: number; prozent: number } {
+  const gel = new Set(gelernt);
+  const inRegion = WELT_LAENDER.filter((l) => l.subregion === land.subregion && l.hauptstadt);
+  const g = inRegion.filter((l) => gel.has(l.iso3)).length;
+  const gesamt = inRegion.length;
+  return { gelernt: g, gesamt, prozent: gesamt ? Math.round((g / gesamt) * 100) : 0 };
+}
+
 export function formatEinwohner(n: number): string {
   if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2).replace(".", ",") + " Mrd.";
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".", ",") + " Mio.";
@@ -69,7 +168,15 @@ function ensure(db: DB) {
   a.weltQuiz ??= {};
   a.weltBadges ??= [];
   a.weltWunsch ??= [];
+  a.weltVerlauf ??= [];
+  a.weltAktivTage ??= [];
+  a.weltFehler ??= [];
   return a;
+}
+/** Heutigen (lokalen) Tag als Lernaktivität stempeln (idempotent, Kappe 400). AT-062. */
+function stempleAktiv(a: ReturnType<typeof atlasDB>) {
+  const heute = iso(new Date());
+  if (!a.weltAktivTage!.includes(heute)) a.weltAktivTage = [...a.weltAktivTage!, heute].slice(-400);
 }
 export interface WeltStand {
   besucht: string[];
@@ -78,6 +185,8 @@ export interface WeltStand {
   quiz: Record<string, { richtig: number; gesamt: number }>;
   badges: string[];
   wunsch: string[];
+  verlauf: string[];
+  fehler: string[];
 }
 export function leseWelt(db: DB): WeltStand {
   const a = db.atlas;
@@ -88,12 +197,42 @@ export function leseWelt(db: DB): WeltStand {
     quiz: a?.weltQuiz ?? {},
     badges: a?.weltBadges ?? [],
     wunsch: a?.weltWunsch ?? [],
+    verlauf: a?.weltVerlauf ?? [],
+    fehler: a?.weltFehler ?? [],
   };
+}
+/** Falsch beantwortetes Land merken (dedup, Kappe 60). AT-072. */
+export function merkeFehler(iso3: string) {
+  return (db: DB) => {
+    if (!iso3) return;
+    const a = ensure(db);
+    a.weltFehler = [iso3, ...a.weltFehler!.filter((x) => x !== iso3)].slice(0, 60);
+  };
+}
+/** Land aus der Fehlerliste nehmen (richtig beantwortet). */
+export function loescheFehler(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltFehler = a.weltFehler!.filter((x) => x !== iso3);
+  };
+}
+/** Übungsquiz nur über die falsch beantworteten Länder (deterministisch). */
+export function baueFehlerQuiz(fehler: string[], seed = 1): QuizFrage[] {
+  const laender = fehler.map((iso3) => findeLand(iso3)).filter((l): l is WeltLand => !!l);
+  if (laender.length === 0) return [];
+  return baueLaenderQuiz(Math.min(laender.length, 15), laender, seed);
 }
 export function toggleWunsch(iso3: string) {
   return (db: DB) => {
     const a = ensure(db);
     a.weltWunsch = a.weltWunsch!.includes(iso3) ? a.weltWunsch!.filter((x) => x !== iso3) : [...a.weltWunsch!, iso3];
+  };
+}
+/** Zuletzt geöffnetes Land oben einreihen (dedup, Kappe 12). AT-041. */
+export function merkeVerlauf(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltVerlauf = [iso3, ...a.weltVerlauf!.filter((x) => x !== iso3)].slice(0, 12);
   };
 }
 
@@ -133,6 +272,7 @@ export function toggleGelernt(iso3: string) {
     a.weltGelernt = a.weltGelernt!.includes(iso3)
       ? a.weltGelernt!.filter((x) => x !== iso3)
       : [...a.weltGelernt!, iso3];
+    stempleAktiv(a);
     pruefeBadges(a);
   };
 }
@@ -149,6 +289,109 @@ export function speichereQuizErgebnis(iso3: string, richtig: number, gesamt: num
     const a = ensure(db);
     const alt = a.weltQuiz![iso3] ?? { richtig: 0, gesamt: 0 };
     a.weltQuiz = { ...a.weltQuiz!, [iso3]: { richtig: alt.richtig + richtig, gesamt: alt.gesamt + gesamt } };
+    stempleAktiv(a);
+    pruefeBadges(a);
+  };
+}
+
+/* ---- Lern-Streak & Wochen-Aktivität (rein abgeleitet, AT-062/063) ---- */
+export function lernStreak(db: DB, heute = new Date()): number {
+  const tage = new Set(db.atlas?.weltAktivTage ?? []);
+  if (tage.size === 0) return 0;
+  // Streak zählt ab heute; ist heute noch nichts getan, ab gestern (tolerant, Muster calcStreak).
+  const d = new Date(heute);
+  if (!tage.has(iso(d))) d.setDate(d.getDate() - 1);
+  let streak = 0;
+  while (tage.has(iso(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+/** Anzahl aktiver Tage in den letzten 7 Tagen (inkl. heute). */
+export function wochenAktiv(db: DB, heute = new Date()): number {
+  const tage = new Set(db.atlas?.weltAktivTage ?? []);
+  let n = 0;
+  const d = new Date(heute);
+  for (let i = 0; i < 7; i++) { if (tage.has(iso(d))) n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+/** Wochenziel (aktive Lern-Tage/Woche): lesen (Standard 5) + setzen (1–7). AT-065. */
+export function leseWochenziel(db: DB): number {
+  const z = db.atlas?.weltWochenziel;
+  return z && z >= 1 && z <= 7 ? z : 5;
+}
+export function setzeWochenziel(n: number) {
+  return (db: DB) => { ensure(db).weltWochenziel = Math.min(7, Math.max(1, Math.round(n))); };
+}
+
+/* ---- Statistik (rein abgeleitet, AT-071) ---- */
+export interface WeltStatistik {
+  laenderGesamt: number;
+  gelernt: number;
+  besucht: number;
+  favoriten: number;
+  wunsch: number;
+  prozentGelernt: number;
+  quizRichtig: number;
+  quizGesamt: number;
+  quizQuote: number; // 0–100
+  badges: number;
+  starkerKontinent: string | null;
+  schwacherKontinent: string | null;
+}
+export function weltStatistik(db: DB): WeltStatistik {
+  const s = leseWelt(db);
+  const gesamt = WELT_LAENDER.filter((l) => l.hauptstadt).length;
+  const quizRichtig = Object.values(s.quiz).reduce((n, q) => n + q.richtig, 0);
+  const quizGesamt = Object.values(s.quiz).reduce((n, q) => n + q.gesamt, 0);
+  const { kontinente } = kontinentLernpfad(s.gelernt);
+  const mitFortschritt = kontinente.filter((k) => k.gesamt > 0);
+  const stark = mitFortschritt.length ? mitFortschritt[0] : null;
+  const schwach = mitFortschritt.length ? mitFortschritt[mitFortschritt.length - 1] : null;
+  return {
+    laenderGesamt: gesamt,
+    gelernt: s.gelernt.length,
+    besucht: s.besucht.length,
+    favoriten: s.favoriten.length,
+    wunsch: s.wunsch.length,
+    prozentGelernt: gesamt ? Math.round((s.gelernt.length / gesamt) * 100) : 0,
+    quizRichtig,
+    quizGesamt,
+    quizQuote: quizGesamt ? Math.round((quizRichtig / quizGesamt) * 100) : 0,
+    badges: s.badges.length,
+    starkerKontinent: stark && stark.prozent > 0 ? stark.kontinent : null,
+    schwacherKontinent: schwach && schwach !== stark ? schwach.kontinent : null,
+  };
+}
+
+/* ---- Lernstand Export/Import (AT-070) ---- */
+export interface LernstandExport {
+  typ: "red-atlas-lernstand";
+  version: 1;
+  besucht: string[];
+  gelernt: string[];
+  favoriten: string[];
+  wunsch: string[];
+  quiz: Record<string, { richtig: number; gesamt: number }>;
+}
+export function exportLernstand(db: DB): LernstandExport {
+  const s = leseWelt(db);
+  return { typ: "red-atlas-lernstand", version: 1, besucht: s.besucht, gelernt: s.gelernt, favoriten: s.favoriten, wunsch: s.wunsch, quiz: s.quiz };
+}
+/** Additiv zusammenführen (nie löschen); Quiz-Zahlen werden aufaddiert. */
+export function importLernstand(data: LernstandExport) {
+  return (db: DB) => {
+    if (!data || data.typ !== "red-atlas-lernstand") return;
+    const a = ensure(db);
+    const merge = (alt: string[], neu: string[] = []) => [...new Set([...alt, ...neu])];
+    a.weltBesucht = merge(a.weltBesucht!, data.besucht);
+    a.weltGelernt = merge(a.weltGelernt!, data.gelernt);
+    a.weltFavoriten = merge(a.weltFavoriten!, data.favoriten);
+    a.weltWunsch = merge(a.weltWunsch!, data.wunsch);
+    const q = { ...a.weltQuiz! };
+    for (const [iso3, v] of Object.entries(data.quiz ?? {})) {
+      const alt = q[iso3] ?? { richtig: 0, gesamt: 0 };
+      q[iso3] = { richtig: alt.richtig + v.richtig, gesamt: alt.gesamt + v.gesamt };
+    }
+    a.weltQuiz = q;
     pruefeBadges(a);
   };
 }
@@ -258,5 +501,10 @@ export function baueLandKarten(iso3: string): LandKarte[] {
   karten.push({ front: `Flagge von ${l.name}?`, back: `${flaggeEmoji(l.iso2)} (${l.iso2})` });
   karten.push({ front: `Einwohner von ${l.name}? (ungefähr)`, back: formatEinwohner(l.einwohner) });
   karten.push({ front: `Region von ${l.name}?`, back: l.subregion });
+  const z = landZusatz(iso3);
+  if (z) {
+    karten.push({ front: `Währung von ${l.name}?`, back: `${z.waehrung} (${z.code})` });
+    karten.push({ front: `Amtssprache(n) von ${l.name}?`, back: z.sprachen.join(", ") });
+  }
   return karten;
 }

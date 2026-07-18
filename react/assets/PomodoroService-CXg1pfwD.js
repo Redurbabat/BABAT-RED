@@ -1,1 +1,0 @@
-import{r as e}from"./date-Dn3IEqQn.js";var t=`redOs.pomodoroHeute`;function n(){try{let n=JSON.parse(localStorage.getItem(t)||`null`);if(n&&n.datum===e(new Date)&&typeof n.n==`number`)return n}catch{}return{datum:e(new Date),n:0}}function r(){let e=n();e.n+=1;try{localStorage.setItem(t,JSON.stringify(e))}catch{}return e.n}function i(){return n().n}export{r as n,i as t};

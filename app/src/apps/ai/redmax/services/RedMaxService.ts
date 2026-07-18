@@ -12,7 +12,7 @@
  * ============================================================ */
 import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase, RedMaxRatUrteil } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
-import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
+import { ollamaEinzelAnfrage, baueSystemPrompt, KiFehler } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
 import { uid } from "../../../../database/store";
 import type { RedMaxVorlage, RedMaxAufgabe, RedMaxAufgabeStatus } from "../../../../database/schema";
@@ -65,11 +65,17 @@ export const BUILTIN_VORLAGEN: RedMaxVorlage[] = [
 export function leseVorlagen(db: DB): RedMaxVorlage[] {
   return [...BUILTIN_VORLAGEN, ...(leseRedMax(db).vorlagen ?? [])];
 }
+/** welle38: Max. eigene Vorlagen — `vorlagenVoll` meldet, ob die Kappe erreicht ist
+ * (UI soll warnen statt still die älteste Vorlage zu verlieren). */
+export const VORLAGEN_MAX = 30;
+export function vorlagenVoll(db: DB): boolean {
+  return (leseRedMax(db).vorlagen ?? []).length >= VORLAGEN_MAX;
+}
 export function neueVorlage(name: string, ziel: string, icon = "⭐") {
   return (db: DB) => {
     const s = redmaxState(db);
     if (!s.vorlagen) s.vorlagen = [];
-    s.vorlagen = [{ id: "eigen-" + uid(), name: name.trim().slice(0, 60), ziel: ziel.trim().slice(0, 400), icon, eigen: true }, ...s.vorlagen].slice(0, 30);
+    s.vorlagen = [{ id: "eigen-" + uid(), name: name.trim().slice(0, 60), ziel: ziel.trim().slice(0, 400), icon, eigen: true }, ...s.vorlagen].slice(0, VORLAGEN_MAX);
   };
 }
 export function loescheVorlage(id: string) {
@@ -163,7 +169,7 @@ export function genehmigePlan(id: string) {
 }
 
 /** Ergebnis eines ausgeführten Schritts festhalten + ins Trust-Ledger verbuchen (Teil 3). */
-export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string; dauerMs?: number }) {
+export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string; dauerMs?: number; erstellt?: boolean }) {
   return (db: DB) => {
     const run = findeRun(redmaxState(db), runId);
     if (!run || !run.schritte[index]) return;
@@ -172,6 +178,7 @@ export function setzeSchrittErgebnis(runId: string, index: number, erg: { status
     s.detail = erg.detail;
     if (erg.versionId) s.versionId = erg.versionId;
     if (erg.dauerMs !== undefined) s.dauerMs = erg.dauerMs; // ⏱ 500er #401
+    if (erg.erstellt !== undefined) s.erstellt = erg.erstellt; // für korrekten Rollback (nur echt Neue löschen)
     // Trust-Ledger: jeder Bau-Schritt wird verbucht (watch→queue→auto).
     verbucheAktion(db, `redmax:${s.werkzeug || "schritt"}`, `🔨 ${s.titel}`, erg.status !== "fehler", [erg.detail]);
     protokoll(run, `Schritt „${s.titel}": ${erg.status} — ${erg.detail}`);
@@ -259,7 +266,9 @@ export function plannerKontext(db: DB): string {
     const dna = baueKnowledgeDna(db);
     const themen = dna.themen.slice(0, 5).map((t) => `#${t.tag}`).join(", ");
     return `Nutzer-Schwerpunkte (zur Priorisierung berücksichtigen): ${themen || "—"}. ${dna.zusammenfassung}`.replace(/\*\*/g, "").slice(0, 500);
-  } catch {
+  } catch (e) {
+    // welle38: nicht still schlucken — ein kaputtes Knowledge-DNA wäre sonst unauffindbar.
+    console.warn("[RED MAX] plannerKontext: Knowledge-DNA nicht lesbar —", e instanceof Error ? e.message : e);
     return "Nutzer-Schwerpunkte: —";
   }
 }
@@ -299,7 +308,7 @@ export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
       /* Reparatur-Aufruf fehlgeschlagen — unten greift die reguläre Fehlermeldung */
     }
   }
-  if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert (auch nicht nach Reparatur-Versuch). Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
+  if (!plan.schritte.length) throw new KiFehler("leer", "Der Planer hat keinen verwertbaren Plan geliefert (auch nicht nach Reparatur-Versuch). Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
   return plan;
 }
 
@@ -358,10 +367,15 @@ export function redmaxTier(db: DB): TrustTier {
   const runs = leseRedMax(db).runs;
   let laeufe = 0;
   let ok = 0;
-  for (const r of runs) for (const s of r.schritte) {
-    if (s.status === "ok" || s.status === "fehler") {
-      laeufe++;
-      if (s.status === "ok") ok++;
+  for (const r of runs) {
+    // Verworfene (zurückgerollte) Runs zählen NICHT als Erfolg — sonst klettert der
+    // Trust-Tier auf „auto", obwohl der Nutzer die Ergebnisse abgelehnt hat.
+    if (r.status === "verworfen") continue;
+    for (const s of r.schritte) {
+      if (s.status === "ok" || s.status === "fehler") {
+        laeufe++;
+        if (s.status === "ok") ok++;
+      }
     }
   }
   return berechneTier(laeufe, ok);
@@ -415,7 +429,7 @@ export function schreibeBericht(runId: string) {
       const fehler = run.schritte.filter((s) => s.status === "fehler");
       const pfade = ok.map((s) => s.pfad).filter(Boolean).slice(0, 6).join(", ");
       const datum = new Date().toLocaleDateString("de-CH");
-      addFakt(`RED MAX (${datum}): Ziel „${run.ziel.slice(0, 120)}" — ${ok.length} Datei(en) geändert${pfade ? ` (${pfade})` : ""}${fehler.length ? `, ${fehler.length} Fehler` : ""}.`)(db);
+      addFakt(`RED MAX (${datum}): Ziel „${run.ziel.slice(0, 120)}" — ${ok.length} Datei(en) geändert${pfade ? ` (${pfade})` : ""}${fehler.length ? `, ${fehler.length} Fehler` : ""}.`, "redmax")(db);
     } catch {
       /* Memory-Schreiben darf den Bericht nie brechen */
     }
@@ -423,10 +437,12 @@ export function schreibeBericht(runId: string) {
   };
 }
 
-/** Zuletzt gelernte RED-MAX-Fakten (aus dem Langzeit-Gedächtnis). */
+/** Zuletzt gelernte RED-MAX-Fakten (aus dem Langzeit-Gedächtnis).
+ * welle38: primär über das typisierte `art`-Feld; der Text-Präfix bleibt als
+ * Fallback für Alt-Fakten, die vor dem Feld geschrieben wurden. */
 export function redmaxFakten(db: DB): string[] {
   return (_leseRedOs(db).memory?.langzeit ?? [])
-    .filter((f) => f.text.startsWith("RED MAX"))
+    .filter((f) => f.art === "redmax" || f.text.startsWith("RED MAX"))
     .slice(-8)
     .reverse()
     .map((f) => f.text);

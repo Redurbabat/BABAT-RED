@@ -32,14 +32,14 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#f0abfc" />
+      <AuroraBackground accent="#e2c892" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f0abfc" }}>🕰 ZEITKAPSEL</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🕰 ZEITKAPSEL</p>
           <h1>Eine Botschaft an dein zukünftiges Ich</h1>
           <p>
             Schreib etwas, das du später lesen willst — RED versiegelt es bis zu deinem Datum.
-            {bereit.length > 0 && <> <strong style={{ color: "#f0abfc" }}> {bereit.length} bereit zum Öffnen!</strong></>}
+            {bereit.length > 0 && <> <strong style={{ color: "#c9a76a" }}> {bereit.length} bereit zum Öffnen!</strong></>}
           </p>
         </div>
       </section>
@@ -69,7 +69,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
           <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎉 Bereit zum Öffnen · {bereit.length}</h3>
           <div className="wow-grid cols-2 wow-scene">
             {bereit.map((k) => (
-              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#f0abfc" }}>
+              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#c9a76a" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 26 }}>🎁</span>
                   <div style={{ flex: 1 }}>
@@ -103,7 +103,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
                     </p>
                     <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{k.text}</p>
                   </div>
-                  <button className="wow-chip" onClick={() => update(entferneKapsel(k.id))}>✕</button>
+                  <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneKapsel(k.id))}>✕</button>
                 </div>
               </TiltCard>
             ))}

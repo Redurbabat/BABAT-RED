@@ -22,7 +22,7 @@ export function ModulKopf({ titel, untertitel, hilfe, children }: {
           <h1 style={{ margin: 0, fontSize: 24, display: "flex", alignItems: "center", gap: 8 }}>
             {titel}
             {hilfe && (
-              <button aria-label="Hilfe" onClick={() => setOffen(!offen)}
+              <button type="button" aria-label="Hilfe anzeigen" aria-expanded={offen} title="Hilfe anzeigen" onClick={() => setOffen(!offen)}
                 style={{ background: "none", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "50%", width: 22, height: 22, fontSize: 12, cursor: "pointer", color: "inherit", opacity: 0.7 }}>?</button>
             )}
           </h1>
@@ -50,8 +50,8 @@ export function PortabelLeiste({ onExport, onImport, showToast, kompakt }: {
   const stil = kompakt ? { fontSize: 11, padding: "3px 8px" } : undefined;
   return (
     <>
-      <button className="wow-btn" style={stil} onClick={onExport} aria-label="Exportieren">⬇️ Export</button>
-      <button className="wow-btn" style={stil} onClick={() => fileRef.current?.click()} aria-label="Importieren">⬆️ Import</button>
+      <button type="button" className="wow-btn" style={stil} onClick={onExport} aria-label="Exportieren" title="Als Datei exportieren">⬇️ Export</button>
+      <button type="button" className="wow-btn" style={stil} onClick={() => fileRef.current?.click()} aria-label="Importieren" title="Aus Datei importieren">⬆️ Import</button>
       <input ref={fileRef} type="file" accept=".json,.csv,.txt" style={{ display: "none" }}
         onChange={async (e) => {
           const f = e.target.files?.[0];

@@ -3,8 +3,10 @@ import { useToast } from "../../../../hooks/useToast";
 import { Toast } from "../../../../components/Toast";
 import { useDB } from "../../../../hooks/useDB";
 import { FinanzUebersicht } from "./FinanzUebersicht";
+import { BuchungenTabelle } from "./BuchungenTabelle";
 import { VermoegenPanel } from "./VermoegenPanel";
 import { BargeldZaehler } from "./BargeldZaehler";
+import { InvestitionenPanel } from "./InvestitionenPanel";
 import { FinanzAnalyse } from "./FinanzAnalyse";
 import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
@@ -25,7 +27,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 /* Interne Bereichs-Navigation (Muster RedBudget-Modus-Chips): die View war
  * ein Stapel aus 13 Panels — auf dem Handy kaum navigierbar. Komponenten
  * bleiben unverändert, nur die Gruppierung ist neu. */
-type Bereich = "buchungen" | "planung" | "vermoegen" | "analyse";
+type Bereich = "buchungen" | "tabelle" | "planung" | "vermoegen" | "analyse";
 
 export function FinanzenView() {
   const { message, showToast } = useToast();
@@ -39,6 +41,7 @@ export function FinanzenView() {
 
   const BEREICHE: [Bereich, string][] = [
     ["buchungen", "📒 Buchungen"],
+    ["tabelle", "📋 Tabelle"],
     ["planung", faellig > 0 ? `🗓 Planung (⏰${faellig})` : "🗓 Planung"],
     ["vermoegen", "💎 Vermögen"],
     ["analyse", "📊 Analyse"],
@@ -78,6 +81,8 @@ export function FinanzenView() {
         </>
       )}
 
+      {bereich === "tabelle" && <BuchungenTabelle />}
+
       {bereich === "planung" && (
         <>
           <WiederkehrendManager showToast={showToast} />
@@ -90,6 +95,7 @@ export function FinanzenView() {
       {bereich === "vermoegen" && (
         <>
           <VermoegenPanel />
+          <InvestitionenPanel />
           <BargeldZaehler />
           <KontenManager showToast={showToast} />
           <WaehrungsRechner />

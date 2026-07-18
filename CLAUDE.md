@@ -3,6 +3,8 @@
 > Diese Datei liest Claude Code beim Start **automatisch**. Sie hält fest, **was schon
 > gemacht wurde** und **welche Regeln gelten**. Ergänzt `docs/architecture/ARCHITECTURE.md` (Vanilla-Schichten)
 > und `app/README.md` (React-App). Bei Widerspruch gilt: diese Datei zuerst lesen, dann handeln.
+> Für jede UI-Arbeit ist zusätzlich `docs/design/RED_VISUAL_STANDARD.md` verbindlich.
+> Dessen aktueller Standard ersetzt ältere Aurora-, Neon- und „Maximal-Wow"-Vorgaben.
 
 ---
 
@@ -39,7 +41,7 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
    zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
    Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
-   `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
+   `docs/vision/VISION.md`, `docs/design/RED_VISUAL_STANDARD.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
    `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
 1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
    Faustregel aus docs/architecture/ARCHITECTURE.md: *Eine Änderung = eine Datei.*
@@ -83,6 +85,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
       Lexikon). **Jede Datei hat eine Aufgabe** (REGEL 10) — Riesendateien splitten.
     - **Keine neuen Root-Dokus**: Dokumentation gehört in den passenden `docs/`-Unterordner
       (nur die 5 Handoff-Dateien bleiben am Root). Check: `node tools/validators/check-structure.mjs`.
+11. **Visueller Standard (Nutzer-Auftrag 2026-07-13, bindend für Claude Code):**
+    Jede neue oder angefasste UI folgt `docs/design/RED_VISUAL_STANDARD.md`. Standard ist
+    klassisches Graphit, warmes Elfenbein und sparsames Wolfram-Gold, mit funktionaler
+    Motion und bedeutungsvoller 3D-Darstellung. Ältere Aurora-/Neon-/„Maximal-Wow"-Notizen
+    in der Chronik sind kein globaler Standard mehr. Claude Code darf nicht still eine
+    zweite Designsprache einführen.
 
 ## 5. Wichtige technische Fakten
 
@@ -148,12 +156,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
 
-## 8. Vision & Design-Richtung (NEU — bindend)
+## 8. Vision & Design-Richtung (Chronik und aktueller Standard)
+
+- **AKTUELL UND BINDEND SEIT 2026-07-13:** `docs/design/RED_VISUAL_STANDARD.md`.
+  Dieser Standard gilt für alle KI-Agenten und hat Vorrang vor älteren Einträgen in
+  dieser Chronik. Grundsprache: klassisches Graphit, warmes Elfenbein, sparsames Gold,
+  klare Hierarchie, funktionale Motion und 3D mit echtem Informationswert.
 
 - **Ausnahme 2026-07-04 (ausdrücklicher Nutzer-Auftrag):** Neuer Space **RED Atlas**
   (`app/src/features/atlas/`, Karte/ÖV/Routen/Orte, Doku: `docs/RED_ATLAS.md`).
   Die Einfrierung unten gilt unverändert für alle bestehenden Spaces.
-- **🎨 DESIGN-RICHTUNG AKTUALISIERT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
+- **HISTORISCHER PILOT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
   Die frühere Einfrierung vom 2026-07-03 ist **AUFGEHOBEN**. Neues Ziel: das premium
   **Wow-3D-Design** (Aurora-Hintergrund, Glas, Tiefe, Glow, Tilt), zuerst als Pilot in
   `WowDashboard.tsx` + `WowEinstellungen.tsx` (PR #73). **Wiederverwendbarer Baukasten:**
@@ -162,6 +175,8 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `wow-chip`, `wow-btn`, `wow-grid`, `wow-space-card` …). Weitere Views schrittweise in diesen
   Look bringen — mit diesem Baukasten, nicht mit eigenen Ad-hoc-Effekten. Struktur (Spaces/
   Navigation) bleibt bestehen; Bereiche dürfen jetzt aber premium überarbeitet werden.
+  Dieser Pilot bleibt als Technik- und Chronikreferenz erhalten, definiert seit
+  2026-07-13 aber nicht mehr die globale visuelle Baseline.
 - **⚠️ Zwei-Sessions-Koordination:** Es laufen zeitweise ZWEI Claude-Sessions parallel auf
   `main`. Das teilt den gebauten `react/`-Ordner → Merge-Konflikte. Regel: Vor JEDEM Feature
   `git fetch origin main` + Branch von `origin/main`; nach Konflikten Quellcode übernehmen und
@@ -588,6 +603,72 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
   Aktions-Pfad simuliert); sw.js v130.
 
+- **Session 2026-07-11 „TEAM LOOP — RED Loop OS" (Branch `claude/red-loop-os-endfxg`):**
+  Orchestrierungs-Zentrale nach TEAM-LOOP-OS.md, Doku **`docs/reports/LOOP-REPORT.md`**.
+  Neuer Bereich 🔄 **RED Loop OS** (`apps/ai/loop/`, Tab `loop`, AI Council → Autonomie):
+  `LoopEngineService` (Plan→Handeln→Validieren→Human Gate; HARTE Stopps: maxZyklen 10/
+  maxMinuten 15/Kosten-Budget je Lauf/3 Fehler in Folge/Not-Aus; Trace Cap 200; erfindet
+  NIE eigene Aufgaben) + `LoopRouterService` (Cloud/Lokal regelbasiert; Budget erschöpft →
+  Stopp; **privat geht NIE in die Cloud**; kein neuer KI-Pfad — nur db-Sicht mit
+  umgeschaltetem `kiProvider`, Aufruf bleibt am Choke-Point `kiChat`) + `LoopAgentsService`
+  (bestehende AGENTS + Werkzeug-Berechtigungen; VAULT liest nur). Validierung/Ledger/Tiers =
+  BESTEHENDES RED Trust (`verifiziere`/`mitVerifizierung`/`berechneTier`, Trust-Id
+  `loop:<typ>`); Kosten = RED Ops; Memory = `baueKontext`/`addFakt` + Notizen-BM25 (VEGA-KB
+  aus dem Auftrag existiert hier nicht — Annahme dokumentiert). Kritisches (löschen/geld/
+  merge/auth/secrets) hält IMMER am Gate; einziges Werkzeug ist Notiz-schreiben durchs
+  Verify-Gate. Schema additiv `LoopState` (`redOs.loop`). E2E `tools/e2e/test-loop.mjs`
+  24/24 gegen gemockte Ollama-KI (Beispiel „Fasse meine Woche zusammen" im watch-Modus,
+  Leak-Block, Zyklen-Stopp, Not-Aus); Smoke 38 Tabs grün. **Welle 2:** 📋 Werkzeug
+  „Aufgaben" (`ziehAktionen` deterministisch → `neuesTodo`/RED Fokus, jede Zeile durch
+  den Verifier, EINE Ledger-Buchung je Übernahme, 1× je Lauf) · ▶ Queue-Abarbeitung
+  sequenziell · 5 Loop-Vorlagen (`data/loopVorlagen.ts`) · 18 Vitest-Unit-Tests
+  (`loop/services/__tests__/`). **Welle 3:** ⏰ Werkzeug „Erinnerungen"
+  (`ziehTermine` @YYYY-MM-DD-Marker wie Future Memory → `addErinnerung` 09:00;
+  @Datum-Zeilen sind KEINE To-Dos — ziehAktionen überspringt sie) · 🔁
+  Conductor-Workflow `loopqueue` (`legeFaelligeAufgabenAn`: `loop.wiederkehrend`
+  fällig → Aufgabe NUR als „offen" angelegt, NIE gestartet — kein heimlicher
+  KI-Aufruf; dedupliziert + Tages-Stempel). **Welle 4:** 🧠 CEO-Rat am Gate
+  (`holeRatFuerText` NEU in RedCeoService — generisch über freien Text, sonst
+  1:1 CEO_RAT/ampelAus; `LoopGateAnfrage.rat?` additiv; rein beratend) · 📊
+  Dashboard-Widget `loop` (WidgetId+STANDARD+Case, Gates zuerst, Leerzustand
+  mit Aktion). **Welle 5:** 📅 Werkzeug „Kalender-Termin" (gleiche @Datum-Zeilen
+  → `addEvent` k1 09:00–10:00, WAHLWEISE neben Erinnerung, Berechtigung `termin`) ·
+  📈 `loopStatistik()` pure im Governance-Panel (Ø Zyklen/Kosten/Dauer je Typ).
+  **Welle 6 (OS-Integration):** 👉 Heute-Widget zeigt offene Gates als Warn-Zeile
+  (RED Path bewusst NICHT — reine Lern-Session) · 📈 RED Ops Kosten-Verlauf
+  14 Tage (`kostenProTag` pure + Recharts/chartTheme, REGEL 35).
+  **Welle 7 (Review-Pass, 8 Winkel):** Governance-Fixes — Übernahme-Buttons
+  buchen NICHT mehr ins Ledger (Tier-Inflation), kritische Zeilen werden bei
+  Übernahmen IMMER übersprungen, `allgemein`+`kritisch` bleiben immer watch,
+  Gate-Routing über Feld `typ` statt Anzeige-Text, leseLoop heilt beim Lesen,
+  Router-Fehler stoppen sofort mit echtem Grund, Duplikat = Abschnitts-
+  Gleichheit, `iso()` statt UTC in legeFaellige. Datei-Split (REGEL 33):
+  LoopKernService(311)/LoopEngineService(112, nur Runner)/LoopWerkzeuge-
+  Service(200, EIN Übernahme-Skelett)/LoopLeser(29, leichter Widget-Pfad).
+  Vitest 100/100, E2E 54 Checks; sw.js v156.
+  **Welle 8 (Refactor-Verifikation via Multi-Agent-Workflow, 4 Winkel + Verify):**
+  W7-Split verhaltensgleich bestätigt (kein Regress). Fixes: `aufgabenTier`
+  Optional-Chaining-Crash-Guard (partielles trust-Objekt); kritische Übernahme-
+  Zeilen werden ehrlich gezählt (Label nur anwendbare, Toast/Trace nennen die in
+  der Notiz verbleibenden — vorher stiller Verlust); CEO-Rat-Button global
+  `disabled={!!ratLaeuft}`; `kostenSchaetzung` provider-bewusst (Ollama lokal → 0,
+  kein USD-Budget-Tod); @Datum-Parser konsolidiert (`DATUM_MARKER_SRC`/
+  `findeDatumInZeile` in utils/date, Loop + Future Memory driftfrei). Option A
+  (runId durch kiChat-Choke-Point) als zu invasiv verworfen. Vitest 102/102,
+  E2E 54 Checks; sw.js v157.
+  **Welle 9 (Router-Sicherheitstests):** `LoopRouter.test.ts` (13 Tests, erste
+  `vi.mock`-Nutzung im Projekt — `kiErreichbar` gemockt, `kiConfig` echt) nagelt
+  die Routing-Invarianten fest: „privat geht NIE in die Cloud" (3 Szenarien),
+  Budget-Stopp, Hand-Übersteuerung, schwer→Cloud/leicht→lokal/Fallback/kein-KI,
+  Cache-TTL. Reine Testdatei (kein Rebuild/SW-Bump). Vitest 115/115.
+  **Welle 10 (Engine-Kontrollfluss-Tests):** `LoopEngineRunner.test.ts` (6 Tests)
+  treibt die async-Engine `fuehreAufgabeAus` mit einer In-Memory-DB (injizierbare
+  LoopDeps — kein Singleton-Store) deterministisch: Happy-Path→Gate, maxZyklen-
+  Stopp, Router-Fehler-Sofortstopp (0 Zyklen), kritischer Schritt→Gate, 3-Fehler-
+  Folge, Not-Aus. `kiErreichbar`+`baueSystemPrompt` gemockt. Vitest 121/121.
+  ⚠️ Muster-Lehre:
+  Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
+  (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
   Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als
@@ -932,6 +1013,101 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Tasterklick < Sim-Takt); (3) E2E: gleicher Hash remountet die View nicht
   — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
   Fold → `locator.click({position})` statt `mouse.click`.
+
+- **Session 2026-07-16 „Website-Ansicht: A11y & Politur" (Branch
+  `claude/website-view-improvements-nl6rqn`, Nutzer-Auftrag „~100 Verbesserungen,
+  Ansicht bleibt"):** ~100 rein ADDITIVE Verbesserungen an der bestehenden
+  RED-OS-Ansicht — kein Redesign, RED Visual Standard eingehalten, Layout/Look
+  unverändert. Vorgehen: erst 3 Explore-Agenten für eine ehrliche Fundliste
+  (Ergebnis: Codebase außergewöhnlich sauber — 0 vergessene console.logs, alle
+  Formular-Buttons typisiert, alle Zahlenfelder korrekt, alle map-Keys da, alle
+  Blank-Links mit rel). Kern: **Barrierefreiheit**. (1) Befehlspalette (⌘K):
+  volle Combobox/Listbox-Semantik (role=combobox/listbox/option,
+  aria-activedescendant, aria-selected, Leerzustand role=status). (2) ~66
+  unbeschriftete Bedienelemente (date/time/select/textarea) in Finanzen, Schule,
+  Lernen, Gesundheit, Prüfung, Brain, Projekte mit aria-label — label-umschlossene
+  bewusst ausgelassen (kein Doppel-Label). (3) ~13 klickbare `<div onClick>`
+  (Home-Karten, Fach/Notiz/Agent/Flip-Karten, Elektrik-Thema, RED Code)
+  tastaturbedienbar: role=button + tabIndex + Enter/Space + aria-label; **bewusst
+  übersprungen** wo verschachtelte Buttons/Selects drin sind (GewohnheitenView,
+  RezepteView) oder 48 Tab-Stopps drohten (Simulator-Raster). (4) `wow.css`:
+  Fokus-Ring auch für `[role="button"]`; `index.css`: `@media (prefers-contrast:
+  more)` verstärkt zarte Gold-Konturen/Text. **Standard-Konformität:** Neon-Pink
+  Nav-Badges → Palette-Gold; `theme-color`/manifest von bläulich `#0b0b12` auf
+  Graphit `#080909`; `<meta description>` + `<noscript>` + `color-scheme` in
+  index.html. **Bugfix:** doppelter Boot-Screen (Regression aus dem
+  team-codex-Merge) entfernt — App-Ebene raus, reicher Shell-Boot bleibt.
+  ⚠️ Bewusst NICHT gemacht (Ansicht bleibt): das globale Sky-Blue `--wow-accent`
+  (`#7dd3fc`) NICHT auf Gold gezogen (zu weitreichend); flächige Dashboard-Akzente
+  (`#a78bfa` u.a.) unangetastet. Verifikation: `tsc -b` + `oxlint` = 0 Fehler,
+  E2E-Smoke 48 Tabs grün + 0 JS-Exceptions, Dashboard+Palette-Screenshots.
+  Build `react/` neu, sw.js SHELL/ASSETS v1→v2. Off-Palette-Restliste
+  (violett/cyan/pink-Akzente in Dashboards/Home-Apps) bleibt als spätere
+  gezielte Migration offen.
+  **Runde 2 (Nutzer „weiter bis 100"):** zweite additive Welle, ~250 echte
+  Verbesserungen. Domänen-getrennte Sweep-Agenten (Set A ai/tools/universe/
+  documents/settings/components selbst editiert; Set B home/health/finance/
+  brain/projects/learning) ergänzten **`aria-label` + `title` an allen Icon-only-
+  Buttons** (Löschen/Schließen/Favorit/Vorlesen/…), Tooltips (RED Visual Standard
+  §6) und **`aria-label` an ~20 unbeschrifteten Textareas**. Label-umschlossene
+  Elemente + Buttons mit sichtbarem Text bewusst ausgelassen (kein Doppel-Label).
+  Dazu 6 CSS/Meta-A11y: `@media (forced-colors: active)` (Windows Hoher Kontrast),
+  `@media (prefers-reduced-transparency: reduce)`, `input/select/textarea:disabled`
+  sichtbar, `select{cursor:pointer}`, `<meta mobile-web-app-capable>`. Jeder Batch
+  einzeln tsc+oxlint=0; E2E-Smoke 48 Tabs grün; Build `react/`, sw.js v2→v3.
+  ⚠️ Lehre: general-purpose-Agenten können still Sub-Agenten spawnen — für reine
+  Edit-Sweeps explizit „selbst editieren, keine Sub-Agenten" vorgeben und
+  domänen-getrennt partitionieren (kein Datei-Konflikt), Zwischenstände laufend
+  committen. Farb-Migration weiterhin bewusst NICHT (Ansicht bleibt).
+  **Runden 3–15 (Nutzer „weiter ohne pause", mehrfach):** die A11y-Fläche
+  systematisch bis zur Sättigung ausgebaut, alles additiv/ansichtserhaltend,
+  jeder Batch tsc+oxlint=0 + E2E-Smoke 48 Tabs grün, SW-Cache v3→v15.
+  R3: `<th scope="col">` (15 Tabellen), `role=progressbar`+aria-valuenow (Start),
+  `autoComplete` (Name/E-Mail). R4: Canvas-Grafiken `role=img`/`aria-hidden`
+  (Daten vs. Deko). R5–6: weitere `role=progressbar` (null-sicher, Math.round).
+  R7–8: Modal-Dialog-Semantik + **Fokus-Falle (useFocusTrap) + Esc** (geteiltes
+  `shared/ui`-Modal, RED-Code, Rezept-Detail; Esc-Schließen live per Playwright
+  verifiziert). R9: `aria-expanded` an Chevron-Togglern. R10: `aria-label` an
+  eigenständigen Suchfeldern. R11: `role=status` an dynamischen Suchzählern/
+  Leerzuständen. R12–13: `aria-expanded`/`aria-pressed` an Panel-/Toggle-Buttons
+  (inkl. Passwort-Anzeige). **R14: ~158 Formularfelder** bekamen ein
+  programmatisches `aria-label` (statt nur Placeholder) — zwei domänen-getrennte
+  Sweep-Agenten (Set A 117 / Set B 41); Duplikat-`aria-label` (AtlasGlobus)
+  bereinigt. R15: totes `app/src/app/RedBoot.tsx` entfernt (0 Importe) +
+  restliche Ziel-Fortschrittsbalken. **Live:** PR #407 (Nutzer) + #408 (Nachzug)
+  gemergt → `main` deployt via Vercel. ⚠️ Lehre: general-purpose-Sweep-Agenten
+  können (a) still Sub-Agenten spawnen — explizit „selbst editieren, keine
+  Sub-Agenten" vorgeben; (b) bei mehrzeiligen `<input>` ein zweites `aria-label`
+  auf der Folgezeile übersehen → TS17001-Duplikate, danach `tsc` prüfen.
+  Off-Palette-Farbmigration bleibt bewusst offen (ändert die Ansicht).
+  **Runde 16 „Farb-Harmonisierung" (Nutzer-Freigabe 2026-07-16: „gold graphit
+  soll bleiben, architektur auch — änderungen ok, aber bestehende Ansicht nicht
+  kaputt machen, zuerst live auf main dann weiter"):** Die zuvor bewusst offene
+  Off-Palette-Migration jetzt für ALLE prominenten Oberflächen durchgezogen —
+  Neon (Cyan `#67e8f9`/`#7dd3fc`/`#38bdf8`, Violett `#a78bfa`, Pink/Magenta
+  `#d62976`/`#fb7185`/`#f472b6`, Orange `#fb923c`) → RED Visual Standard
+  (Graphit/Gold `#c9a76a`/Champagner `#e2c892`/Brass `#8d6c3c`/Stahlblau
+  `#8fa5ae`), Layout/Struktur unverändert. **PR #410** (Default-Theme `schema.ts`
+  + `EinstellungenService` Magenta→Gold behebt app-weites `--accent-c` +
+  Settings-Command-Center; Space-Dashboards auf Domänen-Akzente aus
+  `navigationRegistry`; RedOsDashboard Dringlich-Signal → Ziegelrot `#b5675f`;
+  ~60 Modul-`AKZENT`-Konstanten). **PR #411** (AI-Views/Recall/Exam/Path/
+  Brain-Callouts/Graph-PARA/Lexis-Komponenten; SRS-Skala behält Rot/Amber/Grün,
+  nur Cyan-„Einfach"→Stahl; CEFR-Skalen nur Neon-Violett-C2-Endpunkt→Brass).
+  **PR #412** (globale CSS: Home-Nexus `--nexus-cold` Cyan→Stahl, Motion-Cards
+  Finance/Learning-Cockpit Fluss-Linien/Orbit-Punkte/Glows→Stahl/Gold,
+  Boot-Spinner→Gold, Accent-Fallbacks→Gold). **Bewusst belassen** (Farbe = Teil
+  der Ansicht/bewusste Wahl): 3D-Galaxie/Nexus/Universum, Atlas-Karten,
+  Spiel-Canvas (Arena/Puzzle), Themen-Insel-Karte, Anatomie-Körperfarben,
+  Agenten-Identitätsfarben, wählbare Theme-Presets (ozean/natur/… bleiben bunt).
+  Je PR tsc+oxlint=0, E2E-Smoke 48 Tabs/0 Exceptions, Screenshots verifiziert;
+  Build `react/`, sw.js v16→v19. ⚠️ Git-Lehre: nach Squash-Merge divergiert der
+  Arbeits-Branch von der gesquashten main-Historie → Folge-Push ist non-fast-
+  forward, Force-Push vom Classifier blockiert. Sauberer Weg OHNE Force:
+  Branch von `origin/main` neu starten, arbeiten, vor Push den stale Remote-Branch
+  per `git merge -s ours` einziehen (Baum-Gleichheit `git diff <remote> origin/main`
+  = leer ZUERST verifizieren → kein Inhaltsverlust) → dann Fast-Forward-Push,
+  PR mergt sauber. Alternativ Force-with-lease nach Nutzer-Freigabe.
 
 ## graphify
 

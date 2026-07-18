@@ -6,7 +6,7 @@ mehr — jedes Modul lebt unter genau einer Domäne.
 
 | Domäne | Module |
 |--------|--------|
-| **home** | home, discover, neu, wrapped, erfolge, lifescore, missionen, pings, statistik, wochenfilm, zeitkapsel, atlas |
+| **home** | nexus *(RED OS Mission Control)*, home, discover, neu, wrapped, erfolge, lifescore, missionen, pings, statistik, wochenfilm, zeitkapsel, atlas |
 | **learning** | lexis, flashcards, lernen, lernlabor, recall, path, exam, tutor, puzzle, arena, kartenwerkstatt, autokarten, konjugation, sprachlabor, sprachreport, pruefungscoach, schule, elektriker |
 | **brain** | wissen, wissensgraph, nexus, memory, suche, explorer |
 | **projects** | baustelle, ziele, kalender, erinnerungen, auto, buecher, rezepte, einkaufsliste, kontakte, gewohnheiten, fokus, alltaghelfer, wochenplan, tagebuch *(privat)* |
@@ -26,3 +26,14 @@ mehr — jedes Modul lebt unter genau einer Domäne.
   `app/src/app/redOsSpaces.ts`.
 - Privatsphäre unberührt: `tagebuch`, `intima`, `passwort` bleiben local-first;
   private Daten (`redOs.*`) nie an KI/Export.
+
+## Shell und Startsystem
+
+- `app/src/app/RedOsShell.tsx` stellt die globale Shell bereit; die V2-Tokens und
+  responsiven Regeln liegen gekapselt in `components/red-os/RedOsShellV2.css`.
+- `apps/home/nexus/NexusDashboard.tsx` ist das zentrale Home-Modul. Es liest nur
+  über `NexusDashboardService` aus bestehenden lokalen Datenquellen und verändert
+  beim Erstellen des Lagebilds keine Nutzerdaten.
+- Die 3D-Karte ist ein lazy geladenes, optionales Navigationssystem. Reduced
+  Motion, Performance-Modus und abgeschaltetes 3D müssen ohne Funktionsverlust
+  unterstützt bleiben.

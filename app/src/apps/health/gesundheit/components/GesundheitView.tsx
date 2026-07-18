@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { GesundheitWoche } from "./GesundheitWoche";
+import { GesundheitTabelle } from "./GesundheitTabelle";
 import { SymptomTagebuch } from "./SymptomTagebuch";
 import { ArztTermineKarte } from "./ArztTermineKarte";
 import { DehnpausenTimer } from "./DehnpausenTimer";
@@ -42,6 +43,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   const [db, update] = useDB();
   const today = iso(new Date());
   const g = db.gesundheit;
+  // Additive Notion-Ansicht: Erfassen (bestehend) ⇆ Tabelle (neu, rein lesend).
+  const [ansicht, setAnsicht] = useState<"erfassen" | "tabelle">("erfassen");
 
   const [groesse, setGroesse] = useState(String(g.groesse || ""));
   const [bmiGewicht, setBmiGewicht] = useState("");
@@ -116,11 +119,29 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
       </section>
 
+      {/* Ansichts-Umschalter: Erfassen (bestehend) ⇆ Tabelle (Notion-artig, neu) */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {(["erfassen", "tabelle"] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => setAnsicht(m)}
+            aria-pressed={ansicht === m}
+            style={{ fontWeight: ansicht === m ? 800 : 400 }}
+          >
+            {m === "erfassen" ? "✍️ Erfassen" : "📋 Tabelle"}
+          </button>
+        ))}
+      </div>
+
+      {ansicht === "tabelle" && <GesundheitTabelle />}
+
+      {ansicht === "erfassen" && (
+      <>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>
           💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL} ml ({Math.round(wpct)}%)
         </h3>
-        <div style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
+        <div role="progressbar" aria-valuenow={Math.round(wpct)} aria-valuemin={0} aria-valuemax={100} aria-label="Wasserziel heute" style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
           <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "#22c55e" : "#06b6d4" }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -184,8 +205,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>🧮 BMI-Rechner</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder="Größe (cm)" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
-          <input type="number" step="0.1" placeholder="Gewicht (kg)" value={bmiGewicht} onChange={(e) => setBmiGewicht(e.target.value)} />
+          <input type="number" placeholder="Größe (cm)" aria-label="Größe in cm" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
+          <input type="number" step="0.1" placeholder="Gewicht (kg)" aria-label="Gewicht in kg" value={bmiGewicht} onChange={(e) => setBmiGewicht(e.target.value)} />
         </div>
         {bmi && (
           <div style={{ fontWeight: 700 }}>
@@ -197,8 +218,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>⚖️ Gewicht</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" value={gewDate} onChange={(e) => setGewDate(e.target.value)} />
-          <input type="number" step="0.1" placeholder="72.5" value={gewVal} onChange={(e) => setGewVal(e.target.value)} />
+          <input type="date" value={gewDate} onChange={(e) => setGewDate(e.target.value)} aria-label="Datum (Gewicht)" />
+          <input type="number" step="0.1" placeholder="72.5" aria-label="Gewicht" value={gewVal} onChange={(e) => setGewVal(e.target.value)} />
           <button onClick={handleAddGewicht}>＋ Eintragen</button>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
@@ -207,6 +228,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
             type="number"
             step="0.5"
             placeholder="Ziel kg"
+            aria-label="Zielgewicht"
             value={zielInput}
             onChange={(e) => {
               setZielInput(e.target.value);
@@ -237,7 +259,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <strong>{e.kg} kg</strong>
             <span style={{ opacity: 0.7 }}>{fmtDate(e.date)}</span>
-            <button onClick={() => update(deleteGewicht(e.id))}>✕</button>
+            <button onClick={() => update(deleteGewicht(e.id))} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>
@@ -245,10 +267,10 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>😴 Schlaf</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" value={schlafDate} onChange={(e) => setSchlafDate(e.target.value)} />
-          <input type="time" value={schlafEin} onChange={(e) => setSchlafEin(e.target.value)} />
-          <input type="time" value={schlafAuf} onChange={(e) => setSchlafAuf(e.target.value)} />
-          <select value={schlafQual} onChange={(e) => setSchlafQual(e.target.value)}>
+          <input type="date" value={schlafDate} onChange={(e) => setSchlafDate(e.target.value)} aria-label="Datum (Schlaf)" />
+          <input type="time" value={schlafEin} onChange={(e) => setSchlafEin(e.target.value)} aria-label="Zubettgeh-Zeit" />
+          <input type="time" value={schlafAuf} onChange={(e) => setSchlafAuf(e.target.value)} aria-label="Aufwach-Zeit" />
+          <select value={schlafQual} onChange={(e) => setSchlafQual(e.target.value)} aria-label="Schlafqualität">
             <option value="5">😴 Top</option>
             <option value="4">😊 Gut</option>
             <option value="3">😐 OK</option>
@@ -265,7 +287,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
             </span>
             <span style={{ fontWeight: 700 }}>{schlafStunden(s).toFixed(1)} h</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(s.date)}</span>
-            <button onClick={() => update(deleteSchlaf(s.id))}>✕</button>
+            <button onClick={() => update(deleteSchlaf(s.id))} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>
@@ -273,10 +295,10 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>❤️ Blutdruck</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" value={bpDate} onChange={(e) => setBpDate(e.target.value)} />
-          <input type="number" placeholder="Systolisch" value={bpSys} onChange={(e) => setBpSys(e.target.value)} />
-          <input type="number" placeholder="Diastolisch" value={bpDia} onChange={(e) => setBpDia(e.target.value)} />
-          <input type="number" placeholder="Puls" value={bpPuls} onChange={(e) => setBpPuls(e.target.value)} />
+          <input type="date" value={bpDate} onChange={(e) => setBpDate(e.target.value)} aria-label="Datum (Blutdruck)" />
+          <input type="number" placeholder="Systolisch" aria-label="Systolisch" value={bpSys} onChange={(e) => setBpSys(e.target.value)} />
+          <input type="number" placeholder="Diastolisch" aria-label="Diastolisch" value={bpDia} onChange={(e) => setBpDia(e.target.value)} />
+          <input type="number" placeholder="Puls" aria-label="Puls" value={bpPuls} onChange={(e) => setBpPuls(e.target.value)} />
           <button onClick={handleAddBlutdruck}>＋ Eintragen</button>
         </div>
         {letzterBP.length === 0 && <p>Noch keine Einträge.</p>}
@@ -292,7 +314,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
               {b.puls ? <span>{b.puls} bpm</span> : <span />}
               <span>{kat}</span>
               <span style={{ opacity: 0.7 }}>{fmtDate(b.date)}</span>
-              <button onClick={() => update(deleteBlutdruck(b.id))}>✕</button>
+              <button onClick={() => update(deleteBlutdruck(b.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           );
         })}
@@ -302,8 +324,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="medi-karte">
         <h3 style={{ marginTop: 0 }}>💊 Medikamente</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Name" value={mediName} onChange={(e) => setMediName(e.target.value)} style={{ width: 140 }} />
-          <input placeholder="Dosis (z. B. 1-0-1)" value={mediDosis} onChange={(e) => setMediDosis(e.target.value)} style={{ width: 130 }} />
+          <input placeholder="Name" aria-label="Name" value={mediName} onChange={(e) => setMediName(e.target.value)} style={{ width: 140 }} />
+          <input placeholder="Dosis (z. B. 1-0-1)" aria-label="Dosis" value={mediDosis} onChange={(e) => setMediDosis(e.target.value)} style={{ width: 130 }} />
           <input type="number" placeholder="Vorrat (Stück)" value={mediVorrat} onChange={(e) => setMediVorrat(e.target.value)} style={{ width: 120 }} aria-label="Vorrat" />
           <input type="number" step="0.5" placeholder="pro Tag" value={mediProTag} onChange={(e) => setMediProTag(e.target.value)} style={{ width: 90 }} aria-label="Verbrauch pro Tag" />
           <button
@@ -337,7 +359,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
               </div>
               <button onClick={() => update(aenderMedikamentVorrat(m.id, -1))} aria-label="Eine Einnahme abziehen" data-e2e="medi-minus">−1</button>
               <button onClick={() => update(aenderMedikamentVorrat(m.id, 30))} aria-label="30 Stück nachfüllen">+30</button>
-              <button onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label="Medikament löschen">✕</button>
+              <button onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label="Medikament löschen" title="Medikament löschen">✕</button>
             </div>
           );
         })}
@@ -353,6 +375,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <SchlafScoreKorrelation db={db} />
 
       <GesundheitWoche db={db} />
+      </>
+      )}
     </div>
   );
 }

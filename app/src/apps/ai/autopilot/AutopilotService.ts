@@ -100,7 +100,11 @@ export function autopilotBefunde(db: DB): AutopilotBefund[] {
   return out;
 }
 
-/** Sauberkeits-Score 0–100 für den Ring: je weniger Baustellen, desto höher. */
+/** Sauberkeits-Score 0–100 für den Ring: je weniger Baustellen, desto höher.
+ * Gewichts-Logik: Dinge mit Deadline-Druck bzw. echtem Datenverlust-Risiko wiegen
+ * mehr (hausaufgaben=4: Termindruck; leer/duplikat=3: verwässern den Vault direkt;
+ * verwaist=2: Wissensinseln; todos/erinnerungen/veraltet/karten=1: Pflege ohne Frist).
+ * Kappe 20 pro Kategorie, damit EINE riesige Kategorie den Score nicht allein auf 0 zieht. */
 export function sauberkeitsScore(befunde: AutopilotBefund[]): number {
   const gewicht: Record<string, number> = { leer: 3, todos: 1, erinnerungen: 1, verwaist: 2, duplikat: 3, veraltet: 1, hausaufgaben: 4, karten: 1 };
   const abzug = befunde.reduce((s, b) => s + Math.min(20, b.anzahl * (gewicht[b.id] ?? 2)), 0);

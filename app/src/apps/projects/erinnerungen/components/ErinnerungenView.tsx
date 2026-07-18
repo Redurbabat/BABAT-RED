@@ -45,16 +45,17 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
         <h3 style={{ marginTop: 0 }}>＋ Neue Erinnerung</h3>
         <input
           placeholder="z.B. Arzttermin anrufen"
+          aria-label="Erinnerung"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           style={{ width: "100%", marginBottom: 8 }}
         />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
-          <input type="time" value={zeit} onChange={(e) => setZeit(e.target.value)} />
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
+          <input type="time" value={zeit} onChange={(e) => setZeit(e.target.value)} aria-label="Uhrzeit" />
         </div>
-        <select value={repeat} onChange={(e) => setRepeat(e.target.value as Erinnerung["repeat"])} style={{ marginBottom: 8 }}>
+        <select value={repeat} onChange={(e) => setRepeat(e.target.value as Erinnerung["repeat"])} aria-label="Wiederholung" style={{ marginBottom: 8 }}>
           <option value="einmal">Einmalig</option>
           <option value="taeglich">Täglich</option>
           <option value="woechentlich">Wöchentlich</option>
@@ -73,7 +74,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
             return (
               <div
                 key={e.id}
-                style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, borderLeft: `4px solid ${ueberfaellig ? "#dc2626" : "#d62976"}` }}
+                style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, borderLeft: `4px solid ${ueberfaellig ? "#dc2626" : "#c9a76a"}` }}
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700 }}>{e.text}</div>
@@ -84,8 +85,8 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
                     {e.repeat !== "einmal" ? ` · ${e.repeat}` : ""}
                   </div>
                 </div>
-                <button onClick={() => update(erledigtErinnerung(e.id))}>✅</button>
-                <button onClick={() => update(deleteErinnerung(e.id))}>✕</button>
+                <button onClick={() => update(erledigtErinnerung(e.id))} aria-label="Erledigt" title="Erledigt">✅</button>
+                <button onClick={() => update(deleteErinnerung(e.id))} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             );
           })}
@@ -98,7 +99,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
           {erledigt.slice(0, 5).map((e) => (
             <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <div style={{ flex: 1, textDecoration: "line-through" }}>{e.text}</div>
-              <button onClick={() => update(deleteErinnerung(e.id))}>✕</button>
+              <button onClick={() => update(deleteErinnerung(e.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

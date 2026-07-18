@@ -42,6 +42,7 @@ export function leseSchaltSim(db: DB): SchaltSimState {
     farbenBest: s.farbenBest,
     runnerBest: s.runnerBest,
     bossBest: s.bossBest,
+    blitzBest: s.blitzBest, // Fix (Lernwerk): wurde geschrieben, aber nie zurückgelesen
   };
 }
 

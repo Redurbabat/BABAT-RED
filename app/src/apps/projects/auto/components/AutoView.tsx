@@ -70,7 +70,7 @@ export function AutoView({ showToast }: AutoViewProps) {
         </div>
       </section>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, background: "linear-gradient(135deg,#d62976,#4f5bd5)", color: "#fff" }}>
+      <div style={{ border: "1px solid var(--border-c)", borderRadius: 16, padding: 16, background: "linear-gradient(135deg,#2a251c,#1c1f27)", color: "#fff" }}>
         <div style={{ fontSize: 32 }}>🚗</div>
         <div style={{ fontSize: 22, fontWeight: 800 }}>{fz.name}</div>
         {fz.kennzeichen && <div style={{ opacity: 0.8 }}>{fz.kennzeichen}</div>}
@@ -90,21 +90,21 @@ export function AutoView({ showToast }: AutoViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>＋ Eintrag hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <select value={typ} onChange={(e) => setTyp(e.target.value as AutoEintrag["typ"])}>
+          <select value={typ} onChange={(e) => setTyp(e.target.value as AutoEintrag["typ"])} aria-label="Art">
             <option value="tanken">⛽ Tanken</option>
             <option value="service">🔧 Werkstatt</option>
             <option value="versicherung">🛡️ Versicherung</option>
             <option value="sonstiges">📋 Sonstiges</option>
           </select>
-          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder={String(fz.km)} value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Kosten (€)" value={kosten} onChange={(e) => setKosten(e.target.value)} />
+          <input type="number" placeholder={String(fz.km)} aria-label="Kilometerstand" value={km} onChange={(e) => setKm(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Kosten (€)" aria-label="Kosten" value={kosten} onChange={(e) => setKosten(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.01" placeholder="Liter (bei Tanken)" value={liter} onChange={(e) => setLiter(e.target.value)} />
-          <input placeholder="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Liter (bei Tanken)" aria-label="Liter" value={liter} onChange={(e) => setLiter(e.target.value)} />
+          <input placeholder="Notiz" aria-label="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
         </div>
         <button onClick={handleAdd}>＋ Speichern</button>
       </div>
@@ -127,7 +127,7 @@ export function AutoView({ showToast }: AutoViewProps) {
                 </div>
               </div>
               <div style={{ fontWeight: 700 }}>{e.kosten ? e.kosten.toFixed(2) + " €" : ""}</div>
-              <button onClick={() => update(deleteAutoEintrag(e.id))}>✕</button>
+              <button onClick={() => update(deleteAutoEintrag(e.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

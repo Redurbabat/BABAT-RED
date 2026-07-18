@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { glaettung, hash } from "../../../utils/canvas";
+import { iso } from "../../../utils/date";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { useToast } from "../../../hooks/useToast";
@@ -8,7 +9,7 @@ import { computeHome } from "../../home/home/services/HomeService";
 import { istEingesammelt, sammleEin } from "../../home/missionen/MissionService";
 import type { Mission } from "../../home/missionen/MissionService";
 import {
-  baueRealm, leseRealmZustand, markiereBesucht, REALM_SKINS, setzeAvatar, setzeSkin,
+  baueRealm, baueSprechblasen, leseRealmZustand, markiereBesucht, realmFortschritt, REALM_SKINS, setzeAvatar, setzeSkin,
 } from "./RealmService";
 import type { RealmBewohner, RealmGebaeude, RealmSkin } from "./RealmService";
 
@@ -41,6 +42,10 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
   const [db, update] = useDB();
   const reduce = useReducedMotion();
   const welt = useMemo(() => baueRealm(db), [db]);
+  // 🗨 500er #236: echte, abgeleitete NPC-Sprechblasen (via Ref im Zeichen-Loop gelesen)
+  const sprechblasen = useMemo(() => baueSprechblasen(db), [db]);
+  const blasenRef = useRef(sprechblasen);
+  blasenRef.current = sprechblasen;
   const zustand = leseRealmZustand(db);
   const [skin, setSkinState] = useState<RealmSkin>(zustand.skin);
   const skinRef = useRef(skin);
@@ -55,6 +60,16 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
     setZeitModus(v);
     try { localStorage.setItem("redOs.realmZeit", v); } catch { /* Session-only */ }
   };
+  // 500er #234: Minikarte-Ecke (Distrikte + Avatar), abschaltbar, gemerkt
+  const [minimapAn, setMinimapAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.realmMinimap") !== "0"; } catch { return true; }
+  });
+  const minimapRef = useRef(minimapAn);
+  minimapRef.current = minimapAn;
+  const minimapWechseln = () => setMinimapAn((v) => {
+    try { localStorage.setItem("redOs.realmMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   const [nahe, setNahe] = useState<RealmGebaeude | null>(null);
   const [offen, setOffen] = useState<RealmGebaeude | null>(null);
   const [npc, setNpc] = useState<RealmBewohner | null>(null);
@@ -193,6 +208,36 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       }
     };
 
+    // 🗨 500er #236: dezente Sprechblase über einem Bewohner (Gold-Graphit-Chrome).
+    const zeichneBlase = (cx: number, spitzeY: number, text: string, alpha: number) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      const tw = Math.min(196, ctx.measureText(text).width);
+      const bw = tw + 16, bh = 20;
+      const bx = cx - bw / 2, by = spitzeY - bh - 6;
+      // Panel: Graphit-Grund + Gold-Kontur (#c9a76a)
+      ctx.fillStyle = "rgba(9,11,14,0.92)";
+      ctx.strokeStyle = "rgba(201,167,106,0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 7);
+      ctx.fill();
+      ctx.stroke();
+      // Zeiger nach unten zur Figur (bleibt im Graphit-Ton)
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, by + bh);
+      ctx.lineTo(cx + 5, by + bh);
+      ctx.lineTo(cx, by + bh + 6);
+      ctx.closePath();
+      ctx.fill();
+      // Text: Champagner-Gold (#e2c892)
+      ctx.fillStyle = "#e2c892";
+      ctx.fillText(text, cx, by + 14, tw);
+      ctx.restore();
+    };
+
     const zeichne = (t: number) => {
       const pal = PALETTEN[skinRef.current];
       const stunde = new Date().getHours();
@@ -300,6 +345,18 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         },
       });
       dinge.sort((a, b) => a.y - b.y).forEach((x) => x.malen());
+      // 🗨 500er #236: NPC-Sprechblasen aus echten Daten — nur Bewohner in
+      // Reichweite des Avatars „sprechen" (nahe & dezent, ohne die Welt zu
+      // überladen). Blasen liegen über allen Figuren/Gebäuden → gut lesbar.
+      const R_BLASE = 340;
+      for (const b of welt.bewohner) {
+        const txt = blasenRef.current[b.agentId];
+        if (!txt) continue;
+        const dist = Math.hypot(b.x - av.x, b.y - av.y);
+        if (dist > R_BLASE) continue;
+        const alpha = Math.max(0.3, Math.min(0.9, 1 - dist / R_BLASE));
+        zeichneBlase(b.x - cam.x, b.y - cam.y - 28, txt, alpha);
+      }
       // Laufziel-Marker
       if (ziel) {
         ctx.strokeStyle = "#e8b339";
@@ -307,6 +364,56 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         ctx.beginPath();
         ctx.arc(ziel.x - cam.x, ziel.y - cam.y, 8 + (reduce ? 0 : Math.sin(t * 0.008) * 3), 0, Math.PI * 2);
         ctx.stroke();
+      }
+      // 🗺 500er #234: Minikarte-Ecke — Distrikte + Avatar + Sichtfeld kompakt
+      // (unten links). UI-Chrome Graphit/Gold; Distrikt-Punkte behalten ihre
+      // Welt-Farben. Auf sehr schmalen Screens ausgeblendet.
+      if (minimapRef.current && w > 440) {
+        const mmW = Math.min(150, w * 0.3);
+        const mmH = mmW * (welt.hoehe / welt.breite);
+        const pad = 12;
+        const ox = pad, oy = h - mmH - pad;
+        const sX = mmW / welt.breite, sY = mmH / welt.hoehe;
+        ctx.save();
+        // Panel: Graphit-Grund + Gold-Kontur
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = "rgba(9,11,14,0.9)";
+        ctx.strokeStyle = "rgba(201,167,106,0.5)"; // Gold #c9a76a
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(ox, oy, mmW, mmH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Distrikt-Punkte (Welt-Farben bleiben bunt)
+        for (const d of welt.distrikte) {
+          ctx.fillStyle = d.farbe;
+          ctx.globalAlpha = d.id === "ceo" ? 1 : 0.85;
+          ctx.beginPath();
+          ctx.arc(ox + d.x * sX, oy + d.y * sY, d.id === "ceo" ? 3.4 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        // Sichtfeld (aktueller Kamera-Ausschnitt) — Stahlblau
+        ctx.strokeStyle = "rgba(143,165,174,0.6)"; // #8fa5ae
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ox + cam.x * sX, oy + cam.y * sY, w * sX, h * sY);
+        // Avatar (Gold, dunkel umrandet)
+        ctx.fillStyle = "#e8b339";
+        ctx.beginPath();
+        ctx.arc(ox + av.x * sX, oy + av.y * sY, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(9,11,14,0.9)";
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = "#c9a76a";
+        ctx.font = "8px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("MINIKARTE", ox + 6, oy + 11);
+        ctx.globalAlpha = 1;
+        ctx.restore();
       }
       // Debug-/Test-Handle
       (window as unknown as { __redRealm?: unknown }).__redRealm = {
@@ -430,7 +537,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
 
   /* ---------- CEO-Daten (für den Turm) ---------- */
   const home = offen?.id === "ceo:turm" ? computeHome(db) : null;
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = iso(new Date());
   const offeneQuests = welt.quests.filter((q) => !istEingesammelt(db, heute, q.id));
 
   const questEinsammeln = (m: Mission) => {
@@ -449,6 +556,15 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
             {" "}{welt.bewohner.length} Bewohner · {offeneQuests.filter((q) => q.erfuellt).length} Quests bereit.
             Laufen: Pfeile/WASD oder tippen — ⏎ betritt das nächste Gebäude.
           </p>
+          {/* 🧭 Erkundungs-Fortschritt (Denkfabrik): wie viel der Welt du schon besucht hast. */}
+          {(() => {
+            const f = realmFortschritt(db);
+            return f.gesamt ? (
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.72 }} data-e2e="realm-fortschritt">
+                🧭 {f.besucht}/{f.gesamt} Gebäude erkundet ({f.prozent} %)
+              </p>
+            ) : null;
+          })()}
         </div>
       </section>
 
@@ -469,11 +585,20 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           {([["auto", "🕐"], ["tag", "☀️"], ["nacht", "🌙"]] as const).map(([m, ico]) => (
             <button key={m} className="wow-chip" aria-pressed={zeitModus === m} data-e2e={`realm-zeit-${m}`}
               title={m === "auto" ? "Tag/Nacht folgt der Uhrzeit" : `Immer ${m === "tag" ? "Tag" : "Nacht"}`}
+              aria-label={m === "auto" ? "Tag/Nacht folgt der Uhrzeit" : `Immer ${m === "tag" ? "Tag" : "Nacht"}`}
               onClick={() => zeitWechseln(m)}
               style={{ fontSize: 12, ...(zeitModus === m ? { outline: "2px solid #e8b339" } : {}) }}>
               {ico}
             </button>
           ))}
+          {/* 500er #234: Minikarte an/aus */}
+          <button className="wow-chip" aria-pressed={minimapAn} data-e2e="realm-minimap"
+            title="Minikarte (Distrikte + deine Position) ein-/ausblenden"
+            aria-label="Minikarte ein- oder ausblenden"
+            onClick={minimapWechseln}
+            style={{ fontSize: 12, ...(minimapAn ? { outline: "2px solid #e8b339" } : {}) }}>
+            🗺
+          </button>
           <span style={{ flex: 1 }} />
           {/* neu #30: Uhrzeit-Anzeige (Tag/Nacht-Kontext) */}
           {(() => {
@@ -509,7 +634,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           <div className="wow-card" style={{ position: "absolute", top: 54, right: 12, zIndex: 4, width: 320, maxHeight: "75%", overflowY: "auto", padding: 16 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
               <h3 style={{ margin: 0, flex: 1 }}>{offen.ico} {offen.name}</h3>
-              <button onClick={() => setOffen(null)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setOffen(null)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <p style={{ fontSize: 12.5, opacity: 0.75, margin: "6px 0 10px" }}>{offen.beschreibung}</p>
             {offen.id === "ceo:turm" && home ? (
@@ -547,7 +672,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           <div className="wow-card" style={{ position: "absolute", top: 54, right: 12, zIndex: 4, width: 320, maxHeight: "75%", overflowY: "auto", padding: 16 }}>
             <div style={{ display: "flex", gap: 8 }}>
               <h3 style={{ margin: 0, flex: 1 }}>⚔️ Quest-Log</h3>
-              <button onClick={() => setQuestsOffen(false)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setQuestsOffen(false)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <p style={{ fontSize: 11.5, opacity: 0.6, margin: "4px 0 10px" }}>Echte Tages-Missionen — Einsammeln gibt echtes XP.</p>
             <div style={{ display: "grid", gap: 8 }}>
@@ -582,7 +707,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
                 <strong style={{ color: npc.farbe }}>{npc.name}</strong>
                 <div style={{ fontSize: 11.5, opacity: 0.7 }}>{npc.rolle.slice(0, 80)}…</div>
               </div>
-              <button onClick={() => setNpc(null)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setNpc(null)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <button onClick={() => onNavigate(npc.agentId === "reber" ? "lexis" : "redai")}
               style={{ marginTop: 10, width: "100%", fontWeight: 600 }}>

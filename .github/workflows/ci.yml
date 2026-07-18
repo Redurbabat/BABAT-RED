@@ -1,5 +1,5 @@
 # 🔴 RED CI (Verbesserungsplan Teil 2d): jeder PR und jeder Push auf main
-# muss TypeScript, Lint und Build bestehen — dieselben drei Checks, die
+# muss TypeScript, Unit-Tests, Lint und Build bestehen — dieselben Checks, die
 # laut RED_CONSTITUTION.md vor jedem Merge lokal laufen.
 name: CI
 
@@ -10,11 +10,11 @@ on:
 
 jobs:
   react-app:
-    name: tsc + oxlint + build (app/)
+    name: tsc + unit + oxlint + build (app/)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -25,6 +25,9 @@ jobs:
       - name: TypeScript
         working-directory: app
         run: npx tsc -b
+      - name: Unit-Tests
+        working-directory: app
+        run: npm run test:unit -- --reporter=dot
       - name: Lint (oxlint)
         working-directory: app
         run: npx oxlint .
@@ -36,8 +39,8 @@ jobs:
     name: node --check (js/)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Syntax-Check aller Vanilla-Dateien

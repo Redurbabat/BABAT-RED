@@ -337,11 +337,11 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
     // Jahres-Heatmap (LX-053) echt ist (~8 KB je Sprache, unkritisch)
     if (!s.lernVerlauf) s.lernVerlauf = {};
     s.lernVerlauf[heute] = (s.lernVerlauf[heute] ?? 0) + 1;
-    const grenze = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
+    const grenze = iso(new Date(Date.now() - 400 * 86400000));
     for (const tag of Object.keys(s.lernVerlauf)) if (tag < grenze) delete s.lernVerlauf[tag];
     // Streak: erster Lern-Moment des Tages zählt
     if (s.letzterLerntag !== heute) {
-      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const gestern = iso(new Date(Date.now() - 86400000));
       s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
       s.letzterLerntag = heute;
     }
@@ -367,7 +367,7 @@ export function lexisCoach(db: DB): LernCoach | null {
   const verlauf = s.lernVerlauf ?? {};
   let summe = 0, aktiveTage = 0;
   for (let i = 0; i < 7; i++) {
-    const tag = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const tag = iso(new Date(Date.now() - i * 86400000));
     const n = verlauf[tag] ?? 0;
     summe += n;
     if (n > 0) aktiveTage++;
@@ -402,7 +402,7 @@ export function lexisBonusXp(n: number, code?: string) {
     s.xp += Math.max(0, Math.round(n));
     const heute = isoHeute();
     if (s.letzterLerntag !== heute) {
-      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const gestern = iso(new Date(Date.now() - 86400000));
       s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
       s.letzterLerntag = heute;
     }
@@ -551,4 +551,15 @@ export function lexisStats(db: DB, code?: string): LexisStats {
     xp: s?.xp ?? 0,
     streak: s?.streak ?? 0,
   };
+}
+
+export type LexisNiveauStand = { niveau: LexisNiveau; anzahl: number; gelernt: number; prozent: number };
+export function lexisNiveauLeiter(db: DB, code?: string): LexisNiveauStand[] {
+  const l = leseLexis(db);
+  const woerter = l.sprachen[code ?? l.aktiv]?.woerter ?? [];
+  return (["A1", "A2", "B1", "B2", "C1", "C2"] as LexisNiveau[]).map((niveau) => {
+    const imNiveau = woerter.filter((w) => w.niveau === niveau);
+    const gelernt = imNiveau.filter((w) => w.srsWdh !== undefined).length;
+    return { niveau, anzahl: imNiveau.length, gelernt, prozent: imNiveau.length ? Math.round((gelernt / imNiveau.length) * 100) : 0 };
+  });
 }

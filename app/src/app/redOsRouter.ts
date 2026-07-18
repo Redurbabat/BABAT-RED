@@ -66,6 +66,7 @@ const VALID_SPACES: SpaceId[] = [
   "survival",
   "verbunden",
   "digitaltwin",
+  "weltkarte",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -93,6 +94,12 @@ const VALID_TABS: TabId[] = [
   "auto",
   "erinnerungen",
   "kalender",
+  "kalenderheute",
+  "kalenderwoche",
+  "kalendermonat",
+  "kalenderagenda",
+  "kalenderjahr",
+  "kalenderanalyse",
   "baustelle",
   "schule",
   "sprachen",
@@ -169,6 +176,7 @@ const VALID_TABS: TabId[] = [
   "verbunden",
   "digitaltwin",
   "reasoning",
+  "zweitgehirn",
   "memoryrank",
   "dna",
   "verbindungen",
@@ -192,9 +200,11 @@ const VALID_TABS: TabId[] = [
   "ops",
   "trust",
   "conductor",
+  "loop",
   "redos",
   "redmax",
   "skills",
+  "toolcall",
   "realm",
   "autokarten",
   "zeitkapsel",
@@ -260,9 +270,12 @@ const VALID_TABS: TabId[] = [
   "kontrolle",
   "diagnose",
   "board",
+  "datenbank",
   "reader",
+  "sprachpakete",
   "audionotiz",
   "music",
+  "weltkarte",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

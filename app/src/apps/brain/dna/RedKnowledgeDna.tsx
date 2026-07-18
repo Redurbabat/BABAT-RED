@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueKnowledgeDna, type Trend } from "./services/KnowledgeDnaService";
+import { sanitizeHtml } from "../../../utils/sanitize";
 
 /* ============================================================
  * 🧬 RED Knowledge DNA — dein abgeleitetes Denk-Profil.
@@ -10,9 +11,9 @@ import { baueKnowledgeDna, type Trend } from "./services/KnowledgeDnaService";
  * Grundstein für den Digital Twin. Alles lokal aus deinen Notizen abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 const TREND_ICON: Record<Trend, string> = { wachsend: "📈", stabil: "▬", abklingend: "📉" };
-const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#f472b6" };
+const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#c9a76a" };
 
 export function RedKnowledgeDna({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -36,7 +37,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
         {/* So denkst du */}
         <div className="wow-card" style={{ padding: 16, marginBottom: 14, borderLeft: `3px solid ${AKZENT}` }}>
           <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.6, marginBottom: 4 }}>SO DENKST DU</div>
-          <div style={{ fontSize: 15, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: fett(dna.zusammenfassung) }} />
+          <div style={{ fontSize: 15, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(fett(dna.zusammenfassung)) }} />
           <div style={{ display: "flex", gap: 14, marginTop: 10, flexWrap: "wrap", fontSize: 12, opacity: 0.7 }}>
             <span>🧠 {dna.gesamt} Notizen</span>
             <span>🔗 {dna.verbindungen} Verbindungen</span>
@@ -57,7 +58,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
                       <span style={{ opacity: 0.55 }}>{t.anzahl}</span>
                     </div>
                     <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${Math.max(6, (t.gewicht / maxThema) * 100)}%`, background: `linear-gradient(90deg, ${AKZENT}, #f472b6)` }} />
+                      <div style={{ height: "100%", width: `${Math.max(6, (t.gewicht / maxThema) * 100)}%`, background: AKZENT }} />
                     </div>
                   </div>
                 ))}
@@ -78,7 +79,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 3 }}>
                         <span>{s.label}</span><span style={{ opacity: 0.6 }}>{s.anteil} %</span>
                       </div>
-                      <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                      <div role="progressbar" aria-valuenow={Math.round(s.anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Themen-Anteil" style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
                         <div style={{ height: "100%", width: `${s.anteil}%`, background: AKZENT }} />
                       </div>
                     </div>

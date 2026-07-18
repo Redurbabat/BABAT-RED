@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { glaettung, hash } from "../../../../utils/canvas";
+import { iso } from "../../../../utils/date";
 import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../../database/schema";
 import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
@@ -102,7 +103,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
     if (!ctx) return;
 
     /* ---------- Daten → Inseln + Sterne (deterministisch) ---------- */
-    const heuteIso = new Date().toISOString().slice(0, 10);
+    const heuteIso = iso(new Date());
     const statusVon = (w: LexisWort): KarteStern["status"] => {
       if (w.srsWdh === undefined) return "neu";
       return (!w.srsFaellig || w.srsFaellig <= heuteIso) ? "faellig" : "gelernt";
@@ -339,6 +340,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
         </span>
       </div>
       <canvas ref={canvasRef} data-wissenskarte="1"
+        role="img" aria-label="Wissenskarte: Themen-Inseln mit deinen Wörtern als Sternen"
         style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 14, background: "radial-gradient(ellipse at 50% 40%, rgba(14,22,44,0.9), rgba(5,8,18,0.95))" }} />
       <p style={{ fontSize: 11, opacity: 0.5, margin: 0 }}>
         Inseln = Themen (Größe = Wortzahl, grüner Ring = Lernfortschritt) ·

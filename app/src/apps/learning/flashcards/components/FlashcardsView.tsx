@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Flashcard } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
@@ -10,6 +11,10 @@ import {
 import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
 import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
 import { KartenText } from "./KartenText";
+import { KartenTabelle } from "./KartenTabelle";
+import { KartenGalerie } from "./KartenGalerie";
+import { KartenBoard } from "./KartenBoard";
+import { KartenTippQuiz } from "./KartenTippQuiz";
 import { liesDateiAlsText } from "../../../../utils/portabel";
 
 /* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
@@ -37,6 +42,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [tagsText, setTagsText] = useState(""); // 500er #193
   const [tagFilter, setTagFilter] = useState(""); // 500er #193
   const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board" | "quiz">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board) + Tipp-Quiz
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -92,9 +98,24 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
     setFlipped(false);
   }
 
+  // Aus der Tabelle in den klassischen Kartenstapel springen (vorhandener Weg):
+  // Fach-Filter setzen und zur Karte blättern. Gemeisterte liegen im Archiv →
+  // dort gibt es keinen Stapel-Sprung (die Tabelle blendet den Button dafür aus).
+  function oeffneImStapel(k: Flashcard) {
+    if (istGemeistert(k)) return;
+    const filter = k.fachId ? k.fachId : "alle";
+    const liste = (filter === "alle" ? db.flashcards : db.flashcards.filter((c) => c.fachId === filter)).filter((c) => !istGemeistert(c));
+    const i = liste.findIndex((c) => c.id === k.id);
+    setFachFilter(filter);
+    setTagFilter("");
+    setIdx(i < 0 ? 0 : i);
+    setFlipped(false);
+    setAnsicht("karten");
+  }
+
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#67e8f9" />
+      <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Learning</p>
@@ -105,9 +126,33 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         </div>
       </section>
 
+      {/* Ansicht-Umschalter (additiv): klassischer Kartenstapel ⇄ Notion-artige Ansichten */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="group" aria-label="Ansicht wählen">
+        <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"}
+          onClick={() => setAnsicht("karten")}>🃏 Karten</button>
+        <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"}
+          onClick={() => setAnsicht("tabelle")}>▤ Tabelle</button>
+        <button className={`wow-chip${ansicht === "galerie" ? " active" : ""}`} aria-pressed={ansicht === "galerie"}
+          onClick={() => setAnsicht("galerie")}>🖼 Galerie</button>
+        <button className={`wow-chip${ansicht === "board" ? " active" : ""}`} aria-pressed={ansicht === "board"}
+          onClick={() => setAnsicht("board")}>📋 Board</button>
+        <button className={`wow-chip${ansicht === "quiz" ? " active" : ""}`} aria-pressed={ansicht === "quiz"}
+          onClick={() => setAnsicht("quiz")}>⌨️ Tipp-Quiz</button>
+      </div>
+
+      {ansicht === "tabelle" ? (
+        <KartenTabelle onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "galerie" ? (
+        <KartenGalerie onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "board" ? (
+        <KartenBoard onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "quiz" ? (
+        <KartenTippQuiz karten={cards} />
+      ) : (
+      <>
       {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}
       <div style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: 16 }}>
-        <button onClick={() => setBibOffen((v) => !v)}
+        <button onClick={() => setBibOffen((v) => !v)} aria-expanded={bibOffen}
           style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 0, textAlign: "left" }}>
           <h3 style={{ margin: 0, flex: 1 }}>📚 Karten-Bibliothek ({bibliothekGesamt()} Karten, {KARTEN_PAKETE.length} Fächer)</h3>
           <span>{bibOffen ? "▲" : "▼"}</span>
@@ -178,12 +223,12 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       {/* Fach-Filter */}
       {faecherMitKarten.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <button className={`wow-chip${fachFilter === "alle" ? " active" : ""}`}
+          <button className={`wow-chip${fachFilter === "alle" ? " active" : ""}`} aria-pressed={fachFilter === "alle"}
             onClick={() => { setFachFilter("alle"); setIdx(0); setFlipped(false); }}>
             Alle ({db.flashcards.length})
           </button>
           {faecherMitKarten.map((f) => (
-            <button key={f.id} className={`wow-chip${fachFilter === f.id ? " active" : ""}`}
+            <button key={f.id} className={`wow-chip${fachFilter === f.id ? " active" : ""}`} aria-pressed={fachFilter === f.id}
               style={{ borderColor: f.color }}
               onClick={() => { setFachFilter(f.id); setIdx(0); setFlipped(false); }}>
               {f.name} ({db.flashcards.filter((c) => c.fachId === f.id).length})
@@ -197,7 +242,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} data-e2e="tag-filter">
           <span style={{ fontSize: 12, opacity: 0.7 }}>🏷</span>
           {alleTags.map((t) => (
-            <button key={t} className={`wow-chip${tagFilter === t ? " active" : ""}`}
+            <button key={t} className={`wow-chip${tagFilter === t ? " active" : ""}`} aria-pressed={tagFilter === t}
               onClick={() => { setTagFilter(tagFilter === t ? "" : t); setIdx(0); setFlipped(false); }}>
               #{t}
             </button>
@@ -207,14 +252,14 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
-        <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
-        <textarea placeholder="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
+        <input placeholder="Vorderseite (Frage)" aria-label="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
+        <textarea placeholder="Rückseite (Antwort)" aria-label="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <select value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label="Bild-Emoji" data-e2e="karte-emoji-wahl">
             <option value="">Ohne Emoji</option>
             {KARTEN_EMOJIS.map((em) => <option key={em} value={em}>{em}</option>)}
           </select>
-          <input placeholder="Tags (Komma-getrennt)" value={tagsText} onChange={(e) => setTagsText(e.target.value)} data-e2e="karte-tags-input" />
+          <input placeholder="Tags (Komma-getrennt)" aria-label="Tags" value={tagsText} onChange={(e) => setTagsText(e.target.value)} data-e2e="karte-tags-input" />
         </div>
         <button onClick={handleAdd}>＋ Karte hinzufügen</button>
       </div>
@@ -223,6 +268,11 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <div
             onClick={() => setFlipped(!flipped)}
+            role="button"
+            tabIndex={0}
+            aria-pressed={flipped}
+            aria-label="Karte umdrehen"
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(!flipped); } }}
             style={{
               minHeight: 140,
               borderRadius: 18,
@@ -234,7 +284,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
               fontSize: 18,
               fontWeight: 700,
               cursor: "pointer",
-              background: flipped ? "linear-gradient(135deg,#d62976,#4f5bd5)" : "var(--panel-2)",
+              background: flipped ? "linear-gradient(135deg,#2a251c,#1c1f27)" : "var(--panel-2)",
               color: flipped ? "#fff" : "var(--text-c)",
             }}
           >
@@ -248,7 +298,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
             <button onClick={() => { setIdx(Math.max(0, idx - 1)); setFlipped(false); }}>◀ Zurück</button>
             <span>{idx + 1} / {cards.length}</span>
             <button onClick={() => { setIdx(Math.min(cards.length - 1, idx + 1)); setFlipped(false); }}>Weiter ▶</button>
-            <button onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }}>🔀</button>
+            <button onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }} aria-label="Zufällige Karte" title="Zufällige Karte">🔀</button>
           </div>
         </div>
       )}
@@ -274,13 +324,13 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                   aria-label="Tags bearbeiten" title="Tags bearbeiten" data-e2e="karte-tags-edit">🏷</button>
                 <button onClick={() => { update(tauscheFlashcard(c.id)); setFlipped(false); }}
                   aria-label="Vorder- und Rückseite tauschen" title="Vorder- und Rückseite tauschen" data-e2e="karte-tauschen">⇄</button>
-                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen" title="Karte löschen">✕</button>
               </div>
               {editTags?.id === c.id && (
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <input value={editTags.text} onChange={(e) => setEditTags({ id: c.id, text: e.target.value })}
-                    placeholder="Tags (Komma-getrennt)" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
-                  <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern">✓</button>
+                    placeholder="Tags (Komma-getrennt)" aria-label="Tags" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
+                  <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern" aria-label="Tags speichern" title="Tags speichern">✓</button>
                 </div>
               )}
             </div>
@@ -299,7 +349,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                   <div style={{ fontWeight: 600 }}>{c.emoji ? `${c.emoji} ` : ""}{c.front}</div>
                   <div style={{ fontSize: 12, opacity: 0.7 }}>S {Math.round(c.fsrsS ?? c.srsIntervall ?? 0)} Tage</div>
                 </div>
-                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen" title="Karte löschen">✕</button>
               </div>
             ))}
           </div>
@@ -307,6 +357,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       )}
 
       {cards.length === 0 && <p>🃏 Noch keine Lernkarten. Erstelle deine erste Karte oben!</p>}
+      </>
+      )}
     </div>
   );
 }

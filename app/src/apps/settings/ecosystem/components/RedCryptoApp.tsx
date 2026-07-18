@@ -72,7 +72,7 @@ export function RedCryptoApp({ spaceId, onBack }: { spaceId: string; onBack: () 
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <strong style={{ fontSize: 16, color: farbe }}>{String(c.fields.symbol)}</strong>
                         <span style={{ fontSize: 14, fontWeight: 700 }}>CHF {wert.toLocaleString("de-CH", { maximumFractionDigits: 2 })}</span>
-                        <button onClick={() => removeRecord(spaceId, c.id)} aria-label="Löschen" style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16 }}>✕</button>
+                        <button onClick={() => removeRecord(spaceId, c.id)} aria-label="Löschen" title="Löschen" style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16 }}>✕</button>
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                         <label style={{ fontSize: 12, opacity: 0.7 }}>Bestand

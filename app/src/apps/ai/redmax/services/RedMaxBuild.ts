@@ -52,7 +52,17 @@ async function generiereDatei(db: DB, pfad: string, auftrag: string): Promise<st
   const frage = `Neue Datei: ${pfad}\nAufgabe: ${auftrag}\nGib die komplette Datei in EINEM Codeblock.`;
   const antwort = await ollamaEinzelAnfrage(db, system, frage);
   const code = extrahiereCode(antwort);
-  return code ?? (antwort.trim() ? antwort.trim() : null);
+  if (code) return code;
+  // Kein Codeblock: nur akzeptieren, wenn die Roh-Antwort wenigstens nach Code aussieht —
+  // sonst landet Erklär-Prosa („Gerne! Hier ist...") als Inhalt in einer .ts-Datei.
+  const roh = antwort.trim();
+  return roh && siehtAusWieCode(roh) ? roh : null;
+}
+
+/** Grobe Heuristik: enthält der Text typische Code-Zeichen statt reiner Prosa? */
+export function siehtAusWieCode(text: string): boolean {
+  const kopf = text.slice(0, 400);
+  return /[{};=]|=>|<\/|^\s*(import|export|function|const|class|def|#include|package|use )/m.test(kopf);
 }
 
 /** EINEN Schritt ausführen: generieren → verifizieren → sicher schreiben (Snapshot). */
@@ -103,23 +113,36 @@ export async function verifySignale(root: FsDirHandle): Promise<ScanBefund> {
   return baueScan(root, baum);
 }
 
+export interface RollbackErgebnis {
+  zurueckgesetzt: number;
+  /** Pfade, deren Rollback fehlschlug — diese Dateien sind jetzt evtl. inkonsistent
+   * und der Nutzer muss es wissen, statt dass es still verschluckt wird. */
+  fehlgeschlagen: string[];
+}
+
 /** Rollback eines Runs: bearbeitete Dateien auf den Snapshot zurücksetzen,
- * neu erstellte Dateien löschen. Rein lokal, über die Backup-Kette. */
-export async function rollbackRun(root: FsDirHandle, schritte: RedMaxSchritt[]): Promise<number> {
+ * neu erstellte Dateien löschen. Rein lokal, über die Backup-Kette.
+ * Einzelne Fehler blockieren den Rest nicht, werden aber gemeldet. */
+export async function rollbackRun(root: FsDirHandle, schritte: RedMaxSchritt[]): Promise<RollbackErgebnis> {
   let n = 0;
+  const fehlgeschlagen: string[] = [];
   for (const s of schritte) {
     if (s.status !== "ok" || !s.pfad) continue;
     try {
-      if (s.werkzeug === "create") {
-        await sichereLoesche(root, s.pfad);
-        n++;
-      } else if (s.versionId) {
+      // Am REALEN FS-Effekt entscheiden, nicht am Planner-Feld `werkzeug`:
+      // Gibt es einen Snapshot (versionId), existierte die Datei vorher → RESTAURIEREN
+      // (nie löschen, sonst Datenverlust bei „create über bestehende Datei"). Nur eine
+      // wirklich NEU angelegte Datei (erstellt || create ohne Snapshot) wird gelöscht.
+      if (s.versionId) {
         await wiederherstelleVersion(root, s.versionId, s.pfad);
+        n++;
+      } else if (s.erstellt || s.werkzeug === "create") {
+        await sichereLoesche(root, s.pfad);
         n++;
       }
     } catch {
-      /* einzelne Rollbacks dürfen den Rest nicht blockieren */
+      fehlgeschlagen.push(s.pfad);
     }
   }
-  return n;
+  return { zurueckgesetzt: n, fehlgeschlagen };
 }

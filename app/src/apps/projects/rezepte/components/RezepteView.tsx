@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFocusTrap } from "../../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { Rezept } from "../../../../database/schema";
 import { addRezept, deleteRezept } from "../services/RezepteService";
+import { RezepteTabelle } from "./RezepteTabelle";
 
 interface RezepteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -18,6 +20,15 @@ export function RezepteView({ showToast }: RezepteViewProps) {
   const [zutaten, setZutaten] = useState("");
   const [anleitung, setAnleitung] = useState("");
   const [detail, setDetail] = useState<Rezept | null>(null);
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
+  // ♿ Fokus-Falle + Esc für den Rezept-Detail-Dialog.
+  const detailRef = useFocusTrap<HTMLDivElement>(!!detail);
+  useEffect(() => {
+    if (!detail) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDetail(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail]);
 
   function handleAdd() {
     if (!name) {
@@ -51,20 +62,22 @@ export function RezepteView({ showToast }: RezepteViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neues Rezept</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="z.B. Pasta Bolognese" value={name} onChange={(e) => setName(e.target.value)} />
-          <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 140 }} />
+          <input placeholder="z.B. Pasta Bolognese" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 140 }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder="Portionen" value={port} onChange={(e) => setPort(e.target.value)} style={{ maxWidth: 120 }} />
-          <input type="number" placeholder="Zeit (Min)" value={zeit} onChange={(e) => setZeit(e.target.value)} style={{ maxWidth: 130 }} />
+          <input type="number" placeholder="Portionen" aria-label="Portionen" value={port} onChange={(e) => setPort(e.target.value)} style={{ maxWidth: 120 }} />
+          <input type="number" placeholder="Zeit (Min)" aria-label="Zeit in Minuten" value={zeit} onChange={(e) => setZeit(e.target.value)} style={{ maxWidth: 130 }} />
         </div>
         <textarea
+          aria-label="Zutaten"
           placeholder="Zutaten (eine pro Zeile)"
           value={zutaten}
           onChange={(e) => setZutaten(e.target.value)}
           style={{ minHeight: 60, width: "100%", marginBottom: 8 }}
         />
         <textarea
+          aria-label="Zubereitung"
           placeholder="Zubereitung"
           value={anleitung}
           onChange={(e) => setAnleitung(e.target.value)}
@@ -73,19 +86,30 @@ export function RezepteView({ showToast }: RezepteViewProps) {
         <button onClick={handleAdd}>＋ Rezept speichern</button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
-        {db.rezepte.map((r) => (
-          <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => setDetail(r)}>
-            <h3 style={{ marginTop: 0 }}>🍳 {r.name}</h3>
-            <div style={{ fontSize: 12, opacity: 0.7 }}>
-              {r.kat && <span>{r.kat} </span>}
-              {r.port && <span>{r.port} Port. </span>}
-              {r.zeit && <span>⏱️ {r.zeit}min</span>}
+      {db.rezepte.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+        </div>
+      )}
+
+      {ansicht === "tabelle" ? (
+        <RezepteTabelle rezepte={[...db.rezepte]} /* frische Identität: Store mutiert in place */ onOpen={setDetail} onDelete={handleDelete} />
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
+          {db.rezepte.map((r) => (
+            <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => setDetail(r)}>
+              <h3 style={{ marginTop: 0 }}>🍳 {r.name}</h3>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>
+                {r.kat && <span>{r.kat} </span>}
+                {r.port && <span>{r.port} Port. </span>}
+                {r.zeit && <span>⏱️ {r.zeit}min</span>}
+              </div>
+              <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }} aria-label="Löschen" title="Löschen">🗑️</button>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }}>🗑️</button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {db.rezepte.length === 0 && <p>🍳 Noch keine Rezepte.</p>}
 
@@ -94,10 +118,10 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}
           onClick={() => setDetail(null)}
         >
-          <div style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
+          <div ref={detailRef} role="dialog" aria-modal="true" aria-label={`Rezept ${detail.name}`} style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ margin: 0 }}>🍳 {detail.name}</h2>
-              <button onClick={() => setDetail(null)}>✕</button>
+              <button onClick={() => setDetail(null)} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <div style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
               {detail.kat && <span>{detail.kat} </span>}

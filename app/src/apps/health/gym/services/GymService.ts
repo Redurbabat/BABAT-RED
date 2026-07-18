@@ -54,3 +54,15 @@ export function bestwert(db: DB, uebungId: string): GymLog | null {
     l.gewicht * (1 + l.wdh / 30) > best.gewicht * (1 + best.wdh / 30) ? l : best,
   );
 }
+
+export function gymWochenStatistik(db: DB) {
+  const start = new Date();
+  start.setDate(start.getDate() - 6);
+  const ab = iso(start);
+  const logs = leseGymLogs(db).filter((log) => log.datum >= ab);
+  const einheiten = new Set(logs.map((log) => log.datum)).size;
+  const saetze = logs.reduce((sum, log) => sum + log.saetze, 0);
+  const volumen = logs.reduce((sum, log) => sum + log.gewicht * log.wdh * log.saetze, 0);
+
+  return { einheiten, saetze, volumen: Math.round(volumen) };
+}

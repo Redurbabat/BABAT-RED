@@ -125,7 +125,7 @@ function UnlockVault({
         <input
           type="password"
           autoComplete="current-password"
-          placeholder="Master-Passwort"
+          placeholder="Master-Passwort" aria-label="Master-Passwort"
           value={pw}
           onChange={(e) => setPw(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") entsperren(); }}
@@ -224,18 +224,18 @@ function VaultUnlocked({
 
       <h3>Eintrag hinzufügen</h3>
       <div style={{ marginBottom: 6 }}>
-        <input placeholder="Dienst / App (z.B. Instagram)" value={srv} onChange={(e) => setSrv(e.target.value)} />
+        <input placeholder="Dienst / App (z.B. Instagram)" aria-label="Dienst / App" value={srv} onChange={(e) => setSrv(e.target.value)} />
       </div>
       <div style={{ marginBottom: 6 }}>
-        <input placeholder="Benutzername / E-Mail" value={usr} onChange={(e) => setUsr(e.target.value)} />
+        <input placeholder="Benutzername / E-Mail" aria-label="Benutzername / E-Mail" value={usr} onChange={(e) => setUsr(e.target.value)} />
       </div>
       <div style={{ marginBottom: 6, display: "flex", gap: 8 }}>
-        <input type={showPw ? "text" : "password"} placeholder="Passwort" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <button aria-label="Passwort anzeigen" onClick={() => setShowPw((s) => !s)}>👁️</button>
+        <input type={showPw ? "text" : "password"} placeholder="Passwort" aria-label="Passwort" value={pw} onChange={(e) => setPw(e.target.value)} />
+        <button aria-label="Passwort anzeigen" title="Passwort anzeigen" aria-pressed={showPw} onClick={() => setShowPw((s) => !s)}>👁️</button>
         <button onClick={() => { setPw(generatePassword(16)); setShowPw(true); }}>🎲 Generieren</button>
       </div>
       <div style={{ marginBottom: 6 }}>
-        <input placeholder="Notiz (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input placeholder="Notiz (optional)" aria-label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       <button onClick={speichern}>＋ Verschlüsselt speichern</button>
 
@@ -256,7 +256,7 @@ function VaultUnlocked({
           )}
           <table>
             <thead>
-              <tr><th>Dienst</th><th>Benutzer</th><th>Passwort</th><th></th></tr>
+              <tr><th scope="col">Dienst</th><th scope="col">Benutzer</th><th scope="col">Passwort</th><th scope="col"></th></tr>
             </thead>
             <tbody>
               {eintraege.map((p) => (
@@ -268,10 +268,10 @@ function VaultUnlocked({
                   <td>{p.usr || ""}</td>
                   <td>
                     <span style={{ fontFamily: "monospace" }}>{revealed[p.id] ?? "••••••••"}</span>{" "}
-                    <button aria-label="Passwort anzeigen" onClick={() => reveal(p)}>{revealed[p.id] ? "🙈" : "👁️"}</button>{" "}
-                    <button aria-label="Passwort kopieren" onClick={() => copy(p)}>📋</button>
+                    <button aria-label="Passwort anzeigen" title="Passwort anzeigen" onClick={() => reveal(p)}>{revealed[p.id] ? "🙈" : "👁️"}</button>{" "}
+                    <button aria-label="Passwort kopieren" title="Passwort kopieren" onClick={() => copy(p)}>📋</button>
                   </td>
-                  <td><button aria-label="Zugang löschen" onClick={() => loeschen(p.id)}>✕</button></td>
+                  <td><button aria-label="Zugang löschen" title="Zugang löschen" onClick={() => loeschen(p.id)}>✕</button></td>
                 </tr>
               ))}
             </tbody>

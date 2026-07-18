@@ -44,7 +44,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#7dd3fc" />
+      <AuroraBackground accent="#c9a76a" />
       {/* Kopf */}
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
@@ -86,6 +86,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={i}
                 onClick={() => onNavigate("kalender")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("kalender"); } }}
+                aria-label={`${e.title} — im Kalender öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.upcoming.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.title}</span>
@@ -105,6 +109,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={ha.id}
                 onClick={() => onNavigate("schule")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
+                aria-label={`Hausaufgabe ${ha.titel} — in Schule öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.hausaufgaben.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -128,6 +136,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={p.id}
                 onClick={() => onNavigate("schule")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
+                aria-label={`Prüfung ${p.titel} — in Schule öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.pruefungen.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span>{p.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {p.fachName}</span></span>
@@ -145,7 +157,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           <div style={{ fontSize: 26, fontWeight: 650 }}>
             {h.produktiv.score} <span style={{ color: "var(--muted-c)", fontSize: 15, fontWeight: 500 }}>/ 100</span> {h.produktiv.emoji}
           </div>
-          <div style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
+          <div role="progressbar" aria-valuenow={Math.round(h.produktiv.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Produktivität" style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
             <div style={{ height: 6, width: `${h.produktiv.score}%`, background: "var(--accent-c)", borderRadius: 99, transition: "width .4s ease" }} />
           </div>
           <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
@@ -156,7 +168,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           <div style={panelTitle}>📝 Schnell-Notiz</div>
           <textarea
             defaultValue={db.schnellNotiz || ""}
-            placeholder="Gedanken, Ideen, To-Do…"
+            placeholder="Gedanken, Ideen, To-Do…" aria-label="Schnell-Notiz"
             style={{ width: "100%", minHeight: 84, resize: "vertical" }}
             onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
           />
@@ -209,6 +221,10 @@ function TimelineWidget({
                 <div
                   key={i}
                   onClick={() => onNavigate(it.tab)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate(it.tab); } }}
+                  aria-label={`${it.text} öffnen`}
                   style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: "pointer", fontSize: 13 }}
                 >
                   <span style={{ flexShrink: 0 }}>{it.icon}</span>

@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { berechneZins } from "./services/CompoundService";
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedCompound({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();

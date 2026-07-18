@@ -1,9 +1,96 @@
 import { useState } from "react";
-import type { DB } from "../../../../database/schema";
-import { SCHWACH_SCHWELLE, addEdge, getWeakNodes, kantenVorschlaege, verknuepfePruefung } from "../services/LexisGraphService";
+import type { DB, LexisGraphNodeTyp } from "../../../../database/schema";
+import { SCHWACH_SCHWELLE, addEdge, getEdges, getNodes, getWeakNodes, kantenVorschlaege, verknuepfePruefung } from "../services/LexisGraphService";
+import { graphKennzahlen, schluesselKnoten } from "../services/GraphMetrikService";
 
 /* Zusatz-Panels des Lern-Graphen (LX-012 Schwächen · LX-014 Prüfungs-Verknüpfung).
  * Eigene Datei, damit RedLexisGraph.tsx schlank bleibt (REGEL 10). */
+
+/* Gold-Graphit-Palette (RED Visual Standard) — bewusst kein Neon. */
+const GOLD = "#c9a76a";
+const STAHL = "#8fa5ae";
+const ZIEGEL = "#b5675f";
+const GRUEN = "#3fb950";
+
+const TYP_KURZ: Record<LexisGraphNodeTyp, string> = {
+  konzept: "Konzepte", vokabel: "Vokabeln", grammatik: "Grammatik", lektion: "Lektionen",
+  pruefung: "Prüfungen", thema: "Themen", faehigkeit: "Fähigkeiten", lernziel: "Lernziele",
+};
+
+/** Kleine Kennzahl-Kachel (Zahl groß, Etikett klein). */
+function Kachel({ zahl, etikett, farbe }: { zahl: number | string; etikett: string; farbe?: string }) {
+  return (
+    <div style={{ minWidth: 78, padding: "6px 12px", borderRadius: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+      <div style={{ fontSize: 18, fontWeight: 700, color: farbe ?? "inherit", lineHeight: 1.1 }}>{zahl}</div>
+      <div style={{ fontSize: 10.5, opacity: 0.6, marginTop: 2 }}>{etikett}</div>
+    </div>
+  );
+}
+
+/** 📊 Netz-Kennzahlen (rein ableitend): Struktur des Lern-Graphen auf einen
+ * Blick — Größe, Grundlagen/Ziele, Voraussetzungs-Tiefe, gemeistert-Anteil,
+ * Typ-Verteilung, isolierte Knoten und die Schlüssel-Themen mit dem größten
+ * Frei-schalt-Hebel. Klick auf ein Schlüssel-Thema öffnet den Knoten. */
+export function KennzahlenPanel({ db, onOeffne }: {
+  db: DB;
+  onOeffne: (nodeId: string) => void;
+}) {
+  const [offen, setOffen] = useState(false);
+  if (getNodes(db).length === 0) return null;
+  const k = offen ? graphKennzahlen(db) : null;
+  const schluessel = offen ? schluesselKnoten(getNodes(db), getEdges(db), 4) : [];
+  return (
+    <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="kennzahlen">
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} data-e2e="kennzahlen-toggle"
+        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit", fontWeight: 600, fontSize: 12.5 }}>
+        📊 Netz-Kennzahlen {offen ? "▾" : "▸"}
+      </button>
+      {offen && k && (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Kachel zahl={k.knoten} etikett="Knoten" farbe={GOLD} />
+            <Kachel zahl={k.kanten} etikett="Kanten" farbe={STAHL} />
+            <Kachel zahl={k.wurzeln} etikett="Grundlagen" />
+            <Kachel zahl={k.blaetter} etikett="Ziele" />
+            <Kachel zahl={k.maxTiefe} etikett="max. Tiefe" />
+            <Kachel zahl={`${k.gemeistertProzent} %`} etikett="gemeistert" farbe={GRUEN} />
+          </div>
+
+          <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {(Object.entries(k.nachTyp) as [LexisGraphNodeTyp, number][])
+              .filter(([, n]) => n > 0)
+              .sort((a, b) => b[1] - a[1])
+              .map(([typ, n]) => (
+                <span key={typ} className="wow-chip" style={{ fontSize: 11 }}>{TYP_KURZ[typ]} · {n}</span>
+              ))}
+          </div>
+
+          {schluessel.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <div style={{ fontSize: 11.5, opacity: 0.7, marginBottom: 4 }}>
+                🔑 Schlüssel-Themen <span style={{ opacity: 0.7 }}>(schalten am meisten frei)</span>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {schluessel.map(({ node, schaltetFrei }) => (
+                  <button key={node.id} className="wow-chip" data-e2e="schluessel-knoten" style={{ cursor: "pointer", borderColor: GOLD }}
+                    onClick={() => onOeffne(node.id)} title={`Öffnet ${schaltetFrei} weitere Bausteine`}>
+                    {node.title} · +{schaltetFrei}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {k.isolierte > 0 && (
+            <div style={{ marginTop: 10, fontSize: 11.5, color: ZIEGEL }} data-e2e="kennzahlen-isoliert">
+              🏝 {k.isolierte} Knoten ohne Verbindung — über den Filter „🏝 hängend" findest du sie zum Verknüpfen.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** LX-012: angefangene, aber schwache Knoten (0 < mastery < 50) — gezielt üben. */
 export function SchwaechePanel({ db, onOeffne, onUeben }: {
@@ -40,7 +127,7 @@ export function VorschlaegePanel({ db, update, showToast }: {
   const vorschlaege = offen ? kantenVorschlaege(db, 5) : [];
   return (
     <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="vorschlaege">
-      <button onClick={() => setOffen(!offen)} data-e2e="vorschlaege-toggle"
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} data-e2e="vorschlaege-toggle"
         style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit", fontWeight: 600, fontSize: 12.5 }}>
         🔗 Kanten-Vorschläge {offen ? "▾" : "▸"}
       </button>
@@ -71,7 +158,7 @@ export function PruefungPanel({ db, zielId, update, showToast }: {
   if (pruefungen.length === 0) return null;
   return (
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-      <select value={wahl} onChange={(e) => setWahl(e.target.value)} data-e2e="pruefung-wahl"
+      <select value={wahl} onChange={(e) => setWahl(e.target.value)} data-e2e="pruefung-wahl" aria-label="Prüfung verknüpfen"
         style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, maxWidth: 240 }}>
         <option value="">🧪 Prüfung verknüpfen …</option>
         {pruefungen.map((p) => <option key={p.id} value={p.id}>{p.titel} ({p.date.slice(0, 10)})</option>)}

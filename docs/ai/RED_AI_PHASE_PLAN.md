@@ -41,25 +41,85 @@ Ehrlicher Ist-Stand vor dieser Welle — was real ist vs. was aspirational aussa
    in `sucheNotizen`, dependency-frei, kein Server/Vektorspeicher. Grundlage für spätere
    Memory-Fakten-Suche und RAG-Kontext-Auswahl. PR #333.
 
-## Nächste Wellen (priorisiert, nicht committed — Vorschlag)
+## Welle 38 (Branch `redai/welle38`, NICHT auf main — Nutzer-Vorgabe) — erledigt
 
-1. **RAG-Kontext-Auswahl statt Recency-Dump**: `MemoryService.baueKontext` nutzt `sucheRelevant`
-   auf `langzeit`-Fakten + `kurzzeit`-Events gegen die aktuelle Nutzerfrage, statt blind die
-   letzten 10 Events + alle Fakten einzufügen — kleinerer, relevanterer Kontext, weniger Tokens.
-2. **Echtes JSON-Schema-Tool-Calling**: `ollamaChat`/`openaiChat`/`anthropicChat` um einen
-   optionalen `tools`-Parameter erweitern (OpenAI `tools`/Anthropic `tools`-Block), `ToolRegistry`
-   als Schema-Quelle statt nur UI-Katalog. Größere, invasive Änderung — eigene Welle,
-   erst Design-Review (betrifft alle 3 Provider-Adapter).
-3. **MemorySucheService** (`sucheAlles`) auf `sucheRelevant` umstellen (aktuell AND-Substring
-   über alle Wörter — funktioniert, aber keine Rangfolge bei vielen Treffern).
-4. **Vitest für die Service-Schicht**: erster Unit-Test-Runner, beginnend mit den neu
-   gehärteten Choke-Points (`mitRetry`, `ziehPlan`, `sucheRelevant`) — bewusste
-   Abweichung vom „nichts auf Vorrat"-Prinzip, weil Null-Testabdeckung an den
-   KI-Choke-Points ein Risiko ist, keine Bequemlichkeit. Braucht kurze Nutzer-Rückfrage
-   (neue Dependency) vor der Umsetzung, auch unter RED REDUR (Architekturentscheid).
-5. **RedCeoService robuster**: aktuell 1-Runden-Beratung ohne Iteration; ein zweiter
-   Beratungs-Durchgang bei 🔴-Verdikt (die anderen Rollen sehen das Blocker-Urteil und
-   dürfen widersprechen) wäre echte Selbstkorrektur statt nur Ampel-Anzeige.
-6. **Fehler-Taxonomie am `kiChat`**: aktuell werden alle Fehler als generische `Error`
-   geworfen; ein `KiFehler`-Typ (network/auth/model/empty) würde Callern (RED MAX, Agenten-
-   Chat) gezielteres Verhalten erlauben (z. B. nur bei `network` retryen, nicht bei `auth`).
+Alle Punkte 1–6 der „Nächste Wellen"-Liste von Welle 37 sind umgesetzt (Tool-Calling
+ausgenommen, siehe unten), plus ein 56-Punkte-Audit (Explore-Agent) in Batches A–H:
+
+- **Welle-37-Folgepunkte**: ✅ RAG-Kontext-Auswahl in `baueKontext(db, frage?)` (Top-8-Fakten
+  per BM25 statt alle) · ✅ `sucheAlles` BM25-Rangfolge · ✅ Vitest eingeführt (Nutzer-Freigabe;
+  jsdom, `npm run test`, **51 Tests**) · ✅ RED CEO 2. Beratungsrunde bei 🔴 (`revidiert`-Flag +
+  UI-Badge) · ✅ `KiFehler`-Taxonomie (netzwerk/auth/modell/leer/unbekannt) an allen 3 Adaptern,
+  Retry prüft `art==="netzwerk"` statt Regex auf deutschen Text.
+- **Batch A (Caps/Validierung)**: AgentConfig-Overrides gekappt + nur Registry-IDs;
+  Persönlichkeits-Freitexte gekappt; `langzeit`-Fakten Cap 300 (war unbegrenzt!);
+  Wochen-Zusammenfassung „keine Gewohnheiten" ≠ „0 %"; Decision-Sim Options-Filter/-Cap.
+- **Batch B (verschluckte Fehler)**: `versteheZiel` wirft `KiFehler`; `plannerKontext` loggt
+  DNA-Fehler; `generiereDatei` schreibt keine Prosa mehr in Quelldateien
+  (`siehtAusWieCode`-Heuristik); `rollbackRun` meldet fehlgeschlagene Pfade (UI warnt);
+  Conductor-Tick behält die Fehlermeldung; `RatStimme.fehler`-Flag; `STANDARD_RAT` validiert.
+- **Batch C (Konstanten/Robustheit)**: Worker-Poll-Konstanten + AbortSignal-Abbruch;
+  Ops `tage30Kosten` (rollierendes Fenster); Trust-Tier-Schwellen benannt; Browser-Use-
+  Sidecar-Antworten validiert (kein `[object Object]`); Autopilot-Gewichte dokumentiert;
+  Scan-Kappen benannt; `VORLAGEN_MAX`+`vorlagenVoll` (UI warnt bei Verdrängung).
+- **Batch D/E (Voice + RedCode)**: `beiStimmenBereit` (getVoices-leer-Quirk, EINE Quelle);
+  `sprich({unterbrechen:false})`; TTS-Save-Fehler geloggt; **Backup-Retention 20 Versionen/
+  Datei** (redCodeBackup wuchs unbegrenzt!); `extrahiereCode` nimmt den GRÖSSTEN Block
+  (Inline-Beispiel ersetzte sonst still die echte Datei); 240k-Zeichen-Guard vor der Developer-KI.
+- **Batch G (Vermischtes)**: `MemoryFakt.art` (typisiert statt text.startsWith("RED MAX"));
+  RedGit Blobs parallel + Retry-After-Behandlung (Secondary-Rate-Limit); Scan liest Dateien in
+  16er-Blöcken parallel; Automation-Fach-Kollisionsschutz (`auto-notizen`-Fallback).
+- **Batch H (Tests)**: kiChat-Integrationstests (gemockter fetch: Happy-Path inkl. echter
+  Token-Usage im Ops-Log, netzwerk→3 Versuche, leer→kein Retry, Fehler landet als ok:false
+  im Trace — „kein Agent ohne Trace" ist jetzt getestet, nicht nur behauptet) +
+  TeamAnalyse-Tests. **Test-Fund:** Agent `reber` hatte keinen Council-Befund (leer im
+  Council) — behoben.
+
+## Team Maschinenraum (Branch `team/maschinenraum-ai`) — Tool-Calling gebaut
+
+- ✅ **Echtes JSON-Schema-Tool-Calling** (der zuvor größte offene Baustein): neuer Ordner
+  `app/src/apps/ai/toolcall/`. `kiChatMitWerkzeugen` schickt Werkzeuge als NATIVEN
+  `tools`-Parameter an alle 3 Adapter (OpenAI/Anthropic/Ollama), rückwärtskompatibel
+  (`kiChat` unverändert), hinter einem Schalter (`redOs.toolcall.aktiv`, Standard AUS),
+  jede schreibende Aktion durch das RED-Trust-Verify-Gate + Nutzer-Bestätigung, Ops-Trace.
+  Agentische Such-dann-Handeln-Schleife (Lese-Tools werden zurückgespeist). Tab 🎛 RED Werkzeuge.
+- ✅ **`kernel/`-Scaffolding — Option A umgesetzt**: ToolRegistry/CapabilityManifest/ToolPolicy
+  sind jetzt ANGEBUNDEN (`toolcall/ToolAgentBridge.ts` → `werkzeugeFuerAgent`/`toolFreigabe`):
+  Werkzeuge werden je Agent aus dem Manifest begrenzt, schreibende Tools über das Trust-Ledger
+  bewertet. Nicht mehr importeurlos.
+
+## Bewusst NICHT gemacht (mit Grund)
+
+- **Generischer `selfHeal`-Helper** (~6 fast identische `xState`-Implementierungen): die
+  Implementierungen heilen unterschiedliche Felder individuell — ein generischer Helper
+  deckte nur die erste Zeile ab; Nutzen zu klein fürs Regressionsrisiko.
+- **RedGit-422-Text kürzen** (Audit #19): bewusst gelassen — die Antwort diagnostiziert
+  Fehler im EIGENEN Repo des Nutzers mit SEINEM Token; Kürzung nähme Diagnose-Wert.
+- **Autopilot-Einzeldurchlauf-Refactor** (Audit #51): Perf-Optimierung ohne gemessenes
+  Problem — erst messen, dann refaktorieren.
+
+## Welle 39–41 (Website-View-Session, auf main) — erledigt
+
+Drei additive Wellen im Rahmen des „Website-Ansicht + 500 Verbesserungen"-Auftrags,
+Fokus: RED AI intelligenter, automatischer, mehr Inhalt. Ansicht/Architektur/Gold-Graphit
+unverändert; je Welle `tsc`+`oxlint`=0, Vitest grün, E2E-Smoke 48 Tabs grün, gemergt.
+
+- **RED Rat: Synthese-Stufe** (`apps/ai/rat`) — verdichtet die Rollen-Stimmen auf Knopfdruck
+  zu EINER abgewogenen Empfehlung (Tendenz-Ampeln 🟢/🟡/🔴, Mehrheits-/Konflikt-Erkennung,
+  rote Sorgen), ein `kiChat`-Schritt mit CEO-Persona + deterministischer Fallback. PR #425.
+- **Conductor + Autopilot: sichere Vorschläge auf einen Klick** — „RED denkt mit"-Zähler im
+  Conductor + „N sichere übernehmen"-Knopf (nur idempotente Tag-Ergänzungen, nichts
+  Destruktives). PR #425/#426.
+- **RED denkt mit: 2 neue proaktive Vorschlags-Typen** (`VorschlagService`) — offene
+  `- [ ]`-Aufgabe → To-Do in RED Fokus; verwandte Notizen (≥2 gemeinsame Tags, nicht
+  verlinkt) → `[[Verknüpfung]]`. Graph-/tag-basiert, additiv, idempotent. PR #426.
+- **RAG-geerdeter Chat** (`chatMitAgent` + `RedAiView`) — relevante Wissens-Notizen
+  (BM25 + Graph-Nachbarn über `hybridKontext`) fließen als optionaler Zusatz-Kontext in
+  jede Chat-Antwort, per Umschalter „🔗 Mein Wissen einbeziehen" (Standard AN) steuerbar,
+  Transparenz-Hinweis „N Notizen als Kontext genutzt". Nur `redOs.notizen` (Tresor/
+  Tagebuch/Intima sind eigene Speicher → nie enthalten). `chatMitAgent` bekam einen
+  additiven optionalen Parameter `zusatzKontext` (rückwärtskompatibel); +2 Vitest-Tests.
+- **Mehr Inhalt**: Lernkarten-Bibliothek um mehrere Fach-Pakete erweitert (Finanz-ABC,
+  Lernen lernen, Elektro-NIN, ABU, Deutsch, Mathe, Erste Hilfe, Geo/Geschichte, Physik,
+  Informatik, Englisch A1); RED Prompt-Bibliothek um 9 Vorlagen (Elektro/NIN, Finanzen,
+  Reflexion, Wochenplanung).

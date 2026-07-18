@@ -360,7 +360,7 @@ export function RedGargantua({ showToast, onNavigate }: {
       </section>
 
       <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative", minHeight: 460 }}>
-        <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
+        <canvas ref={canvasRef} aria-hidden="true" style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
         {hoverInfo && (
           <div className="wow-card" style={{ position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px", maxWidth: 320, pointerEvents: "none" }}>
             <strong style={{ color: hoverInfo.farbe }}>{hoverInfo.titel}</strong>

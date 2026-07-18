@@ -5,6 +5,20 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## RED Nexus & Shell V2 — 2026-07-13 (Branch team-codex)
+
+- **RED Nexus:** Das Home-Dashboard ist jetzt eine filmische Mission-Control mit
+  interaktiver 3D-Space-Karte, Tagesmission, Live-Signalen und direkter Navigation.
+- **Echte lokale Signale:** Learning, Brain, Finance, Termine, Aufgaben und Life
+  Score werden aus der bestehenden lokalen Datenbank abgeleitet; fehlende Daten
+  werden ehrlich als Startzustand gezeigt.
+- **Shell V2:** kompaktere globale Navigation, klare kontextabhängige Navigation,
+  Lucide-Icons, lokale Statusanzeige und ein ungerahmtes Full-Width-Dashboard.
+- **Mobile:** Kontexttabs sind direkt erreichbar, die Space-Navigation bleibt
+  horizontal bedienbar und das Layout erzeugt keinen Seiten-Overflow.
+- **Sicherheit & Leistung:** Reduced Motion und Performance-Modi bleiben erhalten;
+  WebGL wird bei deaktiviertem 3D durch eine statische Darstellung ersetzt.
+
 ## 500er-Welle 36 „KI-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📚 Prompt-Bibliothek:** Nutzungszähler beim Kopieren — meistgenutzte

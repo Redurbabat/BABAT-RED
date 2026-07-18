@@ -12,7 +12,7 @@ import { trustUebersicht, TIER_LABEL } from "./services/TrustService";
  * verifizierten Ereignisse. Alles lokal.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const TIER_FARBE: Record<TrustTier, string> = { watch: "#94a3b8", queue: "#fbbf24", auto: "#4ade80" };
 
 export function RedTrust({ onNavigate }: {
@@ -38,7 +38,7 @@ export function RedTrust({ onNavigate }: {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <Stat label="Aktionen" wert={String(u.aktionen.length)} />
             <Stat label="Läufe gesamt" wert={String(u.gesamtLaeufe)} />
-            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#f472b6"} />
+            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#c9a76a"} />
             <Stat label="👀 Watch" wert={String(u.proTier.watch)} />
             <Stat label="📋 Queue" wert={String(u.proTier.queue)} />
             <Stat label="⚡ Auto" wert={String(u.proTier.auto)} farbe={TIER_FARBE.auto} />

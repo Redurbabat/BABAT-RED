@@ -9,7 +9,8 @@ import type { WidgetId } from "./dashboardWidgets";
 import { sprache } from "../settings/i18n";
 import { RED_VERSION } from "./version";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
-import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
+import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget, LoopWidget } from "./DashboardNeueWidgets";
+import { AtlasGlobusWidget } from "../apps/home/atlas/components/AtlasGlobusWidget";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, fmtDateKu, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
@@ -57,10 +58,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
   const life = berechneLifeScore(db);
 
   const stats: { label: string; value: string; detail: string; accent: string; tab: TabId; ico: string }[] = [
-    { label: "Schule", value: avg ? avg.toFixed(2) : "—", detail: avg ? "Notenschnitt" : "Noten erfassen", accent: avg ? gradeColor(avg) : "#67e8f9", tab: "learning", ico: "🎓" },
-    { label: "Finance", value: `${home.monat.bilanz >= 0 ? "+" : ""}${home.monat.bilanz.toFixed(0)}`, detail: "Monatsbilanz CHF", accent: home.monat.bilanz >= 0 ? "#34d399" : "#fb7185", tab: "finance", ico: "💰" },
-    { label: "Brain", value: `${db.redOs?.notizen?.length ?? 0}`, detail: "Notizen vernetzt", accent: "#a78bfa", tab: "knowledge", ico: "🧠" },
-    { label: "Council", value: `${AGENTS.length}`, detail: "Agenten bereit", accent: "#fb7185", tab: "council", ico: "🤖" },
+    { label: "Schule", value: avg ? avg.toFixed(2) : "—", detail: avg ? "Notenschnitt" : "Noten erfassen", accent: avg ? gradeColor(avg) : "#8fa5ae", tab: "learning", ico: "🎓" },
+    { label: "Finance", value: `${home.monat.bilanz >= 0 ? "+" : ""}${home.monat.bilanz.toFixed(0)}`, detail: "Monatsbilanz CHF", accent: home.monat.bilanz >= 0 ? "#34d399" : "#b5675f", tab: "finance", ico: "💰" },
+    { label: "Brain", value: `${db.redOs?.notizen?.length ?? 0}`, detail: "Notizen vernetzt", accent: "#aa9ab8", tab: "knowledge", ico: "🧠" },
+    { label: "Council", value: `${AGENTS.length}`, detail: "Agenten bereit", accent: "#8da7ae", tab: "council", ico: "🤖" },
   ];
 
   const favIds: SpaceId[] = ["learning", "finance", "knowledge", "council", "health", "atlas"];
@@ -198,7 +199,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
               {/* 500er #10: kaputtes Widget reißt nie das Dashboard mit */}
               {w.an && (
                 <WidgetSchutz label={meta.label}>
-                  <WidgetInhalt id={w.id} />
+                  {/* Als Funktionsaufruf, NICHT als <WidgetInhalt/>: eine im Render-Body
+                      definierte Komponente bekäme je Render einen neuen Typ → React
+                      remountet alle Widgets und lokale Widget-States gehen verloren. */}
+                  {widgetInhalt({ id: w.id })}
                 </WidgetSchutz>
               )}
             </section>
@@ -212,7 +216,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
   );
 
   /* ---------- Inhalt der einzelnen Widgets ---------- */
-  function WidgetInhalt({ id }: { id: WidgetId }) {
+  function widgetInhalt({ id }: { id: WidgetId }) {
     // (Widgets werfen selten — aber WENN, fängt WidgetSchutz (#10) den Fehler je Kachel.)
     switch (id) {
       case "stats":
@@ -325,6 +329,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <EntscheidungenWidget onNavigate={onNavigate} />;
       case "wasser":
         return <WasserWidget onNavigate={onNavigate} />;
+      case "loop":
+        return <LoopWidget onNavigate={onNavigate} />;
+      case "atlasglobus":
+        return <AtlasGlobusWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

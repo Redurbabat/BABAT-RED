@@ -174,7 +174,7 @@ export function InvestProfilForm({ start, onSpeichern }: {
           <div key={r} className="atlas-ceo-zeile" style={{ marginTop: 8 }}>
             <span aria-hidden="true">📌</span>
             <p>{r}</p>
-            <button className="atlas-layer-chip" onClick={() => toggleRegel(r)}>✕</button>
+            <button className="atlas-layer-chip" onClick={() => toggleRegel(r)} aria-label="Entfernen" title="Entfernen">✕</button>
           </div>
         ))}
       </RedPanel>

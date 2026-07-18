@@ -47,14 +47,14 @@ export function RedWohl({ showToast }: {
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Stimmung</div>
           <div style={{ display: "flex", gap: 8 }}>
             {STIMMUNG.map((e, i) => (
-              <button key={i} onClick={() => setStimmung(i + 1)} aria-label={`Stimmung ${i + 1}`}
+              <button key={i} onClick={() => setStimmung(i + 1)} aria-label={`Stimmung ${i + 1}`} title={`Stimmung ${i + 1}`}
                 style={{ fontSize: 26, padding: "6px 10px", borderRadius: 12, border: stimmung === i + 1 ? `2px solid ${AKZENT}` : "1px solid var(--panel-2)", background: stimmung === i + 1 ? AKZENT + "22" : "transparent", cursor: "pointer" }}>{e}</button>
             ))}
           </div>
           <div style={{ fontWeight: 700, margin: "14px 0 8px" }}>Energie</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {ENERGIE.map((e, i) => (
-              <button key={i} onClick={() => setEnergie(i + 1)} aria-label={`Energie ${i + 1}`}
+              <button key={i} onClick={() => setEnergie(i + 1)} aria-label={`Energie ${i + 1}`} title={`Energie ${i + 1}`}
                 style={{ fontSize: 16, padding: "8px 10px", borderRadius: 12, border: energie === i + 1 ? `2px solid ${AKZENT}` : "1px solid var(--panel-2)", background: energie === i + 1 ? AKZENT + "22" : "transparent", cursor: "pointer" }}>{e}</button>
             ))}
           </div>

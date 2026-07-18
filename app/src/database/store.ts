@@ -1,4 +1,5 @@
 import { createDefaultDB, type DB } from "./schema";
+import { migratePersistedDb, preserveMigrationBackup } from "./migrations";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 
@@ -24,6 +25,17 @@ export function heileListen(db: DB): void {
   (db.gewohnheiten ?? []).forEach((g) => { if (!Array.isArray(g.checks)) g.checks = []; });
 }
 
+export function readStoredDb(raw: string, storage: Pick<Storage, "getItem" | "setItem"> = localStorage): DB {
+  const migration = migratePersistedDb(JSON.parse(raw));
+  if (migration.changed) {
+    try { preserveMigrationBackup(storage, raw, migration.fromVersion, migration.toVersion); }
+    catch (e) { console.warn("Migrations-Sicherung konnte nicht angelegt werden:", e); }
+  }
+  const db = deepMerge(createDefaultDB(), migration.data);
+  heileListen(db);
+  return db;
+}
+
 export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -35,6 +47,17 @@ type Listener = () => void;
  * meldet jede Speicherung an die anderen Tabs, die daraufhin frisch laden.
  * Der Sender empfängt seine eigene Nachricht nicht — keine Schleife. */
 const tabKanal = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("babat-red-db") : null;
+
+/* Externe Restore-Pfade (Cloud-Backup, Auto-Snapshot) schreiben STORAGE_KEY direkt
+ * am Store vorbei. Dieser Helfer (a) meldet den Restore an andere Tabs, damit sie
+ * frisch laden statt ihn beim nächsten save() still zu überschreiben, und (b) friert
+ * die save()-Schreiber DIESES Tabs bis zum fälligen Reload ein — der In-Memory-State
+ * ist nach einem Restore veraltet und darf localStorage nicht mehr anfassen. */
+let externerRestoreAktiv = false;
+export function meldeExternenRestore(): void {
+  externerRestoreAktiv = true;
+  tabKanal?.postMessage("changed");
+}
 
 class DBStore {
   private state: DB;
@@ -53,9 +76,7 @@ class DBStore {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
-      const frisch = deepMerge(createDefaultDB(), JSON.parse(raw));
-      heileListen(frisch);
-      this.state = frisch;
+      this.state = readStoredDb(raw);
       this.listeners.forEach((l) => l());
     } catch (e) {
       console.error("Tab-Sync: Daten beschädigt:", e);
@@ -66,8 +87,7 @@ class DBStore {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
-      this.state = deepMerge(this.state, JSON.parse(raw));
-      heileListen(this.state);
+      this.state = readStoredDb(raw);
     } catch (e) {
       console.error("Daten beschädigt beim Laden:", e);
     }
@@ -81,6 +101,7 @@ class DBStore {
   };
 
   save() {
+    if (externerRestoreAktiv) return; // Restore angewendet → alter In-Memory-State darf nicht mehr schreiben
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
       tabKanal?.postMessage("changed");

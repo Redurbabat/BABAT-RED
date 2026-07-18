@@ -21,6 +21,7 @@ import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } fr
 import { HawarLeiste, SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
 import { VerbKonjugator } from "./VerbKonjugator";
 import { MinimalPaare } from "./MinimalPaare";
+import { ZahlenTrainer } from "./ZahlenTrainer";
 import { FALSCHE_FREUNDE } from "../data/falscheFreunde";
 import { StimmenWahl } from "../../../ai/voice/StimmenWahl";
 import { ReberChat } from "./ReberChat";
@@ -33,7 +34,13 @@ import { LexisReader } from "./LexisReader";
 import { LexisStatsPanel } from "./LexisStatsPanel";
 import { LexisPruefung } from "./LexisPruefung";
 import { LexisAudio } from "./LexisAudio";
+import { LexisSprechen } from "./LexisSprechen";
+import { LexisSammlungen } from "./LexisSammlungen";
+import { LexisLernpfad } from "./LexisLernpfad";
+import { LexisZiele } from "./LexisZiele";
+import { LexisKollokationen } from "./LexisKollokationen";
 import { WissensKarte } from "./WissensKarte";
+import { VokabelTabelle } from "./VokabelTabelle";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
@@ -44,8 +51,8 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "neu";
-type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
+type LexisTab = "woerterbuch" | "tabelle" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle" | "zahlen";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -234,6 +241,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {([
           ["woerterbuch", "📖 Wörterbuch"],
+          ["tabelle", "📋 Tabelle"],
           ["karte", "🗺 Karte"],
           ...(lexis.aktiv === "de" ? [["grammatik", "📐 Grammatik"]] : []),
           ...(istKurmanci ? [["alphabet", "🔤 Alphabet"], ["verben", "🔀 Verben"]] : []),
@@ -244,6 +252,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ["statistik", "📊 Statistik"],
           ["pruefung", "🎓 Prüfung"],
           ["audio", "🎧 Audio"],
+          ["sprechen", "🎙 Sprechen"],
+          ["sammlungen", "🗂 Sammlungen"],
+          ["lernpfad", "🪜 Lernpfad"],
+          ["ziele", "🎯 Ziele"],
+          ["kollokationen", "🔗 Kollokationen"],
           ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
@@ -277,6 +290,12 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <WissensKarte woerter={woerter} mitBasis={istKurmanci}
           onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
           onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
+      )}
+
+      {/* 📋 Vokabel-Tabelle (Notion-artige Datenbank-Ansicht der persönlichen Wörter) */}
+      {tab === "tabelle" && (
+        <VokabelTabelle sprache={lexis.aktiv}
+          onWortOeffnen={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }} />
       )}
 
       {tab === "woerterbuch" && !basisGewaehlt && (gewaehlt ? (
@@ -409,7 +428,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {thema !== "alle" && woerter.length > 0 && (() => {
             const imThema = woerter.filter((w) => w.thema === thema);
             const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
-            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= new Date().toISOString().slice(0, 10)).length;
+            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= iso(new Date())).length;
             const mitBsp = imThema.filter((w) => w.bsp).length;
             return (
               <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">
@@ -488,12 +507,19 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {tab === "statistik" && <LexisStatsPanel />}
       {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
       {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "sprechen" && <LexisSprechen showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "sammlungen" && <LexisSammlungen showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "lernpfad" && (
+        <LexisLernpfad sprache={lexis.aktiv} onNiveauWaehlen={(n) => { setFNiveau(n); setTab("woerterbuch"); }} />
+      )}
+      {tab === "ziele" && <LexisZiele showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "kollokationen" && <LexisKollokationen sprache={lexis.aktiv} />}
 
       {tab === "training" && (
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["zahlen", "🔢 Zahlen"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -513,6 +539,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {trainModus === "schreiben" && <SchreibDiktat onFertig={() => setTrainModus("karten")} />}
           {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
           {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "zahlen" && <ZahlenTrainer onFertig={() => setTrainModus("karten")} />}
           {trainModus === "duell" && <FamilienQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "puzzle" && <SatzbauPuzzle onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />

@@ -10,7 +10,7 @@ import { findeWissensluecken, fuelleGhost } from "./services/MissingKnowledgeSer
  * wichtige-aber-verstaubte Notizen, isolierte Inseln.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedMissingKnowledge({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

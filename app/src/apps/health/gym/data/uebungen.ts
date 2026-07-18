@@ -10,13 +10,26 @@ export interface GymUebung {
   name: string;
   emoji: string;
   muskeln: string[];
-  equipment: "Langhantel" | "Kurzhantel" | "Körpergewicht" | "Maschine/Kabel";
-  schritte: [string, string, string, string];
-  fehler: [string, string, string];
+  equipment: GymEquipment;
+  schritte: string[];
+  fehler: string[];
   tipp: string;
+  beschreibung?: string;
+  englischerName?: string;
+  gruppe?: MuscleGroup;
+  level?: GymLevel;
+  kalorien10Min?: number;
+  sekundarMuskeln?: string[];
+  hinweise?: string[];
+  animationType?: GymAnimation;
+  quelle?: "red-core" | "auragym";
 }
 
-export const GYM_UEBUNGEN: GymUebung[] = [
+export type GymEquipment = "Langhantel" | "Kurzhantel" | "Körpergewicht" | "Maschine/Kabel" | "Kettlebell" | "Bänder";
+export type GymLevel = "Anfänger" | "Mittel" | "Fortgeschritten";
+export type GymAnimation = Exercise["animationType"];
+
+const CORE_UEBUNGEN: GymUebung[] = [
   {
     id: "kniebeuge", name: "Kniebeuge (Squat)", emoji: "🦵", equipment: "Langhantel",
     muskeln: ["Quadrizeps", "Gesäß", "Rumpf"],
@@ -377,6 +390,216 @@ export const GYM_UEBUNGEN: GymUebung[] = [
     fehler: ["Aus den Armen heben statt aus der Hüfte", "Kniebeuge statt Hüftknick", "Runder Rücken unten"],
     tipp: "Der Swing ist ein Hüft-SCHNIPP, keine Kniebeuge — erst das RDL-Muster beherrschen.",
   },
+  {
+    id: "good_morning", name: "Good Mornings", emoji: "🌅", equipment: "Langhantel",
+    muskeln: ["unterer Rücken", "Beinbeuger", "Gesäß"],
+    schritte: ["Stange sicher auf dem oberen Rücken ablegen.", "Knie leicht beugen und den Rumpf fest anspannen.", "Hüfte kontrolliert nach hinten schieben, Rücken neutral halten.", "Über die Hüfte zurück in den aufrechten Stand kommen."],
+    fehler: ["Rücken rundet ein", "Zu viel Kniebeugung", "Zu tiefe Position ohne Kontrolle"],
+    tipp: "Mit sehr wenig Gewicht starten — die Übung trainiert das Hüftscharnier, nicht die maximale Last.",
+  },
+  {
+    id: "hyperextension", name: "Back Extension", emoji: "↗️", equipment: "Körpergewicht",
+    muskeln: ["unterer Rücken", "Gesäß", "Beinbeuger"],
+    schritte: ["Becken auf dem Polster fixieren, Füße sicher abstellen.", "Rumpf lang und Bauch leicht angespannt halten.", "Oberkörper bis zur geraden Linie absenken.", "Aus Gesäß und Rückenstreckern kontrolliert aufrichten."],
+    fehler: ["Ins Hohlkreuz überstrecken", "Schwung aus dem Oberkörper", "Polster sitzt zu hoch"],
+    tipp: "Oben nur bis zur Körperlinie kommen — mehr Bewegungsradius ist nicht automatisch besser.",
+  },
+  {
+    id: "beincurl", name: "Beinbeuger-Maschine", emoji: "🦵", equipment: "Maschine/Kabel",
+    muskeln: ["Beinbeuger", "Waden", "Gesäß"],
+    schritte: ["Achse des Geräts auf Höhe des Knies ausrichten.", "Bauch und Hüfte auf dem Polster lassen.", "Fersen kontrolliert Richtung Gesäß ziehen.", "Langsam bis fast zur Streckung zurückführen."],
+    fehler: ["Hüfte hebt ab", "Gewicht wird gerissen", "Knie wird hart durchgedrückt"],
+    tipp: "Die exzentrische Phase zwei bis drei Sekunden führen.",
+  },
+  {
+    id: "preacher_curl", name: "Scott-Curls", emoji: "💪", equipment: "Maschine/Kabel",
+    muskeln: ["Bizeps", "Unterarme"],
+    schritte: ["Oberarme vollständig auf dem Polster ablegen.", "Griff mit geraden Handgelenken fassen.", "Unterarme ohne Schulterbewegung nach oben curlen.", "Kontrolliert bis fast zur Streckung absenken."],
+    fehler: ["Schulter hebt mit", "Ellbogen lösen sich vom Polster", "Unten komplett durchhängen"],
+    tipp: "Weniger Gewicht erlaubt eine bessere Spannung im langen Muskelkopf.",
+  },
+  {
+    id: "concentration_curl", name: "Konzentrations-Curl", emoji: "🎯", equipment: "Kurzhantel",
+    muskeln: ["Bizeps", "Unterarme"],
+    schritte: ["Im Sitzen den Oberarm an der Innenseite des Oberschenkels abstützen.", "Handfläche nach oben drehen.", "Hantel ohne Schwung zur Schulter curlen.", "Langsam absenken und unten Spannung halten."],
+    fehler: ["Oberkörper dreht mit", "Schwung aus dem Rücken", "Handgelenk knickt ab"],
+    tipp: "Oben kurz halten und die Handfläche aktiv nach außen drehen.",
+  },
+  {
+    id: "reverse_fly", name: "Reverse Fly", emoji: "🪽", equipment: "Kurzhantel",
+    muskeln: ["hintere Schulter", "oberer Rücken", "Rotatorenmanschette"],
+    schritte: ["Mit geradem Rücken nach vorn beugen, Hanteln hängen unter der Brust.", "Schulterblätter locker lassen.", "Arme seitlich bis auf Schulterhöhe öffnen.", "Kontrolliert in die Ausgangsposition zurückkehren."],
+    fehler: ["Schultern ziehen zu den Ohren", "Zu schweres Gewicht", "Schwung aus dem Oberkörper"],
+    tipp: "Denk an breite Ellbogen, nicht an hochgezogene Hände.",
+  },
+  {
+    id: "frontheben", name: "Frontheben", emoji: "⬆️", equipment: "Kurzhantel",
+    muskeln: ["vordere Schulter", "seitliche Schulter", "Core"],
+    schritte: ["Aufrecht stehen, Hanteln vor den Oberschenkeln.", "Bauch und Gesäß anspannen.", "Eine oder beide Hanteln bis etwa Schulterhöhe heben.", "Langsam absenken, ohne abzulegen."],
+    fehler: ["Über Schulterhöhe heben", "Schwung aus der Hüfte", "Handgelenke knicken"],
+    tipp: "Die Schulter braucht selten viel Gewicht — saubere Kontrolle zählt.",
+  },
+  {
+    id: "dead_bug", name: "Dead Bug", emoji: "🐞", equipment: "Körpergewicht",
+    muskeln: ["gerader Bauch", "tiefer Core", "Hüftbeuger"],
+    schritte: ["Rückenlage, Arme nach oben, Hüfte und Knie im rechten Winkel.", "Lendenwirbelsäule sanft in den Boden drücken.", "Gegenüberliegenden Arm und Bein langsam strecken.", "Zur Mitte zurückkehren und die Seite wechseln."],
+    fehler: ["Rücken hebt ab", "Zu schnelles Tempo", "Schulter wird hochgezogen"],
+    tipp: "Bewegungsradius verkleinern, sobald der untere Rücken den Kontakt verliert.",
+  },
+  {
+    id: "ab_rollout", name: "Ab Wheel Rollout", emoji: "🛞", equipment: "Körpergewicht",
+    muskeln: ["Core", "Latissimus", "Schultern"],
+    schritte: ["Knie unter der Hüfte, Hände am Rad, Rücken neutral.", "Gesäß anspannen und Rippen unten halten.", "Das Rad langsam nach vorne rollen, nur so weit wie kontrollierbar.", "Über den Core zurückziehen, ohne ins Hohlkreuz zu fallen."],
+    fehler: ["Hohlkreuz", "Schulter kippt nach vorn", "Zu weit ausrollen"],
+    tipp: "Eine Wand als Stopper nutzen und die Reichweite schrittweise erweitern.",
+  },
+  {
+    id: "kabelrudern", name: "Sitzendes Kabelrudern", emoji: "🚣", equipment: "Maschine/Kabel",
+    muskeln: ["Latissimus", "mittlerer Rücken", "Bizeps"],
+    schritte: ["Aufrecht sitzen, Knie leicht gebeugt, Griff mit langem Rücken halten.", "Schulterblätter zuerst nach hinten unten ziehen.", "Griff zum unteren Brustkorb führen.", "Arme kontrolliert strecken und den Rücken lang halten."],
+    fehler: ["Rücken kippt nach hinten", "Schultern rollen nach vorn", "Nur mit den Armen ziehen"],
+    tipp: "Am Ende der Bewegung eine Sekunde zwischen den Schulterblättern halten.",
+  },
+  {
+    id: "brustpresse", name: "Brustpresse", emoji: "🫀", equipment: "Maschine/Kabel",
+    muskeln: ["Brust", "Trizeps", "vordere Schulter"],
+    schritte: ["Sitz so einstellen, dass die Griffe auf Brustmitte stehen.", "Schulterblätter zurück, Füße fest am Boden.", "Griffe kontrolliert nach vorn drücken.", "Bis kurz vor der kompletten Streckung zurückführen."],
+    fehler: ["Schultern wandern nach vorn", "Gewicht schlägt zurück", "Handgelenke knicken"],
+    tipp: "Maschinen sind gut für kontrollierte Spannung — nicht für Schwung.",
+  },
+  {
+    id: "sissy_squat", name: "Sissy Squat", emoji: "🦿", equipment: "Körpergewicht",
+    muskeln: ["Quadrizeps", "Core", "Waden"],
+    schritte: ["Aufrecht stehen und an einer Stütze festhalten.", "Fersen anheben und Knie kontrolliert nach vorn führen.", "Rumpf als gerade Linie leicht nach hinten neigen.", "Über den Vorderfuß zurück nach oben drücken."],
+    fehler: ["Zu tief ohne Kontrolle", "Knie fallen nach innen", "Schmerz ignorieren"],
+    tipp: "Nur schmerzfreie Bewegungsweite nutzen und zunächst an einer Stütze lernen.",
+  },
+];
+
+export const AURA_ID_ALIASES: Record<string, string> = {
+  ch1: "bankdruecken",
+  ch2: "schraegbank",
+  ch6: "liegestuetz",
+  ch11: "dips",
+  ba1: "kreuzheben",
+  ba2: "klimmzug",
+  ba3: "latzug",
+  ba4: "rudern_lh",
+  ba7: "kabelrudern",
+  ba8: "facepull",
+  ba9: "hyperextension",
+  ba12: "shrugs",
+  le1: "kniebeuge",
+  le2: "beinpresse",
+  le4: "beincurl",
+  le5: "rdl",
+  le6: "ausfallschritt",
+  le7: "bulgarian",
+  le8: "goblet",
+  le9: "wadenheben",
+  le15: "huftheben",
+  sh1: "schulterdruecken",
+  sh3: "seitheben",
+  sh4: "frontheben",
+  sh5: "reverse_fly",
+  ar2: "bizepscurl",
+  ar3: "hammercurl",
+  ar4: "preacher_curl",
+  ar5: "concentration_curl",
+  ar8: "trizepsdruecken",
+  co3: "plank",
+  co6: "ab_rollout",
+  co8: "seitplank",
+  fu2: "kbswing",
+  fu3: "burpees",
+};
+
+const GRUPPEN_MUSKEL: Record<MuscleGroup, string> = {
+  chest: "Brust",
+  back: "Rücken",
+  legs: "Beine",
+  shoulders: "Schultern",
+  arms: "Arme",
+  core: "Core",
+  fullbody: "Ganzkörper",
+};
+
+const GRUPPEN_EMOJI: Record<MuscleGroup, string> = {
+  chest: "◆",
+  back: "◇",
+  legs: "△",
+  shoulders: "◈",
+  arms: "○",
+  core: "◎",
+  fullbody: "✦",
+};
+
+const EQUIPMENT_LABELS: Record<Equipment, GymEquipment> = {
+  barbell: "Langhantel",
+  dumbbell: "Kurzhantel",
+  machine: "Maschine/Kabel",
+  cable: "Maschine/Kabel",
+  bodyweight: "Körpergewicht",
+  kettlebell: "Kettlebell",
+  bands: "Bänder",
+};
+
+const LEVEL_LABELS: Record<Exercise["difficulty"], GymLevel> = {
+  beginner: "Anfänger",
+  intermediate: "Mittel",
+  advanced: "Fortgeschritten",
+};
+
+const MUSKEL_UEBERSETZUNG: Record<string, string> = {
+  Triceps: "Trizeps",
+  Biceps: "Bizeps",
+  Shoulders: "Schultern",
+  "Front Delts": "vordere Schulter",
+  "Rear Delts": "hintere Schulter",
+  Glutes: "Gesäß",
+  Hamstrings: "Beinbeuger",
+  Quads: "Quadrizeps",
+  Calves: "Waden",
+  Forearms: "Unterarme",
+  Core: "Core",
+  Lats: "Latissimus",
+  Traps: "Trapez",
+  Chest: "Brust",
+  Abs: "Bauch",
+};
+
+function auraZuGym(exercise: Exercise): GymUebung {
+  const sekundaer = (exercise.secondaryMuscles ?? []).map((muscle) => MUSKEL_UEBERSETZUNG[muscle] ?? muscle);
+  return {
+    id: AURA_ID_ALIASES[exercise.id] ?? `aura-${exercise.id}`,
+    name: exercise.germanName,
+    englischerName: exercise.name,
+    emoji: GRUPPEN_EMOJI[exercise.muscleGroup],
+    gruppe: exercise.muscleGroup,
+    muskeln: Array.from(new Set([GRUPPEN_MUSKEL[exercise.muscleGroup], ...sekundaer])),
+    sekundarMuskeln: sekundaer,
+    equipment: EQUIPMENT_LABELS[exercise.equipment],
+    level: LEVEL_LABELS[exercise.difficulty],
+    kalorien10Min: exercise.caloriesBurned,
+    beschreibung: exercise.germanDescription,
+    schritte: exercise.germanSteps,
+    fehler: [],
+    hinweise: exercise.germanTips,
+    tipp: exercise.germanTips[0] ?? "Kontrolliert trainieren und die Technik vor dem Gewicht priorisieren.",
+    animationType: exercise.animationType,
+    quelle: "auragym",
+  };
+}
+
+const AURA_GYM_UEBUNGEN = AURA_EXERCISES.map(auraZuGym);
+const AURA_IDS = new Set(AURA_GYM_UEBUNGEN.map((exercise) => exercise.id));
+
+export const GYM_UEBUNGEN: GymUebung[] = [
+  ...AURA_GYM_UEBUNGEN,
+  ...CORE_UEBUNGEN.filter((exercise) => !AURA_IDS.has(exercise.id)).map((exercise) => ({
+    ...exercise,
+    quelle: "red-core" as const,
+  })),
 ];
 
 /** 1RM nach Epley: geschätztes Maximalgewicht für 1 Wiederholung. */
@@ -385,3 +608,5 @@ export function epley1RM(gewicht: number, wdh: number): number {
   if (wdh === 1) return gewicht;
   return Math.round(gewicht * (1 + wdh / 30) * 10) / 10;
 }
+import { EXERCISES as AURA_EXERCISES } from "./auraExercises";
+import type { Equipment, Exercise, MuscleGroup } from "./auraTypes";

@@ -58,6 +58,8 @@ export function SidecarSettingsSection() {
           <button
             onClick={checkAll}
             disabled={loading}
+            aria-label="Aktualisieren"
+            title="Aktualisieren"
             className="px-3 py-1 rounded bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 text-sm font-medium"
           >
             {loading ? '⏳' : '🔄'}
@@ -136,8 +138,8 @@ export function SidecarSettingsSection() {
         <p className="font-bold">📖 Mehr Informationen:</p>
         <ul className="list-disc list-inside space-y-0.5">
           <li><a href="/docs/SIDECARS_SETUP.md" className="text-blue-600 dark:text-blue-400 hover:underline">Sidecar-Setup-Anleitung</a></li>
-          <li><a href="http://localhost:11235" target="_blank" rel="noopener" className="text-blue-600 dark:text-blue-400 hover:underline">Crawl4AI (lokal)</a></li>
-          <li><a href="http://localhost:8080" target="_blank" rel="noopener" className="text-blue-600 dark:text-blue-400 hover:underline">Stirling PDF (lokal)</a></li>
+          <li><a href="http://localhost:11235" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Crawl4AI (lokal)</a></li>
+          <li><a href="http://localhost:8080" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">Stirling PDF (lokal)</a></li>
         </ul>
       </div>
     </div>

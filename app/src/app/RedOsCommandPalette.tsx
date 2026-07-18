@@ -55,6 +55,10 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
   const reduceMotion = useReducedMotion();
 
   const commands = useMemo<Command[]>(() => {
+    // Perf: Die Palette ist permanent gemountet — der globale Suchindex (alle
+    // Notizen/Karten/Lexis-Wörter via sucheInhalte) wird nur gebaut, wenn sie
+    // wirklich offen ist. Geschlossen kostete vorher JEDES db-Update den Voll-Scan.
+    if (!open) return [];
     // 500er #27: zuletzt besuchte Tabs zuerst
     const meta = alleTabsMitMeta();
     const zuletztCommands: Command[] = leseZuletztTabs().slice(0, 4).flatMap((tab) => {
@@ -145,7 +149,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
 
     // 500er #27: Zuletzt-Besuchtes ganz nach vorn
     return [...zuletztCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
-  }, [db, update, onNavigate, onSpaceChange]);
+  }, [open, db, update, onNavigate, onSpaceChange]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -219,6 +223,11 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
               }}
               placeholder="Space, Modul, Aktion oder Inhalt suchen…"
               aria-label="Command Palette Suche"
+              role="combobox"
+              aria-expanded
+              aria-controls="red-command-listbox"
+              aria-autocomplete="list"
+              aria-activedescendant={filtered[activeIndex] ? `red-cmd-opt-${activeIndex}` : undefined}
             />
             <RedBadge>Ctrl K</RedBadge>
           </div>
@@ -233,22 +242,25 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
               ))}
             </div>
           )}
-          <div className="red-command-results">
+          <div className="red-command-results" id="red-command-listbox" role="listbox" aria-label="Ergebnisse">
             {filtered.length ? (
               filtered.map((command, index) => (
                 <button
                   key={command.id}
+                  id={`red-cmd-opt-${index}`}
+                  role="option"
+                  aria-selected={activeIndex === index}
                   className={`red-command-result${activeIndex === index ? " active" : ""}`}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => runCommand(command)}
                 >
-                  <span>{command.icon}</span>
+                  <span aria-hidden="true">{command.icon}</span>
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>
                 </button>
               ))
             ) : (
-              <div className="red-command-empty">Keine Aktion gefunden.</div>
+              <div className="red-command-empty" role="status">Keine Aktion gefunden.</div>
             )}
           </div>
         </motion.div>

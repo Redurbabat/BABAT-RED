@@ -6,7 +6,6 @@ import { Toast } from "../components/Toast";
 import { OfflineBanner } from "../components/OfflineBanner";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
-import { RedBoot } from "./RedBoot";
 import { emit } from "../core/kernel";
 import { starteAutomation } from "../apps/ai/autopilot/RegelService";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -17,6 +16,7 @@ import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
 import { merkeTabBesuch } from "./zuletztTabs";
+import { markStart, messeEnde } from "./tabPerf";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 import { ViewLoader } from "../components/ViewLoader";
@@ -120,6 +120,7 @@ function App() {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
     merkeTabBesuch(tab); // 🕘 „Zuletzt besucht"-Widget
+    messeEnde(); // ⏱ Umschaltzeit je Bereich (Team Control #48)
     const meta = alleTabsMitMeta()[tab]; // 🪟 Fenstertitel je Tab (500er #42)
     document.title = meta ? `RED · ${meta.label}` : "BABAT RED";
   }, [tab, space]);
@@ -130,6 +131,7 @@ function App() {
 
   const navigate = (nextTab: TabId) => {
     const next = routeForTab(nextTab);
+    markStart(next.tab); // ⏱ #48
     setTab(next.tab);
     setSpace(next.space);
     writeRoute(next);
@@ -138,6 +140,7 @@ function App() {
 
   const changeSpace = (nextSpace: SpaceId) => {
     const next = routeForSpace(nextSpace);
+    markStart(next.tab); // ⏱ #48
     setSpace(next.space);
     setTab(next.tab);
     writeRoute(next);
@@ -145,7 +148,6 @@ function App() {
 
   return (
     <>
-    <RedBoot />
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
         <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>

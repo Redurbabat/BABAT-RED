@@ -10,7 +10,7 @@ import {
   mehrpfadigeHealth,
 } from "./services/SidecarInstallerService";
 
-const AKZENT = "#fb923c";
+const AKZENT = "#b18b61";
 
 /* Farbe + Text je UI-Status (7 Zustände aus dem Auftrag). */
 const STATUS_UI: Record<InstallStatus, { farbe: string; text: string }> = {
@@ -18,7 +18,7 @@ const STATUS_UI: Record<InstallStatus, { farbe: string; text: string }> = {
   installing: { farbe: "#fbbf24", text: "⏬ installiert…" },
   starting: { farbe: "#fbbf24", text: "🔄 startet…" },
   healthy: { farbe: "#8ef0b0", text: "🟢 läuft & gesund" },
-  unhealthy: { farbe: "#f7a8cf", text: "🟠 läuft, Health rot" },
+  unhealthy: { farbe: "#d99a8f", text: "🟠 läuft, Health rot" },
   "manual-required": { farbe: "#c4b5fd", text: "✋ manuell einrichten" },
   error: { farbe: "#fca5a5", text: "🔴 Fehler" },
 };
@@ -116,7 +116,7 @@ function DienstKarte({ info, showToast, container, bridgeOk, dockerOk, onChanged
         <span style={{ marginLeft: "auto" }}><StatusBadge s={status} /></span>
       </div>
       <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>{info.rolle}</div>
-      {info.warnung && <div style={{ fontSize: 11.5, color: "#f7a8cf", background: "rgba(244,114,182,.08)", borderRadius: 8, padding: "6px 9px", marginBottom: 8 }}>⚠️ {info.warnung}</div>}
+      {info.warnung && <div style={{ fontSize: 11.5, color: "#d99a8f", background: "rgba(181,103,95,.10)", borderRadius: 8, padding: "6px 9px", marginBottom: 8 }}>⚠️ {info.warnung}</div>}
 
       {/* ===== Installer-Steuerung ===== */}
       {inst?.auto ? (
@@ -146,7 +146,7 @@ function DienstKarte({ info, showToast, container, bridgeOk, dockerOk, onChanged
             {inst.powershell.map((c, i) => (
               <div key={i} style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 4 }}>
                 <pre style={{ flex: 1, fontSize: 10.5, whiteSpace: "pre-wrap", background: "rgba(255,255,255,.05)", borderRadius: 6, padding: 6, margin: 0 }}>{c}</pre>
-                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => kopiere(c)}>📋</button>
+                <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Kopieren" title="Kopieren" onClick={() => kopiere(c)}>📋</button>
               </div>
             ))}
           </div>

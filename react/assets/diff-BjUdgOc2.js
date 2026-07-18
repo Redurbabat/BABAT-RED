@@ -1,3 +1,0 @@
-function e(e,t){let n=e.split(`
-`),r=t.split(`
-`),i=n.length,a=r.length,o=Array.from({length:i+1},()=>Array(a+1).fill(0));for(let e=i-1;e>=0;e--)for(let t=a-1;t>=0;t--)o[e][t]=n[e]===r[t]?o[e+1][t+1]+1:Math.max(o[e+1][t],o[e][t+1]);let s=[],c=0,l=0;for(;c<i&&l<a;)n[c]===r[l]?(s.push({art:`gleich`,text:n[c],altNr:c+1,neuNr:l+1}),c++,l++):o[c+1][l]>=o[c][l+1]?(s.push({art:`weg`,text:n[c],altNr:c+1}),c++):(s.push({art:`hinzu`,text:r[l],neuNr:l+1}),l++);for(;c<i;)s.push({art:`weg`,text:n[c],altNr:++c});for(;l<a;)s.push({art:`hinzu`,text:r[l],neuNr:++l});return s}function t(e){let t=0,n=0;for(let r of e)r.art===`hinzu`?t++:r.art===`weg`&&n++;return{hinzu:t,weg:n}}export{e as n,t};

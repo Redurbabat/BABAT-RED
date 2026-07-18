@@ -23,13 +23,27 @@ try{
 let _sbUser=null;
 let _gateMode="login"; // "login" | "register"
 
+/* Der Gate-Button ist zweiteilig (<span>Text</span><span>→</span>, flex space-between).
+ * textContent würde die Struktur zerstören (Pfeil weg, Layout kippt) — deshalb
+ * schreibt dieser Helfer nur den Text-Span und stellt den Pfeil notfalls wieder her. */
+function setGateBtnText(text){
+  const b=document.getElementById("gateBtn"); if(!b) return;
+  const s=b.querySelector("span");
+  if(s){ s.textContent=text; }
+  else {
+    b.textContent="";
+    const t1=document.createElement("span"); t1.textContent=text;
+    const p1=document.createElement("span"); p1.setAttribute("aria-hidden","true"); p1.textContent="→";
+    b.append(t1,p1);
+  }
+}
 function gateLang(l){
   DB.settings.lang=l; save(); applyLang(); renderGateLangBtns();
   // Update login screen text
   const isReg=_gateMode==="register";
   document.getElementById("gateTitle").textContent=isReg?t("registrieren"):t("willkommen");
   document.getElementById("gateHint").textContent=l==="ku"?(isReg?"Hesabê xwe çêke":"Têkeve bo domandina xwe"):l==="en"?(isReg?"Create your account":"Sign in to continue"):(isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren");
-  document.getElementById("gateBtn").textContent=isReg?t("registrieren"):t("anmelden");
+  setGateBtnText(isReg?t("registrieren"):t("anmelden"));
   document.getElementById("gateToggleBtn").textContent=isReg?(l==="ku"?"Hesabê te heye? Têkeve":l==="en"?"Already have an account? Sign In":"Schon ein Konto? Anmelden"):t("kein_konto");
   // Email/Password labels
   const labels=document.querySelectorAll("#gate label");
@@ -45,9 +59,20 @@ function toggleGateMode(){
   document.getElementById("gateHint").textContent=isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren";
   document.getElementById("sbPassConfirmField").classList.toggle("hidden",!isReg);
   document.getElementById("sbNameField").classList.toggle("hidden",!isReg);
-  document.getElementById("gateBtn").textContent=isReg?"Registrieren":"Anmelden";
+  setGateBtnText(isReg?"Registrieren":"Anmelden");
   document.getElementById("gateToggleBtn").textContent=isReg?"Schon ein Konto? Anmelden":"Noch kein Konto? Registrieren";
   document.getElementById("gateErr").textContent="";
+}
+
+function toggleGatePassword(){
+  const input=document.getElementById("sbPass");
+  const button=document.getElementById("gatePasswordToggle");
+  if(!input||!button)return;
+  const sichtbar=input.type==="password";
+  input.type=sichtbar?"text":"password";
+  button.textContent=sichtbar?"Verbergen":"Anzeigen";
+  button.setAttribute("aria-label",sichtbar?"Passwort verbergen":"Passwort anzeigen");
+  button.setAttribute("aria-pressed",String(sichtbar));
 }
 
 function startOfflineMode(){
@@ -70,9 +95,9 @@ async function gateSubmit(){
   const btn=document.getElementById("gateBtn");
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   const pass=document.getElementById("sbPass")?.value||"";
-  const resetBtn=()=>{btn.textContent=_gateMode==="login"?"Anmelden":"Registrieren";btn.disabled=false;};
+  const resetBtn=()=>{setGateBtnText(_gateMode==="login"?"Anmelden":"Registrieren");btn.disabled=false;};
   err.style.color="var(--danger)"; err.textContent="";
-  btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
+  setGateBtnText("⏳ Bitte warten…"); btn.disabled=true;
   if(!email||!pass){err.textContent=errMsg("email_required");resetBtn();return;}
   try{
     if(_gateMode==="register"){
@@ -219,6 +244,9 @@ function lock(){
   document.getElementById("app").classList.add("hidden");
   document.getElementById("sbEmail").value="";
   document.getElementById("sbPass").value="";
+  document.getElementById("sbPass").type="password";
+  const passwordToggle=document.getElementById("gatePasswordToggle");
+  if(passwordToggle){passwordToggle.textContent="Anzeigen";passwordToggle.setAttribute("aria-pressed","false");}
   document.getElementById("gateErr").textContent="";
 }
 
@@ -239,6 +267,7 @@ function confirmLogout(){
 async function forgotPasswordSB(){
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   if(!email){document.getElementById("gateErr").textContent="❌ Bitte zuerst E-Mail eingeben.";return;}
+  if(!sb){document.getElementById("gateErr").textContent="Cloud-Verbindung ist gerade nicht verfügbar. Du kannst RED offline starten.";return;}
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   if(error)document.getElementById("gateErr").textContent="❌ "+error.message;
   else{document.getElementById("gateErr").style.color="var(--accent2)";document.getElementById("gateErr").textContent="✅ Reset-Link an "+email+" gesendet!";}

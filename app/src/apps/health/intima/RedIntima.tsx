@@ -18,7 +18,7 @@ import {
  * (redOs → KI-tabu). Alters-Gate wie der Tresor-Guard.
  * ============================================================ */
 
-const AKZENT = "#fb7185";
+const AKZENT = "#a87b72";
 const GATE_KEY = "redOs.intima.unlocked"; // pro Session
 
 type Ansicht = "themen" | "quiz" | "kompass" | "glossar" | "faq";
@@ -260,7 +260,7 @@ function Kompass({ db, update, showToast }: {
       <div className="wow-card" style={{ padding: 18 }}>
         <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>🧭 Reflexionsfrage <span className="wow-chip" style={{ fontSize: 10, marginLeft: 6 }}>privat</span></div>
         <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 10 }}>{frage}</div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Deine Gedanken"
           placeholder="Deine Gedanken (bleiben nur auf diesem Gerät) …"
           style={{ width: "100%", resize: "vertical" }} />
         <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
@@ -302,7 +302,7 @@ function Glossar() {
             <div style={{ fontSize: 13.5, opacity: 0.8 }}>{g.erklaerung}</div>
           </div>
         ))}
-        {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
+        {treffer.length === 0 && <div role="status" style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
       </div>
     </div>
   );

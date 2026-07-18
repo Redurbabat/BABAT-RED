@@ -46,7 +46,7 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
 }) {
   const behaelter = useRef<HTMLDivElement>(null);
   const karte = useRef<MlMap | null>(null);
-  const marker = useRef<{ el: MlMarker; art: "stadt" | "wetter"; ort?: string }[]>([]);
+  const marker = useRef<{ el: MlMarker; art: "stadt" | "wetter" | "umsteige"; ort?: string }[]>([]);
   const wetterAktuell = useRef(wetter);
   wetterAktuell.current = wetter;
   // Ref, damit der Layer-Effekt weiss, ob gerade eine Route gerahmt wird,
@@ -175,10 +175,11 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
             paint: { "line-color": ["get", "farbe"], "line-width": 5, "line-opacity": 0.95 },
           });
 
-          /* Stationen (klickbar) */
+          /* Stationen (klickbar). Umsteige-Knoten (≥3 Linien) werden grösser
+           * und golden hervorgehoben (AT-020). */
           const stationFeatures = ATLAS_STATIONEN.filter((s) => STATION_KOORD[s.id]).map((s) => ({
             type: "Feature" as const,
-            properties: { id: s.id, bahnhof: s.typ === "bahnhof" ? 1 : 0 },
+            properties: { id: s.id, bahnhof: s.typ === "bahnhof" ? 1 : 0, umsteige: (s.linien?.length ?? 0) >= 3 ? 1 : 0 },
             geometry: { type: "Point" as const, coordinates: STATION_KOORD[s.id] },
           }));
           map.addSource("stationen", { type: "geojson", data: { type: "FeatureCollection", features: stationFeatures } });
@@ -187,10 +188,10 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
             type: "circle",
             source: "stationen",
             paint: {
-              "circle-radius": ["case", ["==", ["get", "bahnhof"], 1], 5, 3.5],
-              "circle-color": "#0b1220",
-              "circle-stroke-color": ["case", ["==", ["get", "bahnhof"], 1], "#38bdf8", "#e2e8f0"],
-              "circle-stroke-width": 1.6,
+              "circle-radius": ["case", ["==", ["get", "umsteige"], 1], 6.5, ["==", ["get", "bahnhof"], 1], 5, 3.5],
+              "circle-color": ["case", ["==", ["get", "umsteige"], 1], "#1a1206", "#0b1220"],
+              "circle-stroke-color": ["case", ["==", ["get", "umsteige"], 1], "#e8b339", ["==", ["get", "bahnhof"], 1], "#38bdf8", "#e2e8f0"],
+              "circle-stroke-width": ["case", ["==", ["get", "umsteige"], 1], 2.4, 1.6],
             },
           });
           map.on("click", "stationen", (e) => {
@@ -255,6 +256,17 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
               wel.textContent = `${w.ico} ${w.tempC}°`;
               marker.current.push({ el: new ml.Marker({ element: wel, anchor: "left", offset: [7, 14] }).setLngLat([stadt.lon, stadt.lat]).addTo(map), art: "wetter", ort: stadt.name });
             }
+          }
+
+          /* Namens-Labels für Umsteige-Knoten (AT-019): nur die wichtigen
+           * Knoten (≥3 Linien) bekommen ein DOM-Label — kein Glyph-Server,
+           * keine Label-Flut. */
+          for (const s of ATLAS_STATIONEN) {
+            if ((s.linien?.length ?? 0) < 3 || !STATION_KOORD[s.id]) continue;
+            const nel = document.createElement("div");
+            nel.className = "atlas-gl-station-name";
+            nel.textContent = s.name;
+            marker.current.push({ el: new ml.Marker({ element: nel, anchor: "left", offset: [9, 0] }).setLngLat(STATION_KOORD[s.id]).addTo(map), art: "umsteige" });
           }
 
           /* Debug-/Test-Griff (bewusst global, read-only genutzt) */

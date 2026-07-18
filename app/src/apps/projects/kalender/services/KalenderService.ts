@@ -13,6 +13,35 @@ export interface NeuesEvent {
   recur: KalenderEvent["recur"];
   recurUntil: string;
   note: string;
+  prio?: KalenderEvent["prio"];
+  erledigt?: boolean;
+  checklist?: KalenderEvent["checklist"];
+}
+
+/** Ein Subtask-Element eines Termins umschalten (Notion-Checkliste). */
+export function toggleChecklistItem(eventId: string, itemId: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === eventId);
+    if (!e?.checklist) return;
+    const it = e.checklist.find((c) => c.id === itemId);
+    if (it) it.done = !it.done;
+  };
+}
+
+/** Notion-Prioritäts-Optionen (Select) + Anzeige-Meta — zentrale Quelle. */
+export const EVENT_PRIOS: { id: NonNullable<KalenderEvent["prio"]>; label: string; farbe: string }[] = [
+  { id: "", label: "—", farbe: "transparent" },
+  { id: "hoch", label: "Hoch", farbe: "#b5675f" },
+  { id: "mittel", label: "Mittel", farbe: "#c9a76a" },
+  { id: "niedrig", label: "Niedrig", farbe: "#8fa5ae" },
+];
+
+/** Termin als erledigt/offen umschalten (Notion-Checkbox). */
+export function toggleEventErledigt(id: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) e.erledigt = !e.erledigt;
+  };
 }
 
 export function addEvent(input: NeuesEvent) {
@@ -100,14 +129,14 @@ export function holidaysForYear(y: number): Feiertag[] {
   const e = easter(y);
   return [
     { title: "Neujahr", date: `${y}-01-01` },
+    { title: "Berchtoldstag", date: `${y}-01-02` },
     { title: "Karfreitag", date: iso(addDays(e, -2)) },
     { title: "Ostermontag", date: iso(addDays(e, 1)) },
-    { title: "Tag der Arbeit", date: `${y}-05-01` },
-    { title: "Christi Himmelfahrt", date: iso(addDays(e, 39)) },
+    { title: "Auffahrt", date: iso(addDays(e, 39)) },
     { title: "Pfingstmontag", date: iso(addDays(e, 50)) },
-    { title: "Tag der dt. Einheit", date: `${y}-10-03` },
-    { title: "1. Weihnachtstag", date: `${y}-12-25` },
-    { title: "2. Weihnachtstag", date: `${y}-12-26` },
+    { title: "Bundesfeier", date: `${y}-08-01` },
+    { title: "Weihnachten", date: `${y}-12-25` },
+    { title: "Stephanstag", date: `${y}-12-26` },
   ].map((h) => ({ ...h, id: "hol_" + h.date }));
 }
 

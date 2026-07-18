@@ -12,7 +12,7 @@ export function StatistikView() {
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#38bdf8" />
+      <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Insights · Analytics</p>
@@ -72,7 +72,7 @@ export function StatistikView() {
         {s.faecher.length ? (
           <table>
             <thead>
-              <tr><th>Fach</th><th>Noten</th><th>Ø</th></tr>
+              <tr><th scope="col">Fach</th><th scope="col">Noten</th><th scope="col">Ø</th></tr>
             </thead>
             <tbody>
               {s.faecher.map((f, i) => (

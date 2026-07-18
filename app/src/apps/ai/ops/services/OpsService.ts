@@ -12,13 +12,16 @@ export type { OpsState, OpsEintrag, BudgetTier };
  * Liegt unter redOs → automatisch Datenpaket-tabu (Keys/Traces verlassen nie das Gerät).
  * ============================================================ */
 
-/** Report-Budget-Tiers (Monatsbudget in USD). */
+/** Report-Budget-Tiers (Monatsbudget in USD). Die drei Beträge sind KEINE RED-Rechnung,
+ * sondern 1:1 aus dem Kostenmodell des Nutzer-Reports „RED Max Research Report"
+ * übernommen (docs/reports/; Übersetzung in docs/architecture/RED_MAX_ARCHITECTURE.md). */
 export const BUDGET_TIERS: Record<BudgetTier, { label: string; monat: number }> = {
   hobby: { label: "Hobby", monat: 91 },
   startup: { label: "Startup", monat: 281 },
   production: { label: "Production", monat: 960 },
 };
 
+/** Max. Einträge im Ops-Log — ältere fliegen raus (localStorage-Budget). */
 const CAP = 100;
 
 /** Grobe, provider-neutrale Token-Schätzung (~4 Zeichen/Token). */
@@ -70,30 +73,59 @@ export interface OpsAuswertung {
   gesamt: number;
   heuteKosten: number;
   monatKosten: number;
+  /** Rollierende letzte 30 Tage — der Kalendermonat allein täuscht am Monatsanfang
+   * („am 1. sieht alles nach 0 aus"), das Rolling-Fenster zeigt die echte Rate. */
+  tage30Kosten: number;
   monatTokens: number;
   proProvider: { name: string; kosten: number; anzahl: number }[];
   proAgent: { name: string; kosten: number; anzahl: number }[];
   fehler: number;
+  /** Fehlgeschlagene Aufrufe nach Art (netzwerk/auth/ratelimit/…) — macht das Log
+   * diagnostisch. Nur Einträge mit gesetzter fehlerArt; ältere Logs ohne Feld → „?". */
+  fehlerNachArt: { art: string; anzahl: number }[];
+}
+
+/** 📈 Kosten je Tag (letzte `tage` Tage) für den Verlaufs-Chart — pure über
+ * das Log (Cap 100 Einträge: weiter zurückliegende Tage können unvollständig
+ * sein, das Panel sagt es ehrlich dazu). */
+export function kostenProTag(log: OpsEintrag[], tage = 14, heute: Date = new Date()): { tag: string; kosten: number }[] {
+  const summen = new Map<string, number>();
+  for (const e of log) {
+    const tag = (e.zeit || "").slice(0, 10);
+    if (tag) summen.set(tag, (summen.get(tag) ?? 0) + e.kosten);
+  }
+  const out: { tag: string; kosten: number }[] = [];
+  for (let i = tage - 1; i >= 0; i--) {
+    const d = new Date(heute);
+    d.setDate(d.getDate() - i);
+    const tag = d.toISOString().slice(0, 10);
+    out.push({ tag, kosten: summen.get(tag) ?? 0 });
+  }
+  return out;
 }
 
 export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
   const o = leseOps(db);
   const heuteStr = iso(heute);
   const monatStr = heuteStr.slice(0, 7);
-  let heuteKosten = 0, monatKosten = 0, monatTokens = 0, fehler = 0;
+  const vor30 = iso(new Date(heute.getTime() - 30 * 24 * 60 * 60 * 1000));
+  let heuteKosten = 0, monatKosten = 0, tage30Kosten = 0, monatTokens = 0, fehler = 0;
   const prov = new Map<string, { kosten: number; anzahl: number }>();
   const ag = new Map<string, { kosten: number; anzahl: number }>();
+  const fehlerArt = new Map<string, number>();
   for (const e of o.log) {
     const tag = (e.zeit || "").slice(0, 10);
     if (tag === heuteStr) heuteKosten += e.kosten;
     if (tag.slice(0, 7) === monatStr) { monatKosten += e.kosten; monatTokens += e.tokensIn + e.tokensOut; }
-    if (!e.ok) fehler += 1;
+    if (tag >= vor30) tage30Kosten += e.kosten;
+    if (!e.ok) { fehler += 1; const art = e.fehlerArt || "?"; fehlerArt.set(art, (fehlerArt.get(art) ?? 0) + 1); }
     const p = prov.get(e.provider) || { kosten: 0, anzahl: 0 }; p.kosten += e.kosten; p.anzahl += 1; prov.set(e.provider, p);
     const aName = e.agent || "—"; const a = ag.get(aName) || { kosten: 0, anzahl: 0 }; a.kosten += e.kosten; a.anzahl += 1; ag.set(aName, a);
   }
   return {
-    gesamt: o.log.length, heuteKosten, monatKosten, monatTokens, fehler,
+    gesamt: o.log.length, heuteKosten, monatKosten, tage30Kosten, monatTokens, fehler,
     proProvider: [...prov.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
     proAgent: [...ag.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
+    fehlerNachArt: [...fehlerArt.entries()].map(([art, anzahl]) => ({ art, anzahl })).sort((a, b) => b.anzahl - a.anzahl),
   };
 }

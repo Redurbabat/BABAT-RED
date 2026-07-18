@@ -1,5 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { anstehendePruefungen } from "../../../learning/lernen/services/LernenService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🧭 RED Life GPS (Blueprint FUT-002) — GPS für dein Leben.
@@ -21,7 +22,7 @@ export interface Etappe {
   sortKey: number;          // kleiner = dringender
 }
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+/* Tagesgrenze LOKAL via utils/date.iso — Checks werden lokal gestempelt (GewohnheitenService). */
 const tageBis = (datum: string, heuteS: string) =>
   Math.round((Date.parse(datum + "T00:00:00Z") - Date.parse(heuteS + "T00:00:00Z")) / 86_400_000);
 

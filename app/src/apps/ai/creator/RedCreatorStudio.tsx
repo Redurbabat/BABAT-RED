@@ -18,9 +18,9 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
 
   // Theme-Baukasten
   const [tName, setTName] = useState("Mein Theme");
-  const [a1, setA1] = useState("#7dd3fc");
-  const [a2, setA2] = useState("#a78bfa");
-  const [a3, setA3] = useState("#f0abfc");
+  const [a1, setA1] = useState("#8fa5ae");
+  const [a2, setA2] = useState("#c9a76a");
+  const [a3, setA3] = useState("#e2c892");
 
   // Widget-Baukasten
   const [wLabel, setWLabel] = useState("");
@@ -56,7 +56,7 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
       <AuroraBackground accent={a1} />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f0abfc" }}>🏗 CREATOR STUDIO</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#e2c892" }}>🏗 CREATOR STUDIO</p>
           <h1>Bau dir dein RED</h1>
           <p>Gestalte eigene Farb-Themes für die ganze App und stecke dir eigene Widgets aus deinen Daten zusammen — ohne Code.</p>
         </div>
@@ -100,7 +100,7 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
                   <div style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
                     <strong style={{ flex: 1 }}>{t.name}{creator.aktivesTheme === t.id && " ✓"}</strong>
                     <button className="wow-chip" onClick={() => anwenden(t)}>anwenden</button>
-                    <button className="wow-chip" onClick={() => { update(entferneTheme(t.id)); if (creator.aktivesTheme === t.id) themeAnwenden(null); }}>✕</button>
+                    <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => { update(entferneTheme(t.id)); if (creator.aktivesTheme === t.id) themeAnwenden(null); }}>✕</button>
                   </div>
                 </div>
               ))}
@@ -143,7 +143,7 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
               <span className="wow-stat-spark" aria-hidden="true">{w.ico}</span>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span className="wow-stat-label" style={{ color: w.accent, flex: 1 }}>{w.label}</span>
-                <button className="wow-chip" style={{ padding: "2px 8px", fontSize: 11 }} onClick={() => update(entferneWidget(w.id))}>✕</button>
+                <button className="wow-chip" aria-label="Entfernen" title="Entfernen" style={{ padding: "2px 8px", fontSize: 11 }} onClick={() => update(entferneWidget(w.id))}>✕</button>
               </div>
               <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: w.accent } as React.CSSProperties}>{value}</span>
               <span className="wow-stat-detail">{detail}</span>

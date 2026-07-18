@@ -29,14 +29,23 @@ export function workerVerbunden(db: DB): boolean {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/* Poll-Budget: POLL_MAX × POLL_INTERVAL_MS = maximale Wartezeit auf einen asynchronen
+ * Worker-Job (aktuell 90 × 2 s = 3 min). Ein `abbruch`-Signal (AbortSignal) erlaubt es
+ * der UI, einen laufenden Poll sauber zu beenden statt 3 Minuten festzuhängen. */
+const POLL_MAX = 90;
+const POLL_INTERVAL_MS = 2000;
+const SUBMIT_TIMEOUT_MS = 15000;
+const POLL_TIMEOUT_MS = 8000;
+
 /** Job absenden + auf Ergebnis warten. Unterstützt synchrone Worker (Antwort
- * enthält schon status/result) UND asynchrone (id → Poll GET /jobs/:id). */
-export async function starteUndWarte(db: DB, typ: WorkerTyp, befehl?: string): Promise<WorkerErgebnis> {
+ * enthält schon status/result) UND asynchrone (id → Poll GET /jobs/:id).
+ * `abbruch` (optional): bricht die Poll-Schleife sauber ab (UI-„Abbrechen"). */
+export async function starteUndWarte(db: DB, typ: WorkerTyp, befehl?: string, abbruch?: AbortSignal): Promise<WorkerErgebnis> {
   const cfg = sidecarConfig(db, "openhands");
   const start = Date.now();
   let ok = true;
   try {
-    const res = await sidecarFetch(cfg, "/jobs", { method: "POST", json: { typ, befehl }, timeoutMs: 15000 });
+    const res = await sidecarFetch(cfg, "/jobs", { method: "POST", json: { typ, befehl }, timeoutMs: SUBMIT_TIMEOUT_MS });
     const data = (await res.json()) as Record<string, unknown>;
     const id = (data.id ?? data.jobId ?? data.job_id) as string | undefined;
 
@@ -47,14 +56,15 @@ export async function starteUndWarte(db: DB, typ: WorkerTyp, befehl?: string): P
     }
 
     // asynchron: pollen (GET zuerst, dann warten)
-    for (let i = 0; i < 90; i++) {
-      const r = await sidecarFetch(cfg, `/jobs/${id}`, { timeoutMs: 8000 });
+    for (let i = 0; i < POLL_MAX; i++) {
+      if (abbruch?.aborted) return { status: "error", result: "Vom Nutzer abgebrochen.", logs: [] };
+      const r = await sidecarFetch(cfg, `/jobs/${id}`, { timeoutMs: POLL_TIMEOUT_MS });
       const jd = (await r.json()) as Record<string, unknown>;
       const st = jd.status;
       if (st === "done" || st === "error") {
         return { status: st as "done" | "error", result: String(jd.result ?? jd.output ?? ""), logs: alsLogs(jd.logs) };
       }
-      await sleep(2000);
+      await sleep(POLL_INTERVAL_MS);
     }
     return { status: "error", result: "Zeitüberschreitung beim Warten auf den Worker.", logs: [] };
   } catch (e) {

@@ -1,0 +1,31 @@
+.red-scroll-top {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  z-index: 40;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(218, 202, 169, 0.16);
+  border-radius: 7px;
+  color: #d8d2c7;
+  background: rgba(13, 14, 14, 0.9);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.red-scroll-top:hover {
+  border-color: color-mix(in srgb, var(--active-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--active-accent) 8%, rgba(13, 14, 14, 0.9));
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-scroll-top {
+    transition: none;
+  }
+}

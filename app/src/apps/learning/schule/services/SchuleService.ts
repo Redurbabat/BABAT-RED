@@ -69,13 +69,16 @@ export function updateZeugnis(fachId: string, zeugnisziel: string, zeugnisAnzahl
   };
 }
 
-export function addNote(fachId: string, wert: number, gewichtung: number, titel: string, datum: string) {
+export function addNote(fachId: string, wert: number, gewichtung: number, titel: string, datum: string, typ = "") {
   return (db: DB) => {
     const f = db.faecher.find((x) => x.id === fachId);
     if (!f) return;
-    f.noten.push({ id: uid(), wert, gewichtung, titel, datum });
+    f.noten.push({ id: uid(), wert, gewichtung, titel, datum, ...(typ ? { typ } : {}) });
   };
 }
+
+/** Notion-Select-Optionen für die Noten-Art (Prüfung/Test/…) — zentrale Quelle. */
+export const NOTEN_TYPEN = ["Prüfung", "Test", "mündlich", "Projekt", "Hausaufgabe", "Sonstiges"];
 
 export function deleteNote(fachId: string, noteId: string) {
   return (db: DB) => {
@@ -94,6 +97,25 @@ export function fachSchnitt(f: { noten: NoteEintrag[] }): number {
     w += n.gewichtung;
   }
   return w ? sw / w : 0;
+}
+
+/** Notion-artiger Rollup: Trend eines Fachs (frühere vs. spätere Noten, nach Datum).
+ * „auf" = Verbesserung (Schweizer Noten: höher = besser). werte = chronologische
+ * Notenreihe für eine Mini-Sparkline. null, wenn zu wenige Noten. */
+export function fachTrend(f: { noten: NoteEintrag[] }): { richtung: "auf" | "ab" | "gleich"; delta: number; werte: number[] } | null {
+  const sortiert = f.noten
+    .filter((n) => !n.dispensiert)
+    .slice()
+    .sort((a, b) => (a.datum || "").localeCompare(b.datum || ""));
+  if (sortiert.length < 2) return null;
+  const werte = sortiert.map((n) => n.wert);
+  const halb = Math.max(1, Math.floor(werte.length / 2));
+  const frueh = werte.slice(0, halb);
+  const spaet = werte.slice(werte.length - halb);
+  const avg = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const delta = avg(spaet) - avg(frueh);
+  const richtung = Math.abs(delta) < 0.15 ? "gleich" : delta > 0 ? "auf" : "ab";
+  return { richtung, delta, werte };
 }
 
 export function neededGrade(f: Fach, wunsch: number, nextWeight: number): number | null {

@@ -51,7 +51,7 @@ export function WaehrungsRechner() {
             </select>
             <button
               className="wow-chip"
-              aria-label="Richtung tauschen"
+              aria-label="Richtung tauschen" title="Richtung tauschen"
               onClick={() => { setVon(nach); setNach(von); }}
             >
               ⇄

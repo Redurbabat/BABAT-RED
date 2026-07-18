@@ -10,7 +10,7 @@ import { simuliereEntscheidung, type Simulation } from "./services/DecisionSimSe
  * dann optional in den AI Council. Ehrlicher Daten-Abgleich, keine Vorhersage.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedDecisionSim({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -24,8 +24,10 @@ export function RedDecisionSim({ showToast, onNavigate }: {
   const setOpt = (i: number, v: string) => setOptionen((o) => o.map((x, k) => (k === i ? v : x)));
   const addOpt = () => setOptionen((o) => (o.length >= 4 ? o : [...o, ""]));
   const simulieren = () => {
-    const gefuellt = optionen.filter((o) => o.trim());
-    if (!frage.trim() || gefuellt.length < 2) { showToast("Frage + mindestens 2 Optionen eingeben."); return; }
+    // Guard an den Service angleichen: der filtert Optionen < 2 Zeichen heraus — ein
+    // 1-Zeichen-„Optionen" ergäbe sonst eine leere Simulation trotz bestandenem UI-Check.
+    const gefuellt = optionen.filter((o) => o.trim().length >= 2);
+    if (!frage.trim() || gefuellt.length < 2) { showToast("Frage + mindestens 2 Optionen (je ≥ 2 Zeichen) eingeben."); return; }
     setSim(simuliereEntscheidung(db, frage, optionen));
   };
 
@@ -80,8 +82,8 @@ export function RedDecisionSim({ showToast, onNavigate }: {
                     <div style={{ fontWeight: 700 }}>{i === 0 ? "🏆 " : ""}{a.option}</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: AKZENT }}>{a.score}</div>
                   </div>
-                  <div style={{ height: 5, borderRadius: 3, margin: "8px 0", background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
+                  <div role="progressbar" aria-valuenow={Math.round(a.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Options-Bewertung" style={{ height: 5, borderRadius: 3, margin: "8px 0", background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #c9a76a)` }} />
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "#8ef0b0" }}>✓ {d}</span>)}

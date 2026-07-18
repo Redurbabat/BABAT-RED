@@ -9,9 +9,18 @@ import {
   fuegeKundeHinzu, aktualisiereKunde, loescheKunde, fuegeAngebotHinzu, setzeAngebotStatus,
   importiereKundenJson, leseKunden,
 } from "./services/BusinessService";
+import { SammlungAnsicht } from "../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../datenbank/services/collections";
 
 const AKZENT = "#fbbf24";
 const LEER = { name: "", firma: "", email: "", tel: "", status: "lead" as Kunde["status"], notiz: "" };
+
+// 🗃 Additiver Ansichts-Umschalter (Notion-artig): Liste bleibt Standard.
+type BizAnsicht = "liste" | "datenbank";
+const ANSICHT_KEY = "redOs.businessAnsicht";
+function ladeBizAnsicht(): BizAnsicht {
+  try { return localStorage.getItem(ANSICHT_KEY) === "datenbank" ? "datenbank" : "liste"; } catch { return "liste"; }
+}
 
 function Kpi({ label, wert }: { label: string; wert: string | number }) {
   return (
@@ -30,6 +39,13 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
   const [offenKunde, setOffenKunde] = useState<string | null>(null);
   const [angTitel, setAngTitel] = useState("");
   const [angBetrag, setAngBetrag] = useState("");
+  const [ansicht, setAnsicht] = useState<BizAnsicht>(ladeBizAnsicht);
+  const bizSammlung = findeSammlung("business");
+
+  const waehleAnsicht = (a: BizAnsicht) => {
+    setAnsicht(a);
+    try { localStorage.setItem(ANSICHT_KEY, a); } catch { /* ignorieren */ }
+  };
 
   const kpi = useMemo(() => baueKpi(db), [db]);
   const kunden = useMemo(() => sucheKunden(db, query), [db, query]);
@@ -67,16 +83,22 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           <Kpi label="Quote" wert={`${kpi.quote} %`} />
         </div>
 
-        {form && (
+        {/* 🗃 Ansichts-Umschalter (additiv) — Liste bleibt Standard */}
+        <div style={{ display: "flex", gap: 4, marginBottom: 12 }} role="group" aria-label="Ansicht wählen">
+          <button className={`wow-chip${ansicht === "liste" ? " active" : ""}`} aria-pressed={ansicht === "liste"} onClick={() => waehleAnsicht("liste")} data-e2e="biz-ansicht-liste">📋 Liste</button>
+          <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => waehleAnsicht("datenbank")} data-e2e="biz-ansicht-datenbank">🗃 Datenbank</button>
+        </div>
+
+        {ansicht === "liste" && form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8 }}>
-            <input placeholder="Name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <input placeholder="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
-            <input placeholder="E-Mail" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <input placeholder="Telefon" value={form.tel} onChange={(e) => setForm({ ...form, tel: e.target.value })} />
-            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Kunde["status"] })}>
+            <input placeholder="Name *" aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <input placeholder="Firma" aria-label="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
+            <input placeholder="E-Mail" aria-label="E-Mail" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <input placeholder="Telefon" aria-label="Telefon" value={form.tel} onChange={(e) => setForm({ ...form, tel: e.target.value })} />
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Kunde["status"] })} aria-label="Status">
               {KUNDE_STATUS.map((st) => <option key={st} value={st}>{STATUS_LABEL[st]}</option>)}
             </select>
-            <input placeholder="Notiz" value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} />
+            <input placeholder="Notiz" aria-label="Notiz" value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>
@@ -84,9 +106,11 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <input placeholder="🔎 Suchen …" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
+        {ansicht === "datenbank" && bizSammlung && <SammlungAnsicht sammlung={bizSammlung} showToast={showToast} />}
 
-        {kunden.length === 0 ? (
+        {ansicht === "liste" && <input placeholder="🔎 Suchen …" aria-label="Kunden durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />}
+
+        {ansicht === "liste" && (kunden.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
             Noch keine Kunden — lege deinen ersten Lead an.
           </div>
@@ -103,9 +127,9 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button className="wow-btn" onClick={() => setOffenKunde(offenKunde === k.id ? null : k.id)}>💰</button>
-                    <button className="wow-btn" onClick={() => { setEditId(k.id); setForm({ name: k.name, firma: k.firma, email: k.email, tel: k.tel, status: k.status, notiz: k.notiz }); }}>✏️</button>
-                    <button className="wow-btn" onClick={() => { if (confirm(`„${k.name}" löschen?`)) { update(loescheKunde(k.id)); showToast("Gelöscht"); } }}>🗑</button>
+                    <button className="wow-btn" onClick={() => setOffenKunde(offenKunde === k.id ? null : k.id)} aria-label="Angebote" title="Angebote">💰</button>
+                    <button className="wow-btn" onClick={() => { setEditId(k.id); setForm({ name: k.name, firma: k.firma, email: k.email, tel: k.tel, status: k.status, notiz: k.notiz }); }} aria-label="Bearbeiten" title="Bearbeiten">✏️</button>
+                    <button className="wow-btn" onClick={() => { if (confirm(`„${k.name}" löschen?`)) { update(loescheKunde(k.id)); showToast("Gelöscht"); } }} aria-label="Löschen" title="Löschen">🗑</button>
                   </div>
                 </div>
                 {offenKunde === k.id && (
@@ -115,25 +139,25 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
                         <span>{a.titel} — {a.betrag.toLocaleString("de-CH")} CHF · {a.status === "offen" ? "🟡 offen" : a.status === "angenommen" ? "🟢 angenommen" : "🔴 abgelehnt"}</span>
                         {a.status === "offen" && (
                           <span style={{ display: "flex", gap: 4 }}>
-                            <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={() => update(setzeAngebotStatus(k.id, a.id, "angenommen"))}>✓</button>
-                            <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={() => update(setzeAngebotStatus(k.id, a.id, "abgelehnt"))}>✗</button>
+                            <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={() => update(setzeAngebotStatus(k.id, a.id, "angenommen"))} aria-label="Annehmen" title="Annehmen">✓</button>
+                            <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={() => update(setzeAngebotStatus(k.id, a.id, "abgelehnt"))} aria-label="Ablehnen" title="Ablehnen">✗</button>
                           </span>
                         )}
                       </div>
                     ))}
                     <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                      <input placeholder="Angebot …" value={angTitel} onChange={(e) => setAngTitel(e.target.value)} style={{ flex: 1 }} />
-                      <input type="number" placeholder="CHF" value={angBetrag} onChange={(e) => setAngBetrag(e.target.value)} style={{ width: 90 }} />
+                      <input placeholder="Angebot …" aria-label="Angebot" value={angTitel} onChange={(e) => setAngTitel(e.target.value)} style={{ flex: 1 }} />
+                      <input type="number" placeholder="CHF" aria-label="Betrag" value={angBetrag} onChange={(e) => setAngBetrag(e.target.value)} style={{ width: 90 }} />
                       <button className="wow-btn" onClick={() => {
                         if (angTitel.trim() && Number(angBetrag)) { update(fuegeAngebotHinzu(k.id, angTitel, Number(angBetrag))); setAngTitel(""); setAngBetrag(""); }
-                      }}>＋</button>
+                      }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
                     </div>
                   </div>
                 )}
               </div>
             ))}
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

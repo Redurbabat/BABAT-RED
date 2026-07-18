@@ -10,7 +10,7 @@ import { berechneMemoryRank, type RangEintrag } from "./services/MemoryRankServi
  * Zeigt, WELCHE Gedanken dein Denken am stärksten tragen — und warum.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedMemoryRank({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -80,8 +80,8 @@ export function RedMemoryRank({ showToast, onNavigate }: {
                       ))}
                     </div>
                     {/* Score-Balken */}
-                    <div style={{ height: 4, borderRadius: 3, marginTop: 6, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${e.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #f472b6)` }} />
+                    <div role="progressbar" aria-valuenow={Math.round(e.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Relevanz" style={{ height: 4, borderRadius: 3, marginTop: 6, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${e.score}%`, background: AKZENT }} />
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>

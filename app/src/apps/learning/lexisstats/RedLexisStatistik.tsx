@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueLexisStatistik } from "./services/LexisStatistikService";
+import { baueLexisTrend, niveauVerteilung } from "./services/LexisTrendService";
 import { exportiereAnkiTxt, exportiereEigeneCsv, importiereAnkiTxt, importiereCsv, istAnkiTxt } from "./services/LexisCsvService";
 import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService";
@@ -25,7 +26,12 @@ function Zahl({ label, wert, farbe }: { label: string; wert: string | number; fa
 export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const s = useMemo(() => baueLexisStatistik(db), [db]);
+  const trend = useMemo(() => baueLexisTrend(db), [db]);
+  const niveaus = useMemo(() => niveauVerteilung(db), [db]);
   const maxTag = Math.max(1, ...s.verlauf.map((v) => v.anzahl));
+  const maxWoche = Math.max(1, trend.dieseWoche, trend.letzteWoche);
+  const maxNiveau = Math.max(1, ...niveaus.map((n) => n.anzahl));
+  const richtungFarbe = trend.richtung === "hoch" ? "#34d399" : trend.richtung === "runter" ? "#b5675f" : AKZENT;
   // 500er #65: Import erst als Vorschau (erste 5 Zeilen), dann bewusst bestätigen.
   const [importWarte, setImportWarte] = useState<string | null>(null);
   const vorschau = useMemo(() => {
@@ -115,7 +121,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <span style={{ fontSize: 12, opacity: 0.7 }}>Wörter/Woche</span>
           {(leseLernConfig(db).proWoche ?? 0) > 0 && (
             <div style={{ flex: 1, minWidth: 160, display: "flex", alignItems: "center", gap: 8 }}>
-              <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (s.woche / (leseLernConfig(db).proWoche || 1)) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Wochenziel" style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${Math.min(100, (s.woche / (leseLernConfig(db).proWoche || 1)) * 100)}%`, background: s.woche >= (leseLernConfig(db).proWoche ?? 0) ? "#34d399" : AKZENT }} />
               </div>
               <span style={{ fontSize: 12, opacity: 0.7 }}>{s.woche}/{leseLernConfig(db).proWoche}{s.woche >= (leseLernConfig(db).proWoche ?? 0) ? " ✅" : ""}</span>
@@ -130,10 +136,43 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <Zahl label="Neu" wert={s.neu} />
           <Zahl label="Fällig heute" wert={s.faelligHeute} farbe={s.faelligHeute ? AKZENT : undefined} />
           {/* 500er #94: FSRS-Zähler daneben — beide Scheduler ehrlich im Vergleich */}
-          <Zahl label="FSRS fällig" wert={s.fsrsFaelligHeute} farbe={s.fsrsFaelligHeute ? "#a78bfa" : undefined} />
+          <Zahl label="FSRS fällig" wert={s.fsrsFaelligHeute} farbe={s.fsrsFaelligHeute ? "#c9a76a" : undefined} />
           <Zahl label={s.streakJoker.jokerBenutzt ? `🔥 Streak (🃏×${s.streakJoker.jokerBenutzt})` : "🔥 Streak"} wert={Math.max(s.streak, s.streakJoker.tage)} />
           <Zahl label="XP" wert={s.xp} />
         </div>
+
+        {/* 📈 Wochentrend — Woche-über-Woche-Vergleich + Rat (rein abgeleitet) */}
+        {s.gesamt > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="wochentrend">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <b style={{ fontSize: 12.5 }}>📈 Wochentrend</b>
+              <span style={{ fontSize: 12, opacity: 0.8, color: richtungFarbe }}>
+                {trend.richtung === "hoch" ? "▲" : trend.richtung === "runter" ? "▼" : "▬"} {trend.dieseWoche} diese · {trend.letzteWoche} letzte Woche
+                {trend.letzteWoche > 0 ? ` (${trend.deltaProzent >= 0 ? "+" : ""}${trend.deltaProzent} %)` : ""}
+              </span>
+            </div>
+            <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+              {[
+                { label: "Diese Woche", wert: trend.dieseWoche, farbe: richtungFarbe },
+                { label: "Letzte Woche", wert: trend.letzteWoche, farbe: "rgba(255,255,255,0.28)" },
+              ].map((r) => (
+                <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+                  <span style={{ width: 92, opacity: 0.7 }}>{r.label}</span>
+                  <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${(r.wert / maxWoche) * 100}%`, background: r.farbe }} />
+                  </div>
+                  <span style={{ opacity: 0.6, width: 34, textAlign: "right" }}>{r.wert}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+              <span className="wow-chip">📅 {trend.aktiveTage} aktive Tage / 28</span>
+              <span className="wow-chip">🔗 beste Serie {trend.besteSerie}</span>
+              <span className="wow-chip">⌀ {trend.schnitt} / aktivem Tag</span>
+            </div>
+            <div style={{ marginTop: 10, fontSize: 12.5, opacity: 0.85, lineHeight: 1.5 }}>💡 {trend.empfehlung}</div>
+          </div>
+        )}
 
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
@@ -217,6 +256,26 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
                     <div style={{ height: "100%", width: `${(t.gefestigt / Math.max(1, t.anzahl)) * 100}%`, background: "#34d399" }} />
                   </div>
                   <span style={{ opacity: 0.55, width: 70, textAlign: "right" }}>{t.gefestigt}/{t.anzahl}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 🎓 Niveau-Verteilung (CEFR A1→C2) — grün = gefestigt, gold = übrige */}
+        {s.gesamt > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="niveauverteilung">
+            <b style={{ fontSize: 12.5 }}>🎓 Niveau-Verteilung</b>
+            <span style={{ fontSize: 11, opacity: 0.55 }}> (CEFR A1→C2 · grün = gefestigt)</span>
+            <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+              {niveaus.map((n) => (
+                <div key={n.niveau} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+                  <span style={{ width: 28, opacity: 0.75 }}>{n.niveau}</span>
+                  <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden", display: "flex" }}>
+                    <div style={{ height: "100%", width: `${(n.gefestigt / maxNiveau) * 100}%`, background: "#34d399" }} />
+                    <div style={{ height: "100%", width: `${((n.anzahl - n.gefestigt) / maxNiveau) * 100}%`, background: AKZENT, opacity: 0.5 }} />
+                  </div>
+                  <span style={{ opacity: 0.55, width: 60, textAlign: "right" }}>{n.gefestigt}/{n.anzahl}</span>
                 </div>
               ))}
             </div>

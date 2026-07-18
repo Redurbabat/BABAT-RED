@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { leseAtlas, setLiveDaten } from "../services/AtlasService";
-import { leseWelt, markiereBesucht } from "../services/WeltService";
+import { leseWelt, markiereBesucht, merkeVerlauf } from "../services/WeltService";
 import type { LiveStation } from "../services/TransportApi";
 import { AtlasGlobus } from "./AtlasGlobus";
 import { AtlasLand } from "./AtlasLand";
 import { AtlasWeltQuiz } from "./AtlasWeltQuiz";
 import { AtlasEntdecken } from "./AtlasEntdecken";
 import { AtlasVergleich } from "./AtlasVergleich";
+import { AtlasStatistik } from "./AtlasStatistik";
+import { AtlasPruefung } from "./AtlasPruefung";
 import { AtlasNaehe } from "./AtlasNaehe";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
@@ -26,7 +28,7 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "welt" | "land" | "weltquiz" | "entdecken" | "vergleich" | "karte" | "naehe" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
+export type AtlasBereich = "dashboard" | "welt" | "land" | "weltquiz" | "entdecken" | "vergleich" | "statistik" | "pruefung" | "karte" | "naehe" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
@@ -34,28 +36,23 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "weltquiz", label: "Welt-Quiz", ico: "🎓" },
   { id: "entdecken", label: "Entdecken", ico: "🏆" },
   { id: "vergleich", label: "Vergleich", ico: "⚖️" },
+  { id: "statistik", label: "Statistik", ico: "📊" },
+  { id: "pruefung", label: "Prüfung", ico: "🎓" },
   { id: "naehe", label: "In der Nähe", ico: "📍" },
   { id: "karte", label: "Karte", ico: "🗺️" },
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
+  { id: "station", label: "Basel SBB", ico: "🚉" },
   { id: "route", label: "Route planen", ico: "🧭" },
   { id: "routen", label: "Health Routes", ico: "❤️" },
-  { id: "station", label: "Basel SBB", ico: "🚉" },
   { id: "orte", label: "Orte", ico: "📍" },
   { id: "laeden", label: "Läden", ico: "🛒" },
   { id: "schweiz", label: "Schweiz", ico: "🇨🇭" },
 ];
 
-/* 📁 Apple/Notion-Prinzip (Nutzer-Entscheid): die 5 wichtigsten Karten offen,
- * der Rest hinter „▼ Weitere Karten (n)" — Zustand wird gemerkt. */
-const SICHTBARE_KARTEN = 5;
-
 export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const liveDaten = leseAtlas(db).liveDaten;
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
-  const [mehrKarten, setMehrKarten] = useState(() => {
-    try { return localStorage.getItem("redOs.klapp.atlas.mehr") === "1"; } catch { return false; }
-  });
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
   const [liveStationName, setLiveStationName] = useState<string | null>(null);
   const [linieNr, setLinieNr] = useState<string>("8");
@@ -72,6 +69,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
 
   const openLand = (iso3: string) => {
     setLandIso(iso3);
+    update(merkeVerlauf(iso3));
     setBereich("land");
   };
   const zeigeAufGlobus = (iso3: string) => {
@@ -104,7 +102,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
     <div className="atlas-shell">
       <aside className="atlas-sidebar" aria-label="RED Atlas Bereiche">
         <p className="atlas-sidebar-titel">🗺️ RED Atlas</p>
-        {BEREICHE.slice(0, SICHTBARE_KARTEN).map((b) => (
+        {BEREICHE.map((b) => (
           <button
             key={b.id}
             className={`atlas-nav-btn${bereich === b.id ? " active" : ""}`}
@@ -113,26 +111,6 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             <span aria-hidden="true">{b.ico}</span> {b.label}
           </button>
         ))}
-        {(mehrKarten || BEREICHE.slice(SICHTBARE_KARTEN).some((b) => b.id === bereich)) &&
-          BEREICHE.slice(SICHTBARE_KARTEN).map((b) => (
-            <button
-              key={b.id}
-              className={`atlas-nav-btn${bereich === b.id ? " active" : ""}`}
-              onClick={() => setBereich(b.id)}
-            >
-              <span aria-hidden="true">{b.ico}</span> {b.label}
-            </button>
-          ))}
-        <button
-          className="klapp-weitere"
-          aria-expanded={mehrKarten}
-          onClick={() => {
-            setMehrKarten(!mehrKarten);
-            try { localStorage.setItem("redOs.klapp.atlas.mehr", mehrKarten ? "0" : "1"); } catch { /* egal */ }
-          }}
-        >
-          {mehrKarten ? "▲ Weniger anzeigen" : `▼ Weitere Karten (${BEREICHE.length - SICHTBARE_KARTEN})`}
-        </button>
         <button
           className={`atlas-layer-chip${liveDaten ? " active" : ""}`}
           style={{ marginTop: 8 }}
@@ -154,6 +132,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             gelernt={welt.gelernt}
             favoriten={welt.favoriten}
             besucht={welt.besucht}
+            quiz={welt.quiz}
             zielIso3={globusZiel}
             onSelect={(iso3) => update(markiereBesucht(iso3))}
             onDetail={openLand}
@@ -161,11 +140,13 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
           />
         )}
         {bereich === "land" && landIso && (
-          <AtlasLand iso3={landIso} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} onNahverkehr={() => setBereich("transit")} showToast={showToast} />
+          <AtlasLand iso3={landIso} liveDaten={liveDaten} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} onNahverkehr={() => setBereich("transit")} showToast={showToast} />
         )}
         {bereich === "weltquiz" && <AtlasWeltQuiz showToast={showToast} />}
         {bereich === "entdecken" && <AtlasEntdecken onLand={openLand} showToast={showToast} />}
         {bereich === "vergleich" && <AtlasVergleich onLand={openLand} />}
+        {bereich === "statistik" && <AtlasStatistik showToast={showToast} />}
+        {bereich === "pruefung" && <AtlasPruefung showToast={showToast} />}
         {bereich === "naehe" && <AtlasNaehe onLiveStation={openLiveStation} onRoute={openRouteVon} showToast={showToast} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}

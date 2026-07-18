@@ -10,13 +10,14 @@ import {
   leseEntscheidungen, optionScore, speichereKiAnalyse, waehleOption,
 } from "./SimulatorService";
 import type { TabId } from "../../../app/redOsSpaces";
+import { KiOfflineHinweis } from "../agenten/components/KiOfflineHinweis";
 
 type Builder = { id: string; text: string; proText: string; contraText: string; gewicht: number };
 const leererBuilder = (): Builder => ({ id: Math.random().toString(36).slice(2), text: "", proText: "", contraText: "", gewicht: 3 });
 
 /* 🔮 RED Was-wäre-wenn-Simulator: Entscheidung + Optionen eingeben, RED ordnet
  * ein (deterministischer Score + optional KI-Szenarien), Nutzer wählt. Archiv. */
-export function RedSimulator({ showToast }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
+export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
   const [db, update] = useDB();
   const entscheidungen = leseEntscheidungen(db);
 
@@ -67,14 +68,19 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#c9a76a" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🔮 WAS-WÄRE-WENN</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🔮 WAS-WÄRE-WENN</p>
           <h1>Entscheidungs-Simulator</h1>
           <p>Gib eine Entscheidung und ihre Optionen ein. RED vergleicht sie im Kontext deiner Ziele — mit Score und Szenarien. Entscheiden tust du.</p>
         </div>
       </section>
+
+      {/* 🔌 500er #380: einheitlicher Hinweis, wenn kein KI-Anbieter eingerichtet ist (Score läuft trotzdem). */}
+      {!kiVerfuegbar(db) && (
+        <KiOfflineHinweis aktion={onNavigate ? () => onNavigate("redai") : undefined} />
+      )}
 
       {/* Neue Entscheidung */}
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
@@ -92,7 +98,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <strong style={{ flex: 1 }}>Option {i + 1}</strong>
                 {builder.length > 2 && (
-                  <button className="wow-chip" onClick={() => setBuilder((c) => c.filter((x) => x.id !== b.id))}>✕</button>
+                  <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => setBuilder((c) => c.filter((x) => x.id !== b.id))}>✕</button>
                 )}
               </div>
               <label className="wow-field" style={{ marginBottom: 10 }}>
@@ -139,7 +145,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
                 <button className="wow-btn" onClick={() => analyse(e)} disabled={analysiere === e.id}>
                   {analysiere === e.id ? "🤖 …" : e.empfehlung ? "↻ Szenarien" : "🤖 Szenarien mit KI"}
                 </button>
-                <button className="wow-chip" onClick={() => update(entferneEntscheidung(e.id))}>✕</button>
+                <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneEntscheidung(e.id))}>✕</button>
               </div>
 
               <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -151,18 +157,18 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
                     <div key={o.id} style={{ border: `1px solid ${gewaehlt ? "#34d399" : "var(--wow-stroke)"}`, borderRadius: 12, padding: "12px 14px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <strong style={{ flex: 1 }}>{o.text} {empf && <span className="wow-chip active" style={{ fontSize: 11 }}>bester Score</span>}</strong>
-                        <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#a78bfa" }}>{score}</span>
+                        <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#c9a76a" }}>{score}</span>
                         <button className={`wow-btn${gewaehlt ? " primary" : ""}`} style={{ padding: "6px 12px" }} onClick={() => update(waehleOption(e.id, o.id))}>
                           {gewaehlt ? "✓ gewählt" : "wählen"}
                         </button>
                       </div>
                       <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.08)", marginTop: 8, overflow: "hidden" }}>
-                        <div style={{ width: `${score}%`, height: "100%", background: "linear-gradient(90deg,#7dd3fc,#a78bfa)" }} />
+                        <div style={{ width: `${score}%`, height: "100%", background: "linear-gradient(90deg,#8d6c3c,#c9a76a)" }} />
                       </div>
                       {(o.pro.length > 0 || o.contra.length > 0) && (
                         <div style={{ display: "flex", gap: 18, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
                           {o.pro.length > 0 && <span style={{ color: "#34d399" }}>＋ {o.pro.join(", ")}</span>}
-                          {o.contra.length > 0 && <span style={{ color: "#fb7185" }}>− {o.contra.join(", ")}</span>}
+                          {o.contra.length > 0 && <span style={{ color: "#b5675f" }}>− {o.contra.join(", ")}</span>}
                         </div>
                       )}
                       {auf && o.szenarien && (
@@ -175,7 +181,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
                       {auf && (o.chancen?.length || o.risiken?.length) ? (
                         <div style={{ display: "flex", gap: 18, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
                           {o.chancen?.length ? <span style={{ color: "#34d399" }}>Chancen: {o.chancen.join(", ")}</span> : null}
-                          {o.risiken?.length ? <span style={{ color: "#fb7185" }}>Risiken: {o.risiken.join(", ")}</span> : null}
+                          {o.risiken?.length ? <span style={{ color: "#b5675f" }}>Risiken: {o.risiken.join(", ")}</span> : null}
                         </div>
                       ) : null}
                     </div>

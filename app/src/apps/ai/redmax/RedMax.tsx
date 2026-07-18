@@ -23,6 +23,7 @@ import {
   redmaxTier,
   leseVorlagen,
   neueVorlage,
+  vorlagenVoll,
   loescheVorlage,
   leseQueue,
   addAufgabe,
@@ -197,9 +198,19 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
 
   const verwerfen = async () => {
     if (!run) return;
-    if (root) {
-      const n = await rollbackRun(root, run.schritte);
-      showToast(n ? `↩️ ${n} Datei(en) zurückgesetzt` : "Verworfen");
+    // Nach einem Seiten-Reload ist root null — Handle nachladen (Muster ausfuehren/gitPR),
+    // sonst würde still verworfen, OHNE die geschriebenen Dateien zurückzusetzen.
+    let handle = root;
+    if (!handle) { handle = await projektOrdner(false); if (handle) setRoot(handle); }
+    if (handle) {
+      const erg = await rollbackRun(handle, run.schritte);
+      if (erg.fehlgeschlagen.length) {
+        showToast(`⚠️ ${erg.zurueckgesetzt} zurückgesetzt, Rollback fehlgeschlagen bei: ${erg.fehlgeschlagen.join(", ")}`);
+      } else {
+        showToast(erg.zurueckgesetzt ? `↩️ ${erg.zurueckgesetzt} Datei(en) zurückgesetzt` : "Verworfen");
+      }
+    } else {
+      showToast("⚠️ Kein Projektordner — geschriebene Dateien wurden NICHT zurückgesetzt.");
     }
     update(verwerfeRun(run.id));
   };
@@ -272,7 +283,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
             {leseVorlagen(db).map((v) => (
               <span key={v.id} className="wow-chip" style={{ fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
                 <button onClick={() => setZiel(v.ziel)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0 }} title={v.ziel}>{v.icon} {v.name}</button>
-                {v.eigen && <button onClick={() => update(loescheVorlage(v.id))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.5, padding: 0 }} title="Vorlage löschen">✕</button>}
+                {v.eigen && <button onClick={() => update(loescheVorlage(v.id))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.5, padding: 0 }} title="Vorlage löschen" aria-label="Vorlage löschen">✕</button>}
               </span>
             ))}
           </div>
@@ -290,6 +301,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
           <textarea
             value={ziel}
             onChange={(e) => setZiel(e.target.value)}
+            aria-label="Ziel"
             placeholder="Ziel eingeben — z. B. Mach RED Lexis zur besten Sprachlern-App / Verbessere das gesamte Projekt"
             rows={2}
             style={{ width: "100%", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10, fontSize: 13.5 }}
@@ -306,7 +318,11 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => { update(addAufgabe(ziel.trim(), "heute")); showToast("📌 In Queue (Heute)"); }}>＋ In Queue</button>
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
                   const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
-                  if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
+                  if (name && name.trim()) {
+                    const voll = vorlagenVoll(dbStore.getSnapshot());
+                    update(neueVorlage(name.trim(), ziel.trim()));
+                    showToast(voll ? "🧩 Gespeichert — Kappe erreicht, älteste Vorlage wurde entfernt" : "🧩 Als Skill gespeichert");
+                  }
                 }}>🧩 Als Skill speichern</button>
               </>
             )}
@@ -328,11 +344,11 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                       <div key={a.id} className="wow-card" style={{ padding: 6, marginBottom: 5 }}>
                         <div style={{ fontSize: 11.5, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.ziel}</div>
                         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                          {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
-                          <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
+                          {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" aria-label="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
+                          <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} aria-label="Status" style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
                             {QUEUE_SPALTEN.map((s) => <option key={s.status} value={s.status}>{s.label}</option>)}
                           </select>
-                          <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>
+                          <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" aria-label="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>
                         </div>
                       </div>
                     ))}
@@ -352,7 +368,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{run.ziel}</div>
                 <PhasenStepper phase={run.phase} />
                 <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setZeigeLog((v) => !v)}>📜 Log</button>
+                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setZeigeLog((v) => !v)} aria-expanded={zeigeLog}>📜 Log</button>
                   <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={exportiereRun}>⬇ Export</button>
                   {run.status === "laufend" && !run.plan && !busy && (
                     <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => { update(verwerfeRun(run.id)); showToast("Abgebrochen"); }}>⚠ Abbrechen</button>
@@ -481,12 +497,12 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                     {/* 🔀 RED Git — echtes Branch/Commit/PR */}
                     <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,.08)", paddingTop: 10 }}>
                       {run.prUrl ? (
-                        <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{run.prUrl}</a></div>
+                        <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#8fa5ae" }}>{run.prUrl}</a></div>
                       ) : gitKonfiguriert(db) ? (
                         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                           <button className="wow-btn" onClick={gitPR} disabled={gitBusy}>{gitBusy ? "Erstellt PR…" : "🔀 Branch/Commit/PR erstellen"}</button>
                           <span style={{ fontSize: 10.5, opacity: 0.55 }}>echt über die GitHub-API · {gitConfig(db).owner}/{gitConfig(db).repo} · nur nach Bestätigung</span>
-                          <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setGitForm((v) => !v)}>⚙</button>
+                          <button className="wow-chip" style={{ fontSize: 10.5 }} aria-label="Einstellungen" title="Einstellungen" onClick={() => setGitForm((v) => !v)}>⚙</button>
                         </div>
                       ) : (
                         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -496,10 +512,10 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                       )}
                       {gitForm && (
                         <div className="wow-card" style={{ padding: 10, marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px,1fr))", gap: 6 }}>
-                          <input placeholder="GitHub-Token (nur lokal)" type="password" defaultValue={gitConfig(db).token || ""} onBlur={(e) => update(setzeGit({ token: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="owner" defaultValue={gitConfig(db).owner || ""} onBlur={(e) => update(setzeGit({ owner: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="repo" defaultValue={gitConfig(db).repo || ""} onBlur={(e) => update(setzeGit({ repo: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="base (Standard main)" defaultValue={gitConfig(db).base || ""} onBlur={(e) => update(setzeGit({ base: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="GitHub-Token (nur lokal)" aria-label="GitHub-Token" type="password" defaultValue={gitConfig(db).token || ""} onBlur={(e) => update(setzeGit({ token: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="owner" aria-label="Owner" defaultValue={gitConfig(db).owner || ""} onBlur={(e) => update(setzeGit({ owner: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="repo" aria-label="Repo" defaultValue={gitConfig(db).repo || ""} onBlur={(e) => update(setzeGit({ repo: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="base (Standard main)" aria-label="Base-Branch" defaultValue={gitConfig(db).base || ""} onBlur={(e) => update(setzeGit({ base: e.target.value.trim() }))} style={inp} />
                           <div style={{ gridColumn: "1 / -1", fontSize: 10, opacity: 0.5 }}>Fine-grained PAT mit „Contents: Read/Write" + „Pull requests: Read/Write". Token bleibt nur lokal (Datenpaket-tabu).</div>
                         </div>
                       )}
@@ -521,7 +537,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <span style={{ fontSize: 12.5, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ziel}</span>
                 <span className="wow-chip" style={{ fontSize: 10 }}>{statusLabel(r)}</span>
                 <span style={{ fontSize: 10.5, opacity: 0.5 }}>{new Date(r.zeit).toLocaleDateString("de-CH")}</span>
-                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => update(loescheRun(r.id))}>✕</button>
+                <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Löschen" title="Löschen" onClick={() => update(loescheRun(r.id))}>✕</button>
               </div>
             ))}
           </div>
@@ -657,6 +673,7 @@ function RatUrteilZeile({ u }: { u: RedMaxRatUrteil }) {
         <span style={{ fontSize: 13 }}>{ampel}</span>
         <span style={{ fontSize: 12 }}>{u.icon}</span>
         <b style={{ fontSize: 12 }}>{u.label}</b>
+        {u.revidiert && <span style={{ fontSize: 10, opacity: 0.6 }} title="Ein anderes Rats-Mitglied stoppte in Runde 1 — alle Rollen haben erneut Stellung genommen">🔁 2. Runde</span>}
       </div>
       <div style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.45 }}>{u.urteil}</div>
     </div>

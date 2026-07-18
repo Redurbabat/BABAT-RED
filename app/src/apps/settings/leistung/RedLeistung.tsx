@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { STORAGE_KEY } from "../../../database/store";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { leseWebVitals, vitalAmpel } from "../../../settings/webVitals";
 
 /* ============================================================
  * 📉 RED Leistung (Blueprint ARCH-012) — Performance-/Speicher-
@@ -76,11 +77,28 @@ export function RedLeistung() {
             <b style={{ fontSize: 14 }}>{ampel.ico} Datenbank: {kb(dbBytes)} von ~5 MB</b>
             <span style={{ fontSize: 12, opacity: 0.7 }}>{anteil.toFixed(0)} %</span>
           </div>
-          <div style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
+          <div role="progressbar" aria-valuenow={Math.round(anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Speicher-Anteil" style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
             <div style={{ height: "100%", width: `${anteil}%`, background: ampel.farbe, transition: "width .3s" }} />
           </div>
           <div style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{ampel.text}</div>
         </div>
+        {/* Scout S-009: echte Nutzer-Messwerte statt Bauchgefühl — rein lokal */}
+        {Object.keys(leseWebVitals()).length > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="web-vitals">
+            <b style={{ fontSize: 12.5 }}>Gefühlte Geschwindigkeit (Core Web Vitals, dieses Gerät)</b>
+            <div style={{ display: "flex", gap: 14, marginTop: 8, flexWrap: "wrap", fontSize: 13 }}>
+              {Object.entries(leseWebVitals()).map(([name, v]) => (
+                <span key={name}>
+                  {vitalAmpel(name, v.wert)} <b>{name}</b>{" "}
+                  {name === "CLS" ? v.wert.toFixed(3) : `${Math.round(v.wert)} ms`}
+                </span>
+              ))}
+            </div>
+            <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 6 }}>
+              LCP = größtes Element sichtbar · INP = Reaktion auf Eingaben · CLS = Layout-Springen. Nur lokal gespeichert.
+            </div>
+          </div>
+        )}
         {/* 500er #467: Startzeit-Budget — gemessen bei jedem App-Boot (main.tsx) */}
         {(() => {
           let zeiten: { ms: number; zeit: string }[] = [];
@@ -136,7 +154,7 @@ export function RedLeistung() {
             <div style={{ marginTop: 8, fontSize: 12.5, opacity: 0.75 }}>
               {(quota.usage / 1048576).toFixed(1)} MB belegt von {(quota.quota / 1048576).toFixed(0)} MB verfügbar
             </div>
-            <div style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 6 }}>
+            <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (quota.usage / quota.quota) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Speicherkontingent" style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 6 }}>
               <div style={{ height: "100%", width: `${Math.min(100, (quota.usage / quota.quota) * 100)}%`, background: "#94a3b8" }} />
             </div>
           </div>

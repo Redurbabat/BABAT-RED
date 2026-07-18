@@ -213,6 +213,10 @@ export function spiele(id: KlangId) {
     if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
     status = { ...status, sleepBis: null };
   }
+  // Gleiches Muster für den Lern-Zyklus: manueller Klang-Start übernimmt — pendente
+  // Phasen-/Endstopp-Timer würden den frischen Klang sonst nach Sekunden killen.
+  if (zyklusTimer) { clearTimeout(zyklusTimer); zyklusTimer = null; }
+  if (status.zyklus) status = { ...status, zyklus: null };
   aktiveNodes?.stop();
   aktiveNodes = baueKlang(c, master!, id);
   status = { ...status, klang: id, spielt: true, autoPausiert: false };
@@ -225,7 +229,9 @@ export function spiele(id: KlangId) {
 export function pausiere(auto = false) {
   if (!ctx || !status.spielt) return;
   rampe(0.0001, 0.3);
-  void ctx.suspend().catch(() => undefined);
+  // Context nur schlafen legen, wenn KEIN Mikrofon dranhängt — ein suspendierter
+  // Context friert den Mikro-Analyser ein (Klatsch-/Pfeif-Geste könnte nie wieder aufwecken).
+  if (!status.mikro) void ctx.suspend().catch(() => undefined);
   status = { ...status, spielt: false, autoPausiert: auto };
   stoppeMinutenzaehler();
   melde();
@@ -328,6 +334,17 @@ let mikroAnalyserNode: AnalyserNode | null = null;
  * Haupt-Analyser, damit Klatschen/Pfeifen nicht die Musik-Amplitude mitmisst. */
 export function mikroAnalyser(): AnalyserNode | null {
   return mikroAnalyserNode;
+}
+
+/** MEGA-500 Block E: der rohe Mikro-Stream für die AUFNAHME (MediaRecorder).
+ * Nur nach explizitem mikrofonAn() vorhanden; Aufnahme immer sichtbar im UI. */
+export function mikroMediaStream(): MediaStream | null {
+  return mikroStream;
+}
+
+/** Block E: Sample-Rate des Audio-Kontexts (für Hz-genaue Spektral-Merkmale). */
+export function kontextSampleRate(): number {
+  return ctx?.sampleRate ?? 48000;
 }
 
 export async function mikrofonAn(): Promise<boolean> {

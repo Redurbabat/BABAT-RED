@@ -12,7 +12,7 @@ import { leseConductor, tick } from "../conductor/services/ConductorService";
  * AI-Domäne. Rein lokal, verlinkt in die Detail-Bereiche.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOsCockpit({ showToast, onNavigate }: {
@@ -54,7 +54,7 @@ export function RedOsCockpit({ showToast, onNavigate }: {
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
               <Stat label="Monat" wert={usd(ops.monatKosten)} />
               <Stat label="Aufrufe" wert={String(ops.gesamt)} />
-              <Stat label="Fehler" wert={String(ops.fehler)} farbe={ops.fehler ? "#f472b6" : "#4ade80"} />
+              <Stat label="Fehler" wert={String(ops.fehler)} farbe={ops.fehler ? "#c9a76a" : "#4ade80"} />
             </div>
             <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 8 }}>Budget-Tier: {tier.label} ({usd(tier.monat)}/Monat) →</div>
           </button>

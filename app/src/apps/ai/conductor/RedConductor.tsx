@@ -1,7 +1,10 @@
+import { useMemo } from "react";
 import { useDB } from "../../../hooks/useDB";
+import type { DB } from "../../../database/schema";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseConductor, tick, WORKFLOWS, workflowAktiv, setzeWorkflow, setzeAutoStart } from "./services/ConductorService";
+import { baueVorschlaege } from "../autopilot/VorschlagService";
 
 /* ============================================================
  * 🔁 RED Conductor — der lokale autonome Tick (RED-Max-Report „loop/conductor").
@@ -9,7 +12,7 @@ import { leseConductor, tick, WORKFLOWS, workflowAktiv, setzeWorkflow, setzeAuto
  * jeden Lauf. „Jetzt ticken" oder automatisch beim App-Start (1×/Tag).
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedConductor({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -20,9 +23,28 @@ export function RedConductor({ showToast, onNavigate }: {
   const letzter = c.ticks[0];
   const autoStart = c.autoStart !== false;
 
+  // 🤖 Proaktive „RED denkt mit"-Vorschläge (rein deterministisch aus redOs.notizen).
+  // Sicher = nur Tag-Vorschläge (additiv, idempotent); Termine/Ausbauen bleiben zur Prüfung.
+  const proaktiv = useMemo(() => baueVorschlaege(db), [db]);
+  const sichere = useMemo(() => proaktiv.filter((v) => v.typ === "tag" && v.aktion), [proaktiv]);
+  const zuPruefen = proaktiv.length - sichere.length;
+
   const jetztTicken = () => {
     update(tick({ erzwinge: true }));
     showToast("🔁 Conductor-Tick ausgeführt.");
+  };
+
+  // Übernimmt in EINEM Schritt NUR die risikoarmen Tag-Vorschläge über deren
+  // vorhandene (idempotente) Aktion aus VorschlagService — keine Termin-Anlage,
+  // nichts Destruktives. Schon Getaggtes fasst die Aktion selbst nicht erneut an.
+  const sichereUebernehmen = () => {
+    const anwendbar = baueVorschlaege(db).filter((v) => v.typ === "tag" && v.aktion);
+    if (!anwendbar.length) {
+      showToast("🤖 Keine sicheren Vorschläge — nichts zu übernehmen.");
+      return;
+    }
+    update((d: DB) => anwendbar.forEach((v) => v.aktion?.(d)));
+    showToast(`🤖 ${anwendbar.length} sichere(r) Tag-Vorschlag übernommen.`);
   };
 
   return (
@@ -52,6 +74,43 @@ export function RedConductor({ showToast, onNavigate }: {
             </div>
           </div>
           <button className="wow-btn" style={{ fontWeight: 600 }} onClick={jetztTicken}>⚡ Jetzt ticken →</button>
+        </div>
+
+        {/* 🤖 RED denkt mit — proaktive Vorschläge sichtbar machen + sichere automatisch übernehmen. */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 12 }} data-e2e="denkt-mit-status">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{
+                fontSize: 22, fontWeight: 800, minWidth: 34, textAlign: "center",
+                color: proaktiv.length ? "#c9a76a" : "#8fa5ae",
+              }} data-e2e="denkt-mit-anzahl">{proaktiv.length}</span>
+              <div>
+                <div style={{ fontWeight: 700 }}>🤖 RED denkt mit</div>
+                <div style={{ fontSize: 12, opacity: 0.7 }}>
+                  {proaktiv.length
+                    ? <>proaktive Vorschläge offen — <span style={{ color: "#c9a76a" }}>{sichere.length} sicher (Tags)</span>{zuPruefen > 0 && <> · <span style={{ color: "#8fa5ae" }}>{zuPruefen} zum Prüfen (Termine/Ausbauen)</span></>}</>
+                    : "aktuell nichts vorzuschlagen — dein Wissen ist gepflegt"}
+                </div>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                className="wow-btn"
+                style={{ fontWeight: 600, opacity: sichere.length ? 1 : 0.5 }}
+                onClick={sichereUebernehmen}
+                disabled={!sichere.length}
+                data-e2e="sichere-uebernehmen"
+              >
+                ✓ Sichere übernehmen ({sichere.length})
+              </button>
+              <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("autopilot")}>
+                Alle ansehen →
+              </button>
+            </div>
+          </div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>
+            „Sichere übernehmen" hängt nur fehlende #Tags an (additiv, idempotent) — Termine und Ausbau-Hinweise bleiben zur Prüfung im Autopilot.
+          </div>
         </div>
 
         {/* Konfiguration: welche Workflows + Auto-Start */}

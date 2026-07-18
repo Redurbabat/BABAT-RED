@@ -49,7 +49,7 @@ export function KontenManager({ showToast }: KontenManagerProps) {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           🏦 Konten
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -77,9 +77,9 @@ export function KontenManager({ showToast }: KontenManagerProps) {
               <button onClick={() => {
                 const neu = window.prompt(`Kontoname für "${konto.name}"`, konto.name);
                 if (neu && neu.trim() && neu.trim() !== konto.name) update(updateKonto(konto.id, { name: neu.trim() }));
-              }} title="Umbenennen">✎</button>
-              <button onClick={() => update(toggleArchiviert(konto.id))} title="Archivieren">📥</button>
-              <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen">✕</button>
+              }} title="Umbenennen" aria-label="Umbenennen">✎</button>
+              <button onClick={() => update(toggleArchiviert(konto.id))} title="Archivieren" aria-label="Archivieren">📥</button>
+              <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen" aria-label="Löschen">✕</button>
             </div>
           ))}
 
@@ -92,26 +92,26 @@ export function KontenManager({ showToast }: KontenManagerProps) {
 
           {archivierte.length > 0 && (
             <div style={{ marginTop: 8 }}>
-              <button onClick={() => setZeigeArchiviert(!zeigeArchiviert)} style={{ fontSize: 12, color: "var(--muted-c)" }}>
+              <button onClick={() => setZeigeArchiviert(!zeigeArchiviert)} aria-expanded={zeigeArchiviert} style={{ fontSize: 12, color: "var(--muted-c)" }}>
                 {zeigeArchiviert ? "▾" : "▸"} {archivierte.length} archiviert
               </button>
               {zeigeArchiviert && archivierte.map(({ konto, saldo }) => (
                 <div key={konto.id} style={{ display: "flex", gap: 10, padding: 8, alignItems: "center", opacity: 0.55 }}>
                   <div style={{ flex: 1 }}>{KONTO_ICONS[konto.typ]} {konto.name}</div>
                   <span>{formatCHF(saldo)}</span>
-                  <button onClick={() => update(toggleArchiviert(konto.id))} title="Reaktivieren">📤</button>
-                  <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen">✕</button>
+                  <button onClick={() => update(toggleArchiviert(konto.id))} title="Reaktivieren" aria-label="Reaktivieren">📤</button>
+                  <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen" aria-label="Löschen">✕</button>
                 </div>
               ))}
             </div>
           )}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-            <input placeholder="Kontoname" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 120 }} />
-            <select value={typ} onChange={(e) => setTyp(e.target.value as FinKontoTyp)} style={{ width: "auto" }}>
+            <input placeholder="Kontoname" aria-label="Kontoname" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 120 }} />
+            <select value={typ} onChange={(e) => setTyp(e.target.value as FinKontoTyp)} style={{ width: "auto" }} aria-label="Kontotyp">
               {TYPEN.map((t) => <option key={t} value={t}>{KONTO_ICONS[t]} {KONTO_LABELS[t]}</option>)}
             </select>
-            <input type="number" step="0.01" placeholder="Startsaldo CHF" value={startsaldo} onChange={(e) => setStartsaldo(e.target.value)} style={{ width: 130 }} />
+            <input type="number" step="0.01" placeholder="Startsaldo CHF" aria-label="Startsaldo" value={startsaldo} onChange={(e) => setStartsaldo(e.target.value)} style={{ width: 130 }} />
             <button onClick={handleAdd}>＋ Konto</button>
           </div>
         </div>

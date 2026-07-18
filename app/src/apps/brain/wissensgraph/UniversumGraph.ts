@@ -1,6 +1,7 @@
 import type { DB } from "../../../database/schema";
 import type { TabId } from "../../../app/redOsSpaces";
 import { graphDaten, leseRedOs, parseTags, parseWikilinks } from "../wissen/services/WissenService";
+import { findeLand, flaggeEmoji } from "../../home/atlas/services/WeltService";
 
 /* ============================================================
  * 🌌 Universum-Graph — ALLE Daten des RED-OS als ein verbundenes
@@ -16,7 +17,7 @@ import { graphDaten, leseRedOs, parseTags, parseWikilinks } from "../wissen/serv
 export type UniTyp =
   | "zentrum" | "hub" | "notiz" | "ghost" | "tag"
   | "ziel" | "buch" | "fach" | "karten" | "gewohnheit"
-  | "kontakt" | "rezept" | "ort" | "wort" | "dokument" | "pruefung" | "lernknoten";
+  | "kontakt" | "rezept" | "ort" | "wort" | "dokument" | "pruefung" | "lernknoten" | "land";
 
 export type UniKnoten = {
   id: string;
@@ -55,13 +56,14 @@ export const UNI_FARBEN: Record<UniTyp, string> = {
   dokument: "#e2e8f0",
   pruefung: "#fb7185",
   lernknoten: "#9b8cff",
+  land: "#3fb950",
 };
 
 export const UNI_TYP_LABEL: Partial<Record<UniTyp, string>> = {
   notiz: "Notizen", tag: "Tags", ziel: "Ziele", buch: "Bücher",
   fach: "Fächer", karten: "Karteikarten", gewohnheit: "Gewohnheiten",
   kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte", wort: "Wörter",
-  dokument: "Dokumente", pruefung: "Prüfungen", lernknoten: "Lern-Graph",
+  dokument: "Dokumente", pruefung: "Prüfungen", lernknoten: "Lern-Graph", land: "Länder",
 };
 
 const MAX_NOTIZEN = 80;
@@ -88,6 +90,7 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
 } {
   const knoten = new Map<string, UniKnoten>();
   const kanten: UniKante[] = [];
+  const kantenSchluessel = new Set<string>();
   const gekappt: string[] = [];
 
   const add = (k: Omit<UniKnoten, "grad">) => {
@@ -95,6 +98,10 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
   };
   const verbinde = (von: string, zu: string, art: UniKante["art"]) => {
     if (von === zu || !knoten.has(von) || !knoten.has(zu)) return;
+    const [a, b] = von < zu ? [von, zu] : [zu, von];
+    const schluessel = `${a}|${b}|${art}`;
+    if (kantenSchluessel.has(schluessel)) return;
+    kantenSchluessel.add(schluessel);
     kanten.push({ von, zu, art });
     knoten.get(von)!.grad++;
     knoten.get(zu)!.grad++;
@@ -236,6 +243,22 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
     verbinde("hub:atlas", `ort:${o.id}`, "struktur");
   }
 
+  // 🌍 Gelernte Länder (AT-093): Atlas-Wissen als Sterne im Universum —
+  // Kette je Subregion (Muster Wörter-Themen-Kette), Klick öffnet den Atlas.
+  const weltGelernt = db.atlas?.weltGelernt ?? [];
+  if (weltGelernt.length) {
+    const letzterJeRegion = new Map<string, string>();
+    for (const iso3 of kappe(weltGelernt, 24, "Länder")) {
+      const l = findeLand(iso3);
+      if (!l) continue;
+      add({ id: `land:${iso3}`, titel: `${flaggeEmoji(l.iso2)} ${l.name}`, typ: "land", farbe: UNI_FARBEN.land, tab: "atlas", hub: "hub:atlas" });
+      verbinde("hub:atlas", `land:${iso3}`, "struktur");
+      const vorher = letzterJeRegion.get(l.subregion);
+      if (vorher) verbinde(vorher, `land:${iso3}`, "tag"); // Regions-Kette
+      letzterJeRegion.set(l.subregion, `land:${iso3}`);
+    }
+  }
+
   // ▧ Dokumente (Brain-Hub — Ablage gehört zum Wissen)
   for (const d of kappe(db.dokumente || [], MAX_JE_BEREICH, "Dokumente")) {
     add({ id: `dokument:${d.id}`, titel: `▧ ${d.name}`, typ: "dokument", farbe: UNI_FARBEN.dokument, tab: "dokumente", hub: "hub:brain" });
@@ -344,6 +367,7 @@ export const UNI_TYP_BESCHREIBUNG: Record<UniTyp, string> = {
   dokument: "Eine Datei in deiner Dokumenten-Ablage (gehört zum Wissen).",
   pruefung: "Eine anstehende Prüfung mit Countdown (Bereich Learning).",
   lernknoten: "Ein Micro-Thema aus dem Lern-Graph — mit Voraussetzungen & Lernpfad.",
+  land: "Ein gelerntes Land aus dem Atlas — verkettet mit seinen Regions-Nachbarn.",
 };
 
 /* 🎨 Farb-Paletten der Wissenswelt — wirken in JEDEM Modus. */
@@ -366,7 +390,7 @@ export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] 
 export type VerwandterEintrag = { knoten: UniKnoten; ueber: string };
 
 const QUER_TYPEN = new Set<UniTyp>([
-  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort", "lernknoten",
+  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort", "lernknoten", "land",
 ]);
 
 export function verwandteAusAnderenBereichen(db: DB, notizId: string, max = 8): VerwandterEintrag[] {

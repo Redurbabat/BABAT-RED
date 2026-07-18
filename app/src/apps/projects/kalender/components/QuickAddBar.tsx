@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { parseNaturalDate } from "../services/NaturalDateService";
 
 interface QuickAddBarProps {
@@ -6,34 +7,34 @@ interface QuickAddBarProps {
   onAdd: (title: string, dateIso: string) => void;
 }
 
-/** Schnelltermin: "Titel @ Datumsphrase" (z.B. "Zahnarzt @ nächsten Freitag"). */
 export function QuickAddBar({ today, onAdd }: QuickAddBarProps) {
   const [value, setValue] = useState("");
 
   function submit() {
     const raw = value.trim();
     if (!raw) return;
-    const atIdx = raw.lastIndexOf("@");
-    const titleRaw = atIdx >= 0 ? raw.slice(0, atIdx).trim() : raw;
-    const phrase = atIdx >= 0 ? raw.slice(atIdx + 1).trim() : "heute";
-    const date = parseNaturalDate(phrase, new Date(today)) || today;
-    if (!titleRaw) return;
-    onAdd(titleRaw, date);
+    const atIndex = raw.lastIndexOf("@");
+    const title = atIndex >= 0 ? raw.slice(0, atIndex).trim() : raw;
+    const phrase = atIndex >= 0 ? raw.slice(atIndex + 1).trim() : "heute";
+    const date = parseNaturalDate(phrase, new Date(`${today}T12:00:00`)) || today;
+    if (!title) return;
+    onAdd(title, date);
     setValue("");
   }
 
   return (
-    <div style={{ display: "flex", gap: 8 }}>
+    <div className="calendar-quick-add">
+      <Sparkles size={16} aria-hidden />
       <input
-        placeholder='⚡ Schnelltermin: "Zahnarzt @ nächsten Freitag"'
+        aria-label="Schnelltermin erfassen"
+        placeholder='Schnell planen, z. B. „Zahnarzt @ nächsten Freitag“'
         value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") submit();
+        onChange={(event) => setValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") submit();
         }}
-        style={{ flex: 1 }}
       />
-      <button onClick={submit}>＋</button>
+      <button className="calendar-icon-action" onClick={submit} aria-label="Schnelltermin speichern" title="Schnelltermin speichern"><ArrowRight size={16} /></button>
     </div>
   );
 }

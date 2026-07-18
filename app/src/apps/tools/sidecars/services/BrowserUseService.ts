@@ -14,6 +14,17 @@ import { dbStore } from "../../../../database/store";
 export interface WebPolicy { allowInternet: boolean; maxSteps: number; domains?: string[] }
 export interface WebResult { result: string; steps?: string[]; artifacts?: string[]; screenshots?: string[] }
 
+/** Web-Agent-Läufe dürfen lange dauern (echte Browser-Automation) — aber nicht ewig. */
+const RUN_TIMEOUT_MS = 120000;
+
+/** Sidecar-Antworten sind Nutzer-gehostet = nicht vertrauenswürdig geformt: nur echte
+ * Strings übernehmen — sonst landet "[object Object]" kommentarlos in der UI/Notiz. */
+function alsStringListe(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const nurStrings = v.filter((x): x is string => typeof x === "string" && x.trim() !== "");
+  return nurStrings.length ? nurStrings : undefined;
+}
+
 export async function webAufgabe(db: DB, task: string, policy: WebPolicy): Promise<WebResult> {
   const cfg = sidecarConfig(db, "browseruse");
   const start = Date.now();
@@ -22,14 +33,15 @@ export async function webAufgabe(db: DB, task: string, policy: WebPolicy): Promi
     const res = await sidecarFetch(cfg, "/run", {
       method: "POST",
       json: { task, allowInternet: policy.allowInternet, maxSteps: policy.maxSteps, domains: policy.domains },
-      timeoutMs: 120000,
+      timeoutMs: RUN_TIMEOUT_MS,
     });
     const data = (await res.json()) as Record<string, unknown>;
+    const roh = data.result ?? data.output ?? data.final_result;
     return {
-      result: String(data.result ?? data.output ?? data.final_result ?? ""),
-      steps: Array.isArray(data.steps) ? (data.steps as unknown[]).map(String) : undefined,
-      artifacts: Array.isArray(data.artifacts) ? (data.artifacts as unknown[]).map(String) : undefined,
-      screenshots: Array.isArray(data.screenshots) ? (data.screenshots as unknown[]).map(String) : undefined,
+      result: typeof roh === "string" ? roh : roh == null ? "" : JSON.stringify(roh).slice(0, 2000),
+      steps: alsStringListe(data.steps),
+      artifacts: alsStringListe(data.artifacts),
+      screenshots: alsStringListe(data.screenshots),
     };
   } catch (e) {
     ok = false;

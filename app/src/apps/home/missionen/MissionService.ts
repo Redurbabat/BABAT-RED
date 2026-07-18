@@ -3,6 +3,7 @@ import { iso } from "../../../utils/date";
 import { computeHome } from "../home/services/HomeService";
 import { berechneLifeScore } from "../lifescore/services/LifeScoreService";
 import { ros } from "../../brain/wissen/services/WissenService";
+import { leseWelt } from "../atlas/services/WeltService";
 
 /* ============================================================
  * 🏆 RED Missionen — Gamification aus echten Daten.
@@ -67,6 +68,17 @@ function katalog(db: DB, heute: string): Mission[] {
         fortschritt: lexFaellig === 0 ? 1 : 0, ziel: 1, erfuellt: lexFaellig === 0, xp: 35,
       });
     }
+  }
+
+  // 🌍 RED Atlas: heute ein Land lernen (nur wenn Atlas schon genutzt wird)
+  const welt = leseWelt(db);
+  if (welt.gelernt.length > 0 || welt.besucht.length > 0 || welt.fehler.length > 0) {
+    const atlasHeute = (db.atlas?.weltAktivTage || []).includes(heute);
+    out.push({
+      id: "atlas", ico: "🌍", titel: "Im RED Atlas ein Land lernen",
+      detail: atlasHeute ? "heute gelernt ✓" : `${welt.gelernt.length} Länder gelernt${welt.fehler.length ? ` · ${welt.fehler.length} Fehler offen` : ""}`,
+      fortschritt: atlasHeute ? 1 : 0, ziel: 1, erfuellt: atlasHeute, xp: 25,
+    });
   }
 
   // Keine überfällige Hausaufgabe

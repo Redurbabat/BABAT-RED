@@ -5,8 +5,35 @@ import {
   CHALLENGE_VORLAGEN, alleStatus, starteChallenge, hakeHeuteAb,
   beendeChallenge, loescheChallenge, type ChallengeStatus,
 } from "./services/ChallengeService";
+import {
+  challengeStatistik, challengeAnalyse, type ChallengeGesamt,
+} from "./services/ChallengeStatistik";
 
-const AKZENT = "#7dd3fc";
+const AKZENT = "#8faab5";
+const GOLD = "#c9a76a";
+const GRUEN = "#3fb950";
+const ZIEGEL = "#b5675f";
+
+function StatKachel({ label, wert, farbe }: { label: string; wert: string | number; farbe?: string }) {
+  return (
+    <div className="wow-card" style={{ padding: "8px 12px", minWidth: 90, flex: "1 1 90px", textAlign: "center" }}>
+      <div style={{ fontSize: 19, fontWeight: 800, color: farbe ?? "inherit" }}>{wert}</div>
+      <div style={{ fontSize: 10.5, opacity: 0.6 }}>{label}</div>
+    </div>
+  );
+}
+
+function StatsLeiste({ g }: { g: ChallengeGesamt }) {
+  return (
+    <div role="group" aria-label="Challenge-Statistik" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+      <StatKachel label="Aktiv" wert={g.aktiv} />
+      <StatKachel label="Abgeschlossen" wert={g.abgeschlossen} farbe={g.abgeschlossen > 0 ? GOLD : undefined} />
+      <StatKachel label="Längste Streak" wert={`🔥 ${g.laengsteStreak}`} farbe={g.laengsteStreak > 0 ? GOLD : undefined} />
+      <StatKachel label="Heute offen" wert={g.heuteOffen} farbe={g.heuteOffen > 0 ? ZIEGEL : GRUEN} />
+      {g.vorbei > 0 && <StatKachel label="Erfolgsquote" wert={`${g.erfolgsquote} %`} farbe={GRUEN} />}
+    </div>
+  );
+}
 
 function Balken({ pct }: { pct: number }) {
   return (
@@ -20,6 +47,7 @@ function Karte({ s, onCheck, onEnd, onDelete }: {
   s: ChallengeStatus; onCheck: () => void; onEnd: () => void; onDelete: () => void;
 }) {
   const { c } = s;
+  const a = challengeAnalyse(s);
   return (
     <div className="wow-card" style={{ padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -36,11 +64,22 @@ function Karte({ s, onCheck, onEnd, onDelete }: {
         )}
       </div>
       <div style={{ margin: "10px 0 6px" }}><Balken pct={s.pct} /></div>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 11, marginBottom: 4 }}>
+        <span style={{ color: a.aufKurs ? GRUEN : ZIEGEL, fontWeight: 700 }}>
+          {a.aufKurs ? "✓ Auf Kurs" : "○ Nachlegen"} · {a.konsistenz} % Konsistenz
+        </span>
+        {a.naechsterMeilenstein != null && (
+          <span style={{ opacity: 0.55 }}>Nächste Marke: {a.naechsterMeilenstein} %</span>
+        )}
+        {a.verbleibendeCheckins > 0 && (
+          <span style={{ opacity: 0.55 }}>Noch {a.verbleibendeCheckins} bis Ziel</span>
+        )}
+      </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, opacity: 0.55 }}>
         <span>{s.pct} %</span>
         <span>
           {!s.vorbei && <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onEnd}>Beenden</button>}{" "}
-          <button className="wow-btn" aria-label="Challenge löschen" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onDelete}>🗑</button>
+          <button className="wow-btn" aria-label="Challenge löschen" title="Challenge löschen" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onDelete}>🗑</button>
         </span>
       </div>
     </div>
@@ -52,6 +91,7 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
   const [titel, setTitel] = useState("");
   const [tage, setTage] = useState(30);
   const { aktiv, vorbei } = useMemo(() => alleStatus(db), [db]);
+  const gesamt = useMemo(() => challengeStatistik(db), [db]);
 
   const starten = (t: string, icon: string, n: number) => {
     update(starteChallenge(t, icon, n));
@@ -77,13 +117,15 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
             ))}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input placeholder="Eigene Challenge …" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
-            <select value={tage} onChange={(e) => setTage(Number(e.target.value))}>
+            <input placeholder="Eigene Challenge …" aria-label="Eigene Challenge" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+            <select value={tage} onChange={(e) => setTage(Number(e.target.value))} aria-label="Dauer">
               {[30, 60, 100].map((n) => <option key={n} value={n}>{n} Tage</option>)}
             </select>
             <button className="wow-btn" onClick={() => titel.trim() ? starten(titel, "🏁", tage) : showToast("Titel fehlt")}>▶ Starten</button>
           </div>
         </div>
+
+        {(aktiv.length > 0 || vorbei.length > 0) && <StatsLeiste g={gesamt} />}
 
         {aktiv.length === 0 && vorbei.length === 0 && (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
@@ -110,7 +152,7 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
               {vorbei.map((s) => (
                 <div key={s.c.id} className="wow-card" style={{ padding: 10, fontSize: 12.5, opacity: 0.75, display: "flex", justifyContent: "space-between" }}>
                   <span>{s.c.icon} {s.c.titel} — {s.erledigt}/{s.c.tage} Tage ({s.pct} %)</span>
-                  <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }}
+                  <button className="wow-btn" aria-label="Challenge löschen" title="Challenge löschen" style={{ fontSize: 10.5, padding: "2px 8px" }}
                     onClick={() => { if (confirm(`„${s.c.titel}" löschen?`)) update(loescheChallenge(s.c.id)); }}>🗑</button>
                 </div>
               ))}

@@ -37,3 +37,21 @@ export function verbucheGelesen(text: string) {
 export function gelesenDieseWoche(): number {
   return lesen()[leseWoche()] ?? 0;
 }
+
+/** Wochen-Verlauf (chronologisch, älteste zuerst) — für Trend/Sparkline. */
+export function leseVerlauf(): { woche: string; anzahl: number }[] {
+  const alle = lesen();
+  return Object.keys(alle).sort().map((woche) => ({ woche, anzahl: alle[woche] }));
+}
+
+/** Insgesamt gelesene Wörter (Summe aller gespeicherten Wochen). */
+export function leseGesamt(): number {
+  return Object.values(lesen()).reduce((s, n) => s + n, 0);
+}
+
+/** Beste Woche (höchste Wortzahl), oder null. */
+export function besteLeseWoche(): { woche: string; anzahl: number } | null {
+  const v = leseVerlauf();
+  if (!v.length) return null;
+  return v.reduce((best, w) => (w.anzahl > best.anzahl ? w : best));
+}

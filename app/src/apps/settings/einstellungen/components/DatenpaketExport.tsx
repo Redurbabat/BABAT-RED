@@ -97,7 +97,7 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
       <div style={{ marginBottom: 8 }}>
         <button onClick={testePrivates} style={{ fontSize: 12.5 }}>🛡 Selbsttest: Ist Privates im Paket?</button>
         {selbsttest && (
-          <div data-e2e="privat-selbsttest" style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("🛡") ? "#34d399" : "#fb7185" }}>
+          <div data-e2e="privat-selbsttest" style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("🛡") ? "#34d399" : "#b5675f" }}>
             {selbsttest}
           </div>
         )}

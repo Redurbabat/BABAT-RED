@@ -12,7 +12,11 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
-import { verbucheGelesen, gelesenDieseWoche } from "./services/LeseStatService";
+import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche, leseVerlauf } from "./services/LeseStatService";
+import { textStatistik, leseStreakWochen } from "./services/LeseAnalyse";
+import { verbucheTagesWoerter, gelesenHeute } from "./services/LeseZiel";
+import { LeseTagesziel } from "./components/LeseTagesziel";
+import { leseZeit } from "../../brain/zweitgehirn/services/HybridSucheService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -81,6 +85,16 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
     const drin = tokens.filter((t) => bekanntSet.has(t)).length;
     return { gesamt: tokens.length, drin, prozent: Math.round((drin / tokens.length) * 100) };
   }, [text, bekanntSet]);
+
+  // 📝 Struktur-Kennzahlen (Länge/Satzbau) — unabhängig von der Vokabelkenntnis.
+  // Lesezeit kommt aus dem geteilten Brain-Helfer leseZeit() (keine eigene Formel).
+  const stat = useMemo(() => {
+    if (!text) return null;
+    return { ...textStatistik(text), lesezeitMin: leseZeit(text) };
+  }, [text]);
+
+  // 🔥 Lese-Streak in aufeinanderfolgenden Wochen (rein aus dem Verlauf abgeleitet).
+  const streakWochen = useMemo(() => leseStreakWochen(leseVerlauf()), [db]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 500er #133: absatzweise vorlesen (Browser-TTS, Sprache folgt der Richtung)
   const vorlesen = () => {
@@ -166,7 +180,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
                 update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
                 verbucheGelesen(text); // 500er #137: Wörter dieser Woche mitzählen (geräte-lokal)
-                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche`);
+                verbucheTagesWoerter(text); // 🎯 Tagesziel: Wörter auch dem heutigen Tag zubuchen
+                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche · 🎯 ${gelesenHeute()} heute`);
               }}>🕸 Gelesen</button>
           )}
           {/* 500er #133: absatzweise vorlesen (Sprache folgt der Richtung) */}
@@ -195,6 +210,32 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
 
+        {/* 🎯 Lese-Tagesziel: heutiger Fortschritt gegen ein geräte-lokales Ziel */}
+        {(text || gelesenHeute() > 0) && <LeseTagesziel />}
+
+        {leseGesamt() > 0 && (() => {
+          const beste = besteLeseWoche();
+          return (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="lese-statistik">
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
+              {beste && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }}>🏅 Beste Woche: {beste.anzahl}</span>}
+              {streakWochen >= 2 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }} data-e2e="lese-streak">🔥 Lese-Streak: {streakWochen} Wochen</span>}
+            </div>
+          );
+        })()}
+
+        {/* 📝 Struktur-Kennzahlen des aktuellen Textes (Länge & Satzbau) */}
+        {stat && stat.woerter > 0 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="text-statistik">
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📝 {stat.woerter.toLocaleString("de-CH")} Wörter</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>❑ {stat.saetze} {stat.saetze === 1 ? "Satz" : "Sätze"}</span>
+            {stat.absaetze > 1 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>¶ {stat.absaetze} Absätze</span>}
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }} title="Durchschnittliche Wörter pro Satz — je höher, desto komplexer der Satzbau">Ø {stat.oeWpS} Wörter/Satz</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(143,165,174,0.12)", border: "1px solid var(--border-c)" }}>⏱ ~{stat.lesezeitMin} Min Lesezeit</span>
+          </div>
+        )}
+
         {quote && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">
             <span>📊 <b>{quote.prozent} %</b> bekannt ({quote.drin} von {quote.gesamt} Wörtern{lexikonBereit ? "" : " — Lexikon lädt noch, Quote steigt gleich"})</span>
@@ -213,7 +254,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         {!text ? (
-          <textarea rows={10} placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
+          <textarea rows={10} aria-label="Text zum Lesen einfügen" placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
             style={{ width: "100%" }}
             onChange={(e) => speichereText(e.target.value)} />
         ) : (

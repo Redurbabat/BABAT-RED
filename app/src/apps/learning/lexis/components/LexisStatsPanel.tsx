@@ -1,10 +1,12 @@
 import { useDB } from "../../../../hooks/useDB";
 import { GlowRing } from "../../../../components/wow/WowBits";
-import { leseLexis, lexisCoach, lexisStats, setzeTagesziel } from "../services/LexisService";
+import { leseLexis, lexisCoach, lexisStats, setzeTagesziel, leseLernConfig, setzeLernConfig } from "../services/LexisService";
+import { analysiereThemen, empfiehlThema } from "../services/ThemenEmpfehlungService";
+import { LexisHaertefaelle } from "./LexisHaertefaelle";
 import { iso as isoLokal } from "../../../../utils/date";
 
 const NIVEAU_FARBE: Record<string, string> = {
-  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#c084fc",
+  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#8d6c3c",
 };
 
 /** 📊 Statistik-/Fortschritts-Dashboard (Bereich 9 der Nutzer-Vision):
@@ -28,6 +30,13 @@ export function LexisStatsPanel() {
   }
   const maxTag = Math.max(1, ...tage.map((t) => t.n));
   const aktiveTage30 = tage.filter((t) => t.n > 0).length;
+
+  // 🎯 Themen-Empfehlung: welches Thema als Nächstes? Reine Ableitung aus den
+  // SM-2-Feldern (kein neuer Speicher). Fokus-Button nutzt die vorhandene
+  // Lern-Konfiguration (in LernEinstellungen wieder aufhebbar).
+  const empfehlung = empfiehlThema(analysiereThemen(sprache?.woerter ?? [], isoLokal(new Date())));
+  const lernConfig = leseLernConfig(db);
+  const schonFokus = empfehlung ? lernConfig.themen.length === 1 && lernConfig.themen[0] === empfehlung.thema : false;
 
   const jeNiveauSortiert = (["A1", "A2", "B1", "B2", "C1", "C2"] as const)
     .map((n) => ({ niveau: n, anzahl: stats.jeNiveau[n] ?? 0 }))
@@ -66,6 +75,33 @@ export function LexisStatsPanel() {
           )}
         </div>
       )}
+
+      {empfehlung && (
+        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ fontSize: 20 }}>🎯</span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <strong>Nächstes Thema: {empfehlung.thema}</strong>
+            <div style={{ fontSize: 12.5, opacity: 0.75 }}>{empfehlung.grund}</div>
+          </div>
+          {schonFokus ? (
+            <button style={{ fontSize: 12.5, fontWeight: 600 }}
+              aria-label={`Themen-Fokus auf ${empfehlung.thema} aufheben`}
+              onClick={() => update(setzeLernConfig({ themen: [] }))}>
+              ✕ Fokus lösen
+            </button>
+          ) : (
+            <button style={{ fontSize: 12.5, fontWeight: 600, color: "var(--wow-accent, #f59e0b)", borderColor: "var(--wow-accent, #f59e0b)" }}
+              aria-label={`Nur das Thema ${empfehlung.thema} üben`}
+              onClick={() => update(setzeLernConfig({ themen: [empfehlung.thema] }))}>
+              🎯 Nur dieses Thema üben
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 🔥 Härtefälle: fächerübergreifend die am schwersten sitzenden Wörter
+          (reine Ableitung aus den SM-2-Feldern) mit Kompakt-Drill. */}
+      <LexisHaertefaelle />
 
       <div className="wow-card" style={{ padding: 16 }}>
         <strong style={{ fontSize: 14 }}>📈 Lernaktivität — letzte 30 Tage</strong>

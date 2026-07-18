@@ -48,7 +48,7 @@ export function RedModulManager({ showToast }: { showToast: (m: string) => void 
                         {nutzung[m.tab] ?? 0}×/Wo
                       </span>
                       {fix && <span style={{ fontSize: 10, opacity: 0.7 }}>(Kern)</span>}
-                      <button aria-label={`Favorit ${m.label}`} onClick={(e) => { e.preventDefault(); if (!toggleFavorit(m.tab)) showToast("Maximal 8 Favoriten"); setStand((s) => s + 1); }}
+                      <button aria-label={`Favorit ${m.label}`} title={`Favorit ${m.label}`} onClick={(e) => { e.preventDefault(); if (!toggleFavorit(m.tab)) showToast("Maximal 8 Favoriten"); setStand((s) => s + 1); }}
                         style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, opacity: istFavorit(m.tab) ? 1 : 0.3 }}>⭐</button>
                     </label>
                   );

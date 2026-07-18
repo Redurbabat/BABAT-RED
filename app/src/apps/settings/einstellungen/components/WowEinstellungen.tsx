@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { CloudSync } from "../../cloud/components/CloudSync";
+import { AutoSicherungPanel } from "../../cloud/components/AutoSicherungPanel";
 import { DatenpaketExport } from "./DatenpaketExport";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
+import { WowOverview } from "../../../../components/wow/WowOverview";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
 import { MedienHintergruende } from "./MedienHintergruende";
@@ -15,11 +16,21 @@ import {
 } from "../services/EinstellungenService";
 import { FREIGABEN, hatFreigabe, setzeFreigabe } from "../../../../core/kernel";
 import { setzeToastPosition, toastPosition } from "../../../../settings/toastPosition";
+import type { TabId } from "../../../../app/redOsSpaces";
+import {
+  DatabaseBackup,
+  Gauge,
+  LockKeyhole,
+  Palette,
+  Settings2,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
 
 /* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
  * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
  * und Chips. Gleiche Logik wie zuvor (EinstellungenService). */
-export function WowEinstellungen({ showToast }: { showToast: (msg: string) => void }) {
+export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const s = db.settings;
   const t = db.theme;
@@ -34,13 +45,39 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
   const notizen = db.redOs?.notizen?.length ?? 0;
   const ziele = (db.ziele || []).length;
   const streak = db.elektriker?.streak ?? 0;
+  const freigabenAktiv = FREIGABEN.filter((freigabe) => hatFreigabe(db, freigabe.id)).length;
+  const backupLabel = s.lastBackup ? "Aktuell" : "Offen";
 
   return (
-    <div className="wow-view">
-      <AuroraBackground accent={t.accent || "#7dd3fc"} />
+    <WowOverview
+      eyebrow="RED SETTINGS"
+      title="System Control"
+      subtitle="Profil, Darstellung, Datenschutz und Leistung an einem nachvollziehbaren Ort steuern."
+      accent={t.accent || "#c9a76a"}
+      domainId="settings"
+      statusText={`${freigabenAktiv} von ${FREIGABEN.length} Freigaben aktiv`}
+      onNavigate={(tab) => onNavigate?.(tab as TabId)}
+      actions={[
+        { label: "Look anpassen", tab: "look", primary: true, icon: Palette },
+        { label: "Systemstatus", tab: "system", icon: Gauge },
+        { label: "Daten & Schutz", tab: "schutz", icon: ShieldCheck },
+      ]}
+      stats={[
+        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#c9a76a", icon: Palette, tab: "look" },
+        { label: "Freigaben", value: `${freigabenAktiv}/${FREIGABEN.length}`, detail: "KI und Automationen", accent: "#34d399", icon: LockKeyhole, tab: "kontrolle" },
+        { label: "Backup", value: backupLabel, detail: s.lastBackup ? "lokales Backup vorhanden" : "Backup jetzt einrichten", accent: s.lastBackup ? "#8fa5ae" : "#fbbf24", icon: DatabaseBackup, tab: "schutz" },
+      ]}
+      modules={[
+        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#c9a76a", icon: Palette },
+        { label: "System", detail: "Diagnose, Module und Leistung", tab: "system", accent: "#8fa5ae", icon: Gauge },
+        { label: "Kontrolle", detail: "Profil und Geräteeinstellungen", tab: "kontrolle", accent: "#fbbf24", icon: SlidersHorizontal },
+        { label: "Daten & Schutz", detail: "Freigaben und lokale Sicherheit", tab: "schutz", accent: "#34d399", icon: ShieldCheck },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#8d6c3c", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#e2c892", icon: Settings2 },
+      ]}
+    >
 
-      {/* Instagram-Profil-Hero */}
-      <div className="wow-profile-hero">
+      <div className="wow-profile-hero settings-profile-console">
         <div className="wow-avatar-ring"><span>{db.profil.emoji || "🙂"}</span></div>
         <div className="wow-profile-meta">
           <h2>{db.profil.name || "Dein Profil"}</h2>
@@ -64,7 +101,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
             <label className="wow-field"><span>Emoji / Avatar</span>
               <input value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} style={{ width: 90 }} /></label>
             <label className="wow-field"><span>E-Mail</span>
-              <input type="email" value={email} placeholder="deine@email.ch" onChange={(e) => setEmail(e.target.value)} /></label>
+              <input type="email" value={email} placeholder="deine@email.ch" autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
             <button className="wow-btn primary" style={{ justifySelf: "start" }}
               onClick={() => { update(saveProfil(name, emoji, email)); setEditProfil(false); showToast("✅ Profil gespeichert!"); }}>
               💾 Speichern
@@ -96,7 +133,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
               <button key={k} className="wow-chip" style={{ borderColor: THEMES[k].accent }}
                 onClick={() => update(applyPresetTheme(k))}>{THEME_LABELS[k]}</button>
             ))}
-            <button className="wow-chip" onClick={() => update(resetTheme())}>↺</button>
+            <button className="wow-chip" aria-label="Zurücksetzen" title="Zurücksetzen" onClick={() => update(resetTheme())}>↺</button>
           </span>
         </div>
         {/* 500er #489: Toast-Position wählbar */}
@@ -188,6 +225,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
       <WowSection title="Cloud & Daten" icon="☁️">
         <div style={{ padding: 16 }}>
           <CloudSync showToast={showToast} />
+          <AutoSicherungPanel showToast={showToast} />
           <DatenpaketExport showToast={showToast} />
         </div>
       </WowSection>
@@ -196,7 +234,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
       <div style={{ textAlign: "center", padding: "18px 0 8px", opacity: 0.5, fontSize: 12 }}>
         BABAT RED · <strong>{RED_VERSION}</strong> · Personal OS · Daten-Schema v4
       </div>
-    </div>
+    </WowOverview>
   );
 }
 
@@ -206,7 +244,7 @@ function DevAufklappbar() {
   const [offen, setOffen] = useState(false);
   return (
     <div>
-      <button className="wow-chip" onClick={() => setOffen((v) => !v)}>
+      <button className="wow-chip" onClick={() => setOffen((v) => !v)} aria-expanded={offen}>
         {offen ? "▲ Developer-Panel schließen" : "▼ Developer-Panel öffnen (FPS, Speicher, DB-Inspektor)"}
       </button>
       {offen && <div style={{ marginTop: 12 }}><DeveloperPanel /></div>}

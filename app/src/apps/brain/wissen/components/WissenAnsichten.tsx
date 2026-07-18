@@ -27,7 +27,7 @@ export function WissenTabelle({ notizen, onOpen }: {
   }, [notizen, sortier]);
 
   const Kopf = ({ id, label }: { id: typeof sortier; label: string }) => (
-    <th style={{ textAlign: "left", padding: "6px 8px", cursor: "pointer", whiteSpace: "nowrap" }}
+    <th scope="col" style={{ textAlign: "left", padding: "6px 8px", cursor: "pointer", whiteSpace: "nowrap" }}
       onClick={() => setSortier(id)}>{label}{sortier === id ? " ↓" : ""}</th>
   );
 
@@ -37,8 +37,8 @@ export function WissenTabelle({ notizen, onOpen }: {
         <thead>
           <tr style={{ opacity: 0.65, borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
             <Kopf id="titel" label="Titel" /><Kopf id="typ" label="Typ" />
-            <th style={{ textAlign: "left", padding: "6px 8px" }}>Status</th>
-            <th style={{ textAlign: "left", padding: "6px 8px" }}>Projekt</th>
+            <th scope="col" style={{ textAlign: "left", padding: "6px 8px" }}>Status</th>
+            <th scope="col" style={{ textAlign: "left", padding: "6px 8px" }}>Projekt</th>
             <Kopf id="geaendert" label="Geändert" />
           </tr>
         </thead>
@@ -82,7 +82,7 @@ export function WissenKanban({ notizen, update, onOpen, showToast }: {
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {karten.filter((k) => k.status === sp).map(({ n }) => (
                 <div key={n.id} style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: 8, fontSize: 12 }}>
-                  <div onClick={() => onOpen(n.id)} style={{ cursor: "pointer", fontWeight: 600 }}>{n.titel}</div>
+                  <div onClick={() => onOpen(n.id)} role="button" tabIndex={0} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onOpen(n.id); } }} aria-label={`Notiz ${n.titel} öffnen`} style={{ cursor: "pointer", fontWeight: 600 }}>{n.titel}</div>
                   <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                     {KANBAN_SPALTEN.filter((z) => z !== sp).map((ziel) => (
                       <button key={ziel} style={{ fontSize: 10 }} aria-label={`Nach ${ziel}`}

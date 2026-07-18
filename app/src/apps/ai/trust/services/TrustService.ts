@@ -19,12 +19,17 @@ const iso = () => new Date().toISOString();
 export interface VerifyErgebnis { ok: boolean; gruende: string[] }
 
 // Muster, die in einer KI-/Automations-Ausgabe NICHTS verloren haben (Privat-Leak-Wächter).
-const LEAK_MUSTER = /(passwort\s*[:=]|api[_-]?key|secret\s*[:=]|BABAT_RED_VAULT|-----BEGIN|sk-[a-z0-9]{20})/i;
+// Der `sk-ant-`-Zweig fängt Anthropic/Claude-Keys (z. B. sk-ant-api03-…), die der generische
+// `sk-[a-z0-9]{20}`-Zweig verpasst (der Bindestrich nach „sk-ant" bricht den 20er-Lauf).
+const LEAK_MUSTER = /(passwort\s*[:=]|api[_-]?key|secret\s*[:=]|BABAT_RED_VAULT|-----BEGIN|sk-[a-z0-9]{20}|sk-ant-[a-z0-9_-]{10,})/i;
 
 export function verifiziere(kind: string, payload: { titel?: string; text?: string; ziel?: string }): VerifyErgebnis {
   const gruende: string[] = [];
   let ok = true;
+  // Leerheits-Prüfung nutzt Titel+Text; der Leak-Wächter scannt ZUSÄTZLICH `ziel`
+  // (er soll „IMMER" gelten — ein Leak im Ziel darf nicht durchrutschen).
   const text = `${payload.titel || ""} ${payload.text || ""}`.trim();
+  const leakText = [payload.titel, payload.text, payload.ziel].filter(Boolean).join(" ");
 
   if (kind === "notiz" || kind === "text") {
     if (!text) { ok = false; gruende.push("leerer Inhalt — nichts zu schreiben"); }
@@ -32,8 +37,8 @@ export function verifiziere(kind: string, payload: { titel?: string; text?: stri
   if (kind === "ziel") {
     if (!payload.ziel || payload.ziel.trim().length < 3) { ok = false; gruende.push("ungültiges/leeres Ziel"); }
   }
-  // Privat-Leak-Wächter gilt IMMER
-  if (LEAK_MUSTER.test(text)) { ok = false; gruende.push("Privat-Leak erkannt (Passwort/Key/Tresor) — blockiert"); }
+  // Privat-Leak-Wächter gilt IMMER (inkl. Ziel-Feld)
+  if (LEAK_MUSTER.test(leakText)) { ok = false; gruende.push("Privat-Leak erkannt (Passwort/Key/Tresor) — blockiert"); }
 
   if (ok && !gruende.length) gruende.push("Prüfungen bestanden");
   return { ok, gruende };
@@ -52,11 +57,18 @@ export function leseTrust(db: DB): TrustState {
   return leseRedOs(db).trust ?? { aktionen: {}, ereignisse: [] };
 }
 
+/* Benannte Schwellen statt nackter Literale — die Werte steuern, ab wann eine Aktion
+ * automatisch übernehmen darf, und sollen beim Tuning auffindbar/nachvollziehbar sein. */
+export const AUTO_TIER_MIN_LAEUFE = 10;
+export const AUTO_TIER_MIN_RATE = 0.9;
+export const QUEUE_TIER_MIN_LAEUFE = 3;
+export const QUEUE_TIER_MIN_RATE = 0.7;
+
 /** Report-Lifecycle: watch → queue → auto (steigt mit Trefferquote, fällt bei Drift). */
 export function berechneTier(laeufe: number, ok: number): TrustTier {
   const rate = laeufe ? ok / laeufe : 0;
-  if (laeufe >= 10 && rate >= 0.9) return "auto";
-  if (laeufe >= 3 && rate >= 0.7) return "queue";
+  if (laeufe >= AUTO_TIER_MIN_LAEUFE && rate >= AUTO_TIER_MIN_RATE) return "auto";
+  if (laeufe >= QUEUE_TIER_MIN_LAEUFE && rate >= QUEUE_TIER_MIN_RATE) return "queue";
   return "watch";
 }
 

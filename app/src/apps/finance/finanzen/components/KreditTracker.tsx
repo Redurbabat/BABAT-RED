@@ -47,7 +47,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           🏛 Kredite & Darlehen
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -73,8 +73,8 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <strong>{k.name}</strong>
                     <span style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => update(toggleArchiviert(k.id))} title="Archivieren">📥</button>
-                      <button onClick={() => handleDelete(k.id)} title="Löschen">✕</button>
+                      <button onClick={() => update(toggleArchiviert(k.id))} title="Archivieren" aria-label="Archivieren">📥</button>
+                      <button onClick={() => handleDelete(k.id)} title="Löschen" aria-label="Löschen">✕</button>
                     </span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 6 }}>
@@ -82,20 +82,20 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                     {" · "}Rate {formatCHF(rate)}/Monat{" · "}{k.zinssatzProzent}% Zins
                     {" · "}Zinskosten gesamt {formatCHF(gesamtzinsen(k))}
                   </div>
-                  <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8, marginBottom: 6 }}>
-                    <div style={{ background: pct >= 100 ? "#22c55e" : "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
+                  <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Kredit abbezahlt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8, marginBottom: 6 }}>
+                    <div style={{ background: pct >= 100 ? "#22c55e" : "#c9a76a", width: `${pct}%`, height: 8, borderRadius: 99 }} />
                   </div>
                   <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
                     {bezahlteMonate} von {k.laufzeitMonate} Monaten abbezahlt ({pct}%)
                   </div>
-                  <button onClick={() => setPlanOffen(zeigePlan ? null : k.id)} style={{ fontSize: 12, marginTop: 6 }}>
+                  <button onClick={() => setPlanOffen(zeigePlan ? null : k.id)} aria-expanded={zeigePlan} style={{ fontSize: 12, marginTop: 6 }}>
                     {zeigePlan ? "▾" : "▸"} Tilgungsplan
                   </button>
                   {zeigePlan && (
                     <div style={{ maxHeight: 220, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8, marginTop: 6 }}>
                       <table style={{ width: "100%", fontSize: 12 }}>
                         <thead>
-                          <tr><th>Monat</th><th>Zins</th><th>Tilgung</th><th>Rate</th><th>Restschuld</th></tr>
+                          <tr><th scope="col">Monat</th><th scope="col">Zins</th><th scope="col">Tilgung</th><th scope="col">Rate</th><th scope="col">Restschuld</th></tr>
                         </thead>
                         <tbody>
                           {plan.map((z) => (
@@ -117,11 +117,11 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
           )}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-            <input placeholder="Name (z.B. Autokredit)" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 140 }} />
-            <input type="number" step="0.01" placeholder="Kreditsumme CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 130 }} />
-            <input type="number" step="0.01" placeholder="Zins % p.a." value={zins} onChange={(e) => setZins(e.target.value)} style={{ width: 100 }} />
-            <input type="number" placeholder="Laufzeit (Monate)" value={laufzeit} onChange={(e) => setLaufzeit(e.target.value)} style={{ width: 130 }} />
-            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            <input placeholder="Name (z.B. Autokredit)" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 140 }} />
+            <input type="number" step="0.01" placeholder="Kreditsumme CHF" aria-label="Kreditsumme" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 130 }} />
+            <input type="number" step="0.01" placeholder="Zins % p.a." aria-label="Zinssatz" value={zins} onChange={(e) => setZins(e.target.value)} style={{ width: 100 }} />
+            <input type="number" placeholder="Laufzeit (Monate)" aria-label="Laufzeit in Monaten" value={laufzeit} onChange={(e) => setLaufzeit(e.target.value)} style={{ width: 130 }} />
+            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Startdatum" />
             <button onClick={handleAdd}>＋ Kredit</button>
           </div>
         </div>

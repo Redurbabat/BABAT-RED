@@ -5,6 +5,7 @@ import { baueMorningBrief, schreibeMorningBrief, vaultDiagnose } from "../../../
 import { baueEntdeckungen } from "../../../home/discover/services/DiscoverService";
 import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { autopilotBefunde } from "../../autopilot/AutopilotService";
+import { legeFaelligeAufgabenAn } from "../../loop/services/LoopWerkzeugeService";
 import { mitVerifizierung, verbucheAktion } from "../../trust/services/TrustService";
 
 export type { ConductorState, ConductorAufgabe };
@@ -82,6 +83,14 @@ export const WORKFLOWS: ConductorWorkflow[] = [
       return { name: "🧹 Autopilot", ok: true, detail: `${bef} Aufräum-Befunde` };
     },
   },
+  {
+    id: "loopqueue", name: "🔄 Loop-Queue", beschreibung: "Legt fällige wiederkehrende Loop-Aufgaben in die Queue (nur anlegen — gestartet wird sichtbar im Loop OS).",
+    lauf: (db) => {
+      const n = legeFaelligeAufgabenAn(db);
+      verbucheAktion(db, "conductor:loopqueue", "🔄 Loop-Queue", true, [`${n} Aufgabe(n) angelegt`]);
+      return { name: "🔄 Loop-Queue", ok: true, detail: n ? `${n} Aufgabe(n) in die Queue gelegt` : "nichts fällig" };
+    },
+  },
 ];
 
 /** Ist ein Workflow aktiv? (fehlende Config = an) */
@@ -111,7 +120,10 @@ export function tick(opts?: { erzwinge?: boolean; ausBoot?: boolean }) {
     for (const wf of WORKFLOWS) {
       if (s.config?.[wf.id] === false) continue;
       try { aufgaben.push(wf.lauf(db)); }
-      catch { aufgaben.push({ name: wf.name, ok: false, detail: "Fehler" }); }
+      catch (e) {
+        // Fehlermeldung mitnehmen — „Fehler" allein sagt dem Nutzer nicht, WELCHER Workflow warum brach.
+        aufgaben.push({ name: wf.name, ok: false, detail: `Fehler: ${e instanceof Error ? e.message.slice(0, 120) : "unbekannt"}` });
+      }
     }
 
     s.letzterTag = heute;

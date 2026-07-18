@@ -8,7 +8,7 @@ import { iso } from "../../../../utils/date";
  * ============================================================ */
 
 export interface ArenaLauf {
-  modus: "runner" | "boss" | "blitz";
+  modus: "runner" | "boss" | "blitz" | "reaktion";
   punkte: number;
   richtig: number;
   falsch: number;
@@ -53,4 +53,17 @@ export function holeTagesBonus(): number {
   if (!tagesBonusOffen()) return 0;
   try { localStorage.setItem(BONUS_KEY, iso(new Date())); } catch { /* egal */ }
   return 15;
+}
+
+/* 🎯 Reaktion (500er #362): Bestwert geräte-lokal. Bewusst KEIN Schema-Feld
+ * (Muster wie schaltsim.*Best bräuchte einen neuen Feldtyp) — Spielstände
+ * sind Gerätesache, XP fliesst weiterhin ins Elektriker-Konto. */
+const REAKTION_BEST_KEY = "redOs.reaktionBest";
+
+export function leseReaktionBest(): number {
+  try { return Number(localStorage.getItem(REAKTION_BEST_KEY) || 0) || 0; } catch { return 0; }
+}
+
+export function merkeReaktionBest(wert: number): void {
+  try { if (wert > leseReaktionBest()) localStorage.setItem(REAKTION_BEST_KEY, String(wert)); } catch { /* egal */ }
 }

@@ -1,4 +1,4 @@
-import type { DB, BaustelleEintrag } from "../../../../database/schema";
+import type { DB, BaustelleEintrag, MaterialPosten } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 
 export interface NeuerEintrag {
@@ -74,4 +74,31 @@ export function stempelEnde(): string | null {
 
 export function getStempelStart(): string | null {
   return localStorage.getItem(STEMPEL_KEY);
+}
+
+/* ===== Material-Liste je Baustelle (500er #343, team/apps) ===== */
+
+export function material(db: DB, baustelleId?: string): MaterialPosten[] {
+  const alle = db.baustellenMaterial || [];
+  return baustelleId ? alle.filter((m) => m.baustelleId === baustelleId) : alle;
+}
+
+export function addMaterial(baustelleId: string, name: string, menge: string) {
+  return (db: DB) => {
+    if (!db.baustellenMaterial) db.baustellenMaterial = [];
+    db.baustellenMaterial.push({ id: uid(), baustelleId, name: name.trim(), menge: menge.trim(), erledigt: false });
+  };
+}
+
+export function toggleMaterial(id: string) {
+  return (db: DB) => {
+    const m = (db.baustellenMaterial || []).find((x) => x.id === id);
+    if (m) m.erledigt = !m.erledigt;
+  };
+}
+
+export function deleteMaterial(id: string) {
+  return (db: DB) => {
+    db.baustellenMaterial = (db.baustellenMaterial || []).filter((x) => x.id !== id);
+  };
 }

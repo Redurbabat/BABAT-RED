@@ -67,10 +67,20 @@ export async function kiVorschlaege(db: DB, notizTitel: string, notizInhalt: str
   return karten;
 }
 
-/** Ausgewählte Vorschläge als echte Lernkarten speichern (fällig ab heute). */
+/** Ausgewählte Vorschläge als echte Lernkarten speichern (fällig ab heute).
+ * Duplikatsicher (front+back, case-insensitiv) — mehrfaches Übernehmen legt
+ * dieselbe Karte nicht doppelt an (Muster WerkstattService.importiereKarten). */
 export function addKartenAusVorschlaegen(fachId: string, vorschlaege: KartenVorschlag[]) {
   return (db: DB) => {
-    const neu: Flashcard[] = vorschlaege.map((v) => ({ id: uid(), fachId, front: v.front, back: v.back }));
-    db.flashcards = [...(db.flashcards || []), ...neu];
+    if (!db.flashcards) db.flashcards = [];
+    const key = (f: string, b: string) => `${f.trim().toLowerCase()} ${b.trim().toLowerCase()}`;
+    const vorhanden = new Set(db.flashcards.map((k) => key(k.front, k.back)));
+    const neu: Flashcard[] = [];
+    for (const v of vorschlaege) {
+      if (!v.front.trim() || !v.back.trim() || vorhanden.has(key(v.front, v.back))) continue;
+      vorhanden.add(key(v.front, v.back));
+      neu.push({ id: uid(), fachId, front: v.front, back: v.back });
+    }
+    if (neu.length) db.flashcards = [...db.flashcards, ...neu];
   };
 }

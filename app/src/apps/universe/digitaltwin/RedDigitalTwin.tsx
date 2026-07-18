@@ -12,7 +12,7 @@ import { leseTwin, addTwinObjekt, loescheTwinObjekt, setzeTwinInfo, toggleTwinVe
  * optionaler Wissens-Verknüpfung. Privat (redOs.twin) — nie an KI/Export.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 const KATEGORIEN = ["Raum", "Gerät", "Werkzeug", "Buch", "Sonstiges"];
 const ICONS = ["🛋", "💻", "🔧", "📚", "🪑", "🖥", "📱", "🔌", "🧰", "🎧", "🚪", "🪟"];
 

@@ -95,24 +95,24 @@
 80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle) ✅ TL-W10
 81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ TL-W10 · W25
 82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification) ✅ TL-W11
-83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
+83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar) ✅ W2-500
 84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ TL-W10 · W25
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
-86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
+86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) ✅ W1-500
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
 88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10 · W21
-92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
+92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern) ✅ W3-500
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10 · W25
-95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
+95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in) ✅ W3-500
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
 97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
 99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
-100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
+100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche ✅ W1-500
 
 ## E · Lern-Graph (101–125)
 101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige) ✅ TL-W1
@@ -252,27 +252,27 @@
 ## J · Universum & Welten (226–250)
 226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ TQ-W2 · existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
 227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ TQ-W2 · W20
-228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
+228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur) ✅ existiert
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus) ✅ (sessionStorage-Handoff → RedLexisGraph fokussiert Knoten)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
 231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel) · W20
 232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler) ✅ TQ-W6 (Dichte wenig/normal/dicht, gemerkt)
 233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben) ✅ existiert (Hub-Labels + KNOTEN/AKTIVITÄT werden gezeichnet)
-234. ⚡ Realm: Minimap-Ecke
+234. ⚡ Realm: Minimap-Ecke ✅ W1-500
 235. ⚡ Realm: Tag/Nacht manuell übersteuern ✅ TQ-W6 (🕐/☀️/🌙-Chips, gemerkt)
-236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
+236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang") ✅ W3-500
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
 239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
 241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
-242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
+242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?" ✅ W2-500
 243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit) ✅ TQ-W2 (Metro war die Lücke — jetzt statisch bei reduced-motion)
-244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
-245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
+244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden) ✅ W1-500
+245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht) ✅ W2-500
 246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2 · W20
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
-248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
+248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten) ✅ W3-500
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global) ✅ TQ-W6 (Palette je Welt in redOs.graphPaletteJeStil)
 
@@ -396,7 +396,7 @@
 359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht ✅ TA-W16 (Quartals-Season + Bericht als Notiz)
 360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …") ✅ W12
 361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
-362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine
+362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine ✅ W2-500
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
 364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
 365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
@@ -412,29 +412,29 @@
 375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings) ✅ TA-W8 · W35
 
 ## P · KI & Agenten (376–400)
-376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
+376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich ✅ W1-500
 377. ⚡ Agenten-Antworten: Kopieren+In-Notiz-Knopf überall ✅ W15
 378. 🏗 RAG: BM25 (existiert) + Universum-Nachbarn kombinieren (Hybrid-Retrieval)
 379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten ✅ W36 (Favoriten existierten; Zähler + Sortierung neu) · TC-W4
-380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
+380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich) ✅ W1-500
 381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
 382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung) ✅ TC-W8
 383. ⚡ Chat-Export als Markdown ✅ W15
 384. 🏗 Auto-Titel für Chats (erste Frage kürzen) ✅ TC-W4
 385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat ✅ W36 · TC-W4
-386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen)
+386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen) ✅ W3-500
 387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar) ✅ W15
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
-389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage
-390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows)
-391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme
-392. ⚡ Stopp-Knopf beim Streaming prominent
+389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage ✅ W3-500
+390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows) ✅ W1-500
+391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme ✅ W2-500
+392. ⚡ Stopp-Knopf beim Streaming prominent ✅ W1-500
 393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf ✅ TC-W4
 394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
 395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
 397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation) ✅ TC-W9
-398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
+398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten ✅ W2-500
 399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent ✅ W36 · TC-W8
 400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
 
@@ -450,7 +450,7 @@
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
 410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
 411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
-412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern
+412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern ✅ W2-500
 413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text ✅ TC-W9
@@ -522,7 +522,7 @@
 ## T · Design, Wow & Personalisierung (476–500)
 476. ⚡ Themen-Vorschau live beim Hover über Presets ✅ TQ-W4 (Palette: Hover/Fokus = Vorschau, Klick speichert)
 477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable) ✅ W18
-478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
+478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent) ✅ W3-500
 479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
 480. ⚡ Schriftgrößen-Stufe global (90/100/110 %) ✅ W18
 481. 🏗 Hintergrund-Playlist: mehrere eigene BGs rotierend (spaceMedia erweitert)
@@ -537,7 +537,7 @@
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
 491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
-493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
+493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche) ✅ W1-500
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header

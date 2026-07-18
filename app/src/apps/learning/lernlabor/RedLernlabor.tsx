@@ -3,14 +3,21 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { aktivitaetsHeatmap, heatmapStufe, schwaechenRadar, leitnerBoxen } from "./services/LernlaborService";
+import { lernMomentum, wochentagVerteilung, besterWochentag } from "./services/LernTrendService";
 
 /* ============================================================
- * 🔬 RED Lernlabor — Aktivitäts-Heatmap, Schwächen-Radar, Leitner-Box.
+ * 🔬 RED Lernlabor — Aktivitäts-Heatmap, Lern-Momentum, Wochen-Rhythmus,
+ * Schwächen-Radar, Leitner-Box.
  * Rein abgeleitete Visualisierungen deiner Lerndaten (nichts wird gespeichert).
  * ============================================================ */
 
-const AKZENT = "#818cf8";
-const HEAT = ["rgba(255,255,255,0.06)", "#4338ca", "#6366f1", "#818cf8", "#c7d2fe"];
+const AKZENT = "#8fa5ae";
+const GOLD = "#c9a76a";
+const CHAMP = "#e2c892";
+const GRUEN = "#3fb950";
+const ZIEGEL = "#b5675f";
+const STAHL = "#8fa5ae";
+const HEAT = ["rgba(255,255,255,0.06)", "#3a3222", "#6b5836", "#a8894f", "#e2c892"];
 
 export function RedLernlabor({ onNavigate }: {
   showToast: (msg: string) => void;
@@ -20,9 +27,21 @@ export function RedLernlabor({ onNavigate }: {
   const heat = useMemo(() => aktivitaetsHeatmap(db), [db]);
   const radar = useMemo(() => schwaechenRadar(db), [db]);
   const boxen = useMemo(() => leitnerBoxen(db), [db]);
+  const momentum = useMemo(() => lernMomentum(db), [db]);
+  const verteilung = useMemo(() => wochentagVerteilung(db), [db]);
+  const bester = useMemo(() => besterWochentag(verteilung), [verteilung]);
   const maxHeat = useMemo(() => Math.max(1, ...heat.map((h) => h.wert)), [heat]);
   const aktiveTage = heat.filter((h) => h.wert > 0).length;
   const maxBox = Math.max(1, ...boxen.map((b) => b.anzahl));
+
+  const trendFarbe = momentum.richtung === "hoch" ? GRUEN : momentum.richtung === "runter" ? ZIEGEL : STAHL;
+  const trendPfeil = momentum.richtung === "hoch" ? "▲" : momentum.richtung === "runter" ? "▼" : "▬";
+  const trendText = momentum.richtung === "hoch" ? "steigend" : momentum.richtung === "runter" ? "fallend" : "stabil";
+  const trendSatz = momentum.richtung === "hoch"
+    ? "Du legst gerade zu — dranbleiben!"
+    : momentum.richtung === "runter"
+      ? "Etwas ruhiger als letzte Woche."
+      : "Gleichmäßiges Tempo.";
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -51,6 +70,64 @@ export function RedLernlabor({ onNavigate }: {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, opacity: 0.6, marginTop: 8 }}>
             weniger {HEAT.map((c, i) => <span key={i} style={{ width: 12, height: 12, borderRadius: 3, background: c, display: "inline-block" }} />)} mehr
+          </div>
+        </div>
+
+        {/* Lern-Momentum (7 vs. 7 Tage) */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <div style={{ fontWeight: 700 }}>📈 Lern-Momentum</div>
+            <span aria-label={`Trend ${trendText}`} style={{
+              fontSize: 12, fontWeight: 700, padding: "2px 10px", borderRadius: 999,
+              color: trendFarbe, background: `${trendFarbe}22`, border: `1px solid ${trendFarbe}55` }}>
+              {trendPfeil} {momentum.richtung === "gleich" ? "stabil" : `${momentum.prozent > 0 ? "+" : ""}${momentum.prozent}%`}
+            </span>
+          </div>
+          {momentum.letzte7 === 0 && momentum.davor7 === 0 ? (
+            <div style={{ opacity: 0.6, fontSize: 13 }}>
+              Noch keine Aktivität in den letzten zwei Wochen.{" "}
+              <button className="wow-chip" onClick={() => onNavigate("recall")}>Jetzt üben →</button>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "flex", gap: 18, alignItems: "baseline" }}>
+                <div>
+                  <div style={{ fontSize: 26, fontWeight: 800, color: GOLD }}>{momentum.letzte7}</div>
+                  <div style={{ fontSize: 11, opacity: 0.6 }}>diese Woche</div>
+                </div>
+                <div style={{ fontSize: 15, opacity: 0.45 }}>vs</div>
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 700, opacity: 0.8 }}>{momentum.davor7}</div>
+                  <div style={{ fontSize: 11, opacity: 0.6 }}>Woche davor</div>
+                </div>
+              </div>
+              <div style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>
+                {momentum.aktiveTage7} von 7 Tagen aktiv · {trendSatz}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Wochen-Rhythmus (Aktivität je Wochentag) */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>🗓 Wochen-Rhythmus</div>
+          <div style={{ fontSize: 12, opacity: 0.65, marginBottom: 12 }}>
+            {bester
+              ? <>Dein stärkster Lerntag ist <strong style={{ color: GOLD }}>{bester.name}</strong>.</>
+              : "Noch kein Muster — lern ein paar Tage, dann zeigt sich dein Rhythmus."}
+          </div>
+          <div aria-label="Aktivität nach Wochentag" style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 96 }}>
+            {verteilung.map((w) => {
+              const top = !!bester && w.tag === bester.tag;
+              return (
+                <div key={w.tag} style={{ flex: 1, textAlign: "center" }} title={`${w.name}: ${w.wert}`}>
+                  <div style={{
+                    height: `${Math.round((w.prozent / 100) * 78)}px`, minHeight: 3, borderRadius: "5px 5px 0 0",
+                    background: top ? `linear-gradient(180deg, ${CHAMP}, ${GOLD})` : "rgba(143,165,174,0.4)" }} />
+                  <div style={{ fontSize: 11, opacity: 0.7, marginTop: 4, fontWeight: top ? 700 : 400 }}>{w.kurz}</div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
