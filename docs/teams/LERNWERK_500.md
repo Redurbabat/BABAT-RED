@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 292 / 500** (42 Wellen, alle committet + gepusht; 959 Learning-Tests über 69 Dateien grün)
+**Erledigt: 302 / 500** (43 Wellen, alle committet + gepusht; 1035 Learning-Tests über 75 Dateien grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -351,3 +351,11 @@ Parallel (9 Agenten, je 1 Modul, konfliktfrei), global verifiziert (tsc 0, oxlin
 - [x] schaltsim — SchaltKatalog (nach Kategorie/Schwierigkeit) + UI
 - [x] lexisstats — LexisTrendService (Lern-Trend/Wochenvergleich) + UI
 - [x] lexis — ThemenEmpfehlungService (Wort-Schwierigkeit, Themen-Priorität) + Panel
+### Welle 43 — Multi-Agent-Workflow 3: gezielte Feature-Vertiefung (6 reiche Module)
+Konkrete Lücken geschlossen, global verifiziert (tsc 0, oxlint 0, 1035 Tests grün):
+- [x] schule — Notion-To-Do-Tabelle (TodoAnsicht + TodoTabelle) (16 Tests)
+- [x] flashcards — Tipp-Antwort-Quizmodus (TippQuiz + UI) (15 Tests)
+- [x] elektriker — Widerstands-Farbcode-Decoder + E12-Check (14 Tests)
+- [x] recall — Übungs-Modus: Reifegrad-Filter + Abfrage-Richtung (12 Tests)
+- [x] lexis — Härtefall-Wörter (HaertefallService + Drill) (10 Tests)
+- [x] exam — Wiederholungs-/Skill-Analyse (ExamReview) + UI
