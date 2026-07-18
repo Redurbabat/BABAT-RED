@@ -7,6 +7,7 @@ import {
 } from "./services/SprachpaketeService";
 import { ladeCsvHerunter } from "../../../utils/portabel";
 import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, zufallWort, bestWert, setzeBestWert, gelerntSet, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
+import { wortschatzInfo, baueSitzungBericht } from "./services/WortschatzAnalyse";
 import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
 import { VerbenPanel, ThemenPanel } from "./components/InhaltPanels";
@@ -53,6 +54,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   const [qIdx, setQIdx] = useState(0);
   const [qGewaehlt, setQGewaehlt] = useState<number | null>(null);
   const [qScore, setQScore] = useState(0);
+  const [qAntworten, setQAntworten] = useState<{ frage: string; loesung: string; richtig: boolean }[]>([]);
   const [quizRichtung, setQuizRichtung] = useState<QuizRichtung>("fremdZuDe");
   const [themaWoerter, setThemaWoerter] = useState<PaketWort[] | null>(null);
 
@@ -72,7 +74,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     if (!code) return;
     setPaket(null);
     setMerk(merkListe(code));
-    setQuiz([]); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setQuiz([]); setQIdx(0); setQGewaehlt(null); setQScore(0); setQAntworten([]);
     setThemaWoerter(null);
     ladePaket(code).then(setPaket);
   }, [code]);
@@ -86,6 +88,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
   const verteilung = useMemo(() => (paket ? cefrVerteilung(paket.eintraege) : null), [paket]);
+  const info = useMemo(() => (paket ? wortschatzInfo(paket.eintraege) : null), [paket]);
   const merkLower = useMemo(() => new Set(merk.map((m) => m.toLowerCase())), [merk]);
 
   // Quiz-Bestwert am Ende sichern.
@@ -128,11 +131,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     if (!paket) return;
     setThemaWoerter(null);
     const basis = merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
-    setQuiz(baueQuiz(basis, 10, quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setQuiz(baueQuiz(basis, 10, quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0); setQAntworten([]);
   }
   function starteThemaQuiz(w: PaketWort[]) {
     setThemaWoerter(w);
-    setQuiz(baueQuiz(w, Math.min(10, w.length), quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setQuiz(baueQuiz(w, Math.min(10, w.length), quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0); setQAntworten([]);
     setUnter("quiz");
   }
   function starteThemaKarten(w: PaketWort[]) { setThemaWoerter(w); setUnter("karten"); }
@@ -144,7 +147,12 @@ export function RedSprachpakete({ showToast, onNavigate }: {
       const f = quiz[qIdx];
       if (qGewaehlt == null && e.key >= "1" && e.key <= "4") {
         const i = Number(e.key) - 1;
-        if (i < f.optionen.length) { setQGewaehlt(i); if (i === f.richtig) setQScore((s) => s + 1); }
+        if (i < f.optionen.length) {
+          const richtig = i === f.richtig;
+          setQGewaehlt(i);
+          if (richtig) setQScore((s) => s + 1);
+          setQAntworten((a) => [...a, { frage: f.prompt, loesung: f.optionen[f.richtig], richtig }]);
+        }
       } else if (qGewaehlt != null && (e.key === "Enter" || e.key === "ArrowRight")) {
         setQGewaehlt(null); setQIdx((x) => x + 1);
       }
@@ -154,8 +162,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   }, [unter, quiz, qIdx, qGewaehlt]);
   function quizAntwort(i: number) {
     if (qGewaehlt != null) return;
+    const f = quiz[qIdx];
+    const richtig = i === f.richtig;
     setQGewaehlt(i);
-    if (i === quiz[qIdx].richtig) setQScore((s) => s + 1);
+    if (richtig) setQScore((s) => s + 1);
+    setQAntworten((a) => [...a, { frage: f.prompt, loesung: f.optionen[f.richtig], richtig }]);
   }
   function quizWeiter() { setQGewaehlt(null); setQIdx((i) => i + 1); }
   const [gramSuche, setGramSuche] = useState("");
@@ -348,13 +359,36 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 )}
               </div>
             )}
-            {quiz.length > 0 && qIdx >= quiz.length && (
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 40, marginBottom: 6 }}>{qScore === quiz.length ? "🏆" : qScore >= quiz.length * 0.7 ? "🎉" : "💪"}</div>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>{qScore} / {quiz.length} richtig</div>
-                <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 14 }}>↻ Nochmal</button>
-              </div>
-            )}
+            {quiz.length > 0 && qIdx >= quiz.length && (() => {
+              const bericht = baueSitzungBericht(qAntworten.map((a) => ({ wort: a.frage, richtig: a.richtig })));
+              const fehler = qAntworten.filter((a) => !a.richtig);
+              return (
+                <div style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 40, marginBottom: 6 }}>{bericht.emoji}</div>
+                  <div style={{ fontSize: 18, fontWeight: 700 }}>{qScore} / {quiz.length} richtig</div>
+                  <div style={{ fontSize: 12.5, opacity: 0.7, marginTop: 3 }}>{bericht.note} · {bericht.prozent}%</div>
+                  {fehler.length > 0 && (
+                    <div style={{ marginTop: 14, textAlign: "left", background: `${AKZENT}10`, border: `1px solid ${AKZENT}2b`, borderRadius: 10, padding: "10px 12px" }} data-e2e="quiz-fehler">
+                      <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, marginBottom: 6 }}>Diese Wörter nochmal ({fehler.length})</div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        {fehler.map((a, fi) => {
+                          const lemma = quizRichtung === "fremdZuDe" ? a.frage : a.loesung;
+                          return (
+                            <div key={fi} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+                              <b style={{ minWidth: 90 }}>{a.frage}</b>
+                              <span style={{ flex: 1, minWidth: 0, opacity: 0.8 }}>{a.loesung}</span>
+                              <button onClick={() => umschaltenMerk(lemma)} aria-label={merk.includes(lemma) ? "Aus Merkliste" : "Merken"} title="Merken"
+                                style={{ ...miniBtn, color: merk.includes(lemma) ? "#eab308" : undefined }}>{merk.includes(lemma) ? "★" : "☆"}</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 14 }}>↻ Nochmal</button>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -434,6 +468,16 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {unter === "stats" && paket && verteilung && (
           <div className="wow-card" style={{ padding: 16 }}>
             <AbdeckungPanel gesamt={paket.eintraege.length} code={code} akzent={AKZENT} woerter={paket.eintraege} alleCodes={sprachen.map((sp) => sp.code)} />
+            {info && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 12, opacity: 0.75, marginBottom: 14 }} data-e2e="wortschatz-info">
+                <span>📖 {info.gesamt} Wörter</span>
+                <span>💬 {info.mitBeispiel} mit Beispiel</span>
+                {info.mitIpa > 0 && <span>🔉 {info.mitIpa} mit Lautschrift</span>}
+                <span>🏷 {info.mitCefr} mit Niveau</span>
+                <span>📏 Ø {info.durchschnittsLaenge} Zeichen</span>
+                {info.laengstesWort && <span title="längstes Wort">🔤 {info.laengstesWort}</span>}
+              </div>
+            )}
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>CEFR-Verteilung · {paket.meta.name} ({paket.eintraege.length} Wörter)</div>
             {["A1", "A2", "B1", "B2", "C1", "C2", "?"].map((st) => {
               const max = Math.max(...Object.values(verteilung), 1);

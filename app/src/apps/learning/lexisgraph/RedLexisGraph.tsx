@@ -18,7 +18,7 @@ import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
 import { SEED_TR_EDGES, SEED_TR_NODES } from "./data/seedTuerkisch";
 import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
-import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
+import { KennzahlenPanel, PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
 
 const AKZENT = "#9b8cff";
 const TYP_ICON: Record<LexisGraphNodeTyp, string> = {
@@ -218,6 +218,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
+        <KennzahlenPanel db={db} onOeffne={setAktivId} />
         <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
         {nodes.length > 1 && <VorschlaegePanel db={db} update={update} showToast={showToast} />}
 
