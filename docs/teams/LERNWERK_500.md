@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 311 / 500** (44 Wellen, alle committet + gepusht; 1130 Learning-Tests über 81 Dateien grün)
+**Erledigt: 331 / 500** (45 Wellen, alle committet + gepusht; 1220 Learning-Tests über 81 Dateien grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -367,3 +367,8 @@ Global verifiziert (tsc 0, oxlint 0, 1130 Tests grün, kein neues Neon):
 - [x] reader — Lese-Tagesziel + Fortschritt (14 Tests)
 - [x] exam — Prüfungsfragen-Export (Markdown + CSV) (8 Tests)
 - [x] schaltsim — Fortschritts-/Prüfungs-Auswertung + Panel
+### Welle 45 — Qualitätsrunde: A11y + Regel-36 + Edge-Case-Test-Härtung (Workflow 5)
+8 Agenten über die Module mit größter neuer Oberfläche, global verifiziert (tsc 0, oxlint 0, 1220 Tests grün):
+- [x] A11y: Progressbar-aria-labels, Recall-Charts als role=img, aria-expanded/pressed, handlungsorientierte Leerzustände
+- [x] +90 Edge-Case-Tests für die neuen reinen Funktionen (Grenzwerte, null, Sortier-Stabilität, Klemmung)
+- [x] Agenten meldeten Module ehrlich als bereits sehr sauber — keine Contrived-Changes
