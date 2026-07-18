@@ -1,4 +1,5 @@
 import type React from "react";
+import { panikSperren } from "../settings/panik";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
@@ -8,7 +9,6 @@ import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
 import { leseZuletztTabs } from "./zuletztTabs";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
-import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
 import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
 
@@ -105,6 +105,15 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         run: () => onSpaceChange("dashboard"),
       },
       {
+        // 🚨 500er #441: Panik-Taste — Privates sofort sperren + weg vom Bereich.
+        id: "action:panik",
+        label: "Panik: Privates sofort sperren",
+        detail: "Tresor-Schlüssel fallen lassen, Intima sperren, zum Dashboard",
+        icon: "🚨",
+        keywords: "panik sperren lock privat tresor intima notfall",
+        run: () => { panikSperren(); onSpaceChange("dashboard"); },
+      },
+      {
         id: "action:profile",
         label: "Profil öffnen",
         detail: "Name, Avatar und Theme",
@@ -123,7 +132,8 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         id: "action:neue-notiz", label: "Neue Notiz anlegen", detail: "Aktion · legt an und öffnet das Brain", icon: "＋",
         keywords: "neue notiz anlegen schreiben aktion erstellen",
         run: () => {
-          update(neueNotiz("Neue Notiz", "inbox").mutator);
+          // Perf: WissenService nicht im Boot-Pfad — erst beim Klick laden.
+          void import("../apps/brain/wissen/services/WissenService").then((m) => update(m.neueNotiz("Neue Notiz", "inbox").mutator));
           onNavigate("wissen");
         },
       },

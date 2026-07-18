@@ -5,6 +5,7 @@ import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { heutePlan, leseLernConfig, wortAntwort } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 import { iso } from "../../../../utils/date";
+import { getNextRecommendedNodes } from "../../lexisgraph/services/LexisGraphService";
 
 /* 🎯 SM-2-Training: erst fällige Wiederholungen, dann neue Wörter bis zum
  * Tagesziel. Richtung wechselt deterministisch (Kurmancî→Deutsch und
@@ -17,10 +18,12 @@ const BEWERTUNGEN: { b: SrsBewertung; label: string; farbe: string }[] = [
   { b: 3, label: "Einfach", farbe: "#34d399" },
 ];
 
-export function LexisTraining({ startWortId, onFertig }: {
+export function LexisTraining({ startWortId, onFertig, onZumNetz }: {
   /** Optional: mit einem bestimmten Wort starten (aus der Wortseite). */
   startWortId?: string | null;
   onFertig: () => void;
+  /** 500er #88: Sprung ins Lern-Netz („Nächster Baustein") am Session-Ende. */
+  onZumNetz?: () => void;
 }) {
   const [db, update] = useDB();
   // Session-Plan beim Start einfrieren (IDs) — der Store mutiert in place,
@@ -110,6 +113,17 @@ export function LexisTraining({ startWortId, onFertig }: {
           )}
           <button onClick={onFertig} style={{ fontWeight: 600 }}>Zurück zur Übersicht</button>
         </div>
+        {/* 🕸 500er #88: Nächster Baustein im Lern-Netz — Empfehlung verlinkt */}
+        {onZumNetz && (() => {
+          const empf = getNextRecommendedNodes(db, 1)[0];
+          return empf ? (
+            <div style={{ marginTop: 10, fontSize: 12.5 }} data-e2e="netz-empfehlung">
+              <button className="wow-chip" onClick={onZumNetz} title="Öffnet das Lern-Netz mit deinem Lernpfad">
+                🕸 Nächster Baustein: {empf.node.title}
+              </button>
+            </div>
+          ) : null;
+        })()}
       </div>
     );
   }

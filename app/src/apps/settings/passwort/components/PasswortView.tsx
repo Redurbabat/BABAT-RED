@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PANIK_EVENT } from "../../../../settings/panik";
 import { useDB } from "../../../../hooks/useDB";
 import type { PasswortEintrag } from "../../../../database/schema";
 import {
@@ -31,6 +32,12 @@ function autoclearZwischenablage(klartext: string) {
 export function PasswortView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const [vaultKey, setVaultKey] = useState<CryptoKey | null>(null);
+  // 🚨 #441: Panik-Taste lässt den Master-Key sofort fallen (lebt NUR im Speicher).
+  useEffect(() => {
+    const f = () => setVaultKey(null);
+    window.addEventListener(PANIK_EVENT, f);
+    return () => window.removeEventListener(PANIK_EVENT, f);
+  }, []);
   const meta = db.settings.passwordVault;
 
   if (!meta) return <SetupVault update={update} setVaultKey={setVaultKey} showToast={showToast} />;

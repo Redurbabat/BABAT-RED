@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
@@ -8,6 +8,8 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
+import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -115,6 +117,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
+  const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
+  // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
+  const [atmo, setAtmo] = useState(() => leseAtmosphaere());
+  useEffect(() => {
+    const f = () => setAtmo(leseAtmosphaere());
+    window.addEventListener(ATMO_EVENT, f);
+    return () => window.removeEventListener(ATMO_EVENT, f);
+  }, []);
   const sectionCompact = !!sektionZu[domain.id];
   const activeModule = domain.module.find((item) => item.tab === activeTab);
   const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
@@ -175,7 +185,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-shell-version="2">
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -194,6 +204,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : atmo !== "graphit" ? (
+        <AtmosphaereHintergrund id={atmo} />
       ) : gargantuaAn(look) ? (
         <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
       ) : (
@@ -290,12 +302,29 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
       </aside>
 
-      <section className="red-main-frame" data-active-tab={activeTab}>
+      <section className="red-main-frame" data-active-tab={activeTab}
+        /* 👉 500er #31: Edge-Wisch (von ganz links nach rechts, nur Touch) führt
+         * vom Modul zurück zum Domänen-Home. Start MUSS am linken Rand (<24 px)
+         * liegen, damit Canvas-Module (Graph/Spiele) nicht gestört werden. */
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          wischRef.current = t && t.clientX < 24 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = wischRef.current;
+          wischRef.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
+          const home = domainHome(domain);
+          if (dx > 70 && dy < 60 && activeTab !== home) oeffne(home);
+        }}>
         <header className="red-topbar">
           <div className="red-topbar-context">
             <span><RedDomainIcon domainId={domain.id} size={16} /></span>
             <div>
-              <strong>{domain.label}</strong>
+              <strong>{immersionsDomainLabel(domain.id, domain.label)}</strong>
               <small>{domain.tone} · {activeModuleLabel}</small>
             </div>
           </div>
@@ -339,7 +368,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {(() => {
               return activeModule && activeModule.tab !== "dashboard" ? (
                 <div className="red-shell-breadcrumb" aria-label="Pfad">
-                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
+                  <RedDomainIcon domainId={domain.id} size={12} /> {immersionsDomainLabel(domain.id, domain.label)} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
                 </div>
               ) : null;
             })()}
@@ -386,7 +415,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                     }}
                   >
                     <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
-                    <strong>{item.shortLabel}</strong>
+                    <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
                     <small>{item.tone}</small>
                   </button>
                 ))}
@@ -423,11 +452,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               key={item.id}
               className={domain.id === item.id ? "active" : ""}
               onClick={() => oeffne(domainHome(item))}
-              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+              aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
               style={{ position: "relative" }}
             >
               <span><RedDomainIcon domainId={item.id} size={18} /></span>
-              <small>{item.shortLabel}</small>
+              <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
               {anz > 0 && (
                 <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "#c9a76a", color: "#0a0a0a" }}>{anz}</span>
               )}

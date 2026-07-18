@@ -12,18 +12,8 @@
   "orientation": "portrait",
   "categories": ["productivity", "lifestyle"],
   "icons": [
-    {
-      "src": "https://api.dicebear.com/7.x/icons/svg?seed=BABAT&backgroundColor=d62976&icon=calendar",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "https://api.dicebear.com/7.x/icons/svg?seed=BABAT&backgroundColor=d62976&icon=calendar",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
+    { "src": "/react/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/react/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ],
   "shortcuts": [
     {"name":"📚 Hausaufgabe","url":"/react/#learning/schule","description":"Hausaufgabe hinzufügen"},

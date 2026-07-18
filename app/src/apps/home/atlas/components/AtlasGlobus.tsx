@@ -39,6 +39,13 @@ export function AtlasGlobus({
   const nachbarIds = useRef<string[]>([]);
   const [bereit, setBereit] = useState(false);
   const [sel, setSel] = useState<WeltLand | null>(null);
+  // ⎋ 500er #43: Escape schließt die Länder-Detailkarte (konsistent zu allen Dialogen)
+  useEffect(() => {
+    if (!sel) return;
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [sel]);
   const [suche, setSuche] = useState("");
   const [modus, setModus] = useState<FaerbeModus>("politisch");
   const [cbSafe, setCbSafe] = useState(false);

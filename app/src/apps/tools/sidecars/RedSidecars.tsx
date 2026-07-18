@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import type { TabId } from "../../../app/redOsSpaces";
+import type { DB } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { SIDECARS, type SidecarInfo, leseSidecars, setzeSidecar, sidecarHealth } from "./services/SidecarService";
 import {
@@ -265,6 +266,9 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>RED bleibt Browser-App und betreibt <b>keinen Server</b>. Über die lokale <b>RED Bridge</b> kann RED Docker-Dienste installieren/starten — die Bridge führt nur feste Befehle aus (localhost, Secret). Alle URLs/Token bleiben lokal.</div>
         </div>
 
+        {/* 🟢🔴 500er #410: Status-Leiste — alle KONFIGURIERTEN Dienste auf einen Blick */}
+        <StatusLeiste db={db} />
+
         {/* ===== Docker/Bridge-Status + Sammelaktionen ===== */}
         <div className="wow-card" style={{ padding: 12, marginBottom: 14 }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
@@ -330,6 +334,43 @@ npm start`}</pre>
         )}
         <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>Auto-Install über die lokale RED Bridge (localhost, Secret, feste Befehle). Komplexe Dienste = manuell. Lizenzen beachten (AGPL/Branding).</div>
       </div>
+    </div>
+  );
+}
+
+/* 🟢🔴 500er #410: kompakte Ampel je konfiguriertem Dienst (URL gesetzt).
+ * Pingt beim Öffnen einmal parallel über sidecarHealth (Timeout 4 s, Audit-Log
+ * greift automatisch); Klick auf 🔄 wiederholt. Nicht konfigurierte Dienste
+ * erscheinen bewusst NICHT (kein Rot-Alarm für nie eingerichtete Sidecars). */
+function StatusLeiste({ db }: { db: DB }) {
+  const konfiguriert = SIDECARS.filter((i) => !!leseSidecars(db).dienste[i.id]?.url);
+  const [status, setStatus] = useState<Record<string, boolean | null>>({});
+  const pruefen = async () => {
+    setStatus(Object.fromEntries(konfiguriert.map((i) => [i.id, null])));
+    await Promise.all(konfiguriert.map(async (i) => {
+      const ok = await sidecarHealth(db, i.id);
+      setStatus((st) => ({ ...st, [i.id]: ok }));
+    }));
+  };
+  useEffect(() => { if (konfiguriert.length) void pruefen(); /* 1× beim Öffnen */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!konfiguriert.length) return null;
+  return (
+    <div className="wow-card" style={{ padding: 10, marginBottom: 14, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }} data-e2e="sidecar-status">
+      <b style={{ fontSize: 12.5 }}>📡 Status</b>
+      {konfiguriert.map((i) => {
+        const st = status[i.id];
+        const cfg = leseSidecars(db).dienste[i.id];
+        const label = cfg?.enabled === false ? "⏸" : st === null || st === undefined ? "…" : st ? "🟢" : "🔴";
+        return (
+          <span key={i.id} className="wow-chip" style={{ fontSize: 11 }}
+            title={cfg?.enabled === false ? `${i.name}: Kill-Switch aktiv` : st ? `${i.name}: erreichbar` : st === false ? `${i.name}: nicht erreichbar` : `${i.name}: prüfe…`}>
+            {i.emoji} {i.name} {label}
+          </span>
+        );
+      })}
+      <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 11 }} onClick={() => void pruefen()} aria-label="Sidecar-Status neu prüfen">🔄</button>
     </div>
   );
 }

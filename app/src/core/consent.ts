@@ -1,5 +1,5 @@
 import type { DB } from "../database/schema";
-import { ros } from "../apps/brain/wissen/services/WissenService";
+import { ros } from "../database/redOsState";
 
 /* ============================================================
  * RED Core — Consent-Matrix (Master-Plan R1/R2).

@@ -115,10 +115,21 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function ladeBaum(h: FsDirHandle) {
+  // 🙈 500er #423: .gitignore respektieren (Toggle, geräte-lokal gemerkt)
+  const [gitignoreAn, setGitignoreAn] = useState(() => {
+    try { return localStorage.getItem("redCode.gitignore") === "1"; } catch { return false; }
+  });
+  const toggleGitignore = (h: FsDirHandle | null) => {
+    const neu = !gitignoreAn;
+    setGitignoreAn(neu);
+    try { localStorage.setItem("redCode.gitignore", neu ? "1" : "0"); } catch { /* egal */ }
+    if (h) void ladeBaum(h, neu);
+  };
+
+  async function ladeBaum(h: FsDirHandle, mitGitignore = gitignoreAn) {
     setBusy(true);
     try {
-      const b = await leseBaum(h);
+      const b = await leseBaum(h, { gitignore: mitGitignore });
       setBaum(b);
       setBrauchtRechte(false);
     } catch (e) {
@@ -404,6 +415,10 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                 <button className="wow-chip" onClick={neueDatei}>＋ Neue Datei</button>
                 <button className="wow-chip" onClick={zeigePapierkorb}>🗑 Papierkorb</button>
                 <button className="wow-chip" aria-label="Aktualisieren" title="Aktualisieren" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
+                {/* 🙈 #423: .gitignore-Filter für den Baum */}
+                <button className="wow-chip" aria-pressed={gitignoreAn} onClick={() => toggleGitignore(handle)} disabled={busy}
+                  title={gitignoreAn ? ".gitignore wird respektiert (ignorierte Pfade ausgeblendet) — klicken zum Ausschalten" : "Baum zeigt alles — klicken, um die Projekt-.gitignore zu respektieren"}
+                  style={gitignoreAn ? { background: "var(--accent-c)", color: "#111" } : undefined}>🙈 .gitignore</button>
                 <button className="wow-chip" onClick={waehlen}>Wechseln</button>
                 <button className="wow-chip" onClick={trennen}>Trennen</button>
               </div>

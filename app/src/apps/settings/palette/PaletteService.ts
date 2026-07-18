@@ -1,5 +1,5 @@
 import type { DB } from "../../../database/schema";
-import { ros, leseRedOs } from "../../brain/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../database/redOsState";
 
 /* ============================================================
  * 🎨 RED Palette — Akzentfarben live setzen (--wow-accent…), persistiert

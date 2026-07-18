@@ -57,7 +57,7 @@ type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren"
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
   /** App-Navigation (optional): „Notiz öffnen" springt in den Wissens-Bereich. */
-  onNavigate?: (ziel: "knowledge") => void;
+  onNavigate?: (ziel: "knowledge" | "lexisgraph") => void;
 }
 
 export function LexisView({ showToast, onNavigate }: LexisViewProps) {
@@ -532,7 +532,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             // sich ändert (die Warteschlange ist bewusst eingefroren)
             const lc = leseLernConfig(db);
             const lcKey = [lc.niveaus.join(","), lc.themen.join(","), lc.wortarten.join(","), lc.maxWdhProTag, lexis.tagesziel].join("|");
-            return <LexisTraining key={`${trainStart ?? "plan"}-${woerter.length}-${lcKey}`} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />;
+            return <LexisTraining key={`${trainStart ?? "plan"}-${woerter.length}-${lcKey}`} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} onZumNetz={onNavigate ? () => onNavigate("lexisgraph") : undefined} />;
           })()}
           {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}

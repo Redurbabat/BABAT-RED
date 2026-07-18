@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
 import { ladeHerunter, liesDateiAlsArrayBuffer, liesDateiAlsText } from "../../../utils/portabel";
-import { epubZuText } from "../../../utils/epub";
+import { epubZuText, epubKapitel } from "../../../utils/epub";
 import { LESE_BIBLIOTHEK } from "./data/leseBibliothek";
 import { sprichAbsaetze, stummSchalten, ttsVerfuegbar } from "../lexis/services/AudioService";
 import {
@@ -37,6 +37,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
   const [markiereNeue, setMarkiereNeue] = useState(false); // 500er #134
   const [liest, setLiest] = useState(false); // 500er #133
   const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1">(""); // 500er #142
+  // 📚 500er #136: EPUB mit >5 Kapiteln → Kapitel-Auswahl statt Ganztext
+  const [kapitelListe, setKapitelListe] = useState<{ titel: string; text: string }[] | null>(null);
 
   useEffect(() => () => stummSchalten(), []); // Vorlesen beim Verlassen stoppen
 
@@ -111,7 +113,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="📖 RED Reader"
           untertitel={`Lesen + Klick-Wörterbuch (${richtung === "ku" ? "Kurdisch→Deutsch" : "Deutsch→Kurdisch"}) — ${lexikonBereit ? "Lexikon bereit" : "Lexikon lädt …"}`}
-          hilfe="Füge einen Text ein (oder lade eine .txt/.md-Datei), klicke ein Wort an und RED schlägt es im Basis-Lexikon nach. Mit einem Klick übernimmst du es als Vokabel in RED Lexis. Der Text bleibt nur auf diesem Gerät. EPUB ist bewusst nicht dabei (bräuchte eine Fremd-Bibliothek).">
+          hilfe="Füge einen Text ein (oder lade eine .txt/.md-Datei), klicke ein Wort an und RED schlägt es im Basis-Lexikon nach. Mit einem Klick übernimmst du es als Vokabel in RED Lexis. Der Text bleibt nur auf diesem Gerät. EPUB geht auch (nur Text, ohne Bilder/DRM) — bei mehr als 5 Kapiteln wählst du ein Kapitel.">
           <select value={richtung} onChange={(e) => setRichtung(e.target.value as LexikonRichtung)} aria-label="Richtung">
             <option value="ku">KU→DE</option>
             <option value="de">DE→KU</option>
@@ -126,8 +128,16 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 try {
                   if (/\.epub$/i.test(f.name)) {
                     // 📕 LX-074: EPUB ohne Fremdpaket (ZIP + DecompressionStream)
-                    speichereText(await epubZuText(await liesDateiAlsArrayBuffer(f)));
-                    showToast(`📕 „${f.name}" als Text geladen (ohne Bilder/Layout)`);
+                    const buf = await liesDateiAlsArrayBuffer(f);
+                    const kapitel = await epubKapitel(buf);
+                    if (kapitel.length > 5) {
+                      // 500er #136: Kapitel-Auswahl statt 200k-Ganztext
+                      setKapitelListe(kapitel);
+                      showToast(`📕 „${f.name}": ${kapitel.length} Kapitel — wähle eins.`);
+                    } else {
+                      speichereText(await epubZuText(buf));
+                      showToast(`📕 „${f.name}" als Text geladen (ohne Bilder/Layout)`);
+                    }
                   } else {
                     speichereText(await liesDateiAlsText(f));
                     showToast(`„${f.name}" geladen 📖`);
@@ -209,6 +219,25 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           )}
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
+
+        {/* 📚 500er #136: Kapitel-Auswahl für größere EPUBs */}
+        {kapitelListe && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="epub-kapitel">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <b style={{ fontSize: 13 }}>📚 {kapitelListe.length} Kapitel — eins wählen</b>
+              <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setKapitelListe(null)} aria-label="Kapitel-Auswahl schließen">✕</button>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, maxHeight: 160, overflowY: "auto" }}>
+              {kapitelListe.map((k, i) => (
+                <button key={i} className="wow-chip" style={{ fontSize: 11.5 }}
+                  title={`${k.text.length.toLocaleString("de-CH")} Zeichen`}
+                  onClick={() => { speichereText(k.text); setKapitelListe(null); showToast(`📖 Kapitel geladen: ${k.titel}`); }}>
+                  {i + 1}. {k.titel}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 🎯 Lese-Tagesziel: heutiger Fortschritt gegen ein geräte-lokales Ziel */}
         {(text || gelesenHeute() > 0) && <LeseTagesziel />}

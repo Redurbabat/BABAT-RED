@@ -1,5 +1,4 @@
 import { Suspense, useEffect, useState } from "react";
-import { wendeAktivesThemeAn } from "../apps/ai/creator/CreatorService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
@@ -7,7 +6,6 @@ import { OfflineBanner } from "../components/OfflineBanner";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { emit } from "../core/kernel";
-import { starteAutomation } from "../apps/ai/autopilot/RegelService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
@@ -67,7 +65,9 @@ function App() {
   useEffect(() => {
     // Agenten-Tagesroutine dynamisch laden — der Agenten-Baum bleibt so
     // aus dem Start-Bundle (Audit D2); Theme sofort (kein Flackern).
-    wendeAktivesThemeAn(dbStore.getSnapshot());
+    // Perf (Lighthouse-Welle): CreatorService zieht computeHome/LifeScore/Wissen —
+    // lazy laden, das eigene Theme greift Millisekunden später (Boot-Pfad bleibt schlank).
+    void import("../apps/ai/creator/CreatorService").then((m) => m.wendeAktivesThemeAn(dbStore.getSnapshot()));
     wendePaletteAn(lesePalette(dbStore.getSnapshot()));
     import("../apps/ai/agenten/services/AutomationService")
       .then((m) => dbStore.update(m.dailyBrainUpdate()))
@@ -127,7 +127,8 @@ function App() {
 
   // ⚡ Automation Engine (Wenn→Dann) einmalig starten — statisch importiert,
   // damit der Handler VOR dem Daily Brain Update registriert ist.
-  useEffect(() => { starteAutomation(); }, []);
+  // Perf: RegelService (→ Vorschlag→Kalender/Home) erst NACH dem Boot laden.
+  useEffect(() => { void import("../apps/ai/autopilot/RegelService").then((m) => m.starteAutomation()); }, []);
 
   const navigate = (nextTab: TabId) => {
     const next = routeForTab(nextTab);

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { PANIK_EVENT } from "../../../settings/panik";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -21,6 +22,20 @@ import {
 const AKZENT = "#a87b72";
 const GATE_KEY = "redOs.intima.unlocked"; // pro Session
 
+/* 🕘 #291: Zugriffs-Log NUR lokal (localStorage, nie DB/Export) — wann dieser
+ * Bereich auf DIESEM Gerät geöffnet wurde. Cap 20. */
+const LOG_KEY = "redOs.intima.zugriffe";
+function verbucheZugriff() {
+  try {
+    const arr: string[] = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    arr.unshift(new Date().toISOString());
+    localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(0, 20)));
+  } catch { /* Log ist Komfort */ }
+}
+function leseZugriffe(): string[] {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch { return []; }
+}
+
 type Ansicht = "themen" | "quiz" | "kompass" | "glossar" | "faq";
 
 export function RedIntima({ showToast, onNavigate }: {
@@ -30,6 +45,12 @@ export function RedIntima({ showToast, onNavigate }: {
   const [db, update] = useDB();
   const bereits = leseIntima(db).bestaetigt || sessionStorage.getItem(GATE_KEY) === "1";
   const [entsperrt, setEntsperrt] = useState(bereits);
+  // 🚨 #441: Panik-Taste sperrt die geöffnete Ansicht sofort wieder.
+  useEffect(() => {
+    const f = () => setEntsperrt(false);
+    window.addEventListener(PANIK_EVENT, f);
+    return () => window.removeEventListener(PANIK_EVENT, f);
+  }, []);
 
   if (!entsperrt) {
     return <AltersGate onOk={() => { sessionStorage.setItem(GATE_KEY, "1"); update(bestaetigeVolljaehrig()); setEntsperrt(true); }} />;
@@ -72,6 +93,8 @@ function IntimaInhalt({ db, update, showToast, onNavigate }: {
 }) {
   const [ansicht, setAnsicht] = useState<Ansicht>("themen");
   const [artikel, setArtikel] = useState<IntimaArtikel | null>(null);
+  const [zeigeLog, setZeigeLog] = useState(false);
+  useEffect(() => { verbucheZugriff(); }, []); // #291: Öffnen lokal protokollieren
   const status = useMemo(() => intimaStatus(db, ALLE_ARTIKEL.length), [db]);
   const gelesenIds = leseIntima(db).gelesen ?? [];
 
@@ -97,9 +120,24 @@ function IntimaInhalt({ db, update, showToast, onNavigate }: {
             </div>
           </div>
         </div>
-        <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 12 }}>
-          ⚕️ Bildungsinhalte — keine medizinische Beratung. Im Zweifel ärztlichen Rat einholen.
+        <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 12, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <span>⚕️ Bildungsinhalte — keine medizinische Beratung. Im Zweifel ärztlichen Rat einholen.</span>
+          {/* 🕘 #291: Zugriffs-Log — nur dieses Gerät, nie in DB/Export */}
+          <button onClick={() => setZeigeLog((z) => !z)} aria-expanded={zeigeLog}
+            style={{ fontSize: 11, padding: "2px 8px" }} title="Wann dieser Bereich auf DIESEM Gerät geöffnet wurde (nur lokal)">
+            🕘 Zugriffe
+          </button>
         </div>
+        {zeigeLog && (
+          <div style={{ fontSize: 11.5, opacity: 0.75, marginBottom: 12, padding: "8px 10px", borderRadius: 8, background: "rgba(148,163,184,0.08)" }} data-e2e="intima-log">
+            <strong>Zuletzt geöffnet (nur dieses Gerät, max. 20):</strong>
+            <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {leseZugriffe().slice(0, 10).map((z, i) => (
+                <span key={i} className="wow-chip" style={{ fontSize: 10.5 }}>{z.replace("T", " ").slice(0, 16)}</span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Interne Navigation */}
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>

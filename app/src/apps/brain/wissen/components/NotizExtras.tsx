@@ -107,14 +107,19 @@ export function SuchenErsetzen({ inhalt, onErsetze, showToast }: {
 /** 500er #203: Textarea mit [[Wikilink]]-Autocomplete. Tippt man `[[teil`,
  * erscheinen passende Notiz-Titel (nach Häufigkeit/MemoryRank vorsortiert vom
  * Aufrufer); Klick/Enter vervollständigt. Sonst normale Textarea. */
-export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
+export function NotizTextarea({ value, onChange, titelVorschlaege, onAuswahlKarte, ...rest }: {
   value: string;
   onChange: (v: string) => void;
   titelVorschlaege: string[];
+  /** 🃏 500er #183: markierte Textstelle als Lernkarte übernehmen. */
+  onAuswahlKarte?: (auswahl: string) => void;
 } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [treffer, setTreffer] = useState<string[]>([]);
   const [aktiv, setAktiv] = useState(0);
+  const [auswahl, setAuswahl] = useState(""); // #183: aktuelle Markierung
+  const merkeAuswahl = (el: HTMLTextAreaElement) =>
+    setAuswahl(el.value.slice(el.selectionStart, el.selectionEnd));
 
   const pruefe = (el: HTMLTextAreaElement) => {
     const bisCursor = el.value.slice(0, el.selectionStart);
@@ -155,6 +160,16 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
 
   return (
     <div style={{ position: "relative" }}>
+      {/* 🃏 #183: erscheint nur bei aktiver Markierung (≥3 Zeichen) */}
+      {onAuswahlKarte && auswahl.trim().length >= 3 && (
+        <button className="wow-chip" data-e2e="auswahl-karte"
+          style={{ position: "absolute", top: -30, right: 0, fontSize: 11, zIndex: 2 }}
+          title={'Markierten Text als Lernkarte übernehmen (Muster „Begriff: Erklärung" wird erkannt)'}
+          onMouseDown={(e) => e.preventDefault() /* Auswahl nicht verlieren */}
+          onClick={() => { onAuswahlKarte(auswahl.trim()); setAuswahl(""); }}>
+          🃏 Karte aus Auswahl
+        </button>
+      )}
       <textarea
         ref={ref} value={value} aria-label="Notiz-Inhalt"
         onChange={(e) => { onChange(e.target.value); pruefe(e.target); }}
@@ -168,6 +183,7 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
           anCursor(e.currentTarget, md, md.length);
         }}
         onClick={(e) => pruefe(e.currentTarget)}
+        onSelect={(e) => merkeAuswahl(e.currentTarget)}
         onKeyUp={(e) => { if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) pruefe(e.currentTarget); }}
         onKeyDown={(e) => {
           const el = e.currentTarget;
@@ -290,6 +306,13 @@ export function WochenReview({ onFertig, onSchliessen }: {
   const [i, setI] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, string>>({});
   const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
+  // ⎋ 500er #43: Escape schließt das Review (der Trap fängt nur Tab)
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const frage = REVIEW_FRAGEN[i];
   const letzte = i === REVIEW_FRAGEN.length - 1;
 

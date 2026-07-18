@@ -94,6 +94,32 @@ export function hakeHeuteAb(id: string, heute = new Date()) {
   };
 }
 
+/* 🤝 500er #364: Team-Modus aktivieren (bzw. Namen ändern). checksB bleibt
+ * erhalten — es wird nie still gelöscht. */
+export function aktiviereTeam(id: string, nameA: string, nameB: string) {
+  return (db: DB) => {
+    const c = challengesInPlace(db).find((x) => x.id === id);
+    if (!c) return;
+    c.team = {
+      nameA: nameA.trim() || "Spieler A",
+      nameB: nameB.trim() || "Spieler B",
+      checksB: c.team?.checksB ?? [],
+    };
+  };
+}
+
+/** 🤝 #364: Abhaken für Spieler B (Spieler A nutzt weiter hakeHeuteAb). */
+export function hakeHeuteAbB(id: string, heute = new Date()) {
+  return (db: DB) => {
+    const c = challengesInPlace(db).find((x) => x.id === id);
+    if (!c?.team) return;
+    const heuteS = iso(heute);
+    const i = c.team.checksB.indexOf(heuteS);
+    if (i >= 0) c.team.checksB.splice(i, 1);
+    else c.team.checksB.push(heuteS);
+  };
+}
+
 export function beendeChallenge(id: string) {
   return (db: DB) => {
     const c = challengesInPlace(db).find((x) => x.id === id);

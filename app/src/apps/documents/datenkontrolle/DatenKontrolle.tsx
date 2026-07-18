@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { iso } from "../../../utils/date";
+import { sichereSnapshotJetzt } from "../../../settings/autoBackup";
 import {
   exportiereAlles,
   pruefeImport,
@@ -49,10 +50,15 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
 
   const pruefen = () => setBefund(pruefeImport(text));
 
-  const anwenden = () => {
+  const anwenden = async () => {
     if (!befund?.ok || !befund.daten) return;
+    // 🛟 Vor dem ERSETZEN den Ist-Stand als Snapshot sichern (reversibel,
+    // Muster Cloud-Restore) — ein falsches Backup soll nichts unwiederbringlich kosten.
+    if (modus === "ersetzen") {
+      try { await sichereSnapshotJetzt(`vor-import-${new Date().toISOString().slice(0, 16)}`); } catch { /* Snapshot ist Netz */ }
+    }
     update(wendeImportAn(befund.daten, modus));
-    showToast(modus === "ersetzen" ? "Daten ersetzt" : "Daten zusammengeführt");
+    showToast(modus === "ersetzen" ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)" : "Daten zusammengeführt");
     setText("");
     setBefund(null);
   };

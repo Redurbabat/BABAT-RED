@@ -102,9 +102,19 @@ export function Szene3D({ modell, onNavigate, onModus }: {
       return { x, y, z, scale };
     };
 
+    let hatGezeichnet = false;
     const loop = (t: number) => {
       const dt = letztesT ? Math.min(80, t - letztesT) : 16;
       letztesT = t;
+      // #459: unter reduced-motion ohne Drag/Momentum nichts animieren —
+      // Frame überspringen statt 60×/s identisch zu rendern (Akku).
+      // Der ALLERERSTE Frame wird immer gezeichnet (sonst bliebe der Canvas leer).
+      if (hatGezeichnet && reduceRef.current && !dragRef.current
+        && Math.abs(yawV.current) < 0.0001 && Math.abs(pitchV.current) < 0.0001
+        && Math.abs(zoomZiel.current - zoom.current) < 0.001) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const w = cv.clientWidth, h = cv.clientHeight;
       const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36;
 
@@ -199,6 +209,7 @@ export function Szene3D({ modell, onNavigate, onModus }: {
         }
       }
       ctx.globalAlpha = 1;
+      hatGezeichnet = true;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

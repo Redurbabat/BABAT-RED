@@ -305,7 +305,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input type="number" step="0.1" placeholder="Note" aria-label="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} />
           <input type="number" step="0.1" placeholder="Gewichtung" aria-label="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} />
-          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleAddNote()} />
           <select value={typ} onChange={(e) => setTyp(e.target.value)} aria-label="Art der Note" style={{ width: "auto" }}>
             <option value="">Art …</option>
             {NOTEN_TYPEN.map((t) => <option key={t} value={t}>{t}</option>)}

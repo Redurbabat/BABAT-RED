@@ -4,6 +4,7 @@ import { CloudSync } from "../../cloud/components/CloudSync";
 import { AutoSicherungPanel } from "../../cloud/components/AutoSicherungPanel";
 import { DatenpaketExport } from "./DatenpaketExport";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
+import { ATMOSPHAEREN, leseAtmosphaere, setzeAtmosphaere } from "../../../../settings/atmosphaere";
 import { WowOverview } from "../../../../components/wow/WowOverview";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
@@ -30,6 +31,16 @@ import {
 /* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
  * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
  * und Chips. Gleiche Logik wie zuvor (EinstellungenService). */
+/* Ordnungs-Header (Nutzer-Auftrag „bessere Ordnung"): gliedert die Sektionen
+ * in vier klare Gruppen — Aussehen · Alltag · KI & Schutz · Daten & System. */
+function Gruppe({ label }: { label: string }) {
+  return (
+    <div style={{ margin: "26px 4px 4px", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.55 }} role="heading" aria-level={2}>
+      {label}
+    </div>
+  );
+}
+
 export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const s = db.settings;
@@ -39,6 +50,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
   const [emoji, setEmoji] = useState(db.profil.emoji || "🙂");
   const [email, setEmail] = useState(db.profil.email || "");
   const [editProfil, setEditProfil] = useState(false);
+  const [atmoAktiv, setAtmoAktiv] = useState(() => leseAtmosphaere());
 
   const fontSize = s.fontSize || "mittel";
   const [toastPos, setToastPos] = useState(toastPosition()); // 500er #489
@@ -110,6 +122,36 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
         </WowSection>
       )}
 
+      <Gruppe label="🎨 Aussehen" />
+
+      {/* 🌌 Atmosphäre (Nutzer-Auftrag 2026-07-18): Farbwelt hinter den Glas-Karten */}
+      <WowSection title="Atmosphäre — der Hintergrund deiner Welt" icon="🌌">
+        <div style={{ padding: "12px 16px 16px" }}>
+          <p className="red-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+            Acht stimmungsvolle Farbwelten hinter den Glas-Karten — Blüten, Trauben, Kosmos &amp; Co.
+            (generiert, ohne Foto-Downloads). Eigene Fotos/Videos gehen zusätzlich unter „Eigene Hintergründe".
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 8 }} data-e2e="atmo-picker">
+            {ATMOSPHAEREN.map((a) => (
+              <button key={a.id} type="button"
+                onClick={() => { setzeAtmosphaere(a.id); setAtmoAktiv(a.id); showToast(`${a.emoji} Atmosphäre: ${a.name}`); }}
+                aria-pressed={atmoAktiv === a.id}
+                style={{
+                  display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, textAlign: "left", cursor: "pointer",
+                  border: atmoAktiv === a.id ? "1px solid var(--accent-c)" : "1px solid rgba(255,255,255,0.1)",
+                  background: "rgba(255,255,255,0.03)",
+                }}>
+                <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10, flex: "0 0 auto", background: a.vorschau }} />
+                <span style={{ display: "grid" }}>
+                  <strong style={{ fontSize: 13 }}>{a.emoji} {a.name}</strong>
+                  <small style={{ opacity: 0.6, fontSize: 11 }}>{a.sub}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </WowSection>
+
       {/* Darstellung */}
       <WowSection title="Darstellung" icon="🎨">
         <WowRow icon="🌙" title="Dunkelmodus" sub={`Aktuell: ${t.mode}`}
@@ -167,6 +209,8 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
         </div>
       </WowSection>
 
+      <Gruppe label="📅 Alltag" />
+
       {/* Arbeit */}
       <WowSection title="Arbeit & Zeit" icon="🏗️">
         <NumRow icon="💶" label="Stundenlohn (CHF)" def={s.lohn} step={0.5} onCommit={(v) => update(saveSettings({ lohn: v }))} />
@@ -197,6 +241,8 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
         </div>
       </WowSection>
 
+      <Gruppe label="🛡 KI & Schutz" />
+
       {/* KI-Persönlichkeit */}
       <KiPersoenlichkeitSektion showToast={showToast} />
 
@@ -214,12 +260,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
           onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} />
       </WowSection>
 
-      {/* 🛠️ Developer (RED OS S10) — read-only, aufklappbar */}
-      <WowSection title="Developer" icon="🛠️">
-        <div style={{ padding: "12px 16px 16px" }}>
-          <DevAufklappbar />
-        </div>
-      </WowSection>
+      <Gruppe label="💾 Daten & System" />
 
       {/* Cloud + Datenpaket (bestehende Komponenten) */}
       <WowSection title="Cloud & Daten" icon="☁️">
@@ -227,6 +268,13 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
           <CloudSync showToast={showToast} />
           <AutoSicherungPanel showToast={showToast} />
           <DatenpaketExport showToast={showToast} />
+        </div>
+      </WowSection>
+
+      {/* 🛠️ Developer (RED OS S10) — read-only, aufklappbar */}
+      <WowSection title="Developer" icon="🛠️">
+        <div style={{ padding: "12px 16px 16px" }}>
+          <DevAufklappbar />
         </div>
       </WowSection>
 

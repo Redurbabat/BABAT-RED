@@ -442,7 +442,7 @@ export interface RedMaxRun {
 }
 /** 🔀 RED Git — Konfiguration für echtes Branch→Commit→PR über die GitHub-API
  * (Token nur lokal, Datenpaket-tabu wie anthropicKey). */
-export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string }
+export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string; letzterPr?: { url: string; zeit: string } }
 export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
 export type RedMaxAufgabeStatus = "heute" | "morgen" | "blockiert" | "review" | "fertig";
 export interface RedMaxAufgabe { id: string; ziel: string; status: RedMaxAufgabeStatus; zeit: string }
@@ -963,6 +963,9 @@ export interface LernChallenge {
   start: string;          // ISO-Datum des Starts
   checks: string[];       // abgehakte ISO-Tage
   beendet: boolean;
+  /** 🤝 500er #364: lokaler Team-Modus — zweiter Mitspieler auf DIESEM Gerät.
+   * checks bleibt Spieler A (kompatibel); checksB gehört Spieler B. */
+  team?: { nameA: string; nameB: string; checksB: string[] };
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */

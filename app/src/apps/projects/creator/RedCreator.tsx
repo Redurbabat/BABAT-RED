@@ -23,6 +23,12 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
   }, [rohBoard, pfFilter]);
   const gesamt = CONTENT_STATUS.reduce((a, s) => a + rohBoard[s].length, 0);
 
+  // #472: EIN Anlege-Pfad für Klick und Enter
+  const ideeAnlegen = () => {
+    if (!titel.trim()) { showToast("Titel fehlt"); return; }
+    update(fuegeIdeeHinzu(titel, plattform)); setTitel(""); showToast("Idee gespeichert 💡");
+  };
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
@@ -33,14 +39,12 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
         </div>
 
         <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Neue Content-Idee …" aria-label="Neue Content-Idee" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input placeholder="Neue Content-Idee …" aria-label="Neue Content-Idee" value={titel} onChange={(e) => setTitel(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && ideeAnlegen()} style={{ flex: 1, minWidth: 180 }} />
           <select value={plattform} onChange={(e) => setPlattform(e.target.value)} aria-label="Plattform">
             {PLATTFORMEN.map((pf) => <option key={pf}>{pf}</option>)}
           </select>
-          <button className="wow-btn" onClick={() => {
-            if (!titel.trim()) { showToast("Titel fehlt"); return; }
-            update(fuegeIdeeHinzu(titel, plattform)); setTitel(""); showToast("Idee gespeichert 💡");
-          }}>＋ Idee</button>
+          <button className="wow-btn" onClick={ideeAnlegen}>＋ Idee</button>
         </div>
 
         {/* 500er #347: Plattform-Filter-Chips */}

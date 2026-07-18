@@ -15,7 +15,7 @@
 6. ⚡ Widget „Zuletzt besucht" (letzte 5 Tabs) ✅ W1
 7. ⚡ Uhr/Countdown-Widget zur nächsten Prüfung/Termin ✅ W1
 8. 🏗 Morgen-Vorschau: „So sieht morgen aus" (Termine+fällig) abends ab 18 Uhr ✅ TC-W6
-9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter)
+9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter) 🚫 entfällt (W-P6): es gibt gar kein Konfetti — ruhige Designsprache (RED Visual Standard), nichts einzuschränken
 10. ⚡ Widget-Fehlerrahmen: kaputtes Widget zeigt Fehlerkarte statt Leere (ErrorBoundary je Widget) ✅ W23 · TC-W1
 11. 🏗 „Wochen-Radar": 7-Tage-Balken je Lebensbereich (Lernen/Finanzen/Health)
 12. ⚡ Zitat-Widget aus Vanilla-ZITATE[] auch in React (Tag-des-Jahres) ✅ W1 (alle 72 Zitate)
@@ -39,7 +39,7 @@
 28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs ✅ W16
 29. ⚡ Breadcrumb Domäne › Modul im Kopf ✅ W2
 30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt ✅ TC-W2
-31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
+31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück ✅ W-P5 (Edge-Wisch <24 px Start, >70 px nach rechts → Domänen-Home; Canvas-sicher)
 32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
 33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete ✅ TC-W2
 34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips) ✅ W16
@@ -51,14 +51,14 @@
 40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe ✅ TC-W7
 41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link ✅ W2
 42. ⚡ Fenstertitel je Tab („RED · Lexis") ✅ W2
-43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall
+43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall ✅ W-P5 (Audit: 12 Dialoge hatten Esc, 3 nachgezogen — Atlas-Länderkarte, Wochen-Review, ICE-Vollbild)
 44. 🏗 Kontext-Sidebar rechts: „Verwandt hier" (Universum-Quellen) je aktivem Tab
 45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit ✅ Audit TC-W7 (alle target=_blank haben rel=noopener)
 46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen ✅ W2
 47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
 48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …) ✅ existiert (Phase 6: spaceLiveStatus + Overview-Stats)
 49. 🔮 Befehls-Makros: eigene ⌘K-Ketten („Morgenroutine öffnet 3 Tabs")
-50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar)
+50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar) ✅ existiert (A11y-Runden R1–R15: focus-visible-Ring inkl. [role=button], Fokus-Fallen in Modals)
 
 ## C · Lexis Wortschatz (51–75)
 51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
@@ -100,7 +100,7 @@
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) ✅ W1-500
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
-88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
+88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken ✅ W-P4 (onZumNetz-Prop, getNextRecommendedNodes → Sprung zu lexisgraph)
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10 · W21
@@ -109,7 +109,7 @@
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10 · W25
 95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in) ✅ W3-500
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
-97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
+97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar) ✅ W-P4 (Diktat-Duell: tippen + editDistance≤1; Puzzle-Variante bewusst offen — bräuchte Satz-Datenquelle)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
 99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
 100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche ✅ W1-500
@@ -152,7 +152,7 @@
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
 135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar 🔮 bleibt (Paralleltext-Erfassung = groesseres UI)
-136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln 🔮 bleibt (EPUB-Kapitel = Kapitel-Parser noetig, minimaler ZIP-Reader liefert nur Volltext)
+136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln ✅ W-P7 (epubKapitel() auf dem eigenen ZIP-Leser: Titel aus <title>/<h1–3>; Reader zeigt Kapitel-Chips)
 137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden ✅ TL-W13
 138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort) ✅ TL-W12
 139. ⚡ Text teilen als .md-Download ✅ W14
@@ -203,7 +203,7 @@
 180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
 181. ⚡ „Heute geschafft"-Ring im Recall-Kopf ✅ W10
 182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053) ✅ TL-W6
-183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü) offen — Notiz-Editor/Kontextmenü liegt im Brain-Revier (Team Brain)
+183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü) ✅ W-P6 (Auswahl-Chip „🃏 Karte aus Auswahl" in der Notiz-Textarea; „Begriff: Erklärung" wird gesplittet)
 184. ⚡ Session-Limit-Chip (20/50/alle) ✅ W10
 185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert) ✅ TL-W6 (globaler redSound-Stil, Standard AUS)
 186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ TL-W6 · W26
@@ -263,7 +263,7 @@
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang") ✅ W3-500
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
-239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
+239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert) ✅ W-P6 (DbGalerie: Bild-URL-Felder werden Karten-Cover, lazy, onError versteckt)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
 241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
 242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?" ✅ W2-500
@@ -319,7 +319,7 @@
 288. ⚡ Survival: Checklisten abhakbar (heute statisch?) ✅ TA-W7
 289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen ✅ TA-W6
 290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light) ✅ TA-W6
-291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
+291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet) ✅ W-P1 (localStorage Cap 20, 🕘-Knopf im Kopf)
 292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ TA-W6 · W32
 293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell) ✅ TA-W7
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
@@ -398,7 +398,7 @@
 361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
 362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine ✅ W2-500
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
-364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
+364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender) ✅ W-P4 (team{nameA,nameB,checksB} additiv, 2 Tages-Haken, 14-Tage-Doppelzeilen-Kalender)
 365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
 366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt" ✅ TA-W15 · W35
 367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien) ✅ TA-W8
@@ -448,22 +448,22 @@
 407. ⚡ Backup-Browser: Größe je Snapshot anzeigen ✅ TC-W5
 408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks ✅ existiert (alle Scan-Zeilen sind onOeffne-Sprunglinks)
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
-410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
+410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst) ✅ W-P2 (StatusLeiste im Sidecars-Kopf, pingt konfigurierte Dienste parallel)
 411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
 412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern ✅ W2-500
 413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text ✅ TC-W9
-416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf
+416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf ✅ W-P2 (git.letzterPr additiv + 🔎 Status via GitHub-API)
 417. 🏗 Ops: Kosten-Budget-Warnbanner bei 80 %
 418. ⚡ Conductor: nächster geplanter Tick sichtbar ✅ TC-W5
-419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light)
+419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light) ✅ W-P2 (Developer-Panel, on("*")-Abo + Ring-Puffer)
 420. 🏗 RED-MAX-Skill „Lexikon-Pipeline aktualisieren" (führt Wiktionary-Lauf via Worker aus)
 421. ⚡ Sidecar-Setup: Copy-Paste-Docker-Befehle je Dienst ✅prüfen
 422. 🔮 Browser-Use: Screenshot-Vorschau des Ergebnisses (Sidecar liefert Bild?)
-423. ⚡ RedCode: .gitignore respektieren-Toggle beim Baum
+423. ⚡ RedCode: .gitignore respektieren-Toggle beim Baum ✅ W-P2 (konservative Muster-Teilmenge, ohne !-Negation; Toggle geräte-lokal)
 424. 🏗 Autopilot: Wochenplan der Automationen (welche liefen wann) als Kalenderchen
-425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung
+425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung ✅ existiert (Crawl/WebAgent/AudioNotiz/PdfTools haben den CTA bereits)
 
 ## R · Daten, Backup, Sync & Sicherheit (426–450)
 426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings ✅ TC-W3
@@ -475,13 +475,13 @@
 432. ⚡ Schema-Version im Über-Dialog anzeigen ✅ W9 (Versions-Fuß)
 433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei) ✅ TC-W7
 434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
-435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
+435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl ✅ existiert (DatenKontrolle hatte Vorschau+Modus-Wahl bereits) + W-P6: Auto-Snapshot VOR dem Ersetzen ergänzt
 436. ⚡ Tresor: Auto-Lock-Timer einstellbar ✅prüfen
 437. 🏗 Tresor: Passwort-Generator (Länge/Zeichen) lokal ✅ existiert (PasswordGenerator mit Länge im Tresor)
 438. ⚡ Tresor: Suchfeld ✅ TC-W3
 439. ⚡ Zwischenablage-Autoclear-Hinweis nach Passwort-Kopie (10 s) ✅ TC-W3
 440. 🏗 Duplikat-Wächter global: gleicher Titel in Bereich X → Hinweis (generischer Helfer)
-441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick)
+441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick) ✅ W-P1 (settings/panik.ts + ⌘K-Befehl „🚨 Panik"; Tresor-Key fällt, Intima-Gate greift; Tagebuch hat kein eigenes Gate — Navigation weg deckt es)
 442. ⚡ Cloud-Sync-Status: letzter Push/Pull-Zeitstempel sichtbar ✅prüfen
 443. 🏗 Konflikt-Strategie-Anzeige beim Cloud-Sync (wer gewann)
 444. ⚡ Gerät-Name für Sync-Logs (frei benennbar) ✅ TC-W7
@@ -501,7 +501,7 @@
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
 457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
 458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor ✅ TQ-W10 (preloadTab für die schwersten Chunks Lexis/Flashcards/Kalender/Atlas, onMouseEnter/onFocus)
-459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
+459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen) ✅ W-P5 (Voll-Audit: ~30 Stellen bereits gegated; 3 Lücken gefixt — Loader-Spinner animation:none, Realm-Kamera snappt, Szene3D-Leerlauf-Loop übersprungen)
 460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen ✅ TQ-W8 (--wow-muted angehoben + prefers-contrast-Boost)
 461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten) ✅ TQ-W9 (Pfeiltasten-Roving im Knoten-Raster)
 462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen) ✅ TQ-W8 (Chips/Buttons min-height 44px auf coarse-pointer)
@@ -514,9 +514,9 @@
 469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only) ✅ existiert (main.tsx rendert schon in <StrictMode>)
 470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
 471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
-472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile)
+472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile) ✅ W-P5 (Audit: 0 Reload-Gefahren; 5 Enter-Lücken gefixt — Baustelle/Creator/Reisen/Lern-Graph/Noten)
 473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs ✅ TQ-W3 (in tools/e2e/team-quality.mjs, prüft Überlauf)
-474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
+474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen ✅ W-P7 (docs/reports/LIGHTHOUSE-2026-07-18.md: A11y 95 · BP 96; größter JS-Gewinn — Badge-Lazy ~100 KB — bereits umgesetzt; CSS-Split + Chunk-Split ehrlich als Vorschläge)
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
 
 ## T · Design, Wow & Personalisierung (476–500)
@@ -535,14 +535,14 @@
 488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View ✅ TQ-W8 (Shell data-fokus, Esc/Knopf)
 489. ⚡ Toast-Position wählbar (oben/unten) ✅ TQ-W4 (Einstellungen → Darstellung, safe-area-bewusst)
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
-491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
+491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit) ✅ W-P6 (5 Shell-Stellen auf Immersion-Helfer: Topbar/Breadcrumb/App-Grid/Mobile-Nav/Section-Kopf; +30 KU-Einträge für die sichtbaren Gruppen-Tabs + domain.calendar; Befehlspalette bewusst offen)
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche) ✅ W1-500
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
-497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
-498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)
+497. ⚡ Dark/Light-Sync mit System optional (heute manuell?) 🚫 entfällt (W-P3): es gibt bewusst KEIN Light-Theme — Graphit ist der RED Visual Standard; nichts zu syncen
+498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen) 🔮 bleibt (W-P3): Manifest-Icons sind install-statisch, Varianten hießen mehrere Manifeste; dafür Root-Manifest-Icons von externem dicebear (Alt-Magenta!) auf lokales favicon.svg umgestellt
 499. 🔮 Community-Themes als JSON teilen (Look-Export existiert → Galerie-Doku)
 500. ⚡ „Was ist neu?"-Karte nach Update (CHANGELOG-Auszug im Dashboard, 1×) ✅ W18
 
