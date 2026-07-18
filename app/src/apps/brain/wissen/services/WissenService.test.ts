@@ -26,6 +26,10 @@ describe("parseWikilinks", () => {
   it("liefert leeres Array ohne Links", () => {
     expect(parseWikilinks("nur Text")).toEqual([]);
   });
+  it("erkennt Abschnitts-Anker [[Notiz#Heading]] als Link auf die Notiz", () => {
+    expect(parseWikilinks("siehe [[Ohmsches Gesetz#Herleitung]]")).toEqual(["Ohmsches Gesetz"]);
+    expect(parseWikilinks("[[Notiz#Abschnitt|Alias]]")).toEqual(["Notiz"]);
+  });
 });
 
 describe("parseTags", () => {

@@ -42,6 +42,12 @@
 | 23 | Vitest für Vault-Sync (konfliktsicher, In-Memory-FS-Fake) | 183–187 | ✅ |
 | 24 | Vitest für RED Singularity (Aggregations-Invarianten) | 188–191 | ✅ |
 | 25 | Editor-Feature: mehr Obsidian-Callout-Typen (+ dt. Aliasse) | 192–196 | ✅ |
+| 26 | Korrektheit: `[[Notiz#Abschnitt]]`-Wikilinks für Backlinks/Graph sichtbar | 197–200 | ✅ |
+
+### Welle 26 — Details (Posten 197–200)
+Echte Korrektheits-Lücke geschlossen (644 Tests, alle Graph/Backlink/MemoryRank-Tests weiter grün → regressionsfrei):
+197. parseWikilinks erkennt Abschnitts-Anker `[[Notiz#Heading]]` als Link auf die Notiz (vorher komplett verworfen → im Graph/Backlinks unsichtbar).
+198. `[[Notiz#Abschnitt|Alias]]` → Titel korrekt. 199. Renderer: Klick navigiert zur Notiz (Anker abgetrennt), Anker bleibt sichtbar. 200. Tests dafür + Regression `[[A]]`/`[[B|Alias]]` unverändert.
 
 ### Welle 25 — Details (Posten 192–196)
 Editor-Komfort (642 Tests): 192. Neue Callout-Typen `quote/question/success/fail/error/example/todo/abstract`.

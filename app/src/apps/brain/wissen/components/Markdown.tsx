@@ -26,8 +26,10 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) {
-      const titel = m[1].trim();
-      const anzeige = (m[2] ?? titel).trim() || titel;
+      // Abschnitts-Anker (#Heading) vom Titel trennen: Navigation zielt auf die Notiz.
+      const roh = m[1].trim();
+      const titel = roh.split("#")[0].trim() || roh;
+      const anzeige = (m[2] ?? roh).trim() || titel;
       out.push(
         <a key={key++} className="wikilink" onClick={(e) => { e.preventDefault(); onWikilink?.(titel); }} href="#">
           {anzeige}

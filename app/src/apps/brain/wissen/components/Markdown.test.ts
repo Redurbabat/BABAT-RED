@@ -51,6 +51,12 @@ describe("Markdown-Renderer", () => {
     expect(out).toContain("Zielnotiz");
   });
 
+  it("rendert Wikilinks mit Abschnitts-Anker weiterhin als Anker", () => {
+    const out = html("Siehe [[Notiz#Abschnitt]] dazu.");
+    expect(out).toContain('class="wikilink"');
+    expect(out).toContain("Notiz#Abschnitt");
+  });
+
   it("hebt #tags hervor und rendert Inline-Formatierung", () => {
     expect(html("Ein #thema hier")).toContain("md-tag");
     expect(html("**fett** und *kursiv* und ~~weg~~")).toMatch(/<strong>[\s\S]*<em>[\s\S]*<del>/);
