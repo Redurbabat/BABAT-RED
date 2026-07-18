@@ -8,6 +8,8 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
+import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -116,6 +118,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
+  // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
+  const [atmo, setAtmo] = useState(() => leseAtmosphaere());
+  useEffect(() => {
+    const f = () => setAtmo(leseAtmosphaere());
+    window.addEventListener(ATMO_EVENT, f);
+    return () => window.removeEventListener(ATMO_EVENT, f);
+  }, []);
   const sectionCompact = !!sektionZu[domain.id];
   const activeModule = domain.module.find((item) => item.tab === activeTab);
   const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
@@ -176,7 +185,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-shell-version="2">
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -195,6 +204,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : atmo !== "graphit" ? (
+        <AtmosphaereHintergrund id={atmo} />
       ) : gargantuaAn(look) ? (
         <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
       ) : (
