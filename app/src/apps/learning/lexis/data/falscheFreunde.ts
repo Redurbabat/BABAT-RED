@@ -25,4 +25,17 @@ export const FALSCHE_FREUNDE: FalscherFreund[] = [
   { wort: "kin", kuBedeutung: "kurz", deWort: "Kinn", deBedeutung: "Gesichtsteil" },
   { wort: "por", kuBedeutung: "Haar", deWort: "Pore", deBedeutung: "Hautöffnung" },
   { wort: "tas", kuBedeutung: "Schale, Becher", deWort: "Tasse", deBedeutung: "Trinkgefäß", hinweis: "Nah verwandt — aber tas ist die Metallschale." },
+  /* ===== Inhalts-Welle L13 (2026-07-19): 12 weitere kuratierte Paare ===== */
+  { wort: "bîr", kuBedeutung: "Brunnen; Gedächtnis/Erinnerung", deWort: "Bier", deBedeutung: "Getränk", hinweis: "Bi bîr anîn = sich erinnern." },
+  { wort: "rast", kuBedeutung: "richtig, wahr; rechts/gerade", deWort: "Rast", deBedeutung: "Pause auf einer Reise", hinweis: "Rast e! = Das stimmt!" },
+  { wort: "bend", kuBedeutung: "Seil; Damm; Abschnitt/Paragraf", deWort: "Band", deBedeutung: "Buchband / Musikgruppe / Stoffstreifen" },
+  { wort: "hîn", kuBedeutung: "noch; gewohnt — hîn bûn = lernen", deWort: "hin", deBedeutung: "Richtungsadverb (hin und her)", hinweis: "Ez hîn dibim = ich lerne." },
+  { wort: "ser", kuBedeutung: "Kopf; auf/über", deWort: "sehr", deBedeutung: "Steigerungswort", hinweis: "Li ser maseyê = auf dem Tisch." },
+  { wort: "man", kuBedeutung: "bleiben (Stamm von mayîn)", deWort: "man", deBedeutung: "unpersönliches Pronomen (man sagt)", hinweis: "Ew li malê ma = er/sie blieb zu Hause." },
+  { wort: "war", kuBedeutung: "Lagerplatz, Sommerweide-Platz; Heimstätte", deWort: "war", deBedeutung: "Vergangenheit von sein", hinweis: "Warê me = unsere Heimstätte." },
+  { wort: "baş", kuBedeutung: "gut", deWort: "Bass", deBedeutung: "tiefe Stimme/Instrument", hinweis: "Klang-Falle: ş wie sch — Tu başî? = Geht es dir gut?" },
+  { wort: "pak", kuBedeutung: "sauber, rein", deWort: "Pack", deBedeutung: "Bündel; abwertend: Gruppe", hinweis: "Dilê pak = ein reines Herz." },
+  { wort: "kes", kuBedeutung: "Person, jemand — tu kes = niemand", deWort: "kess", deBedeutung: "frech, keck" },
+  { wort: "dil", kuBedeutung: "Herz", deWort: "Dill", deBedeutung: "Küchenkraut", hinweis: "Dilê min = mein Herz (auch als Kosewort)." },
+  { wort: "çar", kuBedeutung: "vier", deWort: "Zar", deBedeutung: "russischer Herrschertitel", hinweis: "Çar roj = vier Tage; ç wie tsch." },
 ];

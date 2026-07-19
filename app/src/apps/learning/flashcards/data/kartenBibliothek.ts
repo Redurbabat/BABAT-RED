@@ -12,6 +12,7 @@ import { NEUE_PAKETE } from "./bibliothekNeuePakete";
 import { NEUE_PAKETE_L5 } from "./bibliothekWelleL5";
 import { PAKET_VERTIEFUNG_L6 } from "./bibliothekVertiefungL6";
 import { NEUE_PAKETE_L12 } from "./bibliothekWelleL12";
+import { PAKET_VERTIEFUNG_L13 } from "./bibliothekVertiefungL13";
 
 export type BibKarte = { f: string; b: string };
 
@@ -1264,7 +1265,7 @@ export function bibliothekGesamt(): number {
  * Vertiefungs-Karten hängen sich an ihr Basis-Paket (gleiche Id),
  * neue Fachpakete kommen hinten dazu. Duplikat-Schutz bleibt im
  * Import-Service — hier wird nur der Katalog gebaut. */
-const VERTIEFUNGEN = [PAKET_VERTIEFUNG, PAKET_VERTIEFUNG_L6];
+const VERTIEFUNGEN = [PAKET_VERTIEFUNG, PAKET_VERTIEFUNG_L6, PAKET_VERTIEFUNG_L13];
 
 export const KARTEN_PAKETE: KartenPaket[] = [
   ...BASIS_PAKETE.map((p) => {
