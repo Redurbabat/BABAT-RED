@@ -15,7 +15,7 @@ import type { SchaltungDef } from "../data/typen";
 
 /* ⚡ Schalt-Sim — Unit-Tests der reinen Katalog-Auswertung.
  * Erwartete Werte sorgfaeltig aus den Daten (schaltungen*.ts) abgeleitet:
- * basis = 8, haus = 8, gewerbe = 4  (gesamt 20);
+ * basis = 8, haus = 11, gewerbe = 5  (gesamt 24, Welle L14);
  * Stufe 1 = 8, Stufe 2 = 10, Stufe 3 = 2. */
 
 const ids = (list: SchaltungDef[]) => list.map((s) => s.id);
@@ -42,7 +42,7 @@ describe("gruppenFortschritt", () => {
     expect(gf[1].gesamt).toBe(gesamtDerGruppe("haus"));
     expect(gf[2].gesamt).toBe(gesamtDerGruppe("gewerbe"));
     // aus den Daten: 8 / 8 / 4
-    expect(gf.map((g) => g.gesamt)).toEqual([8, 8, 4]);
+    expect(gf.map((g) => g.gesamt)).toEqual([8, 11, 5]);
   });
 
   it("zaehlt nur Katalog-IDs und rundet den Prozentwert korrekt", () => {
@@ -63,15 +63,15 @@ describe("gruppenFortschritt", () => {
     expect(gf.find((g) => g.gruppe === "basis")!.erkundet).toBe(2);
     expect(gf.find((g) => g.gruppe === "basis")!.prozent).toBe(25); // 2/8
     expect(gf.find((g) => g.gruppe === "gewerbe")!.erkundet).toBe(1);
-    expect(gf.find((g) => g.gruppe === "gewerbe")!.prozent).toBe(25); // 1/4
+    expect(gf.find((g) => g.gruppe === "gewerbe")!.prozent).toBe(20); // 1/5
   });
 });
 
 describe("schwierigkeitsStatistik", () => {
-  it("liefert Stufen 1..3 mit den Katalog-Gesamtzahlen 8/10/2", () => {
+  it("liefert Stufen 1..3 mit den Katalog-Gesamtzahlen 10/12/2", () => {
     const st = schwierigkeitsStatistik({});
     expect(st.map((s) => s.stufe)).toEqual(STUFEN);
-    expect(st.map((s) => s.gesamt)).toEqual([8, 10, 2]);
+    expect(st.map((s) => s.gesamt)).toEqual([10, 12, 2]);
     expect(st.every((s) => s.erkundet === 0)).toBe(true);
     // Summe der Gesamtzahlen = Kataloggroesse
     expect(st.reduce((a, s) => a + s.gesamt, 0)).toBe(ALLE_SCHALTUNGEN.length);
@@ -96,12 +96,12 @@ describe("sucheSchaltungen", () => {
     expect(ids(sucheSchaltungen("boiler"))).toEqual(["boiler"]);
   });
 
-  it("findet ueber den Merksatz/Was-Text (selbsthaltung)", () => {
-    expect(ids(sucheSchaltungen("selbsthaltung"))).toEqual(["sterndreieck"]);
+  it("findet ueber den Merksatz/Was-Text (selbsthaltung — seit L14 auch die eigene Schaltung)", () => {
+    expect(ids(sucheSchaltungen("selbsthaltung"))).toEqual(["sterndreieck", "selbsthaltung"]);
   });
 
-  it("ist diakritik-tolerant (dammerung -> Dämmerungsschalter)", () => {
-    expect(ids(sucheSchaltungen("dammerung"))).toEqual(["daemmerung"]);
+  it("ist diakritik-tolerant (dammerung -> Dämmerungsschalter + Aussenlicht)", () => {
+    expect(ids(sucheSchaltungen("dammerung"))).toEqual(["daemmerung", "aussenlicht"]);
   });
 
   it("liefert nichts fuer einen unbekannten Begriff", () => {
@@ -121,6 +121,7 @@ describe("filterSchaltungen", () => {
       "motorschutz",
       "sterndreieck",
       "wende",
+      "selbsthaltung",
     ]);
   });
 
@@ -154,6 +155,6 @@ describe("gruppenFortschrittDb", () => {
     const gf = gruppenFortschrittDb(createDefaultDB());
     expect(gf.map((g) => g.gruppe)).toEqual(["basis", "haus", "gewerbe"]);
     expect(gf.every((g) => g.erkundet === 0)).toBe(true);
-    expect(gf.map((g) => g.gesamt)).toEqual([8, 8, 4]);
+    expect(gf.map((g) => g.gesamt)).toEqual([8, 11, 5]);
   });
 });

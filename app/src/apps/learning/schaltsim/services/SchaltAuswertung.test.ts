@@ -15,11 +15,12 @@ import { ros } from "../../../brain/wissen/services/WissenService";
 
 /* ⚡ Schalt-Sim — Unit-Tests der Prüfungs-/Fortschritts-Auswertung.
  * Erwartete Werte sorgfaeltig aus den Daten abgeleitet:
- *   Katalog: basis 8, haus 8, gewerbe 4 -> gesamt 20.
- *   Fehlersuche-Aufgaben nach Schaltungs-Gruppe: basis 10, haus 3,
- *   gewerbe 0 -> gesamt 13 (== FEHLERSUCHE_AUFGABEN.length).
- *   Stufe-1-Schaltungen (8): ausschaltung, wechsel, pir, sonnerie,
- *   serie, dimmer, zeitschaltuhr, daemmerung. */
+ *   Katalog: basis 8, haus 11, gewerbe 5 -> gesamt 24 (Welle L14).
+ *   Fehlersuche-Aufgaben nach Schaltungs-Gruppe: basis 10, haus 5,
+ *   gewerbe 1 -> gesamt 16 (== FEHLERSUCHE_AUFGABEN.length).
+ *   Stufe-1-Schaltungen (10): ausschaltung, wechsel, pir, sonnerie,
+ *   serie, dimmer, zeitschaltuhr, daemmerung, etagensonnerie,
+ *   wechselsteckdose. */
 
 const ALLE_IDS = ALLE_SCHALTUNGEN.map((s) => s.id);
 const alleErkundet = (): Record<string, string> =>
@@ -40,9 +41,9 @@ describe("fehlersucheProGruppe", () => {
     expect(fehlersucheProGruppe().map((g) => g.gruppe)).toEqual(["basis", "haus", "gewerbe"]);
   });
 
-  it("kennt die Aufgaben-Gesamtzahlen je Gruppe (10 / 3 / 0)", () => {
+  it("kennt die Aufgaben-Gesamtzahlen je Gruppe (10 / 5 / 1, seit L14)", () => {
     const g = fehlersucheProGruppe([]);
-    expect(g.map((x) => x.gesamt)).toEqual([10, 3, 0]);
+    expect(g.map((x) => x.gesamt)).toEqual([10, 5, 1]);
     // Summe der Gruppen-Gesamtzahlen == Anzahl aller Aufgaben
     expect(g.reduce((a, x) => a + x.gesamt, 0)).toBe(FEHLERSUCHE_AUFGABEN.length);
     // ohne geloeste Aufgaben ueberall 0 %
@@ -58,7 +59,7 @@ describe("fehlersucheProGruppe", () => {
     expect(basis.geloest).toBe(2);
     expect(basis.prozent).toBe(20); // 2/10
     expect(haus.geloest).toBe(1);
-    expect(haus.prozent).toBe(33); // round(1/3)
+    expect(haus.prozent).toBe(20); // round(1/5) — seit L14 hat haus 5 Aufgaben
     expect(gewerbe.geloest).toBe(0);
     expect(gewerbe.prozent).toBe(0); // 0/0 -> 0 (kein NaN)
   });
@@ -95,9 +96,9 @@ describe("vollstaendigkeit", () => {
 
   it("alle erkundet + alle Fehler geloest -> 100 %, Stufe meister", () => {
     const v = vollstaendigkeit(alleErkundet(), alleFehler());
-    expect(v.erkundet).toBe(20);
+    expect(v.erkundet).toBe(24);
     expect(v.schaltungenProzent).toBe(100);
-    expect(v.fehlerGeloest).toBe(13);
+    expect(v.fehlerGeloest).toBe(16);
     expect(v.fehlerProzent).toBe(100);
     expect(v.gesamtProzent).toBe(100);
     expect(v.stufe).toBe("meister");
@@ -115,10 +116,10 @@ describe("vollstaendigkeit", () => {
   it("ignoriert unbekannte IDs in beiden Quellen (Quote blaeht nicht auf)", () => {
     const v = vollstaendigkeit({ "nicht-im-katalog": "x", ausschaltung: "x" }, ["fa-nope", "f1"]);
     expect(v.erkundet).toBe(1);
-    expect(v.schaltungenProzent).toBe(5); // 1/20
+    expect(v.schaltungenProzent).toBe(4); // round(1/24 * 100)
     expect(v.fehlerGeloest).toBe(1);
-    expect(v.fehlerProzent).toBe(8); // round(1/13 * 100) = 8
-    expect(v.gesamtProzent).toBe(6); // round((0.05*0.6 + (1/13)*0.4)*100)
+    expect(v.fehlerProzent).toBe(6); // round(1/16 * 100)
+    expect(v.gesamtProzent).toBe(5); // round(((1/24)*0.6 + (1/16)*0.4)*100)
     expect(v.stufe).toBe("anfang");
   });
 });
@@ -147,7 +148,7 @@ describe("naechsteEmpfehlung", () => {
 describe("auswertungDb", () => {
   it("liest die volle Auswertung aus einer frischen DB (Leerzustand + Empfehlung)", () => {
     const a = auswertungDb(createDefaultDB());
-    expect(a.fehler.map((x) => x.gesamt)).toEqual([10, 3, 0]);
+    expect(a.fehler.map((x) => x.gesamt)).toEqual([10, 5, 1]);
     expect(a.voll.gesamtProzent).toBe(0);
     expect(a.voll.stufe).toBe("anfang");
     expect(a.empfehlung?.schaltung.id).toBe("ausschaltung");

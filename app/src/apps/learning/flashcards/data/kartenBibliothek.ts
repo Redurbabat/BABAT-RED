@@ -7,6 +7,13 @@
  * damit sie als Karteikarten funktionieren.
  * ============================================================ */
 
+import { PAKET_VERTIEFUNG } from "./bibliothekVertiefung";
+import { NEUE_PAKETE } from "./bibliothekNeuePakete";
+import { NEUE_PAKETE_L5 } from "./bibliothekWelleL5";
+import { PAKET_VERTIEFUNG_L6 } from "./bibliothekVertiefungL6";
+import { NEUE_PAKETE_L12 } from "./bibliothekWelleL12";
+import { PAKET_VERTIEFUNG_L13 } from "./bibliothekVertiefungL13";
+
 export type BibKarte = { f: string; b: string };
 
 export type KartenPaket = {
@@ -18,7 +25,7 @@ export type KartenPaket = {
   karten: BibKarte[];
 };
 
-export const KARTEN_PAKETE: KartenPaket[] = [
+const BASIS_PAKETE: KartenPaket[] = [
   {
     id: "et-grundlagen",
     fach: "Elektrotechnik Grundlagen",
@@ -261,7 +268,7 @@ export const KARTEN_PAKETE: KartenPaket[] = [
       { f: "Was bedeutet Steigung m = 2?", b: "Pro 1 nach rechts geht es 2 nach oben" },
       { f: "Prozentualer Anstieg von 50 auf 65?", b: "30 % ((65−50)/50)" },
       { f: "1 Tonne = ? kg", b: "1000 kg" },
-      { f: "Was ist eine Primzahl?", b: "Nur durch 1 und sich selbst teilbar (2, 3, 5, 7, 11 …)" },
+      { f: "Was ist eine Primzahl?", b: "Natürliche Zahl grösser 1, die nur durch 1 und sich selbst teilbar ist (2, 3, 5, 7, 11 …) — die 1 ist KEINE Primzahl" },
       { f: "kgV von 4 und 6?", b: "12" },
       { f: "ggT von 12 und 18?", b: "6" },
       { f: "Umrechnung: 2,5 h in Minuten?", b: "150 min" },
@@ -776,7 +783,7 @@ export const KARTEN_PAKETE: KartenPaket[] = [
       { f: "Was ist der Unterschied zwischen Basis- und Fehlerschutz?", b: "Basisschutz schützt im fehlerfreien Zustand (Isolation), Fehlerschutz schützt bei einem Defekt (z. B. Abschaltung durch FI/Überstrom)." },
       { f: "Was bedeutet TN-S-Netz?", b: "Neutralleiter (N) und Schutzleiter (PE) sind im ganzen Netz getrennt geführt — heute Standard bei Neuinstallationen." },
       { f: "Wozu dient der Potentialausgleich?", b: "Er verbindet leitfähige Teile (Rohre, Metallteile) mit der Erdung, damit keine gefährlichen Berührungsspannungen entstehen." },
-      { f: "Warum ist Gleichstrom für den Körper oft gefährlicher zu lösen?", b: "Wechselstrom kann Muskelverkrampfung (Nicht-Loslassen) auslösen; die gefährliche Wirkung hängt von Stromstärke, Weg und Dauer ab." },
+      { f: "Warum ist Wechselstrom für den Körper besonders gefährlich (Nicht-Loslassen)?", b: "50-Hz-Wechselstrom kann Muskelverkrampfung auslösen — man kann den Leiter nicht mehr loslassen; die Wirkung hängt von Stromstärke, Weg und Dauer ab." },
       { f: "Ab welcher Berührungsspannung wird es für Menschen gefährlich (AC)?", b: "Grenzwert der zulässigen Dauerberührungsspannung: 50 V AC (25 V in Sonderbereichen)." },
       { f: "Was ist eine Selektivität bei Schutzeinrichtungen?", b: "Nur die dem Fehler am nächsten liegende Schutzeinrichtung löst aus — der Rest der Anlage bleibt in Betrieb." },
     ],
@@ -1253,3 +1260,19 @@ export const KARTEN_PAKETE: KartenPaket[] = [
 export function bibliothekGesamt(): number {
   return KARTEN_PAKETE.reduce((s, p) => s + p.karten.length, 0);
 }
+
+/* ===== Zusammenführung (Inhalts-Wellen 2026-07-18) =====
+ * Vertiefungs-Karten hängen sich an ihr Basis-Paket (gleiche Id),
+ * neue Fachpakete kommen hinten dazu. Duplikat-Schutz bleibt im
+ * Import-Service — hier wird nur der Katalog gebaut. */
+const VERTIEFUNGEN = [PAKET_VERTIEFUNG, PAKET_VERTIEFUNG_L6, PAKET_VERTIEFUNG_L13];
+
+export const KARTEN_PAKETE: KartenPaket[] = [
+  ...BASIS_PAKETE.map((p) => {
+    const extra = VERTIEFUNGEN.flatMap((v) => v[p.id] ?? []);
+    return extra.length ? { ...p, karten: [...p.karten, ...extra] } : p;
+  }),
+  ...NEUE_PAKETE,
+  ...NEUE_PAKETE_L5,
+  ...NEUE_PAKETE_L12,
+];

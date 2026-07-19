@@ -35,7 +35,7 @@ function bt(bauteile: BauteilDef[], id: string): BauteilDef {
   return b;
 }
 
-describe("Basis-Schaltung: Ausschaltung (Schema 1)", () => {
+describe("Basis-Schaltung: Ausschaltung (Schema 0)", () => {
   it("leitet NICHT, solange der Schalter offen ist, und führt Strom, sobald er geschlossen wird", () => {
     const s = findeSchaltung(SCHALTUNGEN_BASIS, "ausschaltung");
     const z: Zustaende = erzeugeZustaende(s.bauteile);

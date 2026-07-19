@@ -151,6 +151,27 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   den Default-Branch gepusht. ⚠️ Red-Max-Majors (React 19, Vite 8, Tailwind 4, zustand 5)
   warten als dokumentierte Vorschläge auf Betreiber-Freigabe.
 
+- **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
+  `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
+  lerninhalte, arbeite ohne pause"):** 17 additive Inhalts-Wellen, Voll-Report
+  **`docs/reports/LERNINHALT-REPORT.md`** (zuerst lesen bei Inhalts-Arbeit!).
+  Endstand: Karten-Bibliothek 914→**1618 Karten/47 Pakete** (+ V2-Katalog in
+  FlashcardsView gemergt), Elektriker **15→21 Themen / 164→254 Quiz-Fragen /
+  14 Werkzeuge / 16 Vorschriften**, Schalt-Sim **20→24 Schaltungen** (u. a.
+  🔒 Selbsthaltung — reine DATEN, Engine unangetastet) + **16 Fehlersuchen**,
+  Reader **24 Kurmancî-Texte**, Tutor **17 Lektionen**, Falsche Freunde 26,
+  Gitarren-Griffe **25** (musiktheorie-verifiziert), Gym **7 Pläne** (inkl.
+  🦺 Baustellen-Ausgleich), Loop-Vorlagen 8, Survival/Space/Ocean-Stationen
+  ausgebaut. **Neue Daten-Wächter-Tests** (kartenBibliothek/elektroQuiz/
+  leseBibliothek/schaltungenWelle14): eindeutige Ids/Fragen, gültige
+  Lösungs-Indizes, Mindestbestände — Merge-Muster: Wellen-Datei (REGEL 33) +
+  Spread am Katalog; ⚠️ Spread-Merge überschreibt bei Id-Kollision STILL →
+  Wächter prüft das explizit. ⚠️ Gepinnte Katalog-Zahlen in Tests (Schalt-Sim
+  20/8/8/4, Tutor themen[0]) brechen bei Inhalts-Wellen — nach alter
+  Gesamtzahl greppen. ⚠️ vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/
+  Phantom-Fails). Je Welle: tsc+vitest+Build+E2E-Smoke (zuletzt 2005 Tests,
+  92 Tabs) + sw.js-Bump (v207→v220), einzeln committet/gepusht.
+
 ## 7. Offen / bewusst NICHT gemacht
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —

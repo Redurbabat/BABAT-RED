@@ -10,7 +10,7 @@ import { B, D, type SchaltungDef } from "./typen";
 export const SCHALTUNGEN_BASIS: SchaltungDef[] = [
   {
     id: "ausschaltung",
-    titel: "Ausschaltung (Schema 1)",
+    titel: "Ausschaltung (Schema 0)",
     icon: "💡",
     gruppe: "basis",
     schwierigkeit: 1,
@@ -18,7 +18,7 @@ export const SCHALTUNGEN_BASIS: SchaltungDef[] = [
     ziel: "Schalte die Leuchte ein und wieder aus. Beobachte, wo Strom fliesst.",
     bauteile: [
       B("qL", "quelle", 0, 0, { label: "L" }),
-      B("s1", "schalter", 2, 1, { label: "S1 (Schema 1)" }),
+      B("s1", "schalter", 2, 1, { label: "S1 (Schema 0)" }),
       B("e1", "lampe", 2, 2, { label: "E1" }),
       B("qN", "quelle", 0, 3, { label: "N" }),
     ],
@@ -30,13 +30,13 @@ export const SCHALTUNGEN_BASIS: SchaltungDef[] = [
     breite: 3,
     hoehe: 3,
     lektion: {
-      was: "Die Ausschaltung (CH: Schema 1) schaltet mit EINEM einpoligen Schalter EINE Leuchte oder Leuchtengruppe von EINER Stelle aus. Der Schalter unterbricht immer den Aussenleiter (L, braun) — nie den Neutralleiter.",
+      was: "Die Ausschaltung (CH: Schema 0) schaltet mit EINEM einpoligen Schalter EINE Leuchte oder Leuchtengruppe von EINER Stelle aus. Der Schalter unterbricht immer den Aussenleiter (L, braun) — nie den Neutralleiter.",
       alltag: "Keller, Abstellraum, WC, Reduit — überall dort, wo eine Leuchte nur von einer Stelle bedient wird. Die häufigste Schaltung überhaupt.",
       pruefung: "Klassische Einstiegsfrage in der Praxisprüfung: Prinzipschema UND Installationsschema zeichnen können. Wichtig: Der Schalter liegt im Aussenleiter (Polleiter), die geschaltete Ader zur Leuchte ist im Schema als geschaltete Leitung erkennbar.",
       merksatz: "Geschaltet wird IMMER der Aussenleiter — der Neutralleiter läuft direkt zur Leuchte.",
     },
     infobox: [
-      "CH-Schema-Nummer: Schalter Schema 1 (einpoliger Ausschalter).",
+      "CH-Schema-Nummer: Schema 0 (einpoliger Ausschalter) — Schema 1 ist die Serienschaltung.",
       "Der Schalter unterbricht den Aussenleiter L — nie N oder PE (NIN).",
       "Aderfarben: L = braun, geschaltete Ader = z. B. schwarz, N = hellblau, PE = grün-gelb.",
       "Beleuchtungsstromkreis: min. 1.5 mm², typisch LS 10–13 A.",

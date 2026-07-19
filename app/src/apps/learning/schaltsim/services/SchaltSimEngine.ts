@@ -23,8 +23,8 @@ export type BauteilTyp =
   | "motor"         // einphasiger Motor (Last), z. B. Ventilator
   | "storenmotor"   // Motor mit 2 Wicklungen auf/ab + position 0..100
   | "drehstrommotor"// M3~: Pins u/v/w, läuft bei ≥2 Phasen, richtung aus Phasenlage
-  | "schalter"      // Ausschalter (Schema 1)
-  | "serienschalter"// Serienschalter (Schema 2): 2 unabhängige Kontakte
+  | "schalter"      // Ausschalter (Schema 0)
+  | "serienschalter"// Serienschalter (Schema 1): 2 unabhängige Kontakte
   | "taster"        // Schliesser, federnd
   | "oeffner"       // Öffner-Taster (NC)
   | "wechsler"      // Wechselschalter (Schema 3): com → a | b
