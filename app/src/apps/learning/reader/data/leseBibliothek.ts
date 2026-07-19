@@ -163,4 +163,82 @@ Girîng ew e ku em her roj piçekê pêş ve biçin.
 Dilo, zimanê te xezîneya te ye — wê biparêze!`,
     hinweis: "Sprache & Identität: Relativsätze mit ku, Imperativ (biparêze).",
   },
+  /* ===== Inhalts-Welle L7 (2026-07-19): 8 weitere selbst verfasste Texte ===== */
+  {
+    id: "werzis", titel: "Werzîş", niveau: "A1",
+    text: `Ez werzîşê hez dikim. Her roj ez direvim.
+Birayê min futbolê dilîze. Ew pir bilez e.
+Em bi hev re diçin parkê. Li parkê hewa paqij e.
+Piştî werzîşê ez av vedixwim.
+Werzîş ji bo tenduristiyê pir baş e.`,
+    hinweis: "Sport: einfache Präsens-Sätze, ji bo (für).",
+  },
+  {
+    id: "mala-me", titel: "Mala me", niveau: "A1",
+    text: `Mala me piçûk e, lê pir xweş e.
+Du ode hene. Odeya min biçûktir e.
+Li odeya min maseyek û kursiyek heye.
+Diya min li metbexê xwarinê çêdike. Bêhna xwarinê xweş e.
+Ez li mala xwe kêfxweş im.`,
+    hinweis: "Wohnung: heye/hene (es gibt), Steigerung mit -tir.",
+  },
+  {
+    id: "kare-elektrike", titel: "Karê elektrîkê", niveau: "A2",
+    text: `Ez elektrîkvan im. Ez li şantiyê dixebitim.
+Sibehê ez amûrên xwe hildigirim û diçim kar.
+Ez kabloyan datînim û lampeyan girêdidim.
+Ewlehî pir girîng e: berî kar, em elektrîkê digirin û kontrol dikin.
+Karê min carinan dijwar e, lê ez jê hez dikim.
+Êvarê ez westiyayî me, lê dilxweş im — ronahî bi destê min vêdikeve.`,
+    hinweis: "Beruf Elektriker: Werkzeuge, Sicherheit zuerst — Wortschatz der Baustelle.",
+  },
+  {
+    id: "muzika-kurdi", titel: "Muzîka kurdî", niveau: "A2",
+    text: `Muzîka kurdî pir dewlemend e.
+Dengbêj çîrokên kevn bi stranan dibêjin.
+Sazên kurdî saz, def û zirne ne.
+Li dawetan mirov govend digirin û stranan dibêjin.
+Ez her roj muzîkê guhdarî dikim.
+Strana ku ez jê pir hez dikim, strana dayika min e.`,
+    hinweis: "Kultur: Dengbêj-Tradition, Relativsatz mit ku.",
+  },
+  {
+    id: "car-demsal", titel: "Çar demsal", niveau: "A2",
+    text: `Sal çar demsal in: bihar, havîn, payîz û zivistan.
+Biharê dar şîn dibin û kulîlk vedibin.
+Havînê roj germ e. Em diçin ber avê.
+Payîzê pelên daran zer dibin û dikevin.
+Zivistanê berf dibare. Zarok bi berfê dilîzin.
+Her demsalê xweşiya xwe heye.`,
+    hinweis: "Jahreszeiten: Zeit-Adverbiale (Biharê, Havînê …) am Satzanfang.",
+  },
+  {
+    id: "ciyayen-kurdistane", titel: "Çiyayên Kurdistanê", niveau: "B1",
+    text: `Kurdistan welatê çiyayan e.
+Çiyayên bilind bi berfê spî ne û di nav wan de gelî û çem hene.
+Mirovên gund biharê bi keriyên xwe derdikevin zozanan.
+Li zozanan jiyan sade ye: konê reş, şîr, penîr û hewa paqij.
+Gava payîz tê, ew vedigerin gundên xwe.
+Ev jiyana kevn îro hêdî hêdî diguhere, lê bîranîna wê di stranan de dijî.`,
+    hinweis: "Landeskunde: Almwirtschaft (zozan), gava (wenn/als), Wandel.",
+  },
+  {
+    id: "teknoloji-u-jiyan", titel: "Teknolojî û jiyana me", niveau: "B1",
+    text: `Teknolojiyê jiyana me pir guherandiye.
+Berê mirovan name dinivîsandin û bi rojan li bendê diman.
+Îro em bi telefonê di çirkeyekê de digihîjin hev.
+Lê her tişt ne baş e: carinan em pir li ekranê dinêrin û hindik bi hev re diaxivin.
+Divê em teknolojiyê bi aqil bi kar bînin.
+Amûr ji bo mirovan in — ne mirov ji bo amûran.`,
+    hinweis: "Erörterung: Perfekt (guherandiye), Imperfekt (dinivîsandin), divê + Konjunktiv.",
+  },
+  {
+    id: "xwendina-pirtukan", titel: "Xwendina pirtûkan", niveau: "B1",
+    text: `Xwendin pencereya cîhanê ye.
+Bi pirtûkan em diçin welatên dûr û demên kevn.
+Kesê ku dixwîne, tenê namîne: hezar heval û hezar jiyan bi wî re ne.
+Her êvar ez nîv saetê dixwînim. Hêdî hêdî zimanê min dewlemendtir dibe.
+Pirtûkeke baş wek hevalekî baş e: her carê tiştekî nû dide te.`,
+    hinweis: "Lesen als Thema: bildhafte Sprache, Ezafe-Ketten, wek (wie).",
+  },
 ];
