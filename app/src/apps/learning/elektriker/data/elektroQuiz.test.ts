@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EL_THEMEN } from "./elektrikerData";
 import { ELEKTRO_QUIZ, elektroQuizGesamt } from "./elektroQuiz";
 import { ELEKTRO_QUIZ_NEU, EL_THEMEN_NEU } from "./elektroThemenNeu";
+import { ELEKTRO_QUIZ_W8, EL_THEMEN_W8 } from "./elektroThemenWelle8";
 
 /* Integritäts-Wächter der Elektriker-Inhalte (Inhalts-Welle L4):
  * eindeutige Themen-Ids (Spread-Merge würde Kollisionen still überschreiben!),
@@ -15,8 +16,9 @@ describe("Elektriker-Themen & Quiz", () => {
   });
 
   it("neue Quiz-Blöcke kollidieren nicht mit Basis-Themen-Ids", () => {
-    const basisIds = new Set(EL_THEMEN.filter((t) => !EL_THEMEN_NEU.includes(t)).map((t) => t.id));
-    for (const id of Object.keys(ELEKTRO_QUIZ_NEU)) {
+    const neueThemen = new Set([...EL_THEMEN_NEU, ...EL_THEMEN_W8]);
+    const basisIds = new Set(EL_THEMEN.filter((t) => !neueThemen.has(t)).map((t) => t.id));
+    for (const id of [...Object.keys(ELEKTRO_QUIZ_NEU), ...Object.keys(ELEKTRO_QUIZ_W8)]) {
       expect(basisIds.has(id), `Quiz-Key ${id} würde einen Basis-Block überschreiben`).toBe(false);
     }
   });
@@ -43,8 +45,8 @@ describe("Elektriker-Themen & Quiz", () => {
     }
   });
 
-  it("wächst nie unter den Bestand der Welle L4 zurück", () => {
-    expect(EL_THEMEN.length).toBeGreaterThanOrEqual(18);
-    expect(elektroQuizGesamt()).toBeGreaterThanOrEqual(190);
+  it("wächst nie unter den Bestand der Welle L8 zurück", () => {
+    expect(EL_THEMEN.length).toBeGreaterThanOrEqual(21);
+    expect(elektroQuizGesamt()).toBeGreaterThanOrEqual(220);
   });
 });
