@@ -136,4 +136,32 @@ export const FEHLERSUCHE_AUFGABEN: FehlersucheAufgabe[] = [
     hinweis: "Drei Taster gleichzeitig defekt wäre ein grosser Zufall. Welches EINE Gerät bedienen alle Taster gemeinsam?",
     erklaerung: "Der Treppenlicht-Automat (Minuterie) war defekt. Fachzeichnen-Logik: Alle Taster wirken parallel auf DASSELBE Gerät — fällt die ganze Anlage aus, sucht man zuerst beim gemeinsamen Betriebsmittel (Minuterie, Speisung), nicht bei den Tastern.",
   },
+  /* ===== Inhalts-Welle L14 (2026-07-19): Aufgaben zu den neuen Schaltungen ===== */
+  {
+    id: "f14",
+    schaltungId: "etagensonnerie",
+    defektId: "t1",
+    titel: "Haustür-Klingel stumm, Wohnungstüre geht",
+    symptom: "«Wenn unten an der Haustüre jemand klingelt, hören wir nichts — der Taster an der Wohnungstüre funktioniert einwandfrei.»",
+    hinweis: "Die Sonnerie und der Trafo sind in Ordnung — sonst wäre BEIDE Wege tot. Was liegt nur im Haustür-Pfad?",
+    erklaerung: "Der Haustür-Taster war defekt (Kontakt korrodiert — Wetter!). Diagnose-Logik bei Parallel-Pfaden: Funktioniert EIN Weg, sind gemeinsame Teile (Trafo, Sonnerie, Rückleiter) unschuldig — der Fehler steckt im toten Zweig.",
+  },
+  {
+    id: "f15",
+    schaltungId: "aussenlicht",
+    defektId: "u1",
+    titel: "Sitzplatzlicht kommt nie",
+    symptom: "«Es ist stockdunkel und erst 20 Uhr — trotzdem bleibt das Sitzplatzlicht aus. Die Lampe ist neu.»",
+    hinweis: "Zwei Automatik-Kontakte liegen in Serie. Prüfe der Reihe nach: Kommt am Ausgang der Schaltuhr überhaupt Spannung an?",
+    erklaerung: "Die Schaltuhr war defekt (Kontakt schliesst nicht mehr). Bei Serie-Schaltungen (UND) misst man den Pfad Glied für Glied ab der Speisung — das erste Glied ohne Ausgangsspannung ist der Täter. Auch typisch: Gangreserve leer nach Stromausfall → Uhr steht auf falscher Zeit.",
+  },
+  {
+    id: "f16",
+    schaltungId: "selbsthaltung",
+    defektId: "ein",
+    titel: "Maschine lässt sich nicht starten",
+    symptom: "«Die Maschine reagiert nicht auf den EIN-Taster. Gestern lief sie noch — der Not-Aus ist entriegelt.»",
+    hinweis: "Das Schütz zieht gar nicht erst an (kein Klack). Verfolge den Steuerkreis: AUS-Öffner ist geschlossen — welches Glied kommt als nächstes?",
+    erklaerung: "Der EIN-Taster war defekt — sein Schliesser stellt keinen Kontakt mehr her, die Spule bekommt nie Strom. Steuerkreis-Diagnose: Kein Anzugs-Klack = Spulenkreis unterbrochen; Reihenfolge AUS → EIN → Spule abmessen. Hätte das Schütz angezogen und wäre sofort abgefallen, wäre der HILFSKONTAKT (Selbsthaltung) verdächtig gewesen.",
+  },
 ];
