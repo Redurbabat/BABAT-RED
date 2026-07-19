@@ -217,6 +217,31 @@ export const EL_WERKZEUGE: ElWerkzeug[] =
    beschr:"Erkennt elektrische Leitungen, Wasserleitungen und Armierungseisen in Wänden und Decken vor dem Bohren.",
    anwendung:"Vor Bohr- und Stemmarbeiten zur Leitungsortung",
    sicherheit:["Immer vor Wanddurchbrüchen verwenden","Mehrere Richtungen scannen","Kein 100% sicheres Gerät — zusätzlich Vorsicht","Metallarmierungen können Signal verfälschen"]},
+  /* ===== Inhalts-Welle L10 (2026-07-19): 6 weitere Werkzeuge ===== */
+  {id:"duspol",ico:"⚡",name:"Zweipoliger Spannungsprüfer (Duspol)",typ:"Messgerät",
+   beschr:"DAS Gerät zum normgerechten Feststellen der Spannungsfreiheit: misst zwischen zwei Punkten mit Lastzuschaltung — im Gegensatz zum berührungslosen Prüfstift zuverlässig.",
+   anwendung:"Spannungsfreiheit feststellen (Sicherheitsregel 3), Spannungsart/Höhe prüfen, Drehfeld-Anzeige",
+   sicherheit:["Vor UND nach der Prüfung an bekannter Quelle testen","An allen Polen/Leitern prüfen","Nur Geräte mit passender Messkategorie (CAT III/IV)","Der berührungslose Stift ist KEIN Ersatz"]},
+  {id:"stromzange",ico:"🗜",name:"Stromzange (Zangenamperemeter)",typ:"Messgerät",
+   beschr:"Misst den Strom über das Magnetfeld um den Leiter — ohne den Stromkreis aufzutrennen. TRMS-Geräte messen auch verzerrte Ströme (Dimmer, FU) korrekt.",
+   anwendung:"Betriebsströme messen, Motoraufnahme prüfen, unsymmetrische Belastung finden",
+   sicherheit:["Immer nur EINEN Leiter umschliessen (L und N zusammen = 0 A)","Messbereich vor dem Ansetzen wählen","Auf Messkategorie achten","Bei DC-Zangen Nullabgleich durchführen"]},
+  {id:"installationstester",ico:"🧪",name:"Installationstester (NIN-Messgerät)",typ:"Messgerät",
+   beschr:"Kombigerät für die Abnahmeprüfung: Isolationsmessung (500 V DC), Niederohmmessung PE, Schleifen-/Netzimpedanz, RCD-Auslösestrom und -zeit — mit Protokollspeicher für den SiNa.",
+   anwendung:"Erstprüfung und periodische Kontrolle, Messprotokoll für den Sicherheitsnachweis",
+   sicherheit:["Vor Isolationsmessung Verbraucher/Elektronik trennen","Messungen nur durch instruierte Personen","Prüfablauf der NIN einhalten (Besichtigen→Erproben→Messen)","Messwerte immer protokollieren"]},
+  {id:"einziehband",ico:"🪱",name:"Einziehband & Zugfeder",typ:"Handwerkzeug",
+   beschr:"Glasfaser- oder Stahlband zum Einziehen von Drähten und Kabeln in Rohre — mit Führungskopf und Ösen für die Zugschlaufe.",
+   anwendung:"Drähte in Leerrohre einziehen, verstopfte Rohre sondieren",
+   sicherheit:["Gleitmittel statt Gewalt — Isolation nicht beschädigen","Zugschlaufe sauber wickeln (keine dicken Knoten)","Beim Rückzug Finger vom Rohrende fernhalten","Beschädigte Bänder (Splitter!) ersetzen"]},
+  {id:"seitenschneider",ico:"✂",name:"Seitenschneider & Kombizange (VDE)",typ:"Handwerkzeug",
+   beschr:"Isolierte Grundzangen des Elektrikers: Seitenschneider zum Kürzen von Drähten, Kombizange zum Greifen, Biegen und Schneiden — beide VDE-geprüft bis 1000 V.",
+   anwendung:"Drähte ablängen, Ösen biegen, Drahtenden fassen",
+   sicherheit:["Nur VDE-isolierte Zangen an elektrischen Anlagen","Nicht für harten Stahldraht (Schneiden leiden)","Abgeschnittene Enden fliegen — Schutzbrille","Beschädigte Isolation = Zange ersetzen"]},
+  {id:"drehmoment",ico:"🎯",name:"Drehmomentschraubendreher",typ:"Handwerkzeug",
+   beschr:"Zieht Klemmen mit definiertem Moment an — zu locker heisst Übergangswiderstand und Brandgefahr, zu fest beschädigt Klemme und Leiter.",
+   anwendung:"Verteiler-Klemmen, Reihenklemmen, Geräteanschlüsse nach Herstellerangabe anziehen",
+   sicherheit:["Moment nach Herstellerangabe einstellen","Regelmässig kalibrieren lassen","Nach dem Klicken NICHT weiterziehen","Lose Klemmen sind eine Hauptbrandursache"]},
 ];
 
 export const EL_VORSCHRIFTEN: ElVorschrift[] =
@@ -239,6 +264,21 @@ export const EL_VORSCHRIFTEN: ElVorschrift[] =
    inhalt:"Einphasig: Phase=braun, Null=blau, PE=grün-gelb. Dreiphasig: L1=braun, L2=schwarz, L3=grau, N=blau, PE=grün-gelb. Alte Installation (vor ~2003): Phase=rot oder schwarz, Null=blau oder grau, Schutzleiter=grün-gelb. Achtung: Bei Umbauarbeiten immer Phasenprüfer verwenden!"},
   {id:"sicherheitsabstand",kat:"Sicherheit",titel:"5 Sicherheitsregeln",
    inhalt:"1. Freischalten: Spannungsversorgung abschalten. 2. Gegen Wiedereinschalten sichern: Schloss/Schild 'Nicht einschalten'. 3. Spannungsfreiheit feststellen: mit Spannungsprüfer an allen Polen. 4. Erden und kurzschliessen (bei Mittelspannung). 5. Benachbarte, unter Spannung stehende Teile abdecken oder absperren. Diese Regeln retten Leben!"},
+  /* ===== Inhalts-Welle L10 (2026-07-19): 7 weitere Vorschriften ===== */
+  {id:"nin_bad_zonen",kat:"NIN",titel:"Badezimmer-Zonen 0/1/2",
+   inhalt:"Räume mit Badewanne/Dusche sind in Zonen geteilt: Zone 0 = Innenraum der Wanne/Dusche (nur SELV 12 V AC, min. IPX7). Zone 1 = über der Wanne bis 2.25 m (fest angeschlossene Verbraucher, min. IPX4). Zone 2 = 60 cm um Zone 1 (min. IPX4, Steckdosen nur mit besonderen Bedingungen). Alle Stromkreise im Bad: RCD 30 mA. Details und Ausnahmen: NIN 7.01 prüfen."},
+  {id:"arbeiten_unter_spannung",kat:"Sicherheit",titel:"Arbeiten unter Spannung (AuS)",
+   inhalt:"Arbeiten an unter Spannung stehenden Teilen ist grundsätzlich VERBOTEN. Ausnahmen nur mit spezieller AuS-Ausbildung, geeigneter PSA (isolierende Handschuhe, Gesichtsschutz, isoliertes Werkzeug), zweiter Person und dokumentiertem Auftrag. Für Lernende gilt: NIE unter Spannung arbeiten — immer die 5 Sicherheitsregeln anwenden."},
+  {id:"baustellen_rcd",kat:"Sicherheit",titel:"Baustellen-Installationen",
+   inhalt:"Baustellen sind rau und feucht — deshalb: Speisung über Baustromverteiler mit RCD 30 mA für Steckdosenstromkreise, robuste Gummischlauchleitungen (z. B. H07RN-F), Steckvorrichtungen min. IP44, Leitungen gegen mechanische Beschädigung schützen (aufhängen statt am Boden), regelmässige Sichtkontrolle der Betriebsmittel."},
+  {id:"nin_spannungsfall",kat:"NIN",titel:"Spannungsfall in der Installation",
+   inhalt:"Zwischen Hausanschluss und Verbraucher soll der Spannungsfall klein bleiben — als Richtwert gelten wenige Prozent (Beleuchtung strenger als übrige Verbraucher; genaue Grenzen NIN prüfen). Zu langer/zu dünner Draht bedeutet: Lampen dunkler, Motoren schwächer, Leitung wird warm. Abhilfe: grösserer Querschnitt oder kürzerer Leitungsweg — vor grossen Distanzen immer rechnen (u = 2·L·I·ρ/A bei Einphasen-Wechselstrom)."},
+  {id:"spd_pflicht",kat:"NIN",titel:"Überspannungsschutz (SPD)",
+   inhalt:"Überspannungsableiter schützen Installation und Geräte vor Blitz- und Schalt-Überspannungen. Gestaffeltes Konzept: Typ 1 (Blitzstrom) am Gebäudeeintritt, Typ 2 in der Verteilung, Typ 3 als Feinschutz an empfindlichen Geräten. Bei Neubauten und relevanten Umbauten ist SPD nach NIN in vielen Fällen gefordert (Ausführung/Beurteilung: NIN und Blitzschutz-Vorgaben prüfen). Wichtig: kurze Anschlusslängen, korrekte Erdung."},
+  {id:"selektivitaet",kat:"Normen",titel:"Selektivität & Staffelung",
+   inhalt:"Bei einem Fehler soll NUR die nächstgelegene Schutzeinrichtung auslösen — nicht die Hauptsicherung des Hauses. Dafür werden Sicherungen/LS gestaffelt (Nennströme und Charakteristiken aufeinander abgestimmt). Fehlende Selektivität bedeutet: Ein Fehler in einer Steckdose legt das ganze Gebäude still. Bei RCDs: vorgeschaltete selektive Typen (S) verzögern, damit der nachgeschaltete 30-mA-RCD zuerst fällt."},
+  {id:"niv_periodisch",kat:"NIV",titel:"Periodische Kontrolle",
+   inhalt:"Elektrische Installationen müssen periodisch kontrolliert werden — die Frist hängt von der Nutzung ab (Wohnbauten deutlich länger als Gewerbe, Baustellen und Spezialräume kürzer; Fristen gemäss NIV/Netzbetreiber, Aufforderung kommt vom Netzbetreiber). Nach der Kontrolle: Mängel fristgerecht beheben und Sicherheitsnachweis (SiNa) einreichen. Eigentümer sind für den sicheren Zustand ihrer Installation verantwortlich."},
 ];
 
 /* ===== Zusätzliche Übungsfragen pro Thema (R3) =====
