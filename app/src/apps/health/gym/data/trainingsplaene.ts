@@ -40,4 +40,29 @@ export const TRAININGSPLAENE: Trainingsplan[] = [
     dauer: "40-55 Min.",
     uebungIds: ["kniebeuge", "bankdruecken", "kabelrudern", "schulterdruecken", "plank"],
   },
+  /* ===== Inhalts-Welle L16 (2026-07-19): 3 weitere Pläne ===== */
+  {
+    id: "home",
+    name: "Home-Workout",
+    fokus: "Ganzkörper ohne Geräte",
+    beschreibung: "Nur Körpergewicht — für Zuhause, Ferien oder wenn das Studio zu ist.",
+    dauer: "25-35 Min.",
+    uebungIds: ["liegestuetz", "kniebeuge", "ausfallschritt", "plank", "superman", "burpees"],
+  },
+  {
+    id: "ruecken-ausgleich",
+    name: "Baustellen-Ausgleich",
+    fokus: "Rücken, Haltung, Rumpf",
+    beschreibung: "Gegenprogramm zu Heben, Bücken und Über-Kopf-Arbeit — Prävention statt Hexenschuss.",
+    dauer: "30-40 Min.",
+    uebungIds: ["facepull", "reverse_fly", "hyperextension", "dead_bug", "seitplank"],
+  },
+  {
+    id: "anfaenger",
+    name: "Maschinen-Einstieg",
+    fokus: "Sicherer Start im Studio",
+    beschreibung: "Geführte Maschinen für die ersten Wochen — Technik lernen ohne Balance-Risiko.",
+    dauer: "35-45 Min.",
+    uebungIds: ["beinpresse", "brustpresse", "latzug", "kabelrudern", "plank"],
+  },
 ];

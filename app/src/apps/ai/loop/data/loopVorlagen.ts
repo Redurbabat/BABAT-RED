@@ -9,4 +9,8 @@ export const LOOP_VORLAGEN: LoopVorlage[] = [
   { id: "ziele", icon: "🎯", name: "Ziele priorisieren", ziel: "Priorisiere meine offenen Ziele und begründe die Reihenfolge", agent: "pm" },
   { id: "ideen", icon: "💡", name: "Ideen-Recherche", ziel: "Recherchiere in meinen Notizen nach offenen Ideen und fasse die drei besten zusammen", agent: "research" },
   { id: "plan", icon: "🧭", name: "Morgen planen", ziel: "Plane meinen morgigen Tag als kurze Liste konkreter Schritte", agent: "cto" },
+  /* Inhalts-Welle L16: 3 weitere unkritische Vorlagen. */
+  { id: "finanzblick", icon: "💸", name: "Ausgaben-Check", ziel: "Fasse meine Ausgaben dieser Woche zusammen und nenne Auffälligkeiten", agent: "pm" },
+  { id: "lerncoach", icon: "🃏", name: "Lern-Coach", ziel: "Analysiere meine fälligen Lernkarten und schlage einen Lernplan für heute vor", agent: "teacher" },
+  { id: "inbox", icon: "🧹", name: "Inbox sichten", ziel: "Sichte meine Inbox-Notizen und schlage vor, welche zusammengehören", agent: "research" },
 ];
