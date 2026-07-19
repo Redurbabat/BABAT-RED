@@ -15,7 +15,7 @@ import { ros } from "../../../brain/wissen/services/WissenService";
 
 /* ⚡ Schalt-Sim — Unit-Tests der Prüfungs-/Fortschritts-Auswertung.
  * Erwartete Werte sorgfaeltig aus den Daten abgeleitet:
- *   Katalog: basis 8, haus 8, gewerbe 4 -> gesamt 20.
+ *   Katalog: basis 8, haus 11, gewerbe 5 -> gesamt 24 (Welle L14).
  *   Fehlersuche-Aufgaben nach Schaltungs-Gruppe: basis 10, haus 3,
  *   gewerbe 0 -> gesamt 13 (== FEHLERSUCHE_AUFGABEN.length).
  *   Stufe-1-Schaltungen (8): ausschaltung, wechsel, pir, sonnerie,
@@ -95,7 +95,7 @@ describe("vollstaendigkeit", () => {
 
   it("alle erkundet + alle Fehler geloest -> 100 %, Stufe meister", () => {
     const v = vollstaendigkeit(alleErkundet(), alleFehler());
-    expect(v.erkundet).toBe(20);
+    expect(v.erkundet).toBe(24);
     expect(v.schaltungenProzent).toBe(100);
     expect(v.fehlerGeloest).toBe(13);
     expect(v.fehlerProzent).toBe(100);
@@ -115,10 +115,10 @@ describe("vollstaendigkeit", () => {
   it("ignoriert unbekannte IDs in beiden Quellen (Quote blaeht nicht auf)", () => {
     const v = vollstaendigkeit({ "nicht-im-katalog": "x", ausschaltung: "x" }, ["fa-nope", "f1"]);
     expect(v.erkundet).toBe(1);
-    expect(v.schaltungenProzent).toBe(5); // 1/20
+    expect(v.schaltungenProzent).toBe(4); // round(1/24 * 100)
     expect(v.fehlerGeloest).toBe(1);
     expect(v.fehlerProzent).toBe(8); // round(1/13 * 100) = 8
-    expect(v.gesamtProzent).toBe(6); // round((0.05*0.6 + (1/13)*0.4)*100)
+    expect(v.gesamtProzent).toBe(6); // round(((1/24)*0.6 + (1/13)*0.4)*100)
     expect(v.stufe).toBe("anfang");
   });
 });
