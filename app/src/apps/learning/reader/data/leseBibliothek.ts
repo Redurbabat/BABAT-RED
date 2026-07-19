@@ -18,7 +18,7 @@ export const LESE_BIBLIOTHEK: LeseText[] = [
 Malbata min mezin e. Bavê min karker e û diya min mamoste ye.
 Birayê min Rojhat e. Ew deh salî ye.
 Xwişka min Berfîn e. Ew xwendekar e.
-Em li malê bi hev re nan dixwin. Ez malbata xwe pir hez dikim.`,
+Em li malê bi hev re nan dixwin. Ez ji malbata xwe pir hez dikim.`,
     hinweis: "Familie vorstellen: Namen, Alter, Berufe.",
   },
   {
@@ -62,7 +62,7 @@ Newroz pîroz be!`,
     id: "hevale-min", titel: "Hevalê min", niveau: "A2",
     text: `Hevalê min ê herî baş Şivan e. Em ji zarokatiyê ve hev nas dikin.
 Şivan li bajarekî din dijî, lê em her hefte bi telefonê diaxivin.
-Par ez çûm ba wî. Me bi hev re gerek kir û pir ken.
+Par ez çûm ba wî. Me bi hev re ger kir û em pir kenîn.
 Ew aşpêjekî baş e — wî ji min re xwarina kurdî çêkir.
 Hevaltî tiştekî pir giranbiha ye.`,
     hinweis: "Freundschaft: Vergangenheit mit Ergativ (min/wî …).",
@@ -135,7 +135,7 @@ lê em qet ne tenê bûn — mala me her tim tijî mirov bû.
   },
   {
     id: "xewna-min", titel: "Xewna min", niveau: "B1",
-    text: `Her mirovê xewnek heye. Xewna min ew e ku ez rojekê pirtûkekê binivîsim.
+    text: `Her mirovî xewnek heye. Xewna min ew e ku ez rojekê pirtûkekê binivîsim.
 Ez dixwazim çîrokên gundê xwe, yên dapîra xwe û yên zimanê xwe binivîsim,
 da ku ew neyên jibîrkirin.
 Ji bo vê yekê ez her roj hînî zimanê xwe dibim û nivîsandinê diceribînim.

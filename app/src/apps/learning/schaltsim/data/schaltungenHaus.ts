@@ -10,7 +10,7 @@ import { B, D, type SchaltungDef } from "./typen";
 export const SCHALTUNGEN_HAUS: SchaltungDef[] = [
   {
     id: "serie",
-    titel: "Serienschaltung (Schema 2)",
+    titel: "Serienschaltung (Schema 1)",
     icon: "🎛️",
     gruppe: "haus",
     schwierigkeit: 1,
@@ -33,16 +33,16 @@ export const SCHALTUNGEN_HAUS: SchaltungDef[] = [
     breite: 3,
     hoehe: 3,
     lektion: {
-      was: "Die Serienschaltung (CH: Schema 2, «Serienschalter») schaltet von EINER Stelle ZWEI getrennte Leuchtengruppen. Der Serienschalter enthält zwei unabhängige Kontakte mit gemeinsamer Speisung. Achtung Begriff: Das ist KEINE Reihenschaltung von Lampen!",
+      was: "Die Serienschaltung (CH: Schema 1, «Serienschalter») schaltet von EINER Stelle ZWEI getrennte Leuchtengruppen. Der Serienschalter enthält zwei unabhängige Kontakte mit gemeinsamer Speisung. Achtung Begriff: Das ist KEINE Reihenschaltung von Lampen!",
       alltag: "Kronleuchter (innerer/äusserer Kranz), Bad (Spiegel-/Deckenlicht), Wohnzimmer mit zwei Lichtstimmungen.",
-      pruefung: "Begriffs-Falle in der Prüfung: Serienschaltung (Schema 2) = zwei Stromkreise ab einem Schalter — die Lampen hängen PARALLEL am Netz, nur die Bedienung ist kombiniert. Anschlüsse: 1× L-Zuleitung, 2× geschaltete Ader.",
-      merksatz: "Schema 2 = ein Schalter, zwei Wippen, zwei Lampengruppen.",
+      pruefung: "Begriffs-Falle in der Prüfung: Serienschaltung (Schema 1) = zwei Stromkreise ab einem Schalter — die Lampen hängen PARALLEL am Netz, nur die Bedienung ist kombiniert. Anschlüsse: 1× L-Zuleitung, 2× geschaltete Ader.",
+      merksatz: "Schema 1 = ein Schalter, zwei Wippen, zwei Lampengruppen.",
     },
     infobox: [
-      "CH-Schema-Nummer: Schema 2 (Serienschalter).",
+      "CH-Schema-Nummer: Schema 1 (Serienschalter) — Schema 2 ist die Gruppen-/Umschaltung (0–A–0–B).",
       "Zwei geschaltete Adern verlassen den Schalter — beide Gruppen brauchen den gleichen N.",
       "Nicht verwechseln: «Serie» meint hier die Schalterbauform, NICHT Lampen in Reihe.",
-      "Typisch kombiniert als Schema 2+2 (Doppelwippe) in einer Dose.",
+      "Der Wippschalter von Schema 1 hat eine Doppelwippe; gängige Kombinationen in einer Dose sind z. B. Schema 3+3.",
     ],
   },
 
@@ -80,7 +80,7 @@ export const SCHALTUNGEN_HAUS: SchaltungDef[] = [
     },
     infobox: [
       "Typischer Boiler: 50–85 °C einstellbar; Legionellenschutz ≥ 60 °C beachten.",
-      "2-kW-Heizelement an 230 V zieht ca. 8,7 A → Absicherung/Querschnitt danach wählen (min. 2.5 mm²).",
+      "2-kW-Heizelement an 230 V zieht ca. 8,7 A → Absicherung/Querschnitt danach wählen (Praxis oft 2.5 mm² — Richtwert; normgerecht genügt 1.5 mm² bei passender Absicherung/Verlegeart).",
       "Boiler-Steuerung oft über Rundsteuerung/Nachttarif-Schütz des Netzbetreibers.",
       "STB = Sicherheits-Temperaturbegrenzer: löst z. B. bei 95 °C aus und bleibt verriegelt.",
     ],
@@ -332,7 +332,7 @@ export const SCHALTUNGEN_HAUS: SchaltungDef[] = [
       merksatz: "P durch U gleich I — und der LS kennt seine 13 Ampere.",
     },
     infobox: [
-      "Steckdosenkreise: min. 2.5 mm², FI 30 mA Pflicht (NIN).",
+      "Steckdosenkreise: FI 30 mA Pflicht (NIN); Querschnitt nach Absicherung/Verlegeart — Richtwert: 1.5 mm² bis LS 13 A, 2.5 mm² bei LS 16 A.",
       "B13 an 230 V ≈ 3000 W Dauerlast — mehr heizt das Bimetall.",
       "Überlast = thermische Auslösung (dauert Sekunden bis Minuten, lastabhängig).",
       "Nie den LS «grösser machen» — die Leitung bestimmt die Absicherung!",

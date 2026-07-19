@@ -18,7 +18,7 @@ export const FALSCHE_FREUNDE: FalscherFreund[] = [
   { wort: "kar", kuBedeutung: "Arbeit; Gewinn", deWort: "Kar", deBedeutung: "Gletschermulde (Geografie)" },
   { wort: "germ", kuBedeutung: "warm", deWort: "Germ", deBedeutung: "Hefe (österr.)", hinweis: "Ava germ = warmes Wasser." },
   { wort: "sal", kuBedeutung: "Jahr", deWort: "Saal", deBedeutung: "großer Raum", hinweis: "Sala nû = das neue Jahr." },
-  { wort: "din", kuBedeutung: "verrückt; Religion (dîn)", deWort: "dein", deBedeutung: "Possessiv", hinweis: "Achtung Doppelbedeutung je nach Schreibung (din/dîn)." },
+  { wort: "din", kuBedeutung: "ander/andere — tiştekî din = etwas anderes", deWort: "dein", deBedeutung: "Possessiv", hinweis: "Nicht verwechseln: dîn (mit î) = verrückt bzw. Religion." },
   { wort: "dar", kuBedeutung: "Baum, Holz", deWort: "da(r)", deBedeutung: "Ortsadverb", hinweis: "Dara sêvê = der Apfelbaum." },
   { wort: "ber", kuBedeutung: "vor; Frucht/Ertrag", deWort: "Beere", deBedeutung: "kleine Frucht", hinweis: "Klang-Falle: ber ≠ Beere." },
   { wort: "nav", kuBedeutung: "Name; Mitte", deWort: "Nabe", deBedeutung: "Radmitte", hinweis: "Navê te çi ye? = Wie heißt du?" },
