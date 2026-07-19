@@ -166,7 +166,7 @@ Dilo, zimanê te xezîneya te ye — wê biparêze!`,
   /* ===== Inhalts-Welle L7 (2026-07-19): 8 weitere selbst verfasste Texte ===== */
   {
     id: "werzis", titel: "Werzîş", niveau: "A1",
-    text: `Ez werzîşê hez dikim. Her roj ez direvim.
+    text: `Ez ji werzîşê hez dikim. Her roj ez dibezim.
 Birayê min futbolê dilîze. Ew pir bilez e.
 Em bi hev re diçin parkê. Li parkê hewa paqij e.
 Piştî werzîşê ez av vedixwim.
