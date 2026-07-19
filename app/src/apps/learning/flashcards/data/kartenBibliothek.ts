@@ -11,6 +11,7 @@ import { PAKET_VERTIEFUNG } from "./bibliothekVertiefung";
 import { NEUE_PAKETE } from "./bibliothekNeuePakete";
 import { NEUE_PAKETE_L5 } from "./bibliothekWelleL5";
 import { PAKET_VERTIEFUNG_L6 } from "./bibliothekVertiefungL6";
+import { NEUE_PAKETE_L12 } from "./bibliothekWelleL12";
 
 export type BibKarte = { f: string; b: string };
 
@@ -1272,4 +1273,5 @@ export const KARTEN_PAKETE: KartenPaket[] = [
   }),
   ...NEUE_PAKETE,
   ...NEUE_PAKETE_L5,
+  ...NEUE_PAKETE_L12,
 ];
