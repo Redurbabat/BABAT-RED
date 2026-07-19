@@ -11,6 +11,23 @@ import type { BibKarte } from "./kartenBibliothek";
  * ============================================================ */
 
 export const PAKET_VERTIEFUNG: Record<string, BibKarte[]> = {
+  "finanz-abc": [
+    { f: "Wie baust du ein Monats-Budget konkret auf?", b: "Einnahmen − Fixkosten − Sparbetrag = frei verfügbar; wöchentlich nachführen" },
+    { f: "Faustregel fürs Sparen vom Lohn (Richtwert)?", b: "Ca. 10–20 % zur Seite legen — zuerst sparen, dann ausgeben" },
+    { f: "Unterschied Leasing und Kauf beim Auto?", b: "Leasing = Nutzung gegen Rate, Auto gehört der Leasingfirma; oft teurer als Barkauf, Vertrag bindet" },
+    { f: "Was ist der Effektivzins eines Kredits?", b: "Gesamtkosten des Kredits pro Jahr in % — inkl. Gebühren; entscheidend zum Vergleichen" },
+    { f: "Was ist der Zinseszins-Effekt?", b: "Zinsen werfen wieder Zinsen ab — Vermögen (oder Schulden!) wachsen exponentiell" },
+    { f: "Warum sind Kleinkredite gefährlich?", b: "Hohe Zinsen + Raten binden Einkommen — schnell in der Schuldenspirale" },
+    { f: "Was passiert bei unbezahlten Rechnungen (Ablauf)?", b: "Mahnung → Betreibung → Eintrag im Betreibungsregister (schadet z. B. bei Wohnungssuche)" },
+    { f: "Was ist die Säule 3a?", b: "Gebundene private Vorsorge — steuerlich absetzbar, Bezug an Regeln gebunden (Eigenheim, Auswandern, Pension)" },
+    { f: "Wann lohnt sich eine hohe Krankenkassen-Franchise?", b: "Wenn du kaum Arztkosten hast — tiefere Prämie, aber Risiko selbst tragen (Rechnung machen)" },
+    { f: "Was sind Fixkosten?", b: "Regelmäßige Pflicht-Ausgaben: Miete, Krankenkasse, Abos, Versicherungen — zuerst budgetieren" },
+    { f: "Was tun bei drohender Überschuldung?", b: "Früh Hilfe holen (Schuldenberatung, z. B. kantonal/Caritas), Ausgaben stoppen, Plan machen — nicht neue Kredite" },
+    { f: "Steuern in der Lehre — muss ich eine Steuererklärung machen?", b: "Ja, ab Volljährigkeit (kantonal geregelt) — Lehrlingslohn ist meist tief besteuert, trotzdem Pflicht" },
+    { f: "Was ist der Unterschied Debit- und Kreditkarte?", b: "Debit: Geld sofort vom Konto; Kredit: Sammelrechnung später — Gefahr des Überblicksverlusts" },
+    { f: "Was bedeutet 'Buy now, pay later'-Risiko?", b: "Kleine Raten summieren sich unbemerkt — gleiche Schuldenfalle wie Kleinkredit" },
+    { f: "Wozu ein Notgroschen?", b: "Reserve von ca. 3 Monatslöhnen für Unvorhergesehenes — verhindert Schulden bei Notfällen" },
+  ],
   "schutz-sicherheit": [
     { f: "Sicherheitsregel 1?", b: "Freischalten (allpolig abschalten/trennen)" },
     { f: "Sicherheitsregel 2?", b: "Gegen Wiedereinschalten sichern (Schloss, Verbotsschild)" },
