@@ -29,9 +29,9 @@ describe("Karten-Bibliothek", () => {
     }
   });
 
-  it("wächst nie unter den Bestand der Inhalts-Welle L1 zurück", () => {
+  it("wächst nie unter den Bestand der Inhalts-Welle L5 zurück", () => {
     const gesamt = KARTEN_PAKETE.reduce((s, p) => s + p.karten.length, 0);
-    expect(gesamt).toBeGreaterThanOrEqual(1000);
-    expect(KARTEN_PAKETE.length).toBeGreaterThanOrEqual(36);
+    expect(gesamt).toBeGreaterThanOrEqual(1400);
+    expect(KARTEN_PAKETE.length).toBeGreaterThanOrEqual(45);
   });
 });

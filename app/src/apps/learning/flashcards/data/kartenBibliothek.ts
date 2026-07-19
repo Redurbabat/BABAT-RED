@@ -9,6 +9,7 @@
 
 import { PAKET_VERTIEFUNG } from "./bibliothekVertiefung";
 import { NEUE_PAKETE } from "./bibliothekNeuePakete";
+import { NEUE_PAKETE_L5 } from "./bibliothekWelleL5";
 
 export type BibKarte = { f: string; b: string };
 
@@ -1266,4 +1267,5 @@ export const KARTEN_PAKETE: KartenPaket[] = [
     PAKET_VERTIEFUNG[p.id] ? { ...p, karten: [...p.karten, ...PAKET_VERTIEFUNG[p.id]] } : p,
   ),
   ...NEUE_PAKETE,
+  ...NEUE_PAKETE_L5,
 ];
