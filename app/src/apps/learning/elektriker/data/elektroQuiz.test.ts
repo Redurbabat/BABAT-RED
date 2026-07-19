@@ -45,8 +45,8 @@ describe("Elektriker-Themen & Quiz", () => {
     }
   });
 
-  it("wächst nie unter den Bestand der Welle L8 zurück", () => {
+  it("wächst nie unter den Bestand der Welle L11 zurück", () => {
     expect(EL_THEMEN.length).toBeGreaterThanOrEqual(21);
-    expect(elektroQuizGesamt()).toBeGreaterThanOrEqual(220);
+    expect(elektroQuizGesamt()).toBeGreaterThanOrEqual(250);
   });
 });
