@@ -62,10 +62,11 @@ describe("alleThemen — dedupliziert & sortiert", () => {
     // aufsteigend sortiert (de)
     const sortiert = [...themen].sort((a, b) => a.localeCompare(b, "de"));
     expect(themen).toEqual(sortiert);
-    // konkrete Anker aus dem Katalog
+    // konkrete Anker aus dem Katalog (Welle L9: + Beruf/Digital)
     expect(themen).toContain("Elektriker");
     expect(themen).toContain("Sprache");
-    expect(themen[0]).toBe("Elektriker"); // E kommt zuerst
+    expect(themen).toContain("Beruf");
+    expect(themen).toContain("Digital");
   });
 });
 

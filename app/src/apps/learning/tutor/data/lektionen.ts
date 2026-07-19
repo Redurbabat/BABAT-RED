@@ -4,6 +4,8 @@
  * Karteikarten und Quiz-Fragen. Kein Server, alles lokal.
  * ============================================================ */
 
+import { LEKTIONEN_W9 } from "./lektionenWelle9";
+
 export type LektionBlock =
   | { typ: "text"; id: string; md: string }
   | { typ: "karte"; id: string; front: string; back: string }
@@ -179,6 +181,9 @@ LEKTIONEN.push(
     ],
   },
 );
+
+/* Inhalts-Welle L9: 8 reichere Lektionen aus eigener Datei (REGEL 33). */
+LEKTIONEN.push(...LEKTIONEN_W9);
 
 export function findeLektion(id: string): Lektion | undefined {
   return LEKTIONEN.find((l) => l.id === id);
