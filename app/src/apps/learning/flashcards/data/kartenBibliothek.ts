@@ -7,6 +7,9 @@
  * damit sie als Karteikarten funktionieren.
  * ============================================================ */
 
+import { PAKET_VERTIEFUNG } from "./bibliothekVertiefung";
+import { NEUE_PAKETE } from "./bibliothekNeuePakete";
+
 export type BibKarte = { f: string; b: string };
 
 export type KartenPaket = {
@@ -18,7 +21,7 @@ export type KartenPaket = {
   karten: BibKarte[];
 };
 
-export const KARTEN_PAKETE: KartenPaket[] = [
+const BASIS_PAKETE: KartenPaket[] = [
   {
     id: "et-grundlagen",
     fach: "Elektrotechnik Grundlagen",
@@ -1253,3 +1256,14 @@ export const KARTEN_PAKETE: KartenPaket[] = [
 export function bibliothekGesamt(): number {
   return KARTEN_PAKETE.reduce((s, p) => s + p.karten.length, 0);
 }
+
+/* ===== Zusammenführung (Inhalts-Wellen 2026-07-18) =====
+ * Vertiefungs-Karten hängen sich an ihr Basis-Paket (gleiche Id),
+ * neue Fachpakete kommen hinten dazu. Duplikat-Schutz bleibt im
+ * Import-Service — hier wird nur der Katalog gebaut. */
+export const KARTEN_PAKETE: KartenPaket[] = [
+  ...BASIS_PAKETE.map((p) =>
+    PAKET_VERTIEFUNG[p.id] ? { ...p, karten: [...p.karten, ...PAKET_VERTIEFUNG[p.id]] } : p,
+  ),
+  ...NEUE_PAKETE,
+];
