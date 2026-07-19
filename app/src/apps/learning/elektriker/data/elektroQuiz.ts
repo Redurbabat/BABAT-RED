@@ -1,4 +1,5 @@
 import type { ElUebung } from "./elektrikerData";
+import { ELEKTRO_QUIZ_NEU } from "./elektroThemenNeu";
 
 /* ============================================================
  * ⚡ ELEKTRO-QUIZ (Nachtschicht Block 3) — 14 Themen × 10 echte
@@ -12,7 +13,7 @@ import type { ElUebung } from "./elektrikerData";
  * sind, steht „Richtwert / Tabellenbuch prüfen“.
  * ============================================================ */
 
-export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = {
+const ELEKTRO_QUIZ_BASIS: Record<string, ElUebung[]> = {
   strom: [
     { frage: "In welcher Einheit wird die elektrische Stromstärke gemessen?", antworten: ["Volt (V)", "Ampere (A)", "Ohm (Ω)", "Watt (W)"], richtig: 1, erkl: "Die Stromstärke I wird in Ampere gemessen — sie beschreibt, wie viel Ladung pro Sekunde fließt." },
     { frage: "Wie fließt der Strom in der TECHNISCHEN Stromrichtung?", antworten: ["Von Minus nach Plus", "Von Plus nach Minus", "In beide Richtungen gleichzeitig", "Nur im Wechselstromnetz"], richtig: 1, erkl: "Die technische Stromrichtung geht von + nach −. Die Elektronen bewegen sich physikalisch umgekehrt (− nach +)." },
@@ -211,7 +212,10 @@ export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = {
   ],
 };
 
-/** Anzahl aller Quiz-Fragen (Selbstkontrolle: 14 Themen × 10 = 140). */
+/* Inhalts-Welle L4: Quiz-Blöcke der neuen Themen (Motoren/Erdung/Messen). */
+export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = { ...ELEKTRO_QUIZ_BASIS, ...ELEKTRO_QUIZ_NEU };
+
+/** Anzahl aller Quiz-Fragen (Selbstkontrolle, dynamisch — Stand L4: 18 Themen). */
 export function elektroQuizGesamt(): number {
   return Object.values(ELEKTRO_QUIZ).reduce((s, f) => s + f.length, 0);
 }

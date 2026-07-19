@@ -1,3 +1,5 @@
+import { EL_THEMEN_NEU } from "./elektroThemenNeu";
+
 export interface ElUebung {
   frage: string;
   antworten: string[];
@@ -40,7 +42,7 @@ export interface ElSimComp {
   color: string;
 }
 
-export const EL_THEMEN: ElThema[] =
+const EL_THEMEN_BASIS: ElThema[] =
 [
   {
     id:"strom", ico:"⚡", titel:"Elektrischer Strom", farbe:"#f59e0b",
@@ -175,6 +177,10 @@ export const EL_THEMEN: ElThema[] =
     uebung:{frage:"Mit welchem Schema führst du die Verdrahtung einer Steuerung aus?", antworten:["Prinzipschema","Stromlaufschema","Wirkschaltschema","Flussdiagramm"], richtig:2, erkl:"Das Wirkschaltschema zeigt jedes Betriebsmittel zusammenhängend mit allen Verbindungen — ideal fürs Verdrahten. Die Funktion liest man dagegen im Stromlaufschema."}
   },
 ];
+
+/* Inhalts-Welle L4: neue Themen (Motoren/Erdung/Messen) aus eigener Datei
+ * (REGEL 33) — elektroThemenNeu importiert von hier NUR Typen, kein Zyklus. */
+export const EL_THEMEN: ElThema[] = [...EL_THEMEN_BASIS, ...EL_THEMEN_NEU];
 
 export const EL_WERKZEUGE: ElWerkzeug[] =
 [
