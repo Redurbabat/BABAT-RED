@@ -20,7 +20,7 @@ export const NEUE_PAKETE_L5: KartenPaket[] = [
     karten: [
       { f: "Wofür steht die Abkürzung PSA?", b: "Persönliche Schutzausrüstung — z. B. Helm, Schutzbrille, Gehörschutz, Sicherheitsschuhe, Handschuhe." },
       { f: "Welche Organisation ist in der Schweiz zentral für die Unfallverhütung am Arbeitsplatz zuständig?", b: "Die SUVA (Schweizerische Unfallversicherungsanstalt) — sie versichert und kontrolliert die Arbeitssicherheit." },
-      { f: "Was bedeutet das Vitalregel-Prinzip der SUVA?", b: "Lebenswichtige Regeln je Branche: Bei Gefahr für Leben und Gesundheit gilt STOPP — Arbeit unterbrechen, Gefahr beheben, erst dann weiterarbeiten." },
+      { f: "Was sind die lebenswichtigen Regeln der SUVA?", b: "Branchenspezifische Sicherheitsregeln: Bei Gefahr für Leben und Gesundheit gilt STOPP — Arbeit unterbrechen, Gefahr beheben, erst dann weiterarbeiten." },
       { f: "Wann müssen Sicherheitsschuhe getragen werden?", b: "Immer auf der Baustelle — Schutz vor herabfallenden Teilen, Nägeln und Quetschungen (Zehenschutzkappe, durchtrittsichere Sohle)." },
       { f: "Ab wann ist auf Baustellen ein Schutzhelm Pflicht?", b: "Überall, wo Gefahr durch herabfallende Gegenstände oder Anstossen besteht — auf Rohbaustellen praktisch immer." },
       { f: "Wozu dient Gehörschutz und ab wann ist er nötig?", b: "Er schützt vor bleibendem Gehörschaden. Ab ca. 85 dB(A) Lärmbelastung ist Gehörschutz Pflicht (Richtwert)." },
