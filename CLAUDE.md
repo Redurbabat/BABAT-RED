@@ -151,6 +151,29 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   den Default-Branch gepusht. ⚠️ Red-Max-Majors (React 19, Vite 8, Tailwind 4, zustand 5)
   warten als dokumentierte Vorschläge auf Betreiber-Freigabe.
 
+- **Session 2026-07-20 „Bereichs-Welten — jeder Bereich eine eigene App" (Branch
+  `claude/babat-red-redesign-r7gwsm`, Nutzer-Auftrag: „jeder Bereich ist eigene App,
+  nicht alles gleiche Farbe, passende Atmosphäre/Farben/Hintergrund/3D, web frisch"):**
+  Per-Domänen-Design-System, dokumentiert als §13 in `docs/design/RED_VISUAL_STANDARD.md`
+  (Grundsprache Graphit/ruhig BLEIBT; neu: 11 feste Bereichs-Identitäten). Kern:
+  (1) **Atmosphäre „Je Bereich" = neuer Standard** (`settings/atmosphaere.ts` Id
+  `bereiche`, Fallback statt `graphit`; explizit gespeicherte Alt-Wahl bleibt).
+  (2) **`settings/domainAtmos.ts`** (DOMAIN_WELTEN: Basis-Verlauf + 3 Blobs + Szene je
+  Domäne) + **`components/wow/DomainAtmosphaere.tsx`** + `domainAtmos.css` (9 CSS-only-
+  Szenen: glut/ringe/raster/synapsen/linien/wellen/puls/sterne/scan — langsam, leise,
+  reduced-motion-fest; Shell-Flächen im Bereichs-Modus etwas transparenter).
+  (3) **Gemischt-Modus = Standard**: `istMix()`/applyLook lesen jetzt `!== "0"`
+  (setzeMix(false) schreibt "0"); DOMAIN_MIX-Farben auf die Welten abgestimmt
+  (learning Petrol #62b6cb, health Koralle #dd7f6e, brain #8b79c9, universe #7d6fc9,
+  documents Papier #c0b8a4). (4) **navigationRegistry-Akzente** je Domäne auf dieselben
+  Töne umgestellt (Sidebar/Dock/Grid/`--active-accent` färben mit). Shell: `data-domain`
+  am Root + DomainAtmosphaere in der Hintergrund-Kette (Prio: eigenes Medium > bereiche >
+  gewählte Atmo > Gargantua/Aurora). Verifiziert: tsc/oxlint 0, vitest 2005/2005, E2E-Smoke
+  92 Tabs + 5 Flows grün, Playwright-Screenshots aller 12 Domänen (Welt/Szene/--accent-c
+  je Bereich korrekt, 0 Exceptions); sw.js v225→v226. ⚠️ Muster: Mix-/Atmo-Defaults sind
+  „opt-out" (nur explizites "0"/gespeicherte Id schaltet zurück) — bei künftigen
+  Default-Flips gleiche Semantik verwenden.
+
 - **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
   `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
   lerninhalte, arbeite ohne pause"):** 17 additive Inhalts-Wellen, Voll-Report

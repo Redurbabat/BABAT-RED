@@ -10,6 +10,7 @@ import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistr
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
 import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
+import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -185,7 +186,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-shell-version="2">
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -204,6 +205,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : atmo === "bereiche" ? (
+        /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
+        <DomainAtmosphaere domainId={domain.id} />
       ) : atmo !== "graphit" ? (
         <AtmosphaereHintergrund id={atmo} />
       ) : gargantuaAn(look) ? (

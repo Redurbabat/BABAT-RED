@@ -63,15 +63,17 @@ export const BILDWELT_PALETTEN: { id: string; name: string; p: Palette }[] = [
 /* 🌈 Gemischt-Modus: jeder Bereich bekommt seine eigene, kräftige Farbe (aus der
  * Bildwelt). Wird beim Domänen-Wechsel angewendet (RedOsShell). */
 export const DOMAIN_MIX: Record<string, Palette> = {
+  // 🎭 Abgestimmt auf die Bereichs-Welten (settings/domainAtmos.ts):
+  // gleiche Farbton-Familie wie der jeweilige Hintergrund.
   home: { accent: "#c9a76a", accent2: "#a5803c", accent3: "#d6c19a" },
   calendar: { accent: "#86aac1", accent2: "#5383a2", accent3: "#b2c6d3" },
-  learning: { accent: "#a4b860", accent2: "#78893d", accent3: "#bac78f" },
-  brain: { accent: "#7565b3", accent2: "#4f4285", accent3: "#9c92c3" },
+  learning: { accent: "#62b6cb", accent2: "#3f8a9e", accent3: "#9ad2df" },
+  brain: { accent: "#8b79c9", accent2: "#5f4f9c", accent3: "#b3a6dd" },
   projects: { accent: "#c57c53", accent2: "#945532", accent3: "#d0a085" },
   finance: { accent: "#6fa999", accent2: "#4a7c6e", accent3: "#9abcb2" },
-  health: { accent: "#d35587", accent2: "#aa2c5e", accent3: "#dc89aa" },
-  documents: { accent: "#90888e", accent2: "#676065", accent3: "#ababab" },
-  universe: { accent: "#6d5eba", accent2: "#483c8b", accent3: "#978dc8" },
+  health: { accent: "#dd7f6e", accent2: "#a85341", accent3: "#ecab9f" },
+  documents: { accent: "#c0b8a4", accent2: "#8f8875", accent3: "#d6d0c1" },
+  universe: { accent: "#7d6fc9", accent2: "#544696", accent3: "#a79cd9" },
   ai: { accent: "#df3a3a", accent2: "#ac1c1c", accent3: "#e37373" },
   tools: { accent: "#7686a2", accent2: "#505e76", accent3: "#9fa7b7" },
   settings: { accent: "#a89f95", accent2: "#81766a", accent3: "#c0bdba" },
@@ -103,11 +105,13 @@ export function wendePaletteAn(p: Palette | null) {
  * es kennt und im Mix-Modus --accent-c NICHT überschreibt (die Domäne setzt es). */
 export const MIX_KEY = "redOs.paletteMix";
 
+/* 🎭 Seit 2026-07-20 (Nutzer-Auftrag „jeder Bereich eine eigene App") ist der
+ * Gemischt-Modus STANDARD: nur ein explizit gespeichertes "0" schaltet ihn aus. */
 export function istMix(): boolean {
-  try { return typeof localStorage !== "undefined" && localStorage.getItem(MIX_KEY) === "1"; } catch { return false; }
+  try { return typeof localStorage === "undefined" || localStorage.getItem(MIX_KEY) !== "0"; } catch { return true; }
 }
 export function setzeMix(an: boolean) {
-  try { if (an) localStorage.setItem(MIX_KEY, "1"); else localStorage.removeItem(MIX_KEY); } catch { /* Speicher voll */ }
+  try { if (an) localStorage.setItem(MIX_KEY, "1"); else localStorage.setItem(MIX_KEY, "0"); } catch { /* Speicher voll */ }
 }
 
 /* Eigene Bereichsfarben im Gemischt-Modus (frei wählbar, überschreiben DOMAIN_MIX).
