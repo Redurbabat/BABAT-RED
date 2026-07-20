@@ -179,6 +179,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `::selection` folgt `--accent-c`; Karten-Konturen bereichsgetönt. **Welle 3**:
   Welt-Legende (12 Chips) im Atmosphäre-Picker, sichtbar wenn `bereiche` aktiv.
   3D-Signaturen (SpaceSignatur) laufen im Default weiter (`three:"selectedSpaces"`).
+  **Welle 4** (sw v229, live via PR #455→main gemergt): Signatur-Leiste
+  (2 px Akzentlinie oben an `.red-main-frame::before`) + bereichsgetönte Scrollbar
+  (`scrollbar-color`/`::-webkit-scrollbar-thumb` folgen `--active-accent`) — nur
+  im `data-atmo="bereiche"`-Scope. Sub-Nav + Fokus-Ring folgten schon der Farbe.
 
 - **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
   `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
