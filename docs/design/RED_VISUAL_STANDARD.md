@@ -181,3 +181,33 @@ Ein ausdruecklicher Nutzerauftrag darf fuer einen bestimmten Space einen anderen
 verlangen. Sicherheit, Barrierefreiheit, Performance und Bedienbarkeit bleiben trotzdem
 verbindlich. Soll eine neue Richtung dauerhaft fuer ganz RED OS gelten, wird zuerst
 diese Datei aktualisiert; kein Agent fuehrt still eine zweite globale Designsprache ein.
+
+## 13. Bereichs-Welten (Nutzerauftrag 2026-07-20, verbindlich)
+
+Ausdruecklicher Nutzerauftrag: "jeder Bereich ist eine eigene App … nicht alles
+muss die gleiche Farbe haben … jeder Bereich soll sich wie sein Bereich anfuehlen,
+mit passender Atmosphaere, Farben, Hintergrund, 3D".
+
+Damit gilt als Weiterentwicklung dieses Standards:
+
+- Die GRUNDSPRACHE bleibt: dunkles Graphit, ruhige Flaechen, klare Hierarchie,
+  funktionale Motion. Kein Neon-Comeback, kein Effekt-Feuerwerk.
+- NEU: Jede der 11 Haupt-Domaenen hat eine eigene, feste Farb- und
+  Atmosphaeren-Identitaet ("Bereichs-Welt"). Eine Quelle der Wahrheit:
+  - Akzentfarbe je Domaene: `app/src/registry/navigationRegistry.ts` (accent)
+    plus `DOMAIN_MIX` in `apps/settings/palette/PaletteService.ts` (accent2/3).
+  - Hintergrund-Welt je Domaene: `app/src/settings/domainAtmos.ts`
+    (Basis-Verlauf, Tiefen-Blobs, Szene) — gerendert von
+    `components/wow/DomainAtmosphaere.tsx`, Szenen-CSS `components/wow/domainAtmos.css`.
+- Die Welten: Home Gold-Glut · Calendar Stahlblau/Zeitringe · Learning
+  Petrol/Blueprint · Brain Violett/Synapsen · Projects Terrakotta/Lichtbahnen ·
+  Finance Jade/Wellen · Health Terrakotta-Rose/Puls · Documents Papier-Sepia ·
+  Universe Kosmos/Sterne · AI Rot/Scan · Tools Stahl/Raster · Settings Titan.
+- Standard-Modi: Atmosphaere "Je Bereich" (`bereiche`) und Palette
+  "Gemischt" sind DEFAULT. Der Nutzer kann beides in den Einstellungen
+  (Atmosphaere-Picker bzw. RED Palette) jederzeit auf eine Einzel-Welt oder
+  Einzel-Farbe zurueckstellen — diese Wahl wird respektiert.
+- Neue Module verwenden `var(--accent-c)` bzw. die Domaenen-Akzentkette und
+  KEINE hartkodierten Gold-Werte, damit sie in ihrer Bereichs-Welt richtig wirken.
+- Szenen-Ebenen sind CSS-only, langsam (>= 5 s Zyklen), leise (Opacity <= 0.5)
+  und respektieren `prefers-reduced-motion` vollstaendig.

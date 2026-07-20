@@ -10,6 +10,8 @@ import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistr
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
 import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
+import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
+import { weltVorschau } from "../settings/domainAtmos";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -185,7 +187,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-shell-version="2">
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -204,6 +206,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : atmo === "bereiche" ? (
+        /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
+        <DomainAtmosphaere domainId={domain.id} />
       ) : atmo !== "graphit" ? (
         <AtmosphaereHintergrund id={atmo} />
       ) : gargantuaAn(look) ? (
@@ -408,7 +413,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   <button
                     key={item.id}
                     className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
-                    style={{ "--space-accent": item.accent } as React.CSSProperties}
+                    style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.id) } as React.CSSProperties}
                     onClick={() => {
                       oeffne(domainHome(item));
                       setGridOpen(false);
@@ -453,12 +458,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               className={domain.id === item.id ? "active" : ""}
               onClick={() => oeffne(domainHome(item))}
               aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
-              style={{ position: "relative" }}
+              style={{ position: "relative", "--space-accent": item.accent } as React.CSSProperties}
             >
               <span><RedDomainIcon domainId={item.id} size={18} /></span>
               <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
               {anz > 0 && (
-                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "#c9a76a", color: "#0a0a0a" }}>{anz}</span>
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #c9a76a)", color: "#0a0a0a" }}>{anz}</span>
               )}
             </button>
           );

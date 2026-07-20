@@ -10,6 +10,7 @@
  * ============================================================ */
 
 export type AtmosphaereId =
+  | "bereiche"
   | "graphit" | "orchid" | "wine" | "matador" | "cosmic"
   | "wald" | "ozean" | "gold";
 
@@ -23,7 +24,10 @@ export interface Atmosphaere {
 }
 
 export const ATMOSPHAEREN: Atmosphaere[] = [
-  { id: "graphit", name: "Graphit", emoji: "⬛", sub: "Klassisch ruhig (Standard)", vorschau: "linear-gradient(135deg,#0b0c0c,#141616)" },
+  // 🎭 Nutzer-Auftrag 2026-07-20: jeder Bereich fühlt sich wie eine eigene App an —
+  // eigene Farbwelt, eigener Hintergrund, eigene Stimmung (Standard).
+  { id: "bereiche", name: "Je Bereich", emoji: "🎭", sub: "Jeder Bereich seine eigene Welt (Standard)", vorschau: "linear-gradient(135deg,#62b6cb,#8b79c9,#c9a76a,#6fa999)" },
+  { id: "graphit", name: "Graphit", emoji: "⬛", sub: "Klassisch ruhig — eine Welt für alles", vorschau: "linear-gradient(135deg,#0b0c0c,#141616)" },
   { id: "orchid", name: "Orchid", emoji: "🌸", sub: "Rosa Blütenfeld", vorschau: "linear-gradient(135deg,#2a1622,#a55d86,#e5bddf)" },
   { id: "wine", name: "Wine Ash", emoji: "🍇", sub: "Dunkle Trauben", vorschau: "linear-gradient(135deg,#171114,#4a3340,#7b4a5a)" },
   { id: "matador", name: "Matador", emoji: "🔴", sub: "Sattes Rot", vorschau: "linear-gradient(135deg,#2a0908,#8c1614,#e12826)" },
@@ -39,9 +43,9 @@ export const ATMO_EVENT = "red-atmosphaere";
 export function leseAtmosphaere(): AtmosphaereId {
   try {
     const v = localStorage.getItem(KEY) as AtmosphaereId | null;
-    return v && ATMOSPHAEREN.some((a) => a.id === v) ? v : "graphit";
+    return v && ATMOSPHAEREN.some((a) => a.id === v) ? v : "bereiche";
   } catch {
-    return "graphit";
+    return "bereiche";
   }
 }
 

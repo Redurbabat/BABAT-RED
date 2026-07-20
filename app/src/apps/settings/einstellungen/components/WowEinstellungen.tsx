@@ -5,6 +5,8 @@ import { AutoSicherungPanel } from "../../cloud/components/AutoSicherungPanel";
 import { DatenpaketExport } from "./DatenpaketExport";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
 import { ATMOSPHAEREN, leseAtmosphaere, setzeAtmosphaere } from "../../../../settings/atmosphaere";
+import { weltVorschau } from "../../../../settings/domainAtmos";
+import { DOMAINS } from "../../../../registry/navigationRegistry";
 import { WowOverview } from "../../../../components/wow/WowOverview";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
@@ -128,8 +130,9 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       <WowSection title="Atmosphäre — der Hintergrund deiner Welt" icon="🌌">
         <div style={{ padding: "12px 16px 16px" }}>
           <p className="red-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
-            Acht stimmungsvolle Farbwelten hinter den Glas-Karten — Blüten, Trauben, Kosmos &amp; Co.
-            (generiert, ohne Foto-Downloads). Eigene Fotos/Videos gehen zusätzlich unter „Eigene Hintergründe".
+            Standard ist „Je Bereich": jeder Bereich hat seine eigene Farbwelt, Atmosphäre und Szene.
+            Alternativ eine feste Welt für alles wählen — Graphit, Blüten, Trauben, Kosmos &amp; Co.
+            Eigene Fotos/Videos gehen zusätzlich unter „Eigene Hintergründe".
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 8 }} data-e2e="atmo-picker">
             {ATMOSPHAEREN.map((a) => (
@@ -149,6 +152,28 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
               </button>
             ))}
           </div>
+          {/* 🎭 Welt-Legende: sichtbar, wenn „Je Bereich" aktiv ist */}
+          {atmoAktiv === "bereiche" && (
+            <div style={{ marginTop: 12 }} data-e2e="welt-legende">
+              <p className="red-muted" style={{ margin: "0 0 8px", fontSize: 12 }}>
+                Deine 12 Bereichs-Welten — Farbe und Stimmung je Bereich:
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
+                {DOMAINS.map((d) => (
+                  <span key={d.id} style={{
+                    display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 10,
+                    border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)",
+                  }}>
+                    <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 7, flex: "0 0 auto", background: weltVorschau(d.id), border: `1px solid ${d.accent}55` }} />
+                    <span style={{ display: "grid" }}>
+                      <strong style={{ fontSize: 12 }}>{d.shortLabel}</strong>
+                      <small style={{ fontSize: 10.5, color: d.accent, opacity: 0.85 }}>{d.tone}</small>
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </WowSection>
 
