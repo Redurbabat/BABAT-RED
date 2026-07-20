@@ -8,7 +8,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
 import { leseZuletztTabs } from "./zuletztTabs";
-import { alleTabsMitMeta } from "../registry/navigationRegistry";
+import { alleTabsMitMeta, domainVonTab } from "../registry/navigationRegistry";
 import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
 
@@ -37,8 +37,13 @@ type Command = {
   detail: string;
   icon: string;
   keywords: string;
+  /** 🎭 Bereichsfarbe des Ziels — kleiner Farbpunkt, zeigt zu welcher Welt der Treffer gehört. */
+  farbe?: string;
   run: () => void;
 };
+
+/** Akzentfarbe der Domäne, zu der ein Tab gehört (für den Farbpunkt). */
+const tabFarbe = (tab: TabId): string => domainVonTab(tab).accent;
 
 type CommandPaletteProps = {
   open: boolean;
@@ -69,6 +74,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         detail: "Zuletzt besucht",
         icon: m.icon || "🕘",
         keywords: `zuletzt ${m.label}`,
+        farbe: tabFarbe(tab),
         run: () => onNavigate(tab),
       }] : [];
     });
@@ -79,6 +85,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       detail: `Space öffnen · ${space.tone}`,
       icon: space.icon,
       keywords: `${space.label} ${space.shortLabel} ${space.summary} ${space.tone}`,
+      farbe: space.tab ? tabFarbe(space.tab as TabId) : undefined,
       run: () => onSpaceChange(space.id),
     }));
 
@@ -91,6 +98,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
           detail: `${space.label} · Unterseite`,
           icon: item.icon,
           keywords: `${space.label} ${item.label} ${item.description ?? ""}`,
+          farbe: tabFarbe(item.tab as TabId),
           run: () => onNavigate(item.tab as TabId),
         }))
     );
@@ -154,6 +162,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       detail: h.detail,
       icon: h.icon,
       keywords: h.keywords,
+      farbe: tabFarbe(h.tab),
       run: () => onNavigate(h.tab),
     }));
 
@@ -263,7 +272,10 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
                   className={`red-command-result${activeIndex === index ? " active" : ""}`}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => runCommand(command)}
+                  style={command.farbe ? { "--cmd-farbe": command.farbe } as React.CSSProperties : undefined}
                 >
+                  {/* 🎭 Bereichs-Farbpunkt: zeigt, zu welcher Welt der Treffer gehört */}
+                  {command.farbe && <span className="red-command-dot" aria-hidden="true" style={{ background: command.farbe }} />}
                   <span aria-hidden="true">{command.icon}</span>
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>

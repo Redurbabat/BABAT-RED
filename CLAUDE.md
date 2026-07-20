@@ -183,6 +183,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (2 px Akzentlinie oben an `.red-main-frame::before`) + bereichsgetönte Scrollbar
   (`scrollbar-color`/`::-webkit-scrollbar-thumb` folgen `--active-accent`) — nur
   im `data-atmo="bereiche"`-Scope. Sub-Nav + Fokus-Ring folgten schon der Farbe.
+  **Welle 5** (sw v230): Befehlspalette (⌘K) — jeder Treffer bekommt links einen
+  Bereichs-Farbbalken (`tabFarbe()` = domainVonTab().accent; `Command.farbe`,
+  `.red-command-dot` absolut positioniert = verschiebt das Grid nicht). Zeigt
+  sofort, zu welcher Welt ein Ergebnis gehört. Immer sichtbar (nicht nur
+  bereiche-Modus — Farbe = Struktur-Info, kein Atmo-Effekt).
 
 - **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
   `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
