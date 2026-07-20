@@ -172,7 +172,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   92 Tabs + 5 Flows grün, Playwright-Screenshots aller 12 Domänen (Welt/Szene/--accent-c
   je Bereich korrekt, 0 Exceptions); sw.js v225→v226. ⚠️ Muster: Mix-/Atmo-Defaults sind
   „opt-out" (nur explizites "0"/gespeicherte Id schaltet zurück) — bei künftigen
-  Default-Flips gleiche Semantik verwenden.
+  Default-Flips gleiche Semantik verwenden. **Welle 2** (sw v227): `weltVorschau()`
+  (domainAtmos) → App-Grid-Kacheln zeigen ihre Welt; Sidebar-/Dock-/Mobile-Icons
+  immer leicht bereichsgefärbt (nur im `data-atmo="bereiche"`-Scope); 8 Space-Hero-
+  Akzente in RedOsDashboard/RedOsSpaceDashboards an die Welten angeglichen;
+  `::selection` folgt `--accent-c`; Karten-Konturen bereichsgetönt. **Welle 3**:
+  Welt-Legende (12 Chips) im Atmosphäre-Picker, sichtbar wenn `bereiche` aktiv.
+  3D-Signaturen (SpaceSignatur) laufen im Default weiter (`three:"selectedSpaces"`).
 
 - **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
   `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
