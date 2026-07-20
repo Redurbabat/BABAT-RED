@@ -1076,6 +1076,7 @@
 }
 
 .red-command-result {
+  position: relative;
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
@@ -1085,6 +1086,20 @@
   text-align: left;
   border-color: transparent;
   background: transparent;
+}
+
+/* 🎭 Bereichs-Farbpunkt (absolut = außerhalb des Grids, verschiebt keine Spalten). */
+.red-command-result > span.red-command-dot {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--cmd-farbe, #c9a76a);
+  padding: 0;
+  min-height: 0;
 }
 
 .red-command-result > span {
