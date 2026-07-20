@@ -192,6 +192,15 @@
   background: color-mix(in srgb, var(--active-accent) 34%, transparent);
 }
 
+/* App-Grid-Umschalter: der „App wechseln"-Screen trägt einen Hauch der Welt
+ * des gerade aktiven Bereichs statt reinem Schwarz — wie ein lebendiges
+ * Mission-Control-Overlay. (--active-accent lebt am Shell-Root.) */
+.wow-shell[data-atmo="bereiche"] .red-appgrid {
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 60%),
+    rgba(4, 5, 10, 0.82);
+}
+
 /* ♿ Ruhe-Modus: alle Szenen-Bewegungen aus, Welten bleiben als stilles Bild. */
 @media (prefers-reduced-motion: reduce) {
   .red-domatmo .red-atmo-blob,
