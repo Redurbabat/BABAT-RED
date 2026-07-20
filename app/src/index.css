@@ -142,7 +142,8 @@
   th { text-align: left; color: var(--muted-c); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
   td { padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
 
-  ::selection { color: #fffaf0; background: rgba(201, 167, 106, 0.34); }
+  /* 🎭 Bereichs-Welten: Text-Auswahl folgt der Farbe des aktiven Bereichs. */
+  ::selection { color: #fffaf0; background: color-mix(in srgb, var(--accent-c, #c9a76a) 34%, transparent); }
   * { scrollbar-width: thin; scrollbar-color: rgba(201, 167, 106, 0.22) transparent; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: rgba(201, 167, 106, 0.22); border-radius: 99px; }

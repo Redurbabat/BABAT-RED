@@ -128,6 +128,46 @@
 .wow-shell[data-atmo="bereiche"] .red-sidebar { background: rgba(8, 9, 9, 0.82) !important; }
 .wow-shell[data-atmo="bereiche"] .red-topbar { background: rgba(8, 9, 9, 0.55) !important; }
 
+/* ===== Welle 2: das Bereichs-Gefühl in der Bedienoberfläche =====
+ * Alles auf den Bereichs-Modus gescoped — Graphit-/Einzel-Atmosphären
+ * behalten den bisherigen, neutralen Look. */
+
+/* Sidebar & Dock: jedes Domänen-Icon trägt IMMER einen Hauch seiner
+ * Bereichsfarbe — die Leiste wird zur Weltkarte der Bereiche. */
+.wow-shell[data-atmo="bereiche"] .red-space-icon {
+  color: color-mix(in srgb, var(--space-accent, #7f827f) 58%, #858783);
+}
+.wow-shell[data-atmo="bereiche"] .red-dock button > span {
+  color: color-mix(in srgb, var(--space-accent, #9aa0a6) 62%, #9aa0a6);
+}
+.wow-shell[data-atmo="bereiche"] .red-mobile-nav button:not(.active) span {
+  color: color-mix(in srgb, var(--space-accent, #787c79) 45%, #787c79);
+}
+
+/* App-Grid: jede Kachel zeigt ihre Welt als Mini-Vorschau. */
+.wow-shell[data-atmo="bereiche"] .red-appgrid-kachel {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 12, 0.55), rgba(9, 10, 12, 0.78)),
+    var(--welt-vorschau, rgba(255, 255, 255, 0.05));
+  border-color: color-mix(in srgb, var(--space-accent, #ffffff) 22%, rgba(255, 255, 255, 0.1));
+}
+.wow-shell[data-atmo="bereiche"] .red-appgrid-kachel:hover {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 12, 0.42), rgba(9, 10, 12, 0.68)),
+    var(--welt-vorschau, rgba(255, 255, 255, 0.09));
+}
+
+/* Topbar-Kontext & Breadcrumb: das Bereichs-Icon leuchtet in seiner Farbe. */
+.wow-shell[data-atmo="bereiche"] .red-topbar-context > span:first-child { color: var(--active-accent); }
+.wow-shell[data-atmo="bereiche"] .red-shell-breadcrumb svg { color: var(--active-accent); }
+
+/* Karten/Panels im Inhalt: hauchfeine Bereichs-Tönung an den Konturen —
+ * jede App wirkt „aus einem Guss" mit ihrer Welt. */
+.wow-shell[data-atmo="bereiche"] .red-main-content .wow-card,
+.wow-shell[data-atmo="bereiche"] .red-main-content .panel {
+  border-color: color-mix(in srgb, var(--active-accent) 14%, rgba(255, 255, 255, 0.07));
+}
+
 /* ♿ Ruhe-Modus: alle Szenen-Bewegungen aus, Welten bleiben als stilles Bild. */
 @media (prefers-reduced-motion: reduce) {
   .red-domatmo .red-atmo-blob,

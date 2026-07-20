@@ -364,7 +364,7 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
       eyebrow="LEARNING SPACE"
       title="Grade 6 Trajectory"
       subtitle="Alle Fächer Richtung Note 6 — Schule, Elektrotechnik und dein Lernplan an einem Ort."
-      accent="#f59f00"
+      accent="#62b6cb"
       domainId="learning"
       statusText={`${faellig} Karten heute fällig`}
       onNavigate={(t) => onNavigate(t as TabId)}
@@ -402,7 +402,7 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
       eyebrow="FINANCE SPACE"
       title="Cashflow Cockpit"
       subtitle="Monatsbilanz, Budgets und Investment-Entscheidungen in einem ruhigen, lokalen Finanzsystem."
-      accent="#34d399"
+      accent="#6fa999"
       domainId="finance"
       statusText="Finanzdaten lokal verbunden"
       onNavigate={(tab) => onNavigate(tab as TabId)}
@@ -440,7 +440,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
       eyebrow="RED COUNCIL"
       title="Agent Command"
       subtitle={`${AGENTS.length} spezialisierte RED-Agenten koordinieren Empfehlungen, Risiken und nächste Schritte über alle Spaces.`}
-      accent="#8fa5ae"
+      accent="#df3a3a"
       domainId="ai"
       statusText={dringend.length ? `${dringend.length} Signale brauchen Aufmerksamkeit` : "Council nominal"}
       onNavigate={(tab) => onNavigate(tab as TabId)}

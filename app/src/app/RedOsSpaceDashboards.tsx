@@ -97,7 +97,7 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="DOCUMENTS SPACE" title="File Desk" accent="#a3a3a3"
+      eyebrow="DOCUMENTS SPACE" title="File Desk" accent="#c0b8a4"
       subtitle="PDFs, Rechnungen, Verträge und Scans — lokal, getaggt und mit deinem Brain verknüpfbar."
       domainId="documents"
       statusText={`${docs.length} Dokumente lokal indexiert`}
@@ -133,7 +133,7 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="PROJECTS SPACE" title="Build System" accent="#a88b5b"
+      eyebrow="PROJECTS SPACE" title="Build System" accent="#c57c53"
       subtitle="Ziele, Kalender und Baustelle — deine Vorhaben in Meilensteinen und Terminen."
       domainId="projects"
       statusText={`${activeGoals.length} Vorhaben aktiv`}
@@ -178,7 +178,7 @@ export function UniverseSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       eyebrow="RED UNIVERSE"
       title="World Engine"
       subtitle="Erkundbare Welten, dein Digital Twin und verbundene Daten als räumliche RED-OS-Erfahrung."
-      accent="#c9a76a"
+      accent="#7d6fc9"
       domainId="universe"
       statusText={`${connectedRecords} lokale Signale verbunden`}
       onNavigate={(tab) => onNavigate(tab as TabId)}
@@ -214,7 +214,7 @@ export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       eyebrow="RED TOOLS"
       title="Technical Workshop"
       subtitle="Code, Engineering, lokale Sidecars und experimentelle Werkzeuge in einer kontrollierten Arbeitsumgebung."
-      accent="#b18b61"
+      accent="#7686a2"
       domainId="tools"
       statusText={secureContext ? "Lokaler Werkzeugkontext bereit" : "Eingeschränkter Browser-Kontext"}
       onNavigate={(tab) => onNavigate(tab as TabId)}
@@ -286,7 +286,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
         eyebrow="RED HEALTH OS"
         title="Body Command"
         subtitle="Training, Schlaf, Hydration und Recovery als ein verbundenes, privates Gesundheitssystem."
-        accent="#a87b72"
+        accent="#dd7f6e"
         domainId="health"
         statusText={`Recovery · ${recoveryMode}`}
         onNavigate={navigateHealth}

@@ -32,6 +32,12 @@ export interface DomainWelt {
   szene: DomainSzene;
 }
 
+/** Kleiner Vorschau-Verlauf einer Welt (App-Grid-Kacheln, Auswahl-Chips). */
+export function weltVorschau(domainId: string): string {
+  const w = DOMAIN_WELTEN[domainId] ?? DOMAIN_WELTEN.home;
+  return `linear-gradient(140deg, ${w.a}, ${w.c} 55%, ${w.b})`;
+}
+
 /** Domänen-Id (navigationRegistry) → Hintergrund-Welt. */
 export const DOMAIN_WELTEN: Record<string, DomainWelt> = {
   // 🏠 Home — warmes Graphit mit Gold-Glut: ankommen.
