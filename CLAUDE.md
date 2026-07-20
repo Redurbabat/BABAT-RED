@@ -188,6 +188,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `.red-command-dot` absolut positioniert = verschiebt das Grid nicht). Zeigt
   sofort, zu welcher Welt ein Ergebnis gehört. Immer sichtbar (nicht nur
   bereiche-Modus — Farbe = Struktur-Info, kein Atmo-Effekt).
+  **Welle 6** (sw v231): App-Grid-Umschalter trägt im `bereiche`-Modus einen
+  radialen Hauch der aktiven Bereichs-Welt (statt reinem Schwarz) — lebendiges
+  „App wechseln"-Overlay. Mobile (390px) geprüft: kein Overflow, untere Nav +
+  Welten + Signatur-Leiste sauber; 0 Exceptions.
 
 - **Session 2026-07-18/19 „Inhalts-Wellen L1–L17" (Branch
   `claude/website-improvements-0ttaet`, Nutzer: „mehr komplete lernkarten,
