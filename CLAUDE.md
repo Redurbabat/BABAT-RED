@@ -299,6 +299,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Verifiziert: Playwright — Verwerfen entfernt Insight (1→0), tages-Key persistiert, 0 Fehler;
   tsc/oxlint 0, vitest 2026/2026, Build, E2E grün.
 
+- **Session 2026-07-21 „Weitere 50 Funktionen" (Branch `claude/babat-red-redesign-r7gwsm`,
+  Fortsetzung nach den ersten 50):** In getesteten Wellen à 10.
+  **Welle 1 (sw v244): 10 neue RED-Wrapped-Kennzahlen** (`home/wrapped/WrappedService.ts`,
+  rein abgeleitet, im Zeitraum): 📖 Bücher gelesen, 📓 Tagebuch, 💧 Wasser (Liter), 😴 Schlaf-Ø,
+  🚶 Schritte, 🎯 Ziele erreicht, 📅 Termine, 📄 Dokumente, 🏁 Challenge-Haken, 📇 Kontakte.
+  0-Werte werden ausgeblendet (bestehende Filter-Regel, außer Bilanz). 4 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2030/2030, Build ok, E2E-Smoke grün.
+
 ## 7. Offen / bewusst NICHT gemacht
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
