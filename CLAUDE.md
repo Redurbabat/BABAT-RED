@@ -312,6 +312,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (`tagDesJahres`-Offset, ≤7/Tag) statt fix erste 6 → Vielfalt aus dem größeren Pool.
   ⚠️ Rotation nur wenn >7 Kandidaten; Atlas-Tests (Minimal-DB, ≤3 Missionen) unberührt.
   3 neue Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2033/2033, Build ok, E2E-Smoke grün.
+  **Welle 3 (sw v246): 10 weitere RED-Discover-Insights** (`MehrInsights2.ts`, andere Anlässe):
+  🔥 Streak in Gefahr, 📉 Ausgaben-Ausreißer heute, 💤 3 kurze Nächte, 📅 heute termin-frei,
+  🧊 Kern-Notiz verstaubt, 🎒 >20 Karten fällig, 🌡 letzter Blutdruck erhöht, 🗓 Monatsende naht,
+  ⏰ Erinnerungen morgen, 🎯 Ziel ohne Frist. 5 Vitest-Tests (leere DB = 0).
+  Verifiziert: tsc/oxlint 0, vitest 2038/2038, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 

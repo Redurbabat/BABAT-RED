@@ -10,6 +10,7 @@ import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { istAktivAm } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 import { alltagEntdeckungen } from "./AlltagInsights";
 import { mehrEntdeckungen } from "./MehrInsights";
+import { mehrEntdeckungen2 } from "./MehrInsights2";
 import { leseVerworfen, insightKey } from "./discoverVerworfen";
 import type { Entdeckung } from "./entdeckungTypes";
 
@@ -114,6 +115,9 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   // ✨ Welle 3: 10 zusätzliche Insights (Wasser/Schlaf/Gewicht/Tagebuch/Ziel-Endspurt/
   // Buch/Einkauf/Erinnerung/Favoriten/Ausgaben).
   out.push(...mehrEntdeckungen(db, heute));
+  // ✨ R2 Welle 3: 10 weitere Insights (Streak-Gefahr/Ausreißer/Nächte/frei/
+  // verstaubt/Karten-Batch/Blutdruck/Monatsende/Erinnerungen morgen/Ziel ohne Frist).
+  out.push(...mehrEntdeckungen2(db, heute));
 
   return out.sort((a, b) => a.prio - b.prio);
 }
