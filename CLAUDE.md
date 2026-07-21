@@ -285,6 +285,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   div-by-zero-fest) in OpsService; RedOps zeigt einen Warn-Banner (🟡 80 % / 🔴 100 %)
   + Progress-Balken-Farbe folgt der Stufe. 4 Vitest-Tests (Schwellen + 0-Budget).
   Verifiziert: tsc/oxlint 0, vitest 2026/2026, Build ok, E2E-Smoke grün.
+  **Welle 11 (sw v242): globale Undo-Snackbar (Blueprint #47)** —
+  `inPapierkorb()` feuert jetzt `PAPIERKORB_EVENT`; `components/red-os/RedUndoSnackbar.tsx`
+  (in der Shell gemountet) zeigt nach jedem Löschen (alle 9 KORB_TYPEN) 6 s lang
+  „Rückgängig" → `stelleWiederHer(lesePapierkorb()[0])` + `entferneAusKorb(0)`. CSS
+  `.red-undo-snackbar` (bereichsgefärbt, unten mittig, reduced-motion-fest). Verifiziert:
+  Playwright — Löschen zeigt Snackbar, Klick holt Inventar-Item zurück, Korb leer, 0 Fehler.
 
 ## 7. Offen / bewusst NICHT gemacht
 

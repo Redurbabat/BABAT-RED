@@ -3055,6 +3055,41 @@ html {
 @media (max-width: 760px) {
   .red-mini-player { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* 🗑 Undo-Snackbar (Blueprint #47) — mittig unten, kurz eingeblendet. */
+.red-undo-snackbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 460px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 12px;
+  background: rgba(14, 15, 16, 0.94);
+  border: 1px solid color-mix(in srgb, var(--accent-c, #c9a76a) 30%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  animation: red-undo-auf 0.2s ease;
+}
+@keyframes red-undo-auf { from { opacity: 0; transform: translate(-50%, 8px); } }
+.red-undo-text { font-size: 13px; color: var(--text-c); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.red-undo-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  color: var(--accent-c, #c9a76a);
+  background: color-mix(in srgb, var(--accent-c, #c9a76a) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-c, #c9a76a) 40%, transparent);
+}
+.red-undo-btn:hover { background: color-mix(in srgb, var(--accent-c, #c9a76a) 22%, transparent); }
+.red-undo-zu { display: inline-flex; flex: none; padding: 4px; border-radius: 6px; cursor: pointer; color: var(--muted-c); background: none; border: none; }
+@media (max-width: 760px) {
+  .red-undo-snackbar { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .red-undo-snackbar { animation: none; } }
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus + Land-Detail (Welt-Ausbau)
  * ============================================================ */
