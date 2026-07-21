@@ -119,7 +119,75 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
-  return out.filter((m): m is Mission => m !== null).slice(0, 6);
+  // ===== 50-Features Welle 2: 10 neue bedingte Missionen (nur bei relevanten Daten) =====
+  const gsd = db.gesundheit;
+  const heuteHat = (arr: { date: string }[] | undefined) => (arr || []).some((x) => x.date === heute);
+
+  // 📓 Tagebuch-Eintrag heute (nur wer Tagebuch nutzt)
+  if ((db.tagebuch || []).length > 0) {
+    const heuteTb = heuteHat(db.tagebuch);
+    out.push({ id: "tagebuch", ico: "📓", titel: "Heute ins Tagebuch schreiben", detail: heuteTb ? "erledigt ✓" : "noch kein Eintrag heute", fortschritt: heuteTb ? 1 : 0, ziel: 1, erfuellt: heuteTb, xp: 25 });
+  }
+  // 🛒 Einkaufsliste abarbeiten
+  const einkaufOffen = (db.einkaufsliste || []).filter((e) => !e.done).length;
+  if ((db.einkaufsliste || []).length > 0) {
+    out.push({ id: "einkauf", ico: "🛒", titel: "Einkaufsliste abarbeiten", detail: einkaufOffen ? `${einkaufOffen} offen` : "alles erledigt", fortschritt: einkaufOffen === 0 ? 1 : 0, ziel: 1, erfuellt: einkaufOffen === 0, xp: 20 });
+  }
+  // 💊 Medikamente-Vorrat prüfen (kein Medikament unter 7 Tagen)
+  const medsKnapp = (gsd?.medikamente || []).filter((m) => m.proTag > 0 && Math.floor(m.vorrat / m.proTag) <= 7).length;
+  if ((gsd?.medikamente || []).length > 0) {
+    out.push({ id: "medikamente", ico: "💊", titel: "Medikamenten-Vorrat sichern", detail: medsKnapp ? `${medsKnapp} bald leer` : "Vorrat reicht", fortschritt: medsKnapp === 0 ? 1 : 0, ziel: 1, erfuellt: medsKnapp === 0, xp: 20 });
+  }
+  // 🩸 Blutdruck heute messen (nur wer schon misst)
+  if ((gsd?.blutdruck || []).length > 0) {
+    const bdHeute = heuteHat(gsd?.blutdruck);
+    out.push({ id: "blutdruck", ico: "🩸", titel: "Blutdruck heute messen", detail: bdHeute ? "gemessen ✓" : "noch nicht heute", fortschritt: bdHeute ? 1 : 0, ziel: 1, erfuellt: bdHeute, xp: 20 });
+  }
+  // ⚖️ Gewicht heute wiegen (nur wer schon wiegt)
+  if ((gsd?.gewicht || []).length > 0) {
+    const gwHeute = heuteHat(gsd?.gewicht);
+    out.push({ id: "gewicht", ico: "⚖️", titel: "Heute wiegen", detail: gwHeute ? "erfasst ✓" : "noch nicht heute", fortschritt: gwHeute ? 1 : 0, ziel: 1, erfuellt: gwHeute, xp: 15 });
+  }
+  // 😴 Schlaf erfassen (nur wer schon trackt)
+  if ((gsd?.schlaf || []).length > 0) {
+    const slHeute = heuteHat(gsd?.schlaf);
+    out.push({ id: "schlaf", ico: "😴", titel: "Schlaf erfassen", detail: slHeute ? "erfasst ✓" : "letzte Nacht eintragen", fortschritt: slHeute ? 1 : 0, ziel: 1, erfuellt: slHeute, xp: 15 });
+  }
+  // 📥 Brain-Inbox leeren (nur wenn Inbox-Notizen da)
+  const inboxOffen = ros(db).notizen.filter((n) => !n.vorlage && n.ordner === "inbox").length;
+  if (inboxOffen > 0) {
+    out.push({ id: "inbox", ico: "📥", titel: "Brain-Inbox sortieren", detail: `${inboxOffen} in der Inbox`, fortschritt: 0, ziel: 1, erfuellt: false, xp: 25 });
+  }
+  // 🚶 5000 Schritte heute (nur wer Schritte trackt)
+  if ((gsd?.schritte || []).length > 0) {
+    const schritteHeute = (gsd?.schritte || []).find((s) => s.date === heute)?.n ?? 0;
+    out.push({ id: "schritte", ico: "🚶", titel: "5000 Schritte gehen", detail: `${schritteHeute.toLocaleString("de-CH")} / 5000`, fortschritt: Math.min(5000, schritteHeute), ziel: 5000, erfuellt: schritteHeute >= 5000, xp: 25 });
+  }
+  // 🔔 Fällige Erinnerung heute erledigen
+  const erinnerungenHeute = (db.erinnerungen || []).filter((r) => !r.erledigt && iso(new Date(r.zeit)) === heute).length;
+  if (erinnerungenHeute > 0) {
+    out.push({ id: "erinnerung", ico: "🔔", titel: "Heutige Erinnerung erledigen", detail: `${erinnerungenHeute} fällig`, fortschritt: 0, ziel: 1, erfuellt: false, xp: 20 });
+  }
+  // 🎯 Ziele mit Frist heute: an einem offenen Ziel dran sein
+  const offeneZiele = (db.ziele || []).filter((z) => !z.done).length;
+  if (offeneZiele > 0) {
+    const fastFertig = (db.ziele || []).some((z) => !z.done && z.pct >= 80);
+    out.push({ id: "ziel", ico: "🎯", titel: "An einem Ziel arbeiten", detail: fastFertig ? "ein Ziel ist fast fertig!" : `${offeneZiele} offene Ziele`, fortschritt: fastFertig ? 1 : 0, ziel: 1, erfuellt: false, xp: 25 });
+  }
+
+  // Tages-Rotation (deterministisch nach Tag-des-Jahres): surft über den größeren
+  // Missions-Pool, statt immer nur die ersten 6 zu zeigen. Bis zu 7 pro Tag.
+  const alle = out.filter((m): m is Mission => m !== null);
+  if (alle.length <= 7) return alle;
+  const doy = tagDesJahres(heute);
+  const start = doy % alle.length;
+  return [...alle.slice(start), ...alle.slice(0, start)].slice(0, 7);
+}
+
+/** Tag-des-Jahres (0-basiert) aus ISO-Datum — für deterministische Rotation. */
+function tagDesJahres(isoDatum: string): number {
+  const [y, m, d] = isoDatum.split("-").map(Number);
+  return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86_400_000);
 }
 
 export function tagesMissionen(db: DB, jetzt = new Date()): Mission[] {
