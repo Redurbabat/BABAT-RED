@@ -42,3 +42,20 @@ describe("badges — Welle-5-Erweiterung", () => {
     expect(b.erreicht).toBe(false);
   });
 });
+
+describe("badges — R2-Welle-4-Erweiterung", () => {
+  it("10 weitere Badge-IDs vorhanden", () => {
+    const ids = badges(createDefaultDB()).map((b) => b.id);
+    for (const id of ["wassermeister", "schlafprofi", "wanderer", "waage", "herzwacht", "planer", "feinschmecker", "weltenbummler", "unternehmer", "creator"]) {
+      expect(ids).toContain(id);
+    }
+  });
+  it("🚶 Wanderer erreicht bei einem 10000-Schritte-Tag", () => {
+    const d = db((x) => { x.gesundheit.schritte = [{ date: "2026-01-01", n: 12000 }]; });
+    expect(badges(d).find((b) => b.id === "wanderer")!.erreicht).toBe(true);
+  });
+  it("🍳 Feinschmecker zählt Rezepte", () => {
+    const d = db((x) => { x.rezepte = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, zutaten: [], schritte: [], portionen: 1, dauer: 0, kategorie: "", notiz: "" } as never)); });
+    expect(badges(d).find((b) => b.id === "feinschmecker")!.erreicht).toBe(true);
+  });
+});

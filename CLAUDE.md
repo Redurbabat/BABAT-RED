@@ -317,6 +317,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🧊 Kern-Notiz verstaubt, 🎒 >20 Karten fällig, 🌡 letzter Blutdruck erhöht, 🗓 Monatsende naht,
   ⏰ Erinnerungen morgen, 🎯 Ziel ohne Frist. 5 Vitest-Tests (leere DB = 0).
   Verifiziert: tsc/oxlint 0, vitest 2038/2038, Build ok, E2E-Smoke grün.
+  **Welle 4 (sw v247): 10 weitere Badges** (`MissionService.badges()`, 16→26): 🌊 Wasser-
+  Meister (30-Tage-Streak), 😴 Schlaf-Profi (10 Nächte ≥7h), 🚶 Wanderer (10 000 Schritte/Tag),
+  ⚖️ Konstant (10× gewogen), 🩺 Herz-Wacht (10 BD-Messungen), 📅 Planer (20 Termine),
+  🍳 Feinschmecker (10 Rezepte), ✈️ Weltenbummler (1 Reise), 💼 Unternehmer (5 Kunden),
+  🎬 Creator (10 Content-Ideen). 3 neue Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2041/2041.
 
 ## 7. Offen / bewusst NICHT gemacht
 

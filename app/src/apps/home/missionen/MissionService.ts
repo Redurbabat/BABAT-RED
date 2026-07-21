@@ -280,6 +280,17 @@ export function badges(db: DB): Badge[] {
     { id: "kartensammler", ico: "🃏", titel: "Kartensammler", detail: "Lege 100 Lernkarten an", ist: (db.flashcards ?? []).length, ziel: 100 },
     { id: "vernetzt", ico: "📇", titel: "Vernetzt", detail: "Pflege 10 Kontakte", ist: (db.kontakte ?? []).length, ziel: 10 },
     { id: "archivar", ico: "📄", titel: "Archivar", detail: "Lege 10 Dokumente ab", ist: (db.dokumente ?? []).length, ziel: 10 },
+    // 🏅 50-Features R2 Welle 4: 10 weitere Badges aus breiteren Bereichen.
+    { id: "wassermeister", ico: "🌊", titel: "Wasser-Meister", detail: "30 Tage Wasser-Ziel am Stück", ist: wasserStreak(db), ziel: 30 },
+    { id: "schlafprofi", ico: "😴", titel: "Schlaf-Profi", detail: "10 Nächte mit ≥ 7 h", ist: (db.gesundheit?.schlaf ?? []).filter((s) => s.einH >= 7).length, ziel: 10 },
+    { id: "wanderer", ico: "🚶", titel: "Wanderer", detail: "10 000 Schritte an einem Tag", ist: Math.max(0, ...(db.gesundheit?.schritte ?? []).map((s) => s.n)), ziel: 10000 },
+    { id: "waage", ico: "⚖️", titel: "Konstant", detail: "10-mal gewogen", ist: (db.gesundheit?.gewicht ?? []).length, ziel: 10 },
+    { id: "herzwacht", ico: "🩺", titel: "Herz-Wacht", detail: "10 Blutdruck-Messungen", ist: (db.gesundheit?.blutdruck ?? []).length, ziel: 10 },
+    { id: "planer", ico: "📅", titel: "Planer", detail: "20 Kalender-Termine", ist: (db.kalender ?? []).length, ziel: 20 },
+    { id: "feinschmecker", ico: "🍳", titel: "Feinschmecker", detail: "10 Rezepte gesammelt", ist: (db.rezepte ?? []).length, ziel: 10 },
+    { id: "weltenbummler", ico: "✈️", titel: "Weltenbummler", detail: "Erste Reise geplant", ist: (db.redOs?.reisen ?? []).length, ziel: 1 },
+    { id: "unternehmer", ico: "💼", titel: "Unternehmer", detail: "5 Kunden im CRM", ist: (db.redOs?.kunden ?? []).length, ziel: 5 },
+    { id: "creator", ico: "🎬", titel: "Creator", detail: "10 Content-Ideen", ist: (db.redOs?.contentIdeen ?? []).length, ziel: 10 },
   ];
   return def.map((b) => ({ ...b, erreicht: b.ist >= b.ziel }));
 }
