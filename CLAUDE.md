@@ -269,6 +269,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Eingabefeldern): `?` Übersicht, `n`→Brain, `w`→Health. g-Akkord verbraucht die Taste
   jetzt sauber (return), damit bare-keys nicht doppelt feuern. Verifiziert: Playwright —
   `?` öffnet (14 Zeilen), Esc schließt, `n`→#/knowledge; tsc/oxlint 0, Build, E2E grün.
+  **Welle 8 (sw v239): 5 weitere „Dein Tag im Blick"-Karten** (DashboardWidgets50.tsx,
+  self-hiding): 🌙 Heute geschafft (Gewohnheiten✓/Wasser/Notizen heute → rueckblick),
+  📆 Nächster Termin (Kalender), 💊 Medikamente (Vorrat reicht X Tage, ⚠️ ≤7),
+  🩸 Blutdruck (letzter Wert + grobe Ampel), 🚶 Schritte heute (Ziel 10 000). Verifiziert:
+  tsc/oxlint 0, vitest 2022/2022, Build, E2E grün, Screenshot mit Seed (alle 5 sichtbar).
 
 ## 7. Offen / bewusst NICHT gemacht
 
