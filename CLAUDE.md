@@ -344,6 +344,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   250→278 Fragen. ⚠️ Elektro-Quiz-Fragen mit typografischen Anführungszeichen: „…“ (U+201C
   schließen), NIE gerades " in „…"-Konstrukten (bricht den JS-String). Verifiziert: tsc/oxlint 0,
   vitest 2052/2052 (7 Elektriker-Test-Dateien/116 grün), Build ok, E2E-Smoke grün.
+  **Elektro-Inhalts-Welle 2 (sw v252): 2 weitere Prüfungs-Themen + 28 Fragen**
+  (`elektroThemenPruefung2.ts`): 🔧 Installationspraxis (pruefung_praxis, 14) + 📟 Messen &
+  Prüfen (pruefung_messen, 14). Merge wie zuvor; Wächter-Zahlen 23→25 Themen, 278→306 Fragen.
+  Damit Elektro-Quiz: **25 Themen / 306 Fragen**. Verifiziert: tsc/oxlint 0, vitest 2052/2052,
+  Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
