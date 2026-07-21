@@ -233,6 +233,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (zufälliger Bereich via Sekunden-Modulo, kein Math.random), 🔐 Tresor, 🌿 Stimmung,
   🏋️ Gym, 🎵 Musik, 📅 Kalender heute. Farbpunkt je Aktion (tabFarbe). Verifiziert:
   Playwright — Suche „wasser" findet Aktion, Klick schreibt 250 ml in die DB, 0 Fehler.
+  **Welle 3 (sw v234): 10 neue RED-Discover-Insights** (`discover/services/MehrInsights.ts`,
+  gespreadet in `baueEntdeckungen` wie AlltagInsights): 💧 Wasser heute niedrig (nur bei
+  Trackern), 😴 kurze Nacht, ⚖️ Gewicht lange nicht, 📓 Tagebuch-Pause, 🏁 Ziel-Endspurt
+  (≥80 %), 📚 Buch stockt, 🛒 Einkauf ≥5, ⏰ Erinnerung heute, 💡 keine Kern-Notiz markiert,
+  💰 heutige Ausgaben. Jede pusht NUR bei echtem Anlass (kein Nörgeln bei leeren Bereichen).
+  8 Vitest-Tests (frische DB = 0 Insights). Erscheinen auf Dashboard („Was RED heute fand")
+  + RED Discover. Verifiziert: tsc/oxlint 0, vitest 2013/2013, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
