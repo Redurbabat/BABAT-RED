@@ -332,6 +332,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Jahr + Kosten), 🔁 Transformator (U1/U2=N1/N2, fehlenden Wert lösen), 📊 Wirkungsgrad
   (η=Pab/Pzu + Verlust). 4 Vitest-Tests (physik-korrekt). Verifiziert: tsc/oxlint 0,
   vitest 2048/2048, Build ok, E2E-Smoke grün, Playwright (Drehstrom im UI: 6235 W/6928 VA).
+  **Elektro-Welle 2 (sw v250): 4 weitere Elektro-Rechner** (13→17): 🔩 Leiterwiderstand
+  (R=ρ·L/A), 🧲 Blindleistungs-Kompensation (Qc=P·(tanφ1−tanφ2), C), 🌀 Motor-Nennstrom
+  (I=P/(√3·U·cosφ·η)), 🔆 Beleuchtung (Leuchtenzahl n=E·A/(Φ·η_B·MF)). 4 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
