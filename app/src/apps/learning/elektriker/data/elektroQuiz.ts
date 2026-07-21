@@ -2,6 +2,7 @@ import type { ElUebung } from "./elektrikerData";
 import { ELEKTRO_QUIZ_NEU } from "./elektroThemenNeu";
 import { ELEKTRO_QUIZ_W8 } from "./elektroThemenWelle8";
 import { ELEKTRO_QUIZ_PRUEFUNG } from "./elektroThemenPruefung";
+import { ELEKTRO_QUIZ_PRUEFUNG2 } from "./elektroThemenPruefung2";
 
 /* ============================================================
  * ⚡ ELEKTRO-QUIZ (Nachtschicht Block 3) — 14 Themen × 10 echte
@@ -215,7 +216,7 @@ const ELEKTRO_QUIZ_BASIS: Record<string, ElUebung[]> = {
 };
 
 /* Inhalts-Welle L4: Quiz-Blöcke der neuen Themen (Motoren/Erdung/Messen). */
-export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = { ...ELEKTRO_QUIZ_BASIS, ...ELEKTRO_QUIZ_NEU, ...ELEKTRO_QUIZ_W8, ...ELEKTRO_QUIZ_PRUEFUNG };
+export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = { ...ELEKTRO_QUIZ_BASIS, ...ELEKTRO_QUIZ_NEU, ...ELEKTRO_QUIZ_W8, ...ELEKTRO_QUIZ_PRUEFUNG, ...ELEKTRO_QUIZ_PRUEFUNG2 };
 
 /** Anzahl aller Quiz-Fragen (Selbstkontrolle, dynamisch — Stand L4: 18 Themen). */
 export function elektroQuizGesamt(): number {
