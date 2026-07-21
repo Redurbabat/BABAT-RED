@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-CNC7AqOf.js";import{r as t}from"./LexisService-BGMD8ttg.js";import{a as n}from"./BudgetService-C594oimd.js";var r=e({budgetUebersicht:()=>n,heutePlan:()=>t});export{r as t};
