@@ -6,7 +6,7 @@ import { budgetUebersicht } from "../registry/navigationBadges";
 import { alleStatus } from "../apps/learning/challenges/services/ChallengeService";
 import { computeHome } from "../apps/home/home/services/HomeService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
-import { fmtDate } from "../utils/date";
+import { fmtDate, iso } from "../utils/date";
 
 /* ============================================================
  * 🧩 50-Funktionen-Auftrag — Welle 1: 10 neue Dashboard-Widgets.
@@ -238,6 +238,122 @@ export function ChallengeWidget({ onNavigate }: { onNavigate: (t: TabId) => void
           <span className="wow-chevron">›</span>
         </button>
       ) : leer("Keine aktive Challenge — eine 30-Tage-Runde starten?")}
+    </TiltCard>
+  );
+}
+
+/* ============================================================
+ * 🧩 Welle 8: 5 weitere „Dein Tag im Blick"-Karten (self-hiding).
+ * ============================================================ */
+
+/** 🌙 Heute geschafft — Zusammenfassung der heutigen Aktivität. */
+export function HeuteGeschafftWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const heute = iso(new Date());
+  const habits = (db.gewohnheiten ?? []).filter((g) => (g.checks ?? []).includes(heute)).length;
+  const wasser = (db.gesundheit?.wasser ?? []).filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
+  const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage && (n.geaendert || "").startsWith(heute)).length;
+  const teile = [
+    habits > 0 ? `${habits} Gewohnheit${habits === 1 ? "" : "en"} ✓` : "",
+    wasser > 0 ? `${wasser} ml 💧` : "",
+    notizen > 0 ? `${notizen} Notiz${notizen === 1 ? "" : "en"} 📝` : "",
+  ].filter(Boolean);
+  if (!teile.length) return null;
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🌙 Heute geschafft</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("rueckblick")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>🌙</span>
+        <span className="wow-row-text"><strong>{teile.join(" · ")}</strong><small>Dein Tag in Zahlen</small></span>
+        <span className="wow-chevron">›</span>
+      </button>
+    </TiltCard>
+  );
+}
+
+/** 📆 Nächster Termin (kommendes Kalender-Ereignis). */
+export function NaechsterTerminWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const heute = iso(new Date());
+  const naechster = (db.kalender ?? [])
+    .filter((e) => e.date >= heute)
+    .sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")))[0];
+  if (!naechster) return null;
+  const tage = Math.max(0, Math.round((Date.parse(naechster.date) - Date.parse(heute)) / 86_400_000));
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>📆 Nächster Termin</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("kalender")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>📆</span>
+        <span className="wow-row-text">
+          <strong>{naechster.title}</strong>
+          <small>{tage === 0 ? "heute" : tage === 1 ? "morgen" : `in ${tage} Tagen`}{naechster.time ? ` · ${naechster.time}` : ""} · {fmtDate(naechster.date)}</small>
+        </span>
+        <span className="wow-chevron">›</span>
+      </button>
+    </TiltCard>
+  );
+}
+
+/** 💊 Medikamente — Vorrat reicht noch X Tage (warnt bei Knappheit). */
+export function MedikamenteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const meds = (db.gesundheit?.medikamente ?? []).filter((m) => m.proTag > 0);
+  if (!meds.length) return null;
+  const knapp = meds
+    .map((m) => ({ m, tage: Math.floor(m.vorrat / m.proTag) }))
+    .sort((a, b) => a.tage - b.tage)[0];
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>💊 Medikamente</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("gesundheit")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>{knapp.tage <= 7 ? "⚠️" : "💊"}</span>
+        <span className="wow-row-text">
+          <strong>{knapp.m.name}: reicht {knapp.tage} Tag{knapp.tage === 1 ? "" : "e"}</strong>
+          <small>{knapp.tage <= 7 ? "Nachschub besorgen" : `${meds.length} Medikament${meds.length === 1 ? "" : "e"} erfasst`}</small>
+        </span>
+        <span className="wow-chevron">›</span>
+      </button>
+    </TiltCard>
+  );
+}
+
+/** 🩸 Blutdruck — letzter erfasster Wert. */
+export function BlutdruckWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const letzter = [...(db.gesundheit?.blutdruck ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!letzter) return null;
+  // grobe Ampel nach ESC-Leitlinie (informativ, keine Diagnose)
+  const hoch = letzter.sys >= 140 || letzter.dia >= 90;
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🩸 Blutdruck</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("gesundheit")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>{hoch ? "🟠" : "🟢"}</span>
+        <span className="wow-row-text">
+          <strong>{letzter.sys}/{letzter.dia} mmHg{letzter.puls ? ` · ${letzter.puls} bpm` : ""}</strong>
+          <small>Zuletzt {fmtDate(letzter.date)}</small>
+        </span>
+        <span className="wow-chevron">›</span>
+      </button>
+    </TiltCard>
+  );
+}
+
+/** 🚶 Schritte heute (falls erfasst). */
+export function SchritteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const heute = iso(new Date());
+  const eintrag = (db.gesundheit?.schritte ?? []).find((s) => s.date === heute);
+  if (!eintrag || eintrag.n <= 0) return null;
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🚶 Schritte heute</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("gesundheit")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>{eintrag.n >= 10000 ? "🏆" : "🚶"}</span>
+        <span className="wow-row-text"><strong>{eintrag.n.toLocaleString("de-CH")} Schritte</strong><small>{eintrag.n >= 10000 ? "Tagesziel erreicht!" : "Ziel: 10 000"}</small></span>
+        <span className="wow-chevron">›</span>
+      </button>
     </TiltCard>
   );
 }

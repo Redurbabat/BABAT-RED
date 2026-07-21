@@ -32,6 +32,7 @@ import { baueEntdeckungen } from "../discover/services/DiscoverService";
 import {
   GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
   DokumenteWidget, LeseWidget, EinkaufWidget, FokusAufgabenWidget, ChallengeWidget,
+  HeuteGeschafftWidget, NaechsterTerminWidget, MedikamenteWidget, BlutdruckWidget, SchritteWidget,
 } from "../../../app/DashboardWidgets50";
 import { DashboardTrends } from "../../../app/DashboardTrends";
 import { baueTrends } from "../../../app/tagesTrends";
@@ -316,12 +317,17 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
             <p>Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten.</p>
           </header>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+            <HeuteGeschafftWidget onNavigate={onNavigate} />
+            <NaechsterTerminWidget onNavigate={onNavigate} />
             <GeburtstageWidget onNavigate={onNavigate} />
             <FokusAufgabenWidget onNavigate={onNavigate} />
             <StreaksWidget onNavigate={onNavigate} />
             <ChallengeWidget onNavigate={onNavigate} />
             <BudgetAmpelWidget onNavigate={onNavigate} />
             <SparquoteWidget onNavigate={onNavigate} />
+            <MedikamenteWidget onNavigate={onNavigate} />
+            <BlutdruckWidget onNavigate={onNavigate} />
+            <SchritteWidget onNavigate={onNavigate} />
             <InboxWidget onNavigate={onNavigate} />
             <EinkaufWidget onNavigate={onNavigate} />
             <LeseWidget onNavigate={onNavigate} />
