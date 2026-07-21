@@ -2,11 +2,13 @@ import { useDB } from "../../../../hooks/useDB";
 import { LifeScorePanel } from "../../lifescore/components/LifeScoreView";
 import { gradeColor } from "../../../learning/schule/services/SchuleService";
 import { computeStatistik } from "../services/StatistikService";
+import { redInZahlen } from "../services/redInZahlen";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 
 export function StatistikView() {
   const [db] = useDB();
   const s = computeStatistik(db);
+  const zahlen = redInZahlen(db);
   const maxH = Math.max(1, ...s.monatsDaten.map((m) => m.h));
   const maxND = Math.max(1, ...s.notenVerteilung.map((x) => x.c));
 
@@ -23,6 +25,20 @@ export function StatistikView() {
 
       {/* 🏆 RED Life Score (RED Universe Stufe 1) */}
       <LifeScorePanel />
+
+      {/* 🌐 Dein RED in Zahlen (R2 Welle 5) — Gesamt-Kennzahlen über alle Bereiche */}
+      <section style={{ marginBottom: 16 }}>
+        <h3>🌐 Dein RED in Zahlen</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
+          {zahlen.map((z) => (
+            <div key={z.label} className="wow-card" style={{ padding: 14 }}>
+              <div style={{ fontSize: 22, lineHeight: 1 }}>{z.icon}</div>
+              <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{z.big}</div>
+              <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{z.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Kennzahlen */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginBottom: 16 }}>

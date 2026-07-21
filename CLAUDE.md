@@ -322,6 +322,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ⚖️ Konstant (10× gewogen), 🩺 Herz-Wacht (10 BD-Messungen), 📅 Planer (20 Termine),
   🍳 Feinschmecker (10 Rezepte), ✈️ Weltenbummler (1 Reise), 💼 Unternehmer (5 Kunden),
   🎬 Creator (10 Content-Ideen). 3 neue Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2041/2041.
+  **Welle 5 (sw v248): „Dein RED in Zahlen"** — pure `home/statistik/redInZahlen.ts` (10
+  Gesamt-Kennzahlen: 🧠 Notizen, 🎴 Karten, ✅ Gewohnheiten, 🔥 beste Serie, 🎯 Ziele erreicht,
+  📚 Bücher, 📇 Kontakte, 📦 Inventar, 📄 Dokumente, 🏅 Abzeichen X/26) als neue Sektion in
+  StatistikView. 3 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2044/2044, Build ok,
+  E2E-Smoke grün, Screenshot (10 Karten). **Damit 50/50 der zweiten Runde live (PRs #473–#477).**
 
 ## 7. Offen / bewusst NICHT gemacht
 
