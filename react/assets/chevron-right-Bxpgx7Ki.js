@@ -1,0 +1,1 @@
+import{Gr as e}from"./index-Bj6Fn3Kb.js";var t=e(`ChevronRight`,[[`path`,{d:`m9 18 6-6-6-6`,key:`mthhwq`}]]);export{t};

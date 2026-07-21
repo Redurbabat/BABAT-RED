@@ -256,6 +256,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Kontakte), 📄 Archivar (10 Dokumente). 4 Vitest-Tests, kein Aufrufer pinnt die Anzahl.
   Verifiziert: tsc/oxlint 0, vitest 2022/2022, Build ok, E2E-Smoke grün, Screenshot
   (16 Abzeichen sichtbar). **Damit 50/50 Funktionen gebaut & live (PRs #461–#465).**
+  **Welle 6 (sw v237): interaktive Dashboard-Sektion „Schnell erledigen"**
+  (`app/DashboardSchnellErledigen.tsx`, in NexusDashboard nach den Live-Signalen):
+  Ein-Klick-Aktionen ohne das Dashboard zu verlassen — 💧 Wasser +250/+500 (addWasser),
+  ✅ heute fällige Gewohnheiten abhaken (toggleGewohnheit, max 5 + „weitere"-Sprung),
+  🎯 oberste offene Aufgabe erledigen (todos-Mutation). Self-hiding, wenn nichts ansteht
+  (keine offenen Habits/Todos & Wasser ≥ 2000 ml). Verifiziert: Playwright-Klicktest —
+  Gewohnheit checks 0→1 + Wasser 250 ml in der DB, 0 Fehler; tsc/oxlint 0, Build, E2E grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
