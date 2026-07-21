@@ -180,6 +180,48 @@ export function calcLeistung(U: number, I: number, P: number, R: number): string
   return res || "Bitte mindestens 2 Werte eingeben.";
 }
 
+/* ⚡ Drehstrom / Dreiphasen-Leistung (NIN-relevant): P = √3 · U · I · cos φ.
+ * Liefert Wirk-, Schein- und Blindleistung. */
+export function calcDrehstrom(U: number, I: number, cosphi: number): string {
+  if (isNaN(U) || isNaN(I)) return "Bitte Spannung und Strom eingeben.";
+  const cp = isNaN(cosphi) ? 1 : cosphi;
+  const wurzel3 = Math.sqrt(3);
+  const S = wurzel3 * U * I;                 // Scheinleistung (VA)
+  const P = S * cp;                          // Wirkleistung (W)
+  const Q = S * Math.sqrt(Math.max(0, 1 - cp * cp)); // Blindleistung (var)
+  return `Wirkleistung  P = √3 · U · I · cos φ = ${P.toFixed(1)} W\n` +
+    `Scheinleistung S = √3 · U · I = ${S.toFixed(1)} VA\n` +
+    `Blindleistung Q = ${Q.toFixed(1)} var  (cos φ = ${cp})`;
+}
+
+/* 💶 Energiekosten: aus Leistung, Betriebsstunden/Tag und Preis pro kWh. */
+export function calcEnergiekosten(P_W: number, hProTag: number, preis: number): string {
+  if (isNaN(P_W) || isNaN(hProTag) || isNaN(preis)) return "Bitte Leistung, Stunden/Tag und Preis eingeben.";
+  const kwhTag = (P_W / 1000) * hProTag;
+  const kwhMonat = kwhTag * 30;
+  const kwhJahr = kwhTag * 365;
+  return `Verbrauch: ${kwhTag.toFixed(2)} kWh/Tag · ${kwhMonat.toFixed(1)} kWh/Monat · ${kwhJahr.toFixed(0)} kWh/Jahr\n` +
+    `Kosten: ${(kwhTag * preis).toFixed(2)}/Tag · ${(kwhMonat * preis).toFixed(2)}/Monat · ${(kwhJahr * preis).toFixed(2)}/Jahr`;
+}
+
+/* 🔁 Transformator: U1/U2 = N1/N2. Genau EINEN Wert leer lassen — er wird berechnet. */
+export function calcTrafo(U1: number, U2: number, N1: number, N2: number): string {
+  const bekannt = [U1, U2, N1, N2].filter((x) => !isNaN(x)).length;
+  if (bekannt !== 3) return "Bitte genau 3 Werte eingeben, einen leer lassen.";
+  if (isNaN(N2)) return `Windungen sekundär N2 = N1 · U2 / U1 = ${(N1 * U2 / U1).toFixed(0)}`;
+  if (isNaN(N1)) return `Windungen primär N1 = N2 · U1 / U2 = ${(N2 * U1 / U2).toFixed(0)}`;
+  if (isNaN(U2)) return `Sekundärspannung U2 = U1 · N2 / N1 = ${(U1 * N2 / N1).toFixed(2)} V`;
+  return `Primärspannung U1 = U2 · N1 / N2 = ${(U2 * N1 / N2).toFixed(2)} V`;
+}
+
+/* 📊 Wirkungsgrad: η = P_ab / P_zu. */
+export function calcWirkungsgrad(Pzu: number, Pab: number): string {
+  if (isNaN(Pzu) || isNaN(Pab) || Pzu <= 0) return "Bitte zugeführte und abgegebene Leistung eingeben (P_zu > 0).";
+  const eta = (Pab / Pzu) * 100;
+  const verlust = Pzu - Pab;
+  return `Wirkungsgrad η = P_ab / P_zu = ${eta.toFixed(1)} %\nVerlustleistung = ${verlust.toFixed(1)} W`;
+}
+
 export interface SpfallResult {
   ok: boolean;
   dU: number;

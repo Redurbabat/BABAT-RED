@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useDB } from "../../../../../hooks/useDB";
-import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, bumpBerechnung } from "../../services/ElektrikerService";
+import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, calcDrehstrom, calcEnergiekosten, calcTrafo, calcWirkungsgrad, bumpBerechnung } from "../../services/ElektrikerService";
 import { ipDecode, IP_BEISPIELE } from "../../data/ipSchutz";
 import { FarbcodeDecoder } from "./Farbcode";
 import { EinheitenUmrechner } from "./EinheitenUmrechner";
 
-type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "ip" | "farbcode" | "einheiten";
+type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "drehstrom" | "energie" | "trafo" | "wirkungsgrad" | "ip" | "farbcode" | "einheiten";
 
 export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
@@ -19,6 +19,10 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
     { id: "kabel", lbl: "🔌 Kabelquerschnitt" },
     { id: "sicherung", lbl: "⚡ Sicherung" },
     { id: "reihe_par", lbl: "⇉ Reihe / Parallel" },
+    { id: "drehstrom", lbl: "⚡ Drehstrom" },
+    { id: "energie", lbl: "💶 Energiekosten" },
+    { id: "trafo", lbl: "🔁 Transformator" },
+    { id: "wirkungsgrad", lbl: "📊 Wirkungsgrad" },
     { id: "ip", lbl: "🛡 IP-Schutzart" },
     { id: "farbcode", lbl: "🎨 Farbcode" },
     { id: "einheiten", lbl: "🔁 Einheiten" },
@@ -121,6 +125,46 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       )}
 
       {calcMode === "reihe_par" && <ReiheParallel onResult={setRes} onBump={() => update(bumpBerechnung())} />}
+
+      {calcMode === "drehstrom" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>P = √3 × U × I × cos φ (Dreiphasen-Wechselstrom)</div>
+          <Feld id="el_dsU" label="Spannung U (V)" def="400" />
+          <Feld id="el_dsI" label="Strom I (A)" />
+          <Feld id="el_dsCos" label="cos φ" def="0.9" />
+          <button onClick={() => { setRes(calcDrehstrom(num("el_dsU") || 400, num("el_dsI"), num("el_dsCos"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "energie" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>Energiekosten aus Leistung, Betriebszeit und Strompreis</div>
+          <Feld id="el_enP" label="Leistung P (W)" />
+          <Feld id="el_enH" label="Betrieb (Stunden/Tag)" def="4" />
+          <Feld id="el_enPr" label="Preis (CHF/kWh)" def="0.29" />
+          <button onClick={() => { setRes(calcEnergiekosten(num("el_enP"), num("el_enH"), num("el_enPr"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "trafo" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>U1 / U2 = N1 / N2 — genau 3 Werte, einen leer lassen</div>
+          <Feld id="el_trU1" label="Primärspannung U1 (V)" />
+          <Feld id="el_trU2" label="Sekundärspannung U2 (V)" />
+          <Feld id="el_trN1" label="Windungen primär N1" />
+          <Feld id="el_trN2" label="Windungen sekundär N2" />
+          <button onClick={() => { setRes(calcTrafo(num("el_trU1"), num("el_trU2"), num("el_trN1"), num("el_trN2"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "wirkungsgrad" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>η = P_ab / P_zu × 100 %</div>
+          <Feld id="el_wgZu" label="Zugeführte Leistung P_zu (W)" />
+          <Feld id="el_wgAb" label="Abgegebene Leistung P_ab (W)" />
+          <button onClick={() => { setRes(calcWirkungsgrad(num("el_wgZu"), num("el_wgAb"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
 
       {calcMode === "ip" && (
         <div>

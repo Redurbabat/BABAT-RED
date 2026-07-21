@@ -144,3 +144,27 @@ describe("simValidate", () => {
     expect(r.bauteile.split(", ").length).toBe(2); // … aber 2 Arten
   });
 });
+
+import { calcDrehstrom, calcEnergiekosten, calcTrafo, calcWirkungsgrad } from "./ElektrikerService";
+
+describe("neue Rechner (Welle Elektro)", () => {
+  it("⚡ Drehstrom P = √3·U·I·cosφ", () => {
+    // 400 V, 10 A, cosφ 1 → P ≈ 6928 W
+    const r = calcDrehstrom(400, 10, 1);
+    expect(r).toMatch(/6928/);
+    expect(calcDrehstrom(NaN, 10, 1)).toMatch(/eingeben/);
+  });
+  it("💶 Energiekosten: 1000 W, 4 h/Tag, 0.30 → 4 kWh/Tag, 1.20/Tag", () => {
+    const r = calcEnergiekosten(1000, 4, 0.30);
+    expect(r).toMatch(/4\.00 kWh\/Tag/);
+    expect(r).toMatch(/1\.20\/Tag/);
+  });
+  it("🔁 Transformator: U1=230,U2=12,N1=1000 → N2≈52", () => {
+    expect(calcTrafo(230, 12, 1000, NaN)).toMatch(/N2 = .* = 52/);
+    expect(calcTrafo(230, 12, 1000, 52)).toMatch(/genau 3/);
+  });
+  it("📊 Wirkungsgrad η = Pab/Pzu", () => {
+    expect(calcWirkungsgrad(1000, 850)).toMatch(/85\.0 %/);
+    expect(calcWirkungsgrad(0, 100)).toMatch(/eingeben/);
+  });
+});
