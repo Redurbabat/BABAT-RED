@@ -349,6 +349,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Prüfen (pruefung_messen, 14). Merge wie zuvor; Wächter-Zahlen 23→25 Themen, 278→306 Fragen.
   Damit Elektro-Quiz: **25 Themen / 306 Fragen**. Verifiziert: tsc/oxlint 0, vitest 2052/2052,
   Build ok, E2E-Smoke grün.
+  **Elektro-Inhalts-Welle 3 (sw v253, Nutzer-Wahl „mehr Prüfungsfragen"): 2 Themen + 28 Fragen**
+  (`elektroThemenPruefung3.ts`): 🌀 Motoren & Antriebe (pruefung_motoren, 14) + 📕 Vorschriften &
+  Normen (pruefung_normen, 14). Wächter 25→27 Themen, 306→334 Fragen. Elektro-Quiz jetzt
+  **27 Themen / 334 Fragen**. In Fragetexten bewusst KEINE typografischen „" (String-Bruch-
+  Prävention). Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
