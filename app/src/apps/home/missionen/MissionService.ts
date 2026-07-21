@@ -4,6 +4,8 @@ import { computeHome } from "../home/services/HomeService";
 import { berechneLifeScore } from "../lifescore/services/LifeScoreService";
 import { ros } from "../../brain/wissen/services/WissenService";
 import { leseWelt } from "../atlas/services/WeltService";
+import { calcStreak } from "../../projects/gewohnheiten/services/GewohnheitenService";
+import { wasserStreak } from "../../health/gesundheit/services/GesundheitService";
 
 /* ============================================================
  * 🏆 RED Missionen — Gamification aus echten Daten.
@@ -199,6 +201,17 @@ export function badges(db: DB): Badge[] {
     { id: "xp100", ico: "💯", titel: "100 XP", detail: "Sammle insgesamt 100 XP", ist: g.xp, ziel: 100 },
     { id: "level5", ico: "🌟", titel: "Level 5", detail: "Erreiche Level 5", ist: level, ziel: 5 },
     { id: "missionen25", ico: "🏆", titel: "25 Missionen", detail: "Sammle 25 Missionen ein", ist: gesammelt, ziel: 25 },
+    // 🏅 50-Funktionen Welle 5: 10 neue Badges aus breiteren Daten (rein abgeleitet).
+    { id: "leseratte", ico: "📚", titel: "Leseratte", detail: "Lies 5 Bücher zu Ende", ist: (db.buecher ?? []).filter((b) => b.status === "gelesen").length, ziel: 5 },
+    { id: "chronist", ico: "✍️", titel: "Chronist", detail: "Schreibe 10 Tagebuch-Einträge", ist: (db.tagebuch ?? []).length, ziel: 10 },
+    { id: "netzwerker", ico: "🧠", titel: "Netzwerker", detail: "Halte 25 Notizen im Brain", ist: (db.redOs?.notizen ?? []).filter((n) => !n.vorlage).length, ziel: 25 },
+    { id: "hydriert", ico: "💧", titel: "Hydriert", detail: "7 Tage Wasser-Ziel am Stück", ist: wasserStreak(db), ziel: 7 },
+    { id: "sparer", ico: "💰", titel: "Sparer", detail: "Positive Monatsbilanz erreichen", ist: computeHome(db).monat.bilanz > 0 ? 1 : 0, ziel: 1 },
+    { id: "zielstrebig", ico: "🎯", titel: "Zielstrebig", detail: "Schließe 3 Ziele ab", ist: (db.ziele ?? []).filter((z) => z.done).length, ziel: 3 },
+    { id: "gewohnheitstier", ico: "✅", titel: "Gewohnheitstier", detail: "Eine Gewohnheit 30 Tage am Stück", ist: Math.max(0, ...(db.gewohnheiten ?? []).map((h) => calcStreak(h))), ziel: 30 },
+    { id: "kartensammler", ico: "🃏", titel: "Kartensammler", detail: "Lege 100 Lernkarten an", ist: (db.flashcards ?? []).length, ziel: 100 },
+    { id: "vernetzt", ico: "📇", titel: "Vernetzt", detail: "Pflege 10 Kontakte", ist: (db.kontakte ?? []).length, ziel: 10 },
+    { id: "archivar", ico: "📄", titel: "Archivar", detail: "Lege 10 Dokumente ab", ist: (db.dokumente ?? []).length, ziel: 10 },
   ];
   return def.map((b) => ({ ...b, erreicht: b.ist >= b.ziel }));
 }

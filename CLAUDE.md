@@ -248,6 +248,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Wochenbilanz. Rollierende 7-/30-Tage-Fenster (kein Wochen-Helper, driftfrei über iso()).
   5 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2018/2018, Build ok, E2E-Smoke grün,
   Screenshot mit Seed-Daten (Quote 57% + Serie 4 Tage).
+  **Welle 5 (sw v236): 10 neue Erfolge/Badges** in `MissionService.badges()` (additiv,
+  6→16 Badges; RedErfolge + RedMissionen rendern dynamisch): 📚 Leseratte (5 Bücher),
+  ✍️ Chronist (10 Tagebuch), 🧠 Netzwerker (25 Notizen), 💧 Hydriert (7-Tage-Wasser-
+  Streak), 💰 Sparer (positive Monatsbilanz), 🎯 Zielstrebig (3 Ziele fertig), ✅
+  Gewohnheitstier (30-Tage-Streak), 🃏 Kartensammler (100 Karten), 📇 Vernetzt (10
+  Kontakte), 📄 Archivar (10 Dokumente). 4 Vitest-Tests, kein Aufrufer pinnt die Anzahl.
+  Verifiziert: tsc/oxlint 0, vitest 2022/2022, Build ok, E2E-Smoke grün, Screenshot
+  (16 Abzeichen sichtbar). **Damit 50/50 Funktionen gebaut & live (PRs #461–#465).**
 
 ## 7. Offen / bewusst NICHT gemacht
 
