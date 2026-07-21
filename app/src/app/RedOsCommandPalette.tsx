@@ -8,9 +8,11 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
 import { leseZuletztTabs } from "./zuletztTabs";
-import { alleTabsMitMeta, domainVonTab } from "../registry/navigationRegistry";
+import { alleTabsMitMeta, domainVonTab, DOMAINS, domainHome } from "../registry/navigationRegistry";
 import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
+import { addWasser } from "../apps/health/gesundheit/services/GesundheitService";
+import { toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -153,6 +155,65 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
           ladeJsonHerunter(`babat-red-backup-${geraet}-v4-${iso(new Date())}.json`, { schemaVersion: 4, exportiert: new Date().toISOString(), db });
           update((d) => { d.settings.lastBackup = new Date().toISOString(); });
         },
+      },
+      // ⚡ 50-Funktionen Welle 2 — echte Schnell-Aktionen (Mutationen + Sprünge).
+      {
+        id: "action:wasser250", label: "Wasser +250 ml eintragen", detail: "Aktion · Health-Tracker", icon: "💧",
+        keywords: "wasser trinken hydration 250 ml gesundheit aktion",
+        farbe: tabFarbe("gesundheit"), run: () => update(addWasser(250)),
+      },
+      {
+        id: "action:wasser500", label: "Wasser +500 ml eintragen", detail: "Aktion · Health-Tracker", icon: "💧",
+        keywords: "wasser trinken hydration 500 ml gesundheit aktion glas flasche",
+        farbe: tabFarbe("gesundheit"), run: () => update(addWasser(500)),
+      },
+      {
+        id: "action:theme", label: "Hell/Dunkel umschalten", detail: "Aktion · Darstellung", icon: "🌗",
+        keywords: "theme hell dunkel dark light modus umschalten aktion",
+        farbe: tabFarbe("settings"), run: () => update(toggleDark()),
+      },
+      {
+        id: "action:aufgabe-erledigt", label: "Erste offene Aufgabe erledigen", detail: "Aktion · hakt die oberste offene To-do ab", icon: "✔️",
+        keywords: "aufgabe todo erledigen abhaken fertig aktion",
+        farbe: tabFarbe("fokus"), run: () => update((d) => {
+          const t = (d.todos ?? []).find((x) => !x.done);
+          if (t) t.done = true;
+        }),
+      },
+      {
+        id: "action:ueberrasch", label: "Überrasch mich — zufälliger Bereich", detail: "Aktion · springt in eine zufällige App", icon: "🎲",
+        keywords: "zufall überrasch random bereich entdecken springen aktion",
+        run: () => {
+          // deterministisch genug: nach Uhr-Sekunden gewählt (kein Math.random-Bedarf)
+          const kandidaten = DOMAINS.filter((d) => !["settings"].includes(d.id));
+          const d = kandidaten[new Date().getSeconds() % kandidaten.length];
+          onNavigate(domainHome(d));
+        },
+      },
+      {
+        id: "action:tresor", label: "Tresor öffnen", detail: "Passwort-Safe (verschlüsselt)", icon: "🔐",
+        keywords: "tresor passwort safe vault schlüssel öffnen aktion",
+        farbe: tabFarbe("passwort"), run: () => onNavigate("passwort"),
+      },
+      {
+        id: "action:stimmung", label: "Stimmung & Energie eintragen", detail: "RED Wohl — heute festhalten", icon: "🌿",
+        keywords: "stimmung energie wohl mood tagebuch gefühl aktion",
+        farbe: tabFarbe("wohl"), run: () => onNavigate("wohl"),
+      },
+      {
+        id: "action:gym", label: "Gym-Training öffnen", detail: "Trainingspläne & Übungen", icon: "🏋️",
+        keywords: "gym training sport fitness übung workout aktion",
+        farbe: tabFarbe("gym"), run: () => onNavigate("gym"),
+      },
+      {
+        id: "action:musik", label: "Fokus-Klang / Musik", detail: "Klangwelten & Lern-Modus", icon: "🎵",
+        keywords: "musik klang fokus sound lernen konzentration aktion",
+        farbe: tabFarbe("music"), run: () => onNavigate("music"),
+      },
+      {
+        id: "action:kalender-heute", label: "Kalender: Heute", detail: "Termine des heutigen Tages", icon: "📅",
+        keywords: "kalender heute termine tag agenda aktion",
+        farbe: tabFarbe("kalenderheute"), run: () => onNavigate("kalenderheute"),
       },
     ];
 

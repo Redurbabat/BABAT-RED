@@ -227,6 +227,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Elemente daher DIREKT in NexusDashboard-Sektionen, NICHT über leseWidgets. Listen-
   Widgets geben bei leerem Zustand `null` zurück (Sektion zeigt nur Relevantes).
   Verifiziert: tsc/oxlint 0, Build ok, E2E-Smoke 92 Tabs grün, Screenshot mit Seed-Daten.
+  **Welle 2 (sw v233): 10 Befehlspalette-Schnellaktionen** (RedOsCommandPalette
+  `actionCommands`): 💧 Wasser +250/+500 ml (addWasser-Mutation), 🌗 Hell/Dunkel
+  (toggleDark), ✔️ erste offene Aufgabe erledigen (todos-Mutation), 🎲 Überrasch mich
+  (zufälliger Bereich via Sekunden-Modulo, kein Math.random), 🔐 Tresor, 🌿 Stimmung,
+  🏋️ Gym, 🎵 Musik, 📅 Kalender heute. Farbpunkt je Aktion (tabFarbe). Verifiziert:
+  Playwright — Suche „wasser" findet Aktion, Klick schreibt 250 ml in die DB, 0 Fehler.
 
 ## 7. Offen / bewusst NICHT gemacht
 
