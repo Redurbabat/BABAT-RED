@@ -168,3 +168,26 @@ describe("neue Rechner (Welle Elektro)", () => {
     expect(calcWirkungsgrad(0, 100)).toMatch(/eingeben/);
   });
 });
+
+import { calcLeiterwiderstand, calcKompensation, calcMotorstrom, calcBeleuchtung } from "./ElektrikerService";
+
+describe("weitere Elektro-Rechner (Welle 2)", () => {
+  it("🔩 Leiterwiderstand R = ρ·L/A: Cu 100 m 1.5 mm² → ~1.1467 Ω", () => {
+    expect(calcLeiterwiderstand(0.0172, 100, 1.5)).toMatch(/1\.146/);
+  });
+  it("🌀 Motorstrom: 4000 W, 400 V, 0.85, 0.9 → ~7.5 A", () => {
+    const r = calcMotorstrom(4000, 400, 0.85, 0.9);
+    expect(r).toMatch(/7\.5[0-9]? A/);
+  });
+  it("🔆 Beleuchtung: 500 lx, 20 m², 3000 lm → aufgerundete Leuchtenzahl", () => {
+    const r = calcBeleuchtung(500, 20, 3000, 0.8);
+    // n = (500*20)/(3000*0.6*0.8) = 10000/1440 = 6.94 → 7
+    expect(r).toMatch(/= 7 Stück/);
+  });
+  it("🧲 Kompensation liefert Qc > 0 bei Verbesserung des cos φ", () => {
+    const r = calcKompensation(10000, 0.7, 0.95, 400, 50);
+    expect(r).toMatch(/var/);
+    expect(r).toMatch(/µF/);
+    expect(calcKompensation(10000, 1.5, 0.95, 400, 50)).toMatch(/zwischen 0 und 1/);
+  });
+});

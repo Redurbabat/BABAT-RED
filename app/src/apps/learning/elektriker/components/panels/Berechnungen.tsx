@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useDB } from "../../../../../hooks/useDB";
-import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, calcDrehstrom, calcEnergiekosten, calcTrafo, calcWirkungsgrad, bumpBerechnung } from "../../services/ElektrikerService";
+import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, calcDrehstrom, calcEnergiekosten, calcTrafo, calcWirkungsgrad, calcLeiterwiderstand, calcKompensation, calcMotorstrom, calcBeleuchtung, bumpBerechnung } from "../../services/ElektrikerService";
 import { ipDecode, IP_BEISPIELE } from "../../data/ipSchutz";
 import { FarbcodeDecoder } from "./Farbcode";
 import { EinheitenUmrechner } from "./EinheitenUmrechner";
 
-type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "drehstrom" | "energie" | "trafo" | "wirkungsgrad" | "ip" | "farbcode" | "einheiten";
+type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "drehstrom" | "energie" | "trafo" | "wirkungsgrad" | "leiterwid" | "kompensation" | "motorstrom" | "beleuchtung" | "ip" | "farbcode" | "einheiten";
 
 export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
@@ -23,6 +23,10 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
     { id: "energie", lbl: "💶 Energiekosten" },
     { id: "trafo", lbl: "🔁 Transformator" },
     { id: "wirkungsgrad", lbl: "📊 Wirkungsgrad" },
+    { id: "leiterwid", lbl: "🔩 Leiterwiderstand" },
+    { id: "kompensation", lbl: "🧲 Kompensation" },
+    { id: "motorstrom", lbl: "🌀 Motorstrom" },
+    { id: "beleuchtung", lbl: "🔆 Beleuchtung" },
     { id: "ip", lbl: "🛡 IP-Schutzart" },
     { id: "farbcode", lbl: "🎨 Farbcode" },
     { id: "einheiten", lbl: "🔁 Einheiten" },
@@ -163,6 +167,50 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
           <Feld id="el_wgZu" label="Zugeführte Leistung P_zu (W)" />
           <Feld id="el_wgAb" label="Abgegebene Leistung P_ab (W)" />
           <button onClick={() => { setRes(calcWirkungsgrad(num("el_wgZu"), num("el_wgAb"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "leiterwid" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>R = ρ × L / A</div>
+          <Feld id="el_lwRho" label="ρ (Cu=0.0172, Al=0.028)" def="0.0172" />
+          <Feld id="el_lwL" label="Länge L (m)" />
+          <Feld id="el_lwA" label="Querschnitt A (mm²)" />
+          <button onClick={() => { setRes(calcLeiterwiderstand(num("el_lwRho") || 0.0172, num("el_lwL"), num("el_lwA"))); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "kompensation" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>Blindleistungs-Kompensation (cos-φ-Korrektur)</div>
+          <Feld id="el_koP" label="Wirkleistung P (W)" />
+          <Feld id="el_koC1" label="cos φ vorher" def="0.7" />
+          <Feld id="el_koC2" label="cos φ Ziel" def="0.95" />
+          <Feld id="el_koU" label="Spannung U (V)" def="400" />
+          <Feld id="el_koF" label="Frequenz f (Hz)" def="50" />
+          <button onClick={() => { setRes(calcKompensation(num("el_koP"), num("el_koC1") || 0.7, num("el_koC2") || 0.95, num("el_koU") || 400, num("el_koF") || 50)); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "motorstrom" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>I = P / (√3 × U × cos φ × η)</div>
+          <Feld id="el_moP" label="Wellenleistung P (W)" />
+          <Feld id="el_moU" label="Spannung U (V)" def="400" />
+          <Feld id="el_moCos" label="cos φ" def="0.85" />
+          <Feld id="el_moEta" label="Wirkungsgrad η" def="0.9" />
+          <button onClick={() => { setRes(calcMotorstrom(num("el_moP"), num("el_moU") || 400, num("el_moCos") || 0.85, num("el_moEta") || 0.9)); update(bumpBerechnung()); }}>Berechnen</button>
+        </div>
+      )}
+
+      {calcMode === "beleuchtung" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>Anzahl Leuchten n = (E × A) / (Φ × η_B × MF)</div>
+          <Feld id="el_beE" label="Beleuchtungsstärke E (Lux)" def="500" />
+          <Feld id="el_beA" label="Raumfläche A (m²)" />
+          <Feld id="el_bePhi" label="Lichtstrom je Leuchte Φ (lm)" def="3000" />
+          <Feld id="el_beMf" label="Wartungsfaktor MF" def="0.8" />
+          <button onClick={() => { setRes(calcBeleuchtung(num("el_beE") || 500, num("el_beA"), num("el_bePhi") || 3000, num("el_beMf") || 0.8)); update(bumpBerechnung()); }}>Berechnen</button>
         </div>
       )}
 

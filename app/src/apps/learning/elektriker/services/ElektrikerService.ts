@@ -222,6 +222,49 @@ export function calcWirkungsgrad(Pzu: number, Pab: number): string {
   return `Wirkungsgrad η = P_ab / P_zu = ${eta.toFixed(1)} %\nVerlustleistung = ${verlust.toFixed(1)} W`;
 }
 
+/* 🔩 Leiterwiderstand: R = ρ · L / A. (ρ Cu 0.0172, Al 0.028 Ω·mm²/m) */
+export function calcLeiterwiderstand(rho: number, L: number, A: number): string {
+  if (isNaN(L) || isNaN(A) || A <= 0) return "Bitte Länge und Querschnitt (A > 0) eingeben.";
+  const r = isNaN(rho) ? 0.0172 : rho;
+  const R = (r * L) / A;
+  return `Leiterwiderstand R = ρ · L / A = ${r} · ${L} / ${A} = ${R.toFixed(4)} Ω`;
+}
+
+/* 🧲 Blindleistungs-Kompensation: Kondensator für cos-φ-Korrektur.
+ * Qc = P · (tan φ1 − tan φ2),  C = Qc / (2π · f · U²). */
+export function calcKompensation(P: number, cosAlt: number, cosNeu: number, U: number, f: number): string {
+  if (isNaN(P) || isNaN(cosAlt) || isNaN(cosNeu)) return "Bitte Leistung und beide cos φ eingeben.";
+  if (cosAlt <= 0 || cosAlt > 1 || cosNeu <= 0 || cosNeu > 1) return "cos φ muss zwischen 0 und 1 liegen.";
+  const u = isNaN(U) ? 400 : U;
+  const freq = isNaN(f) ? 50 : f;
+  const tan = (c: number) => Math.tan(Math.acos(c));
+  const Qc = P * (tan(cosAlt) - tan(cosNeu));    // var
+  const C = Qc / (2 * Math.PI * freq * u * u);   // Farad
+  return `Benötigte Kompensation Qc = P · (tan φ1 − tan φ2) = ${Qc.toFixed(0)} var\n` +
+    `Kondensator C = Qc / (2π · f · U²) = ${(C * 1e6).toFixed(1)} µF  (bei ${u} V, ${freq} Hz)`;
+}
+
+/* 🌀 Motor-Nennstrom (Dreiphasen-Asynchronmotor): I = P / (√3 · U · cos φ · η). */
+export function calcMotorstrom(P: number, U: number, cosphi: number, eta: number): string {
+  if (isNaN(P)) return "Bitte Motor-Wellenleistung P eingeben.";
+  const u = isNaN(U) ? 400 : U;
+  const cp = isNaN(cosphi) ? 0.85 : cosphi;
+  const e = isNaN(eta) ? 0.9 : eta;
+  const I = P / (Math.sqrt(3) * u * cp * e);
+  return `Nennstrom I = P / (√3 · U · cos φ · η) = ${I.toFixed(2)} A\n` +
+    `(P=${P} W, U=${u} V, cos φ=${cp}, η=${e}) · Anlaufstrom Stern-Dreieck ≈ ${(I * 2).toFixed(1)} A`;
+}
+
+/* 🔆 Beleuchtung: Anzahl Leuchten n = (E · A) / (Φ · η_B · MF). */
+export function calcBeleuchtung(E: number, A: number, phi: number, mf: number): string {
+  if (isNaN(E) || isNaN(A) || isNaN(phi) || phi <= 0) return "Bitte Lux, Fläche und Lichtstrom (Φ > 0) eingeben.";
+  const wf = isNaN(mf) ? 0.8 : mf;   // Wartungsfaktor
+  const nB = 0.6;                     // Beleuchtungswirkungsgrad (Annahme, dokumentiert)
+  const n = (E * A) / (phi * nB * wf);
+  return `Benötigte Leuchten n = (E · A) / (Φ · η_B · MF) = ${Math.ceil(n)} Stück\n` +
+    `(E=${E} lx, A=${A} m², Φ=${phi} lm, η_B≈${nB}, MF=${wf}) · exakt ${n.toFixed(1)}`;
+}
+
 export interface SpfallResult {
   ok: boolean;
   dU: number;
