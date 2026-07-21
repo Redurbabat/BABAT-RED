@@ -280,6 +280,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Klick auf den Titel klappt zu/auf (Chevron dreht, aria-expanded). Antwort auf die
   Dashboard-Überladung durch die vielen neuen Karten — Nutzer steuert selbst. Verifiziert:
   Playwright — Einklappen entfernt Inhalt, `{"blick":true}` persistiert über Reload, 0 Fehler.
+  **Welle 10 (sw v241): RED Ops Budget-Warnung (Backlog #417)** — `budgetStatus()`
+  (pure: 30-Tage-Rate gegen Tier-Monatsbudget → ok/warnung≥80 %/ueber≥100 %,
+  div-by-zero-fest) in OpsService; RedOps zeigt einen Warn-Banner (🟡 80 % / 🔴 100 %)
+  + Progress-Balken-Farbe folgt der Stufe. 4 Vitest-Tests (Schwellen + 0-Budget).
+  Verifiziert: tsc/oxlint 0, vitest 2026/2026, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 

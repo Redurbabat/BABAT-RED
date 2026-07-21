@@ -5,7 +5,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import type { BudgetTier } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { CHART_AKZENTE, chartAchse, chartGitter, chartTooltip } from "../../../components/standard/chartTheme";
-import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./services/OpsService";
+import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS, budgetStatus } from "./services/OpsService";
 
 /* ============================================================
  * ⚙️ RED Ops — Traces & Kosten (RED-Max-Report „ops/costs"). Zeigt jeden
@@ -37,7 +37,8 @@ export function RedOps({ showToast, onNavigate }: {
   const tier = BUDGET_TIERS[ops.tier];
   // Budget-Auslastung gegen das ROLLENDE 30-Tage-Fenster statt des Kalendermonats: am
   // Monatsanfang zeigte monatKosten sonst ~0, obwohl die 30-Tage-Rate hoch ist (echte Rate).
-  const monatPct = Math.min(100, tier.monat ? (a.tage30Kosten / tier.monat) * 100 : 0);
+  const bs = budgetStatus(a.tage30Kosten, tier.monat);
+  const monatPct = Math.min(100, bs.prozent);
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -49,6 +50,22 @@ export function RedOps({ showToast, onNavigate }: {
             Traces & Kosten jedes KI-Aufrufs — „kein Agent ohne Trace". Lokal geschätzt (provider-neutral), nichts verlässt das Gerät.
           </div>
         </div>
+
+        {/* ⚠️ Budget-Warnbanner (Backlog #417): 80 % gelb, 100 % rot. */}
+        {bs.stufe !== "ok" && (
+          <div role="alert" className="wow-card" style={{
+            padding: "10px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 10,
+            border: `1px solid ${bs.stufe === "ueber" ? "#e5534b" : "#e8b339"}`,
+            background: bs.stufe === "ueber" ? "rgba(229,83,75,0.10)" : "rgba(232,179,57,0.10)",
+          }}>
+            <span style={{ fontSize: 20 }} aria-hidden="true">{bs.stufe === "ueber" ? "🔴" : "🟡"}</span>
+            <span style={{ fontSize: 13 }}>
+              <b>{bs.stufe === "ueber" ? "Budget überschritten" : "Budget zu 80 % ausgeschöpft"}</b>
+              {" — "}die 30-Tage-Rate liegt bei {Math.round(bs.prozent)} % des {tier.label}-Budgets ({usd(tier.monat)}/Monat).
+              {" "}Tier anpassen oder Aufrufe reduzieren.
+            </span>
+          </div>
+        )}
 
         {/* Spend + Budget-Tier */}
         <div className="wow-card" style={{ padding: 16, marginBottom: 12 }}>
@@ -75,7 +92,7 @@ export function RedOps({ showToast, onNavigate }: {
               <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % (letzte 30 T)</span>
             </div>
             <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Budget-Auslastung letzte 30 Tage" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#e8b339" : AKZENT }} />
+              <div style={{ height: "100%", width: `${monatPct}%`, background: bs.stufe === "ueber" ? "#e5534b" : bs.stufe === "warnung" ? "#e8b339" : AKZENT }} />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
               {(Object.keys(BUDGET_TIERS) as BudgetTier[]).map((t) => (
