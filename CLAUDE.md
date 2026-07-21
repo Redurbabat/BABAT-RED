@@ -354,6 +354,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Normen (pruefung_normen, 14). Wächter 25→27 Themen, 306→334 Fragen. Elektro-Quiz jetzt
   **27 Themen / 334 Fragen**. In Fragetexten bewusst KEINE typografischen „" (String-Bruch-
   Prävention). Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
+  **Elektro-Inhalts-Welle 4 (sw v254): 2 Themen + 28 Fragen** (`elektroThemenPruefung4.ts`):
+  🔬 Elektronik (pruefung_elektronik, 14) + 🚑 Erste Hilfe & Sicherheit (pruefung_ersthilfe, 14).
+  Wächter 27→29 Themen, 334→362 Fragen. Elektro-Quiz jetzt **29 Themen / 362 Fragen**.
+  Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 

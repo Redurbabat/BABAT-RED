@@ -3,6 +3,7 @@ import { EL_THEMEN_W8 } from "./elektroThemenWelle8";
 import { EL_THEMEN_PRUEFUNG } from "./elektroThemenPruefung";
 import { EL_THEMEN_PRUEFUNG2 } from "./elektroThemenPruefung2";
 import { EL_THEMEN_PRUEFUNG3 } from "./elektroThemenPruefung3";
+import { EL_THEMEN_PRUEFUNG4 } from "./elektroThemenPruefung4";
 
 export interface ElUebung {
   frage: string;
@@ -184,7 +185,7 @@ const EL_THEMEN_BASIS: ElThema[] =
 
 /* Inhalts-Welle L4: neue Themen (Motoren/Erdung/Messen) aus eigener Datei
  * (REGEL 33) — elektroThemenNeu importiert von hier NUR Typen, kein Zyklus. */
-export const EL_THEMEN: ElThema[] = [...EL_THEMEN_BASIS, ...EL_THEMEN_NEU, ...EL_THEMEN_W8, ...EL_THEMEN_PRUEFUNG, ...EL_THEMEN_PRUEFUNG2, ...EL_THEMEN_PRUEFUNG3];
+export const EL_THEMEN: ElThema[] = [...EL_THEMEN_BASIS, ...EL_THEMEN_NEU, ...EL_THEMEN_W8, ...EL_THEMEN_PRUEFUNG, ...EL_THEMEN_PRUEFUNG2, ...EL_THEMEN_PRUEFUNG3, ...EL_THEMEN_PRUEFUNG4];
 
 export const EL_WERKZEUGE: ElWerkzeug[] =
 [
