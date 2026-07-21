@@ -9,6 +9,7 @@ import { budgetUebersicht } from "../../../finance/budget/services/BudgetService
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { istAktivAm } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 import { alltagEntdeckungen } from "./AlltagInsights";
+import { mehrEntdeckungen } from "./MehrInsights";
 import type { Entdeckung } from "./entdeckungTypes";
 
 /* ============================================================
@@ -109,6 +110,9 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
 
   // 🗓 Alltag-Quellen: Geburtstage, Reisen, Business, Content, Zukunft, Streak-Gefahr, Reconnect.
   out.push(...alltagEntdeckungen(db, heute));
+  // ✨ Welle 3: 10 zusätzliche Insights (Wasser/Schlaf/Gewicht/Tagebuch/Ziel-Endspurt/
+  // Buch/Einkauf/Erinnerung/Favoriten/Ausgaben).
+  out.push(...mehrEntdeckungen(db, heute));
 
   return out.sort((a, b) => a.prio - b.prio);
 }
