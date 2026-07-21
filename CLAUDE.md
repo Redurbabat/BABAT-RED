@@ -240,6 +240,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   💰 heutige Ausgaben. Jede pusht NUR bei echtem Anlass (kein Nörgeln bei leeren Bereichen).
   8 Vitest-Tests (frische DB = 0 Insights). Erscheinen auf Dashboard („Was RED heute fand")
   + RED Discover. Verifiziert: tsc/oxlint 0, vitest 2013/2013, Build ok, E2E-Smoke grün.
+  **Welle 4 (sw v235): 10 Trend-/Fortschritts-Kennzahlen** (`app/tagesTrends.ts`
+  pure `baueTrends()`, `DashboardTrends.tsx`, neue NexusDashboard-Sektion „Fortschritt &
+  Trends", nur wenn genug Daten): 💧 Wasser Ø/Tag (7T), 😴 Schlaf Ø (7T), ⚖️ Gewicht Δ
+  (30T), ✅ Gewohnheiten-Quote (7T, nur aktive Tage), 🔥 längste Serie, 🎯 Ziele Ø-
+  Fortschritt, 📈 Notenschnitt, 📚 Bücher gelesen, 💰 Ausgaben 7T vs Vorwoche, 🧾
+  Wochenbilanz. Rollierende 7-/30-Tage-Fenster (kein Wochen-Helper, driftfrei über iso()).
+  5 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2018/2018, Build ok, E2E-Smoke grün,
+  Screenshot mit Seed-Daten (Quote 57% + Serie 4 Tage).
 
 ## 7. Offen / bewusst NICHT gemacht
 

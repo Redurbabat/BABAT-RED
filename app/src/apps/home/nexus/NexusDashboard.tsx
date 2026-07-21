@@ -33,6 +33,8 @@ import {
   GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
   DokumenteWidget, LeseWidget, EinkaufWidget, FokusAufgabenWidget, ChallengeWidget,
 } from "../../../app/DashboardWidgets50";
+import { DashboardTrends } from "../../../app/DashboardTrends";
+import { baueTrends } from "../../../app/tagesTrends";
 import type { NexusSpaceSceneItem } from "./NexusUniverse";
 import "./NexusDashboard.css";
 
@@ -93,6 +95,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const snapshot = useMemo(() => buildNexusSnapshot(db, now), [db, now]);
   const entdeckungen = useMemo(() => baueEntdeckungen(db), [db]);
   const liveStatus = useMemo(() => spaceLiveStatusAlle(db), [db]);
+  const hatTrends = useMemo(() => baueTrends(db).length > 0, [db]);
   const [activeDomainId, setActiveDomainId] = useState("learning");
 
   const sceneSpaces = useMemo<NexusSpaceSceneItem[]>(
@@ -318,6 +321,17 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
             <DokumenteWidget onNavigate={onNavigate} />
           </div>
         </section>
+
+        {/* 📈 50-Funktionen Welle 4: „Fortschritt & Trends" — 10 rollierende Kennzahlen. */}
+        {hatTrends && (
+          <section aria-labelledby="nexus-trends-title" style={{ marginTop: 4 }}>
+            <header className="nexus-section-head">
+              <div><span>FORTSCHRITT &amp; TRENDS</span><h2 id="nexus-trends-title">Wie es sich entwickelt</h2></div>
+              <p>Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten.</p>
+            </header>
+            <DashboardTrends onNavigate={onNavigate} />
+          </section>
+        )}
 
         <footer className="nexus-resume">
           <div><Gauge size={16} /><span><strong>Weiterarbeiten</strong><small>Deine zuletzt geöffneten Module</small></span></div>
