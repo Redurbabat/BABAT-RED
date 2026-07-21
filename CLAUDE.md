@@ -274,6 +274,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   📆 Nächster Termin (Kalender), 💊 Medikamente (Vorrat reicht X Tage, ⚠️ ≤7),
   🩸 Blutdruck (letzter Wert + grobe Ampel), 🚶 Schritte heute (Ziel 10 000). Verifiziert:
   tsc/oxlint 0, vitest 2022/2022, Build, E2E grün, Screenshot mit Seed (alle 5 sichtbar).
+  **Welle 9 (sw v240): Dashboard entlasten — Sektionen einklappbar** (NexusDashboard):
+  `KlappHeader` + `SEKTION_KEY="redOs.nexusSektionZu"` (geräte-lokal gemerkt) für die drei
+  neuen Sektionen „Dein Tag im Blick", „Fortschritt & Trends", „Was RED heute fand".
+  Klick auf den Titel klappt zu/auf (Chevron dreht, aria-expanded). Antwort auf die
+  Dashboard-Überladung durch die vielen neuen Karten — Nutzer steuert selbst. Verifiziert:
+  Playwright — Einklappen entfernt Inhalt, `{"blick":true}` persistiert über Reload, 0 Fehler.
 
 ## 7. Offen / bewusst NICHT gemacht
 

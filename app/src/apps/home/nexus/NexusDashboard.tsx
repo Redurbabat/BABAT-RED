@@ -89,10 +89,40 @@ function useMinuteClock() {
   return now;
 }
 
+/* 📂 Einklappbare Dashboard-Sektion (Welle 9) — Zustand geräte-lokal gemerkt,
+ * damit der Nutzer selbst bestimmt, welche der vielen Sektionen er sieht. */
+const SEKTION_KEY = "redOs.nexusSektionZu";
+function leseSektionZu(): Record<string, boolean> {
+  try { const r = JSON.parse(localStorage.getItem(SEKTION_KEY) ?? "{}"); return r && typeof r === "object" ? r : {}; }
+  catch { return {}; }
+}
+
+/** Einklappbarer Sektions-Kopf: Klick auf den Titel klappt die Sektion zu/auf. */
+function KlappHeader({ eyebrow, titel, id, sub, zu, onToggle }: {
+  eyebrow: string; titel: string; id: string; sub: string; zu: boolean; onToggle: () => void;
+}) {
+  return (
+    <header className="nexus-section-head">
+      <button type="button" onClick={onToggle} aria-expanded={!zu}
+        style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "inherit", cursor: "pointer", textAlign: "left", padding: 0 }}>
+        <ChevronRight size={16} aria-hidden="true" style={{ transition: "transform 0.15s ease", transform: zu ? "none" : "rotate(90deg)", flex: "none", opacity: 0.7 }} />
+        <div><span>{eyebrow}</span><h2 id={id}>{titel}</h2></div>
+      </button>
+      <p>{zu ? "Eingeklappt — Klick zum Öffnen" : sub}</p>
+    </header>
+  );
+}
+
 export function NexusDashboard({ onNavigate }: DashboardProps) {
   const [db] = useDB();
   const now = useMinuteClock();
   const look = useRedLook();
+  const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
+  const toggleSektion = (id: string) => setSektionZu((prev) => {
+    const next = { ...prev, [id]: !prev[id] };
+    try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* Speicher voll */ }
+    return next;
+  });
   const reduceMotion = useReducedMotion();
   const snapshot = useMemo(() => buildNexusSnapshot(db, now), [db, now]);
   const entdeckungen = useMemo(() => baueEntdeckungen(db), [db]);
@@ -239,12 +269,17 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
         {entdeckungen.length > 0 && (
           <section aria-labelledby="nexus-discover-title" style={{ marginTop: 4 }}>
             <header className="nexus-section-head">
-              <div><span>HEUTE ENTDECKT</span><h2 id="nexus-discover-title">Was RED heute in deinen Daten fand</h2></div>
+              <button type="button" onClick={() => toggleSektion("discover")} aria-expanded={!sektionZu.discover}
+                style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "inherit", cursor: "pointer", textAlign: "left", padding: 0 }}>
+                <ChevronRight size={16} aria-hidden="true" style={{ transition: "transform 0.15s ease", transform: sektionZu.discover ? "none" : "rotate(90deg)", flex: "none", opacity: 0.7 }} />
+                <div><span>HEUTE ENTDECKT</span><h2 id="nexus-discover-title">Was RED heute in deinen Daten fand</h2></div>
+              </button>
               <button type="button" onClick={() => onNavigate("discover")}
                 style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "var(--muted-c)", cursor: "pointer", fontSize: 13 }}>
                 Alle {entdeckungen.length} <ArrowRight size={15} />
               </button>
             </header>
+            {!sektionZu.discover && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
               {entdeckungen.slice(0, 6).map((e, i) => (
                 <button key={`${e.typ}-${i}`} type="button" onClick={() => onNavigate(e.zielTab)}
@@ -258,6 +293,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
                 </button>
               ))}
             </div>
+            )}
           </section>
         )}
 
@@ -312,37 +348,35 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
         {/* 🧩 50-Funktionen Welle 1: „Dein Tag im Blick" — 10 Micro-Karten
             (reine Ableitung; die meisten blenden sich bei leerem Zustand aus). */}
         <section aria-labelledby="nexus-blick-title" style={{ marginTop: 4 }}>
-          <header className="nexus-section-head">
-            <div><span>DEIN TAG IM BLICK</span><h2 id="nexus-blick-title">Kleine Helfer, große Übersicht</h2></div>
-            <p>Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten.</p>
-          </header>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
-            <HeuteGeschafftWidget onNavigate={onNavigate} />
-            <NaechsterTerminWidget onNavigate={onNavigate} />
-            <GeburtstageWidget onNavigate={onNavigate} />
-            <FokusAufgabenWidget onNavigate={onNavigate} />
-            <StreaksWidget onNavigate={onNavigate} />
-            <ChallengeWidget onNavigate={onNavigate} />
-            <BudgetAmpelWidget onNavigate={onNavigate} />
-            <SparquoteWidget onNavigate={onNavigate} />
-            <MedikamenteWidget onNavigate={onNavigate} />
-            <BlutdruckWidget onNavigate={onNavigate} />
-            <SchritteWidget onNavigate={onNavigate} />
-            <InboxWidget onNavigate={onNavigate} />
-            <EinkaufWidget onNavigate={onNavigate} />
-            <LeseWidget onNavigate={onNavigate} />
-            <DokumenteWidget onNavigate={onNavigate} />
-          </div>
+          <KlappHeader eyebrow="DEIN TAG IM BLICK" titel="Kleine Helfer, große Übersicht" id="nexus-blick-title"
+            sub="Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten." zu={!!sektionZu.blick} onToggle={() => toggleSektion("blick")} />
+          {!sektionZu.blick && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+              <HeuteGeschafftWidget onNavigate={onNavigate} />
+              <NaechsterTerminWidget onNavigate={onNavigate} />
+              <GeburtstageWidget onNavigate={onNavigate} />
+              <FokusAufgabenWidget onNavigate={onNavigate} />
+              <StreaksWidget onNavigate={onNavigate} />
+              <ChallengeWidget onNavigate={onNavigate} />
+              <BudgetAmpelWidget onNavigate={onNavigate} />
+              <SparquoteWidget onNavigate={onNavigate} />
+              <MedikamenteWidget onNavigate={onNavigate} />
+              <BlutdruckWidget onNavigate={onNavigate} />
+              <SchritteWidget onNavigate={onNavigate} />
+              <InboxWidget onNavigate={onNavigate} />
+              <EinkaufWidget onNavigate={onNavigate} />
+              <LeseWidget onNavigate={onNavigate} />
+              <DokumenteWidget onNavigate={onNavigate} />
+            </div>
+          )}
         </section>
 
         {/* 📈 50-Funktionen Welle 4: „Fortschritt & Trends" — 10 rollierende Kennzahlen. */}
         {hatTrends && (
           <section aria-labelledby="nexus-trends-title" style={{ marginTop: 4 }}>
-            <header className="nexus-section-head">
-              <div><span>FORTSCHRITT &amp; TRENDS</span><h2 id="nexus-trends-title">Wie es sich entwickelt</h2></div>
-              <p>Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten.</p>
-            </header>
-            <DashboardTrends onNavigate={onNavigate} />
+            <KlappHeader eyebrow="FORTSCHRITT & TRENDS" titel="Wie es sich entwickelt" id="nexus-trends-title"
+              sub="Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten." zu={!!sektionZu.trends} onToggle={() => toggleSektion("trends")} />
+            {!sektionZu.trends && <DashboardTrends onNavigate={onNavigate} />}
           </section>
         )}
 
