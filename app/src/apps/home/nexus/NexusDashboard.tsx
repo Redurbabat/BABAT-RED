@@ -29,6 +29,10 @@ import { useRedLook } from "../../../settings/redLook";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { buildNexusSnapshot } from "./services/NexusDashboardService";
 import { baueEntdeckungen } from "../discover/services/DiscoverService";
+import {
+  GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
+  DokumenteWidget, LeseWidget, EinkaufWidget, FokusAufgabenWidget, ChallengeWidget,
+} from "../../../app/DashboardWidgets50";
 import type { NexusSpaceSceneItem } from "./NexusUniverse";
 import "./NexusDashboard.css";
 
@@ -291,6 +295,27 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
                 </button>
               );
             })}
+          </div>
+        </section>
+
+        {/* 🧩 50-Funktionen Welle 1: „Dein Tag im Blick" — 10 Micro-Karten
+            (reine Ableitung; die meisten blenden sich bei leerem Zustand aus). */}
+        <section aria-labelledby="nexus-blick-title" style={{ marginTop: 4 }}>
+          <header className="nexus-section-head">
+            <div><span>DEIN TAG IM BLICK</span><h2 id="nexus-blick-title">Kleine Helfer, große Übersicht</h2></div>
+            <p>Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten.</p>
+          </header>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+            <GeburtstageWidget onNavigate={onNavigate} />
+            <FokusAufgabenWidget onNavigate={onNavigate} />
+            <StreaksWidget onNavigate={onNavigate} />
+            <ChallengeWidget onNavigate={onNavigate} />
+            <BudgetAmpelWidget onNavigate={onNavigate} />
+            <SparquoteWidget onNavigate={onNavigate} />
+            <InboxWidget onNavigate={onNavigate} />
+            <EinkaufWidget onNavigate={onNavigate} />
+            <LeseWidget onNavigate={onNavigate} />
+            <DokumenteWidget onNavigate={onNavigate} />
           </div>
         </section>
 
