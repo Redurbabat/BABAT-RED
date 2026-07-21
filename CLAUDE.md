@@ -327,6 +327,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   📚 Bücher, 📇 Kontakte, 📦 Inventar, 📄 Dokumente, 🏅 Abzeichen X/26) als neue Sektion in
   StatistikView. 3 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2044/2044, Build ok,
   E2E-Smoke grün, Screenshot (10 Karten). **Damit 50/50 der zweiten Runde live (PRs #473–#477).**
+  **Elektro-Welle (sw v249): 4 neue Elektro-Rechner** (`ElektrikerService`, pure + Berechnungen-
+  Panel, 9→13 Rechner): ⚡ Drehstrom (P=√3·U·I·cosφ + S + Q), 💶 Energiekosten (kWh/Tag·Monat·
+  Jahr + Kosten), 🔁 Transformator (U1/U2=N1/N2, fehlenden Wert lösen), 📊 Wirkungsgrad
+  (η=Pab/Pzu + Verlust). 4 Vitest-Tests (physik-korrekt). Verifiziert: tsc/oxlint 0,
+  vitest 2048/2048, Build ok, E2E-Smoke grün, Playwright (Drehstrom im UI: 6235 W/6928 VA).
 
 ## 7. Offen / bewusst NICHT gemacht
 
