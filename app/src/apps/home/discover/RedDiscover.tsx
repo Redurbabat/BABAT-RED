@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
-import { baueEntdeckungen } from "./services/DiscoverService";
+import { sichtbareEntdeckungen } from "./services/DiscoverService";
+import { verwerfe } from "./services/discoverVerworfen";
 
 /* ============================================================
  * ✨ RED Discover — deine täglichen Entdeckungen.
@@ -13,12 +14,13 @@ import { baueEntdeckungen } from "./services/DiscoverService";
 
 const AKZENT = "#e8b339";
 
-export function RedDiscover({ onNavigate }: {
+export function RedDiscover({ onNavigate, showToast }: {
   showToast: (msg: string) => void;
   onNavigate: (tab: TabId) => void;
 }) {
   const [db] = useDB();
-  const entdeckungen = useMemo(() => baueEntdeckungen(db), [db]);
+  const [, setTick] = useState(0); // Re-Render nach Verwerfen (localStorage-Filter)
+  const entdeckungen = sichtbareEntdeckungen(db);
   const heute = new Date().toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -58,6 +60,12 @@ export function RedDiscover({ onNavigate }: {
                     <div style={{ fontSize: 12.5, opacity: 0.65, marginTop: 2 }}>{e.detail}</div>
                   </div>
                   <button onClick={() => onNavigate(e.zielTab)} style={{ fontWeight: 600, whiteSpace: "nowrap" }}>Ansehen →</button>
+                  <button
+                    onClick={() => { verwerfe(e.typ, e.titel); setTick((t) => t + 1); showToast("Für heute ausgeblendet"); }}
+                    aria-label={`„${e.titel}" für heute ausblenden`}
+                    title="Für heute ausblenden"
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-c)", fontSize: 18, lineHeight: 1, padding: "2px 4px", flex: "none" }}
+                  >×</button>
                 </div>
               ))}
             </div>
