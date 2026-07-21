@@ -263,6 +263,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🎯 oberste offene Aufgabe erledigen (todos-Mutation). Self-hiding, wenn nichts ansteht
   (keine offenen Habits/Todos & Wasser ≥ 2000 ml). Verifiziert: Playwright-Klicktest —
   Gewohnheit checks 0→1 + Wasser 250 ml in der DB, 0 Fehler; tsc/oxlint 0, Build, E2E grün.
+  **Welle 7 (sw v238): Tastatur-Kürzel-System** — `components/red-os/RedShortcutsOverlay.tsx`
+  (öffnet mit `?`, schließt Esc/Klick, listet alle 14 Kürzel in 2 Gruppen, read-only) +
+  neue bare-key-Kürzel in der Shell (konsistent mit dem g-Muster, nur außerhalb von
+  Eingabefeldern): `?` Übersicht, `n`→Brain, `w`→Health. g-Akkord verbraucht die Taste
+  jetzt sauber (return), damit bare-keys nicht doppelt feuern. Verifiziert: Playwright —
+  `?` öffnet (14 Zeilen), Esc schließt, `n`→#/knowledge; tsc/oxlint 0, Build, E2E grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
