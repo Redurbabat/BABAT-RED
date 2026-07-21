@@ -306,6 +306,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🚶 Schritte, 🎯 Ziele erreicht, 📅 Termine, 📄 Dokumente, 🏁 Challenge-Haken, 📇 Kontakte.
   0-Werte werden ausgeblendet (bestehende Filter-Regel, außer Bilanz). 4 Vitest-Tests.
   Verifiziert: tsc/oxlint 0, vitest 2030/2030, Build ok, E2E-Smoke grün.
+  **Welle 2 (sw v245): 10 neue Tages-Missionen** (`MissionService.katalog`, bedingt):
+  📓 Tagebuch, 🛒 Einkauf, 💊 Medikamente-Vorrat, 🩸 Blutdruck, ⚖️ Gewicht, 😴 Schlaf,
+  📥 Brain-Inbox, 🚶 5000 Schritte, 🔔 Erinnerung, 🎯 Ziel. Auswahl jetzt **tages-rotiert**
+  (`tagDesJahres`-Offset, ≤7/Tag) statt fix erste 6 → Vielfalt aus dem größeren Pool.
+  ⚠️ Rotation nur wenn >7 Kandidaten; Atlas-Tests (Minimal-DB, ≤3 Missionen) unberührt.
+  3 neue Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2033/2033, Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
