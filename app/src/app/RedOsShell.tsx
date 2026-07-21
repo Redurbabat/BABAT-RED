@@ -30,6 +30,7 @@ import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
 import { RedBoot } from "../components/red-os/RedBoot";
 import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
 import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
+import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import "../components/red-os/RedOsShellV2.css";
@@ -63,9 +64,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
 
   // 500er #24: Go-Shortcuts — „g" und dann d/l/f/h/k/b/s springt in den Bereich
-  // (nur außerhalb von Eingabefeldern, ohne Modifier).
+  // (nur außerhalb von Eingabefeldern, ohne Modifier). Welle 7 ergänzt bare-key
+  // ? (Kürzel-Übersicht) sowie n/w (Brain/Health) — konsistent mit dem g-Muster.
   useEffect(() => {
     let gGedrueckt = 0;
     const ZIELE: Record<string, TabId> = {
@@ -82,7 +85,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         const ziel = ZIELE[e.key];
         if (ziel) { e.preventDefault(); onNavigate(ziel); }
         gGedrueckt = 0;
+        return; // als Teil des g-Akkords verbraucht
       }
+      // Bare-Key-Kürzel (nur ohne vorangestelltes g) — sicher: Overlay + Navigation.
+      if (e.key === "?") { e.preventDefault(); setShortcutsOpen(true); return; }
+      if (e.key === "n") { e.preventDefault(); onNavigate("knowledge"); return; }
+      if (e.key === "w") { e.preventDefault(); onNavigate("health"); return; }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -161,6 +169,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setProfileOpen(false);
         setGridOpen(false);
         setFokus(false);
+        setShortcutsOpen(false);
       }
       // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
       // Alt+←/→ läuft deshalb einfach über die Browser-History.
@@ -475,6 +484,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         onNavigate={onNavigate}
         onSpaceChange={onSpaceChange}
       />
+      <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }
