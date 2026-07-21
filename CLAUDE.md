@@ -336,6 +336,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (R=ρ·L/A), 🧲 Blindleistungs-Kompensation (Qc=P·(tanφ1−tanφ2), C), 🌀 Motor-Nennstrom
   (I=P/(√3·U·cosφ·η)), 🔆 Beleuchtung (Leuchtenzahl n=E·A/(Φ·η_B·MF)). 4 Vitest-Tests.
   Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
+  **Elektro-Inhalts-Welle (sw v251): 2 neue Prüfungs-Themen + 28 Fragen**
+  (`elektroThemenPruefung.ts`, Muster Welle8/REGEL 33): „Prüfungs-Mix: Grundlagen"
+  (pruefung_grund, 14 Fragen) + „Prüfungs-Mix: Sicherheit & NIN" (pruefung_sicher, 14).
+  Merge in EL_THEMEN (elektrikerData) + ELEKTRO_QUIZ (elektroQuiz) — NEUE Ids (keine
+  Spread-Kollision). Wächter-Test erweitert: Kollisions-Set + gepinnte Zahlen 21→23 Themen,
+  250→278 Fragen. ⚠️ Elektro-Quiz-Fragen mit typografischen Anführungszeichen: „…“ (U+201C
+  schließen), NIE gerades " in „…"-Konstrukten (bricht den JS-String). Verifiziert: tsc/oxlint 0,
+  vitest 2052/2052 (7 Elektriker-Test-Dateien/116 grün), Build ok, E2E-Smoke grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 
