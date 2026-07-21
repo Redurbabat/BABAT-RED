@@ -214,6 +214,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Phantom-Fails). Je Welle: tsc+vitest+Build+E2E-Smoke (zuletzt 2005 Tests,
   92 Tabs) + sw.js-Bump (v207→v220), einzeln committet/gepusht.
 
+- **Session 2026-07-21 „50 neue Funktionen" (Branch `claude/babat-red-redesign-r7gwsm`,
+  Nutzer-Auftrag „füge 50 neue Funktionen"):** In getesteten Wellen à 10.
+  **Welle 1 (sw v232): 10 Dashboard-Micro-Karten** in NEUER NexusDashboard-Sektion
+  „Dein Tag im Blick" (`app/DashboardWidgets50.tsx`, alle REINE Ableitung, kein neuer
+  Speicher): 🎂 Geburtstage (Kontakte, nächste 45 T), 🔥 Serien (calcStreak), 📥 Brain-
+  Inbox, 🧧 Budget-Ampel (budgetUebersicht), 🐖 Spar-Quote (computeHome), 🗂 Dokumente,
+  📚 Gerade am Lesen, 🛒 Einkauf, 🎯 Fokus-Aufgaben (Todos nach Prio), 🏁 Challenge
+  (alleStatus). ⚠️ WICHTIG: Das alte Widget-System (`dashboardWidgets.ts` +
+  `WowDashboard.tsx`) ist TOTES ALTCODE — der Live-Dashboard-Tab rendert
+  `apps/home/nexus/NexusDashboard.tsx` (moduleRegistry `dashboard:`). Neue Dashboard-
+  Elemente daher DIREKT in NexusDashboard-Sektionen, NICHT über leseWidgets. Listen-
+  Widgets geben bei leerem Zustand `null` zurück (Sektion zeigt nur Relevantes).
+  Verifiziert: tsc/oxlint 0, Build ok, E2E-Smoke 92 Tabs grün, Screenshot mit Seed-Daten.
+
 ## 7. Offen / bewusst NICHT gemacht
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
