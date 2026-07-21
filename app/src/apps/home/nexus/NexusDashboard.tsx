@@ -35,6 +35,7 @@ import {
 } from "../../../app/DashboardWidgets50";
 import { DashboardTrends } from "../../../app/DashboardTrends";
 import { baueTrends } from "../../../app/tagesTrends";
+import { DashboardSchnellErledigen } from "../../../app/DashboardSchnellErledigen";
 import type { NexusSpaceSceneItem } from "./NexusUniverse";
 import "./NexusDashboard.css";
 
@@ -227,6 +228,12 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
             <SignalCard icon={<Network />} label="Council" value={String(AGENTS.length)} detail="Agenten im System" accent="#d78996" tab="council" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
           </div>
         </section>
+
+        {/* ⚡ 50-Funktionen Welle 6: „Schnell erledigen" — Ein-Klick-Aktionen
+            (blendet sich selbst aus, wenn nichts ansteht). */}
+        <div style={{ marginTop: 4 }}>
+          <DashboardSchnellErledigen onNavigate={onNavigate} />
+        </div>
 
         {entdeckungen.length > 0 && (
           <section aria-labelledby="nexus-discover-title" style={{ marginTop: 4 }}>
