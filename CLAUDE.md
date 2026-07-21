@@ -291,6 +291,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   „Rückgängig" → `stelleWiederHer(lesePapierkorb()[0])` + `entferneAusKorb(0)`. CSS
   `.red-undo-snackbar` (bereichsgefärbt, unten mittig, reduced-motion-fest). Verifiziert:
   Playwright — Löschen zeigt Snackbar, Klick holt Inventar-Item zurück, Korb leer, 0 Fehler.
+  **Welle 12 (sw v243): RED Discover — Insights verwerfen** —
+  `discover/services/discoverVerworfen.ts` (tages-lokaler localStorage-Filter
+  `redOs.discoverVerworfen` {tag,keys}, auto-reset am nächsten Tag) + `sichtbareEntdeckungen()`
+  (Wrapper um baueEntdeckungen — das bleibt PURE für Tests). RedDiscover: „×"-Button je
+  Insight → für heute ausblenden; Dashboard „Was RED heute fand" nutzt denselben Filter.
+  Verifiziert: Playwright — Verwerfen entfernt Insight (1→0), tages-Key persistiert, 0 Fehler;
+  tsc/oxlint 0, vitest 2026/2026, Build, E2E grün.
 
 ## 7. Offen / bewusst NICHT gemacht
 

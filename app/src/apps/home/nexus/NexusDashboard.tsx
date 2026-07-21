@@ -28,7 +28,7 @@ import { alleTabsMitMeta, DOMAINS, domainHome } from "../../../registry/navigati
 import { useRedLook } from "../../../settings/redLook";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { buildNexusSnapshot } from "./services/NexusDashboardService";
-import { baueEntdeckungen } from "../discover/services/DiscoverService";
+import { sichtbareEntdeckungen } from "../discover/services/DiscoverService";
 import {
   GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
   DokumenteWidget, LeseWidget, EinkaufWidget, FokusAufgabenWidget, ChallengeWidget,
@@ -125,7 +125,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   });
   const reduceMotion = useReducedMotion();
   const snapshot = useMemo(() => buildNexusSnapshot(db, now), [db, now]);
-  const entdeckungen = useMemo(() => baueEntdeckungen(db), [db]);
+  const entdeckungen = useMemo(() => sichtbareEntdeckungen(db), [db]);
   const liveStatus = useMemo(() => spaceLiveStatusAlle(db), [db]);
   const hatTrends = useMemo(() => baueTrends(db).length > 0, [db]);
   const [activeDomainId, setActiveDomainId] = useState("learning");

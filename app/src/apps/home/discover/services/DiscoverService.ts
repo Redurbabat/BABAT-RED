@@ -10,6 +10,7 @@ import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { istAktivAm } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 import { alltagEntdeckungen } from "./AlltagInsights";
 import { mehrEntdeckungen } from "./MehrInsights";
+import { leseVerworfen, insightKey } from "./discoverVerworfen";
 import type { Entdeckung } from "./entdeckungTypes";
 
 /* ============================================================
@@ -115,4 +116,11 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   out.push(...mehrEntdeckungen(db, heute));
 
   return out.sort((a, b) => a.prio - b.prio);
+}
+
+/** Wie baueEntdeckungen, aber ohne die heute verworfenen Insights (Welle 12).
+ * baueEntdeckungen bleibt bewusst PURE (Tests) — der localStorage-Filter lebt nur hier. */
+export function sichtbareEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] {
+  const verworfen = leseVerworfen(heute);
+  return baueEntdeckungen(db, heute).filter((e) => !verworfen.has(insightKey(e.typ, e.titel)));
 }
