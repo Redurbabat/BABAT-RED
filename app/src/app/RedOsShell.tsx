@@ -31,6 +31,7 @@ import { RedBoot } from "../components/red-os/RedBoot";
 import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
 import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
+import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
 import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import "../components/red-os/RedOsShellV2.css";
@@ -485,6 +486,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         onSpaceChange={onSpaceChange}
       />
       <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <RedUndoSnackbar />
     </div>
   );
 }

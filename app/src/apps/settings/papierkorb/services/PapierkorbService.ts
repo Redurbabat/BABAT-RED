@@ -50,11 +50,18 @@ function schreibe(arr: KorbEintrag[]) {
   try { localStorage.setItem(KEY, JSON.stringify(arr.slice(0, CAP))); } catch { /* verzichtbar */ }
 }
 
+/** Event, das die globale Undo-Snackbar (Welle 11 / #47) auslöst. */
+export const PAPIERKORB_EVENT = "red-papierkorb-add";
+
 /** Vor dem endgültigen Entfernen aus einem Lösch-Mutator aufrufen. */
 export function inPapierkorb(typ: KorbTyp, titel: string, objekt: unknown) {
   const arr = lese();
   arr.unshift({ typ, zeit: new Date().toISOString(), titel, objekt: objekt as Record<string, unknown> });
   schreibe(arr);
+  // 🗑 Undo-Snackbar benachrichtigen (der frisch hinzugefügte Eintrag ist arr[0]).
+  if (typeof window !== "undefined") {
+    try { window.dispatchEvent(new CustomEvent(PAPIERKORB_EVENT, { detail: { typ, titel } })); } catch { /* egal */ }
+  }
 }
 
 export function lesePapierkorb(): KorbEintrag[] {
