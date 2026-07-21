@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { werteOpsAus, kostenProTag } from "./OpsService";
+import { werteOpsAus, kostenProTag, budgetStatus } from "./OpsService";
 import { dbStore } from "../../../../database/store";
 import { ros } from "../../../brain/wissen/services/WissenService";
 import type { OpsEintrag } from "../../../../database/schema";
@@ -53,5 +53,23 @@ describe("kostenProTag", () => {
     expect(reihe).toHaveLength(3);
     expect(reihe[reihe.length - 1]).toMatchObject({ tag: "2026-07-15", kosten: 5 });
     expect(reihe[reihe.length - 2]).toMatchObject({ tag: "2026-07-14", kosten: 1 });
+  });
+});
+
+describe("budgetStatus — Warnstufen (#417)", () => {
+  it("ok unter 80 %", () => {
+    expect(budgetStatus(50, 100).stufe).toBe("ok");
+    expect(budgetStatus(79.9, 100).stufe).toBe("ok");
+  });
+  it("warnung ab 80 %", () => {
+    expect(budgetStatus(80, 100).stufe).toBe("warnung");
+    expect(budgetStatus(99, 100)).toEqual({ prozent: 99, stufe: "warnung" });
+  });
+  it("ueber ab 100 %", () => {
+    expect(budgetStatus(100, 100).stufe).toBe("ueber");
+    expect(budgetStatus(250, 100).stufe).toBe("ueber");
+  });
+  it("kein Budget (0) → 0 % ok, kein Division-durch-Null", () => {
+    expect(budgetStatus(42, 0)).toEqual({ prozent: 0, stufe: "ok" });
   });
 });

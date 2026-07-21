@@ -85,6 +85,15 @@ export interface OpsAuswertung {
   fehlerNachArt: { art: string; anzahl: number }[];
 }
 
+/** ⚠️ Budget-Warnstufe (Backlog #417): rollierende 30-Tage-Rate gegen das
+ * Monatsbudget des Tiers. Rein pure — für Banner + Progress-Farbe + Test. */
+export type BudgetStufe = "ok" | "warnung" | "ueber";
+export function budgetStatus(tage30Kosten: number, tierMonat: number): { prozent: number; stufe: BudgetStufe } {
+  const prozent = tierMonat > 0 ? (tage30Kosten / tierMonat) * 100 : 0;
+  const stufe: BudgetStufe = prozent >= 100 ? "ueber" : prozent >= 80 ? "warnung" : "ok";
+  return { prozent, stufe };
+}
+
 /** 📈 Kosten je Tag (letzte `tage` Tage) für den Verlaufs-Chart — pure über
  * das Log (Cap 100 Einträge: weiter zurückliegende Tage können unvollständig
  * sein, das Panel sagt es ehrlich dazu). */
