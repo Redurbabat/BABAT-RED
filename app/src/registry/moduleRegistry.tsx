@@ -156,6 +156,7 @@ const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then
 const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
 const RedRechner = lazy(() => import("../apps/tools/rechner/RedRechner").then((m) => ({ default: m.RedRechner })));
 const RedZufall = lazy(() => import("../apps/tools/zufall/RedZufall").then((m) => ({ default: m.RedZufall })));
+const RedText = lazy(() => import("../apps/tools/text/RedText").then((m) => ({ default: m.RedText })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -301,6 +302,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
   rechner: () => <RedRechner />,
   zufall: () => <RedZufall />,
+  texttools: () => <RedText />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

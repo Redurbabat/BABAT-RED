@@ -380,6 +380,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   6-Punkt-Verdrahtung + `workshop/zufall` in smoke.mjs. 10 Vitest-Tests (fakeRng aus Wertliste).
   Verifiziert: tsc/oxlint 0, vitest 2075/2075, Build ok, E2E-Smoke 94 Tabs/0 Exceptions.
   ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich 🔤 RED Text-Werkzeuge (sw v257): Text-Hilfsfunktionen** (`apps/tools/text/`,
+  Tab `texttools`, tools-Domäne). `TextService.ts` = reine Funktionen: Statistik (Zeichen/
+  Wörter/Zeilen/Sätze/Lesezeit), Titel-/Satz-Schreibung, Zeilen sortieren (A-Z/Länge/zufällig),
+  Duplikate entfernen, Zeilen/Text umkehren, Leerzeichen putzen, suchen &amp; ersetzen (mit
+  Trefferzahl, regex-escaped), Slug (Umlaut-Map), Wort-Häufigkeit (Top-N). `RedText.tsx` =
+  ein Eingabefeld → Live-Statistik-Leiste + Aktions-Buttons, Ergebnis kopieren/übernehmen.
+  6-Punkt-Verdrahtung + `workshop/texttools` in smoke.mjs. 9 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2084/2084, Build ok, E2E-Smoke 95 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
 
 ## 7. Offen / bewusst NICHT gemacht
 

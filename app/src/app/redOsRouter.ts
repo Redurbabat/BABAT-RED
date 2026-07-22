@@ -250,6 +250,7 @@ const VALID_TABS: TabId[] = [
   "redcode",
   "rechner",
   "zufall",
+  "texttools",
   "inventar",
   "challenges",
   "lifegps",
