@@ -249,6 +249,7 @@ const VALID_TABS: TabId[] = [
   "webagent",
   "redcode",
   "rechner",
+  "zufall",
   "inventar",
   "challenges",
   "lifegps",

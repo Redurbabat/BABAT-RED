@@ -371,6 +371,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   MehrInsights2-Streak-Test real-datums-relativ gemacht (calcStreak nutzt das ECHTE Datum).
   ⚠️ Nutzer-Auftrag 2026-07-22: **nur auf den Branch pushen, NICHT nach `main` mergen**
   (kein Vercel-Deploy) — Deploy erst auf ausdrückliche Ansage.
+  **Neuer Bereich 🎲 RED Zufall & Entscheider (sw v256): Zufalls-Werkzeuge** (`apps/tools/zufall/`,
+  Tab `zufall`, tools-Domäne). `ZufallService.ts` = reine Funktionen mit **injizierbarer
+  Zufallsquelle** (`rng: () => number` → im Test deterministisch, in der App Math.random):
+  Würfel (n Würfel × m Seiten + Summe), Münze, Zufallszahl, Auslosen, Fisher-Yates-Mischen,
+  Team-Aufteiler (gleichmäßig, verlustfrei), Passwort-Generator (+ Stärke-Anzeige, „ähnliche
+  Zeichen weglassen"), Ja/Nein/Vielleicht. `RedZufall.tsx` = 8-Modus-Umschalter + aria-live.
+  6-Punkt-Verdrahtung + `workshop/zufall` in smoke.mjs. 10 Vitest-Tests (fakeRng aus Wertliste).
+  Verifiziert: tsc/oxlint 0, vitest 2075/2075, Build ok, E2E-Smoke 94 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
 
 ## 7. Offen / bewusst NICHT gemacht
 

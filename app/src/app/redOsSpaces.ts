@@ -234,6 +234,7 @@ export type TabId =
   | "webagent"
   | "redcode"
   | "rechner"
+  | "zufall"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -428,6 +429,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   webagent: "workshop",
   redcode: "workshop",
   rechner: "workshop",
+  zufall: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
