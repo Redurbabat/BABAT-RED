@@ -427,6 +427,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Phasen-Label + Countdown, Zyklus-Zähler, Timeout-Kette mit sauberen Cleanups. 6-Punkt-
   Verdrahtung + `health/atem`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2112/2112,
   Build ok, E2E-Smoke 99 Tabs/0 Exceptions. ⚠️ Weiter nur auf den Branch (kein Merge nach `main`).
+  **Neuer Bereich 🔢 RED Zahlen (sw v262): Zahlen-Werkzeuge** (`apps/tools/zahlen/`, Tab `zahlen`,
+  tools-Domäne). `ZahlenService.ts` = reine Funktionen: basen/ausBasis (Dez↔Bin/Okt/Hex, Basis
+  2–36), inWorten (deutsche Zahl-in-Worten 0–999'999'999, für Beträge), istPrim (6k±1-Test),
+  primfaktoren/primfaktorenText (2³ · 3² · 5), teiler, ggT/kgV (Euklid). `RedZahlen.tsx` =
+  5-Modus-Umschalter + aria-live. 6-Punkt-Verdrahtung + `workshop/zahlen`. 7 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2119/2119, Build ok, E2E-Smoke **100 Tabs**/0 Exceptions.
+  ⚠️ 8 neue Bereiche total (7× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen,
+  1× health: Atem) — alle nur auf dem Branch, KEIN Merge nach `main` bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
