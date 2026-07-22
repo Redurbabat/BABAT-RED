@@ -10,8 +10,24 @@ import {
   summeBudget,
   type Geschenk,
 } from "./services/GeschenkService";
+import { lese as leseCountdowns, tageBis, type Countdown } from "../countdowns/services/CountdownService";
+import { iso } from "../../../utils/date";
 
 const AKZENT = "#c9a76a";
+
+/** Kollegen-Denken im Bereich selbst: nächster anstehender Countdown (≤30 T),
+ * dessen Titel den Personennamen enthält — verbindet Geschenke ↔ Countdowns. */
+function passenderCountdown(personName: string, countdowns: Countdown[], heute: string): { t: number; c: Countdown } | null {
+  const name = personName.trim().toLowerCase();
+  if (!name) return null;
+  let best: { t: number; c: Countdown } | null = null;
+  for (const c of countdowns) {
+    const t = tageBis(c.datum, heute);
+    if (isNaN(t) || t < 0 || t > 30) continue;
+    if (c.titel.toLowerCase().includes(name) && (!best || t < best.t)) best = { t, c };
+  }
+  return best;
+}
 
 function neueId(): string {
   try {
@@ -28,6 +44,8 @@ export function RedGeschenke() {
   const [anlass, setAnlass] = useState("");
   const [budget, setBudget] = useState("");
   const [suche, setSuche] = useState("");
+  const countdowns = leseCountdowns();
+  const heute = iso(new Date());
 
   function persist(next: Geschenk[]) {
     setList(next);
@@ -229,6 +247,14 @@ export function RedGeschenke() {
                   {geschenk.anlass ? ` · ${geschenk.anlass}` : ""}
                   {geschenk.budget > 0 ? ` · ${geschenk.budget} CHF` : ""}
                 </div>
+                {(() => {
+                  const m = passenderCountdown(geschenk.person, countdowns, heute);
+                  return m ? (
+                    <div style={{ fontSize: 11.5, color: AKZENT, marginTop: 2 }}>
+                      {m.c.emoji || "🎂"} {m.c.titel} {m.t === 0 ? "heute" : m.t === 1 ? "morgen" : `in ${m.t} Tagen`}
+                    </div>
+                  ) : null;
+                })()}
               </div>
               <button
                 type="button"

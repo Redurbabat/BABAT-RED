@@ -670,8 +670,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `badgeFns`. Zero-arg-Badge `() => badgeFns.countdownsBald?.()` ist gegen `(db)=>number` zuweisbar
   (Kontravarianz). 2 Vitest-Tests (countdownsBald zählt nur [0,7] T). Verifiziert: tsc/oxlint 0, Build,
   E2E 132/0.
-
-## 7. Offen / bewusst NICHT gemacht
+  **Intelligenz-Schicht Schritt 9 „Intelligenz IM Bereich" (sw v285):** Nicht nur der zentrale Hub —
+  der **Geschenke-Bereich selbst** zeigt jetzt neben jeder Person den passenden anstehenden Countdown
+  („🎂 Geburtstag Anna in 3 Tagen", Namens-Match ≤30 T, reiner Helfer `passenderCountdown`). Verbindet
+  Geschenke ↔ Countdowns direkt dort, wo man plant (= die Website selbst denkt mit). Verifiziert:
+  tsc/oxlint 0, Build, E2E 132/0, Playwright (Hinweis erscheint bei Annas Geschenk).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
