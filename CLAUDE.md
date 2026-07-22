@@ -463,6 +463,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Build ok, E2E-Smoke 103 Tabs/0 Exceptions.
   ⚠️ 11 neue Bereiche total (8× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
   KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧮 RED Kopfrechnen (sw v266): Kopfrechen-Trainer** (`apps/tools/kopfrechnen/`,
+  Tab `kopfrechnen`, tools-Domäne — Lern-Spiel, bewusst NICHT in die 4-Gruppen-Learning-Struktur
+  gedrängt). `KopfrechnenService.ts` = reine Aufgaben-Erzeugung mit injizierbarer Rng: generiere-
+  Aufgabe(stufe 1–3; Division immer aufgehend, Subtraktion nie negativ), pruefe (Zahl/String/Komma),
+  punkteFuer (Stufe × Serien-Bonus, gedeckelt). `RedKopfrechnen.tsx` = Stufe wählen → Aufgabe lösen,
+  Punkte/Serie/Quote, Enter-to-submit, Auto-Weiter. 6-Punkt-Verdrahtung + `workshop/kopfrechnen`.
+  6 Vitest-Tests (fakeRng, Invarianten über viele Seeds). Verifiziert: tsc/oxlint 0, vitest 2143/2143,
+  Build ok, E2E-Smoke 104 Tabs/0 Exceptions.
+  ⚠️ 12 neue Bereiche total (9× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

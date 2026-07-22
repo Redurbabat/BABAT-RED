@@ -259,6 +259,7 @@ const VALID_TABS: TabId[] = [
   "teiler",
   "zahlen",
   "umrechner",
+  "kopfrechnen",
   "inventar",
   "challenges",
   "lifegps",
