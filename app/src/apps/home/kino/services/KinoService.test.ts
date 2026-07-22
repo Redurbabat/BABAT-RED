@@ -108,4 +108,12 @@ describe("Film-Katalog (Wächter)", () => {
     expect(FILM_KATALOG.some((f) => f.typ === "film")).toBe(true);
     expect(FILM_KATALOG.filter((f) => f.typ === "serie").length).toBeGreaterThanOrEqual(20);
   });
+
+  it("die meisten Titel haben eine Regie-Angabe (nicht leer wenn gesetzt)", () => {
+    const mitRegie = FILM_KATALOG.filter((f) => f.regie && f.regie.trim().length > 0);
+    expect(mitRegie.length).toBeGreaterThanOrEqual(100);
+    for (const f of FILM_KATALOG) {
+      if (f.regie !== undefined) expect(f.regie.trim().length, `${f.titel}: leere Regie`).toBeGreaterThan(0);
+    }
+  });
 });

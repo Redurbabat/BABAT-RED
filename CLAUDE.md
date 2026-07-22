@@ -722,6 +722,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Leiste. 1 neuer Vitest-Test (topRegie + Sort + Suche). Verifiziert: tsc/oxlint 0, vitest 12/12
   (kino), Build ok, E2E 133 Tabs/0 Exceptions, Playwright (Regie „Christopher Nolan" gespeichert +
   in Liste + Top-Regie sichtbar, 0 Fehler).
+  **RED Kino Katalog mit Regie (sw v292):** `KatalogFilm.regie?` optional ergänzt; **170 der 185
+  Katalog-Titel mit kanonisch-sicherer Regie/Creator-Angabe backfilled** (Backfill-Skript mit
+  kuratierter titel→regie-Map, nur zweifelsfrei bekannte Zuordnungen — Klassiker/Oscar-Regie,
+  Serien = Creator). Bestenliste zeigt „· 🎬 Regie" und die Suche matcht jetzt auch auf Regisseur
+  („Regie durchsuchbar"); „+ Liste" trägt die Regie in die Sammlung. 1 neuer Wächter-Test
+  (≥100 Titel mit Regie, keine leere Regie wenn gesetzt). Verifiziert: tsc/oxlint 0, vitest 13/13
+  (kino), Build ok, E2E 133 Tabs/0 Exceptions. ⚠️ Damit „die besten … nach Regisseur" auch im Katalog.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

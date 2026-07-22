@@ -61,7 +61,8 @@ export function RedKino() {
   const katSichtbar = useMemo(() => {
     const s = katSuche.trim().toLowerCase();
     return FILM_KATALOG.filter((f) =>
-      (!katGenre || f.genre === katGenre) && (!katTyp || f.typ === katTyp) && (!s || f.titel.toLowerCase().includes(s)),
+      (!katGenre || f.genre === katGenre) && (!katTyp || f.typ === katTyp) &&
+      (!s || `${f.titel} ${f.regie ?? ""}`.toLowerCase().includes(s)),
     );
   }, [katGenre, katTyp, katSuche]);
 
@@ -74,9 +75,9 @@ export function RedKino() {
     }, neueId()));
     setFTitel(""); setFJahr(""); setFGenre(""); setFRegie(""); setFBewertung("");
   };
-  const ausKatalog = (titel: string, jahr: number, typ: FilmTyp, genre: string) => {
+  const ausKatalog = (titel: string, jahr: number, typ: FilmTyp, genre: string, regie?: string) => {
     if (schonInSammlung(list, titel, jahr)) return;
-    speichern(fuegeHinzu(list, { titel, jahr, typ, genre, status: "geplant" }, neueId()));
+    speichern(fuegeHinzu(list, { titel, jahr, typ, genre, regie, status: "geplant" }, neueId()));
   };
 
   const Bewertung = ({ f }: { f: Film }) => (
@@ -183,7 +184,7 @@ export function RedKino() {
               <button onClick={() => setKatTyp("film")} style={chip(katTyp === "film")}>Filme</button>
               <button onClick={() => setKatTyp("serie")} style={chip(katTyp === "serie")}>Serien</button>
               <select value={katGenre} onChange={(e) => setKatGenre(e.target.value)} aria-label="Genre filtern"><option value="">alle Genres</option>{GENRES_KATALOG.map((g) => <option key={g} value={g}>{g}</option>)}</select>
-              <span style={{ fontSize: 12, opacity: 0.6 }}>{katSichtbar.length} Titel</span>
+              <span style={{ fontSize: 12, opacity: 0.6 }}>{katSichtbar.length} Titel · Regie durchsuchbar</span>
             </div>
             <div style={{ display: "grid", gap: 6 }} role="status" aria-live="polite">
               {katSichtbar.map((f) => {
@@ -193,9 +194,9 @@ export function RedKino() {
                     <span style={{ fontSize: 18 }} aria-hidden>{f.typ === "serie" ? "📺" : "🎬"}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 600, fontSize: 13.5 }}>{f.titel}</div>
-                      <div style={{ fontSize: 11.5, opacity: 0.65 }}>{f.jahr} · {f.genre}</div>
+                      <div style={{ fontSize: 11.5, opacity: 0.65 }}>{f.jahr} · {f.genre}{f.regie ? ` · 🎬 ${f.regie}` : ""}</div>
                     </div>
-                    <button onClick={() => ausKatalog(f.titel, f.jahr, f.typ, f.genre)} disabled={drin}
+                    <button onClick={() => ausKatalog(f.titel, f.jahr, f.typ, f.genre, f.regie)} disabled={drin}
                       aria-label={drin ? `${f.titel} ist schon in deiner Sammlung` : `${f.titel} zu meiner Liste`}
                       style={{ fontSize: 12, opacity: drin ? 0.5 : 1 }}>{drin ? "✓ drin" : "+ Liste"}</button>
                   </div>
