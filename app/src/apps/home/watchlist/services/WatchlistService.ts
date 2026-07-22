@@ -85,6 +85,13 @@ function istEintrag(x: unknown): x is Eintrag {
   );
 }
 
+/** RED sucht aus: ein zufälliger geplanter Titel (rng injizierbar, im Test deterministisch). */
+export function zufallsVorschlag(list: Eintrag[], rng: () => number = Math.random): Eintrag | null {
+  const geplant = list.filter((e) => e.status === "geplant");
+  if (!geplant.length) return null;
+  return geplant[Math.floor(rng() * geplant.length)] ?? null;
+}
+
 export function lese(): Eintrag[] {
   try {
     const raw = localStorage.getItem(KEY);

@@ -680,6 +680,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Kochbuch", Namens-Match) ODER bei Anlass-Countdown (geburtstag/jubil/hochzeit/🎂🎉💍, ≤30 T) ohne Idee
   „🎁 Noch keine Geschenkidee" (reiner Helfer `geschenkHinweis`). Damit denken beide Bereiche in beide
   Richtungen mit. Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Anna→Idee, Ben→Lücke).
+  **Intelligenz-Schicht Schritt 11 „Watchlist-Vorschlag" (sw v287):** `zufallsVorschlag(list, rng)`
+  (rein, rng injizierbar) + Button „🎲 RED sucht dir was aus" in RedWatchlist → picks einen zufälligen
+  GEPLANTEN Titel („Heute Abend: …"), nur sichtbar wenn geplante Titel da sind. 2 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Klick zeigt Vorschlag).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

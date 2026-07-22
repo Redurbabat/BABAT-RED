@@ -95,3 +95,17 @@ describe("entferne", () => {
     expect(list).toHaveLength(3);
   });
 });
+
+import { zufallsVorschlag } from "./WatchlistService";
+describe("zufallsVorschlag", () => {
+  const mk = (id: string, status: "geplant" | "gesehen") => ({ id, titel: `T${id}`, typ: "film" as const, status, bewertung: 0 });
+  it("wählt nur geplante, deterministisch mit rng", () => {
+    const list = [mk("a", "gesehen"), mk("b", "geplant"), mk("c", "geplant")];
+    expect(zufallsVorschlag(list, () => 0)!.id).toBe("b");
+    expect(zufallsVorschlag(list, () => 0.99)!.id).toBe("c");
+  });
+  it("null wenn nichts geplant", () => {
+    expect(zufallsVorschlag([mk("a", "gesehen")], () => 0)).toBeNull();
+    expect(zufallsVorschlag([], () => 0)).toBeNull();
+  });
+});

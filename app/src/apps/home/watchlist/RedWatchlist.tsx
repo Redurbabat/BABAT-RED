@@ -8,6 +8,7 @@ import {
   filter,
   lese,
   speichere,
+  zufallsVorschlag,
   type Eintrag,
   type WatchTyp,
   type WatchStatus,
@@ -32,6 +33,8 @@ export function RedWatchlist() {
   const [typ, setTyp] = useState<WatchTyp>("film");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("alle");
   const [typFilter, setTypFilter] = useState<TypFilter>("alle");
+  const [vorschlag, setVorschlag] = useState<Eintrag | null>(null);
+  const geplantAnzahl = liste.filter((e) => e.status === "geplant").length;
 
   useEffect(() => {
     speichere(liste);
@@ -89,6 +92,17 @@ export function RedWatchlist() {
             Filme und Serien merken, Status pflegen und bewerten — gerätelokal.
           </div>
         </div>
+
+        {geplantAnzahl > 0 && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <button type="button" className="wow-btn" onClick={() => setVorschlag(zufallsVorschlag(liste))} style={{ fontWeight: 700 }}>
+              🎲 RED sucht dir was aus
+            </button>
+            <div role="status" aria-live="polite" style={{ fontSize: 13 }}>
+              {vorschlag ? <>Heute Abend: <b style={{ color: AKZENT }}>{vorschlag.titel}</b> ({vorschlag.typ === "film" ? "Film" : "Serie"})</> : <span style={{ opacity: 0.65 }}>{geplantAnzahl} geplante{geplantAnzahl === 1 ? "r Titel" : " Titel"} — lass RED wählen.</span>}
+            </div>
+          </div>
+        )}
 
         <form
           onSubmit={hinzufuegen}
