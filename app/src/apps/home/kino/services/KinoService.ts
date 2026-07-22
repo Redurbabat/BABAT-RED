@@ -14,6 +14,7 @@ export interface Film {
   jahr: number;       // 0 = unbekannt
   typ: FilmTyp;
   genre: string;
+  regie: string;      // Regisseur:in, "" = unbekannt
   bewertung: number;  // 0–10, 0 = nicht bewertet
   status: FilmStatus;
   notiz: string;
@@ -25,6 +26,7 @@ export interface FilmEingabe {
   jahr?: number;
   typ?: FilmTyp;
   genre?: string;
+  regie?: string;
   bewertung?: number;
   status?: FilmStatus;
   notiz?: string;
@@ -48,6 +50,7 @@ export function fuegeHinzu(list: Film[], e: FilmEingabe, id: string): Film[] {
     jahr: typeof e.jahr === "number" && e.jahr > 0 ? Math.floor(e.jahr) : 0,
     typ: e.typ === "serie" ? "serie" : "film",
     genre: (e.genre ?? "").trim(),
+    regie: (e.regie ?? "").trim(),
     bewertung: klemmBewertung(e.bewertung ?? 0),
     status: e.status === "geplant" ? "geplant" : "gesehen",
     notiz: (e.notiz ?? "").trim(),
@@ -75,17 +78,18 @@ export function filter(list: Film[], k: FilmFilter): Film[] {
     if (k.typ && f.typ !== k.typ) return false;
     if (k.status && f.status !== k.status) return false;
     if (k.genre && f.genre.toLowerCase() !== k.genre.toLowerCase()) return false;
-    if (s && !(`${f.titel} ${f.genre} ${f.notiz}`.toLowerCase().includes(s))) return false;
+    if (s && !(`${f.titel} ${f.genre} ${f.regie} ${f.notiz}`.toLowerCase().includes(s))) return false;
     return true;
   });
 }
 
-export type SortModus = "bewertung" | "jahr" | "titel" | "neu";
+export type SortModus = "bewertung" | "jahr" | "titel" | "regie" | "neu";
 export function sortiere(list: Film[], modus: SortModus): Film[] {
   const a = list.slice();
   if (modus === "bewertung") a.sort((x, y) => y.bewertung - x.bewertung || x.titel.localeCompare(y.titel, "de"));
   else if (modus === "jahr") a.sort((x, y) => y.jahr - x.jahr || x.titel.localeCompare(y.titel, "de"));
   else if (modus === "titel") a.sort((x, y) => x.titel.localeCompare(y.titel, "de"));
+  else if (modus === "regie") a.sort((x, y) => (x.regie || "￿").localeCompare(y.regie || "￿", "de") || x.titel.localeCompare(y.titel, "de"));
   // "neu" = Einfügereihenfolge (neueste zuerst, bleibt wie in der Liste)
   return a;
 }
@@ -97,20 +101,22 @@ export function genresAus(list: Film[]): string[] {
 
 export interface KinoStatistik {
   gesamt: number; gesehen: number; geplant: number; filme: number; serien: number;
-  schnittBewertung: number; topGenre: string; besteFilme: Film[];
+  schnittBewertung: number; topGenre: string; topRegie: string; besteFilme: Film[];
 }
+const topAus = (list: Film[], feld: (f: Film) => string): string => {
+  const zahl = new Map<string, number>();
+  for (const f of list) { const v = feld(f); if (v) zahl.set(v, (zahl.get(v) ?? 0) + 1); }
+  return [...zahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de"))[0]?.[0] ?? "—";
+};
 export function statistik(list: Film[]): KinoStatistik {
   const gesehen = list.filter((f) => f.status === "gesehen");
   const bewertet = list.filter((f) => f.bewertung > 0);
   const schnitt = bewertet.length ? Math.round((bewertet.reduce((s, f) => s + f.bewertung, 0) / bewertet.length) * 10) / 10 : 0;
-  const genreZahl = new Map<string, number>();
-  for (const f of list) if (f.genre) genreZahl.set(f.genre, (genreZahl.get(f.genre) ?? 0) + 1);
-  const topGenre = [...genreZahl.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
   const besteFilme = list.slice().filter((f) => f.bewertung > 0).sort((a, b) => b.bewertung - a.bewertung).slice(0, 3);
   return {
     gesamt: list.length, gesehen: gesehen.length, geplant: list.length - gesehen.length,
     filme: list.filter((f) => f.typ === "film").length, serien: list.filter((f) => f.typ === "serie").length,
-    schnittBewertung: schnitt, topGenre, besteFilme,
+    schnittBewertung: schnitt, topGenre: topAus(list, (f) => f.genre), topRegie: topAus(list, (f) => f.regie), besteFilme,
   };
 }
 
@@ -136,6 +142,7 @@ export function lese(): Film[] {
     return arr.filter((f) => f && typeof f.titel === "string").map((f) => ({
       id: String(f.id), titel: String(f.titel), jahr: Number(f.jahr) || 0,
       typ: f.typ === "serie" ? "serie" : "film", genre: String(f.genre ?? ""),
+      regie: String(f.regie ?? ""),
       bewertung: klemmBewertung(Number(f.bewertung) || 0),
       status: f.status === "geplant" ? "geplant" : "gesehen",
       notiz: String(f.notiz ?? ""), gesehenAm: String(f.gesehenAm ?? ""),

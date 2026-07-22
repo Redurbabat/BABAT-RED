@@ -35,6 +35,7 @@ export function RedKino() {
   const [fJahr, setFJahr] = useState("");
   const [fTyp, setFTyp] = useState<FilmTyp>("film");
   const [fGenre, setFGenre] = useState("");
+  const [fRegie, setFRegie] = useState("");
   const [fBewertung, setFBewertung] = useState("");
   const [fStatus, setFStatus] = useState<FilmStatus>("gesehen");
 
@@ -67,11 +68,11 @@ export function RedKino() {
   const addForm = () => {
     if (!fTitel.trim()) return;
     speichern(fuegeHinzu(list, {
-      titel: fTitel, jahr: parseInt(fJahr) || 0, typ: fTyp, genre: fGenre.trim(),
+      titel: fTitel, jahr: parseInt(fJahr) || 0, typ: fTyp, genre: fGenre.trim(), regie: fRegie.trim(),
       bewertung: parseInt(fBewertung) || 0, status: fStatus,
       gesehenAm: fStatus === "gesehen" ? new Date().toISOString().slice(0, 10) : "",
     }, neueId()));
-    setFTitel(""); setFJahr(""); setFGenre(""); setFBewertung("");
+    setFTitel(""); setFJahr(""); setFGenre(""); setFRegie(""); setFBewertung("");
   };
   const ausKatalog = (titel: string, jahr: number, typ: FilmTyp, genre: string) => {
     if (schonInSammlung(list, titel, jahr)) return;
@@ -110,6 +111,7 @@ export function RedKino() {
                 <span>📌 {stat.geplant} geplant</span>
                 <span>⭐ Ø {stat.schnittBewertung || "–"}</span>
                 <span>🏷 Top: {stat.topGenre}</span>
+                {stat.topRegie !== "—" && <span>🎬 Regie: {stat.topRegie}</span>}
               </div>
             )}
 
@@ -131,6 +133,7 @@ export function RedKino() {
                 <input value={fJahr} onChange={(e) => setFJahr(e.target.value)} aria-label="Jahr" placeholder="Jahr" type="number" style={{ width: 80 }} />
                 <input value={fGenre} onChange={(e) => setFGenre(e.target.value)} aria-label="Genre" placeholder="Genre" list="kino-genres" style={{ width: 130 }} />
                 <datalist id="kino-genres">{GENRES_KATALOG.map((g) => <option key={g} value={g} />)}</datalist>
+                <input value={fRegie} onChange={(e) => setFRegie(e.target.value)} aria-label="Regie" placeholder="Regie" style={{ width: 150 }} />
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                 <select value={fTyp} onChange={(e) => setFTyp(e.target.value as FilmTyp)} aria-label="Typ"><option value="film">Film</option><option value="serie">Serie</option></select>
@@ -149,7 +152,7 @@ export function RedKino() {
                 <button onClick={() => setStatusF(statusF === "gesehen" ? "" : "gesehen")} style={chip(statusF === "gesehen")}>gesehen</button>
                 <button onClick={() => setStatusF(statusF === "geplant" ? "" : "geplant")} style={chip(statusF === "geplant")}>geplant</button>
                 <select value={genreF} onChange={(e) => setGenreF(e.target.value)} aria-label="Genre filtern"><option value="">alle Genres</option>{meineGenres.map((g) => <option key={g} value={g}>{g}</option>)}</select>
-                <select value={sort} onChange={(e) => setSort(e.target.value as SortModus)} aria-label="Sortierung"><option value="neu">neueste</option><option value="bewertung">beste</option><option value="jahr">Jahr</option><option value="titel">A–Z</option></select>
+                <select value={sort} onChange={(e) => setSort(e.target.value as SortModus)} aria-label="Sortierung"><option value="neu">neueste</option><option value="bewertung">beste</option><option value="jahr">Jahr</option><option value="titel">A–Z</option><option value="regie">Regie</option></select>
               </div>
             )}
 
@@ -162,7 +165,7 @@ export function RedKino() {
                     <span style={{ fontSize: 22 }} aria-hidden>{f.typ === "serie" ? "📺" : "🎬"}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.titel}</div>
-                      <div style={{ fontSize: 12, opacity: 0.7 }}>{f.jahr ? `${f.jahr} · ` : ""}{f.genre || "—"} · {f.status === "gesehen" ? "gesehen" : "geplant"}</div>
+                      <div style={{ fontSize: 12, opacity: 0.7 }}>{f.jahr ? `${f.jahr} · ` : ""}{f.genre || "—"}{f.regie ? ` · 🎬 ${f.regie}` : ""} · {f.status === "gesehen" ? "gesehen" : "geplant"}</div>
                     </div>
                     <Bewertung f={f} />
                     <button onClick={() => speichern(setzeStatus(list, f.id, f.status === "gesehen" ? "geplant" : "gesehen"))} aria-label={`Status von ${f.titel} umschalten`} title="Status umschalten" style={{ fontSize: 12.5 }}>{f.status === "gesehen" ? "✅" : "📌"}</button>

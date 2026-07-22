@@ -715,6 +715,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   zufälligen GEPLANTEN Titel („🍿 Heute Abend: …"), nur sichtbar wenn geplante da sind. 3 neue
   Vitest-Tests (kinoSignal-Schwelle + zufallsVorschlag deterministisch). Verifiziert: tsc/oxlint 0,
   vitest (kino 11 + mitarbeiter 11 + discover 30) grün, Build ok, E2E 133 Tabs/0 Exceptions.
+  **RED Kino „nach Regisseur" (sw v291, Nutzer-Wunsch „nach resichor"):** additives `regie`-Feld
+  (Regisseur:in) an Film/FilmEingabe + Store-Reader; Erfassung im Formular, Anzeige in der Liste
+  (🎬 Name), Suche schließt Regie ein, neuer Sort-Modus „Regie" (leere Regie ans Ende via ￿), und
+  `statistik.topRegie` (Top-Regisseur, Helfer `topAus` — dedupliziert mit topGenre) in der Statistik-
+  Leiste. 1 neuer Vitest-Test (topRegie + Sort + Suche). Verifiziert: tsc/oxlint 0, vitest 12/12
+  (kino), Build ok, E2E 133 Tabs/0 Exceptions, Playwright (Regie „Christopher Nolan" gespeichert +
+  in Liste + Top-Regie sichtbar, 0 Fehler).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

@@ -52,7 +52,7 @@ describe("MitarbeiterService", () => {
   });
 
   it("kinoSignal erst ab 5 geplanten Filmen", () => {
-    const mk = (n: number): Film[] => Array.from({ length: n }, (_, i) => ({ id: `${i}`, titel: "t", jahr: 0, typ: "film", genre: "", bewertung: 0, status: "geplant", notiz: "", gesehenAm: "" }));
+    const mk = (n: number): Film[] => Array.from({ length: n }, (_, i) => ({ id: `${i}`, titel: "t", jahr: 0, typ: "film", genre: "", regie: "", bewertung: 0, status: "geplant", notiz: "", gesehenAm: "" }));
     expect(kinoSignal(mk(4))).toBeNull();
     expect(kinoSignal(mk(6))!.titel).toContain("6 Filme");
     expect(kinoSignal(mk(6))!.zielTab).toBe("kino");

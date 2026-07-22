@@ -7,7 +7,7 @@ import { FILM_KATALOG } from "../data/filmKatalog";
 
 const mk = (id: string, p: Partial<Film> = {}): Film => ({
   id, titel: p.titel ?? `T${id}`, jahr: p.jahr ?? 2000, typ: p.typ ?? "film",
-  genre: p.genre ?? "Drama", bewertung: p.bewertung ?? 0, status: p.status ?? "gesehen",
+  genre: p.genre ?? "Drama", regie: p.regie ?? "", bewertung: p.bewertung ?? 0, status: p.status ?? "gesehen",
   notiz: p.notiz ?? "", gesehenAm: p.gesehenAm ?? "",
 });
 
@@ -59,6 +59,17 @@ describe("KinoService", () => {
     expect(s.schnittBewertung).toBe(9); // (10+8)/2
     expect(s.topGenre).toBe("Sci-Fi");
     expect(s.besteFilme[0].id).toBe("a");
+  });
+
+  it("statistik.topRegie + sortiere/filter nach Regie", () => {
+    const l = [
+      mk("a", { regie: "Nolan", titel: "Inception" }),
+      mk("b", { regie: "Nolan", titel: "Tenet" }),
+      mk("c", { regie: "Villeneuve", titel: "Dune" }),
+    ];
+    expect(statistik(l).topRegie).toBe("Nolan");
+    expect(sortiere(l, "regie").map((f) => f.id)).toEqual(["a", "b", "c"]); // Nolan<Villeneuve, dann Titel
+    expect(filter(l, { suche: "villeneuve" })).toHaveLength(1);
   });
 
   it("zufallsVorschlag: nur geplante, rng deterministisch", () => {
