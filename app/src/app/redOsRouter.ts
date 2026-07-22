@@ -252,6 +252,7 @@ const VALID_TABS: TabId[] = [
   "zufall",
   "texttools",
   "farben",
+  "timer",
   "inventar",
   "challenges",
   "lifegps",

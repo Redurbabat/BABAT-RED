@@ -399,6 +399,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   3-stelliges HEX (b,a,d) → für Ungültig-Fälle echte Nicht-Hex-Strings („xyz") nutzen.
   Verifiziert: tsc/oxlint 0, vitest 2093/2093, Build ok, E2E-Smoke 96 Tabs/0 Exceptions.
   ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich ⏱ RED Timer (sw v259): Stoppuhr · Countdown · Pomodoro** (`apps/tools/timer/`,
+  Tab `timer`, tools-Domäne). `TimerService.ts` = reine Funktionen: formatZeit (MM:SS/H:MM:SS),
+  formatStoppuhr (+Hundertstel), parseZeit („25"/„1:30"/„1h30m"/„90s" → Sekunden), pomodoroPlan
+  (Runden × Arbeit+Pause, letzte lang), planDauer. `RedTimer.tsx` = 3 Modi: Stoppuhr (Runden),
+  Countdown (Eingabe/Schnellwahl 1–25 Min, Piep bei 0), Pomodoro (konfigurierbar, Auto-Fortschritt).
+  Laufende Zeit über Date.now-Diffs (driftarm), Piep über kurzlebigen AudioContext. Saubere
+  setInterval-Cleanups. 6-Punkt-Verdrahtung + `workshop/timer`. 6 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2099/2099, Build ok, E2E-Smoke 97 Tabs/0 Exceptions.
+  ⚠️ Damit 5 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer) — alle nur auf
+  dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
