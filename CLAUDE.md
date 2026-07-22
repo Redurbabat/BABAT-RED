@@ -453,6 +453,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   5 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2131/2131, Build ok, E2E-Smoke 102 Tabs/0 Exc.
   ⚠️ 10 neue Bereiche total (8× tools, 1× health Atem, 1× home Countdowns) — alle nur auf dem
   Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 🗓 RED Arbeitszeit (sw v265): Arbeitszeit-Rechner** (`apps/projects/arbeitszeit/`,
+  Tab `arbeitszeit`, **projects-Domäne** — Bezug Elektriker/Baustelle). `ArbeitszeitService.ts` =
+  reine Zeit-Logik: parseHHMM, nettoMinuten (Pause abziehen, Nachtschicht Ende<Start = Folgetag),
+  formatStd/dezimalStd, wocheNetto, ueberzeitMinuten/formatDiff (+/−), leereWoche + gerätelokaler
+  Store (localStorage redOs.arbeitszeit). `RedArbeitszeit.tsx` = Wochentabelle Mo–So (Start/Ende/
+  Pause) → Netto je Tag, Wochensumme, Über-/Unterzeit gegen Tages-Soll (Standard 8.4 h). 6-Punkt-
+  Verdrahtung + `projects/arbeitszeit`. 6 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2137/2137,
+  Build ok, E2E-Smoke 103 Tabs/0 Exceptions.
+  ⚠️ 11 neue Bereiche total (8× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
