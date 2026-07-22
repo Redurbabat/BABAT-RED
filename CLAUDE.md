@@ -435,6 +435,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Verifiziert: tsc/oxlint 0, vitest 2119/2119, Build ok, E2E-Smoke **100 Tabs**/0 Exceptions.
   ⚠️ 8 neue Bereiche total (7× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen,
   1× health: Atem) — alle nur auf dem Branch, KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 📐 RED Umrechner (sw v263): Größen-Umrechner** (`apps/tools/umrechner/`, Tab
+  `umrechner`, tools-Domäne). `UmrechnerService.ts` = reine Faktor-Umrechnung über 6 Kategorien
+  (Fläche, Volumen, Kochen, Datenmengen [binär, 1 KB = 1024 B], Energie, Druck) — ergänzt Rechner
+  (Länge/Gewicht/Temperatur/Tempo). `umrechne` rechnet in ALLE Einheiten der Kategorie, formatWert
+  (Exponent bei sehr kleinen Werten). `RedUmrechner.tsx` = Kategorie-Chips + Wert/Von-Einheit →
+  Live-Tabelle. 6-Punkt-Verdrahtung + `workshop/umrechner`. 7 Vitest-Tests. Verifiziert:
+  tsc/oxlint 0, vitest 2126/2126, Build ok, E2E-Smoke 101 Tabs/0 Exceptions.
+  ⚠️ 9 neue Bereiche (8× tools + 1× health Atem) — alle nur auf dem Branch, KEIN Merge nach `main`.
 
 ## 7. Offen / bewusst NICHT gemacht
 

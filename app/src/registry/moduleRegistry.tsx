@@ -162,6 +162,7 @@ const RedTimer = lazy(() => import("../apps/tools/timer/RedTimer").then((m) => (
 const RedTeiler = lazy(() => import("../apps/tools/teiler/RedTeiler").then((m) => ({ default: m.RedTeiler })));
 const RedAtem = lazy(() => import("../apps/health/atem/RedAtem").then((m) => ({ default: m.RedAtem })));
 const RedZahlen = lazy(() => import("../apps/tools/zahlen/RedZahlen").then((m) => ({ default: m.RedZahlen })));
+const RedUmrechner = lazy(() => import("../apps/tools/umrechner/RedUmrechner").then((m) => ({ default: m.RedUmrechner })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -313,6 +314,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   teiler: () => <RedTeiler />,
   atem: () => <RedAtem />,
   zahlen: () => <RedZahlen />,
+  umrechner: () => <RedUmrechner />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

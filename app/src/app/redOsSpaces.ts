@@ -241,6 +241,7 @@ export type TabId =
   | "timer"
   | "teiler"
   | "zahlen"
+  | "umrechner"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -442,6 +443,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   timer: "workshop",
   teiler: "workshop",
   zahlen: "workshop",
+  umrechner: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
