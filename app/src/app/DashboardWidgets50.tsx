@@ -7,6 +7,7 @@ import { alleStatus } from "../apps/learning/challenges/services/ChallengeServic
 import { computeHome } from "../apps/home/home/services/HomeService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
 import { fmtDate, iso } from "../utils/date";
+import { lese as leseKino } from "../apps/home/kino/services/KinoService";
 
 /* ============================================================
  * 🧩 50-Funktionen-Auftrag — Welle 1: 10 neue Dashboard-Widgets.
@@ -341,6 +342,25 @@ export function BlutdruckWidget({ onNavigate }: { onNavigate: (t: TabId) => void
 }
 
 /** 🚶 Schritte heute (falls erfasst). */
+/** 🎬 Filmabend-Idee — geplante Filme aus RED Kino (localStorage-Store). */
+export function KinoWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  useDB(); // re-render bei DB-Updates (Store ist localStorage)
+  const geplant = leseKino().filter((f) => f.status === "geplant").slice(0, 3);
+  if (!geplant.length) return null;
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🎬 Filmabend-Idee</h3>
+      {geplant.map((f) => (
+        <button key={f.id} className="wow-row tappable" onClick={() => onNavigate("kino")} style={{ borderRadius: 12, width: "100%" }}>
+          <span className="wow-row-ico">{f.typ === "serie" ? "📺" : "🍿"}</span>
+          <span className="wow-row-text"><strong>{f.titel}</strong><small>{[f.jahr || null, f.genre || null, f.regie ? `🎬 ${f.regie}` : null].filter(Boolean).join(" · ") || "geplant"}</small></span>
+          <span className="wow-chevron">›</span>
+        </button>
+      ))}
+    </TiltCard>
+  );
+}
+
 export function SchritteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
   const heute = iso(new Date());

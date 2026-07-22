@@ -729,6 +729,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   („Regie durchsuchbar"); „+ Liste" trägt die Regie in die Sammlung. 1 neuer Wächter-Test
   (≥100 Titel mit Regie, keine leere Regie wenn gesetzt). Verifiziert: tsc/oxlint 0, vitest 13/13
   (kino), Build ok, E2E 133 Tabs/0 Exceptions. ⚠️ Damit „die besten … nach Regisseur" auch im Katalog.
+  **RED Kino im Dashboard (sw v293):** neues `KinoWidget` in „Dein Tag im Blick" (DashboardWidgets50,
+  nach LeseWidget) — zeigt bis zu 3 GEPLANTE Filme/Serien aus dem Kino-Store („🍿 Titel · Jahr · Genre ·
+  🎬 Regie"), Klick springt nach `kino`; self-hiding wenn nichts geplant. Liest den localStorage-Store
+  (`leseKino()`), `useDB()` nur für Re-Render-Kopplung. Verifiziert: tsc/oxlint 0, Build ok, E2E 133
+  Tabs/0 Exceptions, Playwright (geplanter „Dune" erscheint als Filmabend-Idee auf dem Dashboard).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
