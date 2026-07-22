@@ -19,12 +19,15 @@ describe("mehrEntdeckungen2 (R2 Welle 3)", () => {
   });
 
   it("🔥 Streak in Gefahr: lange Serie, heute noch offen", () => {
-    const checks = [vorTagen(1), vorTagen(2), vorTagen(3), vorTagen(4)]; // 4 Tage bis gestern, heute offen
+    // calcStreak nutzt bewusst das ECHTE Datum → Fixturen relativ zu heute (real) bauen.
+    const REAL = iso(new Date());
+    const echtVorTagen = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+    const checks = [echtVorTagen(1), echtVorTagen(2), echtVorTagen(3), echtVorTagen(4)]; // gestern..−4, heute offen
     const d = db((x) => { x.gewohnheiten = [{ id: "g1", name: "Sport", ico: "🏋️", checks }]; });
-    expect(hat(d, "🔥")).toBe(true);
+    expect(mehrEntdeckungen2(d, REAL).some((e) => e.icon === "🔥")).toBe(true);
     // heute schon abgehakt → keine Gefahr
-    const d2 = db((x) => { x.gewohnheiten = [{ id: "g1", name: "Sport", ico: "🏋️", checks: [...checks, HEUTE] }]; });
-    expect(hat(d2, "🔥")).toBe(false);
+    const d2 = db((x) => { x.gewohnheiten = [{ id: "g1", name: "Sport", ico: "🏋️", checks: [...checks, REAL] }]; });
+    expect(mehrEntdeckungen2(d2, REAL).some((e) => e.icon === "🔥")).toBe(false);
   });
 
   it("🎒 viele fällige Karten (> 20)", () => {

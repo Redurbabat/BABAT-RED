@@ -233,6 +233,7 @@ export type TabId =
   | "pdftools"
   | "webagent"
   | "redcode"
+  | "rechner"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -426,6 +427,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   crawl: "workshop",
   webagent: "workshop",
   redcode: "workshop",
+  rechner: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",

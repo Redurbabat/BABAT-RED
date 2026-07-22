@@ -248,6 +248,7 @@ const VALID_TABS: TabId[] = [
   "pdftools",
   "webagent",
   "redcode",
+  "rechner",
   "inventar",
   "challenges",
   "lifegps",

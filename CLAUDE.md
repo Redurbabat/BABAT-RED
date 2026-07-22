@@ -358,6 +358,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🔬 Elektronik (pruefung_elektronik, 14) + 🚑 Erste Hilfe & Sicherheit (pruefung_ersthilfe, 14).
   Wächter 27→29 Themen, 334→362 Fragen. Elektro-Quiz jetzt **29 Themen / 362 Fragen**.
   Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
+  **Neuer Bereich 🧮 RED Rechner (sw v255): Alltags-Rechner-Sammlung** (`apps/tools/rechner/`,
+  Tab `rechner`, tools-Domäne — Regel 10, kein neuer Top-Level-Ordner). `RechnerService.ts` =
+  16 REINE, getestete Funktionen (kein Speicher): Prozent (von/Anteil/Änderung), MwSt (auf-/
+  herausrechnen, Default 8.1 %), Rabatt, Dreisatz, BMI+Kategorie, Trinkgeld+Aufteilung, Zins
+  (einfach+Zinseszins), Temperatur (°C/°F/K), Länge, Gewicht, Geschwindigkeit, Tage-Differenz,
+  römische Zahl. `RedRechner.tsx` = 13-Modus-Umschalter + Eingabefelder → Ergebnis (`role=status`
+  aria-live). 6-Punkt-Verdrahtung (redOsSpaces TabId+LEGACY→workshop, moduleRegistry lazy+render,
+  navigationRegistry tools-Modul, redOsRouter VALID_TABS, smoke.mjs `workshop/rechner`).
+  13 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2065/2065, Build ok, E2E-Smoke grün,
+  Playwright (BMI 24.7 → Normalgewicht im UI, 0 Exceptions). ⚠️ Nebenbei: date-fragilen
+  MehrInsights2-Streak-Test real-datums-relativ gemacht (calcStreak nutzt das ECHTE Datum).
+  ⚠️ Nutzer-Auftrag 2026-07-22: **nur auf den Branch pushen, NICHT nach `main` mergen**
+  (kein Vercel-Deploy) — Deploy erst auf ausdrückliche Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
