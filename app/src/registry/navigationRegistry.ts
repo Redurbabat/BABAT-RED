@@ -285,6 +285,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "rechner", label: "Rechner", icon: "🧮" },
       { tab: "zufall", label: "Zufall", icon: "🎲" },
       { tab: "texttools", label: "Text-Werkzeuge", icon: "🔤" },
+      { tab: "farben", label: "Farben", icon: "🎨" },
       { tab: "vernetzt", label: "Vernetzt", icon: "🔌" },
       { tab: "garage", label: "Garage", icon: "🚗" , versteckt: true },
       { tab: "engineer", label: "Engineer", icon: "⚙️" , versteckt: true },

@@ -389,6 +389,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   6-Punkt-Verdrahtung + `workshop/texttools` in smoke.mjs. 9 Vitest-Tests.
   Verifiziert: tsc/oxlint 0, vitest 2084/2084, Build ok, E2E-Smoke 95 Tabs/0 Exceptions.
   ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich 🎨 RED Farben (sw v258): Farb-Werkzeuge** (`apps/tools/farben/`, Tab `farben`,
+  tools-Domäne). `ColorService.ts` = reine Funktionen: parseHex (#rgb/#rrggbb), rgbZuHex,
+  RGB↔HSL, WCAG-Kontrast (relative Leuchtdichte) + AA/AAA-Bewertung (Text/gross), aufhellen/
+  abdunkeln (L-Verschiebung), Komplement (+180°), Paletten (analog/komplementär/triade/
+  monochrom), Zufallsfarbe. `RedFarben.tsx` = Farbwähler → HEX/RGB/HSL live, Kontrast-Prüfer
+  mit Beispieltext + Ampel-Marken, Paletten- und Varianten-Swatches (Klick = kopieren).
+  6-Punkt-Verdrahtung + `workshop/farben`. 9 Vitest-Tests. ⚠️ Test-Falle: „bad" IST gültiges
+  3-stelliges HEX (b,a,d) → für Ungültig-Fälle echte Nicht-Hex-Strings („xyz") nutzen.
+  Verifiziert: tsc/oxlint 0, vitest 2093/2093, Build ok, E2E-Smoke 96 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
 
 ## 7. Offen / bewusst NICHT gemacht
 
