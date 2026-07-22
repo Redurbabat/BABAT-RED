@@ -4,15 +4,28 @@ import {
   tageBis, restText, grobText, sortiere, fuegeHinzu, entferne, lese, speichere, heute,
   type Countdown,
 } from "./services/CountdownService";
+import { lese as leseGeschenke, type Geschenk } from "../geschenke/services/GeschenkService";
 
 /* ============================================================
  * 📅 RED Countdowns (neuer Bereich, home-Domäne).
  * Ereignisse mit Datum → „Tage bis" gross. Gerätelokaler Store
  * (localStorage), reine Logik in CountdownService (getestet).
+ * Kollegen-Denken: zeigt bei Anlässen den Geschenk-Status (Idee da /
+ * noch keine) — verbindet Countdowns ↔ Geschenke.
  * ============================================================ */
 
 const AKZENT = "#c9a76a";
 const EMOJIS = ["🎯", "🎂", "✈️", "🎄", "🎓", "💍", "🏔", "🎉", "📆", "⏰"];
+const ANLASS_RE = /geburtstag|jubil|hochzeit|jahrestag|🎂|🎉|💍/i;
+
+/** Geschenk-Status zu einem Countdown: passende Idee, oder Anlass ohne Idee. */
+function geschenkHinweis(titel: string, tage: number, geschenke: Geschenk[]): string | null {
+  const t = titel.toLowerCase();
+  const match = geschenke.find((g) => !g.erledigt && g.person.trim() && t.includes(g.person.trim().toLowerCase()));
+  if (match) return `🎁 Idee: ${match.idee}`;
+  if (ANLASS_RE.test(titel) && tage >= 0 && tage <= 30) return "🎁 Noch keine Geschenkidee";
+  return null;
+}
 
 let zaehler = 0;
 const neueId = () => `cd_${Date.now().toString(36)}_${zaehler++}`;
@@ -33,6 +46,7 @@ export function RedCountdowns() {
   const del = (id: string) => speichern(entferne(list, id));
 
   const sortiert = sortiere(list, H);
+  const geschenke = leseGeschenke();
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -70,6 +84,7 @@ export function RedCountdowns() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.titel}</div>
                     <div style={{ fontSize: 12, opacity: 0.7 }}>{c.datum} · {restText(tage)} {grobText(tage) && `· ${grobText(tage)}`}</div>
+                    {(() => { const h = geschenkHinweis(c.titel, tage, geschenke); return h ? <div style={{ fontSize: 11.5, color: AKZENT, marginTop: 2 }}>{h}</div> : null; })()}
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: 26, fontWeight: 800, color: vergangen ? undefined : AKZENT, fontVariantNumeric: "tabular-nums" }}>{Math.abs(tage)}</div>

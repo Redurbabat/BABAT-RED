@@ -675,6 +675,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   („🎂 Geburtstag Anna in 3 Tagen", Namens-Match ≤30 T, reiner Helfer `passenderCountdown`). Verbindet
   Geschenke ↔ Countdowns direkt dort, wo man plant (= die Website selbst denkt mit). Verifiziert:
   tsc/oxlint 0, Build, E2E 132/0, Playwright (Hinweis erscheint bei Annas Geschenk).
+  **Intelligenz-Schicht Schritt 10 „Zwei-Wege-Verbindung" (sw v286):** Umkehrung von Schritt 9 — der
+  **Countdowns-Bereich** zeigt bei jedem Anlass den Geschenk-Status: passende offene Idee („🎁 Idee:
+  Kochbuch", Namens-Match) ODER bei Anlass-Countdown (geburtstag/jubil/hochzeit/🎂🎉💍, ≤30 T) ohne Idee
+  „🎁 Noch keine Geschenkidee" (reiner Helfer `geschenkHinweis`). Damit denken beide Bereiche in beide
+  Richtungen mit. Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Anna→Idee, Ben→Lücke).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
