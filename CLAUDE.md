@@ -513,6 +513,26 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   tsc/oxlint 0, vitest 2170/2170, Build ok, E2E-Smoke 108 Tabs/0 Exceptions.
   ⚠️ **16 neue Bereiche total** (11× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle „6 Werkzeug-Bereiche parallel" (sw v271, Ultracode-Workflow `red-tools-batch`):**
+  6 neue tools-Bereiche wurden von 6 Agenten PARALLEL entworfen (je isolierte Dateien unter
+  `apps/tools/<slug>/`, kein Konflikt an gemeinsamen Dateien), jeder Agent selbst-verifiziert
+  (oxlint clean + scoped vitest grün). Zentrale Integration + Verifikation danach durch den
+  Hauptlauf: 📊 **Statistik-Rechner** (`statrechner`, kennzahlen: Mittel/Median/Modus/Spannweite/
+  **Populations-Varianz ÷n** [bewusst, matcht Lehrbuch-Bsp; ÷(n−1) wäre Stichprobe]/Quartile;
+  parseZahlen splittet an Komma → Dezimal braucht Punkt) · ➗ **Bruchrechner** (`bruch`, kuerze/
+  rechne +−×÷/alsDezimal/alsProzent/alsGemischt, Nenner-0-Guard) · 📆 **Datum-Rechner** (`datum`,
+  addTage/addMonate [Monatsende geklemmt]/wochentag/tageZwischen/arbeitstage/alter/nächster
+  Geburtstag, lokale Mitternacht + Roundtrip-Guard) · 🔡 **Codierer** (`codierer`, ROT13/Cäsar/
+  Base64 [UTF-8-sicher via TextEncoder]/Morse, en+decode) · 📏 **Maßstab & Gefälle** (`massstab`,
+  planZuReal/realZuPlan/gefaelleProzent/prozent↔Grad — fürs Ausmessen) · 🎼 **Metronom**
+  (`metronom`, bpm↔Intervall/tapTempo/klemmeBpm/istBetont; Klick via kurzlebigen AudioContext,
+  saubere Interval-Cleanups). Je 6-Punkt-Verdrahtung. **113 neue Vitest-Tests** (15/20/33/19/13/13).
+  ⚠️ Zusätzlich **unabhängige Gegenprüfung** (selbst gerechnete Sollwerte über alle 6 Services,
+  temporär, danach entfernt) — alle grün: fängt selbst-konsistente Agenten-Fehler ab.
+  Verifiziert: tsc/oxlint 0 (nur bekannte fast-refresh-Warnungen in moduleRegistry), **vitest
+  2283/2283**, Build ok, **E2E-Smoke 114 Tabs/0 Exceptions**.
+  ⚠️ **22 neue Bereiche total** (17× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

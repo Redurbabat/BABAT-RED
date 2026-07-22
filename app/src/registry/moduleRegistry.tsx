@@ -170,6 +170,12 @@ const RedZeitzonen = lazy(() => import("../apps/tools/zeitzonen/RedZeitzonen").t
 const RedChecklisten = lazy(() => import("../apps/projects/checklisten/RedChecklisten").then((m) => ({ default: m.RedChecklisten })));
 const RedSparziel = lazy(() => import("../apps/finance/sparziel/RedSparziel").then((m) => ({ default: m.RedSparziel })));
 const RedGeometrie = lazy(() => import("../apps/tools/geometrie/RedGeometrie").then((m) => ({ default: m.RedGeometrie })));
+const RedStatRechner = lazy(() => import("../apps/tools/statrechner/RedStatRechner").then((m) => ({ default: m.RedStatRechner })));
+const RedBruch = lazy(() => import("../apps/tools/bruch/RedBruch").then((m) => ({ default: m.RedBruch })));
+const RedDatum = lazy(() => import("../apps/tools/datum/RedDatum").then((m) => ({ default: m.RedDatum })));
+const RedCodierer = lazy(() => import("../apps/tools/codierer/RedCodierer").then((m) => ({ default: m.RedCodierer })));
+const RedMassstab = lazy(() => import("../apps/tools/massstab/RedMassstab").then((m) => ({ default: m.RedMassstab })));
+const RedMetronom = lazy(() => import("../apps/tools/metronom/RedMetronom").then((m) => ({ default: m.RedMetronom })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -329,6 +335,12 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   checklisten: () => <RedChecklisten />,
   sparziel: () => <RedSparziel />,
   geometrie: () => <RedGeometrie />,
+  statrechner: () => <RedStatRechner />,
+  bruch: () => <RedBruch />,
+  datum: () => <RedDatum />,
+  codierer: () => <RedCodierer />,
+  massstab: () => <RedMassstab />,
+  metronom: () => <RedMetronom />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,
