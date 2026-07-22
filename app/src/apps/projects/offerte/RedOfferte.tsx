@@ -11,6 +11,7 @@ import {
   positionEntferne,
   positionAendere,
   chf,
+  alsText,
   type Entwurf,
   type Position,
 } from "./services/OfferteService";
@@ -19,6 +20,7 @@ const AKZENT = "#c57c53";
 
 export function RedOfferte() {
   const [entwurf, setEntwurf] = useState<Entwurf>(() => lese());
+  const [kopiert, setKopiert] = useState(false);
 
   const speichern = (next: Entwurf) => {
     setEntwurf(next);
@@ -212,14 +214,28 @@ export function RedOfferte() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="wow-btn"
-          onClick={() => window.print()}
-          aria-label="Offerte drucken"
-        >
-          🖨 Drucken
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className="wow-btn"
+            onClick={() => window.print()}
+            aria-label="Offerte drucken"
+          >
+            🖨 Drucken
+          </button>
+          <button
+            type="button"
+            className="wow-btn"
+            onClick={async () => {
+              try { await navigator.clipboard.writeText(alsText(entwurf)); setKopiert(true); setTimeout(() => setKopiert(false), 1500); }
+              catch { setKopiert(false); }
+            }}
+            aria-label="Offerte als Text kopieren"
+          >
+            {kopiert ? "✓ Kopiert" : "📋 Als Text kopieren"}
+          </button>
+          <span role="status" aria-live="polite" style={{ fontSize: 12, opacity: 0.65 }}>{kopiert ? "In die Zwischenablage — bereit zum Senden." : ""}</span>
+        </div>
       </div>
     </div>
   );

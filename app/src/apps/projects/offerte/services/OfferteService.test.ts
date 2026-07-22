@@ -99,3 +99,20 @@ describe("chf", () => {
     expect(chf(NaN)).toMatch(/0.00/);
   });
 });
+
+import { alsText } from "./OfferteService";
+describe("alsText", () => {
+  it("formatiert Titel, Kunde, Positionen und Summen", () => {
+    const t = alsText({ kunde: "Muster AG", titel: "Küche", satz: 8.1, positionen: [{ id: "p", bezeichnung: "Arbeit", menge: 2, einzelpreis: 100 }] });
+    expect(t).toContain("Offerte: Küche");
+    expect(t).toContain("Kunde: Muster AG");
+    expect(t).toContain("Arbeit: 2 × CHF 100.00 = CHF 200.00");
+    expect(t).toContain("Total: CHF 216.20");
+  });
+  it("kommt ohne Titel/Kunde/Positionen klar", () => {
+    const t = alsText({ kunde: "", titel: "", satz: 8.1, positionen: [] });
+    expect(t).toContain("Offerte");
+    expect(t).toContain("(keine Positionen)");
+    expect(t).not.toContain("Kunde:");
+  });
+});

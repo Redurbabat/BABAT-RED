@@ -684,6 +684,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (rein, rng injizierbar) + Button „🎲 RED sucht dir was aus" in RedWatchlist → picks einen zufälligen
   GEPLANTEN Titel („Heute Abend: …"), nur sichtbar wenn geplante Titel da sind. 2 Vitest-Tests.
   Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Klick zeigt Vorschlag).
+  **Offerte-Ausbau „Als Text kopieren" (sw v288):** `alsText(entwurf)` (rein) formatiert die Offerte
+  als reinen Text (Titel/Kunde/Positionen/Netto/MwSt/Total) + Button „📋 Als Text kopieren"
+  (navigator.clipboard) neben „Drucken" — zum Versenden per Mail/WhatsApp. 2 Vitest-Tests (Total
+  216.20 bei 200 + 8.1 %). Verifiziert: tsc/oxlint 0, Build, E2E 132/0.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

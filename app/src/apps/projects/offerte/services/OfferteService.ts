@@ -80,6 +80,24 @@ export function chf(n: number): string {
   });
 }
 
+/** Offerte als reiner Text (zum Kopieren/Versenden per Mail/WhatsApp). */
+export function alsText(entwurf: Entwurf): string {
+  const netto = zwischensumme(entwurf.positionen);
+  const zeilen = entwurf.positionen
+    .map((p) => `- ${p.bezeichnung.trim() || "(Position)"}: ${p.menge} × CHF ${chf(p.einzelpreis)} = CHF ${chf(zeilensumme(p))}`)
+    .join("\n");
+  return [
+    entwurf.titel.trim() ? `Offerte: ${entwurf.titel.trim()}` : "Offerte",
+    entwurf.kunde.trim() ? `Kunde: ${entwurf.kunde.trim()}` : "",
+    "",
+    zeilen || "(keine Positionen)",
+    "",
+    `Netto: CHF ${chf(netto)}`,
+    `MwSt (${chf(entwurf.satz)}%): CHF ${chf(mwstBetrag(netto, entwurf.satz))}`,
+    `Total: CHF ${chf(brutto(netto, entwurf.satz))}`,
+  ].filter((z, i) => !(z === "" && i === 1)).join("\n");
+}
+
 function istPosition(x: unknown): x is Position {
   if (!x || typeof x !== "object") return false;
   const p = x as Record<string, unknown>;
