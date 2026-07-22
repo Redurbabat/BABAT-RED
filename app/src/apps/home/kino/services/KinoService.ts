@@ -133,6 +133,40 @@ export function zufallsVorschlag(list: Film[], rng: () => number = Math.random):
   return geplant[Math.floor(rng() * geplant.length)] ?? null;
 }
 
+// ---- Export / Import (Backup, Portabilität) ----
+export interface KinoExport { typ: "red-kino"; version: 1; filme: Film[]; }
+export function exportiere(list: Film[]): KinoExport {
+  return { typ: "red-kino", version: 1, filme: list };
+}
+/** Parst Roh-JSON (Objekt mit `filme` ODER blankes Array), übernimmt gültige,
+ * nicht-doppelte Titel mit frischen Ids. Rein & robust. */
+export function importiere(list: Film[], roh: unknown, mkId: (i: number) => string): { liste: Film[]; neu: number } {
+  const arr: unknown[] = Array.isArray(roh) ? roh
+    : (roh && typeof roh === "object" && Array.isArray((roh as { filme?: unknown }).filme)) ? (roh as { filme: unknown[] }).filme
+    : [];
+  let liste = list.slice();
+  let neu = 0;
+  arr.forEach((r, i) => {
+    if (!r || typeof r !== "object") return;
+    const f = r as Partial<Film>;
+    const titel = typeof f.titel === "string" ? f.titel.trim() : "";
+    if (!titel) return;
+    const jahr = Number(f.jahr) || 0;
+    if (schonInSammlung(liste, titel, jahr)) return;
+    liste = fuegeHinzu(liste, {
+      titel, jahr, typ: f.typ === "serie" ? "serie" : "film",
+      genre: typeof f.genre === "string" ? f.genre : "",
+      regie: typeof f.regie === "string" ? f.regie : "",
+      bewertung: Number(f.bewertung) || 0,
+      status: f.status === "geplant" ? "geplant" : "gesehen",
+      notiz: typeof f.notiz === "string" ? f.notiz : "",
+      gesehenAm: typeof f.gesehenAm === "string" ? f.gesehenAm : "",
+    }, mkId(i));
+    neu++;
+  });
+  return { liste, neu };
+}
+
 // ---- gerätelokaler Store ----
 export function lese(): Film[] {
   try {

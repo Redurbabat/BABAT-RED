@@ -741,6 +741,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Sortier-Invarianten). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0
   Exceptions, Playwright (102 Regie-Gruppen, Suche „Nolan" → 1 Gruppe, 0 Fehler). Damit „die besten
   … nach Regisseur" vollständig browsebar.
+  **RED Kino Export/Import (sw v295):** reine `exportiere(list)` (`{typ:"red-kino",version:1,filme}`)
+  + `importiere(list, roh, mkId)` (nimmt Objekt-mit-`filme` ODER blankes Array, überspringt Dubletten
+  via schonInSammlung, robust gegen Müll-Einträge, frische Ids) — Backup/Portabilität der wachsenden
+  Sammlung über `ladeJsonHerunter`/`liesDateiAlsText` (App-Muster portabel.ts). UI: ⬇ Export / ⬆ Import
+  (versteckter File-Input) + Status-Meldung in der Sammlung. 1 neuer Vitest-Test (Roundtrip, Dubletten,
+  Müll-robust). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0 Exceptions.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   fuegeHinzu, entferne, setzeBewertung, setzeStatus, aktualisiere,
-  filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag, type Film,
+  filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag,
+  exportiere, importiere, type Film,
 } from "./KinoService";
 import { FILM_KATALOG, katalogNachRegisseur } from "../data/filmKatalog";
 
@@ -77,6 +78,22 @@ describe("KinoService", () => {
     expect(zufallsVorschlag(l, () => 0)!.id).toBe("b");
     expect(zufallsVorschlag(l, () => 0.99)!.id).toBe("c");
     expect(zufallsVorschlag([mk("a", { status: "gesehen" })], () => 0)).toBeNull();
+  });
+
+  it("exportiere/importiere: Roundtrip, Dubletten übersprungen, robust", () => {
+    const l = [mk("a", { titel: "Dune", jahr: 2021 }), mk("b", { titel: "Tenet", jahr: 2020 })];
+    const dump = exportiere(l);
+    expect(dump.typ).toBe("red-kino");
+    // Import in leere Liste → beide neu
+    const r1 = importiere([], dump, (i) => `n${i}`);
+    expect(r1.neu).toBe(2);
+    expect(r1.liste).toHaveLength(2);
+    // Re-Import in bestehende → Dubletten übersprungen
+    const r2 = importiere(l, dump, (i) => `x${i}`);
+    expect(r2.neu).toBe(0);
+    // blankes Array + Müll-Einträge robust
+    const r3 = importiere([], [{ titel: "Fargo", jahr: 1996 }, {}, null, { jahr: 2000 }], (i) => `m${i}`);
+    expect(r3.neu).toBe(1);
   });
 
   it("genresAus + schonInSammlung", () => {

@@ -3,9 +3,11 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   fuegeHinzu, entferne, setzeBewertung, setzeStatus,
   filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag,
+  exportiere, importiere,
   lese, speichere, type Film, type FilmTyp, type FilmStatus, type SortModus,
 } from "./services/KinoService";
 import { FILM_KATALOG, katalogNachRegisseur } from "./data/filmKatalog";
+import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
 
 /* ============================================================
  * 🎬 RED Kino — Film- & Serien-Sammlung (home-Domäne).
@@ -87,6 +89,18 @@ export function RedKino() {
     speichern(fuegeHinzu(list, { titel, jahr, typ, genre, regie, status: "geplant" }, neueId()));
   };
 
+  const [ioMsg, setIoMsg] = useState("");
+  const exportieren = () => ladeJsonHerunter(`red-kino-${new Date().toISOString().slice(0, 10)}.json`, exportiere(list));
+  const importieren = async (file: File) => {
+    try {
+      const text = await liesDateiAlsText(file);
+      const { liste, neu } = importiere(list, JSON.parse(text), () => neueId());
+      speichern(liste);
+      setIoMsg(neu > 0 ? `${neu} neue Titel importiert.` : "Nichts Neues — alles schon in der Sammlung.");
+    } catch { setIoMsg("Import fehlgeschlagen — ist die Datei ein RED-Kino-Export?"); }
+    setTimeout(() => setIoMsg(""), 3500);
+  };
+
   const Bewertung = ({ f }: { f: Film }) => (
     <label style={{ fontSize: 11.5, opacity: 0.8, display: "inline-flex", alignItems: "center", gap: 4 }}>
       ⭐
@@ -134,6 +148,17 @@ export function RedKino() {
                 )}
               </div>
             )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
+              {list.length > 0 && <button type="button" onClick={exportieren} style={{ fontSize: 12.5 }} aria-label="Sammlung als JSON exportieren">⬇ Export</button>}
+              <label style={{ fontSize: 12.5, cursor: "pointer", opacity: 0.9 }}>
+                ⬆ Import
+                <input type="file" accept="application/json,.json" style={{ display: "none" }}
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) importieren(f); e.target.value = ""; }}
+                  aria-label="Sammlung aus JSON-Datei importieren" />
+              </label>
+              {ioMsg && <span role="status" aria-live="polite" style={{ fontSize: 12, opacity: 0.75 }}>{ioMsg}</span>}
+            </div>
 
             <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
               <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 13.5 }}>Eintrag hinzufügen</div>
