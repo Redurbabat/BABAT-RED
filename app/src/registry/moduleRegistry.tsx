@@ -193,6 +193,7 @@ const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ d
 const RedPromille = lazy(() => import("../apps/health/promille/RedPromille").then((m) => ({ default: m.RedPromille })));
 const RedSchlafrechner = lazy(() => import("../apps/health/schlafrechner/RedSchlafrechner").then((m) => ({ default: m.RedSchlafrechner })));
 const RedFeiertage = lazy(() => import("../apps/home/feiertage/RedFeiertage").then((m) => ({ default: m.RedFeiertage })));
+const RedMitarbeiter = lazy(() => import("../apps/home/mitarbeiter/RedMitarbeiter").then((m) => ({ default: m.RedMitarbeiter })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -375,6 +376,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   promille: () => <RedPromille />,
   schlafrechner: () => <RedSchlafrechner />,
   feiertage: () => <RedFeiertage />,
+  mitarbeiter: (c) => <RedMitarbeiter onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

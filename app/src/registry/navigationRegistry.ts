@@ -49,6 +49,7 @@ export const DOMAINS: NavDomain[] = [
     id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#c9a76a", tone: "Dein Start",
     module: [
       { tab: "dashboard", label: "Dashboard", icon: "🏠" },
+      { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝" },
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
       { tab: "kompass", label: "Kompass", icon: "🧭" },
       { tab: "countdowns", label: "Countdowns", icon: "📅" },

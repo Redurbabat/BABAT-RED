@@ -602,6 +602,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ⚠️ **Nutzer-Auftrag 2026-07-22: „mache alle RED intelligenter wie ein Mitarbeiter"** — nächste
   Richtung: Intelligenz-Schicht, die über ALLE (auch neue) Bereiche wahrnimmt und proaktiv wie ein
   Kollege hilft (aufbauend auf Discover/Twin/Reasoning, rein lokal/deterministisch, KI optional).
+  **Neuer Bereich 🤝 RED Mitarbeiter (sw v277, Intelligenz-Schicht Schritt 1):** (`apps/home/
+  mitarbeiter/`, Tab `mitarbeiter`, **home-Domäne**, prominent direkt nach Dashboard). RED als
+  mitdenkender Kollege: **verbindet die BESTEHENDE Insight-Engine (`sichtbareEntdeckungen`) mit neuen
+  Signalen aus den NEUEN Bereichen** (nichts gedoppelt) → EIN priorisiertes Briefing „Jetzt dran /
+  Im Blick" mit Ein-Klick-Sprung. `MitarbeiterService.ts` = reine Signal-Funktionen im geteilten
+  `Entdeckung`-Typ: countdownSignale (0–7 T), arbeitszeitSignal (±1 h Über-/Unterzeit), geschenke-
+  Signal (offen + Budget), watchlistSignal (≥5 geplant), feiertagSignal (≤21 T), sortiereLage,
+  begruessung. `RedMitarbeiter.tsx` = liest die neuen Stores (lese()) + `sichtbareEntdeckungen(db)`,
+  mischt+sortiert, rendert klickbare Zeilen (onNavigate=c.navigate → richtiger Bereich). Privat-
+  Ausschluss geerbt (Discover meidet Tagebuch/Tresor/Intima). 6-Punkt-Verdrahtung + `dashboard/
+  mitarbeiter`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2536/2536, Build ok, E2E-Smoke
+  **132 Tabs**/0 Exceptions, Playwright (Briefing mit 5 Signalen aus Countdowns/Feiertage/Geschenke/
+  Watchlist; Klick „Nationalfeiertag" → #/dashboard/feiertage). ⚠️ Nächste Schritte der Schicht:
+  neue Signale auch in Discover/Dashboard einspeisen; optionale KI-Veredelung über `kiChat`.
+  ⚠️ **40 neue Bereiche total** — alle nur auf dem Branch, KEIN Merge nach `main` bis Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

@@ -221,6 +221,7 @@ export type TabId =
   | "geschenke"
   | "watchlist"
   | "feiertage"
+  | "mitarbeiter"
   | "unterwegs"
   | "homemehr"
   | "planung"
@@ -411,6 +412,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   geschenke: "dashboard",
   watchlist: "dashboard",
   feiertage: "dashboard",
+  mitarbeiter: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
   planung: "projects",
