@@ -443,6 +443,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Live-Tabelle. 6-Punkt-Verdrahtung + `workshop/umrechner`. 7 Vitest-Tests. Verifiziert:
   tsc/oxlint 0, vitest 2126/2126, Build ok, E2E-Smoke 101 Tabs/0 Exceptions.
   ⚠️ 9 neue Bereiche (8× tools + 1× health Atem) — alle nur auf dem Branch, KEIN Merge nach `main`.
+  **Neuer Bereich 📅 RED Countdowns (sw v264): Ereignis-Countdowns** (`apps/home/countdowns/`, Tab
+  `countdowns`, **home-Domäne**). Erster der neuen Bereiche MIT Persistenz — gerätelokal in
+  `localStorage redOs.countdowns` (wie favoriten/adaptiveUi, bewusst NICHT in der Haupt-DB → kein
+  Schema-Eingriff). `CountdownService.ts` = reine Datums-/Listen-Logik (tageBis lokal, restText,
+  grobText Wochen/Monate, sortiere kommende-vor-vergangene, fuegeHinzu/entferne rein) + dünner
+  Store (lese/speichere, Cap 100). `RedCountdowns.tsx` = Titel/Datum/Emoji-Formular → große
+  „Tage bis"-Karten, vergangene ausgegraut. 6-Punkt-Verdrahtung + `dashboard/countdowns`.
+  5 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2131/2131, Build ok, E2E-Smoke 102 Tabs/0 Exc.
+  ⚠️ 10 neue Bereiche total (8× tools, 1× health Atem, 1× home Countdowns) — alle nur auf dem
+  Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

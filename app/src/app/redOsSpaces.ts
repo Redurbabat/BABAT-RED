@@ -212,6 +212,7 @@ export type TabId =
   | "braincoach"
   | "rueckblick"
   | "kompass"
+  | "countdowns"
   | "unterwegs"
   | "homemehr"
   | "planung"
@@ -372,6 +373,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   braincoach: "knowledge",
   rueckblick: "dashboard",
   kompass: "dashboard",
+  countdowns: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
   planung: "projects",

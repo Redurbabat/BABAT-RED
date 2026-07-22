@@ -227,6 +227,7 @@ const VALID_TABS: TabId[] = [
   "braincoach",
   "rueckblick",
   "kompass",
+  "countdowns",
   "unterwegs",
   "homemehr",
   "planung",
