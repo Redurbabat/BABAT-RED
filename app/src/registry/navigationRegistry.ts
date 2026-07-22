@@ -292,6 +292,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "workshop", label: "Workshop", icon: "🔧" , versteckt: true },
       { tab: "techlabs", label: "Tech-Labs", icon: "🤖" },
       { tab: "redcode", label: "RED Code", icon: "🧰" },
+      { tab: "werkzeugkasten", label: "Werkzeugkasten", icon: "🧰" },
       { tab: "rechner", label: "Rechner", icon: "🧮" },
       { tab: "zufall", label: "Zufall", icon: "🎲" },
       { tab: "texttools", label: "Text-Werkzeuge", icon: "🔤" },

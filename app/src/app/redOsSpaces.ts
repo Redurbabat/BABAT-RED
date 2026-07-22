@@ -266,6 +266,7 @@ export type TabId =
   | "noten"
   | "textbausteine"
   | "jass"
+  | "werkzeugkasten"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -492,6 +493,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   noten: "workshop",
   textbausteine: "workshop",
   jass: "workshop",
+  werkzeugkasten: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",

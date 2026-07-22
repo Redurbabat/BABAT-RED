@@ -572,6 +572,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   tsc/oxlint 0, **vitest 2439/2439**, Build ok, **E2E-Smoke 125 Tabs/0 Exceptions**.
   ⚠️ **33 neue Bereiche total** (23× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Aufräum-Bereich 🧰 RED Werkzeugkasten (sw v275): kategorisierte Werkzeug-Übersicht**
+  (`apps/tools/werkzeugkasten/`, Tab `werkzeugkasten`, tools-Domäne — Antwort auf die durch die
+  vielen neuen Werkzeuge lang gewordene Sidebar). `data/werkzeuge.ts` = kuratierte Kategorisierung
+  aller 23 Alltags-Werkzeuge in 7 Kategorien (Rechnen · Umrechnen & Messen · Zeit & Datum · Text &
+  Code · Zufall, Geld & Spiele · Musik & Kreativ · Sicherheit) mit Icon/Label/Beschreibung.
+  `RedWerkzeugkasten.tsx` = Suchfeld + kategorisierte Kachel-Sektionen; Klick auf eine Kachel
+  navigiert über den Render-Context (`onNavigate=c.navigate`, Fallback location.hash). Nav-Eintrag
+  prominent nach „RED Code". 3 Vitest-Tests (Katalog-Integrität: eindeutige Tabs, vollständige
+  Felder). Verifiziert: tsc/oxlint 0, vitest 2442/2442, Build ok, E2E-Smoke 126 Tabs/0 Exceptions;
+  Playwright-Klicktest (Kachel „Jass-Zähler" → #/workshop/jass → Jass rendert). ⚠️ Muster: Render-
+  Thunks bekommen `(c)` mit `c.navigate/c.showToast/c.changeSpace` — für Bereiche mit interner
+  Navigation nutzen (nicht location.hash hart verdrahten).
+  ⚠️ **34 neue Bereiche total** (24× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
