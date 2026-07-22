@@ -180,6 +180,9 @@ const RedBuchstabieren = lazy(() => import("../apps/tools/buchstabieren/RedBuchs
 const RedKoordinaten = lazy(() => import("../apps/tools/koordinaten/RedKoordinaten").then((m) => ({ default: m.RedKoordinaten })));
 const RedPasswortPruefer = lazy(() => import("../apps/tools/passwortpruefer/RedPasswortPruefer").then((m) => ({ default: m.RedPasswortPruefer })));
 const RedNoten = lazy(() => import("../apps/tools/noten/RedNoten").then((m) => ({ default: m.RedNoten })));
+const RedLesezeichen = lazy(() => import("../apps/home/lesezeichen/RedLesezeichen").then((m) => ({ default: m.RedLesezeichen })));
+const RedTextbausteine = lazy(() => import("../apps/tools/textbausteine/RedTextbausteine").then((m) => ({ default: m.RedTextbausteine })));
+const RedOfferte = lazy(() => import("../apps/projects/offerte/RedOfferte").then((m) => ({ default: m.RedOfferte })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -349,6 +352,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   koordinaten: () => <RedKoordinaten />,
   passwortpruefer: () => <RedPasswortPruefer />,
   noten: () => <RedNoten />,
+  lesezeichen: () => <RedLesezeichen />,
+  textbausteine: () => <RedTextbausteine />,
+  offerte: () => <RedOfferte />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

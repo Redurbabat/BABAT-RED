@@ -546,6 +546,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   **vitest 2349/2349**, Build ok, **E2E-Smoke 118 Tabs/0 Exceptions**.
   ⚠️ **26 neue Bereiche total** (21× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 3 „Produktiv-Bereiche, 3 Domänen" (sw v273, Workflow `red-productivity-batch`):**
+  Bewusst AUS der überladenen Tools-Sidebar heraus in andere Domänen diversifiziert. 3 Bereiche
+  parallel (isolierte Dateien, je eigener gerätelokaler localStorage-Store nach dem countdowns-Muster),
+  zentral integriert: 📚 **Lesezeichen** (`lesezeichen`, **home**, redOs.lesezeichen: normalisiereUrl
+  [ergänzt https://]/fuegeHinzu/entferne/filter, Cap 200; Links target=_blank rel=noopener) · 📝
+  **Textbausteine** (`textbausteine`, **tools**, redOs.textbausteine: variablenErsetzen [{{key}}]/
+  platzhalter/CRUD/filter, 3 Beispiel-Vorlagen, Cap 100 — kopieren mit Platzhalter-Ausfüllung) · 🧾
+  **Offerte** (`offerte`, **projects**, redOs.offerte-Entwurf: zeilensumme [NaN/negativ→0]/zwischen-
+  summe/mwstBetrag/brutto/Positions-CRUD/chf, Default-MwSt 8.1 — Positions-Tabelle + Netto/MwSt/
+  Brutto + Drucken). Je 6-Punkt-Verdrahtung über die jeweilige Domäne (dashboard/workshop/projects).
+  **42 neue Vitest-Tests** (15/14/13) + unabhängige Gegenprüfung grün. Verifiziert: tsc/oxlint 0,
+  **vitest 2391/2391**, Build ok, **E2E-Smoke 121 Tabs/0 Exceptions**.
+  ⚠️ **29 neue Bereiche total** (22× tools, 1× health, 2× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

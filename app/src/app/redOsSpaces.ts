@@ -214,12 +214,14 @@ export type TabId =
   | "rueckblick"
   | "kompass"
   | "countdowns"
+  | "lesezeichen"
   | "unterwegs"
   | "homemehr"
   | "planung"
   | "vorhaben"
   | "arbeitszeit"
   | "checklisten"
+  | "offerte"
   | "haushalt"
   | "routinen"
   | "werkstaetten"
@@ -259,6 +261,7 @@ export type TabId =
   | "koordinaten"
   | "passwortpruefer"
   | "noten"
+  | "textbausteine"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -391,12 +394,14 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   rueckblick: "dashboard",
   kompass: "dashboard",
   countdowns: "dashboard",
+  lesezeichen: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
   planung: "projects",
   vorhaben: "projects",
   arbeitszeit: "projects",
   checklisten: "projects",
+  offerte: "projects",
   haushalt: "projects",
   routinen: "projects",
   werkstaetten: "workshop",
@@ -478,6 +483,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   koordinaten: "workshop",
   passwortpruefer: "workshop",
   noten: "workshop",
+  textbausteine: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
