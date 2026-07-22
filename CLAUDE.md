@@ -657,6 +657,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Rendering = bewährtes Badge-Muster. tsc/oxlint 0 (nur bekannte fast-refresh-Warnungen), Build,
   E2E 132/0. Damit „RED als Mitarbeiter": 6 Schritte (Hub · Durchdringung · KI-fragen · Kollegen-
   Denken/Verbindungen · Lücken · Nav-Badge).
+  **Intelligenz-Schicht Schritt 7 „RED in der Befehlspalette" (sw v283):** ⌘K bietet jetzt ganz oben
+  „RED empfiehlt"-Einträge — die Top-6 Tages-Signale (aus `sichtbareEntdeckungen`) direkt anspringbar,
+  von überall auffindbar. ⚠️ WICHTIG: DiscoverService NICHT statisch in die Palette importieren — das
+  blähte den Boot-Chunk um +88 kB/+28 kB gzip (ts-fsrs/Lexis/Finance). Stattdessen **lazy** per
+  `import()` in einem `open`-Effekt in State `redSignals` geladen (Muster navigationBadges); Boot-Chunk
+  bleibt bei ~275 kB. Verifiziert: tsc/oxlint 0, Build (index 274→275 kB, nicht 363), E2E 132 Tabs/0,
+  Playwright (⌘K zeigt „RED empfiehlt · Kundentermin"). Damit 7 Intelligenz-Schritte.
 
 ## 7. Offen / bewusst NICHT gemacht
 
