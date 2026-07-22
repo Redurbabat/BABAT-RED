@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   fuegeHinzu, entferne, setzeBewertung, setzeStatus, aktualisiere,
-  filter, sortiere, genresAus, statistik, schonInSammlung, type Film,
+  filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag, type Film,
 } from "./KinoService";
 import { FILM_KATALOG } from "../data/filmKatalog";
 
@@ -59,6 +59,13 @@ describe("KinoService", () => {
     expect(s.schnittBewertung).toBe(9); // (10+8)/2
     expect(s.topGenre).toBe("Sci-Fi");
     expect(s.besteFilme[0].id).toBe("a");
+  });
+
+  it("zufallsVorschlag: nur geplante, rng deterministisch", () => {
+    const l = [mk("a", { status: "gesehen" }), mk("b", { status: "geplant" }), mk("c", { status: "geplant" })];
+    expect(zufallsVorschlag(l, () => 0)!.id).toBe("b");
+    expect(zufallsVorschlag(l, () => 0.99)!.id).toBe("c");
+    expect(zufallsVorschlag([mk("a", { status: "gesehen" })], () => 0)).toBeNull();
   });
 
   it("genresAus + schonInSammlung", () => {

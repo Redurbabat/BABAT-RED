@@ -3,6 +3,7 @@ import { tageBis, type Countdown } from "../../countdowns/services/CountdownServ
 import { nettoMinuten, wocheNetto, ueberzeitMinuten, formatDiff, type TagEintrag } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
 import { summeBudget, type Geschenk } from "../../geschenke/services/GeschenkService";
 import type { Eintrag } from "../../watchlist/services/WatchlistService";
+import type { Film } from "../../kino/services/KinoService";
 import { zwischensumme, brutto, type Entwurf } from "../../../projects/offerte/services/OfferteService";
 import { fortschritt, type Checkliste } from "../../../projects/checklisten/services/ChecklistService";
 
@@ -65,6 +66,17 @@ export function watchlistSignal(list: Eintrag[]): Entdeckung | null {
     typ: "statistik", icon: "🎬",
     titel: `${geplant.length} Titel auf deiner Watchlist`,
     detail: "Lust auf einen Filmabend?", zielTab: "watchlist", prio: 9,
+  };
+}
+
+/** Größere Merkliste in RED Kino (≥ 5 geplante Filme/Serien). */
+export function kinoSignal(list: Film[]): Entdeckung | null {
+  const geplant = list.filter((f) => f.status === "geplant");
+  if (geplant.length < 5) return null;
+  return {
+    typ: "statistik", icon: "🎬",
+    titel: `${geplant.length} Filme auf deiner Merkliste`,
+    detail: "Lust auf einen Filmabend? RED sucht dir einen aus.", zielTab: "kino", prio: 9,
   };
 }
 

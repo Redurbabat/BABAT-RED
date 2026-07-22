@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   countdownSignale, arbeitszeitSignal, geschenkeSignal, watchlistSignal,
   feiertagSignal, sortiereLage, begruessung,
-  offerteSignal, checklistenSignal, verbindungsSignale, geschenkLueckenSignale,
+  offerteSignal, checklistenSignal, verbindungsSignale, geschenkLueckenSignale, kinoSignal,
 } from "./MitarbeiterService";
+import type { Film } from "../../kino/services/KinoService";
 import type { Countdown } from "../../countdowns/services/CountdownService";
 import type { TagEintrag } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
 import type { Geschenk } from "../../geschenke/services/GeschenkService";
@@ -48,6 +49,13 @@ describe("MitarbeiterService", () => {
     const mk = (n: number): Eintrag[] => Array.from({ length: n }, (_, i) => ({ id: `${i}`, titel: "t", typ: "film", status: "geplant", bewertung: 0 }));
     expect(watchlistSignal(mk(4))).toBeNull();
     expect(watchlistSignal(mk(5))!.titel).toContain("5 Titel");
+  });
+
+  it("kinoSignal erst ab 5 geplanten Filmen", () => {
+    const mk = (n: number): Film[] => Array.from({ length: n }, (_, i) => ({ id: `${i}`, titel: "t", jahr: 0, typ: "film", genre: "", bewertung: 0, status: "geplant", notiz: "", gesehenAm: "" }));
+    expect(kinoSignal(mk(4))).toBeNull();
+    expect(kinoSignal(mk(6))!.titel).toContain("6 Filme");
+    expect(kinoSignal(mk(6))!.zielTab).toBe("kino");
   });
 
   it("feiertagSignal: nächster in ≤21 Tagen", () => {

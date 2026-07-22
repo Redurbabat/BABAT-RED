@@ -707,6 +707,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (H1 rendert, 185 Katalog-Titel, „+ Liste" schreibt in den Store, Sammlung zeigt den Eintrag).
   ⚠️ **41 neue Bereiche total** — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy)
   bis zur Nutzer-Ansage.
+  **RED Kino intelligent-vernetzt (sw v290):** (1) `kinoSignal(list)` (rein, in MitarbeiterService —
+  Muster watchlistSignal) → ab ≥5 geplanten Filmen „N Filme auf deiner Merkliste — Lust auf einen
+  Filmabend?" (zielTab kino), in `BereichsSignale` eingespeist → erscheint automatisch in **RED
+  Discover**, **Dashboard „Was RED heute fand"** UND **RED Mitarbeiter**. (2) `zufallsVorschlag(list,
+  rng)` (rein, rng injizierbar) + Button „🎲 RED sucht dir was aus" in der Sammlung → pickt einen
+  zufälligen GEPLANTEN Titel („🍿 Heute Abend: …"), nur sichtbar wenn geplante da sind. 3 neue
+  Vitest-Tests (kinoSignal-Schwelle + zufallsVorschlag deterministisch). Verifiziert: tsc/oxlint 0,
+  vitest (kino 11 + mitarbeiter 11 + discover 30) grün, Build ok, E2E 133 Tabs/0 Exceptions.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

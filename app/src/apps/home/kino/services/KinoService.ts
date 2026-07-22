@@ -120,6 +120,13 @@ export function schonInSammlung(list: Film[], titel: string, jahr: number): bool
   return list.some((f) => f.titel.trim().toLowerCase() === t && (jahr === 0 || f.jahr === 0 || f.jahr === jahr));
 }
 
+/** RED sucht aus: ein zufälliger geplanter Titel (rng injizierbar, im Test deterministisch). */
+export function zufallsVorschlag(list: Film[], rng: () => number = Math.random): Film | null {
+  const geplant = list.filter((f) => f.status === "geplant");
+  if (!geplant.length) return null;
+  return geplant[Math.floor(rng() * geplant.length)] ?? null;
+}
+
 // ---- gerätelokaler Store ----
 export function lese(): Film[] {
   try {

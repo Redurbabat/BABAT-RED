@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   fuegeHinzu, entferne, setzeBewertung, setzeStatus,
-  filter, sortiere, genresAus, statistik, schonInSammlung,
+  filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag,
   lese, speichere, type Film, type FilmTyp, type FilmStatus, type SortModus,
 } from "./services/KinoService";
 import { FILM_KATALOG } from "./data/filmKatalog";
@@ -26,7 +26,9 @@ const chip = (aktiv: boolean): React.CSSProperties => ({ fontSize: 12.5, fontWei
 export function RedKino() {
   const [list, setList] = useState<Film[]>(() => lese());
   const [ansicht, setAnsicht] = useState<Ansicht>("sammlung");
+  const [vorschlag, setVorschlag] = useState<Film | null>(null);
   const speichern = (next: Film[]) => { setList(next); speichere(next); };
+  const geplantAnzahl = useMemo(() => list.filter((f) => f.status === "geplant").length, [list]);
 
   // Formular (neuer Eintrag)
   const [fTitel, setFTitel] = useState("");
@@ -108,6 +110,17 @@ export function RedKino() {
                 <span>📌 {stat.geplant} geplant</span>
                 <span>⭐ Ø {stat.schnittBewertung || "–"}</span>
                 <span>🏷 Top: {stat.topGenre}</span>
+              </div>
+            )}
+
+            {geplantAnzahl > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
+                <button onClick={() => setVorschlag(zufallsVorschlag(list))} style={{ fontWeight: 700 }} aria-label="RED sucht einen geplanten Film aus">🎲 RED sucht dir was aus</button>
+                {vorschlag && (
+                  <span role="status" aria-live="polite" style={{ fontSize: 13.5 }}>
+                    🍿 Heute Abend: <strong style={{ color: AKZENT }}>{vorschlag.titel}</strong>{vorschlag.jahr ? ` (${vorschlag.jahr})` : ""}
+                  </span>
+                )}
               </div>
             )}
 
