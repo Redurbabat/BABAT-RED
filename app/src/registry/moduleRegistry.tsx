@@ -187,6 +187,7 @@ const RedJass = lazy(() => import("../apps/tools/jass/RedJass").then((m) => ({ d
 const RedKraftrechner = lazy(() => import("../apps/health/kraftrechner/RedKraftrechner").then((m) => ({ default: m.RedKraftrechner })));
 const RedGeschenke = lazy(() => import("../apps/home/geschenke/RedGeschenke").then((m) => ({ default: m.RedGeschenke })));
 const RedWatchlist = lazy(() => import("../apps/home/watchlist/RedWatchlist").then((m) => ({ default: m.RedWatchlist })));
+const RedKino = lazy(() => import("../apps/home/kino/RedKino").then((m) => ({ default: m.RedKino })));
 const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
 const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
 const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
@@ -370,6 +371,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   kraftrechner: () => <RedKraftrechner />,
   geschenke: () => <RedGeschenke />,
   watchlist: () => <RedWatchlist />,
+  kino: () => <RedKino />,
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
   iban: () => <RedIban />,
   dart: () => <RedDart />,

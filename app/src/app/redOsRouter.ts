@@ -235,6 +235,7 @@ const VALID_TABS: TabId[] = [
   "lesezeichen",
   "geschenke",
   "watchlist",
+  "kino",
   "feiertage",
   "mitarbeiter",
   "unterwegs",

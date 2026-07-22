@@ -60,6 +60,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
       { tab: "geschenke", label: "Geschenke", icon: "🎁" },
       { tab: "watchlist", label: "Watchlist", icon: "🎬" },
+      { tab: "kino", label: "RED Kino", icon: "🎞" },
       { tab: "feiertage", label: "Feiertage", icon: "📅" },
       { tab: "unterwegs", label: "Unterwegs", icon: "🗺" },
       { tab: "music", label: "Musik", icon: "🎵" },

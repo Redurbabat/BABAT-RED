@@ -1,0 +1,140 @@
+/* ============================================================
+ * 🎬 RED Kino — Film- & Serien-Sammlung (home-Domäne).
+ * Reine, testbare Logik (CRUD, Filter, Sortierung, Statistik) +
+ * gerätelokaler Store (localStorage `redOs.kino`). Dazu ein
+ * kuratierter Katalog gefeierter Titel (data/filmKatalog.ts).
+ * ============================================================ */
+
+export type FilmTyp = "film" | "serie";
+export type FilmStatus = "gesehen" | "geplant";
+
+export interface Film {
+  id: string;
+  titel: string;
+  jahr: number;       // 0 = unbekannt
+  typ: FilmTyp;
+  genre: string;
+  bewertung: number;  // 0–10, 0 = nicht bewertet
+  status: FilmStatus;
+  notiz: string;
+  gesehenAm: string;  // ISO oder ""
+}
+
+export interface FilmEingabe {
+  titel: string;
+  jahr?: number;
+  typ?: FilmTyp;
+  genre?: string;
+  bewertung?: number;
+  status?: FilmStatus;
+  notiz?: string;
+  gesehenAm?: string;
+}
+
+const KEY = "redOs.kino";
+const CAP = 2000;
+
+const klemmBewertung = (n: number): number => {
+  if (typeof n !== "number" || isNaN(n)) return 0;
+  return Math.max(0, Math.min(10, Math.round(n)));
+};
+
+/** Film hinzufügen (rein, kein Mutieren). */
+export function fuegeHinzu(list: Film[], e: FilmEingabe, id: string): Film[] {
+  const titel = e.titel.trim();
+  if (!titel) return list;
+  return [{
+    id, titel,
+    jahr: typeof e.jahr === "number" && e.jahr > 0 ? Math.floor(e.jahr) : 0,
+    typ: e.typ === "serie" ? "serie" : "film",
+    genre: (e.genre ?? "").trim(),
+    bewertung: klemmBewertung(e.bewertung ?? 0),
+    status: e.status === "geplant" ? "geplant" : "gesehen",
+    notiz: (e.notiz ?? "").trim(),
+    gesehenAm: e.gesehenAm ?? "",
+  }, ...list];
+}
+
+export function entferne(list: Film[], id: string): Film[] {
+  return list.filter((f) => f.id !== id);
+}
+export function aktualisiere(list: Film[], id: string, patch: Partial<Film>): Film[] {
+  return list.map((f) => (f.id === id ? { ...f, ...patch, bewertung: patch.bewertung != null ? klemmBewertung(patch.bewertung) : f.bewertung } : f));
+}
+export function setzeBewertung(list: Film[], id: string, n: number): Film[] {
+  return list.map((f) => (f.id === id ? { ...f, bewertung: klemmBewertung(n) } : f));
+}
+export function setzeStatus(list: Film[], id: string, status: FilmStatus): Film[] {
+  return list.map((f) => (f.id === id ? { ...f, status } : f));
+}
+
+export interface FilmFilter { typ?: FilmTyp; status?: FilmStatus; genre?: string; suche?: string; }
+export function filter(list: Film[], k: FilmFilter): Film[] {
+  const s = (k.suche ?? "").trim().toLowerCase();
+  return list.filter((f) => {
+    if (k.typ && f.typ !== k.typ) return false;
+    if (k.status && f.status !== k.status) return false;
+    if (k.genre && f.genre.toLowerCase() !== k.genre.toLowerCase()) return false;
+    if (s && !(`${f.titel} ${f.genre} ${f.notiz}`.toLowerCase().includes(s))) return false;
+    return true;
+  });
+}
+
+export type SortModus = "bewertung" | "jahr" | "titel" | "neu";
+export function sortiere(list: Film[], modus: SortModus): Film[] {
+  const a = list.slice();
+  if (modus === "bewertung") a.sort((x, y) => y.bewertung - x.bewertung || x.titel.localeCompare(y.titel, "de"));
+  else if (modus === "jahr") a.sort((x, y) => y.jahr - x.jahr || x.titel.localeCompare(y.titel, "de"));
+  else if (modus === "titel") a.sort((x, y) => x.titel.localeCompare(y.titel, "de"));
+  // "neu" = Einfügereihenfolge (neueste zuerst, bleibt wie in der Liste)
+  return a;
+}
+
+/** Alle vorkommenden Genres (sortiert, ohne Leere). */
+export function genresAus(list: Film[]): string[] {
+  return [...new Set(list.map((f) => f.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+}
+
+export interface KinoStatistik {
+  gesamt: number; gesehen: number; geplant: number; filme: number; serien: number;
+  schnittBewertung: number; topGenre: string; besteFilme: Film[];
+}
+export function statistik(list: Film[]): KinoStatistik {
+  const gesehen = list.filter((f) => f.status === "gesehen");
+  const bewertet = list.filter((f) => f.bewertung > 0);
+  const schnitt = bewertet.length ? Math.round((bewertet.reduce((s, f) => s + f.bewertung, 0) / bewertet.length) * 10) / 10 : 0;
+  const genreZahl = new Map<string, number>();
+  for (const f of list) if (f.genre) genreZahl.set(f.genre, (genreZahl.get(f.genre) ?? 0) + 1);
+  const topGenre = [...genreZahl.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
+  const besteFilme = list.slice().filter((f) => f.bewertung > 0).sort((a, b) => b.bewertung - a.bewertung).slice(0, 3);
+  return {
+    gesamt: list.length, gesehen: gesehen.length, geplant: list.length - gesehen.length,
+    filme: list.filter((f) => f.typ === "film").length, serien: list.filter((f) => f.typ === "serie").length,
+    schnittBewertung: schnitt, topGenre, besteFilme,
+  };
+}
+
+/** Prüfen, ob ein Titel (Jahr) schon in der Sammlung ist (für Katalog-Übernahme). */
+export function schonInSammlung(list: Film[], titel: string, jahr: number): boolean {
+  const t = titel.trim().toLowerCase();
+  return list.some((f) => f.titel.trim().toLowerCase() === t && (jahr === 0 || f.jahr === 0 || f.jahr === jahr));
+}
+
+// ---- gerätelokaler Store ----
+export function lese(): Film[] {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((f) => f && typeof f.titel === "string").map((f) => ({
+      id: String(f.id), titel: String(f.titel), jahr: Number(f.jahr) || 0,
+      typ: f.typ === "serie" ? "serie" : "film", genre: String(f.genre ?? ""),
+      bewertung: klemmBewertung(Number(f.bewertung) || 0),
+      status: f.status === "geplant" ? "geplant" : "gesehen",
+      notiz: String(f.notiz ?? ""), gesehenAm: String(f.gesehenAm ?? ""),
+    } as Film));
+  } catch { return []; }
+}
+export function speichere(list: Film[]): void {
+  try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, CAP))); } catch { /* voll */ }
+}

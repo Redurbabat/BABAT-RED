@@ -688,6 +688,25 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   als reinen Text (Titel/Kunde/Positionen/Netto/MwSt/Total) + Button „📋 Als Text kopieren"
   (navigator.clipboard) neben „Drucken" — zum Versenden per Mail/WhatsApp. 2 Vitest-Tests (Total
   216.20 bei 200 + 8.1 %). Verifiziert: tsc/oxlint 0, Build, E2E 132/0.
+  **Neuer Bereich 🎬 RED Kino (sw v289): Film- & Serien-Sammlung + Bestenliste** (`apps/home/kino/`,
+  Tab `kino`, **home-Domäne** — Nutzer-Auftrag „nue red für filmen … die besten 1000 filmen, serien
+  usw"). Gerätelokaler Store `redOs.kino` (Cap 2000). `KinoService.ts` = reine Logik: fuegeHinzu
+  (klemmt Bewertung 0–10, trimmt, leerer Titel = no-op, neueste zuerst), entferne/aktualisiere/
+  setzeBewertung/setzeStatus, filter (typ/status/genre/suche), sortiere (bewertung/jahr/titel/neu),
+  genresAus, statistik (Filme/Serien/gesehen/geplant/Ø-Bewertung/Top-Genre/beste 3), schonInSammlung
+  (Titel+Jahr, für Katalog-Übernahme). `data/filmKatalog.ts` = **185 kuratierte gefeierte Titel**
+  (Filme + ≥20 Serien, deutsch-gängige Namen, ehrlich als „kuratierte Auswahl, kein vollständiges
+  Verzeichnis" gelabelt — 1000 aus dem Gedächtnis wäre erfunden gewesen; Nutzer kann unbegrenzt
+  eigene ergänzen). `RedKino.tsx` = 2 Ansichten: **Meine Sammlung** (Statistik-Leiste, Eintrag-
+  Formular mit Genre-Datalist, Filter-Chips/Suche/Sortierung, inline Bewertung/Status-Toggle/Löschen)
+  + **Bestenliste** (Katalog stöbern, Filter, „+ Liste"-Button je Titel → als „geplant" übernehmen,
+  „✓ drin" wenn schon vorhanden). 6-Punkt-Verdrahtung + `dashboard/kino` in smoke.mjs. Nav-Icon 🎞
+  (🎬 gehört der bestehenden einfacheren Watchlist, die additiv bleibt). 9 Vitest-Tests (Logik +
+  Katalog-Wächter: ≥150 Einträge, keine Titel+Jahr-Duplikate, gültige Felder, ≥20 Serien).
+  Verifiziert: tsc/oxlint 0, vitest 9/9, Build ok, **E2E-Smoke 133 Tabs/0 Exceptions**, Playwright
+  (H1 rendert, 185 Katalog-Titel, „+ Liste" schreibt in den Store, Sammlung zeigt den Eintrag).
+  ⚠️ **41 neue Bereiche total** — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy)
+  bis zur Nutzer-Ansage.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
