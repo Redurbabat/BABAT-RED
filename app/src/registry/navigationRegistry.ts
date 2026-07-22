@@ -294,6 +294,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "zahlen", label: "Zahlen", icon: "🔢" },
       { tab: "umrechner", label: "Umrechner", icon: "📐" },
       { tab: "kopfrechnen", label: "Kopfrechnen", icon: "🧮" },
+      { tab: "zeitzonen", label: "Zeitzonen", icon: "🌐" },
       { tab: "vernetzt", label: "Vernetzt", icon: "🔌" },
       { tab: "garage", label: "Garage", icon: "🚗" , versteckt: true },
       { tab: "engineer", label: "Engineer", icon: "⚙️" , versteckt: true },

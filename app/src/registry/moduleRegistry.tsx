@@ -166,6 +166,7 @@ const RedUmrechner = lazy(() => import("../apps/tools/umrechner/RedUmrechner").t
 const RedCountdowns = lazy(() => import("../apps/home/countdowns/RedCountdowns").then((m) => ({ default: m.RedCountdowns })));
 const RedArbeitszeit = lazy(() => import("../apps/projects/arbeitszeit/RedArbeitszeit").then((m) => ({ default: m.RedArbeitszeit })));
 const RedKopfrechnen = lazy(() => import("../apps/tools/kopfrechnen/RedKopfrechnen").then((m) => ({ default: m.RedKopfrechnen })));
+const RedZeitzonen = lazy(() => import("../apps/tools/zeitzonen/RedZeitzonen").then((m) => ({ default: m.RedZeitzonen })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -321,6 +322,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   countdowns: () => <RedCountdowns />,
   arbeitszeit: () => <RedArbeitszeit />,
   kopfrechnen: () => <RedKopfrechnen />,
+  zeitzonen: () => <RedZeitzonen />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

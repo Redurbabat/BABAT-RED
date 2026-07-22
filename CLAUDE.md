@@ -473,6 +473,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Build ok, E2E-Smoke 104 Tabs/0 Exceptions.
   ⚠️ 12 neue Bereiche total (9× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
   KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🌐 RED Zeitzonen (sw v267): Weltuhr** (`apps/tools/zeitzonen/`, Tab `zeitzonen`,
+  tools-Domäne). `ZeitzonenService.ts` = reine Zeit-Umrechnung über die native **Intl-API (KEINE
+  externe API)**, `now: Date` injizierbar (Test deterministisch): STAEDTE-Katalog (12 IANA-Zonen),
+  offsetMinuten (via formatToParts), zeitIn, diffStunden/diffText (auch halbe Stunden), tages-
+  abschnitt. Städte-Auswahl gerätelokal (localStorage). `RedZeitzonen.tsx` = Live-Uhr (15-s-Tick),
+  Referenz-Stadt + Differenz, Tageszeit-Icon, Städte add/remove. 6-Punkt-Verdrahtung +
+  `workshop/zeitzonen`. 6 Vitest-Tests (DST-Offsets an festem Sommer-Instant: Zürich +120, Tokyo
+  +540, NY −240). ⚠️ Tests nutzen fixen UTC-Instant — Node hat volles ICU. Verifiziert: tsc/oxlint 0,
+  vitest 2149/2149, Build ok, E2E-Smoke 105 Tabs/0 Exceptions.
+  ⚠️ 13 neue Bereiche total (10× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
