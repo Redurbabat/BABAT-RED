@@ -634,6 +634,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   („richte im RED-AI-Panel einen Anbieter ein — Übersicht funktioniert auch ganz ohne KI"). KI selbst
   ist hier nicht testbar → UI+Verdrahtung+Fallback verifiziert (Playwright: Button da, Klick ohne KI
   zeigt Fallback, 0 Fehler). tsc/oxlint 0, Build ok, E2E 132 Tabs/0 Exceptions.
+  **Intelligenz-Schicht Schritt 4 „Mehr Wahrnehmung + Kollegen-Denken" (sw v280):** 3 neue reine
+  MitarbeiterService-Funktionen, in BereichsSignale eingespeist (→ erscheinen überall): `offerteSignal`
+  (Entwurf mit Positionen → „Offerte … bereit, Brutto CHF …"), `checklistenSignal` (am weitesten
+  fortgeschrittene ANGEFANGENE Liste → „… zu N%"), und — das eigentliche Kollegen-Denken —
+  `verbindungsSignale`: **verknüpft Bereiche**, indem es offene Geschenkideen mit einem passenden
+  anstehenden Countdown (Namens-Match, ≤30 T) zu EINEM handlungsstarken Signal verbindet
+  („Anna: Geburtstag in 3 Tagen — Du hast schon eine Idee: Buch", prio hoch bei ≤3 T). 3 neue Vitest-
+  Tests. Verifiziert: tsc/oxlint 0, vitest 2542/2542, Build, E2E 132 Tabs/0 Exceptions, Playwright
+  (Geschenk „Anna" + Countdown „Geburtstag Anna" → Kombi-Signal mit Idee im Mitarbeiter).
 
 ## 7. Offen / bewusst NICHT gemacht
 

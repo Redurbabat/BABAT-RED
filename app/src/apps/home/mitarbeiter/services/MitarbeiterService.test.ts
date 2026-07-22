@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   countdownSignale, arbeitszeitSignal, geschenkeSignal, watchlistSignal,
   feiertagSignal, sortiereLage, begruessung,
+  offerteSignal, checklistenSignal, verbindungsSignale,
 } from "./MitarbeiterService";
 import type { Countdown } from "../../countdowns/services/CountdownService";
 import type { TagEintrag } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
 import type { Geschenk } from "../../geschenke/services/GeschenkService";
 import type { Eintrag } from "../../watchlist/services/WatchlistService";
+import type { Entwurf } from "../../../projects/offerte/services/OfferteService";
+import type { Checkliste } from "../../../projects/checklisten/services/ChecklistService";
 
 const H = "2026-07-22";
 const cd = (id: string, datum: string): Countdown => ({ id, titel: id, datum, emoji: "🎯" });
@@ -64,5 +67,42 @@ describe("MitarbeiterService", () => {
   it("begruessung nach Tageszeit", () => {
     expect(begruessung(8)).toBe("Guten Morgen!");
     expect(begruessung(20)).toBe("Guten Abend!");
+  });
+
+  it("offerteSignal nur bei Positionen, mit Brutto", () => {
+    const leer: Entwurf = { kunde: "", titel: "", satz: 8.1, positionen: [] };
+    expect(offerteSignal(leer)).toBeNull();
+    const voll: Entwurf = { kunde: "Muster AG", titel: "Küche", satz: 8.1, positionen: [{ id: "p", bezeichnung: "Arbeit", menge: 10, einzelpreis: 100 }] };
+    const sig = offerteSignal(voll)!;
+    expect(sig.titel).toContain("Küche");
+    expect(sig.detail).toContain("Muster AG");
+    expect(sig.detail).toContain("1"); // 1081.00
+  });
+
+  it("checklistenSignal wählt die am weitesten fortgeschrittene angefangene Liste", () => {
+    const listen: Checkliste[] = [
+      { id: "a", name: "Fertig", emoji: "✅", items: [{ id: "1", text: "x", done: true }] }, // 100% -> ignoriert
+      { id: "b", name: "Baustelle", emoji: "🏗", items: [{ id: "1", text: "x", done: true }, { id: "2", text: "y", done: false }] }, // 50%
+      { id: "c", name: "Leer", emoji: "📋", items: [] }, // ignoriert
+    ];
+    const sig = checklistenSignal(listen)!;
+    expect(sig.titel).toContain("Baustelle");
+    expect(sig.titel).toContain("50%");
+    expect(checklistenSignal([])).toBeNull();
+  });
+
+  it("verbindungsSignale verknüpft offene Geschenkidee mit passendem Countdown", () => {
+    const geschenke: Geschenk[] = [
+      { id: "g1", person: "Anna", idee: "Buch", anlass: "Geburtstag", budget: 40, erledigt: false },
+      { id: "g2", person: "Ben", idee: "Socken", anlass: "", budget: 10, erledigt: true }, // erledigt -> raus
+    ];
+    const cds: Countdown[] = [{ id: "c1", titel: "Geburtstag Anna", datum: "2026-07-25", emoji: "🎂" }];
+    const sig = verbindungsSignale(geschenke, cds, H);
+    expect(sig).toHaveLength(1);
+    expect(sig[0].titel).toContain("Anna");
+    expect(sig[0].detail).toContain("Buch");
+    expect(sig[0].prio).toBeLessThanOrEqual(6);
+    // ohne passenden Countdown -> nichts
+    expect(verbindungsSignale(geschenke, [{ id: "x", titel: "Ferien", datum: "2026-07-25", emoji: "✈️" }], H)).toHaveLength(0);
   });
 });

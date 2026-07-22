@@ -3,6 +3,8 @@ import { tageBis, type Countdown } from "../../countdowns/services/CountdownServ
 import { nettoMinuten, wocheNetto, ueberzeitMinuten, formatDiff, type TagEintrag } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
 import { summeBudget, type Geschenk } from "../../geschenke/services/GeschenkService";
 import type { Eintrag } from "../../watchlist/services/WatchlistService";
+import { zwischensumme, brutto, type Entwurf } from "../../../projects/offerte/services/OfferteService";
+import { fortschritt, type Checkliste } from "../../../projects/checklisten/services/ChecklistService";
 
 /* ============================================================
  * 🤝 RED Mitarbeiter — Wahrnehmung über die NEUEN Bereiche.
@@ -81,6 +83,59 @@ export function feiertagSignal(feiertage: { name: string; datum: string }[], heu
     titel: `${naechster.name} ${wann}`, detail: naechster.datum,
     zielTab: "feiertage", prio: naechster.t <= 3 ? 4 : 7,
   };
+}
+
+/** Offerte-Entwurf mit Positionen → bereit zum Senden/Drucken. */
+export function offerteSignal(entwurf: Entwurf): Entdeckung | null {
+  if (!entwurf.positionen.length) return null;
+  const netto = zwischensumme(entwurf.positionen);
+  return {
+    typ: "business", icon: "🧾",
+    titel: `Offerte ${entwurf.titel?.trim() || "(Entwurf)"} bereit`,
+    detail: `${entwurf.kunde?.trim() ? `${entwurf.kunde.trim()} · ` : ""}Brutto CHF ${brutto(netto, entwurf.satz).toLocaleString("de-CH", { maximumFractionDigits: 2 })}`,
+    zielTab: "offerte", prio: 7,
+  };
+}
+
+/** Angefangene Checkliste (teilweise erledigt) → dranbleiben. */
+export function checklistenSignal(listen: Checkliste[]): Entdeckung | null {
+  let best: { l: Checkliste; prozent: number } | null = null;
+  for (const l of listen) {
+    const fs = fortschritt(l);
+    if (fs.gesamt === 0 || fs.erledigt === 0 || fs.erledigt >= fs.gesamt) continue;
+    if (!best || fs.prozent > best.prozent) best = { l, prozent: fs.prozent };
+  }
+  if (!best) return null;
+  return {
+    typ: "statistik", icon: best.l.emoji || "📋",
+    titel: `Checkliste „${best.l.name}" zu ${best.prozent}%`,
+    detail: "noch nicht fertig — dranbleiben?", zielTab: "checklisten", prio: 8,
+  };
+}
+
+/** Kollegen-Denken: verbindet offene Geschenkideen mit passenden anstehenden
+ * Countdowns (Namens-Match) → ein handlungsstarkes Kombi-Signal. */
+export function verbindungsSignale(geschenke: Geschenk[], countdowns: Countdown[], heute: string): Entdeckung[] {
+  const out: Entdeckung[] = [];
+  for (const g of geschenke) {
+    if (g.erledigt || !g.person.trim()) continue;
+    const name = g.person.trim().toLowerCase();
+    let best: { t: number; c: Countdown } | null = null;
+    for (const c of countdowns) {
+      const t = tageBis(c.datum, heute);
+      if (isNaN(t) || t < 0 || t > 30) continue;
+      if (c.titel.toLowerCase().includes(name)) { if (!best || t < best.t) best = { t, c }; }
+    }
+    if (!best) continue;
+    const wann = best.t === 0 ? "heute" : best.t === 1 ? "morgen" : `in ${best.t} Tagen`;
+    out.push({
+      typ: "person", icon: "🎁",
+      titel: `${g.person}: ${(g.anlass.trim() || best.c.titel)} ${wann}`,
+      detail: `Du hast schon eine Idee: ${g.idee}`,
+      zielTab: "geschenke", prio: best.t <= 3 ? 3 : 6,
+    });
+  }
+  return out;
 }
 
 /** Alle Signale nach Priorität sortieren (kleiner = wichtiger, stabil). */
