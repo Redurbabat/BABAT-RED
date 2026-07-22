@@ -626,8 +626,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   heute fand"** UND **RED Mitarbeiter** (der jetzt nur noch `sichtbareEntdeckungen` nutzt — keine
   Doppel-Merge mehr). ⚠️ Verifiziert per Playwright: gesetzter Countdown erscheint in Discover UND
   Dashboard; Feiertag-Signal ebenso. 3 neue Wächter-Tests (BereichsSignale.test.ts). tsc/oxlint 0,
-  vitest 2539/2539, Build ok, E2E 132 Tabs/0 Exceptions. ⚠️ Nächster Schritt: optionale KI-Veredelung
-  des Briefings über den `kiChat`-Choke-Point (ohne KI voll nutzbar).
+  vitest 2539/2539, Build ok, E2E 132 Tabs/0 Exceptions.
+  **Intelligenz-Schicht Schritt 3 „RED fragen" (sw v279):** Optionale KI-Veredelung im Mitarbeiter —
+  Button „🤖 RED nach dem Tag fragen" schickt NUR die (bereits nicht-privaten) Signal-Titel als
+  Kurz-Prompt an `ollamaEinzelAnfrage` (→ kiChat-Choke-Point, Ops-Trace greift) und zeigt eine
+  freundliche 2–3-Satz-Kollegen-Zusammenfassung + EINEN Vorschlag. Ehrlicher Fallback ohne KI
+  („richte im RED-AI-Panel einen Anbieter ein — Übersicht funktioniert auch ganz ohne KI"). KI selbst
+  ist hier nicht testbar → UI+Verdrahtung+Fallback verifiziert (Playwright: Button da, Klick ohne KI
+  zeigt Fallback, 0 Fehler). tsc/oxlint 0, Build ok, E2E 132 Tabs/0 Exceptions.
 
 ## 7. Offen / bewusst NICHT gemacht
 
