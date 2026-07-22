@@ -14,3 +14,12 @@
  * ============================================================ */
 export { heutePlan } from "../apps/learning/lexis/services/LexisService";
 export { budgetUebersicht } from "../apps/finance/budget/services/BudgetService";
+
+import type { DB } from "../database/schema";
+import { sichtbareEntdeckungen } from "../apps/home/discover/services/DiscoverService";
+
+/** Anzahl dringender RED-Signale (prio ≤ 2) — Badge am „RED Mitarbeiter".
+ * Macht RED-Wahrnehmung von überall in der Nav sichtbar. */
+export function dringendeSignale(db: DB): number {
+  return sichtbareEntdeckungen(db).filter((e) => e.prio <= 2).length;
+}

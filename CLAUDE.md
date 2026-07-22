@@ -648,6 +648,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ≤14 T) OHNE passende offene Geschenkidee → proaktiver Vorschlag „… — noch keine Geschenkidee, jetzt
   planen?" (zielTab geschenke). Komplementär zu verbindungsSignale (feuert wenn Idee da ist), kein
   Doppel-Signal. 1 neuer Vitest-Test. Verifiziert: tsc/oxlint 0, vitest 2543/2543, Build, E2E 132/0.
+  **Intelligenz-Schicht Schritt 6 „RED tippt von überall auf die Schulter" (sw v282):** Der „RED
+  Mitarbeiter"-Nav-Eintrag bekommt ein **Live-Badge** mit der Anzahl dringender Signale (prio ≤ 2) —
+  `dringendeSignale(db)` in `navigationBadges.ts` (dem lazy-Chunk, damit DiscoverService NICHT in den
+  Boot-Chunk zieht — Muster heutePlan/budgetUebersicht), verdrahtet über `badgeFns` wie die 4
+  bestehenden Badges. So ist RED-Dringlichkeit von überall in der Nav sichtbar (= Website
+  intelligenter). ⚠️ Badge-Logik per Temp-Test verifiziert (2 heutige Countdowns → Badge ≥ 2),
+  Rendering = bewährtes Badge-Muster. tsc/oxlint 0 (nur bekannte fast-refresh-Warnungen), Build,
+  E2E 132/0. Damit „RED als Mitarbeiter": 6 Schritte (Hub · Durchdringung · KI-fragen · Kollegen-
+  Denken/Verbindungen · Lücken · Nav-Badge).
 
 ## 7. Offen / bewusst NICHT gemacht
 

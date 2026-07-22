@@ -9,10 +9,12 @@ import { iso } from "../utils/date";
 const badgeFns: {
   heutePlan?: typeof import("./navigationBadges").heutePlan;
   budgetUebersicht?: typeof import("./navigationBadges").budgetUebersicht;
+  dringendeSignale?: typeof import("./navigationBadges").dringendeSignale;
 } = {};
 void import("./navigationBadges").then((m) => {
   badgeFns.heutePlan = m.heutePlan;
   badgeFns.budgetUebersicht = m.budgetUebersicht;
+  badgeFns.dringendeSignale = m.dringendeSignale;
   if (typeof window !== "undefined") window.dispatchEvent(new Event("red-badges"));
 }).catch(() => { /* Badges sind Komfort — die Nav läuft auch ohne */ });
 
@@ -49,7 +51,7 @@ export const DOMAINS: NavDomain[] = [
     id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#c9a76a", tone: "Dein Start",
     module: [
       { tab: "dashboard", label: "Dashboard", icon: "🏠" },
-      { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝" },
+      { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝", badge: (db) => badgeFns.dringendeSignale?.(db) ?? 0 },
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
       { tab: "kompass", label: "Kompass", icon: "🧭" },
       { tab: "countdowns", label: "Countdowns", icon: "📅" },
