@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-CNC7AqOf.js";import{r as t}from"./LexisService-CEKl6pfi.js";import{a as n}from"./BudgetService-B0shXiDd.js";import{r}from"./DiscoverService-WXLq4RMi.js";var i=e({budgetUebersicht:()=>n,dringendeSignale:()=>a,heutePlan:()=>t});function a(e){return r(e).filter(e=>e.prio<=2).length}export{i as t};

@@ -664,6 +664,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `import()` in einem `open`-Effekt in State `redSignals` geladen (Muster navigationBadges); Boot-Chunk
   bleibt bei ~275 kB. Verifiziert: tsc/oxlint 0, Build (index 274→275 kB, nicht 363), E2E 132 Tabs/0,
   Playwright (⌘K zeigt „RED empfiehlt · Kundentermin"). Damit 7 Intelligenz-Schritte.
+  **Intelligenz-Schicht Schritt 8 „Zeit-sensible Sidebar" (sw v284):** Der zeit-kritische **Countdowns**-
+  Nav-Eintrag bekommt ein Badge mit der Anzahl bald fälliger Ereignisse (≤7 T) — `countdownsBald()` im
+  lazy Badge-Chunk (CountdownService ist leicht → kein Boot-Bloat, Chunk bleibt 275 kB), verdrahtet über
+  `badgeFns`. Zero-arg-Badge `() => badgeFns.countdownsBald?.()` ist gegen `(db)=>number` zuweisbar
+  (Kontravarianz). 2 Vitest-Tests (countdownsBald zählt nur [0,7] T). Verifiziert: tsc/oxlint 0, Build,
+  E2E 132/0.
 
 ## 7. Offen / bewusst NICHT gemacht
 

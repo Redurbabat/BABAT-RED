@@ -10,11 +10,13 @@ const badgeFns: {
   heutePlan?: typeof import("./navigationBadges").heutePlan;
   budgetUebersicht?: typeof import("./navigationBadges").budgetUebersicht;
   dringendeSignale?: typeof import("./navigationBadges").dringendeSignale;
+  countdownsBald?: typeof import("./navigationBadges").countdownsBald;
 } = {};
 void import("./navigationBadges").then((m) => {
   badgeFns.heutePlan = m.heutePlan;
   badgeFns.budgetUebersicht = m.budgetUebersicht;
   badgeFns.dringendeSignale = m.dringendeSignale;
+  badgeFns.countdownsBald = m.countdownsBald;
   if (typeof window !== "undefined") window.dispatchEvent(new Event("red-badges"));
 }).catch(() => { /* Badges sind Komfort — die Nav läuft auch ohne */ });
 
@@ -54,7 +56,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝", badge: (db) => badgeFns.dringendeSignale?.(db) ?? 0 },
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
       { tab: "kompass", label: "Kompass", icon: "🧭" },
-      { tab: "countdowns", label: "Countdowns", icon: "📅" },
+      { tab: "countdowns", label: "Countdowns", icon: "📅", badge: () => badgeFns.countdownsBald?.() ?? 0 },
       { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
       { tab: "geschenke", label: "Geschenke", icon: "🎁" },
       { tab: "watchlist", label: "Watchlist", icon: "🎬" },
