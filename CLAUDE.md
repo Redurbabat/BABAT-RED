@@ -504,6 +504,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Finanzberatung. Verifiziert: tsc/oxlint 0, vitest 2163/2163, Build ok, E2E-Smoke 107 Tabs/0 Exc.
   ⚠️ **15 neue Bereiche total** (10× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 📐 RED Geometrie (sw v270): Geometrie-Rechner** (`apps/tools/geometrie/`, Tab
+  `geometrie`, tools-Domäne — Bezug Ausmessen/Baustelle). `GeometrieService.ts` = reine Formeln:
+  rechteck/kreis/dreieck (Heron + rechtwinklig-Erkennung, Dreiecksungleichung-Guard)/trapez,
+  pythagoras (fehlende Seite, Hypotenuse-Guard), quader/zylinder (Volumen+Oberfläche), r2-Runden.
+  `RedGeometrie.tsx` = 7 Formen-Modi → Fläche/Umfang/Volumen/Pythagoras. 6-Punkt-Verdrahtung +
+  `workshop/geometrie`. 7 Vitest-Tests (3-4-5-Dreieck, Pi-Werte, Pythagoras invers). Verifiziert:
+  tsc/oxlint 0, vitest 2170/2170, Build ok, E2E-Smoke 108 Tabs/0 Exceptions.
+  ⚠️ **16 neue Bereiche total** (11× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

@@ -263,6 +263,7 @@ const VALID_TABS: TabId[] = [
   "umrechner",
   "kopfrechnen",
   "zeitzonen",
+  "geometrie",
   "inventar",
   "challenges",
   "lifegps",

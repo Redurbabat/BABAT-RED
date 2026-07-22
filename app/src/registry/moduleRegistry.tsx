@@ -169,6 +169,7 @@ const RedKopfrechnen = lazy(() => import("../apps/tools/kopfrechnen/RedKopfrechn
 const RedZeitzonen = lazy(() => import("../apps/tools/zeitzonen/RedZeitzonen").then((m) => ({ default: m.RedZeitzonen })));
 const RedChecklisten = lazy(() => import("../apps/projects/checklisten/RedChecklisten").then((m) => ({ default: m.RedChecklisten })));
 const RedSparziel = lazy(() => import("../apps/finance/sparziel/RedSparziel").then((m) => ({ default: m.RedSparziel })));
+const RedGeometrie = lazy(() => import("../apps/tools/geometrie/RedGeometrie").then((m) => ({ default: m.RedGeometrie })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -327,6 +328,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   zeitzonen: () => <RedZeitzonen />,
   checklisten: () => <RedChecklisten />,
   sparziel: () => <RedSparziel />,
+  geometrie: () => <RedGeometrie />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,
