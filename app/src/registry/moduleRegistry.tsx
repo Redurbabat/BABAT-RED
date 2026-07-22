@@ -188,6 +188,11 @@ const RedKraftrechner = lazy(() => import("../apps/health/kraftrechner/RedKraftr
 const RedGeschenke = lazy(() => import("../apps/home/geschenke/RedGeschenke").then((m) => ({ default: m.RedGeschenke })));
 const RedWatchlist = lazy(() => import("../apps/home/watchlist/RedWatchlist").then((m) => ({ default: m.RedWatchlist })));
 const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
+const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
+const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
+const RedPromille = lazy(() => import("../apps/health/promille/RedPromille").then((m) => ({ default: m.RedPromille })));
+const RedSchlafrechner = lazy(() => import("../apps/health/schlafrechner/RedSchlafrechner").then((m) => ({ default: m.RedSchlafrechner })));
+const RedFeiertage = lazy(() => import("../apps/home/feiertage/RedFeiertage").then((m) => ({ default: m.RedFeiertage })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -365,6 +370,11 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   geschenke: () => <RedGeschenke />,
   watchlist: () => <RedWatchlist />,
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
+  iban: () => <RedIban />,
+  dart: () => <RedDart />,
+  promille: () => <RedPromille />,
+  schlafrechner: () => <RedSchlafrechner />,
+  feiertage: () => <RedFeiertage />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

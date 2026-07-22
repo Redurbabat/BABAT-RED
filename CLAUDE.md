@@ -586,6 +586,22 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Navigation nutzen (nicht location.hash hart verdrahten).
   ⚠️ **34 neue Bereiche total** (24× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 5 „Nützliche Bereiche, 3 Domänen" (sw v276, Workflow `red-useful-batch`):**
+  5 Bereiche parallel, zentral integriert: 🔢 **IBAN-Prüfer** (`iban`, **tools**, REIN: mod-97
+  iterativ/formatiere/land — CH/DE verifiziert) · 🍺 **Promille-Rechner** (`promille`, **health**,
+  REIN: Widmark alkoholGramm/promille/promilleNach [0.15‰/h]/abbauZeit — mit klarem „nur informativ,
+  nicht fürs Fahren"-Hinweis) · 📅 **Feiertage** (`feiertage`, **home**, REIN: ostern [Meeus] +
+  Schweizer Feste/bewegliche — 2026/2024 verifiziert) · 🌙 **Schlafrechner** (`schlafrechner`,
+  **health**, REIN: 90-Min-Zyklen, weckzeiten/schlafenGehen) · 🎯 **Dart-Zähler** (`dart`, **tools**,
+  redOs.dart: neuesSpiel/istBust/wirf/gewinner/checkoutMoeglich — X01 301/501). Je 6-Punkt-
+  Verdrahtung; iban+dart auch in den Werkzeugkasten-Katalog aufgenommen. **87 neue Vitest-Tests**
+  (19/20/12/16/20) + unabhängige Gegenprüfung grün. Verifiziert: tsc/oxlint 0, **vitest 2529/2529**,
+  Build ok, **E2E-Smoke 131 Tabs/0 Exceptions**.
+  ⚠️ **39 neue Bereiche total** (26× tools, 4× health, 5× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  ⚠️ **Nutzer-Auftrag 2026-07-22: „mache alle RED intelligenter wie ein Mitarbeiter"** — nächste
+  Richtung: Intelligenz-Schicht, die über ALLE (auch neue) Bereiche wahrnimmt und proaktiv wie ein
+  Kollege hilft (aufbauend auf Discover/Twin/Reasoning, rein lokal/deterministisch, KI optional).
 
 ## 7. Offen / bewusst NICHT gemacht
 

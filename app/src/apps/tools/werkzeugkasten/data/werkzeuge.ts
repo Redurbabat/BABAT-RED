@@ -38,6 +38,7 @@ export const WERKZEUG_KATEGORIEN: WerkzeugKategorie[] = [
     { tab: "zufall", icon: "🎲", label: "Zufall & Entscheider", beschreibung: "Würfel, Münze, Auslosen, Teams, Passwort" },
     { tab: "teiler", icon: "🧾", label: "Kosten-Teiler", beschreibung: "Gemeinsame Ausgaben fair aufteilen" },
     { tab: "jass", icon: "🃏", label: "Jass-Zähler", beschreibung: "Digitale Jasstafel bis zum Ziel" },
+    { tab: "dart", icon: "🎯", label: "Dart-Zähler", beschreibung: "X01 (301/501) für zwei Spieler mit Bust-Erkennung" },
   ] },
   { titel: "Musik & Kreativ", icon: "🎵", werkzeuge: [
     { tab: "metronom", icon: "🎼", label: "Metronom", beschreibung: "Takt halten mit BPM, Taktart, Tap-Tempo" },
@@ -46,6 +47,7 @@ export const WERKZEUG_KATEGORIEN: WerkzeugKategorie[] = [
   ] },
   { titel: "Sicherheit", icon: "🔐", werkzeuge: [
     { tab: "passwortpruefer", icon: "🔐", label: "Passwort-Prüfer", beschreibung: "Stärke & Entropie schätzen, Passphrasen erzeugen" },
+    { tab: "iban", icon: "🔢", label: "IBAN-Prüfer", beschreibung: "IBAN-Prüfsumme, Formatierung und Land erkennen" },
   ] },
 ];
 

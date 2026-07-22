@@ -203,6 +203,8 @@ export type TabId =
   | "wohlprivat"
   | "atem"
   | "kraftrechner"
+  | "promille"
+  | "schlafrechner"
   | "sicherheit"
   | "aichat"
   | "aimax"
@@ -218,6 +220,7 @@ export type TabId =
   | "lesezeichen"
   | "geschenke"
   | "watchlist"
+  | "feiertage"
   | "unterwegs"
   | "homemehr"
   | "planung"
@@ -267,6 +270,8 @@ export type TabId =
   | "textbausteine"
   | "jass"
   | "werkzeugkasten"
+  | "iban"
+  | "dart"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -388,6 +393,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wohlprivat: "health",
   atem: "health",
   kraftrechner: "health",
+  promille: "health",
+  schlafrechner: "health",
   sicherheit: "health",
   aichat: "council",
   aimax: "council",
@@ -403,6 +410,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   lesezeichen: "dashboard",
   geschenke: "dashboard",
   watchlist: "dashboard",
+  feiertage: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
   planung: "projects",
@@ -494,6 +502,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   textbausteine: "workshop",
   jass: "workshop",
   werkzeugkasten: "workshop",
+  iban: "workshop",
+  dart: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
