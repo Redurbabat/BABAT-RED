@@ -409,6 +409,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Verifiziert: tsc/oxlint 0, vitest 2099/2099, Build ok, E2E-Smoke 97 Tabs/0 Exceptions.
   ⚠️ Damit 5 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer) — alle nur auf
   dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧾 RED Kosten-Teiler (sw v260): Ausgaben aufteilen** (`apps/tools/teiler/`,
+  Tab `teiler`, tools-Domäne). `SplitService.ts` = reine Funktionen: berechneSalden (in Rappen
+  gerechnet → keine Float-Drift, Restrappen fair verteilt), settleUp (minimaler Ausgleich,
+  greedy Schuldner↔Gläubiger, deterministisch sortiert), zusammenfassung. `RedTeiler.tsx` =
+  Personen + Ausgaben (Titel/Betrag/Zahler/Beteiligte) hinzufügen → Salden & „wer zahlt wem"
+  live. Zustand nur lokal (ephemeral, kein Speicher). 6-Punkt-Verdrahtung + `workshop/teiler`.
+  6 Vitest-Tests (Rappen-Verteilung, Teil-Beteiligung, Ausgleich = 0). Verifiziert: tsc/oxlint 0,
+  vitest 2105/2105, Build ok, E2E-Smoke 98 Tabs/0 Exceptions.
+  ⚠️ 6 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer · Kosten-Teiler),
+  alle nur auf dem Branch — KEIN Merge nach `main` bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

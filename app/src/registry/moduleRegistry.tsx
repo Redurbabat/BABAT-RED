@@ -159,6 +159,7 @@ const RedZufall = lazy(() => import("../apps/tools/zufall/RedZufall").then((m) =
 const RedText = lazy(() => import("../apps/tools/text/RedText").then((m) => ({ default: m.RedText })));
 const RedFarben = lazy(() => import("../apps/tools/farben/RedFarben").then((m) => ({ default: m.RedFarben })));
 const RedTimer = lazy(() => import("../apps/tools/timer/RedTimer").then((m) => ({ default: m.RedTimer })));
+const RedTeiler = lazy(() => import("../apps/tools/teiler/RedTeiler").then((m) => ({ default: m.RedTeiler })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -307,6 +308,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   texttools: () => <RedText />,
   farben: () => <RedFarben />,
   timer: () => <RedTimer />,
+  teiler: () => <RedTeiler />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,
