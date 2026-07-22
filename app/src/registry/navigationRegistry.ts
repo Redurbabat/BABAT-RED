@@ -199,6 +199,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finance", label: "Übersicht", icon: "💰" },
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
+      { tab: "sparziel", label: "Sparziel", icon: "🎯" },
       { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
       { tab: "budget", label: "Budget", icon: "🧧",
         /* 500er #266: Ampel — Anzahl Kategorien über 100 % des Monats-Budgets */

@@ -495,6 +495,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ⚠️ **14 neue Bereiche total** (10× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen·
   Umrechner·Kopfrechnen·Zeitzonen; 1× health Atem; 1× home Countdowns; 2× projects Arbeitszeit+
   Checklisten) — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis Nutzer-Ansage.
+  **Neuer Bereich 💰 RED Sparziel (sw v269): Sparziel-Rechner** (`apps/finance/sparziel/`, Tab
+  `sparziel`, **finance-Domäne**). `SparzielService.ts` = reine Finanz-Formeln (monatliche
+  Verzinsung): endkapital (FV Start + Rentenbarwert), rateFuerZiel (invers, 0 wenn Start reicht),
+  monateBisZiel (Simulation, Deckel 100 J), eingezahlt, chf, dauerText. `RedSparziel.tsx` = 3 Modi
+  (nötige Rate · Endkapital · Dauer) mit Zinsertrag-Ausweis. 6-Punkt-Verdrahtung + `finance/sparziel`.
+  7 Vitest-Tests (Formeln invers verifiziert). ⚠️ Vereinfacht (keine Steuern/Gebühren) — keine
+  Finanzberatung. Verifiziert: tsc/oxlint 0, vitest 2163/2163, Build ok, E2E-Smoke 107 Tabs/0 Exc.
+  ⚠️ **15 neue Bereiche total** (10× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

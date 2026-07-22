@@ -94,6 +94,7 @@ export type TabId =
   | "lernen"
   | "finanzen"
   | "investai"
+  | "sparziel"
   | "wissen"
   | "redai"
   | "dokumente"
@@ -320,6 +321,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   realm: "dashboard",
   finanzen: "finance",
   finance: "finance",
+  sparziel: "finance",
   investai: "finance",
   statistik: "finance",
   wissen: "knowledge",
