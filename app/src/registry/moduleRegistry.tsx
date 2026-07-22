@@ -176,6 +176,10 @@ const RedDatum = lazy(() => import("../apps/tools/datum/RedDatum").then((m) => (
 const RedCodierer = lazy(() => import("../apps/tools/codierer/RedCodierer").then((m) => ({ default: m.RedCodierer })));
 const RedMassstab = lazy(() => import("../apps/tools/massstab/RedMassstab").then((m) => ({ default: m.RedMassstab })));
 const RedMetronom = lazy(() => import("../apps/tools/metronom/RedMetronom").then((m) => ({ default: m.RedMetronom })));
+const RedBuchstabieren = lazy(() => import("../apps/tools/buchstabieren/RedBuchstabieren").then((m) => ({ default: m.RedBuchstabieren })));
+const RedKoordinaten = lazy(() => import("../apps/tools/koordinaten/RedKoordinaten").then((m) => ({ default: m.RedKoordinaten })));
+const RedPasswortPruefer = lazy(() => import("../apps/tools/passwortpruefer/RedPasswortPruefer").then((m) => ({ default: m.RedPasswortPruefer })));
+const RedNoten = lazy(() => import("../apps/tools/noten/RedNoten").then((m) => ({ default: m.RedNoten })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -341,6 +345,10 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   codierer: () => <RedCodierer />,
   massstab: () => <RedMassstab />,
   metronom: () => <RedMetronom />,
+  buchstabieren: () => <RedBuchstabieren />,
+  koordinaten: () => <RedKoordinaten />,
+  passwortpruefer: () => <RedPasswortPruefer />,
+  noten: () => <RedNoten />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

@@ -533,6 +533,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   2283/2283**, Build ok, **E2E-Smoke 114 Tabs/0 Exceptions**.
   ⚠️ **22 neue Bereiche total** (17× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 2 „4 Werkzeug-Bereiche parallel" (sw v272, Workflow `red-tools-batch-2`):**
+  4 weitere tools-Bereiche parallel entworfen (isolierte Dateien), zentral integriert + verifiziert:
+  🔤 **Buchstabieren** (`buchstabieren`, textZuNato/textZuDeutsch, NATO- + deutsches Alphabet A–Z/0–9;
+  ⚠️ „ss".toUpperCase()="SS" gefixt) · 🗺 **Koordinaten** (`koordinaten`, ddZuDms/dmsZuDd [S/W negativ]/
+  distanzKm [Haversine R=6371]/fmt, 60'-Overflow-Guard) · 🔐 **Passwort-Prüfer** (`passwortpruefer`,
+  zeichenraum/entropieBits [Länge×log2(Pool)]/staerke [Stufe 0–4 + Knackdauer-Text]/passphrase
+  [48-Wörter-Liste, rng injizierbar, [3,8] geklemmt] — Analyse+Diceware, ergänzt Zufall-Generator) ·
+  🎵 **Noten & Frequenz** (`noten`, noteZuFrequenz/frequenzZuNote [+Cent]/transponiere, 12-TET A4=440,
+  Ton-Playback via AudioContext). Je 6-Punkt-Verdrahtung. **66 neue Vitest-Tests** (14/15/14/23) +
+  unabhängige Gegenprüfung (selbst gerechnete Sollwerte, temporär) grün. Verifiziert: tsc/oxlint 0,
+  **vitest 2349/2349**, Build ok, **E2E-Smoke 118 Tabs/0 Exceptions**.
+  ⚠️ **26 neue Bereiche total** (21× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
