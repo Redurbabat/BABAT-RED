@@ -560,6 +560,18 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   **vitest 2391/2391**, Build ok, **E2E-Smoke 121 Tabs/0 Exceptions**.
   ⚠️ **29 neue Bereiche total** (22× tools, 1× health, 2× home, 3× projects, 1× finance) — alle nur
   auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 4 „Kontext-Bereiche, 3 Domänen" (sw v274, Workflow `red-context-batch`):**
+  4 Bereiche parallel (isolierte Dateien), zentral integriert: 🃏 **Jass-Zähler** (`jass`, **tools**,
+  redOs.jass: summe/fuehrend/gewinner/rundeHinzu [NaN/neg→0]/letzteEntferne/neuesSpiel — digitale
+  Jasstafel, Ziel 1000/2500) · 🏋️ **Kraft-Rechner** (`kraftrechner`, **health**, REIN ohne Speicher:
+  einRepMax [Epley/Brzycki]/prozentTabelle [100–50 %]/scheibenProSeite [greedy] — 1RM + Hantelscheiben) ·
+  🎁 **Geschenke-Planer** (`geschenke`, **home**, redOs.geschenke: CRUD/toggleErledigt/summeBudget
+  [offen/gesamt]) · 🎬 **Watchlist** (`watchlist`, **home**, redOs.watchlist: CRUD/setzeStatus/
+  setzeBewertung [0–5 geklemmt]/filter — Filme & Serien). Je 6-Punkt-Verdrahtung über die jeweilige
+  Domäne. **48 neue Vitest-Tests** (13/17/6/12) + unabhängige Gegenprüfung grün. Verifiziert:
+  tsc/oxlint 0, **vitest 2439/2439**, Build ok, **E2E-Smoke 125 Tabs/0 Exceptions**.
+  ⚠️ **33 neue Bereiche total** (23× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 
