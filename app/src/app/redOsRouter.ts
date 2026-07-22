@@ -233,6 +233,7 @@ const VALID_TABS: TabId[] = [
   "planung",
   "vorhaben",
   "arbeitszeit",
+  "checklisten",
   "haushalt",
   "routinen",
   "werkstaetten",

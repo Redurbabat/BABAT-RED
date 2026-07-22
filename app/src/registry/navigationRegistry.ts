@@ -171,6 +171,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "vorhaben", label: "Vorhaben", icon: "🏗" },
       { tab: "haushalt", label: "Haushalt", icon: "🍽" },
       { tab: "arbeitszeit", label: "Arbeitszeit", icon: "🗓" },
+      { tab: "checklisten", label: "Checklisten", icon: "📋" },
       { tab: "routinen", label: "Routinen & Tagebuch", icon: "✅" },
       { tab: "ziele", label: "Ziele", icon: "🎯" , versteckt: true },
       { tab: "inventar", label: "Inventar", icon: "📦" , versteckt: true },

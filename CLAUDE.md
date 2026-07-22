@@ -484,6 +484,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   vitest 2149/2149, Build ok, E2E-Smoke 105 Tabs/0 Exceptions.
   ⚠️ 13 neue Bereiche total (10× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
   KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 📋 RED Checklisten (sw v268): wiederverwendbare Checklisten** (`apps/projects/
+  checklisten/`, Tab `checklisten`, projects-Domäne). `ChecklistService.ts` = reine Listen-Logik
+  (fortschritt, toggleItem/addItem/entferneItem/zuruecksetzen, addListe/ersetzeListe/entferneListe,
+  beispiele — Baustelle/Koffer-Vorlagen) + gerätelokaler Store (localStorage redOs.checklisten,
+  Erststart mit Vorlagen, Cap 50). `RedChecklisten.tsx` = Listen-Tabs, Fortschrittsbalken
+  (role=progressbar), abhaken, Zurücksetzen (Vorlage bleibt), Einträge/Listen CRUD. 6-Punkt-
+  Verdrahtung + `projects/checklisten`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2156/2156,
+  Build ok, E2E-Smoke 106 Tabs/0 Exceptions.
+  ⚠️ **14 neue Bereiche total** (10× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen·
+  Umrechner·Kopfrechnen·Zeitzonen; 1× health Atem; 1× home Countdowns; 2× projects Arbeitszeit+
+  Checklisten) — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis Nutzer-Ansage.
 
 ## 7. Offen / bewusst NICHT gemacht
 

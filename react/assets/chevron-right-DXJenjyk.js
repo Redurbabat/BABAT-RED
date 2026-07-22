@@ -1,0 +1,1 @@
+import{Mi as e}from"./index-DSV2kDs5.js";var t=e(`ChevronRight`,[[`path`,{d:`m9 18 6-6-6-6`,key:`mthhwq`}]]);export{t};

@@ -218,6 +218,7 @@ export type TabId =
   | "planung"
   | "vorhaben"
   | "arbeitszeit"
+  | "checklisten"
   | "haushalt"
   | "routinen"
   | "werkstaetten"
@@ -382,6 +383,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   planung: "projects",
   vorhaben: "projects",
   arbeitszeit: "projects",
+  checklisten: "projects",
   haushalt: "projects",
   routinen: "projects",
   werkstaetten: "workshop",
