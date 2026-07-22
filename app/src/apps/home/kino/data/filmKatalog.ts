@@ -221,3 +221,19 @@ export const FILM_KATALOG: KatalogFilm[] = [
   { titel: "Fullmetal Alchemist: Brotherhood", jahr: 2009, typ: "serie", genre: "Animation" },
   { titel: "Planet Erde (Planet Earth)", jahr: 2006, typ: "serie", genre: "Doku" },
 ];
+
+export interface RegieGruppe { regie: string; filme: KatalogFilm[]; }
+
+/** Katalog nach Regisseur:in gruppieren (nur Titel mit Regie), sortiert
+ * nach Anzahl (viele zuerst), dann Name; Filme je Gruppe nach Jahr. */
+export function katalogNachRegisseur(katalog: KatalogFilm[] = FILM_KATALOG): RegieGruppe[] {
+  const map = new Map<string, KatalogFilm[]>();
+  for (const f of katalog) {
+    const r = (f.regie ?? "").trim();
+    if (!r) continue;
+    (map.get(r) ?? map.set(r, []).get(r)!).push(f);
+  }
+  return [...map.entries()]
+    .map(([regie, filme]) => ({ regie, filme: filme.slice().sort((a, b) => a.jahr - b.jahr || a.titel.localeCompare(b.titel, "de")) }))
+    .sort((a, b) => b.filme.length - a.filme.length || a.regie.localeCompare(b.regie, "de"));
+}

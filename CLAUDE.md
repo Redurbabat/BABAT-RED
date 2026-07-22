@@ -734,6 +734,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🎬 Regie"), Klick springt nach `kino`; self-hiding wenn nichts geplant. Liest den localStorage-Store
   (`leseKino()`), `useDB()` nur für Re-Render-Kopplung. Verifiziert: tsc/oxlint 0, Build ok, E2E 133
   Tabs/0 Exceptions, Playwright (geplanter „Dune" erscheint als Filmabend-Idee auf dem Dashboard).
+  **RED Kino „Regisseure"-Ansicht (sw v294):** dritte Ansicht neben Sammlung/Bestenliste — reine
+  `katalogNachRegisseur()` (filmKatalog) gruppiert die Katalog-Titel mit Regie nach Regisseur:in,
+  sortiert nach Anzahl (Mehrfach-Regie oben), Filme je Gruppe nach Jahr. UI: Suchfeld (Regisseur),
+  je Gruppe Kopf „🎬 Name · N Titel" + Titelliste mit „+ Liste". 1 neuer Vitest-Test (Gruppierung +
+  Sortier-Invarianten). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0
+  Exceptions, Playwright (102 Regie-Gruppen, Suche „Nolan" → 1 Gruppe, 0 Fehler). Damit „die besten
+  … nach Regisseur" vollständig browsebar.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

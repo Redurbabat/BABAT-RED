@@ -5,7 +5,7 @@ import {
   filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag,
   lese, speichere, type Film, type FilmTyp, type FilmStatus, type SortModus,
 } from "./services/KinoService";
-import { FILM_KATALOG } from "./data/filmKatalog";
+import { FILM_KATALOG, katalogNachRegisseur } from "./data/filmKatalog";
 
 /* ============================================================
  * 🎬 RED Kino — Film- & Serien-Sammlung (home-Domäne).
@@ -20,7 +20,8 @@ const GENRES_KATALOG = [...new Set(FILM_KATALOG.map((f) => f.genre))].sort((a, b
 let zaehler = 0;
 const neueId = () => `k_${Date.now().toString(36)}_${zaehler++}`;
 
-type Ansicht = "sammlung" | "bestenliste";
+type Ansicht = "sammlung" | "bestenliste" | "regie";
+const REGIE_GRUPPEN = katalogNachRegisseur();
 const chip = (aktiv: boolean): React.CSSProperties => ({ fontSize: 12.5, fontWeight: aktiv ? 800 : 400, padding: "3px 10px", borderRadius: 20, opacity: aktiv ? 1 : 0.7, outline: aktiv ? `1px solid ${AKZENT}` : "none" });
 
 export function RedKino() {
@@ -50,6 +51,7 @@ export function RedKino() {
   const [katGenre, setKatGenre] = useState("");
   const [katTyp, setKatTyp] = useState<"" | FilmTyp>("");
   const [katSuche, setKatSuche] = useState("");
+  const [regieSuche, setRegieSuche] = useState("");
 
   const stat = useMemo(() => statistik(list), [list]);
   const meineGenres = useMemo(() => genresAus(list), [list]);
@@ -65,6 +67,11 @@ export function RedKino() {
       (!s || `${f.titel} ${f.regie ?? ""}`.toLowerCase().includes(s)),
     );
   }, [katGenre, katTyp, katSuche]);
+
+  const regieSichtbar = useMemo(() => {
+    const s = regieSuche.trim().toLowerCase();
+    return s ? REGIE_GRUPPEN.filter((g) => g.regie.toLowerCase().includes(s)) : REGIE_GRUPPEN;
+  }, [regieSuche]);
 
   const addForm = () => {
     if (!fTitel.trim()) return;
@@ -101,6 +108,7 @@ export function RedKino() {
         <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
           <button onClick={() => setAnsicht("sammlung")} aria-pressed={ansicht === "sammlung"} style={{ fontWeight: ansicht === "sammlung" ? 800 : 400 }}>🎬 Meine Sammlung ({list.length})</button>
           <button onClick={() => setAnsicht("bestenliste")} aria-pressed={ansicht === "bestenliste"} style={{ fontWeight: ansicht === "bestenliste" ? 800 : 400 }}>🏆 Bestenliste ({FILM_KATALOG.length})</button>
+          <button onClick={() => setAnsicht("regie")} aria-pressed={ansicht === "regie"} style={{ fontWeight: ansicht === "regie" ? 800 : 400 }}>🎬 Regisseure ({REGIE_GRUPPEN.length})</button>
         </div>
 
         {ansicht === "sammlung" ? (
@@ -176,7 +184,7 @@ export function RedKino() {
               </div>
             )}
           </>
-        ) : (
+        ) : ansicht === "bestenliste" ? (
           <>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
               <input value={katSuche} onChange={(e) => setKatSuche(e.target.value)} aria-label="Bestenliste durchsuchen" placeholder="🔍 suchen" style={{ width: 150 }} />
@@ -204,6 +212,38 @@ export function RedKino() {
               })}
             </div>
             <div style={{ fontSize: 11, opacity: 0.5, marginTop: 10 }}>Kuratierte Auswahl bekannter, gefeierter Titel — kein vollständiges Verzeichnis. Du kannst jederzeit eigene ergänzen.</div>
+          </>
+        ) : (
+          <>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
+              <input value={regieSuche} onChange={(e) => setRegieSuche(e.target.value)} aria-label="Regisseur suchen" placeholder="🔍 Regisseur:in" style={{ width: 180 }} />
+              <span style={{ fontSize: 12, opacity: 0.6 }}>{regieSichtbar.length} Regisseur:innen · beste Titel je Person</span>
+            </div>
+            <div style={{ display: "grid", gap: 12 }}>
+              {regieSichtbar.map((g) => (
+                <div key={g.regie} className="wow-card" style={{ padding: 12 }}>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
+                    <strong style={{ fontSize: 15, color: AKZENT }}>🎬 {g.regie}</strong>
+                    <span style={{ fontSize: 12, opacity: 0.6 }}>{g.filme.length} Titel</span>
+                  </div>
+                  <div style={{ display: "grid", gap: 5 }}>
+                    {g.filme.map((f) => {
+                      const drin = schonInSammlung(list, f.titel, f.jahr);
+                      return (
+                        <div key={`${f.titel}-${f.jahr}`} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <span aria-hidden>{f.typ === "serie" ? "📺" : "🎞"}</span>
+                          <span style={{ flex: 1, minWidth: 0, fontSize: 13 }}>{f.titel} <span style={{ opacity: 0.55 }}>· {f.jahr} · {f.genre}</span></span>
+                          <button onClick={() => ausKatalog(f.titel, f.jahr, f.typ, f.genre, f.regie)} disabled={drin}
+                            aria-label={drin ? `${f.titel} ist schon in deiner Sammlung` : `${f.titel} zu meiner Liste`}
+                            style={{ fontSize: 12, opacity: drin ? 0.5 : 1 }}>{drin ? "✓ drin" : "+ Liste"}</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 11, opacity: 0.5, marginTop: 10 }}>Nach Regisseur:in gruppiert — Regie/Creator kanonisch, Auswahl kuratiert. Nur Katalog-Titel mit hinterlegter Regie.</div>
           </>
         )}
       </div>

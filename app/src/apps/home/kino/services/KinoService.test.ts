@@ -3,7 +3,7 @@ import {
   fuegeHinzu, entferne, setzeBewertung, setzeStatus, aktualisiere,
   filter, sortiere, genresAus, statistik, schonInSammlung, zufallsVorschlag, type Film,
 } from "./KinoService";
-import { FILM_KATALOG } from "../data/filmKatalog";
+import { FILM_KATALOG, katalogNachRegisseur } from "../data/filmKatalog";
 
 const mk = (id: string, p: Partial<Film> = {}): Film => ({
   id, titel: p.titel ?? `T${id}`, jahr: p.jahr ?? 2000, typ: p.typ ?? "film",
@@ -107,6 +107,21 @@ describe("Film-Katalog (Wächter)", () => {
   it("enthält sowohl Filme als auch Serien", () => {
     expect(FILM_KATALOG.some((f) => f.typ === "film")).toBe(true);
     expect(FILM_KATALOG.filter((f) => f.typ === "serie").length).toBeGreaterThanOrEqual(20);
+  });
+
+  it("katalogNachRegisseur gruppiert & sortiert nach Anzahl", () => {
+    const g = katalogNachRegisseur();
+    expect(g.length).toBeGreaterThanOrEqual(30);
+    // nach Anzahl absteigend sortiert
+    for (let i = 1; i < g.length; i++) expect(g[i - 1].filme.length).toBeGreaterThanOrEqual(g[i].filme.length);
+    // jede Gruppe hat einen Namen + mind. 1 Film, Filme je Gruppe nach Jahr aufsteigend
+    for (const gr of g) {
+      expect(gr.regie.trim().length).toBeGreaterThan(0);
+      expect(gr.filme.length).toBeGreaterThan(0);
+      for (let i = 1; i < gr.filme.length; i++) expect(gr.filme[i - 1].jahr).toBeLessThanOrEqual(gr.filme[i].jahr);
+    }
+    // Top-Regisseur hat mehrere Filme (z. B. Nolan/Spielberg/Kubrick)
+    expect(g[0].filme.length).toBeGreaterThanOrEqual(3);
   });
 
   it("die meisten Titel haben eine Regie-Angabe (nicht leer wenn gesetzt)", () => {
