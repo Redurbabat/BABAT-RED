@@ -419,6 +419,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   vitest 2105/2105, Build ok, E2E-Smoke 98 Tabs/0 Exceptions.
   ⚠️ 6 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer · Kosten-Teiler),
   alle nur auf dem Branch — KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧘 RED Atem (sw v261): geführte Atem-Übungen** (`apps/health/atem/`, Tab
+  `atem`, **health-Domäne** — Akzent Koralle #dd7f6e). `AtemService.ts` = reine Muster-/Phasen-
+  Logik: 5 Muster (Box 4-4-4-4, 4-7-8, Kohärenz 5-5, Energie 6-0-2, Tief 4-2-6), aktivePhasen
+  (0-Sek-Phasen raus), zyklusSekunden, gesamtSekunden, mmss, skalaZiel (Kreis-Ziel je Phase).
+  `RedAtem.tsx` = animierter Atem-Kreis (CSS-Transition = Phasendauer, reduced-motion-fest),
+  Phasen-Label + Countdown, Zyklus-Zähler, Timeout-Kette mit sauberen Cleanups. 6-Punkt-
+  Verdrahtung + `health/atem`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2112/2112,
+  Build ok, E2E-Smoke 99 Tabs/0 Exceptions. ⚠️ Weiter nur auf den Branch (kein Merge nach `main`).
 
 ## 7. Offen / bewusst NICHT gemacht
 

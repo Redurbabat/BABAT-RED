@@ -208,6 +208,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "health", label: "Übersicht", icon: "❤️" },
       { tab: "koerper", label: "Körper", icon: "🩺" },
       { tab: "wohlprivat", label: "Wohl & Privat", icon: "🌿" },
+      { tab: "atem", label: "Atem", icon: "🧘" },
       { tab: "sicherheit", label: "Notfall & Survival", icon: "🚨" },
       { tab: "gesundheit", label: "Gesundheit", icon: "🩺" , versteckt: true },
       { tab: "gym", label: "Gym", icon: "🏋️" , versteckt: true },

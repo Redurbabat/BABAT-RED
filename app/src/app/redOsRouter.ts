@@ -214,6 +214,7 @@ const VALID_TABS: TabId[] = [
   "lernwerkstatt",
   "gym",
   "koerper",
+  "atem",
   "wohlprivat",
   "sicherheit",
   "aichat",

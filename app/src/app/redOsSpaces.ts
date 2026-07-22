@@ -200,6 +200,7 @@ export type TabId =
   | "gym"
   | "koerper"
   | "wohlprivat"
+  | "atem"
   | "sicherheit"
   | "aichat"
   | "aimax"
@@ -357,6 +358,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   gym: "health",
   koerper: "health",
   wohlprivat: "health",
+  atem: "health",
   sicherheit: "health",
   aichat: "council",
   aimax: "council",
