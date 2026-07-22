@@ -12,6 +12,7 @@ import { alltagEntdeckungen } from "./AlltagInsights";
 import { mehrEntdeckungen } from "./MehrInsights";
 import { mehrEntdeckungen2 } from "./MehrInsights2";
 import { leseVerworfen, insightKey } from "./discoverVerworfen";
+import { neueBereichsSignale } from "./BereichsSignale";
 import type { Entdeckung } from "./entdeckungTypes";
 
 /* ============================================================
@@ -126,5 +127,9 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
  * baueEntdeckungen bleibt bewusst PURE (Tests) — der localStorage-Filter lebt nur hier. */
 export function sichtbareEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] {
   const verworfen = leseVerworfen(heute);
-  return baueEntdeckungen(db, heute).filter((e) => !verworfen.has(insightKey(e.typ, e.titel)));
+  // baueEntdeckungen bleibt PURE; die localStorage-Signale der neuen Bereiche
+  // kommen hier dazu (Muster wie der Verworfen-Filter) und sind ebenso verwerfbar.
+  return [...baueEntdeckungen(db, heute), ...neueBereichsSignale(heute)]
+    .filter((e) => !verworfen.has(insightKey(e.typ, e.titel)))
+    .sort((a, b) => a.prio - b.prio);
 }

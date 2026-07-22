@@ -614,9 +614,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Ausschluss geerbt (Discover meidet Tagebuch/Tresor/Intima). 6-Punkt-Verdrahtung + `dashboard/
   mitarbeiter`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2536/2536, Build ok, E2E-Smoke
   **132 Tabs**/0 Exceptions, Playwright (Briefing mit 5 Signalen aus Countdowns/Feiertage/Geschenke/
-  Watchlist; Klick „Nationalfeiertag" → #/dashboard/feiertage). ⚠️ Nächste Schritte der Schicht:
-  neue Signale auch in Discover/Dashboard einspeisen; optionale KI-Veredelung über `kiChat`.
-  ⚠️ **40 neue Bereiche total** — alle nur auf dem Branch, KEIN Merge nach `main` bis Nutzer-Ansage.
+  Watchlist; Klick „Nationalfeiertag" → #/dashboard/feiertage). ⚠️ **40 neue Bereiche total** —
+  alle nur auf dem Branch, KEIN Merge nach `main` bis Nutzer-Ansage.
+  **Intelligenz-Schicht Schritt 2 „Wahrnehmung durchdringt die ganze App" (sw v278):** Die neuen
+  Bereichs-Signale fließen jetzt ÜBERALL ein, wo RED schon Insights zeigt — nicht nur im Mitarbeiter-
+  Hub. Neue Glue-Datei `discover/services/BereichsSignale.ts` (`neueBereichsSignale(heute)`) liest die
+  gerätelokalen Stores (Countdowns/Arbeitszeit/Geschenke/Watchlist) + Feiertage und macht daraus
+  `Entdeckung`-Signale über die REINEN MitarbeiterService-Funktionen. `sichtbareEntdeckungen` (die
+  bewusste localStorage-Glue-Schicht — `baueEntdeckungen` bleibt PURE) spread't sie ein, verwerfbar +
+  nach Prio sortiert. Dadurch erscheinen sie automatisch in **RED Discover**, **Dashboard „Was RED
+  heute fand"** UND **RED Mitarbeiter** (der jetzt nur noch `sichtbareEntdeckungen` nutzt — keine
+  Doppel-Merge mehr). ⚠️ Verifiziert per Playwright: gesetzter Countdown erscheint in Discover UND
+  Dashboard; Feiertag-Signal ebenso. 3 neue Wächter-Tests (BereichsSignale.test.ts). tsc/oxlint 0,
+  vitest 2539/2539, Build ok, E2E 132 Tabs/0 Exceptions. ⚠️ Nächster Schritt: optionale KI-Veredelung
+  des Briefings über den `kiChat`-Choke-Point (ohne KI voll nutzbar).
 
 ## 7. Offen / bewusst NICHT gemacht
 

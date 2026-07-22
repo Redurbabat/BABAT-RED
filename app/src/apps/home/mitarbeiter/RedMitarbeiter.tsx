@@ -4,22 +4,14 @@ import { iso } from "../../../utils/date";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { Entdeckung } from "../discover/services/entdeckungTypes";
 import { sichtbareEntdeckungen } from "../discover/services/DiscoverService";
-import { lese as leseCountdowns } from "../countdowns/services/CountdownService";
-import { lese as leseArbeitszeit } from "../../projects/arbeitszeit/services/ArbeitszeitService";
-import { lese as leseGeschenke } from "../geschenke/services/GeschenkService";
-import { lese as leseWatchlist } from "../watchlist/services/WatchlistService";
-import { feiertage } from "../feiertage/services/FeiertageService";
-import {
-  countdownSignale, arbeitszeitSignal, geschenkeSignal, watchlistSignal,
-  feiertagSignal, sortiereLage, begruessung,
-} from "./services/MitarbeiterService";
+import { begruessung } from "./services/MitarbeiterService";
 
 /* ============================================================
  * 🤝 RED Mitarbeiter (neuer Bereich, home-Domäne).
- * RED als mitdenkender Kollege: verbindet die BESTEHENDE Insight-
- * Engine (sichtbareEntdeckungen) mit Signalen aus den NEUEN Bereichen
- * (Countdowns, Arbeitszeit, Geschenke, Watchlist, Feiertage) zu einem
- * priorisierten Briefing mit Ein-Klick-Sprung. Rein abgeleitet, lokal.
+ * RED als mitdenkender Kollege: EIN priorisiertes Briefing über die
+ * gesamte Insight-Lage. `sichtbareEntdeckungen` bündelt bereits die
+ * bestehende Intelligenz UND die Signale der neuen Bereiche (über
+ * BereichsSignale) — hier nur noch anzeigen + Ein-Klick-Sprung.
  * ============================================================ */
 
 const AKZENT = "#c9a76a";
@@ -28,16 +20,8 @@ export function RedMitarbeiter({ onNavigate }: { onNavigate?: (tab: TabId) => vo
   const [db] = useDB();
   const jetzt = new Date();
   const heute = iso(jetzt);
-  const jahr = jetzt.getFullYear();
 
-  // Bestehende Intelligenz + neue Bereichs-Signale zusammenführen (rein abgeleitet).
-  const neu: Entdeckung[] = [...countdownSignale(leseCountdowns(), heute)];
-  const az = arbeitszeitSignal(leseArbeitszeit(), 8.4); if (az) neu.push(az);
-  const g = geschenkeSignal(leseGeschenke()); if (g) neu.push(g);
-  const w = watchlistSignal(leseWatchlist()); if (w) neu.push(w);
-  const f = feiertagSignal([...feiertage(jahr), ...feiertage(jahr + 1)], heute); if (f) neu.push(f);
-
-  const lage = sortiereLage([...sichtbareEntdeckungen(db, heute), ...neu]);
+  const lage: Entdeckung[] = sichtbareEntdeckungen(db, heute);
   const dringend = lage.filter((e) => e.prio <= 2);
   const imBlick = lage.filter((e) => e.prio > 2);
 
