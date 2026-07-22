@@ -138,6 +138,28 @@ export function verbindungsSignale(geschenke: Geschenk[], countdowns: Countdown[
   return out;
 }
 
+const ANLASS_RE = /geburtstag|jubil|hochzeit|jahrestag|🎂|🎉|💍/i;
+/** Lücken-Wächter: naht ein Anlass-Countdown (≤14 T), ohne dass es dazu schon
+ * eine offene Geschenkidee gibt → freundlicher Vorschlag, eine zu planen. */
+export function geschenkLueckenSignale(countdowns: Countdown[], geschenke: Geschenk[], heute: string): Entdeckung[] {
+  const out: Entdeckung[] = [];
+  for (const c of countdowns) {
+    const t = tageBis(c.datum, heute);
+    if (isNaN(t) || t < 0 || t > 14) continue;
+    if (!ANLASS_RE.test(c.titel)) continue;
+    const titel = c.titel.toLowerCase();
+    const hatIdee = geschenke.some((g) => !g.erledigt && g.person.trim() && titel.includes(g.person.trim().toLowerCase()));
+    if (hatIdee) continue;
+    const wann = t === 0 ? "heute" : t === 1 ? "morgen" : `in ${t} Tagen`;
+    out.push({
+      typ: "luecke", icon: "🎁",
+      titel: `${c.titel} ${wann} — noch keine Geschenkidee`,
+      detail: "Jetzt eine planen?", zielTab: "geschenke", prio: t <= 3 ? 3 : 5,
+    });
+  }
+  return out;
+}
+
 /** Alle Signale nach Priorität sortieren (kleiner = wichtiger, stabil). */
 export function sortiereLage(signale: Entdeckung[]): Entdeckung[] {
   return signale.map((s, i) => ({ s, i })).sort((a, b) => a.s.prio - b.s.prio || a.i - b.i).map((x) => x.s);

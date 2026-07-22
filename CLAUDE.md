@@ -643,6 +643,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   („Anna: Geburtstag in 3 Tagen — Du hast schon eine Idee: Buch", prio hoch bei ≤3 T). 3 neue Vitest-
   Tests. Verifiziert: tsc/oxlint 0, vitest 2542/2542, Build, E2E 132 Tabs/0 Exceptions, Playwright
   (Geschenk „Anna" + Countdown „Geburtstag Anna" → Kombi-Signal mit Idee im Mitarbeiter).
+  **Intelligenz-Schicht Schritt 5 „Lücken bemerken" (sw v281):** `geschenkLueckenSignale` (rein,
+  in BereichsSignale) — naht ein Anlass-Countdown (Regex geburtstag/jubil/hochzeit/jahrestag/🎂🎉💍,
+  ≤14 T) OHNE passende offene Geschenkidee → proaktiver Vorschlag „… — noch keine Geschenkidee, jetzt
+  planen?" (zielTab geschenke). Komplementär zu verbindungsSignale (feuert wenn Idee da ist), kein
+  Doppel-Signal. 1 neuer Vitest-Test. Verifiziert: tsc/oxlint 0, vitest 2543/2543, Build, E2E 132/0.
 
 ## 7. Offen / bewusst NICHT gemacht
 

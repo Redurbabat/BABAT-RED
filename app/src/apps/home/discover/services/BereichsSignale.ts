@@ -1,7 +1,7 @@
 import type { Entdeckung } from "./entdeckungTypes";
 import {
   countdownSignale, arbeitszeitSignal, geschenkeSignal, watchlistSignal, feiertagSignal,
-  offerteSignal, checklistenSignal, verbindungsSignale,
+  offerteSignal, checklistenSignal, verbindungsSignale, geschenkLueckenSignale,
 } from "../../mitarbeiter/services/MitarbeiterService";
 import { lese as leseCountdowns } from "../../countdowns/services/CountdownService";
 import { lese as leseArbeitszeit } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
@@ -27,6 +27,7 @@ export function neueBereichsSignale(heute: string): Entdeckung[] {
     const geschenke = leseGeschenke();
     out.push(...countdownSignale(countdowns, heute));
     out.push(...verbindungsSignale(geschenke, countdowns, heute)); // Kollegen-Denken: Bereiche verknüpfen
+    out.push(...geschenkLueckenSignale(countdowns, geschenke, heute)); // proaktiv: Anlass ohne Geschenkidee
     const az = arbeitszeitSignal(leseArbeitszeit(), 8.4); if (az) out.push(az);
     const g = geschenkeSignal(geschenke); if (g) out.push(g);
     const w = watchlistSignal(leseWatchlist()); if (w) out.push(w);

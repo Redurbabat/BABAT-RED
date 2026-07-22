@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countdownSignale, arbeitszeitSignal, geschenkeSignal, watchlistSignal,
   feiertagSignal, sortiereLage, begruessung,
-  offerteSignal, checklistenSignal, verbindungsSignale,
+  offerteSignal, checklistenSignal, verbindungsSignale, geschenkLueckenSignale,
 } from "./MitarbeiterService";
 import type { Countdown } from "../../countdowns/services/CountdownService";
 import type { TagEintrag } from "../../../projects/arbeitszeit/services/ArbeitszeitService";
@@ -104,5 +104,19 @@ describe("MitarbeiterService", () => {
     expect(sig[0].prio).toBeLessThanOrEqual(6);
     // ohne passenden Countdown -> nichts
     expect(verbindungsSignale(geschenke, [{ id: "x", titel: "Ferien", datum: "2026-07-25", emoji: "✈️" }], H)).toHaveLength(0);
+  });
+
+  it("geschenkLueckenSignale: Anlass naht, aber keine Idee → Vorschlag", () => {
+    const cds: Countdown[] = [
+      { id: "1", titel: "Geburtstag Ben", datum: "2026-07-25", emoji: "🎂" }, // Anlass, keine Idee
+      { id: "2", titel: "Zahnarzt", datum: "2026-07-24", emoji: "🦷" },        // kein Anlass
+    ];
+    const luecke = geschenkLueckenSignale(cds, [], H);
+    expect(luecke).toHaveLength(1);
+    expect(luecke[0].titel).toContain("Geburtstag Ben");
+    expect(luecke[0].titel).toContain("keine Geschenkidee");
+    // hat schon eine Idee für Ben -> keine Lücke
+    const mitIdee: Geschenk[] = [{ id: "g", person: "Ben", idee: "Buch", anlass: "", budget: 0, erledigt: false }];
+    expect(geschenkLueckenSignale(cds, mitIdee, H)).toHaveLength(0);
   });
 });
