@@ -7,6 +7,7 @@ import { useDB } from "../hooks/useDB";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
+import type { Entdeckung } from "../apps/home/discover/services/entdeckungTypes";
 import { leseZuletztTabs } from "./zuletztTabs";
 import { alleTabsMitMeta, domainVonTab, DOMAINS, domainHome } from "../registry/navigationRegistry";
 import { ladeJsonHerunter } from "../utils/portabel";
@@ -60,6 +61,19 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
+
+  // 🤝 RED-Empfehlungen: DiscoverService LAZY nachladen (nur wenn die Palette
+  // offen ist) — sonst zöge ts-fsrs/Lexis/Finance in den Boot-Chunk (Muster
+  // navigationBadges). Erst bei Öffnung die Top-Signale in State legen.
+  const [redSignals, setRedSignals] = useState<Entdeckung[]>([]);
+  useEffect(() => {
+    if (!open) { setRedSignals([]); return; }
+    let aktiv = true;
+    void import("../apps/home/discover/services/DiscoverService")
+      .then((m) => { if (aktiv) setRedSignals(m.sichtbareEntdeckungen(db).slice(0, 6)); })
+      .catch(() => { /* Empfehlungen sind Komfort — die Palette läuft auch ohne */ });
+    return () => { aktiv = false; };
+  }, [open, db]);
 
   const commands = useMemo<Command[]>(() => {
     // Perf: Die Palette ist permanent gemountet — der globale Suchindex (alle
@@ -227,9 +241,21 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       run: () => onNavigate(h.tab),
     }));
 
-    // 500er #27: Zuletzt-Besuchtes ganz nach vorn
-    return [...zuletztCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
-  }, [open, db, update, onNavigate, onSpaceChange]);
+    // 🤝 RED empfiehlt: die wichtigsten Tages-Signale (lazy in redSignals geladen)
+    // direkt aus der Palette erreichbar — macht RED-Wahrnehmung von überall auffindbar.
+    const redSignalCommands: Command[] = redSignals.map((e, i) => ({
+      id: `red:${e.zielTab}:${i}`,
+      label: e.titel,
+      detail: `RED empfiehlt${e.detail ? ` · ${e.detail}` : ""}`,
+      icon: e.icon,
+      keywords: `red mitarbeiter empfehlung ${e.titel} ${e.detail}`,
+      farbe: tabFarbe(e.zielTab),
+      run: () => onNavigate(e.zielTab),
+    }));
+
+    // 500er #27: Zuletzt-Besuchtes ganz nach vorn; RED-Empfehlungen gleich danach
+    return [...zuletztCommands, ...redSignalCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
+  }, [open, db, update, onNavigate, onSpaceChange, redSignals]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

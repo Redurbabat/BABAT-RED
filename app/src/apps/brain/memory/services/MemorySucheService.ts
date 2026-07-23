@@ -3,6 +3,7 @@ import { leseRedOs } from "../../wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { sucheRelevant } from "../../../../utils/textRelevanz";
 import { findeLand, flaggeEmoji, landZusatz } from "../../../home/atlas/services/WeltService";
+import { lese as leseKino } from "../../../home/kino/services/KinoService";
 
 /* ============================================================
  * 🧠 RED Memory — „erinnern statt suchen".
@@ -12,7 +13,7 @@ import { findeLand, flaggeEmoji, landZusatz } from "../../../home/atlas/services
  * NIE durchsucht — die bleiben privat.
  * ============================================================ */
 
-export type MemTyp = "notiz" | "ziel" | "kontakt" | "buch" | "rezept" | "einkauf" | "karte" | "fach" | "gewohnheit" | "land";
+export type MemTyp = "notiz" | "ziel" | "kontakt" | "buch" | "rezept" | "einkauf" | "karte" | "fach" | "gewohnheit" | "land" | "film";
 
 export interface MemTreffer {
   typ: MemTyp;
@@ -25,7 +26,7 @@ export interface MemTreffer {
 
 export const MEM_LABEL: Record<MemTyp, string> = {
   notiz: "Notizen", ziel: "Ziele", kontakt: "Kontakte", buch: "Bücher",
-  rezept: "Rezepte", einkauf: "Einkauf", karte: "Karten", fach: "Fächer", gewohnheit: "Gewohnheiten", land: "Länder",
+  rezept: "Rezepte", einkauf: "Einkauf", karte: "Karten", fach: "Fächer", gewohnheit: "Gewohnheiten", land: "Länder", film: "Filme",
 };
 
 function alle(db: DB): MemTreffer[] {
@@ -44,6 +45,14 @@ function alle(db: DB): MemTreffer[] {
   for (const c of db.flashcards || []) t.push({ typ: "karte", icon: "▣", titel: c.front, snippet: s(c.back), zielTab: "flashcards", text: `${c.front} ${c.back}`.toLowerCase() });
   for (const f of db.faecher || []) t.push({ typ: "fach", icon: "🎓", titel: f.name, snippet: "Fach", zielTab: "schule", text: `${f.name}`.toLowerCase() });
   for (const g of db.gewohnheiten || []) t.push({ typ: "gewohnheit", icon: "✓", titel: g.name, snippet: "Gewohnheit", zielTab: "gewohnheiten", text: `${g.name}`.toLowerCase() });
+  // 🎬 RED Kino (localStorage-Store): Titel/Genre/Regie/Notiz durchsuchbar
+  for (const f of leseKino()) {
+    t.push({
+      typ: "film", icon: f.typ === "serie" ? "📺" : "🎬", titel: f.titel,
+      snippet: [f.jahr || null, f.genre || null, f.regie ? `🎬 ${f.regie}` : null, f.status === "gesehen" ? "gesehen" : "geplant"].filter(Boolean).join(" · "),
+      zielTab: "kino", text: `${f.titel} ${f.genre} ${f.regie} ${f.notiz}`.toLowerCase(),
+    });
+  }
   // 🌍 Gelernte Atlas-Länder (AT-094): Name/Hauptstadt/Kontinent + Sprache/Währung durchsuchbar
   for (const iso3 of db.atlas?.weltGelernt || []) {
     const l = findeLand(iso3);

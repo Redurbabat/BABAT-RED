@@ -3,6 +3,7 @@ import { iso } from "../../../../utils/date";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { berechneGami } from "../../../learning/lernen/services/GamificationService";
 import { leseArena } from "../../../learning/arena/services/ArenaService";
+import { lese as leseKino } from "../../kino/services/KinoService";
 
 /* ============================================================
  * 🎁 RED Wrapped — spielerischer Rückblick (rein abgeleitet, kein Speicher).
@@ -20,6 +21,12 @@ function imZeitraum(datum: string, zeitraum: Zeitraum, heute: Date): boolean {
   const d = datum.slice(0, zeitraum === "jahr" ? 4 : 7);
   const ref = zeitraum === "jahr" ? String(heute.getFullYear()) : iso(heute).slice(0, 7);
   return d === ref;
+}
+
+/** Gesehene Filme/Serien im Zeitraum (rein, testbar). „alles" zählt alle
+ * gesehenen, sonst nur die mit gesehenAm im Zeitraum. */
+export function zaehleKinoGesehen(filme: { status: string; gesehenAm: string }[], zeitraum: Zeitraum, heute: Date): number {
+  return filme.filter((f) => f.status === "gesehen" && (zeitraum === "alles" ? true : imZeitraum(f.gesehenAm, zeitraum, heute))).length;
 }
 
 export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Date()): WrappedKarte[] {
@@ -58,6 +65,7 @@ export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Dat
   const dokumente = (db.dokumente || []).filter((d) => imZeitraum(d.datum, zeitraum, heute)).length;
   const challengeChecks = (r.challenges || []).reduce((s, c) => s + (c.checks || []).filter((d) => imZeitraum(d, zeitraum, heute)).length, 0);
   const kontakte = (db.kontakte || []).length;
+  const filmeGesehen = zaehleKinoGesehen(leseKino(), zeitraum, heute);
 
   const karten2: WrappedKarte[] = [
     { icon: "🧠", wert: String(notizen), label: "neue Notizen", farbe: "#aa9ab8" },
@@ -80,6 +88,7 @@ export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Dat
     { icon: "📄", wert: String(dokumente), label: "Dokumente abgelegt", farbe: "#c0b8a4" },
     { icon: "🏁", wert: String(challengeChecks), label: "Challenge-Haken", farbe: "#e8b339" },
     { icon: "📇", wert: String(kontakte), label: "Kontakte", farbe: "#7d6fc9" },
+    { icon: "🎬", wert: String(filmeGesehen), label: "Filme & Serien gesehen", farbe: "#c9a76a" },
   ];
   return karten2.filter((k) => k.wert !== "0" || k.label.includes("Bilanz"));
 }

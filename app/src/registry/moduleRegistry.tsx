@@ -154,6 +154,47 @@ const RedCrawl = lazy(() => import("../apps/tools/sidecars/RedCrawl").then((m) =
 const RedPdfTools = lazy(() => import("../apps/documents/pdftools/RedPdfTools").then((m) => ({ default: m.RedPdfTools })));
 const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then((m) => ({ default: m.RedWebAgent })));
 const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
+const RedRechner = lazy(() => import("../apps/tools/rechner/RedRechner").then((m) => ({ default: m.RedRechner })));
+const RedZufall = lazy(() => import("../apps/tools/zufall/RedZufall").then((m) => ({ default: m.RedZufall })));
+const RedText = lazy(() => import("../apps/tools/text/RedText").then((m) => ({ default: m.RedText })));
+const RedFarben = lazy(() => import("../apps/tools/farben/RedFarben").then((m) => ({ default: m.RedFarben })));
+const RedTimer = lazy(() => import("../apps/tools/timer/RedTimer").then((m) => ({ default: m.RedTimer })));
+const RedTeiler = lazy(() => import("../apps/tools/teiler/RedTeiler").then((m) => ({ default: m.RedTeiler })));
+const RedAtem = lazy(() => import("../apps/health/atem/RedAtem").then((m) => ({ default: m.RedAtem })));
+const RedZahlen = lazy(() => import("../apps/tools/zahlen/RedZahlen").then((m) => ({ default: m.RedZahlen })));
+const RedUmrechner = lazy(() => import("../apps/tools/umrechner/RedUmrechner").then((m) => ({ default: m.RedUmrechner })));
+const RedCountdowns = lazy(() => import("../apps/home/countdowns/RedCountdowns").then((m) => ({ default: m.RedCountdowns })));
+const RedArbeitszeit = lazy(() => import("../apps/projects/arbeitszeit/RedArbeitszeit").then((m) => ({ default: m.RedArbeitszeit })));
+const RedKopfrechnen = lazy(() => import("../apps/tools/kopfrechnen/RedKopfrechnen").then((m) => ({ default: m.RedKopfrechnen })));
+const RedZeitzonen = lazy(() => import("../apps/tools/zeitzonen/RedZeitzonen").then((m) => ({ default: m.RedZeitzonen })));
+const RedChecklisten = lazy(() => import("../apps/projects/checklisten/RedChecklisten").then((m) => ({ default: m.RedChecklisten })));
+const RedSparziel = lazy(() => import("../apps/finance/sparziel/RedSparziel").then((m) => ({ default: m.RedSparziel })));
+const RedGeometrie = lazy(() => import("../apps/tools/geometrie/RedGeometrie").then((m) => ({ default: m.RedGeometrie })));
+const RedStatRechner = lazy(() => import("../apps/tools/statrechner/RedStatRechner").then((m) => ({ default: m.RedStatRechner })));
+const RedBruch = lazy(() => import("../apps/tools/bruch/RedBruch").then((m) => ({ default: m.RedBruch })));
+const RedDatum = lazy(() => import("../apps/tools/datum/RedDatum").then((m) => ({ default: m.RedDatum })));
+const RedCodierer = lazy(() => import("../apps/tools/codierer/RedCodierer").then((m) => ({ default: m.RedCodierer })));
+const RedMassstab = lazy(() => import("../apps/tools/massstab/RedMassstab").then((m) => ({ default: m.RedMassstab })));
+const RedMetronom = lazy(() => import("../apps/tools/metronom/RedMetronom").then((m) => ({ default: m.RedMetronom })));
+const RedBuchstabieren = lazy(() => import("../apps/tools/buchstabieren/RedBuchstabieren").then((m) => ({ default: m.RedBuchstabieren })));
+const RedKoordinaten = lazy(() => import("../apps/tools/koordinaten/RedKoordinaten").then((m) => ({ default: m.RedKoordinaten })));
+const RedPasswortPruefer = lazy(() => import("../apps/tools/passwortpruefer/RedPasswortPruefer").then((m) => ({ default: m.RedPasswortPruefer })));
+const RedNoten = lazy(() => import("../apps/tools/noten/RedNoten").then((m) => ({ default: m.RedNoten })));
+const RedLesezeichen = lazy(() => import("../apps/home/lesezeichen/RedLesezeichen").then((m) => ({ default: m.RedLesezeichen })));
+const RedTextbausteine = lazy(() => import("../apps/tools/textbausteine/RedTextbausteine").then((m) => ({ default: m.RedTextbausteine })));
+const RedOfferte = lazy(() => import("../apps/projects/offerte/RedOfferte").then((m) => ({ default: m.RedOfferte })));
+const RedJass = lazy(() => import("../apps/tools/jass/RedJass").then((m) => ({ default: m.RedJass })));
+const RedKraftrechner = lazy(() => import("../apps/health/kraftrechner/RedKraftrechner").then((m) => ({ default: m.RedKraftrechner })));
+const RedGeschenke = lazy(() => import("../apps/home/geschenke/RedGeschenke").then((m) => ({ default: m.RedGeschenke })));
+const RedWatchlist = lazy(() => import("../apps/home/watchlist/RedWatchlist").then((m) => ({ default: m.RedWatchlist })));
+const RedKino = lazy(() => import("../apps/home/kino/RedKino").then((m) => ({ default: m.RedKino })));
+const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
+const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
+const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
+const RedPromille = lazy(() => import("../apps/health/promille/RedPromille").then((m) => ({ default: m.RedPromille })));
+const RedSchlafrechner = lazy(() => import("../apps/health/schlafrechner/RedSchlafrechner").then((m) => ({ default: m.RedSchlafrechner })));
+const RedFeiertage = lazy(() => import("../apps/home/feiertage/RedFeiertage").then((m) => ({ default: m.RedFeiertage })));
+const RedMitarbeiter = lazy(() => import("../apps/home/mitarbeiter/RedMitarbeiter").then((m) => ({ default: m.RedMitarbeiter })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
@@ -297,6 +338,47 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   pdftools: (c) => <RedPdfTools showToast={c.showToast} onNavigate={c.navigate} />,
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
   redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
+  rechner: () => <RedRechner />,
+  zufall: () => <RedZufall />,
+  texttools: () => <RedText />,
+  farben: () => <RedFarben />,
+  timer: () => <RedTimer />,
+  teiler: () => <RedTeiler />,
+  atem: () => <RedAtem />,
+  zahlen: () => <RedZahlen />,
+  umrechner: () => <RedUmrechner />,
+  countdowns: () => <RedCountdowns />,
+  arbeitszeit: () => <RedArbeitszeit />,
+  kopfrechnen: () => <RedKopfrechnen />,
+  zeitzonen: () => <RedZeitzonen />,
+  checklisten: () => <RedChecklisten />,
+  sparziel: () => <RedSparziel />,
+  geometrie: () => <RedGeometrie />,
+  statrechner: () => <RedStatRechner />,
+  bruch: () => <RedBruch />,
+  datum: () => <RedDatum />,
+  codierer: () => <RedCodierer />,
+  massstab: () => <RedMassstab />,
+  metronom: () => <RedMetronom />,
+  buchstabieren: () => <RedBuchstabieren />,
+  koordinaten: () => <RedKoordinaten />,
+  passwortpruefer: () => <RedPasswortPruefer />,
+  noten: () => <RedNoten />,
+  lesezeichen: () => <RedLesezeichen />,
+  textbausteine: () => <RedTextbausteine />,
+  offerte: () => <RedOfferte />,
+  jass: () => <RedJass />,
+  kraftrechner: () => <RedKraftrechner />,
+  geschenke: () => <RedGeschenke />,
+  watchlist: () => <RedWatchlist />,
+  kino: () => <RedKino />,
+  werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
+  iban: () => <RedIban />,
+  dart: () => <RedDart />,
+  promille: () => <RedPromille />,
+  schlafrechner: () => <RedSchlafrechner />,
+  feiertage: () => <RedFeiertage />,
+  mitarbeiter: (c) => <RedMitarbeiter onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,

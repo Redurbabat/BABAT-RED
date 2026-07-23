@@ -9,10 +9,14 @@ import { iso } from "../utils/date";
 const badgeFns: {
   heutePlan?: typeof import("./navigationBadges").heutePlan;
   budgetUebersicht?: typeof import("./navigationBadges").budgetUebersicht;
+  dringendeSignale?: typeof import("./navigationBadges").dringendeSignale;
+  countdownsBald?: typeof import("./navigationBadges").countdownsBald;
 } = {};
 void import("./navigationBadges").then((m) => {
   badgeFns.heutePlan = m.heutePlan;
   badgeFns.budgetUebersicht = m.budgetUebersicht;
+  badgeFns.dringendeSignale = m.dringendeSignale;
+  badgeFns.countdownsBald = m.countdownsBald;
   if (typeof window !== "undefined") window.dispatchEvent(new Event("red-badges"));
 }).catch(() => { /* Badges sind Komfort — die Nav läuft auch ohne */ });
 
@@ -49,8 +53,15 @@ export const DOMAINS: NavDomain[] = [
     id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#c9a76a", tone: "Dein Start",
     module: [
       { tab: "dashboard", label: "Dashboard", icon: "🏠" },
+      { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝", badge: (db) => badgeFns.dringendeSignale?.(db) ?? 0 },
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
       { tab: "kompass", label: "Kompass", icon: "🧭" },
+      { tab: "countdowns", label: "Countdowns", icon: "📅", badge: () => badgeFns.countdownsBald?.() ?? 0 },
+      { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
+      { tab: "geschenke", label: "Geschenke", icon: "🎁" },
+      { tab: "watchlist", label: "Watchlist", icon: "🎬" },
+      { tab: "kino", label: "RED Kino", icon: "🎞" },
+      { tab: "feiertage", label: "Feiertage", icon: "📅" },
       { tab: "unterwegs", label: "Unterwegs", icon: "🗺" },
       { tab: "music", label: "Musik", icon: "🎵" },
       { tab: "homemehr", label: "Mehr", icon: "📌" },
@@ -169,6 +180,9 @@ export const DOMAINS: NavDomain[] = [
       { tab: "planung", label: "Planung", icon: "📅" },
       { tab: "vorhaben", label: "Vorhaben", icon: "🏗" },
       { tab: "haushalt", label: "Haushalt", icon: "🍽" },
+      { tab: "arbeitszeit", label: "Arbeitszeit", icon: "🗓" },
+      { tab: "checklisten", label: "Checklisten", icon: "📋" },
+      { tab: "offerte", label: "Offerte", icon: "🧾" },
       { tab: "routinen", label: "Routinen & Tagebuch", icon: "✅" },
       { tab: "ziele", label: "Ziele", icon: "🎯" , versteckt: true },
       { tab: "inventar", label: "Inventar", icon: "📦" , versteckt: true },
@@ -196,6 +210,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finance", label: "Übersicht", icon: "💰" },
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
+      { tab: "sparziel", label: "Sparziel", icon: "🎯" },
       { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
       { tab: "budget", label: "Budget", icon: "🧧",
         /* 500er #266: Ampel — Anzahl Kategorien über 100 % des Monats-Budgets */
@@ -208,6 +223,10 @@ export const DOMAINS: NavDomain[] = [
       { tab: "health", label: "Übersicht", icon: "❤️" },
       { tab: "koerper", label: "Körper", icon: "🩺" },
       { tab: "wohlprivat", label: "Wohl & Privat", icon: "🌿" },
+      { tab: "atem", label: "Atem", icon: "🧘" },
+      { tab: "kraftrechner", label: "Kraft-Rechner", icon: "🏋️" },
+      { tab: "schlafrechner", label: "Schlafrechner", icon: "🌙" },
+      { tab: "promille", label: "Promille-Rechner", icon: "🍺" },
       { tab: "sicherheit", label: "Notfall & Survival", icon: "🚨" },
       { tab: "gesundheit", label: "Gesundheit", icon: "🩺" , versteckt: true },
       { tab: "gym", label: "Gym", icon: "🏋️" , versteckt: true },
@@ -282,6 +301,32 @@ export const DOMAINS: NavDomain[] = [
       { tab: "workshop", label: "Workshop", icon: "🔧" , versteckt: true },
       { tab: "techlabs", label: "Tech-Labs", icon: "🤖" },
       { tab: "redcode", label: "RED Code", icon: "🧰" },
+      { tab: "werkzeugkasten", label: "Werkzeugkasten", icon: "🧰" },
+      { tab: "rechner", label: "Rechner", icon: "🧮" },
+      { tab: "zufall", label: "Zufall", icon: "🎲" },
+      { tab: "texttools", label: "Text-Werkzeuge", icon: "🔤" },
+      { tab: "farben", label: "Farben", icon: "🎨" },
+      { tab: "timer", label: "Timer", icon: "⏱" },
+      { tab: "teiler", label: "Kosten-Teiler", icon: "🧾" },
+      { tab: "zahlen", label: "Zahlen", icon: "🔢" },
+      { tab: "umrechner", label: "Umrechner", icon: "📐" },
+      { tab: "kopfrechnen", label: "Kopfrechnen", icon: "🧮" },
+      { tab: "zeitzonen", label: "Zeitzonen", icon: "🌐" },
+      { tab: "geometrie", label: "Geometrie", icon: "📐" },
+      { tab: "statrechner", label: "Statistik-Rechner", icon: "📊" },
+      { tab: "bruch", label: "Bruchrechner", icon: "➗" },
+      { tab: "datum", label: "Datum-Rechner", icon: "📆" },
+      { tab: "codierer", label: "Codierer", icon: "🔡" },
+      { tab: "massstab", label: "Maßstab & Gefälle", icon: "📏" },
+      { tab: "metronom", label: "Metronom", icon: "🎼" },
+      { tab: "buchstabieren", label: "Buchstabieren", icon: "🔤" },
+      { tab: "koordinaten", label: "Koordinaten", icon: "🗺" },
+      { tab: "passwortpruefer", label: "Passwort-Prüfer", icon: "🔐" },
+      { tab: "noten", label: "Noten & Frequenz", icon: "🎵" },
+      { tab: "textbausteine", label: "Textbausteine", icon: "📝" },
+      { tab: "jass", label: "Jass-Zähler", icon: "🃏" },
+      { tab: "dart", label: "Dart-Zähler", icon: "🎯" },
+      { tab: "iban", label: "IBAN-Prüfer", icon: "🔢" },
       { tab: "vernetzt", label: "Vernetzt", icon: "🔌" },
       { tab: "garage", label: "Garage", icon: "🚗" , versteckt: true },
       { tab: "engineer", label: "Engineer", icon: "⚙️" , versteckt: true },

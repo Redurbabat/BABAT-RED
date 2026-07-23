@@ -358,8 +358,408 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   🔬 Elektronik (pruefung_elektronik, 14) + 🚑 Erste Hilfe & Sicherheit (pruefung_ersthilfe, 14).
   Wächter 27→29 Themen, 334→362 Fragen. Elektro-Quiz jetzt **29 Themen / 362 Fragen**.
   Verifiziert: tsc/oxlint 0, vitest 2052/2052, Build ok, E2E-Smoke grün.
-
-## 7. Offen / bewusst NICHT gemacht
+  **Neuer Bereich 🧮 RED Rechner (sw v255): Alltags-Rechner-Sammlung** (`apps/tools/rechner/`,
+  Tab `rechner`, tools-Domäne — Regel 10, kein neuer Top-Level-Ordner). `RechnerService.ts` =
+  16 REINE, getestete Funktionen (kein Speicher): Prozent (von/Anteil/Änderung), MwSt (auf-/
+  herausrechnen, Default 8.1 %), Rabatt, Dreisatz, BMI+Kategorie, Trinkgeld+Aufteilung, Zins
+  (einfach+Zinseszins), Temperatur (°C/°F/K), Länge, Gewicht, Geschwindigkeit, Tage-Differenz,
+  römische Zahl. `RedRechner.tsx` = 13-Modus-Umschalter + Eingabefelder → Ergebnis (`role=status`
+  aria-live). 6-Punkt-Verdrahtung (redOsSpaces TabId+LEGACY→workshop, moduleRegistry lazy+render,
+  navigationRegistry tools-Modul, redOsRouter VALID_TABS, smoke.mjs `workshop/rechner`).
+  13 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2065/2065, Build ok, E2E-Smoke grün,
+  Playwright (BMI 24.7 → Normalgewicht im UI, 0 Exceptions). ⚠️ Nebenbei: date-fragilen
+  MehrInsights2-Streak-Test real-datums-relativ gemacht (calcStreak nutzt das ECHTE Datum).
+  ⚠️ Nutzer-Auftrag 2026-07-22: **nur auf den Branch pushen, NICHT nach `main` mergen**
+  (kein Vercel-Deploy) — Deploy erst auf ausdrückliche Ansage.
+  **Neuer Bereich 🎲 RED Zufall & Entscheider (sw v256): Zufalls-Werkzeuge** (`apps/tools/zufall/`,
+  Tab `zufall`, tools-Domäne). `ZufallService.ts` = reine Funktionen mit **injizierbarer
+  Zufallsquelle** (`rng: () => number` → im Test deterministisch, in der App Math.random):
+  Würfel (n Würfel × m Seiten + Summe), Münze, Zufallszahl, Auslosen, Fisher-Yates-Mischen,
+  Team-Aufteiler (gleichmäßig, verlustfrei), Passwort-Generator (+ Stärke-Anzeige, „ähnliche
+  Zeichen weglassen"), Ja/Nein/Vielleicht. `RedZufall.tsx` = 8-Modus-Umschalter + aria-live.
+  6-Punkt-Verdrahtung + `workshop/zufall` in smoke.mjs. 10 Vitest-Tests (fakeRng aus Wertliste).
+  Verifiziert: tsc/oxlint 0, vitest 2075/2075, Build ok, E2E-Smoke 94 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich 🔤 RED Text-Werkzeuge (sw v257): Text-Hilfsfunktionen** (`apps/tools/text/`,
+  Tab `texttools`, tools-Domäne). `TextService.ts` = reine Funktionen: Statistik (Zeichen/
+  Wörter/Zeilen/Sätze/Lesezeit), Titel-/Satz-Schreibung, Zeilen sortieren (A-Z/Länge/zufällig),
+  Duplikate entfernen, Zeilen/Text umkehren, Leerzeichen putzen, suchen &amp; ersetzen (mit
+  Trefferzahl, regex-escaped), Slug (Umlaut-Map), Wort-Häufigkeit (Top-N). `RedText.tsx` =
+  ein Eingabefeld → Live-Statistik-Leiste + Aktions-Buttons, Ergebnis kopieren/übernehmen.
+  6-Punkt-Verdrahtung + `workshop/texttools` in smoke.mjs. 9 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2084/2084, Build ok, E2E-Smoke 95 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich 🎨 RED Farben (sw v258): Farb-Werkzeuge** (`apps/tools/farben/`, Tab `farben`,
+  tools-Domäne). `ColorService.ts` = reine Funktionen: parseHex (#rgb/#rrggbb), rgbZuHex,
+  RGB↔HSL, WCAG-Kontrast (relative Leuchtdichte) + AA/AAA-Bewertung (Text/gross), aufhellen/
+  abdunkeln (L-Verschiebung), Komplement (+180°), Paletten (analog/komplementär/triade/
+  monochrom), Zufallsfarbe. `RedFarben.tsx` = Farbwähler → HEX/RGB/HSL live, Kontrast-Prüfer
+  mit Beispieltext + Ampel-Marken, Paletten- und Varianten-Swatches (Klick = kopieren).
+  6-Punkt-Verdrahtung + `workshop/farben`. 9 Vitest-Tests. ⚠️ Test-Falle: „bad" IST gültiges
+  3-stelliges HEX (b,a,d) → für Ungültig-Fälle echte Nicht-Hex-Strings („xyz") nutzen.
+  Verifiziert: tsc/oxlint 0, vitest 2093/2093, Build ok, E2E-Smoke 96 Tabs/0 Exceptions.
+  ⚠️ Weiter nur auf den Branch pushen (kein Merge nach `main`).
+  **Neuer Bereich ⏱ RED Timer (sw v259): Stoppuhr · Countdown · Pomodoro** (`apps/tools/timer/`,
+  Tab `timer`, tools-Domäne). `TimerService.ts` = reine Funktionen: formatZeit (MM:SS/H:MM:SS),
+  formatStoppuhr (+Hundertstel), parseZeit („25"/„1:30"/„1h30m"/„90s" → Sekunden), pomodoroPlan
+  (Runden × Arbeit+Pause, letzte lang), planDauer. `RedTimer.tsx` = 3 Modi: Stoppuhr (Runden),
+  Countdown (Eingabe/Schnellwahl 1–25 Min, Piep bei 0), Pomodoro (konfigurierbar, Auto-Fortschritt).
+  Laufende Zeit über Date.now-Diffs (driftarm), Piep über kurzlebigen AudioContext. Saubere
+  setInterval-Cleanups. 6-Punkt-Verdrahtung + `workshop/timer`. 6 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2099/2099, Build ok, E2E-Smoke 97 Tabs/0 Exceptions.
+  ⚠️ Damit 5 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer) — alle nur auf
+  dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧾 RED Kosten-Teiler (sw v260): Ausgaben aufteilen** (`apps/tools/teiler/`,
+  Tab `teiler`, tools-Domäne). `SplitService.ts` = reine Funktionen: berechneSalden (in Rappen
+  gerechnet → keine Float-Drift, Restrappen fair verteilt), settleUp (minimaler Ausgleich,
+  greedy Schuldner↔Gläubiger, deterministisch sortiert), zusammenfassung. `RedTeiler.tsx` =
+  Personen + Ausgaben (Titel/Betrag/Zahler/Beteiligte) hinzufügen → Salden & „wer zahlt wem"
+  live. Zustand nur lokal (ephemeral, kein Speicher). 6-Punkt-Verdrahtung + `workshop/teiler`.
+  6 Vitest-Tests (Rappen-Verteilung, Teil-Beteiligung, Ausgleich = 0). Verifiziert: tsc/oxlint 0,
+  vitest 2105/2105, Build ok, E2E-Smoke 98 Tabs/0 Exceptions.
+  ⚠️ 6 neue Werkzeug-Bereiche (Rechner · Zufall · Text · Farben · Timer · Kosten-Teiler),
+  alle nur auf dem Branch — KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧘 RED Atem (sw v261): geführte Atem-Übungen** (`apps/health/atem/`, Tab
+  `atem`, **health-Domäne** — Akzent Koralle #dd7f6e). `AtemService.ts` = reine Muster-/Phasen-
+  Logik: 5 Muster (Box 4-4-4-4, 4-7-8, Kohärenz 5-5, Energie 6-0-2, Tief 4-2-6), aktivePhasen
+  (0-Sek-Phasen raus), zyklusSekunden, gesamtSekunden, mmss, skalaZiel (Kreis-Ziel je Phase).
+  `RedAtem.tsx` = animierter Atem-Kreis (CSS-Transition = Phasendauer, reduced-motion-fest),
+  Phasen-Label + Countdown, Zyklus-Zähler, Timeout-Kette mit sauberen Cleanups. 6-Punkt-
+  Verdrahtung + `health/atem`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2112/2112,
+  Build ok, E2E-Smoke 99 Tabs/0 Exceptions. ⚠️ Weiter nur auf den Branch (kein Merge nach `main`).
+  **Neuer Bereich 🔢 RED Zahlen (sw v262): Zahlen-Werkzeuge** (`apps/tools/zahlen/`, Tab `zahlen`,
+  tools-Domäne). `ZahlenService.ts` = reine Funktionen: basen/ausBasis (Dez↔Bin/Okt/Hex, Basis
+  2–36), inWorten (deutsche Zahl-in-Worten 0–999'999'999, für Beträge), istPrim (6k±1-Test),
+  primfaktoren/primfaktorenText (2³ · 3² · 5), teiler, ggT/kgV (Euklid). `RedZahlen.tsx` =
+  5-Modus-Umschalter + aria-live. 6-Punkt-Verdrahtung + `workshop/zahlen`. 7 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, vitest 2119/2119, Build ok, E2E-Smoke **100 Tabs**/0 Exceptions.
+  ⚠️ 8 neue Bereiche total (7× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen,
+  1× health: Atem) — alle nur auf dem Branch, KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 📐 RED Umrechner (sw v263): Größen-Umrechner** (`apps/tools/umrechner/`, Tab
+  `umrechner`, tools-Domäne). `UmrechnerService.ts` = reine Faktor-Umrechnung über 6 Kategorien
+  (Fläche, Volumen, Kochen, Datenmengen [binär, 1 KB = 1024 B], Energie, Druck) — ergänzt Rechner
+  (Länge/Gewicht/Temperatur/Tempo). `umrechne` rechnet in ALLE Einheiten der Kategorie, formatWert
+  (Exponent bei sehr kleinen Werten). `RedUmrechner.tsx` = Kategorie-Chips + Wert/Von-Einheit →
+  Live-Tabelle. 6-Punkt-Verdrahtung + `workshop/umrechner`. 7 Vitest-Tests. Verifiziert:
+  tsc/oxlint 0, vitest 2126/2126, Build ok, E2E-Smoke 101 Tabs/0 Exceptions.
+  ⚠️ 9 neue Bereiche (8× tools + 1× health Atem) — alle nur auf dem Branch, KEIN Merge nach `main`.
+  **Neuer Bereich 📅 RED Countdowns (sw v264): Ereignis-Countdowns** (`apps/home/countdowns/`, Tab
+  `countdowns`, **home-Domäne**). Erster der neuen Bereiche MIT Persistenz — gerätelokal in
+  `localStorage redOs.countdowns` (wie favoriten/adaptiveUi, bewusst NICHT in der Haupt-DB → kein
+  Schema-Eingriff). `CountdownService.ts` = reine Datums-/Listen-Logik (tageBis lokal, restText,
+  grobText Wochen/Monate, sortiere kommende-vor-vergangene, fuegeHinzu/entferne rein) + dünner
+  Store (lese/speichere, Cap 100). `RedCountdowns.tsx` = Titel/Datum/Emoji-Formular → große
+  „Tage bis"-Karten, vergangene ausgegraut. 6-Punkt-Verdrahtung + `dashboard/countdowns`.
+  5 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2131/2131, Build ok, E2E-Smoke 102 Tabs/0 Exc.
+  ⚠️ 10 neue Bereiche total (8× tools, 1× health Atem, 1× home Countdowns) — alle nur auf dem
+  Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 🗓 RED Arbeitszeit (sw v265): Arbeitszeit-Rechner** (`apps/projects/arbeitszeit/`,
+  Tab `arbeitszeit`, **projects-Domäne** — Bezug Elektriker/Baustelle). `ArbeitszeitService.ts` =
+  reine Zeit-Logik: parseHHMM, nettoMinuten (Pause abziehen, Nachtschicht Ende<Start = Folgetag),
+  formatStd/dezimalStd, wocheNetto, ueberzeitMinuten/formatDiff (+/−), leereWoche + gerätelokaler
+  Store (localStorage redOs.arbeitszeit). `RedArbeitszeit.tsx` = Wochentabelle Mo–So (Start/Ende/
+  Pause) → Netto je Tag, Wochensumme, Über-/Unterzeit gegen Tages-Soll (Standard 8.4 h). 6-Punkt-
+  Verdrahtung + `projects/arbeitszeit`. 6 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2137/2137,
+  Build ok, E2E-Smoke 103 Tabs/0 Exceptions.
+  ⚠️ 11 neue Bereiche total (8× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🧮 RED Kopfrechnen (sw v266): Kopfrechen-Trainer** (`apps/tools/kopfrechnen/`,
+  Tab `kopfrechnen`, tools-Domäne — Lern-Spiel, bewusst NICHT in die 4-Gruppen-Learning-Struktur
+  gedrängt). `KopfrechnenService.ts` = reine Aufgaben-Erzeugung mit injizierbarer Rng: generiere-
+  Aufgabe(stufe 1–3; Division immer aufgehend, Subtraktion nie negativ), pruefe (Zahl/String/Komma),
+  punkteFuer (Stufe × Serien-Bonus, gedeckelt). `RedKopfrechnen.tsx` = Stufe wählen → Aufgabe lösen,
+  Punkte/Serie/Quote, Enter-to-submit, Auto-Weiter. 6-Punkt-Verdrahtung + `workshop/kopfrechnen`.
+  6 Vitest-Tests (fakeRng, Invarianten über viele Seeds). Verifiziert: tsc/oxlint 0, vitest 2143/2143,
+  Build ok, E2E-Smoke 104 Tabs/0 Exceptions.
+  ⚠️ 12 neue Bereiche total (9× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 🌐 RED Zeitzonen (sw v267): Weltuhr** (`apps/tools/zeitzonen/`, Tab `zeitzonen`,
+  tools-Domäne). `ZeitzonenService.ts` = reine Zeit-Umrechnung über die native **Intl-API (KEINE
+  externe API)**, `now: Date` injizierbar (Test deterministisch): STAEDTE-Katalog (12 IANA-Zonen),
+  offsetMinuten (via formatToParts), zeitIn, diffStunden/diffText (auch halbe Stunden), tages-
+  abschnitt. Städte-Auswahl gerätelokal (localStorage). `RedZeitzonen.tsx` = Live-Uhr (15-s-Tick),
+  Referenz-Stadt + Differenz, Tageszeit-Icon, Städte add/remove. 6-Punkt-Verdrahtung +
+  `workshop/zeitzonen`. 6 Vitest-Tests (DST-Offsets an festem Sommer-Instant: Zürich +120, Tokyo
+  +540, NY −240). ⚠️ Tests nutzen fixen UTC-Instant — Node hat volles ICU. Verifiziert: tsc/oxlint 0,
+  vitest 2149/2149, Build ok, E2E-Smoke 105 Tabs/0 Exceptions.
+  ⚠️ 13 neue Bereiche total (10× tools, 1× health, 1× home, 1× projects) — alle nur auf dem Branch,
+  KEIN Merge nach `main` bis zur Nutzer-Ansage.
+  **Neuer Bereich 📋 RED Checklisten (sw v268): wiederverwendbare Checklisten** (`apps/projects/
+  checklisten/`, Tab `checklisten`, projects-Domäne). `ChecklistService.ts` = reine Listen-Logik
+  (fortschritt, toggleItem/addItem/entferneItem/zuruecksetzen, addListe/ersetzeListe/entferneListe,
+  beispiele — Baustelle/Koffer-Vorlagen) + gerätelokaler Store (localStorage redOs.checklisten,
+  Erststart mit Vorlagen, Cap 50). `RedChecklisten.tsx` = Listen-Tabs, Fortschrittsbalken
+  (role=progressbar), abhaken, Zurücksetzen (Vorlage bleibt), Einträge/Listen CRUD. 6-Punkt-
+  Verdrahtung + `projects/checklisten`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2156/2156,
+  Build ok, E2E-Smoke 106 Tabs/0 Exceptions.
+  ⚠️ **14 neue Bereiche total** (10× tools: Rechner·Zufall·Text·Farben·Timer·Kosten-Teiler·Zahlen·
+  Umrechner·Kopfrechnen·Zeitzonen; 1× health Atem; 1× home Countdowns; 2× projects Arbeitszeit+
+  Checklisten) — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis Nutzer-Ansage.
+  **Neuer Bereich 💰 RED Sparziel (sw v269): Sparziel-Rechner** (`apps/finance/sparziel/`, Tab
+  `sparziel`, **finance-Domäne**). `SparzielService.ts` = reine Finanz-Formeln (monatliche
+  Verzinsung): endkapital (FV Start + Rentenbarwert), rateFuerZiel (invers, 0 wenn Start reicht),
+  monateBisZiel (Simulation, Deckel 100 J), eingezahlt, chf, dauerText. `RedSparziel.tsx` = 3 Modi
+  (nötige Rate · Endkapital · Dauer) mit Zinsertrag-Ausweis. 6-Punkt-Verdrahtung + `finance/sparziel`.
+  7 Vitest-Tests (Formeln invers verifiziert). ⚠️ Vereinfacht (keine Steuern/Gebühren) — keine
+  Finanzberatung. Verifiziert: tsc/oxlint 0, vitest 2163/2163, Build ok, E2E-Smoke 107 Tabs/0 Exc.
+  ⚠️ **15 neue Bereiche total** (10× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Neuer Bereich 📐 RED Geometrie (sw v270): Geometrie-Rechner** (`apps/tools/geometrie/`, Tab
+  `geometrie`, tools-Domäne — Bezug Ausmessen/Baustelle). `GeometrieService.ts` = reine Formeln:
+  rechteck/kreis/dreieck (Heron + rechtwinklig-Erkennung, Dreiecksungleichung-Guard)/trapez,
+  pythagoras (fehlende Seite, Hypotenuse-Guard), quader/zylinder (Volumen+Oberfläche), r2-Runden.
+  `RedGeometrie.tsx` = 7 Formen-Modi → Fläche/Umfang/Volumen/Pythagoras. 6-Punkt-Verdrahtung +
+  `workshop/geometrie`. 7 Vitest-Tests (3-4-5-Dreieck, Pi-Werte, Pythagoras invers). Verifiziert:
+  tsc/oxlint 0, vitest 2170/2170, Build ok, E2E-Smoke 108 Tabs/0 Exceptions.
+  ⚠️ **16 neue Bereiche total** (11× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle „6 Werkzeug-Bereiche parallel" (sw v271, Ultracode-Workflow `red-tools-batch`):**
+  6 neue tools-Bereiche wurden von 6 Agenten PARALLEL entworfen (je isolierte Dateien unter
+  `apps/tools/<slug>/`, kein Konflikt an gemeinsamen Dateien), jeder Agent selbst-verifiziert
+  (oxlint clean + scoped vitest grün). Zentrale Integration + Verifikation danach durch den
+  Hauptlauf: 📊 **Statistik-Rechner** (`statrechner`, kennzahlen: Mittel/Median/Modus/Spannweite/
+  **Populations-Varianz ÷n** [bewusst, matcht Lehrbuch-Bsp; ÷(n−1) wäre Stichprobe]/Quartile;
+  parseZahlen splittet an Komma → Dezimal braucht Punkt) · ➗ **Bruchrechner** (`bruch`, kuerze/
+  rechne +−×÷/alsDezimal/alsProzent/alsGemischt, Nenner-0-Guard) · 📆 **Datum-Rechner** (`datum`,
+  addTage/addMonate [Monatsende geklemmt]/wochentag/tageZwischen/arbeitstage/alter/nächster
+  Geburtstag, lokale Mitternacht + Roundtrip-Guard) · 🔡 **Codierer** (`codierer`, ROT13/Cäsar/
+  Base64 [UTF-8-sicher via TextEncoder]/Morse, en+decode) · 📏 **Maßstab & Gefälle** (`massstab`,
+  planZuReal/realZuPlan/gefaelleProzent/prozent↔Grad — fürs Ausmessen) · 🎼 **Metronom**
+  (`metronom`, bpm↔Intervall/tapTempo/klemmeBpm/istBetont; Klick via kurzlebigen AudioContext,
+  saubere Interval-Cleanups). Je 6-Punkt-Verdrahtung. **113 neue Vitest-Tests** (15/20/33/19/13/13).
+  ⚠️ Zusätzlich **unabhängige Gegenprüfung** (selbst gerechnete Sollwerte über alle 6 Services,
+  temporär, danach entfernt) — alle grün: fängt selbst-konsistente Agenten-Fehler ab.
+  Verifiziert: tsc/oxlint 0 (nur bekannte fast-refresh-Warnungen in moduleRegistry), **vitest
+  2283/2283**, Build ok, **E2E-Smoke 114 Tabs/0 Exceptions**.
+  ⚠️ **22 neue Bereiche total** (17× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 2 „4 Werkzeug-Bereiche parallel" (sw v272, Workflow `red-tools-batch-2`):**
+  4 weitere tools-Bereiche parallel entworfen (isolierte Dateien), zentral integriert + verifiziert:
+  🔤 **Buchstabieren** (`buchstabieren`, textZuNato/textZuDeutsch, NATO- + deutsches Alphabet A–Z/0–9;
+  ⚠️ „ss".toUpperCase()="SS" gefixt) · 🗺 **Koordinaten** (`koordinaten`, ddZuDms/dmsZuDd [S/W negativ]/
+  distanzKm [Haversine R=6371]/fmt, 60'-Overflow-Guard) · 🔐 **Passwort-Prüfer** (`passwortpruefer`,
+  zeichenraum/entropieBits [Länge×log2(Pool)]/staerke [Stufe 0–4 + Knackdauer-Text]/passphrase
+  [48-Wörter-Liste, rng injizierbar, [3,8] geklemmt] — Analyse+Diceware, ergänzt Zufall-Generator) ·
+  🎵 **Noten & Frequenz** (`noten`, noteZuFrequenz/frequenzZuNote [+Cent]/transponiere, 12-TET A4=440,
+  Ton-Playback via AudioContext). Je 6-Punkt-Verdrahtung. **66 neue Vitest-Tests** (14/15/14/23) +
+  unabhängige Gegenprüfung (selbst gerechnete Sollwerte, temporär) grün. Verifiziert: tsc/oxlint 0,
+  **vitest 2349/2349**, Build ok, **E2E-Smoke 118 Tabs/0 Exceptions**.
+  ⚠️ **26 neue Bereiche total** (21× tools, 1× health, 1× home, 2× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 3 „Produktiv-Bereiche, 3 Domänen" (sw v273, Workflow `red-productivity-batch`):**
+  Bewusst AUS der überladenen Tools-Sidebar heraus in andere Domänen diversifiziert. 3 Bereiche
+  parallel (isolierte Dateien, je eigener gerätelokaler localStorage-Store nach dem countdowns-Muster),
+  zentral integriert: 📚 **Lesezeichen** (`lesezeichen`, **home**, redOs.lesezeichen: normalisiereUrl
+  [ergänzt https://]/fuegeHinzu/entferne/filter, Cap 200; Links target=_blank rel=noopener) · 📝
+  **Textbausteine** (`textbausteine`, **tools**, redOs.textbausteine: variablenErsetzen [{{key}}]/
+  platzhalter/CRUD/filter, 3 Beispiel-Vorlagen, Cap 100 — kopieren mit Platzhalter-Ausfüllung) · 🧾
+  **Offerte** (`offerte`, **projects**, redOs.offerte-Entwurf: zeilensumme [NaN/negativ→0]/zwischen-
+  summe/mwstBetrag/brutto/Positions-CRUD/chf, Default-MwSt 8.1 — Positions-Tabelle + Netto/MwSt/
+  Brutto + Drucken). Je 6-Punkt-Verdrahtung über die jeweilige Domäne (dashboard/workshop/projects).
+  **42 neue Vitest-Tests** (15/14/13) + unabhängige Gegenprüfung grün. Verifiziert: tsc/oxlint 0,
+  **vitest 2391/2391**, Build ok, **E2E-Smoke 121 Tabs/0 Exceptions**.
+  ⚠️ **29 neue Bereiche total** (22× tools, 1× health, 2× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 4 „Kontext-Bereiche, 3 Domänen" (sw v274, Workflow `red-context-batch`):**
+  4 Bereiche parallel (isolierte Dateien), zentral integriert: 🃏 **Jass-Zähler** (`jass`, **tools**,
+  redOs.jass: summe/fuehrend/gewinner/rundeHinzu [NaN/neg→0]/letzteEntferne/neuesSpiel — digitale
+  Jasstafel, Ziel 1000/2500) · 🏋️ **Kraft-Rechner** (`kraftrechner`, **health**, REIN ohne Speicher:
+  einRepMax [Epley/Brzycki]/prozentTabelle [100–50 %]/scheibenProSeite [greedy] — 1RM + Hantelscheiben) ·
+  🎁 **Geschenke-Planer** (`geschenke`, **home**, redOs.geschenke: CRUD/toggleErledigt/summeBudget
+  [offen/gesamt]) · 🎬 **Watchlist** (`watchlist`, **home**, redOs.watchlist: CRUD/setzeStatus/
+  setzeBewertung [0–5 geklemmt]/filter — Filme & Serien). Je 6-Punkt-Verdrahtung über die jeweilige
+  Domäne. **48 neue Vitest-Tests** (13/17/6/12) + unabhängige Gegenprüfung grün. Verifiziert:
+  tsc/oxlint 0, **vitest 2439/2439**, Build ok, **E2E-Smoke 125 Tabs/0 Exceptions**.
+  ⚠️ **33 neue Bereiche total** (23× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Aufräum-Bereich 🧰 RED Werkzeugkasten (sw v275): kategorisierte Werkzeug-Übersicht**
+  (`apps/tools/werkzeugkasten/`, Tab `werkzeugkasten`, tools-Domäne — Antwort auf die durch die
+  vielen neuen Werkzeuge lang gewordene Sidebar). `data/werkzeuge.ts` = kuratierte Kategorisierung
+  aller 23 Alltags-Werkzeuge in 7 Kategorien (Rechnen · Umrechnen & Messen · Zeit & Datum · Text &
+  Code · Zufall, Geld & Spiele · Musik & Kreativ · Sicherheit) mit Icon/Label/Beschreibung.
+  `RedWerkzeugkasten.tsx` = Suchfeld + kategorisierte Kachel-Sektionen; Klick auf eine Kachel
+  navigiert über den Render-Context (`onNavigate=c.navigate`, Fallback location.hash). Nav-Eintrag
+  prominent nach „RED Code". 3 Vitest-Tests (Katalog-Integrität: eindeutige Tabs, vollständige
+  Felder). Verifiziert: tsc/oxlint 0, vitest 2442/2442, Build ok, E2E-Smoke 126 Tabs/0 Exceptions;
+  Playwright-Klicktest (Kachel „Jass-Zähler" → #/workshop/jass → Jass rendert). ⚠️ Muster: Render-
+  Thunks bekommen `(c)` mit `c.navigate/c.showToast/c.changeSpace` — für Bereiche mit interner
+  Navigation nutzen (nicht location.hash hart verdrahten).
+  ⚠️ **34 neue Bereiche total** (24× tools, 2× health, 4× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  **Multi-Agent-Welle 5 „Nützliche Bereiche, 3 Domänen" (sw v276, Workflow `red-useful-batch`):**
+  5 Bereiche parallel, zentral integriert: 🔢 **IBAN-Prüfer** (`iban`, **tools**, REIN: mod-97
+  iterativ/formatiere/land — CH/DE verifiziert) · 🍺 **Promille-Rechner** (`promille`, **health**,
+  REIN: Widmark alkoholGramm/promille/promilleNach [0.15‰/h]/abbauZeit — mit klarem „nur informativ,
+  nicht fürs Fahren"-Hinweis) · 📅 **Feiertage** (`feiertage`, **home**, REIN: ostern [Meeus] +
+  Schweizer Feste/bewegliche — 2026/2024 verifiziert) · 🌙 **Schlafrechner** (`schlafrechner`,
+  **health**, REIN: 90-Min-Zyklen, weckzeiten/schlafenGehen) · 🎯 **Dart-Zähler** (`dart`, **tools**,
+  redOs.dart: neuesSpiel/istBust/wirf/gewinner/checkoutMoeglich — X01 301/501). Je 6-Punkt-
+  Verdrahtung; iban+dart auch in den Werkzeugkasten-Katalog aufgenommen. **87 neue Vitest-Tests**
+  (19/20/12/16/20) + unabhängige Gegenprüfung grün. Verifiziert: tsc/oxlint 0, **vitest 2529/2529**,
+  Build ok, **E2E-Smoke 131 Tabs/0 Exceptions**.
+  ⚠️ **39 neue Bereiche total** (26× tools, 4× health, 5× home, 3× projects, 1× finance) — alle nur
+  auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy) bis zur Nutzer-Ansage.
+  ⚠️ **Nutzer-Auftrag 2026-07-22: „mache alle RED intelligenter wie ein Mitarbeiter"** — nächste
+  Richtung: Intelligenz-Schicht, die über ALLE (auch neue) Bereiche wahrnimmt und proaktiv wie ein
+  Kollege hilft (aufbauend auf Discover/Twin/Reasoning, rein lokal/deterministisch, KI optional).
+  **Neuer Bereich 🤝 RED Mitarbeiter (sw v277, Intelligenz-Schicht Schritt 1):** (`apps/home/
+  mitarbeiter/`, Tab `mitarbeiter`, **home-Domäne**, prominent direkt nach Dashboard). RED als
+  mitdenkender Kollege: **verbindet die BESTEHENDE Insight-Engine (`sichtbareEntdeckungen`) mit neuen
+  Signalen aus den NEUEN Bereichen** (nichts gedoppelt) → EIN priorisiertes Briefing „Jetzt dran /
+  Im Blick" mit Ein-Klick-Sprung. `MitarbeiterService.ts` = reine Signal-Funktionen im geteilten
+  `Entdeckung`-Typ: countdownSignale (0–7 T), arbeitszeitSignal (±1 h Über-/Unterzeit), geschenke-
+  Signal (offen + Budget), watchlistSignal (≥5 geplant), feiertagSignal (≤21 T), sortiereLage,
+  begruessung. `RedMitarbeiter.tsx` = liest die neuen Stores (lese()) + `sichtbareEntdeckungen(db)`,
+  mischt+sortiert, rendert klickbare Zeilen (onNavigate=c.navigate → richtiger Bereich). Privat-
+  Ausschluss geerbt (Discover meidet Tagebuch/Tresor/Intima). 6-Punkt-Verdrahtung + `dashboard/
+  mitarbeiter`. 7 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2536/2536, Build ok, E2E-Smoke
+  **132 Tabs**/0 Exceptions, Playwright (Briefing mit 5 Signalen aus Countdowns/Feiertage/Geschenke/
+  Watchlist; Klick „Nationalfeiertag" → #/dashboard/feiertage). ⚠️ **40 neue Bereiche total** —
+  alle nur auf dem Branch, KEIN Merge nach `main` bis Nutzer-Ansage.
+  **Intelligenz-Schicht Schritt 2 „Wahrnehmung durchdringt die ganze App" (sw v278):** Die neuen
+  Bereichs-Signale fließen jetzt ÜBERALL ein, wo RED schon Insights zeigt — nicht nur im Mitarbeiter-
+  Hub. Neue Glue-Datei `discover/services/BereichsSignale.ts` (`neueBereichsSignale(heute)`) liest die
+  gerätelokalen Stores (Countdowns/Arbeitszeit/Geschenke/Watchlist) + Feiertage und macht daraus
+  `Entdeckung`-Signale über die REINEN MitarbeiterService-Funktionen. `sichtbareEntdeckungen` (die
+  bewusste localStorage-Glue-Schicht — `baueEntdeckungen` bleibt PURE) spread't sie ein, verwerfbar +
+  nach Prio sortiert. Dadurch erscheinen sie automatisch in **RED Discover**, **Dashboard „Was RED
+  heute fand"** UND **RED Mitarbeiter** (der jetzt nur noch `sichtbareEntdeckungen` nutzt — keine
+  Doppel-Merge mehr). ⚠️ Verifiziert per Playwright: gesetzter Countdown erscheint in Discover UND
+  Dashboard; Feiertag-Signal ebenso. 3 neue Wächter-Tests (BereichsSignale.test.ts). tsc/oxlint 0,
+  vitest 2539/2539, Build ok, E2E 132 Tabs/0 Exceptions.
+  **Intelligenz-Schicht Schritt 3 „RED fragen" (sw v279):** Optionale KI-Veredelung im Mitarbeiter —
+  Button „🤖 RED nach dem Tag fragen" schickt NUR die (bereits nicht-privaten) Signal-Titel als
+  Kurz-Prompt an `ollamaEinzelAnfrage` (→ kiChat-Choke-Point, Ops-Trace greift) und zeigt eine
+  freundliche 2–3-Satz-Kollegen-Zusammenfassung + EINEN Vorschlag. Ehrlicher Fallback ohne KI
+  („richte im RED-AI-Panel einen Anbieter ein — Übersicht funktioniert auch ganz ohne KI"). KI selbst
+  ist hier nicht testbar → UI+Verdrahtung+Fallback verifiziert (Playwright: Button da, Klick ohne KI
+  zeigt Fallback, 0 Fehler). tsc/oxlint 0, Build ok, E2E 132 Tabs/0 Exceptions.
+  **Intelligenz-Schicht Schritt 4 „Mehr Wahrnehmung + Kollegen-Denken" (sw v280):** 3 neue reine
+  MitarbeiterService-Funktionen, in BereichsSignale eingespeist (→ erscheinen überall): `offerteSignal`
+  (Entwurf mit Positionen → „Offerte … bereit, Brutto CHF …"), `checklistenSignal` (am weitesten
+  fortgeschrittene ANGEFANGENE Liste → „… zu N%"), und — das eigentliche Kollegen-Denken —
+  `verbindungsSignale`: **verknüpft Bereiche**, indem es offene Geschenkideen mit einem passenden
+  anstehenden Countdown (Namens-Match, ≤30 T) zu EINEM handlungsstarken Signal verbindet
+  („Anna: Geburtstag in 3 Tagen — Du hast schon eine Idee: Buch", prio hoch bei ≤3 T). 3 neue Vitest-
+  Tests. Verifiziert: tsc/oxlint 0, vitest 2542/2542, Build, E2E 132 Tabs/0 Exceptions, Playwright
+  (Geschenk „Anna" + Countdown „Geburtstag Anna" → Kombi-Signal mit Idee im Mitarbeiter).
+  **Intelligenz-Schicht Schritt 5 „Lücken bemerken" (sw v281):** `geschenkLueckenSignale` (rein,
+  in BereichsSignale) — naht ein Anlass-Countdown (Regex geburtstag/jubil/hochzeit/jahrestag/🎂🎉💍,
+  ≤14 T) OHNE passende offene Geschenkidee → proaktiver Vorschlag „… — noch keine Geschenkidee, jetzt
+  planen?" (zielTab geschenke). Komplementär zu verbindungsSignale (feuert wenn Idee da ist), kein
+  Doppel-Signal. 1 neuer Vitest-Test. Verifiziert: tsc/oxlint 0, vitest 2543/2543, Build, E2E 132/0.
+  **Intelligenz-Schicht Schritt 6 „RED tippt von überall auf die Schulter" (sw v282):** Der „RED
+  Mitarbeiter"-Nav-Eintrag bekommt ein **Live-Badge** mit der Anzahl dringender Signale (prio ≤ 2) —
+  `dringendeSignale(db)` in `navigationBadges.ts` (dem lazy-Chunk, damit DiscoverService NICHT in den
+  Boot-Chunk zieht — Muster heutePlan/budgetUebersicht), verdrahtet über `badgeFns` wie die 4
+  bestehenden Badges. So ist RED-Dringlichkeit von überall in der Nav sichtbar (= Website
+  intelligenter). ⚠️ Badge-Logik per Temp-Test verifiziert (2 heutige Countdowns → Badge ≥ 2),
+  Rendering = bewährtes Badge-Muster. tsc/oxlint 0 (nur bekannte fast-refresh-Warnungen), Build,
+  E2E 132/0. Damit „RED als Mitarbeiter": 6 Schritte (Hub · Durchdringung · KI-fragen · Kollegen-
+  Denken/Verbindungen · Lücken · Nav-Badge).
+  **Intelligenz-Schicht Schritt 7 „RED in der Befehlspalette" (sw v283):** ⌘K bietet jetzt ganz oben
+  „RED empfiehlt"-Einträge — die Top-6 Tages-Signale (aus `sichtbareEntdeckungen`) direkt anspringbar,
+  von überall auffindbar. ⚠️ WICHTIG: DiscoverService NICHT statisch in die Palette importieren — das
+  blähte den Boot-Chunk um +88 kB/+28 kB gzip (ts-fsrs/Lexis/Finance). Stattdessen **lazy** per
+  `import()` in einem `open`-Effekt in State `redSignals` geladen (Muster navigationBadges); Boot-Chunk
+  bleibt bei ~275 kB. Verifiziert: tsc/oxlint 0, Build (index 274→275 kB, nicht 363), E2E 132 Tabs/0,
+  Playwright (⌘K zeigt „RED empfiehlt · Kundentermin"). Damit 7 Intelligenz-Schritte.
+  **Intelligenz-Schicht Schritt 8 „Zeit-sensible Sidebar" (sw v284):** Der zeit-kritische **Countdowns**-
+  Nav-Eintrag bekommt ein Badge mit der Anzahl bald fälliger Ereignisse (≤7 T) — `countdownsBald()` im
+  lazy Badge-Chunk (CountdownService ist leicht → kein Boot-Bloat, Chunk bleibt 275 kB), verdrahtet über
+  `badgeFns`. Zero-arg-Badge `() => badgeFns.countdownsBald?.()` ist gegen `(db)=>number` zuweisbar
+  (Kontravarianz). 2 Vitest-Tests (countdownsBald zählt nur [0,7] T). Verifiziert: tsc/oxlint 0, Build,
+  E2E 132/0.
+  **Intelligenz-Schicht Schritt 9 „Intelligenz IM Bereich" (sw v285):** Nicht nur der zentrale Hub —
+  der **Geschenke-Bereich selbst** zeigt jetzt neben jeder Person den passenden anstehenden Countdown
+  („🎂 Geburtstag Anna in 3 Tagen", Namens-Match ≤30 T, reiner Helfer `passenderCountdown`). Verbindet
+  Geschenke ↔ Countdowns direkt dort, wo man plant (= die Website selbst denkt mit). Verifiziert:
+  tsc/oxlint 0, Build, E2E 132/0, Playwright (Hinweis erscheint bei Annas Geschenk).
+  **Intelligenz-Schicht Schritt 10 „Zwei-Wege-Verbindung" (sw v286):** Umkehrung von Schritt 9 — der
+  **Countdowns-Bereich** zeigt bei jedem Anlass den Geschenk-Status: passende offene Idee („🎁 Idee:
+  Kochbuch", Namens-Match) ODER bei Anlass-Countdown (geburtstag/jubil/hochzeit/🎂🎉💍, ≤30 T) ohne Idee
+  „🎁 Noch keine Geschenkidee" (reiner Helfer `geschenkHinweis`). Damit denken beide Bereiche in beide
+  Richtungen mit. Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Anna→Idee, Ben→Lücke).
+  **Intelligenz-Schicht Schritt 11 „Watchlist-Vorschlag" (sw v287):** `zufallsVorschlag(list, rng)`
+  (rein, rng injizierbar) + Button „🎲 RED sucht dir was aus" in RedWatchlist → picks einen zufälligen
+  GEPLANTEN Titel („Heute Abend: …"), nur sichtbar wenn geplante Titel da sind. 2 Vitest-Tests.
+  Verifiziert: tsc/oxlint 0, Build, E2E 132/0, Playwright (Klick zeigt Vorschlag).
+  **Offerte-Ausbau „Als Text kopieren" (sw v288):** `alsText(entwurf)` (rein) formatiert die Offerte
+  als reinen Text (Titel/Kunde/Positionen/Netto/MwSt/Total) + Button „📋 Als Text kopieren"
+  (navigator.clipboard) neben „Drucken" — zum Versenden per Mail/WhatsApp. 2 Vitest-Tests (Total
+  216.20 bei 200 + 8.1 %). Verifiziert: tsc/oxlint 0, Build, E2E 132/0.
+  **Neuer Bereich 🎬 RED Kino (sw v289): Film- & Serien-Sammlung + Bestenliste** (`apps/home/kino/`,
+  Tab `kino`, **home-Domäne** — Nutzer-Auftrag „nue red für filmen … die besten 1000 filmen, serien
+  usw"). Gerätelokaler Store `redOs.kino` (Cap 2000). `KinoService.ts` = reine Logik: fuegeHinzu
+  (klemmt Bewertung 0–10, trimmt, leerer Titel = no-op, neueste zuerst), entferne/aktualisiere/
+  setzeBewertung/setzeStatus, filter (typ/status/genre/suche), sortiere (bewertung/jahr/titel/neu),
+  genresAus, statistik (Filme/Serien/gesehen/geplant/Ø-Bewertung/Top-Genre/beste 3), schonInSammlung
+  (Titel+Jahr, für Katalog-Übernahme). `data/filmKatalog.ts` = **185 kuratierte gefeierte Titel**
+  (Filme + ≥20 Serien, deutsch-gängige Namen, ehrlich als „kuratierte Auswahl, kein vollständiges
+  Verzeichnis" gelabelt — 1000 aus dem Gedächtnis wäre erfunden gewesen; Nutzer kann unbegrenzt
+  eigene ergänzen). `RedKino.tsx` = 2 Ansichten: **Meine Sammlung** (Statistik-Leiste, Eintrag-
+  Formular mit Genre-Datalist, Filter-Chips/Suche/Sortierung, inline Bewertung/Status-Toggle/Löschen)
+  + **Bestenliste** (Katalog stöbern, Filter, „+ Liste"-Button je Titel → als „geplant" übernehmen,
+  „✓ drin" wenn schon vorhanden). 6-Punkt-Verdrahtung + `dashboard/kino` in smoke.mjs. Nav-Icon 🎞
+  (🎬 gehört der bestehenden einfacheren Watchlist, die additiv bleibt). 9 Vitest-Tests (Logik +
+  Katalog-Wächter: ≥150 Einträge, keine Titel+Jahr-Duplikate, gültige Felder, ≥20 Serien).
+  Verifiziert: tsc/oxlint 0, vitest 9/9, Build ok, **E2E-Smoke 133 Tabs/0 Exceptions**, Playwright
+  (H1 rendert, 185 Katalog-Titel, „+ Liste" schreibt in den Store, Sammlung zeigt den Eintrag).
+  ⚠️ **41 neue Bereiche total** — alle nur auf dem Branch, KEIN Merge nach `main` (kein Vercel-Deploy)
+  bis zur Nutzer-Ansage.
+  **RED Kino intelligent-vernetzt (sw v290):** (1) `kinoSignal(list)` (rein, in MitarbeiterService —
+  Muster watchlistSignal) → ab ≥5 geplanten Filmen „N Filme auf deiner Merkliste — Lust auf einen
+  Filmabend?" (zielTab kino), in `BereichsSignale` eingespeist → erscheint automatisch in **RED
+  Discover**, **Dashboard „Was RED heute fand"** UND **RED Mitarbeiter**. (2) `zufallsVorschlag(list,
+  rng)` (rein, rng injizierbar) + Button „🎲 RED sucht dir was aus" in der Sammlung → pickt einen
+  zufälligen GEPLANTEN Titel („🍿 Heute Abend: …"), nur sichtbar wenn geplante da sind. 3 neue
+  Vitest-Tests (kinoSignal-Schwelle + zufallsVorschlag deterministisch). Verifiziert: tsc/oxlint 0,
+  vitest (kino 11 + mitarbeiter 11 + discover 30) grün, Build ok, E2E 133 Tabs/0 Exceptions.
+  **RED Kino „nach Regisseur" (sw v291, Nutzer-Wunsch „nach resichor"):** additives `regie`-Feld
+  (Regisseur:in) an Film/FilmEingabe + Store-Reader; Erfassung im Formular, Anzeige in der Liste
+  (🎬 Name), Suche schließt Regie ein, neuer Sort-Modus „Regie" (leere Regie ans Ende via ￿), und
+  `statistik.topRegie` (Top-Regisseur, Helfer `topAus` — dedupliziert mit topGenre) in der Statistik-
+  Leiste. 1 neuer Vitest-Test (topRegie + Sort + Suche). Verifiziert: tsc/oxlint 0, vitest 12/12
+  (kino), Build ok, E2E 133 Tabs/0 Exceptions, Playwright (Regie „Christopher Nolan" gespeichert +
+  in Liste + Top-Regie sichtbar, 0 Fehler).
+  **RED Kino Katalog mit Regie (sw v292):** `KatalogFilm.regie?` optional ergänzt; **170 der 185
+  Katalog-Titel mit kanonisch-sicherer Regie/Creator-Angabe backfilled** (Backfill-Skript mit
+  kuratierter titel→regie-Map, nur zweifelsfrei bekannte Zuordnungen — Klassiker/Oscar-Regie,
+  Serien = Creator). Bestenliste zeigt „· 🎬 Regie" und die Suche matcht jetzt auch auf Regisseur
+  („Regie durchsuchbar"); „+ Liste" trägt die Regie in die Sammlung. 1 neuer Wächter-Test
+  (≥100 Titel mit Regie, keine leere Regie wenn gesetzt). Verifiziert: tsc/oxlint 0, vitest 13/13
+  (kino), Build ok, E2E 133 Tabs/0 Exceptions. ⚠️ Damit „die besten … nach Regisseur" auch im Katalog.
+  **RED Kino im Dashboard (sw v293):** neues `KinoWidget` in „Dein Tag im Blick" (DashboardWidgets50,
+  nach LeseWidget) — zeigt bis zu 3 GEPLANTE Filme/Serien aus dem Kino-Store („🍿 Titel · Jahr · Genre ·
+  🎬 Regie"), Klick springt nach `kino`; self-hiding wenn nichts geplant. Liest den localStorage-Store
+  (`leseKino()`), `useDB()` nur für Re-Render-Kopplung. Verifiziert: tsc/oxlint 0, Build ok, E2E 133
+  Tabs/0 Exceptions, Playwright (geplanter „Dune" erscheint als Filmabend-Idee auf dem Dashboard).
+  **RED Kino „Regisseure"-Ansicht (sw v294):** dritte Ansicht neben Sammlung/Bestenliste — reine
+  `katalogNachRegisseur()` (filmKatalog) gruppiert die Katalog-Titel mit Regie nach Regisseur:in,
+  sortiert nach Anzahl (Mehrfach-Regie oben), Filme je Gruppe nach Jahr. UI: Suchfeld (Regisseur),
+  je Gruppe Kopf „🎬 Name · N Titel" + Titelliste mit „+ Liste". 1 neuer Vitest-Test (Gruppierung +
+  Sortier-Invarianten). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0
+  Exceptions, Playwright (102 Regie-Gruppen, Suche „Nolan" → 1 Gruppe, 0 Fehler). Damit „die besten
+  … nach Regisseur" vollständig browsebar.
+  **RED Kino Export/Import (sw v295):** reine `exportiere(list)` (`{typ:"red-kino",version:1,filme}`)
+  + `importiere(list, roh, mkId)` (nimmt Objekt-mit-`filme` ODER blankes Array, überspringt Dubletten
+  via schonInSammlung, robust gegen Müll-Einträge, frische Ids) — Backup/Portabilität der wachsenden
+  Sammlung über `ladeJsonHerunter`/`liesDateiAlsText` (App-Muster portabel.ts). UI: ⬇ Export / ⬆ Import
+  (versteckter File-Input) + Status-Meldung in der Sammlung. 1 neuer Vitest-Test (Roundtrip, Dubletten,
+  Müll-robust). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0 Exceptions.
+  **RED Kino ↔ RED Wrapped (sw v296):** Filme fließen in den Jahresrückblick — neue reine
+  `zaehleKinoGesehen(filme, zeitraum, heute)` in WrappedService („alles" zählt alle gesehenen, sonst
+  nur mit gesehenAm im Zeitraum) + Karte „🎬 Filme & Serien gesehen" (0 wird wie üblich ausgeblendet).
+  `baueWrapped` liest den Kino-Store via `leseKino()` — Muster localStorage-Glue, reine Helfer-Funktion
+  bleibt testbar. 1 neuer Vitest-Test. „wiederverwenden vor neu": neue Bereiche in bestehende Cross-
+  Features einspeisen statt doppeln. Verifiziert: tsc/oxlint 0, vitest 5/5 (wrapped), Build ok, E2E 133/0.
+  **RED Kino in der globalen Suche (sw v297):** MemTyp `film` + MEM_LABEL „Filme"; `alle(db)` in
+  MemorySucheService pusht die Kino-Filme (Titel/Genre/Regie/Notiz durchsuchbar, zielTab `kino`,
+  📺/🎬-Icon) aus dem localStorage-Store (`leseKino()`) → RED Memory findet jetzt auch Filme, Filter-
+  Chip „Filme" erscheint automatisch (RedMemory iteriert MEM_LABEL, zeigt nur Typen mit Treffern).
+  ⚠️ Privat-Leak-Wächter unberührt (Tresor/Tagebuch weiter tabu; gesamtDurchsucht-Test grün, weil
+  Test-localStorage leer). 1 neuer Vitest-Test (seedet Store, sucht „nolan", räumt auf). Verifiziert:
+  tsc/oxlint 0, vitest 14/14 (memory), Build ok, E2E 133 Tabs/0 Exceptions.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
