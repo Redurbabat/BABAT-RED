@@ -761,6 +761,31 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Test-localStorage leer). 1 neuer Vitest-Test (seedet Store, sucht „nolan", räumt auf). Verifiziert:
   tsc/oxlint 0, vitest 14/14 (memory), Build ok, E2E 133 Tabs/0 Exceptions.
 
+- **Session 2026-07-23 „Fokus-Profil" (Instagram-artiges Profil-Umschalten, Branch
+  `claude/babat-red-redesign-r7gwsm` frisch von origin/main nach dem v297-Merge):** Nutzer-Auftrag
+  „wie Instagram: Doppel-Tipp/langes Halten aufs Profil → eigener Bereich mit NUR Kalender, Notizen,
+  Lernen, Gym; wie neuer Account, selbe Daten; andere komplett nicht sehen; zurück nur übers Profil."
+  Umgesetzt als **Anzeige-Modus** (kein zweiter Datenbestand), sw v298:
+  - **`settings/fokusProfil.ts`** (Muster redSound.ts: Store + `useSyncExternalStore`, gerätelokal
+    `redOs.fokusProfil` „1"/„0", überlebt Reloads): `PROFIL_ITEMS` = 4 Bereiche (kalender/notizen/
+    **learning** [Nutzer-Wahl „Lernen"=Übersicht]/gym), `imProfil()`, `get/set/toggle/useFokusProfil`.
+  - **Geste am `button.red-profile-button`** (EIN Element Desktop+Mobile): `profilKlick` disambiguiert
+    Einzel-Tipp (Popover, 240 ms Delay) vs. Doppel-Tipp (umschalten) selbst — **KEIN `onDoubleClick`**
+    (feuerte sonst zusätzlich → Doppel-Toggle-Bug, gefixt); Long-Press via Pointer-Timer 500 ms.
+    `wechsleProfil()` toggelt + navigiert (an→kalender, aus→dashboard).
+  - **Flache 4-Punkte-Navigation** im Fokus-Profil an allen 4 DOMAINS-Renderstellen der Shell
+    (Sidebar-Space-Nav, App-Grid, Dock, Mobile-Nav) → `PROFIL_ITEMS` statt Domänen; **Modul-Sub-Nav
+    (RedSectionNavigation) ausgeblendet**; Root trägt `data-fokus-profil="1"`.
+  - **Strenger Inhalts-Wächter** in `App.tsx`: `erzwingeProfil(tab)` biegt in `navigate()`, Boot-Init
+    UND `hashchange` jeden Nicht-Whitelist-Tab auf `kalender` um → andere Bereiche auch via ⌘K/Deep-Link
+    NICHT erreichbar (Playwright: `#/finance/finance` → `#/projects/kalender`).
+  - **Profil-Menü** (RedProfilePopover): Knopf „🎯 Fokus-Profil" / „⬅ Alle Bereiche" + im Fokus
+    **Settings/Tresor ausgeblendet** (streng, Nutzer-Wahl). Avatar zeigt 🎯 + „Fokus-Profil".
+  4 Vitest-Tests (Store). Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/0 Exceptions, Playwright
+  (Doppelklick→4 Einträge, Long-Press mobil→4, kein 390px-Overflow, Deep-Link-Wächter, Settings/Tresor
+  im Fokus weg, Zurückschalten stellt 12 Einträge her, 0 Exceptions). ⚠️ Nur auf den Branch — KEIN
+  Merge nach `main` bis zur Nutzer-Ansage „live/deploy".
+
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
 
