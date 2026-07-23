@@ -784,7 +784,35 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   4 Vitest-Tests (Store). Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/0 Exceptions, Playwright
   (Doppelklick→4 Einträge, Long-Press mobil→4, kein 390px-Overflow, Deep-Link-Wächter, Settings/Tresor
   im Fokus weg, Zurückschalten stellt 12 Einträge her, 0 Exceptions). ⚠️ Nur auf den Branch — KEIN
-  Merge nach `main` bis zur Nutzer-Ansage „live/deploy".
+  Merge nach `main` bis zur Nutzer-Ansage „live/deploy". (Gemergt via PR #485, deployt.)
+
+- **Session 2026-07-23 „App-Modus — jeder Bereich als eigene App" (ersetzt Fokus-Profil v298, sw v299):**
+  Nutzer: „nicht so — jeder Bereich wie eine selbständige App; über Profil zu einem Bereich → nur den
+  sehen; gut aussehend für PC + iPhone; für Kalender/Notizen/Lernen/Gym UND alle Bereiche; der jetzige
+  ‚alles zusammen'-Modus bleibt." Umgebaut (Nutzer-Wahl: **jeder Bereich als App**, **nur Profil-Punkt**):
+  - **`settings/appModus.ts`** (ersetzt fokusProfil.ts; Muster redSound.ts): Wert `AktiveApp = "alle" |
+    TabId` (Default „alle" = Vollmodus), `APP_FAVORITEN` (Kalender/Notizen/Lernen[learning]/Gym),
+    `getAktiveApp/setAktiveApp/useAktiveApp`, `imAppModus()`, gerätelokal `redOs.appModus`.
+  - **`components/red-os/RedAppSwitcher.tsx`** — Instagram-artiger Umschalter-Sheet: „Deine Apps" (4
+    Favoriten) · „Alle Bereiche" (Vollmodus) · „Jeder Bereich als App" (alle 12 Domänen via `domainHome`)
+    · Fuß Profil/Theme/Einstellungen. Responsive (Desktop-Karte / Mobile-Bottom-Sheet), `.red-app-switcher`.
+  - **Shell**: v298-Flach-Nav **zurückgebaut** (Vollmodus wieder normal). `useAktiveApp` → im App-Modus
+    Root `data-app-modus="1"`; **Profil-Knopf öffnet jetzt den Switcher** (Gesten-Disambiguierung raus);
+    im App-Modus nur ein fester **`.red-app-dot`** (Profil-Punkt) → Switcher. `waehleApp(app)` = setAktiveApp
+    + navigate.
+  - **Wächter** `App.tsx` `erzwingeApp(tab)`: **Domänen-Lock** (bereichsinterne Views bleiben nutzbar,
+    andere Bereiche via ⌘K/Deep-Link/navigate NICHT) — Playwright: `#/finance/finance` im Kalender-App
+    → `#/projects/kalender`.
+  - **CSS** (index.css): `[data-app-modus]` blendet **alle** Chrome aus (Sidebar/Topbar/Sub-Nav/Dock/
+    Grid/Mobile-Nav). ⚠️ **2 Layout-Fallen gefixt**: Sidebar `display:none` → Haupt-Frame landet in der
+    schmalen Grid-Spalte → `.red-os-shell[data-app-modus]{grid-template-columns:minmax(0,1fr)!important}`;
+    ebenso `.red-workspace` einspaltig `!important` (sonst Inhalt in Ex-Sub-Nav-Spalte). `!important` nötig
+    gegen die spezifischen V2-Regeln (232/216px). Content dann 1100px zentriert (Desktop) / 390px (Mobile).
+  - **RedProfilePopover**: v298-Umschalt-Prop entfernt (wieder schlicht; wird aus dem Switcher geöffnet).
+  4 Vitest-Tests (appModus). Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/0 Exceptions, Playwright
+  (Vollmodus 12 Nav; Switcher 17 Kacheln; Kalender-App = nur Kalender + Punkt, Sidebar/Sub-Nav weg;
+  Deep-Link-Wächter; jede Domäne als App; „Alle Bereiche" zurück; Desktop 1100px + Mobile 390px kein
+  Overflow, 0 Exceptions) + Screenshots. ⚠️ Nur auf den Branch bis Nutzer-Ansage „main puschen".
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

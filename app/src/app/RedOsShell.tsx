@@ -21,7 +21,8 @@ import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceSignatur } from "../components/wow/SpaceSignatur";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
-import { useFokusProfil, toggleFokusProfil, PROFIL_ITEMS, PROFIL_START, imProfil } from "../settings/fokusProfil";
+import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus";
+import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
@@ -130,26 +131,15 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
-  // 🎯 Fokus-Profil (Instagram-artig): Doppel-Tipp/Doppel-Klick oder langes Halten
-  // aufs Profil schaltet auf NUR Kalender/Notizen/Lernen/Gym um (und zurück).
-  const fokusProfil = useFokusProfil();
-  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const longFired = useRef(false);
-  const clickCount = useRef(0);
-  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wechsleProfil = () => {
-    const an = toggleFokusProfil();
-    if (an) { if (!imProfil(activeTab)) onNavigate(PROFIL_START); }
-    else onNavigate("dashboard");
-  };
-  const profilStart = () => { longFired.current = false; pressTimer.current = setTimeout(() => { longFired.current = true; wechsleProfil(); }, 500); };
-  const profilEnde = () => { if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } };
-  const profilKlick = () => {
-    if (longFired.current) { longFired.current = false; return; } // Long-Press hat schon geschaltet
-    clickCount.current += 1;
-    if (clickCount.current === 1) {
-      clickTimer.current = setTimeout(() => { if (clickCount.current === 1) setProfileOpen((o) => !o); clickCount.current = 0; }, 240);
-    } else { if (clickTimer.current) clearTimeout(clickTimer.current); clickCount.current = 0; wechsleProfil(); }
+  // 🪟 App-Modus (Instagram-artig): jeder Bereich als eigene App. Das Profil
+  // öffnet den App-Umschalter; eine gewählte App zeigt NUR ihren Bereich.
+  const aktiveApp = useAktiveApp();
+  const appModus = aktiveApp !== "alle";
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const waehleApp = (app: AktiveApp) => {
+    setSwitcherOpen(false);
+    setAktiveApp(app);
+    onNavigate(app === "alle" ? "dashboard" : app);
   };
   // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
   const [atmo, setAtmo] = useState(() => leseAtmosphaere());
@@ -219,7 +209,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-fokus-profil={fokusProfil ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-app-modus={appModus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -288,48 +278,32 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
 
         <div id="red-space-navigation" className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {fokusProfil ? (
-            PROFIL_ITEMS.map((item) => (
-              <button
-                key={item.tab}
-                className={`red-space-item${activeTab === item.tab ? " active" : ""}`}
-                aria-label={item.label}
-                onClick={() => { onNavigate(item.tab); setMobileOpen(false); }}
-                title={item.label}
-              >
-                <span className="red-space-icon" aria-hidden>{item.icon}</span>
-                <span className="red-space-label">{item.label}</span>
-              </button>
-            ))
-          ) : (
-            DOMAINS.map((item) => (
-              <button
-                key={item.id}
-                className={`red-space-item${domain.id === item.id ? " active" : ""}`}
-                style={{ "--space-accent": item.accent } as React.CSSProperties}
-                aria-label={item.label}
-                onClick={() => {
-                  oeffne(domainHome(item));
-                  setMobileOpen(false);
-                }}
-                title={item.label}
-              >
-                <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
-                <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
-              </button>
-            ))
-          )}
+          {DOMAINS.map((item) => (
+            <button
+              key={item.id}
+              className={`red-space-item${domain.id === item.id ? " active" : ""}`}
+              style={{ "--space-accent": item.accent } as React.CSSProperties}
+              aria-label={item.label}
+              onClick={() => {
+                oeffne(domainHome(item));
+                setMobileOpen(false);
+              }}
+              title={item.label}
+            >
+              <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
+              <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
+            </button>
+          ))}
         </div>
 
         <div className="red-sidebar-footer">
-          <button className="red-profile-button" onClick={profilKlick}
-            onPointerDown={profilStart} onPointerUp={profilEnde} onPointerLeave={profilEnde}
-            aria-expanded={profileOpen}
-            title="Klick: Profil-Menü · Doppelklick/langes Halten: Fokus-Profil (Kalender·Notizen·Lernen·Gym)">
-            <span className="red-avatar">{fokusProfil ? "🎯" : (db.profil.emoji || initials)}</span>
+          <button className="red-profile-button" onClick={() => setSwitcherOpen(true)}
+            aria-haspopup="dialog"
+            title="App wechseln — jeder Bereich als eigene App">
+            <span className="red-avatar">{db.profil.emoji || initials}</span>
             <span>
               <strong>{db.profil.name || "Profil"}</strong>
-              <small>{fokusProfil ? "Fokus-Profil" : (db.settings.workspace || "privat")}</small>
+              <small>{db.settings.workspace || "privat"}</small>
             </span>
           </button>
           <AnimatePresence>
@@ -339,8 +313,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 emoji={db.profil.emoji}
                 email={db.profil.email}
                 role={db.profil.rolle || ""}
-                profilAktiv={fokusProfil}
-                onToggleProfil={() => { wechsleProfil(); setProfileOpen(false); }}
                 onClose={() => setProfileOpen(false)}
                 onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
                 onTheme={() => update(toggleDark())}
@@ -399,20 +371,18 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </header>
 
         <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
-          {!fokusProfil && (
-            <RedSectionNavigation
-              domain={domain}
-              activeTab={activeTab}
-              db={db}
-              compact={sectionCompact}
-              onNavigate={onNavigate}
-              onToggleCompact={() => {
-                const next = { ...sektionZu, [domain.id]: !sectionCompact };
-                setSektionZu(next);
-                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
-              }}
-            />
-          )}
+          <RedSectionNavigation
+            domain={domain}
+            activeTab={activeTab}
+            db={db}
+            compact={sectionCompact}
+            onNavigate={onNavigate}
+            onToggleCompact={() => {
+              const next = { ...sektionZu, [domain.id]: !sectionCompact };
+              setSektionZu(next);
+              try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
+            }}
+          />
 
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
@@ -463,35 +433,21 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 <small>Wähle einen Bereich</small>
               </div>
               <div className="red-appgrid-raster" onClick={(e) => e.stopPropagation()}>
-                {fokusProfil ? (
-                  PROFIL_ITEMS.map((item) => (
-                    <button
-                      key={item.tab}
-                      className={`red-appgrid-kachel${activeTab === item.tab ? " active" : ""}`}
-                      onClick={() => { onNavigate(item.tab); setGridOpen(false); }}
-                    >
-                      <span className="red-appgrid-ico" aria-hidden style={{ fontSize: 24 }}>{item.icon}</span>
-                      <strong>{item.label}</strong>
-                      <small>Fokus-Profil</small>
-                    </button>
-                  ))
-                ) : (
-                  DOMAINS.map((item) => (
-                    <button
-                      key={item.id}
-                      className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
-                      style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.id) } as React.CSSProperties}
-                      onClick={() => {
-                        oeffne(domainHome(item));
-                        setGridOpen(false);
-                      }}
-                    >
-                      <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
-                      <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
-                      <small>{item.tone}</small>
-                    </button>
-                  ))
-                )}
+                {DOMAINS.map((item) => (
+                  <button
+                    key={item.id}
+                    className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
+                    style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.id) } as React.CSSProperties}
+                    onClick={() => {
+                      oeffne(domainHome(item));
+                      setGridOpen(false);
+                    }}
+                  >
+                    <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
+                    <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
+                    <small>{item.tone}</small>
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -499,32 +455,18 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       {look.nav === "dock" && (
         <nav className="red-dock" aria-label="RED OS Dock">
-          {fokusProfil ? (
-            PROFIL_ITEMS.map((item) => (
-              <button
-                key={item.tab}
-                className={activeTab === item.tab ? "active" : ""}
-                aria-label={item.label}
-                title={item.label}
-                onClick={() => onNavigate(item.tab)}
-              >
-                <span aria-hidden style={{ fontSize: 20 }}>{item.icon}</span>
-              </button>
-            ))
-          ) : (
-            DOMAINS.map((item) => (
-              <button
-                key={item.id}
-                className={domain.id === item.id ? "active" : ""}
-                style={{ "--space-accent": item.accent } as React.CSSProperties}
-                aria-label={item.label}
-                title={item.label}
-                onClick={() => oeffne(domainHome(item))}
-              >
-                <span><RedDomainIcon domainId={item.id} size={20} /></span>
-              </button>
-            ))
-          )}
+          {DOMAINS.map((item) => (
+            <button
+              key={item.id}
+              className={domain.id === item.id ? "active" : ""}
+              style={{ "--space-accent": item.accent } as React.CSSProperties}
+              aria-label={item.label}
+              title={item.label}
+              onClick={() => oeffne(domainHome(item))}
+            >
+              <span><RedDomainIcon domainId={item.id} size={20} /></span>
+            </button>
+          ))}
           <span className="red-dock-trenner" aria-hidden="true" />
           <button aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)" onClick={() => setCommandOpen(true)}>
             <span><Search size={19} /></span>
@@ -532,40 +474,45 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {fokusProfil ? (
-          PROFIL_ITEMS.map((item) => (
+        {DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
+          const anz = badgeSummen[item.id] ?? 0; // LX-016 (mobil: Summe der Domäne)
+          return (
             <button
-              key={item.tab}
-              className={activeTab === item.tab ? "active" : ""}
-              onClick={() => onNavigate(item.tab)}
-              aria-label={item.label}
-              style={{ position: "relative" }}
+              key={item.id}
+              className={domain.id === item.id ? "active" : ""}
+              onClick={() => oeffne(domainHome(item))}
+              aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
+              style={{ position: "relative", "--space-accent": item.accent } as React.CSSProperties}
             >
-              <span aria-hidden style={{ fontSize: 18 }}>{item.icon}</span>
-              <small>{item.label}</small>
+              <span><RedDomainIcon domainId={item.id} size={18} /></span>
+              <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
+              {anz > 0 && (
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #c9a76a)", color: "#0a0a0a" }}>{anz}</span>
+              )}
             </button>
-          ))
-        ) : (
-          DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
-            const anz = badgeSummen[item.id] ?? 0; // LX-016 (mobil: Summe der Domäne)
-            return (
-              <button
-                key={item.id}
-                className={domain.id === item.id ? "active" : ""}
-                onClick={() => oeffne(domainHome(item))}
-                aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
-                style={{ position: "relative", "--space-accent": item.accent } as React.CSSProperties}
-              >
-                <span><RedDomainIcon domainId={item.id} size={18} /></span>
-                <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
-                {anz > 0 && (
-                  <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #c9a76a)", color: "#0a0a0a" }}>{anz}</span>
-                )}
-              </button>
-            );
-          })
-        )}
+          );
+        })}
       </nav>
+      {/* 🪟 App-Modus: nur ein fester Profil-Punkt zum Umschalten (sonst kein Chrome) */}
+      {appModus && (
+        <button className="red-app-dot" onClick={() => setSwitcherOpen(true)}
+          aria-haspopup="dialog" aria-label="App wechseln" title="App wechseln">
+          {db.profil.emoji || initials}
+        </button>
+      )}
+      {switcherOpen && (
+        <RedAppSwitcher
+          aktiv={aktiveApp}
+          emoji={db.profil.emoji || initials}
+          imAppModus={appModus}
+          onWaehle={waehleApp}
+          onProfil={() => { setSwitcherOpen(false); setProfileOpen(true); }}
+          onSettings={() => { setSwitcherOpen(false); onNavigate("settings"); }}
+          onTheme={() => update(toggleDark())}
+          onClose={() => setSwitcherOpen(false)}
+          reduceMotion={!!reduceMotion}
+        />
+      )}
       <RedOsCommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
