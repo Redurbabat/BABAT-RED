@@ -813,6 +813,18 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (Vollmodus 12 Nav; Switcher 17 Kacheln; Kalender-App = nur Kalender + Punkt, Sidebar/Sub-Nav weg;
   Deep-Link-Wächter; jede Domäne als App; „Alle Bereiche" zurück; Desktop 1100px + Mobile 390px kein
   Overflow, 0 Exceptions) + Screenshots. ⚠️ Nur auf den Branch bis Nutzer-Ansage „main puschen".
+  (Gemergt via PR #486, deployt.)
+  **App-Umschalter „wirklich jeder Bereich" (sw v300):** Nutzer „jetzt weiter für jeder bereich die
+  eine app werden kann". `RedAppSwitcher` erweitert (nur UI, kein Store/Guard-Umbau): **Suchfeld**
+  (Filter wie Befehlspalette, lowercase-includes) + **alle sichtbaren Module** (`DOMAINS.flatMap` mit
+  `!versteckt` → ~106 Bereiche) **nach Domäne gruppiert** (je Kopf `RedDomainIcon`+shortLabel), Icons
+  via `RedModuleIcon` (Lucide, Domänen-Fallback). „Deine Apps"+„Alle Bereiche" oben als Schnellwahl
+  (nur ohne Suche); Suche → flaches Trefferraster + Leerzustand. `AktiveApp` akzeptierte bereits jeden
+  Tab → kein Store/Wächter-Umbau (Domänen-Lock „Bereich + verwandte Ansichten" bleibt, Nutzer-Wahl).
+  CSS: `.red-app-switcher-search`/`-group`/`-leer`. Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/
+  0 Exceptions, Playwright (Suchfeld; 12 Gruppen/109 Kacheln; Suche „kino"→RED Kino als App
+  `#/dashboard/kino`; „rechner"→8 Treffer; zurück „Alle Bereiche"; Mobile kein Overflow, 0 Exceptions)
+  + Screenshot. ⚠️ Nur auf den Branch bis Nutzer-Ansage „main puschen".
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
