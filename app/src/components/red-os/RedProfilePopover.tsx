@@ -7,8 +7,6 @@ type RedProfilePopoverProps = {
   emoji: string;
   email: string;
   role: string;
-  profilAktiv: boolean;
-  onToggleProfil: () => void;
   onSave: (name: string, emoji: string, email: string, role: string) => void;
   onTheme: () => void;
   onSettings: () => void;
@@ -22,8 +20,6 @@ export function RedProfilePopover({
   emoji,
   email,
   role,
-  profilAktiv,
-  onToggleProfil,
   onSave,
   onTheme,
   onSettings,
@@ -70,20 +66,11 @@ export function RedProfilePopover({
         E-Mail
         <input type="email" value={draftEmail} autoComplete="email" onChange={(event) => setDraftEmail(event.target.value)} />
       </label>
-      <button
-        type="button"
-        className="red-profile-switch"
-        onClick={onToggleProfil}
-        style={{ width: "100%", marginTop: 4, fontWeight: 700 }}
-        title={profilAktiv ? "Zurück zu allen Bereichen" : "Nur Kalender, Notizen, Lernen, Gym"}
-      >
-        {profilAktiv ? "⬅ Alle Bereiche" : "🎯 Fokus-Profil (Kalender · Notizen · Lernen · Gym)"}
-      </button>
       <div className="red-profile-actions">
         <button type="button" onClick={() => onSave(draftName, draftEmoji, draftEmail, draftRole)}>Speichern</button>
         <button type="button" onClick={onTheme}>Theme wechseln</button>
-        {!profilAktiv && <button type="button" onClick={onSettings}>Settings</button>}
-        {!profilAktiv && <button type="button" onClick={onVault}>Tresor</button>}
+        <button type="button" onClick={onSettings}>Settings</button>
+        <button type="button" onClick={onVault}>Tresor</button>
       </div>
     </motion.div>
   );
