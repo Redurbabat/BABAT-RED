@@ -69,4 +69,17 @@ describe("sucheAlles — Suchverhalten", () => {
     ]), "apfel");
     expect(r.treffer[0].titel).toBe("Apfel Apfel");
   });
+
+  it("findet RED-Kino-Filme (Titel/Regie) aus dem localStorage-Store", () => {
+    localStorage.setItem("redOs.kino", JSON.stringify([
+      { id: "k1", titel: "Interstellar", jahr: 2014, typ: "film", genre: "Sci-Fi", regie: "Christopher Nolan", bewertung: 9, status: "gesehen", notiz: "", gesehenAm: "" },
+    ]));
+    try {
+      const r = sucheAlles(db([]), "nolan");
+      expect(r.treffer.some((t) => t.typ === "film" && t.titel === "Interstellar")).toBe(true);
+      expect(r.zahlen.film).toBe(1);
+    } finally {
+      localStorage.removeItem("redOs.kino");
+    }
+  });
 });

@@ -753,6 +753,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `baueWrapped` liest den Kino-Store via `leseKino()` — Muster localStorage-Glue, reine Helfer-Funktion
   bleibt testbar. 1 neuer Vitest-Test. „wiederverwenden vor neu": neue Bereiche in bestehende Cross-
   Features einspeisen statt doppeln. Verifiziert: tsc/oxlint 0, vitest 5/5 (wrapped), Build ok, E2E 133/0.
+  **RED Kino in der globalen Suche (sw v297):** MemTyp `film` + MEM_LABEL „Filme"; `alle(db)` in
+  MemorySucheService pusht die Kino-Filme (Titel/Genre/Regie/Notiz durchsuchbar, zielTab `kino`,
+  📺/🎬-Icon) aus dem localStorage-Store (`leseKino()`) → RED Memory findet jetzt auch Filme, Filter-
+  Chip „Filme" erscheint automatisch (RedMemory iteriert MEM_LABEL, zeigt nur Typen mit Treffern).
+  ⚠️ Privat-Leak-Wächter unberührt (Tresor/Tagebuch weiter tabu; gesamtDurchsucht-Test grün, weil
+  Test-localStorage leer). 1 neuer Vitest-Test (seedet Store, sucht „nolan", räumt auf). Verifiziert:
+  tsc/oxlint 0, vitest 14/14 (memory), Build ok, E2E 133 Tabs/0 Exceptions.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
