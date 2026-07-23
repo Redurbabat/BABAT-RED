@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultDB, type DB, type RedOs } from "../../../../database/schema";
-import { baueWrapped } from "./WrappedService";
+import { baueWrapped, zaehleKinoGesehen } from "./WrappedService";
 
 const HEUTE = new Date("2026-07-21T12:00:00");
 function db(patch: (d: DB) => void): DB {
@@ -32,6 +32,18 @@ describe("baueWrapped — Welle-1-Kennzahlen", () => {
       { id: "k2", name: "B", ico: "", tel: "", email: "", geb: "", gruppe: "", notiz: "" },
     ]; });
     expect(wert(baueWrapped(d, "jahr", HEUTE), "Kontakte")).toBe("2");
+  });
+
+  it("🎬 zaehleKinoGesehen: nur gesehene, im Zeitraum bzw. alle bei alles", () => {
+    const filme = [
+      { status: "gesehen", gesehenAm: "2026-07-05" },
+      { status: "gesehen", gesehenAm: "2025-01-01" },
+      { status: "gesehen", gesehenAm: "" },      // ohne Datum
+      { status: "geplant", gesehenAm: "2026-07-10" },
+    ];
+    expect(zaehleKinoGesehen(filme, "monat", HEUTE)).toBe(1); // nur Juli 2026, gesehen
+    expect(zaehleKinoGesehen(filme, "jahr", HEUTE)).toBe(1);  // nur 2026, gesehen
+    expect(zaehleKinoGesehen(filme, "alles", HEUTE)).toBe(3); // alle gesehenen (auch ohne Datum)
   });
 
   it("frische DB blendet 0-Werte aus (außer Bilanz)", () => {

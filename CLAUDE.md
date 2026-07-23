@@ -747,6 +747,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Sammlung über `ladeJsonHerunter`/`liesDateiAlsText` (App-Muster portabel.ts). UI: ⬇ Export / ⬆ Import
   (versteckter File-Input) + Status-Meldung in der Sammlung. 1 neuer Vitest-Test (Roundtrip, Dubletten,
   Müll-robust). Verifiziert: tsc/oxlint 0, vitest 14/14 (kino), Build ok, E2E 133 Tabs/0 Exceptions.
+  **RED Kino ↔ RED Wrapped (sw v296):** Filme fließen in den Jahresrückblick — neue reine
+  `zaehleKinoGesehen(filme, zeitraum, heute)` in WrappedService („alles" zählt alle gesehenen, sonst
+  nur mit gesehenAm im Zeitraum) + Karte „🎬 Filme & Serien gesehen" (0 wird wie üblich ausgeblendet).
+  `baueWrapped` liest den Kino-Store via `leseKino()` — Muster localStorage-Glue, reine Helfer-Funktion
+  bleibt testbar. 1 neuer Vitest-Test. „wiederverwenden vor neu": neue Bereiche in bestehende Cross-
+  Features einspeisen statt doppeln. Verifiziert: tsc/oxlint 0, vitest 5/5 (wrapped), Build ok, E2E 133/0.
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
