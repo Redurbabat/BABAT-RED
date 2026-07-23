@@ -10,6 +10,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 import { getLook } from "../settings/redLook";
+import { getFokusProfil, imProfil, PROFIL_START } from "../settings/fokusProfil";
 import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
@@ -42,18 +43,28 @@ function isSpaceId(value: string | null): value is SpaceId {
   ].includes(value ?? "");
 }
 
+// 🎯 Fokus-Profil: ist es aktiv, sind nur die 4 Bereiche erreichbar — jeder
+// andere Zielt-Tab (Route, ⌘K, Deep-Link, interne navigate-Aufrufe) wird auf
+// den Start-Bereich (Kalender) umgebogen. So sieht man „die anderen" komplett nicht.
+function erzwingeProfil(zielTab: TabId): TabId {
+  return getFokusProfil() && !imProfil(zielTab) ? PROFIL_START : zielTab;
+}
+
 function App() {
   const [tab, setTab] = useState<TabId>(() => {
     // 🚀 „Start im Universum": jeder App-Start landet in der Wissenswelt.
     // Muss VOR der Route geprüft werden — der Router schreibt bei jeder
     // Navigation den Hash, ein Reload trägt also praktisch immer eine Route.
-    if (getLook().startInWelt) return "wissensgraph";
-    const route = parseRedRoute();
-    if (route) return route.tab;
-    const saved = localStorage.getItem(TAB_KEY);
-    return isTabId(saved) ? saved : "dashboard";
+    const start = getLook().startInWelt ? "wissensgraph" : (() => {
+      const route = parseRedRoute();
+      if (route) return route.tab;
+      const saved = localStorage.getItem(TAB_KEY);
+      return isTabId(saved) ? saved : "dashboard";
+    })();
+    return erzwingeProfil(start);
   });
   const [space, setSpace] = useState<SpaceId>(() => {
+    if (getFokusProfil()) return spaceFromTab(tab); // 🎯 Fokus-Profil: Space zum (bereits erzwungenen) Tab
     if (getLook().startInWelt) return spaceFromTab(tab); // 🚀 Space passend zur Wissenswelt
     const route = parseRedRoute();
     if (route) return route.space;
@@ -100,6 +111,8 @@ function App() {
     const onRouteChange = () => {
       const next = parseRedRoute();
       if (!next) return;
+      const zielTab = erzwingeProfil(next.tab); // 🎯 Fokus-Profil-Wächter (auch bei hashchange/Deep-Link)
+      if (zielTab !== next.tab) { writeRoute(routeForTab(zielTab), true); setSpace(spaceFromTab(zielTab)); setTab(zielTab); return; }
       setSpace(next.space);
       setTab(next.tab);
     };
@@ -131,7 +144,7 @@ function App() {
   useEffect(() => { void import("../apps/ai/autopilot/RegelService").then((m) => m.starteAutomation()); }, []);
 
   const navigate = (nextTab: TabId) => {
-    const next = routeForTab(nextTab);
+    const next = routeForTab(erzwingeProfil(nextTab)); // 🎯 Fokus-Profil-Wächter
     markStart(next.tab); // ⏱ #48
     setTab(next.tab);
     setSpace(next.space);
