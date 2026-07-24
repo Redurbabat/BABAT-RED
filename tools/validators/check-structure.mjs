@@ -32,9 +32,11 @@ if (existsSync(appsDir)) {
 // 3) Root-.md nur die Handoff-Dateien (+ CHANGELOG/SKILL + Arbeitsauftrag-Trio:
 // RED-ARBEITSAUFTRAG/PHASEN-STATUS/NIGHT-REPORT sind vom Betreiber als lebende
 // Root-Dateien beauftragt — jede Session liest sie zuerst).
+// TASKS-FITNESS.md: vom Nutzer-Auftrag (RED Fitness) ausdrücklich als Root-
+// Aufgabenliste beauftragt — gleiche Kategorie wie das Arbeitsauftrag-Trio.
 const ROOT_MD_OK = new Set([
   "AI_START_HERE.md","RED_CONSTITUTION.md","AGENTS.md","CLAUDE.md","README.md","CHANGELOG.md","SKILL.md",
-  "RED-ARBEITSAUFTRAG.md","PHASEN-STATUS.md","NIGHT-REPORT.md",
+  "RED-ARBEITSAUFTRAG.md","PHASEN-STATUS.md","NIGHT-REPORT.md","TASKS-FITNESS.md",
 ]);
 for (const f of readdirSync(ROOT)) {
   if (f.endsWith(".md") && !ROOT_MD_OK.has(f)) {

@@ -1,0 +1,27 @@
+/* ============================================================
+ * 🏋️ RED Fitness — öffentliche Phase-1-Schnittstelle (Datenmodell + Logik).
+ * UI/Views folgen in Phase 2+. Bis dahin exportiert das Modul nur reine
+ * Typen, Zustand-Helfer, Adapter und Berechnungen.
+ * ============================================================ */
+
+export * from "./models/fitness";
+export {
+  fitnessState,
+  leseFitness,
+  createDefaultFitness,
+  vervollstaendigeFitnessInPlace,
+  aktivesZiel,
+  FITNESS_STATE_VERSION,
+  SEED_GOAL_ID,
+} from "./services/FitnessState";
+export * as FitnessAdapter from "./services/FitnessGesundheitAdapter";
+export * as FitnessMakro from "./calculations/FitnessMakroService";
+export * as FitnessMengen from "./calculations/FitnessMengenService";
+export {
+  zNutritionGoalInput,
+  zIngredientInput,
+  zRecipeInput,
+  zMealEntryInput,
+  parseZeile,
+  sanitizeFitnessState,
+} from "./validation/fitnessSchemas";

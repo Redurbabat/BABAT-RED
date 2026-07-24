@@ -1,3 +1,7 @@
+// Type-only Referenz auf das Fitness-Datenmodell (zur Compile-Zeit gelöscht →
+// keine Laufzeit-/Bundle-Kopplung des Kern-Schemas an das Feature-Modul).
+import type { FitnessState } from "../apps/health/fitness/models/fitness";
+
 export interface Profil {
   name: string;
   emoji: string;
@@ -727,6 +731,11 @@ export interface RedOs {
    * optional; selbstheilend im GymService. Übungs-KATALOG ist Code (data/),
    * hier liegen nur die eigenen Trainings-Einträge. */
   gym?: { logs: GymLog[] };
+  /** 🏋️ RED Fitness (Phase 1) — selbstheilender Teilbaum für Ernährungs-,
+   * Meal-Prep-, Vorrats-, Fortschritts- und Trainings-Instanzdaten. Additiv/
+   * optional; wird je Zugriff über fitnessState(db) angelegt. Gewicht/Wasser/
+   * Schlaf/Kraft bleiben Quelle der Wahrheit in db.gesundheit/db.redOs.gym. */
+  fitness?: FitnessState;
   /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
   studio?: RedStudioConfig;
   /** ❤️ RED Intima — privater 18+-Bildungsbereich (Aufklärung/Beziehungen/

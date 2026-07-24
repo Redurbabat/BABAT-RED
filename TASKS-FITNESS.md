@@ -1,140 +1,134 @@
 # Aufgabenliste — RED Fitness (TASKS-FITNESS.md)
 
-> **Zweck:** Fortschritts-Checkliste für den Bau des nativen Moduls **RED Fitness** in BABAT RED. Spiegelt den IMPLEMENTATION-PLAN (Phasen 0–10). Jede Aufgabe ist konkret und überprüfbar (Datei/Export/Test genannt). Phase 0 ist erledigt, der Rest offen.
+> **Zweck:** Fortschritts-Checkliste für den Bau des nativen Moduls **RED Fitness** in BABAT RED. Spiegelt die **kanonische Phasenfolge 0–10 aus `docs/fitness/IMPLEMENTATION-PLAN.md`** (= Auftrag §42). Jede Aufgabe ist konkret und überprüfbar (Datei/Export/Test genannt).
 >
 > **Branch:** `feature/red-fitness` (abgezweigt von der aktuellen Arbeits-Branch-Spitze `claude/babat-red-redesign-r7gwsm`, damit der Ernährungsplan-Seed `apps/health/ernaehrung` enthalten ist — dieser ist auf `main` noch nicht gemergt; Rebase/Neuaufsetzen auf `origin/main` möglich, sobald der Ernährungsplan gemergt ist)
 >
-> **Bindende Regel:** Nur **additiv**, **keine Regression** an Vanilla oder bestehender React-App, **kein Merge nach `main` ohne ausdrückliche Nutzer-Freigabe**. Verifikations-Kadenz je Phase: `cd app && npx tsc -b && npx oxlint . && npx vitest run` (0 Fehler/grün) → `npx vite build` → `react/`-Build + `sw.js`-Bump mitcommitten → `npm run test:e2e` (Root) → `node tools/validators/check-structure.mjs`.
+> **Bindende Regel:** Nur **additiv**, **keine Regression** an Vanilla oder bestehender React-App, **kein Merge nach `main` ohne ausdrückliche Nutzer-Freigabe**. Verifikations-Kadenz je Phase: `cd app && npx tsc -b && npx oxlint . && npx vitest run` (0 Fehler/grün) → `npx vite build` → bei UI-Änderung `react/`-Build + `sw.js`-Bump mitcommitten → `npm run test:e2e` (Root) → `node tools/validators/check-structure.mjs`.
 >
 > **Standard-Ziele (Seed):** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g · Meal-Prep So + Mi. Kalorien = P×4 + KH×4 + F×9. Local-first, verschlüsseltes Backup, Fitnessdaten KI-tabu ohne explizite Freigabe (`ConsentService.darfAnKi` — `health` Default `false`).
 
+**Fortschritt:** Phase 0 ✅ · Phase 1 ✅ · Phasen 2–10 offen.
+
 ---
 
-## Phase 0 — Grounding, Audit, Planungsdokumente, Branch
+## Phase 0 — Grounding, Audit, Planungsdokumente, Branch ✅
 
 - [x] Repo-Audit über 12 Spuren durchgeführt (data-store, nav-wiring, app-shell, health, calendar, finance, dash-search, backup-crypto, pwa-notify, design-a11y, tests-build, import-cap)
 - [x] Kern-Fakten belegt: `STORAGE_KEY="meinOrganizer_v4"`, `useDB(): [DB, (mutator)=>void]`, `uid()`, `ros(db)` vs. `leseRedOs(db)`, 6-Punkt-Verdrahtung, `KalenderEvent`/`FinanzEintrag`/`Gesundheit`-Felder, `db.redOs.gym.logs`
 - [x] Bestätigt: **kein xlsx-Parsing im Browser** vorhanden; `ernaehrung`-Plan liegt statisch in `data/ernaehrungsplan.ts` (Build-Zeit-Konvertierung, Muster A)
-- [x] Bestätigt: bestehendes Modul `apps/health/ernaehrung/` (Service + Bridge + `RedErnaehrung.tsx`, Tab `ernaehrung`) wird **eingegliedert, nicht gedoppelt**
-- [x] Branch `feature/red-fitness` von der Arbeits-Branch-Spitze `claude/babat-red-redesign-r7gwsm` (enthält den Ernährungsplan-Seed; wird beim Commit angelegt)
-- [x] Alle 9 Planungsdokumente PHASE 0 geschrieben: PRODUCT-SPEC, ARCHITECTURE, DATA-MODEL, INTEGRATIONS, IMPORT-SPEC, PRIVACY-SECURITY, IMPLEMENTATION-PLAN, TEST-PLAN, **TASKS-FITNESS** (dieses Dokument)
+- [x] Bestätigt: bestehendes Modul `apps/health/ernaehrung/` wird **eingegliedert, nicht gedoppelt**
+- [x] Branch `feature/red-fitness` von der Arbeits-Branch-Spitze angelegt
+- [x] Alle 9 Planungsdokumente geschrieben: PRODUCT-SPEC, ARCHITECTURE, DATA-MODEL, INTEGRATIONS, IMPORT-SPEC, PRIVACY-SECURITY, IMPLEMENTATION-PLAN, TEST-PLAN, **TASKS-FITNESS**
 
 ---
 
-## Phase 1 — Gerüst & 6-Punkt-Verdrahtung (leeres Modul rendert)
+## Phase 1 — Datenmodell + Migration ✅
 
-- [ ] Ordner `app/src/apps/health/fitness/` anlegen (Muster `apps/health/ernaehrung/`): `RedFitness.tsx`, `services/`, `data/`
-- [ ] **Punkt 1:** `TabId`-Union in `app/src/app/redOsSpaces.ts:67` um `"fitness"` erweitern (kein neuer Space — health-Domäne bleibt Space `health`)
-- [ ] **Punkt 2:** `LEGACY_TAB_TO_SPACE` (`redOsSpaces.ts:328`) Eintrag `fitness: "health"`
-- [ ] **Punkt 3:** `moduleRegistry.tsx` — lazy-Import `RedFitness` + `MODULES`-Eintrag `fitness: (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />`
-- [ ] **Punkt 4:** `navigationRegistry.ts` DOMAINS → health-Modulliste (`:220-240`) Eintrag `{ tab: "fitness", label: "Fitness", icon: "🏋️" }` (Reihenfolge/Icon offen, siehe Entscheidungen)
-- [ ] **Punkt 5:** `redOsRouter.ts` `VALID_TABS` (`:72`) `"fitness"` ergänzen
-- [ ] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS`-Array (`:60`) Route `"health/fitness"` ergänzen
-- [ ] `RedFitness.tsx` als Grundgerüst mit `AuroraBackground`, Akzent `#dd7f6e` (health-Koralle), Props `{showToast, onNavigate}`, `useDB()` — Ansichten-Umschalter-Skelett (`Ansicht`-Union)
-- [ ] Verifikation: `domainVonTab("fitness").id === "health"` (kein `home`-Fallback aus `navigationRegistry.ts:380`); Breadcrumb `Health › Fitness`; smoke rendert (`#root`-Text ≥ 50)
-- [ ] `check-structure.mjs` grün (health ist bekannte Domäne, kein `features/`, keine neue Root-.md)
-
----
-
-## Phase 2 — Datenmodell & Fitness-State (Speicherort-Entscheid umsetzen)
-
-- [ ] Speicherort ist **ENTSCHIEDEN**: **`db.redOs.fitness.*`-Teilbaum** (migrations-/backup-fähig) für Ziele + Zeitreihen; reine UI-Zustände gerätelokal
-- [ ] `services/FitnessService.ts` mit selbstheilendem `fitnessState(db)` (Muster `gymState`/`ros(db)`) — **Writes nur über `ros(db)`, nie über `leseRedOs()`-Kopie**
-- [ ] `FitnessZiele`-Typ in `schema.ts` additiv: `{ kcal:4000, protein:200, fett:125, kh:518.75, fettMin:120, fettMax:130 }` (Seed) — Kalorien-Konsistenz-Helfer `kcalAusMakros(p,kh,f) = p*4 + kh*4 + f*9`
-- [ ] Verzehr-/Makro-Log als date-basiertes Array nach `db.gesundheit`-Konvention (`iso()` aus `utils/date`, lokale Tagesgrenze); Muster `{ id, date, ... }` (wie `gewicht`/`blutdruck`) bzw. Tages-Aggregat (wie `wasser`)
-- [ ] Falls neue `db.gesundheit`-Unterliste: prüfen ob `heileListen()` (`store.ts:23`) erweitert werden muss (ungeguardete View-Iteration vermeiden)
-- [ ] **Wasser-Ziel-Divergenz vereinheitlichen** vor Aggregation: `wasserStreak` (2000 ml, `GesundheitService.ts:68`) vs. `HealthOsService.WASSER_ZIEL` (3000 ml) → EINE Konstante für Fitness-Anzeigen
-- [ ] `schlafStunden` aus EINER Quelle nutzen (`GesundheitService.schlafStunden:122`, nicht die Dublette in `HealthOsService.ts:19`)
-- [ ] Falls echte Feld-Umbauten nötig: `CURRENT_DB_VERSION` (`migrations.ts:3`) erhöhen + `MIGRATIONS[2]` additiv (keine Feld-Löschung; Newer-DB-Schutz `migrations.ts:39-41` beachten)
-- [ ] Vitest `FitnessService.test.ts`: Selbstheilung, Makro→kcal-Rechnung, Ziel-Defaults, `iso()`-Tagesgrenze
+- [x] Modul-Gerüst `app/src/apps/health/fitness/` mit `models/`, `services/`, `calculations/`, `validation/`, `index.ts` (noch keine UI — Phase 2)
+- [x] **Datenmodell** `models/fitness.ts`: gemeinsamer `FitnessEntity`-Rumpf (id/createdAt/updatedAt/archivedAt?/sourceType/sourceReference/importJobId?) + alle Entitäts-Typen (NutritionGoal, Ingredient, Recipe/RecipeIngredient, MealPlanTemplate/-Day, MealPlanDay, MealSlot, MealEntry, MealCompletionLog, GroceryList/-Item, PantryItem/-Transaction, MealPrepSession/-Task, BodyMeasurement, ProgressPhotoMeta, DailyCheckin, TrainingPlan/Workout/WorkoutExercise/Exercise, FitnessSettings, FitnessActivityLog, FitnessImportJob/-Warning, FitnessTag) + Top-Level `FitnessState`
+- [x] **Store-Integration** `schema.ts`: `RedOs.fitness?: FitnessState` additiv/optional; **type-only Import** (zur Compile-Zeit gelöscht → keine Laufzeit-/Bundle-Kopplung des Kern-Schemas ans Feature)
+- [x] **Selbstheilung** `services/FitnessState.ts`: `createDefaultFitness()` (rein & **deterministisch**, kein `uid()`/`Date`; Seed-Ziel 4000/200/125/518,75 + Fettband 120–130 + Wasserziel 2000) · `vervollstaendigeFitnessInPlace()` (füllt fehlende **und** heilt falsch typisierte Felder aus korruptem Backup, ohne Wurf; Objekt-Identität erhalten) · `fitnessState(db)` (Writes in-place über `ros(db)`) · `leseFitness(db)` (Kopie, **seiteneffektfrei**) · `aktivesZiel()`
+- [x] **Adapter statt Duplikat** `services/FitnessGesundheitAdapter.ts`: schreibt Gewicht/Wasser/Schlaf/Blutdruck/Schritte/Zielgewicht ausschließlich über die bestehenden `GesundheitService`-Mutatoren; Lese-Helfer (`gewichtVerlauf`/`letztesGewicht`/`gewichtSchnitt`/`wasserHeuteMl`/`bmiAktuell`/`zielgewicht`) — **keine Parallelquelle** zu `db.gesundheit`
+- [x] **Reine Makro-Logik** `calculations/FitnessMakroService.ts`: kanonische `kcalAus(p,kh,f)=p*4+kh*4+f*9`, `restKhG` (518,75 bei 4000/200/125), `makroSumme` (exakt, kcal kanonisch, keine Drift), `skaliereMakro`, `fettImBand`, `restMakros`, `prozent` — interne Werte exakt, Rundung nur Anzeige
+- [x] **Verpackungs-/Mengen-Logik** `calculations/FitnessMengenService.ts`: `packungen(benoetigt, packungsgröße, vorhanden, reserviert)` (verfügbar = max(0, vorhanden−reserviert); ceil; Überschuss; ungültige Packungsgröße → `gueltig:false`) · `umrechne`/`zuGramm`/`zuMl`/`kompatibel` (nur gleiche Dimension, inkompatibel → `null`)
+- [x] **Zod-Validierung an den Rändern** `validation/fitnessSchemas.ts`: `zNutritionGoalInput`/`zIngredientInput`/`zRecipeInput`/`zMealEntryInput` · `parseZeile` (wirft nie, Teil-Import) · `sanitizeFitnessState` (Müll → gültiger Default, falsch typisierte Felder geheilt, wirft nie)
+- [x] **Migration:** kein `CURRENT_DB_VERSION`-Sprung nötig — der Teilbaum wird rein selbstheilend angelegt (Muster `gym`/`ops`/`music`, die nie in `createDefaultRedOs` standen). `CURRENT_DB_VERSION` bleibt `1`; echter Feld-Umbau → später `MIGRATIONS[2]` additiv.
+- [x] **31 Vitest-Tests** (4 Dateien): Selbstheilung/Idempotenz/Härtung, Makro-Formel/Rest-KH/Drift-Freiheit/Fettband, Verpackungsrundung (1700 g @ 1000 → 2 Pack, 300 g Überschuss)/Vorrat/Reservierung/Einheiten, Zod-Parse/Sanitizer
+- [x] **Verifikation:** `tsc -b` 0 · `oxlint` 0 · volle Regression **2617/2617** grün · `vite build` ok (**react/ unverändert** — Fitness tree-geshaked, Schema-Import type-only, kein UI/kein Bundle-Impact → **kein sw.js-Bump**) · `check-structure.mjs` grün
+- [x] **Adversariale Review** (5 Dimensionen + Verify-Pass) über die neue Logik
 
 ---
 
-## Phase 3 — Ernährungsplan eingliedern (nicht doppeln)
+## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, leeres Modul rendert)
 
-- [ ] `PLAN_META.ziele` (`data/ernaehrungsplan.ts`) und Fitness-`FitnessZiele` verbinden — EINE Quelle der Wahrheit für Makro-Ziele (nicht zwei divergierende Kopien)
-- [ ] RED Fitness verlinkt/rahmt die bestehenden `RedErnaehrung`-Ansichten (Heute/Woche/Alle/Rezepte/Einkauf/Prep) statt sie neu zu bauen — Navigation via `onNavigate("ernaehrung")`
-- [ ] Optionaler Verzehr-Abgleich: „gegessen"-Log gegen `ZYKLUS`-Soll (`ErnaehrungService.tagFuer(datum)`) — Ist/Soll-Makro-Balken
-- [ ] Plan-Zeitraum/-Ziele parametrisierbar dokumentieren (aktuell hart `2026-07-23`–`2026-12-31`, 14-Tage-Zyklus) — (offen/zu entscheiden) ob generalisiert wird
-- [ ] Verifikation: keine Regression an `ernaehrung`-Tests (`ErnaehrungService.test.ts`, `ErnaehrungBridge.test.ts`)
-
----
-
-## Phase 4 — Training/Gym-Integration
-
-- [ ] Kraft-Logs aus `db.redOs.gym.logs` (`GymService.leseGymLogs/addGymLog/bestwert/gymWochenStatistik`) in RED Fitness anzeigen — keine Duplizierung des Gym-Stores
-- [ ] Rechner wiederverwenden: `KraftService.einRepMax/prozentTabelle/scheibenProSeite` (rein, kein Speicher) einbinden
-- [ ] Trainingsplan-Ansicht auf Basis statischer `data/uebungen.ts`/`trainingsplaene.ts` (Gym) — nur verlinken/rahmen
-- [ ] (offen/zu entscheiden) eigener Trainings-Wochenplan im Fitness-State vs. Verweis auf `gym`
+- [ ] `RedFitness.tsx` als Dach-Komponente: `AuroraBackground`, Akzent `#dd7f6e` (health-Koralle), Props `{showToast, onNavigate}`, `useDB()`, **interner `ansicht`-Umschalter** (Muster `RedErnaehrung`), + optionales Deep-Link-Hash-Suffix
+- [ ] **Punkt 1:** `TabId`-Union in `app/src/app/redOsSpaces.ts` um `"fitness"` erweitern (kein neuer Space — health-Domäne bleibt Space `health`)
+- [ ] **Punkt 2:** `LEGACY_TAB_TO_SPACE` Eintrag `fitness: "health"`
+- [ ] **Punkt 3:** `moduleRegistry.tsx` — lazy-Import `RedFitness` + Render-Thunk `fitness: (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />`
+- [ ] **Punkt 4:** `navigationRegistry.ts` DOMAINS → health-Modulliste (ab `:221`) Eintrag `{ tab: "fitness", label: "Fitness", icon: "🏋️" }` (Icon-Kollision mit `kraftrechner` prüfen)
+- [ ] **Punkt 5:** `redOsRouter.ts` `VALID_TABS` `"fitness"` ergänzen
+- [ ] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS`-Array Route `"health/fitness"` ergänzen
+- [ ] Error-Boundary/Lade-/Leerzustand; Verifikation: `domainVonTab("fitness").id === "health"` (kein `home`-Fallback); Breadcrumb `Health › Fitness`; smoke rendert (`#root`-Text ≥ 50)
+- [ ] `check-structure.mjs` grün; `react/`-Build + `app/public/sw.js`-Bump (erste sichtbare UI)
 
 ---
 
-## Phase 5 — Kalender-Bridge (Meal-Prep / Training / Wiegen)
+## Phase 3 — Ernährungskern + Tagesdashboard (Eingliederung, kein Doppel)
 
-- [ ] `services/FitnessBridge.ts` nach **Modell B** (`ErnaehrungBridge`-Muster): echte `KalenderEvent` in `db.kalender.push`, **stabile Ids** `fitness_prep_<datum>` / `fitness_training_<datum>` / `fitness_wiegen_<datum>`
-- [ ] Dedup vor Push gegen `new Set(db.kalender.map(e=>e.id))` (Muster `ErnaehrungBridge.ts:35-38`) — kein Doppel bei erneuter Übernahme, Events bleiben editier-/löschbar
-- [ ] Feldnamen exakt: `title`, `catId`, `recur`, `recurUntil`, `note` (`schema.ts:1355-1370`); Checklist-Item-Feld heißt `text`
-- [ ] Wiederkehrende Trainings als **ein** Event mit `recur:"weekly"` + `recurUntil` (driftfreie `expandEvents`-Expansion) statt N Einzel-Events
-- [ ] `fitness_*`-Präfixe **NICHT** in `SYNTH_PREFIXES` (`KalenderView.tsx:109`) eintragen (sonst read-only gesperrt)
-- [ ] Kategorie: `k4 Privat` wiederverwenden **oder** `ensureKat`-Muster (dann Filter-Konsequenz aus `CATEGORY_FILTER_KEY` im Übernahme-Toast erwähnen)
-- [ ] Vitest `FitnessBridge.test.ts`: Idempotenz (zweimal übernehmen = gleiche Event-Zahl), Editierbarkeit (kein SYNTH-Präfix)
+- [ ] Tagesansicht „Heute" mit Ist-vs-Soll-Makrobalken (`FitnessMakroService`) gegen `aktivesZiel(f)`; Verzehr-Log (`mealEntries`) abhaken/erfassen
+- [ ] Bestehende `RedErnaehrung`-Ansichten (Heute/Woche/Alle/Rezepte/Einkauf/Prep) rahmen/verlinken statt neu bauen; `PLAN_META.ziele` und Fitness-`nutritionGoals` als EINE Quelle verbinden
+- [ ] Zyklus-Logik wiederverwenden (`ErnaehrungService.tagFuer/zyklusTag`), `iso()`-Tagesgrenze
+- [ ] (offen) bleibt `ernaehrung` eigener Tab oder `versteckt: true` unter Fitness?
+- [ ] Verifikation: keine Regression an `ErnaehrungService.test.ts`/`ErnaehrungBridge.test.ts`
 
 ---
 
-## Phase 6 — Einkauf & optionale Finanz-Übernahme
+## Phase 4 — Plan + Import (xlsx/PDF)
 
-- [ ] Einkauf über bestehende Dedup: `db.einkaufsliste` als `{ id, name, menge, kat, done }`, dedup `name.toLowerCase()` (Muster `ErnaehrungBridge.einkaufAufListe`)
-- [ ] Optional „Als Ausgabe übernehmen"-Button → `update(addEintrag({ betrag, typ:"aus", kat:"Fitness", date:iso(...), note }))` (`FinanzenService.ts:36`), Kategorie `Fitness` existiert bereits in `FIN_HAENDLER`
-- [ ] **Nur klick-getrieben, nie in Effekt/Boot-Hook** — Regel „kein Finance-Datensatz ohne explizite Nutzeraktion" (kein automatischer Schreibpfad in `finanzen.eintraege`)
-- [ ] Doppel-Übernahme verhindern: (offen) additives `refModul?`/`refId?` an `FinanzEintrag` vs. Übernahme-Flag im Fitness-Einkauf
-- [ ] Verifikation: smoke-Finanz-Flow unberührt (`finanzen.eintraege` + `finanzenExtra.gelerntKats`)
-
----
-
-## Phase 7 — Dashboard, globale Suche, Command-Palette
-
-- [ ] Dashboard-Widget in `app/DashboardWidgets50.tsx` (z. B. `FitnessWidget`), self-hiding (`return null` bei leeren Daten), Muster `KinoWidget:346` (`useDB()` + Reader)
-- [ ] Widget in `NexusDashboard.tsx` Barrel (`:32-37`) + Grid-Liste (`:355-372`) einhängen — **nicht** über totes `dashboardWidgets.ts`
-- [ ] RED Memory (System A): `MemTyp` + `MEM_LABEL` + `alle(db)`-Schleife in `MemorySucheService.ts` für Fitness-Daten (Chip/Zählung automatisch); **Tresor/Tagebuch/Intima bleiben tabu**
-- [ ] Command-Palette-Aktion in `actionCommands` (`RedOsCommandPalette.tsx:122`): Navigation `onNavigate("fitness")` und/oder Mutation, `farbe: tabFarbe("fitness")`
-- [ ] Hinweis beachten: liegt Fitness in `db.*`, ist auch System B (`core/module.ts MODULE`) nutzbar; bei reinem localStorage-Store nur System A/actionCommand
+- [ ] Aktive Planinstanz (`mealPlanDays`) über der Vorlage; „nur diesen Tag / Vorlage ab hier / ganze Vorlage" ändern
+- [ ] xlsx-Import **Weg A** (Build-Zeit `openpyxl→JSON→TS`); Konvertierungsskript als `tools/fitness/xlsx-zu-json.py` committen (Reproduzierbarkeit)
+- [ ] PDF (8 High-Protein-Rezepte): sobald Datei vorliegt Build-Zeit-Erfassung; `fitnessImportJobs`/`fitnessImportWarnings`, Dedup per Hash, Vorschau, Rollback, keine erfundenen Werte
+- [ ] CSV-Laufzeitimport über `parseCsv`/`liesDateiAlsText` (dependency-frei) + `zod`-Zeilenprüfung (`parseZeile`)
 
 ---
 
-## Phase 8 — Erinnerungen / Notifications (optional)
+## Phase 5 — Einkauf + Vorrat
 
-- [ ] Trainings-/Wiegen-Erinnerungen via `addErinnerung(text, datum, zeit, repeat)` (`ErinnerungenService.ts:4`) — `zeit` = ms-Timestamp
-- [ ] Falls Push gewünscht: auf `RedPings.tsx` (bestehende Opt-in/Permission-Logik, `redOs.pings`) aufsetzen, **keinen zweiten Notification-Pfad erfinden**
-- [ ] (offen/zu entscheiden) dokumentierte Lücke schließen: `db.erinnerungen`-`zeit` löst aktuell keine Benachrichtigung aus
-
----
-
-## Phase 9 — Privacy, Backup, A11y, Design
-
-- [ ] Fitness-Daten unter Consent-Gate: `darfAnKi(db, "health")` respektieren (Default `false`) — keine KI-Übertragung ohne Opt-in
-- [ ] Datenpaket-Ausschluss prüfen: `db.redOs.fitness` ist via `redOs`-Ausschluss (`DatenpaketExport.ts:11-15`) automatisch KI-tabu; Kern-Health-Felder nur bei `mitGesundheit`
-- [ ] Backup: `db.redOs.fitness`/`db.gesundheit` landen im Voll-JSON-Backup und Cloud-E2E (`CloudService.encryptDb`) — verifizieren, dass Restore intakt
-- [ ] Design: RED Visual Standard (Graphit/Elfenbein/Gold, Akzent Koralle `#dd7f6e`), `minmax(0,1fr)`-Grids, 44px-Touch, `useReducedMotion`, `role=progressbar`/`aria-label`
-- [ ] Charts (falls genutzt): `chartTheme.ts` + `ResponsiveContainer`, `isAnimationActive={false}`; **Chart-a11y-Lücke** adressieren (`role="img"`/aria-summary am Container)
+- [ ] Einkaufs-Aggregation je Zeitraum (1/3/7/14 T) → „Das fehlt noch" = `packungen()` gegen Vorrat/Reservierung
+- [ ] Vorrat (`pantryItems`/`pantryTransactions`, Bestand = Cache über Transaktionen); Übernahme in `db.einkaufsliste` via [BRIDGE] (`einkaufAufListe`-Muster, dedup `name.toLowerCase()`, Felder `{id,name,menge,kat,done}`)
+- [ ] Einkauf → Vorrat übernehmen; Vitest für Aggregation/Abzug/Rundung
 
 ---
 
-## Phase 10 — Verifikation, Doku, Freigabe
+## Phase 6 — Meal Prep
 
-- [ ] Volle Kadenz grün: `tsc -b` + `oxlint` (0), `vitest run` (alle grün, inkl. neuer Fitness-Tests), `vite build`
-- [ ] `react/`-Build committen + **`app/public/sw.js`** `SHELL`/`ASSETS` `v49`→`v50` bumpen (NICHT die Wurzel-`sw.js` `v305`); Nutzer-Hinweis „hart neu laden"
-- [ ] `npm run test:e2e` (Root, Port 8917, Chromium): `health/fitness` rendert, 0 JS-Exceptions, alle Kern-Flows grün
-- [ ] `check-structure.mjs` grün
-- [ ] Chronik-Eintrag in `CLAUDE.md` + Fitness-Doku im passenden `docs/`-Unterordner (keine neue Root-.md)
-- [ ] `graphify update .` nach Code-Änderungen
-- [ ] PR erstellt; **Merge nach `main` erst nach ausdrücklicher Nutzer-Ansage „live/deploy"**
+- [ ] `mealPrepSessions`/`mealPrepTasks` (So/Mi); Batch-Mengen aus Rezepten; Etiketten/Restmengen → Vorrat
+- [ ] Kalender-Termin via [BRIDGE] Modell B, stabile Id `fitness_prep_<datum>`, `recur:"weekly"`+`recurUntil` (driftfrei); **nicht** in `SYNTH_PREFIXES` (bleibt editierbar)
+
+---
+
+## Phase 7 — Fortschritt
+
+- [ ] Gewicht/Wasser/Schlaf/Blutdruck/Schritte über den **Adapter** (Quelle `db.gesundheit`); 7-/14-Tage-Schnitt, Trend; `bodyMeasurements`/`dailyCheckins` neu in `redOs.fitness`
+- [ ] `progressPhotos`: Metadaten in `redOs.fitness`, Blobs in IndexedDB (nie localStorage/Datenpaket), Löschfunktion, Speicher-Warnung
+- [ ] Charts via `chartTheme` + `ResponsiveContainer`, `isAnimationActive={false}`, `role="img"`/aria-Summary
+- [ ] **Wasser-Ziel-Divergenz** vereinheitlichen (2000 vs 3000 ml) → `nutritionGoals.wasserZielMl` als EINE Quelle
+
+---
+
+## Phase 8 — Training
+
+- [ ] Kraft-Logs aus `db.redOs.gym.logs` (`GymService`) anzeigen — kein Doppel; Rechner `KraftService.einRepMax/prozentTabelle/scheibenProSeite` einbinden
+- [ ] `trainingPlans`/`workouts`/`workoutExercises` (neu) + `exercises`-Katalog ([ASSET] `uebungen.ts`); Volumen/Rekorde; optional Kalender-Bridge `fitness_training_<datum>` `recur:"weekly"`
+
+---
+
+## Phase 9 — Systemintegration (Dashboard, Suche, Palette, Finance, Erinnerungen)
+
+- [ ] Dashboard-Widget in `DashboardWidgets50.tsx` + `NexusDashboard`-Barrel/Grid (self-hiding), **nicht** über totes `dashboardWidgets.ts`
+- [ ] Globale Suche: `MemTyp`+`MEM_LABEL`+`alle(db)` in `MemorySucheService` (Tresor/Tagebuch/Intima tabu)
+- [ ] Command-Palette-Aktion(en) in `actionCommands` (`onNavigate("fitness")`, Wasser/Mahlzeit)
+- [ ] Optionale Finance-Übernahme nach Einkauf: `addEintrag({betrag, typ:"aus", kat:"Fitness", …})` **nur klick-getrieben, nie automatisch**; Doppel-Schutz (Ref/Flag)
+- [ ] Erinnerungen via `addErinnerung(text, datum, zeit, repeat)` / `RedPings` — **keine neue Notification-Engine**
+
+---
+
+## Phase 10 — Offline / Performance / Polish + Freigabe
+
+- [ ] Offline-Kernansichten (localStorage/IndexedDB, kein Server); **keine neue SW-Registrierung** — bestehenden erweitern
+- [ ] Performance: Fitness lazy, keine großen Bilder/Import-Libs im Boot-Chunk; Bundle-Impact dokumentieren
+- [ ] A11y/Design: RED Visual Standard (Graphit/Elfenbein/Gold, Koralle `#dd7f6e`), `minmax(0,1fr)`-Grids, 44px-Touch, `useReducedMotion`, `role=progressbar`/`aria-label`
+- [ ] Datenschutz: `darfAnKi(db,"health")`-Gate; `redOs.fitness` automatisch Datenpaket-tabu; Backup/Restore (Voll-JSON + Cloud-E2E) intakt
+- [ ] Volle Kadenz grün (`tsc`/`oxlint`/`vitest`/`build`/`test:e2e`/`check-structure`); `react/`-Build + `sw.js`-Bump; Chronik-Eintrag in `CLAUDE.md`; `graphify update .`
+- [ ] PR; **Merge nach `main` erst nach ausdrücklicher Nutzer-Ansage „live/deploy"**
 
 ---
 
 ## Offene Entscheidungen (vor/während Umsetzung klären)
 
-> **Bereits ENTSCHIEDEN (keine offene Frage mehr):** EIN Tab `fitness` (health-Domäne) + interner View-Umschalter · Fitness-Daten unter **`db.redOs.fitness.*`** (migrations-/backup-fähig, `ros(db)`-Selbstheilung; reine UI-Zustände gerätelokal).
+> **Bereits ENTSCHIEDEN:** EIN Tab `fitness` (health-Domäne) + interner View-Umschalter · Fitness-Daten unter **`db.redOs.fitness.*`** (migrations-/backup-fähig, `ros(db)`-Selbstheilung; reine UI-Zustände gerätelokal) · Consent-Klasse **`health`** (kein neuer Enum) · Adapter statt Duplikat für Gewicht/Wasser/Schlaf/Blutdruck/Schritte/Kraft.
 
-1. **xlsx-Import-Weg** (offen/zu entscheiden): **A** Build-Zeit-Konvertierung (Status quo, empfohlen für kuratierten Plan) · **B** Browser-Dependency SheetJS (widerspricht No-Dependency-Boden, ~400 KB, CVE-Historie) · **C** Nutzer exportiert CSV → bestehender `parseCsv`-Pfad. Zusatz: Excel→TS-Skript **nachträglich als `tools/ernaehrung/xlsx-zu-json.py` committen** (Reproduzierbarkeits-Lücke, Muster `tools/lexikon/`).
-2. **PDF mit 8 High-Protein-Rezepten fehlt** im Upload-Ordner (nur die eine xlsx vorhanden). Muss vom Nutzer erneut hochgeladen werden; RED parst PDFs nicht clientseitig (nur Stirling-Sidecar) → geplanter Weg = Build-Zeit (A), sobald Datei vorliegt.
-3. **ernaehrung-Eingliederung:** RED Fitness als Dach, das das bestehende Modul `apps/health/ernaehrung` rahmt/verlinkt (kein Doppel) — genaue Grenze zwischen „Fitness-Dashboard" und eigenständigem `ernaehrung`-Tab noch festzulegen (bleibt `ernaehrung` sichtbar, oder wird es unter Fitness verborgen `versteckt: true`?).
+1. **xlsx-Import-Weg:** **A** Build-Zeit-Konvertierung (empfohlen, `tools/fitness/xlsx-zu-json.py`) · **B** Browser-Dependency SheetJS (widerspricht No-Dependency-Boden) · **C** Nutzer-CSV über bestehenden `parseCsv`-Pfad.
+2. **PDF mit 8 High-Protein-Rezepten** liegt aktuell **nicht** im Upload (nur die xlsx). Muss erneut bereitgestellt werden; RED parst PDFs nicht clientseitig → Build-Zeit-Weg (A), sobald die Datei vorliegt.
+3. **ernaehrung-Eingliederung:** genaue Grenze zwischen Fitness-Dach und eigenständigem `ernaehrung`-Tab (sichtbar lassen oder `versteckt: true`) — in Phase 3 festlegen.
