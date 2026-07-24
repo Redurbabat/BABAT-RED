@@ -222,6 +222,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "health", label: "Übersicht", icon: "❤️" },
       { tab: "koerper", label: "Körper", icon: "🩺" },
+      { tab: "ernaehrung", label: "Ernährungsplan", icon: "🍽" },
       { tab: "wohlprivat", label: "Wohl & Privat", icon: "🌿" },
       { tab: "atem", label: "Atem", icon: "🧘" },
       { tab: "kraftrechner", label: "Kraft-Rechner", icon: "🏋️" },

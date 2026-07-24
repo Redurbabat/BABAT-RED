@@ -855,6 +855,40 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   tsc/oxlint 0, Build ok, E2E 133 Tabs/0 Exceptions, Playwright (g a öffnet; Overlay-Klick schließt;
   g a auch nach Kalender-Nav; 0 Fehler). ⚠️ Nur auf den Branch bis „main puschen".
 
+- **Session 2026-07-24 „Ernährungsplan (4000-kcal-Meal-Prep aus Excel)":** Nutzer lud einen Excel-
+  Mahlzeitenplan hoch (4000 kcal · 14-Tage-Zyklus · 23.07.–31.12.2026 · 18 Rezepte · 2 Wochen-Einkaufs-
+  listen · Meal-Prep · Quellen) und wollte ihn „gut" in die Website — mit „Heute"-Sofortansicht,
+  Kalender-Eintrag und Einkaufsliste. Neuer Bereich 🍽 **Ernährungsplan** (`apps/health/ernaehrung/`,
+  Tab `ernaehrung`, **health-Domäne**, sw v305):
+  - `data/ernaehrungsplan.ts` — Plan-Daten **programmatisch aus dem Excel generiert** (openpyxl→JSON→TS,
+    keine Abtippfehler): REZEPTE(18), ZYKLUS(14 Tage × 4 Mahlzeiten + Makro-Finisher, Makros/Prep/
+    Gemüse-Fokus/Tagessumme), EINKAUF_A/B(40/37), MEAL_PREP(5), QUELLEN(5), PLAN_META.
+  - `services/ErnaehrungService.ts` — reine Logik: `zyklusTag` (Datum→1-14, `((diff mod 14)+1)` ab
+    23.07), tagFuer/wocheAb/alleTageBisEnde/tageBisEnde, `einkaufFuer` (Woche A=Tag 1-7 / B=8-14), dfmt +
+    gerätelokaler Einkaufs-Häkchen-Store (`redOs.ernaehrungEinkauf`).
+  - `services/ErnaehrungBridge.ts` — deduplizierende Mutatoren (schreiben in Nutzer-DB beim Klick):
+    `mahlzeitenInKalender` (Kalender-Events stabile Id `mahlzeit_<datum>` → kein Doppel, eigene
+    Kategorie „🍽 Ernährung", bleiben normal editier-/löschbar), `einkaufAufListe` (dedup by name →
+    db.einkaufsliste), `rezepteUebernehmen` (18 → db.rezepte). ⚠️ Feld-Namen: KalenderEvent `title/
+    catId`, EinkaufItem `menge/kat/done`, Rezept `kat/port/zeit/zutaten(freetext)`.
+  - `RedErnaehrung.tsx` — 6 Ansichten, Standard **Heute** (was jetzt zu tun ist): Datum + Zyklustag +
+    Makro-Balken gg. Ziele, 5 Mahlzeit-Karten (Zutaten/Makros/Prep), Gemüse-Fokus, Meal-Prep-Hinweis
+    an So/Mi, Übernahme-Buttons. Dazu Woche · Alle Tage (bis 31.12.) · Rezepte · Einkauf (Häkchen +
+    Übernahme) · Meal Prep + Quellen. Props `{showToast,onNavigate}` + `useDB()`.
+  6-Punkt-Verdrahtung. 12 Vitest-Tests (8 Service: Zyklus/Datum/Makro-Guard 14×~4000 kcal; 4 Bridge:
+  Einkauf-Dedup/Menge-Refresh/Kalender-Notiz). ⚠️ **Unabhängige Gegenprüfung direkt aus dem Excel**
+  (14 Tage je 4 Hauptmahlzeiten & 3900–4100 kcal; Zyklus 23.07=1/24.07=2/06.08=1; 162 Tage bis 31.12).
+  **Adversariale Review-Welle** (14 Agenten, correctness/a11y/integration + Verify) → 4 bestätigte Funde
+  behoben: (1) Einkauf-Häkchen jetzt **wochen-spezifisch** (Key `${woche}:${name}` — Woche A/B teilten
+  fast alle Zutatennamen, geteiltes Häkchen war ein echter Bug), (2) `einkaufAufListe` **frischt Mengen
+  eigener (offener) Plan-Einträge auf die aktive Woche auf** statt sie still zu verwerfen (Woche A→B mit
+  anderen 7-Tage-Mengen; Nutzer-Einträge/erledigte NIE überschrieben; Toast nennt neu + aktualisiert),
+  (3) `aria-pressed` an Woche-A/B-Umschaltern, (4) „Alle Tage" markiert Heute jetzt mit **HEUTE-Label**
+  statt nur Gold-Kontur (WCAG 1.4.1). Verifiziert: tsc/oxlint 0, vitest 12/12, Build ok, E2E 134 Tabs/
+  0 Exceptions, Playwright (Heute-Karten+Makros; „Woche in Kalender" → 7 Termine; „Wochen-Einkauf" →
+  40 Zutaten; Häkchen-Isolation A/B; Menge-Refresh Bananen 1950→1450 g; HEUTE-Marker; Desktop+390px
+  kein Overflow) + Screenshots. ⚠️ Nur auf den Branch bis „main puschen".
+
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
 
