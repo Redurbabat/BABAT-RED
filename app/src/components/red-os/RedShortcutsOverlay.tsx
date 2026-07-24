@@ -26,6 +26,7 @@ const GRUPPEN: { titel: string; kuerzel: [string, string][] }[] = [
     titel: "Aktionen & Fenster",
     kuerzel: [
       ["Strg / ⌘ K", "Befehlspalette & Suche"],
+      ["g a", "App wechseln (jeder Bereich als App)"],
       ["?", "Diese Kürzel-Übersicht"],
       ["Alt ←", "Zurück (Verlauf)"],
       ["Alt →", "Vorwärts (Verlauf)"],

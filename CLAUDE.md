@@ -846,6 +846,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   2 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2/2, Build ok, E2E 133 Tabs/0 Exceptions, Playwright
   (Kino als App → Verlauf `["kino"]` → Sektion „Zuletzt genutzt" mit RED Kino, 0 Fehler).
   ⚠️ Nur auf den Branch bis „main puschen" (v300–v302 gehen zusammen live).
+  **Kürzel „g a" → App-Umschalter (sw v303):** neuer, EINMALIG (deps []) registrierter keydown-Listener
+  in RedOsShell öffnet den Switcher. ⚠️ WICHTIGE LEHRE: der bestehende Nav-g-Akkord in RedOsShell wird
+  bei JEDEM Render neu registriert (dep `onNavigate` = neue Fn je App-Render) → sein transientes
+  `gGedrueckt` resettet; `g d/l/f/…` funktionieren nur, weil `GlobalShortcuts` (eigener []-Listener +
+  navRef) sie separat behandelt. Neue g-Kürzel daher NICHT in den Shell-Nav-Akkord hängen — eigenen
+  []-Listener mit lokalem gTime nutzen. Overlay-Eintrag „g a" in RedShortcutsOverlay. Verifiziert:
+  tsc/oxlint 0, Build ok, E2E 133 Tabs/0 Exceptions, Playwright (g a öffnet; Overlay-Klick schließt;
+  g a auch nach Kalender-Nav; 0 Fehler). ⚠️ Nur auf den Branch bis „main puschen".
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.

@@ -143,6 +143,21 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     if (app !== "alle") merkeApp(app); // 🕘 „Zuletzt genutzt" im Umschalter
     onNavigate(app === "alle" ? "dashboard" : app);
   };
+  // 🪟 „g a" → App-Umschalter. Eigener, EINMALIG registrierter Listener (deps []),
+  // damit das g-Timing nicht wie der Nav-g-Akkord bei jedem Render zurückgesetzt wird.
+  useEffect(() => {
+    let gTime = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "g") { gTime = Date.now(); return; }
+      if (e.key === "a" && gTime && Date.now() - gTime < 1200) { e.preventDefault(); setSwitcherOpen(true); }
+      gTime = 0; // jede andere Taste beendet den g-Akkord
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
   const [atmo, setAtmo] = useState(() => leseAtmosphaere());
   useEffect(() => {
