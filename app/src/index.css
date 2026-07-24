@@ -2993,6 +2993,19 @@ html {
 .red-app-switcher-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: 12px 2px 8px; }
 .red-app-switcher-group { display: flex; align-items: center; gap: 6px; opacity: .7; }
 .red-app-switcher-leer { padding: 24px 4px; text-align: center; font-size: 13px; opacity: .6; }
+.red-app-tile-wrap { position: relative; display: flex; }
+.red-app-tile-wrap .red-app-tile { width: 100%; }
+.red-app-star {
+  position: absolute; top: 5px; right: 5px; z-index: 2;
+  width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center;
+  cursor: pointer; color: rgba(255,255,255,.4);
+  background: rgba(10,12,18,.55); border: 1px solid transparent; padding: 0;
+  opacity: 0; transition: opacity .12s, color .12s;
+}
+.red-app-tile-wrap:hover .red-app-star, .red-app-star:focus-visible, .red-app-star.on { opacity: 1; }
+.red-app-star.on { color: var(--accent-c, #c9a76a); }
+.red-app-star:hover { color: var(--accent-c, #c9a76a); }
+@media (hover: none) { .red-app-star { opacity: 1; } }
 .red-app-switcher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; }
 .red-app-tile {
   display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center;

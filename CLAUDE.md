@@ -824,7 +824,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   CSS: `.red-app-switcher-search`/`-group`/`-leer`. Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/
   0 Exceptions, Playwright (Suchfeld; 12 Gruppen/109 Kacheln; Suche „kino"→RED Kino als App
   `#/dashboard/kino`; „rechner"→8 Treffer; zurück „Alle Bereiche"; Mobile kein Overflow, 0 Exceptions)
-  + Screenshot. ⚠️ Nur auf den Branch bis Nutzer-Ansage „main puschen".
+  + Screenshot. ⚠️ Nur auf den Branch bis Nutzer-Ansage „main puschen". (Gemergt via PR #486? nein —
+    v300 wurde nicht separat gemergt; v300+v301 gehen zusammen live bei der nächsten „main"-Ansage.)
+  **App-Favoriten selbst wählen (sw v301):** „Deine Apps" im Umschalter ist jetzt vom Nutzer bestimmbar.
+  Neuer Store `settings/appFavoriten.ts` (Muster redSound: `redOs.appFavoriten` TabId[], Standard = die 4
+  aus APP_FAVORITEN, Cap 12, `get/istAppFavorit/toggleAppFavorit/useAppFavoriten`). Im `RedAppSwitcher`
+  hat jede Kachel einen **Stern** (`.red-app-star`, Hover-eingeblendet, bei Favorit gold/immer sichtbar) →
+  anheften/lösen ohne die App zu öffnen (stopPropagation); „Deine Apps" rendert dynamisch aus dem Store.
+  ⚠️ **Favoriten-Auflösung über VOLL-Lookup** (META aus ALLEN Modulen inkl. `versteckt`) — sonst fallen
+  die versteckten Standard-Favoriten `gym`/`learning` raus; die browsbaren Gruppen bleiben `!versteckt`.
+  Freundlichere Labels für die 4 Standards (`FAV_LABEL`: Kalender/Notizen/Lernen/Gym statt Cockpit/
+  Übersicht). ⚠️ Typo-Falle: `„Deine Apps"` in doppelt-quotierten JSX-Strings bricht (gerades " schließt)
+  → single-quote. 3 Vitest-Tests (appFavoriten). Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/0
+  Exceptions, Playwright (Start 4; Kino anheften→5; Gym lösen→4 + persistiert nach Reload; Labels
+  Kalender/Notizen/Lernen/Gym; 0 Fehler) + Screenshot. ⚠️ Nur auf den Branch bis „main puschen".
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
