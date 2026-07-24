@@ -8,7 +8,7 @@
 >
 > **Standard-Ziele (Seed):** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g · Meal-Prep So + Mi. Kalorien = P×4 + KH×4 + F×9. Local-first, verschlüsseltes Backup, Fitnessdaten KI-tabu ohne explizite Freigabe (`ConsentService.darfAnKi` — `health` Default `false`).
 
-**Fortschritt:** Phase 0 ✅ · Phase 1 ✅ · Phasen 2–10 offen.
+**Fortschritt:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phasen 3–10 offen.
 
 ---
 
@@ -40,17 +40,17 @@
 
 ---
 
-## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, leeres Modul rendert)
+## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, Modul rendert) ✅
 
-- [ ] `RedFitness.tsx` als Dach-Komponente: `AuroraBackground`, Akzent `#dd7f6e` (health-Koralle), Props `{showToast, onNavigate}`, `useDB()`, **interner `ansicht`-Umschalter** (Muster `RedErnaehrung`), + optionales Deep-Link-Hash-Suffix
-- [ ] **Punkt 1:** `TabId`-Union in `app/src/app/redOsSpaces.ts` um `"fitness"` erweitern (kein neuer Space — health-Domäne bleibt Space `health`)
-- [ ] **Punkt 2:** `LEGACY_TAB_TO_SPACE` Eintrag `fitness: "health"`
-- [ ] **Punkt 3:** `moduleRegistry.tsx` — lazy-Import `RedFitness` + Render-Thunk `fitness: (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />`
-- [ ] **Punkt 4:** `navigationRegistry.ts` DOMAINS → health-Modulliste (ab `:221`) Eintrag `{ tab: "fitness", label: "Fitness", icon: "🏋️" }` (Icon-Kollision mit `kraftrechner` prüfen)
-- [ ] **Punkt 5:** `redOsRouter.ts` `VALID_TABS` `"fitness"` ergänzen
-- [ ] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS`-Array Route `"health/fitness"` ergänzen
-- [ ] Error-Boundary/Lade-/Leerzustand; Verifikation: `domainVonTab("fitness").id === "health"` (kein `home`-Fallback); Breadcrumb `Health › Fitness`; smoke rendert (`#root`-Text ≥ 50)
-- [ ] `check-structure.mjs` grün; `react/`-Build + `app/public/sw.js`-Bump (erste sichtbare UI)
+- [x] `RedFitness.tsx` als Dach-Komponente: `AuroraBackground`, Akzent `#dd7f6e`, Props `{showToast, onNavigate}`, `useDB()` + `leseFitness`, **interner `ansicht`-Umschalter** (10 Ansichten, in `redOs.fitnessAnsicht` gemerkt); Heute zeigt Ist/Ziel-Makrobalken + Wasser/Gewicht aus dem Adapter; die anderen Ansichten rahmen/verlinken bestehende Bereiche (Ernährungsplan/Körper/Gym) statt zu doppeln
+- [x] **Punkt 1:** `TabId`-Union in `redOsSpaces.ts` um `"fitness"` erweitert (kein neuer Space)
+- [x] **Punkt 2:** `LEGACY_TAB_TO_SPACE` `fitness: "health"`
+- [x] **Punkt 3:** `moduleRegistry.tsx` lazy-Import `RedFitness` + Render-Thunk
+- [x] **Punkt 4:** `navigationRegistry.ts` health-Domäne Eintrag `{ tab: "fitness", label: "Fitness", icon: "🏋️" }` (nach Übersicht)
+- [x] **Punkt 5:** `redOsRouter.ts` `VALID_TABS` `"fitness"`
+- [x] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS` Route `"health/fitness"`
+- [x] Verifikation (Playwright): `data-domain="health"` (kein `home`-Fallback), H1 rendert, 4 Makro-Balken, Ansicht persistiert über Reload, Mobile 390px 0px Overflow, 0 Exceptions; E2E-Smoke **135 Tabs** grün; `check-structure.mjs` grün; `app/public/sw.js` v49→v50 + `react/`-Build
+- [ ] (offen, Phase-2-Feinschliff) Deep-Link zu Unteransichten via Hash-Suffix (aktuell interner State + localStorage); eigene Error-Boundary je Ansicht
 
 ---
 

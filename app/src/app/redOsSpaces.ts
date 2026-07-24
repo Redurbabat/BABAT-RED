@@ -199,6 +199,7 @@ export type TabId =
   | "schuleelektro"
   | "lernwerkstatt"
   | "gym"
+  | "fitness"
   | "ernaehrung"
   | "koerper"
   | "wohlprivat"
@@ -392,6 +393,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   schuleelektro: "learning",
   lernwerkstatt: "learning",
   gym: "health",
+  fitness: "health",
   ernaehrung: "health",
   koerper: "health",
   wohlprivat: "health",

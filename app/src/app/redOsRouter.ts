@@ -214,6 +214,7 @@ const VALID_TABS: TabId[] = [
   "schuleelektro",
   "lernwerkstatt",
   "gym",
+  "fitness",
   "ernaehrung",
   "koerper",
   "atem",

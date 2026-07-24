@@ -889,6 +889,36 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   40 Zutaten; Häkchen-Isolation A/B; Menge-Refresh Bananen 1950→1450 g; HEUTE-Marker; Desktop+390px
   kein Overflow) + Screenshots. ⚠️ Nur auf den Branch bis „main puschen".
 
+- **Session 2026-07-24 „RED Fitness — natives Fitness-/Ernährungs-/Trainings-Modul" (Branch
+  `feature/red-fitness`, Nutzer-Auftrag „RED Fitness", großer strukturierter Codex-Prompt):** Neues
+  natives Modul `app/src/apps/health/fitness/` (health-Domäne, EIN Tab `fitness`), phasenweise nach
+  Auftrag §42. Doku vollständig unter **`docs/fitness/`** (PRODUCT-SPEC · ARCHITECTURE · DATA-MODEL ·
+  INTEGRATIONS · IMPORT-SPEC · PRIVACY-SECURITY · IMPLEMENTATION-PLAN · TEST-PLAN) + Root
+  **`TASKS-FITNESS.md`** (Fortschritts-Checkliste, in check-structure-Allowlist). ⚠️ Der Branch
+  zweigt von `claude/babat-red-redesign-r7gwsm` ab (enthält den Ernährungsplan-Seed).
+  **Phase 0** (multi-agent Audit 12 Spuren + 9 Doks, adversarial reviewed): Datenort-Entscheid
+  `db.redOs.fitness.*` (selbstheilend, backup-/migrations-fähig, automatisch Datenpaket-tabu),
+  Adapter statt Duplikat für Gewicht/Wasser/Schlaf/Blutdruck/Schritte (`db.gesundheit` bleibt
+  Quelle der Wahrheit), Consent-Klasse `health` (kein neuer Enum), EIN Tab + interner View-Umschalter.
+  **Phase 1 (Datenmodell + Migration):** `models/fitness.ts` (Entitäts-Typen + Teilbaum `FitnessState`),
+  `schema.ts` `RedOs.fitness?` additiv (**type-only Import** → keine Kern↔Feature-Laufzeitkopplung),
+  `services/FitnessState.ts` (rein-deterministischer Default mit Seed-Ziel 4000/200/125/518,75 +
+  Fettband 120–130; `fitnessState(db)` in-place über `ros`; **seiteneffektfreies** `leseFitness`;
+  härtet korrupte Backups), `FitnessGesundheitAdapter.ts`, `calculations/FitnessMakroService.ts`
+  (kanonisch `P·4+KH·4+F·9`, driftfreie Summe) + `FitnessMengenService.ts` (Verpackungsrundung +
+  Einheiten), `validation/fitnessSchemas.ts` (Zod-Rand + defensiver Sanitizer). Keine echte Migration
+  nötig (selbstheilend, `CURRENT_DB_VERSION` bleibt 1). Adversariale Review → 3 echte Bugs gefixt
+  (Lese-Seiteneffekt in `leseFitness`, Feldverlust im Sanitizer, ISO-Regex ohne Kalenderprüfung).
+  33 Tests, tsc/oxlint 0, Regression 2620/2620, react/ unverändert (kein UI/Bundle-Impact → kein
+  sw-Bump). **Phase 2 (Navigation + Shell):** `RedFitness.tsx` (10-Ansichten-Hub, Heute = Ist/Ziel-
+  Makrobalken + Wasser/Gewicht aus Adapter; übrige Ansichten rahmen/verlinken Ernährungsplan/Körper/
+  Gym — kein Doppel), volle 6-Punkt-Verdrahtung (`fitness`-Tab), Ansicht in `redOs.fitnessAnsicht`
+  gemerkt. ⚠️ **React-SW ist `app/public/sw.js`** (SHELL/ASSETS, Scope `/react/`, in main.tsx
+  registriert) — DAS wird bei React-UI-Änderungen gebumpt (v49→v50), NICHT die Root-Vanilla-`sw.js`.
+  Verifiziert: E2E-Smoke **135 Tabs**/0 Exceptions, Playwright (`data-domain=health`, 4 Balken,
+  Persistenz, Mobile 390px 0px Overflow). ⚠️ **PDF mit 8 High-Protein-Rezepten kam NICHT in der
+  Sandbox an** (nur die xlsx) — für Import (Phase 4) nötig. Nur auf dem Branch, KEIN Merge nach `main`.
+
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
 

@@ -35,6 +35,7 @@ const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: 
 const LernGruppe = lazy(() => import("../components/standard/ModulGruppe").then((m) => ({ default: m.ModulGruppe })));
 const RedGym = lazy(() => import("../apps/health/gym/RedGym").then((m) => ({ default: m.RedGym })));
 const RedErnaehrung = lazy(() => import("../apps/health/ernaehrung/RedErnaehrung").then((m) => ({ default: m.RedErnaehrung })));
+const RedFitness = lazy(() => import("../apps/health/fitness/RedFitness").then((m) => ({ default: m.RedFitness })));
 const HomeView = lazy(() => import("../apps/home/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../apps/finance/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../apps/projects/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -467,6 +468,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   // 🏋️ RED Gym (Nachtschicht Block 5)
   gym: (c) => <RedGym showToast={c.showToast} />,
   ernaehrung: (c) => <RedErnaehrung showToast={c.showToast} onNavigate={c.navigate} />,
+  fitness: (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />,
 
   // ❤️ Health-Gruppen (Phase 2): Übersicht + 3 Gruppen
   koerper: (c) => (

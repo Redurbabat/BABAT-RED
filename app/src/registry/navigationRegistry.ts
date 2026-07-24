@@ -221,6 +221,7 @@ export const DOMAINS: NavDomain[] = [
     id: "health", label: "Health", shortLabel: "Health", icon: "❤️", accent: "#dd7f6e", tone: "Körper & Wohl",
     module: [
       { tab: "health", label: "Übersicht", icon: "❤️" },
+      { tab: "fitness", label: "Fitness", icon: "🏋️" },
       { tab: "koerper", label: "Körper", icon: "🩺" },
       { tab: "ernaehrung", label: "Ernährungsplan", icon: "🍽" },
       { tab: "wohlprivat", label: "Wohl & Privat", icon: "🌿" },
