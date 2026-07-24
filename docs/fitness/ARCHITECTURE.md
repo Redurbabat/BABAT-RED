@@ -1,18 +1,66 @@
-I've written the architecture document to `/home/user/BABAT-RED/docs/fitness/ARCHITECTURE.md`. Here is the complete content:
-
 # Architektur — RED Fitness (PHASE 0)
 
 > Planungsdokument. RED Fitness ist ein **natives Modul** der bestehenden React/TS/Vite-PWA
 > (`app/`) — **keine separate App, kein Next.js, keine zweite PWA, keine neue Auth/DB**.
 > Es lebt unter `app/src/apps/health/fitness/` und hängt in der bestehenden **health-Domäne**
-> (`navigationRegistry.ts`, accent `#dd7f6e` Koralle). Local-first, verschlüsseltes Backup
-> über die vorhandenen Pfade, Fitnessdaten sind **KI-tabu ohne explizite Freigabe**
+> (`navigationRegistry.ts`). Es erbt deren aktuelle Domainwelt und CSS-Tokens statt eine
+> Akzentfarbe oder zweite Aurora hart zu codieren. Local-first; Cloud-Backup
+> E2E-verschlüsselt, manuelle JSON- und lokale Auto-Snapshots derzeit im Klartext.
+> Fitnessdaten sind **KI-tabu ohne explizite Freigabe**
 > (`darfAnKi(db, "health")` — `intima|tresor|tagebuch` immer false; für `health` gilt Opt-in
 > `consent.health`, Default false).
 >
 > Grundprinzip: **wiederverwenden vor neu**. Das bestehende Modul `apps/health/ernaehrung`
 > wird **eingegliedert, nicht gedoppelt** (siehe Abschnitt 9). Alle Berechnungen (Makros/Kalorien)
 > sind **reine, getestete Utilities** — keine Berechnung in der UI.
+
+---
+
+## 0. Architektur-Audit auf aktuellem `main`
+
+**Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
+geprüft am 2026-07-25.
+
+**Heute vorhanden**
+
+- `app/src/apps/health/fitness/` enthält `models/`, `services/`,
+  `calculations/`, `validation/`, `RedFitness.tsx` und `index.ts`.
+- Der Haupt-Tab ist über `TabId`, `LEGACY_TAB_TO_SPACE`,
+  `moduleRegistry`, `navigationRegistry`, `VALID_TABS` und
+  `smoke.mjs` verdrahtet; der React-Service-Worker steht auf `v50`.
+- `RedFitness` ist als Modul lazy geladen. Die zehn Unteransichten liegen
+  derzeit jedoch inline in einer Datei und verwenden
+  `localStorage["redOs.fitnessAnsicht"]`, nicht den Router.
+- Kernzustand liegt optional in `db.redOs.fitness`; Gewicht, Wasser, Schlaf,
+  Blutdruck und Schritte bleiben über den Adapter in `db.gesundheit`.
+
+**Noch nicht architektonisch abgenommen**
+
+1. Der Router ignoriert das dritte Hash-Segment. `#/health/fitness/plan`,
+   History, Fenstertitel und Back/Forward für Unteransichten funktionieren
+   daher nicht.
+2. Ein ungültiger persistierter Ansichts-String führt zu einer leeren
+   Modulfläche. Es fehlt ein zentrales, typisiertes View-Manifest mit Allowlist.
+3. Die zehn Ansichten haben keine eigenen Lazy-Grenzen und keine je Ansicht
+   gekeyte Error-Boundary; ein Fehler kann die komplette Fitness-Shell treffen.
+4. App-Modus, `changeSpace()` und fremde Start-URLs können URL und sichtbare
+   Domain auseinanderlaufen. Der CTA zu `rezepte` wird im Fitness-App-Modus
+   auf Fitness zurückgebogen und ist dann wirkungslos.
+5. Ctrl-K baut Modulnavigation aus `SPACES`; `spaceRegistry.health.nav` kennt
+   Fitness nicht. Ein dedizierter Einstieg im Health-Dashboard fehlt ebenfalls.
+6. `spaceToTab.ts` mappt den Legacy-Schlüssel `red-fitness` noch auf
+   `gesundheit`; widersprüchliche Paare wie `#/finance/fitness` werden nicht
+   kanonisiert.
+7. `RedFitness` hardcodiert Koralle und rendert eine zweite
+   `AuroraBackground`. Zielarchitektur ist: Shell-`DomainAtmosphaere` erben und
+   ausschließlich Domain-Tokens wie `var(--accent-c)` nutzen.
+8. Die beiden Service Worker besitzen keine namespaced Cache-Bereinigung und
+   können origin-weite Caches des jeweils anderen Workers löschen. Der
+   Fitness-Lazy-Chunk wird nicht vorab für einen kalten Offline-Start gecacht.
+
+**Verbindlicher nächster Architekturschnitt:** erst gemeinsame
+Restore-/Migrationsgrenze und `fitnessNavigation.ts` stabilisieren, dann die
+Phase-3-Fachansichten hinter einzeln ladbaren View-Modulen aufbauen.
 
 ---
 
@@ -24,7 +72,7 @@ Struktur folgt dem etablierten Drei-Schichten-Muster aus `ernaehrung/`
 
 ```
 app/src/apps/health/fitness/
-├── RedFitness.tsx                 # Dach-Komponente: interner View-Umschalter (`ansicht`-State, 10 Ansichten), AuroraBackground, Akzent #dd7f6e
+├── RedFitness.tsx                 # Dach-Komponente: View-Routing, erbt Shell-Domainwelt und Domain-Tokens
 │
 ├── views/                         # je Ansicht EIN Blatt (lazy, self-hiding-Leerzustände)
 │   ├── HeuteView.tsx              # Ansicht "heute"   — Makro-Balken vs. Ziele, heutige Mahlzeiten, Training, Gewicht
@@ -140,21 +188,22 @@ synchronisiert (Umsetzung in Phase 2).
 | 1 | `app/src/app/redOsSpaces.ts` | `type TabId` (ab `:67`) | Union um **einen** Eintrag erweitern: `\| "fitness"`. **Kein** neuer `SpaceId`. |
 | 2 | `app/src/app/redOsSpaces.ts` | `LEGACY_TAB_TO_SPACE` (`:328`, `Partial<Record<TabId, SpaceId>>`) | Ein Eintrag: `"fitness": "health",`. (Fallback wäre sonst `"dashboard"` — falsch.) |
 | 3 | `app/src/registry/moduleRegistry.tsx` | lazy-Import-Block (`~:19–241`) **+** `MODULES` (`:244`, `Partial<Record<TabId, (c: ModuleCtx) => ReactNode>>`) | `const RedFitness = lazy(() => import("../apps/health/fitness/RedFitness").then((m) => ({ default: m.RedFitness })));` — **ein** `MODULES`-Eintrag: `"fitness": (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />,`. Die Sub-Ansicht wählt das Modul intern (über seinen `ansicht`-State + Deep-Link-Suffix). Render-Fallback bleibt `renderModule(tab, ctx)` (`:753`). |
-| 4 | `app/src/registry/navigationRegistry.ts` | `DOMAINS` → health-Domäne (`:221`), `module`-Array | **Ein** sichtbarer Eintrag: `{ tab: "fitness", label: "RED Fitness", icon: "🏋️", badge: fitnessBadge }`. Keine versteckten Sub-Tabs — die 10 Ansichten laufen modul-intern. |
+| 4 | `app/src/registry/navigationRegistry.ts` | `DOMAINS` → health-Domäne (`:221`), `module`-Array | **Ein** sichtbarer Eintrag: `{ tab: "fitness", label: "RED Fitness", icon: "🏋️" }`. Kein `fitnessBadge`, keine versteckten Sub-Tabs — die 10 Ansichten laufen modul-intern. |
 | 5 | `app/src/app/redOsRouter.ts` | `VALID_TABS` (`:72`, `TabId[]`) | **Einen** String `"fitness"` ergänzen. (`VALID_SPACES` **unverändert** — kein neuer Space.) |
 | 6 | `tools/e2e/smoke.mjs` | `const TABS` (`:60`) | **Ein** Route-String: exakt `"health/fitness"`. |
 
 **Prop-Mapping (kein einheitliches Props-Interface):** `ModuleCtx` hat nur
 `{ navigate, changeSpace, showToast }` (`moduleRegistry.tsx:12-16`). RedFitness bekommt
 `showToast={c.showToast}` und `onNavigate={c.navigate}` (Muster wie `RedErnaehrung`); die
-gewählte Sub-Ansicht steuert das Modul über seinen internen `ansicht`-State (in Phase 2
-mit dem Hash-Suffix synchronisiert), **nicht** über eine `tab`-Prop.
+gewählte Sub-Ansicht steuert das Modul heute über seinen internen
+`ansicht`-State. Die Zielstruktur synchronisiert ihn mit dem Hash-Suffix,
+**nicht** über eine `tab`-Prop.
 
-**Badge** (`NavModul.badge?(db)`): `fitnessBadge(db)` sollte **lazy** über
-`registry/navigationBadges.ts` befüllt werden (Muster `heutePlan`/`dringendeSignale`),
-damit die Fitness-Services **nicht in den Boot-Chunk** gezogen werden. Bis geladen → 0,
-dann `red-badges`-Event. Inhalt z. B. offene Meal-Prep-Aufgabe heute oder heute noch nicht
-erfasste Makros. (offen/zu entscheiden: genauer Badge-Anlass.)
+**Optionales Zukunfts-Badge** (`NavModul.badge?(db)`): Falls später ein
+`fitnessBadge(db)` eingeführt wird, muss es **lazy** über
+`registry/navigationBadges.ts` laufen (Muster `heutePlan`/`dringendeSignale`),
+damit Fitness-Services nicht in den Boot-Chunk gezogen werden. Anlass und
+Privatheitsgrenze sind vorher zu entscheiden; aktuell existiert kein Badge.
 
 ---
 
@@ -174,16 +223,16 @@ return domainVonTab(zielTab).id === domainVonTab(app).id ? zielTab : app;
 hält den App-Modus-Lock innerhalb der Health-App korrekt: Startet der Nutzer RED Fitness
 als eigene App, sind der `fitness`-Tab (mit seinen 10 internen Ansichten) **und** die übrigen
 Health-Tabs erreichbar (gleiche Domäne), fremde Domänen nicht. Ohne Punkt 4 wäre Fitness fälschlich Teil von `home`
-(Lock, Breadcrumb, `data-domain`, DomainAtmosphaere/Koralle, Sub-Nav alle falsch).
+(Lock, Breadcrumb, `data-domain`, DomainAtmosphaere/CSS-Tokens, Sub-Nav alle falsch).
 
-**Erbe aus der Shell** (automatisch, weil health korrekt zugeordnet): Koralle-Akzent
-`#dd7f6e`, DomainAtmosphaere Health-Welt, Mobile-Nav Health-Kachel + Badge-Summe,
-App-Switcher-Auffindbarkeit (Voll-META inkl. versteckter Tabs), Command-Palette-Navigation
-(gewächtert über `onNavigate`).
+**Erbe aus der Shell:** `DomainAtmosphaere`, aktive Domain-Tokens,
+App-Switcher-Auffindbarkeit und Haupt-Breadcrumb funktionieren durch die
+Health-Zuordnung. Ctrl-K wird dagegen aus `SPACES` aufgebaut; Fitness fehlt in
+`spaceRegistry.health.nav` und wird frisch nicht als Modulbefehl gefunden.
 
-⚠️ Bekannter Nebenpfad (Audit B1): `changeSpace` (`App.tsx:159-165`) ruft **kein**
-`erzwingeApp` — für RED Fitness irrelevant, da wir **keinen** eigenen Space anlegen und
-die interne Sub-Navigation über `navigate(tab)` (gewächtert) läuft, nicht über `changeSpace`.
+⚠️ `changeSpace` (`App.tsx:159-165`) ruft **kein** `erzwingeApp` auf und ist über
+Ctrl-K auch im App-Modus erreichbar. Der Pfad ist daher relevant: App-Modus,
+Start-URL und Space-Wechsel müssen dieselbe kanonische Routing-Funktion nutzen.
 
 ---
 
@@ -192,12 +241,11 @@ die interne Sub-Navigation über `navigate(tab)` (gewächtert) läuft, nicht üb
 - **Lazy-Loading:** RedFitness wird über `lazy()` in `moduleRegistry.tsx` geladen (Punkt 3),
   gerendert unter `<Suspense fallback={<ViewLoader />}>` (`App.tsx:172`). Fallback = Skeleton
   mit `role=status`/`aria-busy`, nach 8 s `role=alert` mit „Neu laden" (`ViewLoader.tsx`).
-- **Error-Boundary:** greift automatisch — `ViewErrorBoundary` ist mit `key={tab}` gemountet
+- **Error-Boundary:** greift für das Gesamtmodul — `ViewErrorBoundary` ist mit `key={tab}` gemountet
   (`App.tsx:171`), also **frisch bei jedem Tab-Wechsel**; ein Absturz in einer Fitness-View
-  blockiert nie die Navigation, `onReset` → Dashboard. (Audit B3: es gibt nur die Per-View-
-  Boundary, keine Shell-Boundary — für ein Modul-Blatt ausreichend.) Innerhalb RedFitness
-  **keine** zusätzliche Boundary nötig; schwere Rechen-/Reader-Fehler in Sub-Ansichten
-  defensiv über `validation/guards.ts` abfangen (NaN/negativ → 0).
+  trifft derzeit aber auch die interne Fitness-Navigation. Die Zielstruktur hält
+  das View-Manifest/Shell-Gerüst außerhalb und setzt je lazy Unteransicht eine
+  `key={ansicht}`-Boundary; Guards ergänzen, ersetzen diese Isolation aber nicht.
 - **404:** ein Tab ohne `MODULES`-Eintrag rendert die 404-Karte (`renderModule(...) ?? <404>`,
   `App.tsx:174-181`) — daher Punkt 3 für den `fitness`-Tab pflegen.
 - **Leerzustände (self-hiding):** durchgängiges Muster aus `DashboardWidgets50.tsx`/`ernaehrung`
@@ -212,7 +260,7 @@ die interne Sub-Navigation über `navigate(tab)` (gewächtert) läuft, nicht üb
 |---|---|---|
 | **Store/State** | `useDB()` (`hooks/useDB.ts`) → `[db, update]`, Mutator `(db)=>void` in-place | Alle Views/Reader; Writes **nur** über `ros(db)` (nicht `leseRedOs()`), keine `useMemo`-Deps auf verschachtelte DB-Arrays |
 | **Export/Import** | `utils/portabel.ts`: `ladeJsonHerunter`, `ladeCsvHerunter`, `parseCsv`, `liesDateiAlsText`, `ladeIcsHerunter` | `export/`- und `import/`-Panels; **kein** neuer Download/CSV-Code |
-| **Karten/Buttons/Layout** | `wow.css`: `.wow-card`, `.wow-card[data-accent]`, `.wow-btn(.primary)`, `.wow-chip`, `.wow-grid`, `.wow-hero`; `components/wow/AuroraBackground`, `TiltCard`, `WowBits` (`Toggle`/`WowSection`) | RedFitness-Shell + alle Karten; Akzent `#dd7f6e` (Health-Koralle) |
+| **Karten/Buttons/Layout** | `wow.css`: `.wow-card`, `.wow-card[data-accent]`, `.wow-btn(.primary)`, `.wow-chip`, `.wow-grid`, `.wow-hero`; `TiltCard`, `WowBits` (`Toggle`/`WowSection`) | RedFitness-Shell + alle Karten; Shell-Atmosphäre erben und aktive Domain-Tokens statt harter Farbe verwenden |
 | **Charts** | `components/standard/chartTheme.ts` (`chartAchse/chartGitter/chartTooltip`, `CHART_AKZENTE`), Recharts `ResponsiveContainer`, `isAnimationActive={false}` | `charts/GewichtTrendChart`, `MakroVerlaufChart` — **plus** a11y-Summary-Wrapper (`role="img"`/`aria-label`), da bestehende Charts diesen Blind-Spot haben (Audit design-a11y §2) |
 | **Icons** | `components/red-os/RedModuleIcon` (Lucide, `aria-hidden`, Fallback `RedDomainIcon`) | Sub-Nav/Karten; ggf. `MODULE_ICONS`-Map um den `fitness`-Tab ergänzen (Ansichts-Icons intern) |
 | **Ernährung (Kern!)** | `apps/health/ernaehrung/services/ErnaehrungService.ts` (`zyklusTag`, `tagFuer`, `wocheAb`, `hauptmahlzeiten`, `finisher`, `einkaufFuer`, `dfmt`, `leseHaken/setzeHaken`) + `data/ernaehrungsplan.ts` (`REZEPTE`, `ZYKLUS`, `EINKAUF_A/B`, `MEAL_PREP`, `PLAN_META`) | `mealPlan/`, `recipes/`, `groceries/`, `mealPrep/` **delegieren** — Plan-Daten/Logik werden **nicht dupliziert** |
@@ -294,13 +342,13 @@ Tages-Aggregate dem `{date, …}`-Muster (`wasser`/`schritte`) folgen. Immer `ut
 
 ## 8. Migration
 
-Aktuell nur triviale `migrateToV1` (`CURRENT_DB_VERSION = 1`), keine echte Datentransformation;
-Newer-DB wird nie downgegradet. Fitness ist **additiv** — neue optionale Felder unter
-`db.gesundheit`/`db.redOs.fitness` brauchen **keinen** Versions-Bump (deepMerge füllt Defaults,
-Services heilen selbst). **Nur** falls ein echter Feld-**Umbau** nötig würde:
-`CURRENT_DB_VERSION` erhöhen + `MIGRATIONS[2]` in `migrations.ts:24` ergänzen (additiv, keine
-Feld-Löschung, Migrations-Backup-Guard bei >1,5 MB beachten). **(offen/zu entscheiden — nach
-aktueller Planung nicht erforderlich.)**
+Aktuell existiert nur `migrateToV1` (`CURRENT_DB_VERSION = 1`). Für den bloßen
+optionalen Teilbaum war Selbstheilung technisch ausreichend, sie erfüllt aber
+nicht den Migrationsvertrag des Auftrags und schützt echte Restore-Pfade nicht.
+Vor Phase 3 folgt daher `CURRENT_DB_VERSION = 2` mit idempotentem
+`MIGRATIONS[2]`, Migrationsprotokoll, Erhalt unbekannter Felder,
+Vorab-Snapshot/Fallback und Tests aus mindestens zwei Altständen. Kein Health-
+oder Gym-Datensatz wird dabei in Fitness kopiert.
 
 ---
 
@@ -308,21 +356,22 @@ aktueller Planung nicht erforderlich.)**
 
 - **Boot-Chunk schlank halten.** RedFitness und alle Fitness-Services werden **nur** lazy über
   `moduleRegistry.tsx` (`lazy(() => import(...))`) geladen — **nie** statisch aus Shell/App/
-  Navigations-Boot importiert. Das Badge (`fitnessBadge`) läuft über den **lazy** Badge-Chunk
-  `navigationBadges.ts` (Muster `heutePlan`/`dringendeSignale`), damit `DiscoverService`-artige
-  schwere Abhängigkeiten (ts-fsrs/Lexis/Finance) den Index-Chunk nicht aufblähen.
+  Navigations-Boot importiert. Ein `fitnessBadge` existiert aktuell nicht; falls
+  später nötig, muss es über den lazy Badge-Chunk laufen, ohne schwere
+  Discover-/Finance-Abhängigkeiten in den Index-Chunk zu ziehen.
 - **Keine großen Bilder/Import-Libs im Boot.** **Kein** xlsx/SheetJS im Browser (Audit import-cap:
   0 Treffer, bewusst) — der 14-Tage-Plan bleibt **Build-Zeit-Asset** (`ernaehrungsplan.ts`).
   Nutzer-Importe laufen über den bestehenden **CSV-Weg** (`parseCsv`/`liesDateiAlsText`,
   dependency-frei). PDF nur via Stirling-**Sidecar** (kein clientseitiges Parsing). Empfehlung:
-  das Excel→TS-Skript nachreichen als `tools/ernaehrung/xlsx-zu-json.py` (Reproduzierbarkeits-
+  das Excel→TS-Skript nachreichen als `tools/fitness/xlsx-zu-json.py` (Reproduzierbarkeits-
   Lücke, Muster `tools/lexikon/`) — **(offen/zu entscheiden)**.
 - **Recharts nur in `charts/`** (Muster: 7 bestehende Recharts-Views), `isAnimationActive={false}`,
   `ResponsiveContainer`; Chart-Views sind eigene lazy Blätter, damit Recharts nicht in den
   Heute-View-Pfad zieht, wenn keine Charts sichtbar sind.
 - **Große Plan-Daten** (`ZYKLUS`/`REZEPTE`, ~2400 Zeilen) werden **nicht kopiert**, sondern aus
   `ernaehrung/data/` importiert — sie liegen ohnehin in dessen lazy Chunk.
-- **Motion** über `useReducedMotion`-geschützte wow-Bausteine (AuroraBackground/TiltCard) —
+- **Motion** über `useReducedMotion`-geschützte wow-Bausteine; die
+  Shell-`DomainAtmosphaere` nicht im Modul duplizieren —
   keine Ad-hoc-Animationen.
 
 ---
@@ -358,7 +407,7 @@ Standard-Ziele (`data/seedZiele.ts`, aus `PLAN_META.ziele`): **4000 kcal/Tag, 20
 Guards (NaN/negativ/0), Tagessumme über leere/gemischte Listen, Abweichungs-Vorzeichen.
 Verifikations-Kadenz je Phase: `cd app && npx tsc -b && npx oxlint . && npx vitest run` grün →
 `npx vite build` → `react/` neu + `sw.js`-Bump (React: `SHELL`/`ASSETS` in `app/public/sw.js`,
-aktuell `v49`; Vanilla-`CACHE` `v305` unangetastet) → `smoke.mjs` (ein neuer Tab, Route exakt
+aktuell `v50`; Vanilla-`CACHE` unangetastet) → `smoke.mjs` (ein neuer Tab, Route exakt
 `health/fitness`) → `node tools/validators/check-structure.mjs`.
 
 ---

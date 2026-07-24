@@ -1,13 +1,64 @@
 # Datenschutz & Sicherheit
 
 > PHASE 0 — Planungsdokument für das native Modul **RED Fitness**
-> (`app/src/apps/health/fitness/`, health-Domäne, accent `#dd7f6e`).
+> (`app/src/apps/health/fitness/`, Health-Domäne mit geerbter Domainwelt und CSS-Tokens).
 > RED Fitness ist ein natives React/TS/Vite-Modul der bestehenden PWA — **keine
 > separate App, keine zweite PWA, keine neue Auth/DB.** Es baut auf dem
 > bestehenden `apps/health/ernaehrung`-Modul auf und gliedert es ein, statt es zu
 > doppeln.
 > Verbindlich sind CLAUDE.md (harte Regel 6: Tresor-Krypto nie abschwächen) und
 > `RED_CONSTITUTION.md`. Sicherheitsregeln gewinnen bei jeder Kollision.
+
+---
+
+## 0. Sicherheits-Audit auf `main`
+
+**Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
+geprüft am 2026-07-25.
+
+**Sicher vorhanden**
+
+- `db.redOs.fitness` ist vom unverschlüsselten KI-Datenpaket ausgeschlossen,
+  weil der gesamte `redOs`-Baum tabu ist.
+- Fitness besitzt derzeit keinen automatischen KI-Aufruf. Der bestehende
+  `health`-Consent ist standardmäßig `false`.
+- Cloud-Backup verwendet vorhandene PBKDF2-/AES-GCM-Pfade; die Kryptografie
+  wurde durch Fitness nicht verändert.
+
+**Noch nicht als sicher abgenommen**
+
+1. `FitnessSettings.kiFreigabe` ist ein nicht synchronisierter zweiter
+   Consent-Wert. Ausschließlich `ConsentService.darfAnKi(db, "health")` darf
+   autorisieren; die Spiegel-Einstellung ist zu entfernen oder rein abzuleiten.
+2. Manuelle Voll-Backups und lokale Tages-Snapshots enthalten die DB inklusive
+   Fitness-/Health-Daten im Klartext. Das muss vor Download sichtbar gewarnt
+   werden; „verschlüsseltes Backup“ gilt nur für den Cloud-E2E-Pfad.
+3. Dashboard-Backup und Datenkontrolle verwenden inkompatible Envelopes.
+   „Zusammenführen“ ersetzt Arrays, hat keinen Vorab-Snapshot und kann
+   Fitness-Historien verlieren. Restore bleibt bis zur Vereinheitlichung blockiert.
+4. `sanitizeFitnessState()` hängt in keinem echten Restore-Pfad. Korrupte oder
+   manipulierte verschachtelte Einträge können deshalb ungeprüft in den Store gelangen.
+5. Fortschrittsfoto-IndexedDB, Löschung, Downscale, Speicherbudget und
+   verschlüsseltes Blob-Backup sind nur Zielarchitektur, nicht implementiert.
+   Metadaten dürfen erst persistiert werden, wenn verwaiste `blobRef`s beim
+   Restore/Löschen behandelt werden.
+6. Cloud Sync hat Doppel-Subscriptions und keine belastbare Dirty-/Retry-/
+   Konfliktlogik. Automatischer Restore darf keine neueren lokalen Daten
+   allein anhand eines Zeitstempels überschreiben.
+7. Ein medizinischer Disclaimer ist im aktuellen `RedFitness` noch nicht
+   sichtbar. Er ist vor Rechnern, Zielvorschlägen oder Gesundheitsauswertungen Pflicht.
+8. Kalender, Einkaufsliste und Rezepte werden im Datenpaket unabhängig vom
+   geschützten `redOs.fitness`-Teilbaum exportiert. Fitness-/Health-Inhalte, die
+   eine Bridge dorthin kopiert, können dadurch die erwartete Health-Grenze
+   semantisch umgehen. Jeder Bridge-Export braucht einen eigenen Test und
+   nötigenfalls Klassifizierungs-/Redaktionsschritt.
+9. `FitnessActivityLog.detail` ist ein freies Textfeld. Logs dürfen nur
+   Ereignis-Metadaten aufnehmen; Messwerte, Notizen, Zutaten-/Gesundheitsdetails
+   und Klartext-Prompts sind technisch auszuschließen.
+
+**Release-Gate vor Phase 3:** einheitliches versioniertes Backup-Envelope,
+Snapshot vor Replace und Merge, ID-basierte Array-Semantik, zentraler
+Fitness-Sanitizer, eine Consent-Quelle sowie Restore-/Cloud-Konflikttests.
 
 ---
 
@@ -29,8 +80,8 @@ Browser des Nutzers:
 | Datenklasse | Beispiele | Schutzstufe |
 |---|---|---|
 | **Fortschrittsbilder** | Vorher/Nachher-Fotos, Physique-Fotos | **privat** (nie KI, nie Klartext-Export, nur IndexedDB) |
-| **Körpermaße** | Gewicht, Bauch/Brust/Arm-Umfänge, Körperfett-% | **privat** (opt-in für KI, nie automatisch) |
-| **Gesundheits-/Trainingsnotizen** | Verletzungen, Schmerz, Zyklus, freie Notizen | **privat** (opt-in, nie automatisch) |
+| **Körpermaße** | Gewicht, Bauch/Brust/Arm-Umfänge, Körperfett-% | **privat** (im MVP nie KI) |
+| **Gesundheits-/Trainingsnotizen** | Verletzungen, Schmerz, Zyklus, freie Notizen | **privat** (im MVP nie KI) |
 | Trainings-Logs, Makro-Ziele, Meal-Prep | Sätze/Wdh/Gewicht, kcal/P/F/KH-Ziele | **opt-in** (Health-Consent) |
 
 Diese Einteilung folgt der bestehenden `DATENKLASSEN[]`-Systematik aus

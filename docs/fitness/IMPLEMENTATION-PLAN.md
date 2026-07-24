@@ -1,17 +1,61 @@
-Datei erstellt unter `/home/user/BABAT-RED/docs/fitness/IMPLEMENTATION-PLAN.md`.
-
 # Umsetzungsplan (Phasen 0–10)
 
 > **Modul:** RED Fitness — natives Modul der bestehenden React/TS/Vite-PWA von BABAT RED.
 > **Kein** Next.js, **keine** zweite PWA, **keine** neue Auth/DB. Integration bevorzugt unter
-> `app/src/apps/health/fitness/`, eingehängt in die `health`-Domäne (Akzent Koralle `#dd7f6e`).
+> `app/src/apps/health/fitness/`, eingehängt in die `health`-Domäne und deren
+> aktuelle Domainwelt/CSS-Tokens.
 > **Grundhaltung: streng additiv.** Die produktive Vanilla-App (`/`, `index.html`, `js/*.js`,
 > Wurzel-`sw.js`) bleibt in JEDER Phase unangetastet. Bestehendes `apps/health/ernaehrung`
 > wird **eingegliedert / darauf aufgebaut, NICHT gedoppelt**.
 > **Seed-Ziele:** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) ·
 > Rest-KH ≈ 518,75 g · Meal-Prep So+Mi. Formel: `kcal = P·4 + KH·4 + F·9`.
 > **Privatheit:** Fitnessdaten sind KI-tabu ohne explizite Freigabe (siehe ConsentService,
-> `darfAnKi`), verschlüsseltes Backup über bestehende Wege.
+> `darfAnKi`). Das Cloud-Backup ist E2E-verschlüsselt; manuelle JSON-Backups und lokale
+> Auto-Snapshots sind derzeit Klartext und werden als eigene Risikoklasse behandelt.
+
+---
+
+## Aktueller Phasenstand und nächste Welle
+
+**Audit:** 2026-07-25 · Basis `origin/main`
+`69f587de1a6fc2b75c83effc813a6f725d901d74`.
+
+| Phase | Status auf `main` | Abnahme |
+|---|---|---|
+| 0 | Dokumente vorhanden und gegen aktuellen Code neu auditiert | **erfüllt** |
+| 1 | Modelle, Store-Anbindung, Adapter, Berechnungen, Zod, 33 Tests | **teilweise** — zentrale Migration/Restore-Grenze und Datenkonsistenz fehlen |
+| 2 | Ein Health-Tab, Lazy-Shell, zehn interne Ansichten, SW `v50` | **teilweise** — Deep Links, Mobile-Nav, App-Modus, Dashboard-Einstieg und View-Isolation fehlen |
+| 3–10 | überwiegend Zielplanung | **offen** |
+
+### Phase 2.1 — Stabilisierung vor neuen Fachfunktionen
+
+Diese Welle ist der konkrete nächste Schritt. Phase 3 beginnt erst nach grünem
+Gate:
+
+1. **Datenintegrität:** `CURRENT_DB_VERSION = 2` mit idempotentem
+   `migrateToV2`, Migrationsprotokoll ohne sensible Werte und Fixtures für
+   leere DB, mindestens zwei Altstände, bereits migrierte und korrupte DB.
+2. **Restore:** ein gemeinsames, versioniertes Backup-Envelope für Dashboard,
+   Datenkontrolle und Cloud; Legacy-Parser; Snapshot vor Replace und Merge;
+   ID-basierte Array-Merge-Regeln; `sanitizeFitnessState` in jedem echten
+   Lade-/Restore-Pfad.
+3. **Modellhärtung:** echte immutable Reads; genau ein aktives Ziel; Consent
+   ausschließlich aus `ConsentService`; `mealPlanTemplateDays`, Saved Views,
+   PDF-Source und Vorratsreservierungen vor Phase-3-Schreibpfaden festziehen.
+4. **Health-Konsistenz:** mehrere Wassereinträge summieren, ein Wasserziel,
+   kalendertreue Zeitfenster; Größe/Zielgewicht/Wohl/Gym nicht duplizieren.
+5. **Navigation:** typisiertes View-Manifest, validierter Persistenzwert,
+   `#/health/fitness/<view>`, Back/Forward/Titel, kanonische Space-/Tab-Paare,
+   App-Modus-Normalisierung und funktionierende CTAs.
+6. **Shell:** je View lazy + Error-Boundary, 44-px-Mobile-Navigation
+   „Heute · Plan · Einkauf · Fortschritt · Mehr“, Health-Dashboard-Einstieg,
+   Ctrl-K-Modulnavigation aus einer kanonischen Registry.
+7. **Design/PWA:** Domain-Tokens und Shell-Atmosphäre erben; Cache-Namespaces
+   trennen; kalten/warmen Offline-Start mit Fitness-Lazy-Chunk testen.
+
+Die älteren Phasenabschnitte dokumentieren den ursprünglichen Zielpfad. Wo sie
+Phase 1/2 als Zukunft oder vollständig abgeschlossen beschreiben, gilt die
+Statusmatrix oben.
 
 ---
 
@@ -26,7 +70,8 @@ laufen aus `app/` (cwd-Drift → TS5083/Phantom-Fails, siehe Chronik).
 4. `cd app && npm run build` (= `tsc -b && vite build`) → Build-Output nach `react/` **mitcommitten**.
 5. `npm run test:e2e` aus ROOT (= `node tools/e2e/smoke.mjs`, Port 8917, Chromium via
    `CHROME_PATH`/`/opt/pw-browsers`) → **0 fails / 0 pageerror**, `#root`-Text ≥ 50 je Tab.
-6. **sw.js-Bump:** React-Cache = `SHELL`/`ASSETS` in `app/public/sw.js` (aktuell `v49`) hochzählen
+6. **sw.js-Bump:** React-Cache = `SHELL`/`ASSETS` in `app/public/sw.js` (aktuell `v50`) bei
+   tatsächlichen React-Laufzeitänderungen hochzählen
    (NICHT die `v305` in der Wurzel-`sw.js` — das ist der Vanilla-SW). Danach ist der `react/`-Build
    mit dem neuen `sw.js`-Stand committet. Vanilla-`CACHE` (`babat-red-v305`) nur anfassen, falls
    Vanilla-Assets berührt würden — hier nie.
@@ -74,8 +119,8 @@ tests-build, import-cap). Kernbefunde, die alle Folgephasen tragen:
   `wasserStreak` vs. 3000 ml in `HealthOsService.WASSER_ZIEL`) → **eine Konstante** verwenden;
   `schlafStunden` liegt doppelt vor → eine Quelle (`GesundheitService.schlafStunden`).
 - **Import:** Kein xlsx-Parsing im Browser (bewusst). Der 4000-kcal-Plan kam via Build-Zeit-
-  Konvertierung als TS-Asset. Das genannte „PDF mit 8 High-Protein-Rezepten" liegt **nicht** im
-  Upload-Ordner (nur die eine `.xlsx`) — **(offen/zu entscheiden)**: erneut bereitstellen.
+  Konvertierung als TS-Asset. xlsx und PDF mit acht High-Protein-Rezepten liegen inzwischen
+  im Repo-Root und wurden im Quellen-Audit verifiziert.
 
 **Deliverable:** `docs/fitness/IMPLEMENTATION-PLAN.md` (dieses Dokument).
 **Kadenz:** entfällt (reine Doku, keine Code-Änderung — nur `check-structure` bleibt grün, da Datei
@@ -142,24 +187,23 @@ Seed-Werten: `200·4 + 518,75·4 + 125·9 = 800 + 2075 + 1125 = 4000`. `kh` wird
 `kcal`, `protein`, `fett` **abgeleitet** (`kh = (kcal − protein·4 − fett·9) / 4`), damit kein
 widersprüchlicher Zustand persistiert.
 
-### 1.3 Zod (optional, zu entscheiden)
+### 1.3 Zod (entschieden und teilweise umgesetzt)
 
-**(offen/zu entscheiden)**: Das Repo nutzt bislang **kein Zod** (Dependency-Zurückhaltung, AI_STACK
-„nichts auf Vorrat"). Empfehlung: **kein Zod** einführen — stattdessen eine dependency-freie
-Validierungsfunktion `normalisiereFitness(roh): FitnessState` im Service (Muster der selbstheilenden
-`xState(db)`-Funktionen, robuste JSON-Guards wie in `appModus.ts`). Nur falls der Nutzer echten
-Schema-Validierungsbedarf hat, Zod als bewusster, dokumentierter Dependency-Entscheid mit Freigabe.
+Zod war bereits im Repo vorhanden und ist App-Dependency. Die vier
+Fitness-Randschemas sowie `sanitizeFitnessState` existieren. Offen ist nicht die
+Dependency, sondern die vollständige Entity-Validierung und die Verdrahtung des
+Sanitizers in Laden, Dashboard-/Datenkontroll-/Cloud-Restore und Import.
 
 ### 1.4 Migration
 
-- Aktuell trivial: `CURRENT_DB_VERSION = 1` (`migrations.ts:3`), nur `migrateToV1` (setzt
-  `schemaVersion:1`). Für Phase 1 ist **keine** Versionserhöhung nötig, solange alle Fitness-Felder
-  **additiv & optional** sind und selbstheilend angelegt werden (kein Feld-Umbau, kein Löschen,
-  Newer-DB-Schutz `migrations.ts:39-41` beachten).
-- Falls später echte Feld-Umbauten nötig werden (z. B. `db.redOs.fitness.mealEntries` verpflichtend):
-  `CURRENT_DB_VERSION` erhöhen + `MIGRATIONS[2]` in `migrations.ts:24` **additiv** ergänzen
-  (keine Feld-Löschung). Migrations-Backup läuft automatisch (`preserveMigrationBackup`,
-  Quota-Guard > 1,5 MB).
+- **Ist:** `CURRENT_DB_VERSION = 1` (`migrations.ts:3`), nur `migrateToV1`
+  (setzt `schemaVersion:1`). Selbstheilung erklärt den technischen Start, ist
+  aber keine vollständige Migrationsabnahme.
+- **Vor Phase 3 verpflichtend:** `CURRENT_DB_VERSION = 2` plus
+  `MIGRATIONS[2]`; idempotent, additiv, ohne Feldlöschung, mit
+  Migrationsprotokoll, Newer-DB-Schutz, Original-Fallback und Legacy-Fixtures.
+  `preserveMigrationBackup` überspringt Rohdaten über 1,5 MB; deshalb darf der
+  erst später laufende IDB-Auto-Snapshot nicht als Vorab-Sicherung gelten.
 - **`heileListen(db)` erweitern (zu prüfen):** Falls neue `db.redOs.fitness`-Unterlisten von Views
   ungeguarded iteriert werden, in `store.ts:23-26` analog zu `noten`/`checks` ein `mealEntries = []`-
   Fallback ergänzen. Sonst reicht `deepMerge(createDefaultDB(), …)` für Top-Level-Defaults.
@@ -201,8 +245,8 @@ check-structure/Commit.)
 Tabs. Die 10 Ansichten (Heute-Dashboard, Ernährungskern, Plan, Einkauf, Vorrat, Meal Prep,
 Fortschritt, Training, Systemintegration, Polish) laufen als **interner View-Umschalter** innerhalb
 von `RedFitness.tsx` (Muster der bestehenden Multi-View-Bereiche wie RED Kino / RedErnaehrung),
-optional per **Deep-Link-Hash-Suffix** (z. B. `#/health/fitness/plan`) ansteuerbar. So greifen
-App-Modus-Lock, Breadcrumb, Sub-Nav, DomainAtmosphaere (Koralle) und Mobile-Kachel über den einen
+verbindlich per **Deep-Link-Hash-Suffix** (z. B. `#/health/fitness/plan`) ansteuerbar. So greifen
+App-Modus-Lock, Breadcrumb, Sub-Nav, aktuelle `DomainAtmosphaere`/CSS-Tokens und Mobile-Kachel über den einen
 Tab korrekt (app-shell-Audit B2: fehlende `DOMAINS`-Registrierung ⇒ `domainVonTab`-Fallback auf
 `home` — muss vermieden werden).
 
@@ -267,7 +311,7 @@ importierbaren Asset entwickeln.
   `redOs.fitness` an ein Startdatum binden statt fix im Code (`ernaehrung`-Audit-Empfehlung).
 - Plan-Daten (`REZEPTE`/`ZYKLUS`/`EINKAUF_*`) bleiben Build-Zeit-Asset (Regel 10: keine Datenmengen
   im Code außer Seeds/Assets). **Reproduzierbarkeits-Lücke schließen (import-cap-Audit):**
-  Konvertierungs-Skript nachreichen als `tools/ernaehrung/xlsx-zu-json.mjs` bzw. `.py` (Muster
+  Konvertierungs-Skript nachreichen als `tools/fitness/xlsx-zu-json.mjs` bzw. `.py` (Muster
   `tools/lexikon/wiktionary-ku.py`), damit die Excel→TS-Konvertierung reproduzierbar ist.
 - **Import-Strategie (import-cap-Audit, Entscheidungsvorlage):**
   - **Empfehlung A (Build-Zeit)** für den kuratierten Meal-Plan — Status quo, typsicher, 0 Dependency.
@@ -275,8 +319,9 @@ importierbaren Asset entwickeln.
     bestehender `parseCsv` (`utils/portabel.ts:42`) + `liesDateiAlsText` — kein neues Paket.
   - **B (SheetJS/xlsx-Dependency): nur bei echtem Mehr-Sheet-Bedarf, mit Nutzer-Freigabe** — nicht
     still. **(offen/zu entscheiden.)**
-- **(offen/zu entscheiden)**: Das „PDF mit 8 High-Protein-Rezepten" fehlt im Upload — sobald neu
-  bereitgestellt, Build-Zeit-Weg (A). PDF-Text nur via Stirling-Sidecar, nicht clientseitig.
+- Die PDF mit acht High-Protein-Rezepten ist vorhanden und verifiziert. Für
+  kuratierte Seed-Daten bleibt Build-Zeit-Weg A verbindlich; kein
+  Browser-PDF-Parser.
 
 **Deliverables:** parametrisierte Plan-Bindung, committetes Konvertierungs-Skript, optionaler
 CSV-Rezept-Import über den bestehenden Pfad.
@@ -294,7 +339,9 @@ CSV-Rezept-Import über den bestehenden Pfad.
   dedupliziert (`name.toLowerCase()`) in `db.einkaufsliste` mit `{id,name,menge,kat:"🍽 Ernährung",
   done:false}`, ändert nie Nutzer-Einträge. Fitness ruft diesen bestehenden Mutator auf — **kein
   neuer Schreibpfad.** Häkchen-Store `redOs.ernaehrungEinkauf` bleibt.
-- **Vorrat neu:** `VorratPos[]` in `redOs.fitness.vorrat` (Phase-1-Modell), Mutatoren in
+- **Vorrat neu:** `PantryItem[]` in `redOs.fitness.pantryItems` plus
+  `PantryTransaction[]` in `redOs.fitness.pantryTransactions` (vorhandenes
+  Phase-1-Modell); Reservierungen für Meal-Prep sind vor Phase 5 noch additiv zu modellieren. Mutatoren in
   `FitnessService` (add/update/entferne, Muster `GymService`/`CountdownService`). Vorrat-Wächter
   „Menge unter `mindest`" als reine Ableitung (Muster Medikamente-Reichweite / Garantie-Wächter aus
   RED Inventar).
@@ -430,8 +477,9 @@ Reminder — alle additiv, alle privatheitskonform.
   (Phase 7); Fokus-Ring erbt global (`index.css:2884`). `useReducedMotion` in wow-Komponenten.
 - **Responsive:** `minmax(0,1fr)`-Grids (kein horizontaler Overflow), `env(safe-area-inset-*)`,
   Touch-Ziele ≥ 44 px; E2E-Prüfviewport 360–390 px (Playwright-Screenshots Desktop + 390 px).
-- **Design:** Koralle `#dd7f6e` (health-Domäne) / Gold-Graphit-Palette; `AuroraBackground`,
-  wow-Bausteine; keine zweite Designsprache (RED Visual Standard bindend).
+- **Design:** aktuelle Health-Domain-Tokens und Shell-Atmosphäre erben;
+  wow-Bausteine verwenden, aber keine zweite Aurora/Designsprache
+  (RED Visual Standard bindend).
 - **Screenshots** für Nutzer-Bestätigung (`SendUserFile`).
 
 **Deliverables:** offline-fähiges, performantes, barrierefreies, responsives, standard-konformes
@@ -456,7 +504,7 @@ RED Fitness.
   (verschlüsselter Tresor bleibt Chiffrat), im Datenpaket-Export tabu (unter `redOs`).
 - **Struktur:** ausschließlich `app/src/apps/health/fitness/` (Struktur-Validator: nur 11 Domänen,
   kein `features/`, keine neue Root-`.md`).
-- **Offene Punkte gesammelt:** Zod ja/nein (Empfehlung nein); Fitness-Icon; `ernaehrung` als
-  Unter-Ansicht vs. eigener Tab; xlsx-Import-Weg; fehlendes Rezept-PDF; Finanz-Idempotenz
+- **Offene Punkte gesammelt:** Fitness-Icon; `ernaehrung` als
+  Unter-Ansicht vs. eigener Tab; reproduzierbares xlsx-/PDF-Build-Skript; Finanz-Idempotenz
   (`refModul/refId` vs. Flag); eigener Trainingsplan vs. Gym-Verlinkung.
   (Speicherort der `mealEntries`/Tagesmakros ist **entschieden**: `db.redOs.fitness.*`.)

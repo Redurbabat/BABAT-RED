@@ -6,13 +6,45 @@
 
 Dieses Dokument beschreibt, wie RED Fitness mit den sieben bestehenden Querschnittssystemen zusammenspielt. Datenmodell, UI und Import werden in separaten PHASE-0-Dokumenten behandelt; hier geht es ausschließlich um **Integrationen an bestehende Systeme**.
 
+## 0. Verifizierte Integrationsmatrix
+
+**Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
+Audit 2026-07-25.
+
+| Bereich | Ist-Stand | Nächster belastbarer Schritt |
+|---|---|---|
+| Health | Adapter für Gewicht/Wasser/Schlaf/Blutdruck/Schritte vorhanden | Wassersumme in `HealthOsService` korrigieren; eine Wasserzielquelle |
+| Navigation | Haupt-Tab in Health vorhanden | Subview-Router, App-Modus-Normalisierung, Ctrl-K und Health-Dashboard-Einstieg |
+| Ernährung | Bestehender Plan und Bridges werden verlinkt | Quellen zusammenführen, nicht Plan-/Rezeptdaten duplizieren |
+| Kalender | Bestehende `ErnaehrungBridge` als Muster vorhanden | Fitness-IDs vereinheitlichen, Dedup sowie Nutzeränderungen/-löschungen testen |
+| Finance | Generischer `addEintrag()` vorhanden | Nur sichtbarer Klick; Konto/Kategorie wählen; atomare Idempotenz ergänzen |
+| Dashboard/Suche | Keine Fitness-spezifische Integration | Minimaler Health-Einstieg vor Phase 3; Inhaltsindex/Widget erst datenschutzgeprüft |
+| Erinnerungen | Nur Datensätze/Kalendereinträge | Nicht als laufende Notification-Engine darstellen; `RedPings` ist ein Lazy-Leaf |
+| Backup/Restore | Fitness im DB-JSON enthalten | Formate vereinheitlichen, Snapshot vor Merge, ID-Merge und Sanitizer verdrahten |
+| Cloud | E2E-Chiffrat vorhanden | Eine Subscription, Dirty-Flag, Retry/Backoff und Konfliktentscheidung |
+| PWA/Offline | React-SW `v50`, warmes Cache-Verhalten | Cache-Namespace trennen und kalten Offline-Start inkl. Fitness-Chunk testen |
+
+**Hochrisiko-Befund:** `DashboardBackup` exportiert
+`{schemaVersion, exportiert, db}`, die Datenkontrolle erwartet
+`{app, version, exportiert, daten}` oder eine nackte DB. Außerdem ersetzt der
+aktuelle „Zusammenführen“-Pfad Arrays über `deepMerge` vollständig und erstellt
+vor Merge keinen Snapshot. Bis dies behoben ist, darf kein Fitness-Restore als
+verlustfrei oder roundtrip-sicher bezeichnet werden.
+
+Der vorhandene Cloud-Pfad verschlüsselt, hat aber zwei parallele
+DB-Subscriptions und keine belastbare Dirty-during-upload-/Offline-Retry-Logik.
+Das ist vor automatischer Fitness-Synchronisation zu stabilisieren.
+
 ## Leitregeln für alle Integrationen (aus dem Auftrag, bindend)
 
 1. **Kein Auto-Finance.** RED Fitness schreibt **niemals** automatisch in `db.finanzen.eintraege`. Jede Ausgabe entsteht nur im `onClick` eines sichtbaren Buttons — nie in einem Effekt, Boot-Hook oder Automatismus.
 2. **Keine doppelten Kalender-Events.** Übernahmen sind **deduplizierend** über stabile, deterministische Präfix-Ids (Muster `mahlzeit_<datum>` aus `ErnaehrungBridge.ts`). Erneutes Übernehmen erzeugt kein Doppel; die Events bleiben editier-/löschbar.
 3. **Keine neue Notification-Engine.** Erinnerungen laufen ausschließlich über den bestehenden `addErinnerung`-Pfad (`db.erinnerungen`). RED Fitness erfindet keinen zweiten Notification-Weg, keinen `setInterval`-Timer, keine eigene `Notification`-Auslösung.
 4. **Fitnessdaten sind KI-tabu ohne explizite Freigabe.** Alle neuen Fitness-Daten fallen unter die Datenklasse `health` bzw. liegen unter `redOs` — im Datenpaket-Export ausgeschlossen bzw. opt-in. Kein Fitness-Datensatz geht ohne Consent an externe KI.
-5. **Local-first, verschlüsseltes Backup.** Kern-Fitnessdaten liegen im migrations-/backup-fähigen Store; geräte-lokale UI-Zustände in freistehenden `redOs.<key>`-localStorage-Keys.
+5. **Local-first mit klarer Backup-Klasse.** Kern-Fitnessdaten liegen im
+   migrations-/backup-fähigen Store; Cloud-Backup ist E2E-verschlüsselt,
+   manuelle/lokale Snapshots sind Klartext. Geräte-lokale UI-Zustände bleiben
+   in freistehenden `redOs.<key>`-Keys.
 
 ---
 
@@ -32,10 +64,10 @@ Analog zu `mahlzeit_<datum>` vergibt eine neue `FitnessBridge.ts` deterministisc
 
 | Präfix | Zweck | Id-Schema |
 |---|---|---|
-| `fitnessprep_` | Meal-Prep-Sessions (So/Mi) | `fitnessprep_<datum>` |
-| `fitnesseinkauf_` | Einkaufstage (Woche A/B) | `fitnesseinkauf_<datum>` |
-| `fitnesswiegen_` | Wiege-Termine | `fitnesswiegen_<datum>` |
-| `fitnesstraining_` | Trainingstermine | `fitnesstraining_<datum>` bzw. `fitnesstraining_<planId>` bei wiederkehrend |
+| `fitness_prep_` | Meal-Prep-Sessions (So/Mi) | `fitness_prep_<datum>` |
+| `fitness_einkauf_` | Einkaufstage (Woche A/B) | `fitness_einkauf_<datum>` |
+| `fitness_wiegen_` | Wiege-Termine | `fitness_wiegen_<datum>` |
+| `fitness_training_` | Trainingstermine | `fitness_training_<datum>` bzw. `fitness_training_<planId>` bei wiederkehrend |
 
 **Dedup-Muster** (Pflicht, aus `ErnaehrungBridge.ts:35-38`): vor jedem `push` gegen `new Set(db.kalender.map(e => e.id))` prüfen. Erneutes Übernehmen ändert nichts → kein Doppel.
 
@@ -138,7 +170,10 @@ Für eine eigene Fitness-Sektion kann `KlappHeader` (`NexusDashboard.tsx:102-115
 
 ### Umsetzung (System A, empfohlen)
 
-RED-Fitness-Daten liegen voraussichtlich teils im freistehenden `redOs.fitness…`-localStorage bzw. als Code-Asset (Rezepte). System A ist daher der richtige Weg (System B scheidet für localStorage-Stores aus). Pro neuem Typ:
+RED-Fitness-Kerndaten liegen im vorhandenen `db.redOs.fitness`-Teilbaum,
+bestehende Health-Zeitreihen in `db.gesundheit` und Seed-Rezepte als
+Code-Asset. System A ist daher der richtige Weg, weil es diese Quellen gezielt
+und mit Privat-Ausschluss zusammenführen kann. Pro neuem Typ:
 
 1. **`MemTyp`** erweitern, z. B. um `"rezept"` (bereits vorhanden!), `"mahlzeit"`, `"training"`. ⚠️ `"rezept"` existiert schon (`db.rezepte` via `r.zutaten` `:43`) — **nicht** doppeln; Fitness-Rezepte laufen idealerweise über die bestehende `db.rezepte`-Übernahme (ErnaehrungBridge `rezepteUebernehmen`), damit sie automatisch bereits suchbar sind.
 2. **`MEM_LABEL`**-Eintrag je neuem Typ (deutsche Chip-Labels).
@@ -203,7 +238,9 @@ Der Audit zeigt: **`Erinnerung.zeit` wird derzeit nie in eine Benachrichtigung u
 
 ## 7. Export / Backup / Datenpaket
 
-**Ziel:** Fitness-Daten portabel machen (Export/Import), im verschlüsselten Backup erfassen und im KI-Datenpaket korrekt ausschließen.
+**Ziel:** Fitness-Daten portabel machen, im jeweiligen Backup-Pfad korrekt
+erfassen und im KI-Datenpaket korrekt ausschließen. Nur der Cloud-E2E-Pfad ist
+derzeit verschlüsselt; manuelle JSON- und lokale Auto-Snapshots sind Klartext.
 
 ### Andockpunkte
 
@@ -212,17 +249,26 @@ Der Audit zeigt: **`Erinnerung.zeit` wird derzeit nie in eine Benachrichtigung u
 - **Voll-JSON-Backup** (`DashboardBackup.tsx:54`): exportiert das **gesamte `db`** mit Schema-Umschlag `{schemaVersion:4, exportiert, db}`.
 - **Datenpaket** (`DatenpaketExport.ts`): `gesundheit.json` ist **opt-in** (`mitGesundheit`, `:145`); **Tabu** (nie exportiert): Tresor, Tagebuch, `settings`, **`redOs`** (`:11-15,75`).
 
-### Konsequenz aus der Speicherort-Wahl
+### Konsequenz aus der getroffenen Speicherort-Wahl
 
-Es gibt drei Speicherorte (siehe DATA-MODEL-Dokument):
+Die Entscheidung ist getroffen: Neue Fitness-Kerndaten liegen in
+`db.redOs.fitness`; bestehende Gewicht-/Wasser-/Schlaf-/Blutdruck-/
+Schritte-Zeitreihen bleiben über Adapter in `db.gesundheit`, Kraft-Logs in
+`db.redOs.gym.logs`. Ein freistehender localStorage-Key ist nur für
+entbehrlichen UI-Zustand zulässig. Daraus ergeben sich drei Schutzpfade:
 
-1. **`db.gesundheit.<neu>`** (z. B. Verzehr-/Wiege-Log nach `{id,date,…}`- bzw. `wasser`-Muster): landet automatisch im **Auto-Backup** und im **Voll-JSON-Backup**; im **Datenpaket** nur bei `mitGesundheit` (opt-in) → **KI-tabu ohne Freigabe erfüllt**. ⚠️ Falls neue `db.gesundheit`-Unterlisten von Views ungeguarded iteriert werden, ggf. in `heileListen()` (`store.ts:23-26`) aufnehmen.
+1. **Bestehende `db.gesundheit`-Zeitreihen** (Gewicht, Wasser, Schlaf,
+   Blutdruck, Schritte): landen im **Auto-Backup** und **Voll-JSON-Backup**;
+   im Datenpaket nur bei `mitGesundheit`. Fitness greift ausschließlich über
+   Adapter darauf zu und legt keine parallelen Listen an.
 2. **`db.redOs.fitness`** (Fitness-Ziele/State, selbstheilend via `xState(db)`-Muster + `ros(db)` für Writes): im Auto-/Voll-Backup enthalten; im **Datenpaket komplett tabu** (`redOs` ausgeschlossen) → **stärkster KI-Schutz**.
 3. **Freistehender `redOs.fitness…`-localStorage-Key** (geräte-lokale UI-Zustände, z. B. Häkchen — Muster `redOs.ernaehrungEinkauf`): **NICHT** im JSON-Backup, **NICHT** migrations-erfasst, **NICHT** im Datenpaket. Nur für ephemere UI-Zustände, die kein Backup brauchen.
 
 ### Regeln
 
-- **Kern-Fitnessdaten** (Ziele, Verzehr-Log, Wiege-Historie) gehören in **(1)** oder **(2)** — backup-fähig und KI-geschützt. **(offen/zu entscheiden):** `db.gesundheit.<neu>` (migrations-fähig, aber Datenpaket-opt-in) vs. `db.redOs.fitness` (Datenpaket-tabu, aber je Service selbstheilend). Empfehlung: **`db.redOs.fitness`** für Fitness-Ziele/Plan-Bezug (stärkster KI-Schutz, konsistent mit `redOs.gym`), **`db.gesundheit`** für Zeitreihen, die mit bestehenden Health-Charts (`GesundheitWoche`, `GymVerlaufChart`) geteilt werden.
+- **Kern-Fitnessdaten** (Ziele, Verzehr, Planinstanzen, Vorrat) liegen in **(2)** `db.redOs.fitness`; bestehende Health-Zeitreihen verbleiben in **(1)** `db.gesundheit`. Keine neue parallele Wiege- oder Wasserhistorie anlegen.
+- **Restore vor Phase 3 blockiert:** `DashboardBackup` und Datenkontrolle verwenden inkompatible Umschläge. „Zusammenführen“ ersetzt Arrays und hat keinen Vorher-Snapshot. Erst Umschlag vereinheitlichen, Fitness-Sanitizer an alle Restore-Grenzen hängen und Replace/Merge/Rollback testen.
+- **Bridge-Leak prüfen:** Fitnessdaten in `redOs` bleiben aus dem Datenpaket ausgeschlossen; in Kalender, Einkauf oder Rezepte übernommene Ableitungen liegen danach außerhalb dieses Teilbaums. Der Export muss diese semantische Herkunft entweder respektieren oder sichtbar als Nutzerentscheidung behandeln.
 - **Consent-Gate:** `darfAnKi(db, "health")` (`ConsentService.ts:53`) ist Default **false** (opt-in) — Fitnessdaten gehen nur nach expliziter Freigabe an KI. `intima|tresor|tagebuch` bleiben immer tabu.
 - **Writes nie über `leseRedOs()`** (liefert Kopie → Writes verpuffen) — immer `ros(db)` (in-place). Für Papierkorb-Anschluss ggf. `KORB_TYPEN` (`PapierkorbService.ts`) um einen Fitness-Typ erweitern (Muster `inventar`/`challenge`), Restore via `ros(db)[feld]`.
 
@@ -238,6 +284,6 @@ Es gibt drei Speicherorte (siehe DATA-MODEL-Dokument):
 | Globale Suche | System A `MemorySucheService.alle()`, neue `MemTyp`/`MEM_LABEL` | Privat-Ausschluss |
 | Command-Palette | `actionCommands`-Eintrag, `update(addWasser(...))`, `tabFarbe` | Nur unkritische Mutationen |
 | Erinnerungen | `addErinnerung(text, datum, zeit, repeat)` im onClick | Keine neue Notification-Engine |
-| Export/Backup | `utils/portabel.ts`, Speicherort (1)/(2) backup-fähig | KI-tabu ohne Consent |
+| Export/Backup | `utils/portabel.ts`; Kern in `db.redOs.fitness`, bestehende Health-Zeitreihen per Adapter | Cloud verschlüsselt; lokale/manuelle Pfade Klartext; Restore vor Phase 3 reparieren |
 
 Alle sieben Integrationen nutzen **bestehende** Services und Muster. RED Fitness fügt hinzu und gliedert ein — es dupliziert weder den Ernährungsplan noch eine der Querschnittsschichten.

@@ -1,6 +1,41 @@
 # Testplan — RED Fitness (PHASE 0)
 
-> Modul `app/src/apps/health/fitness/` · native Erweiterung der bestehenden React/TS/Vite-PWA · Health-Domäne (`#dd7f6e`). Baut auf `apps/health/ernaehrung` auf, doppelt es NICHT. Dieser Plan folgt exakt der bestehenden Verifikations-Kadenz (Vitest aus `app/`, `tsc -b` + `oxlint`, `vite build` → `react/`, `smoke.mjs` aus Root, `check-structure.mjs`) und den im Repo belegten Mustern (`fakeRng`, injizierte DB, localStorage-Roundtrip, dedup-Bridge).
+> Modul `app/src/apps/health/fitness/` · native Erweiterung der bestehenden React/TS/Vite-PWA · erbt die aktuelle Health-Domainwelt und deren CSS-Tokens. Baut auf `apps/health/ernaehrung` auf, doppelt es NICHT. Dieser Plan folgt exakt der bestehenden Verifikations-Kadenz (Vitest aus `app/`, `tsc -b` + `oxlint`, `vite build` → `react/`, `smoke.mjs` aus Root, `check-structure.mjs`) und den im Repo belegten Mustern (`fakeRng`, injizierte DB, localStorage-Roundtrip, dedup-Bridge).
+
+---
+
+## Audit-Baseline und Testlücken
+
+**Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
+geprüft am 2026-07-25.
+
+- Fokussierter Lauf der vier vorhandenen Fitness-Suites:
+  **4 Dateien, 33 Tests, 33 grün**.
+- Der Lauf muss auf Windows über den realen Worktree-Pfad erfolgen. Über eine
+  Workspace-Junction erzeugt Vitest/Vite aktuell einen falschen `/@fs/`-Import;
+  das ist ein reproduzierbarer Umgebungsfehler, kein Fitness-Testfehler.
+- Der in Commit/Chronik dokumentierte 135-Routen-Smoke ist vorhandene Evidenz,
+  wurde in diesem reinen Doku-Audit aber nicht erneut als Vollsuite ausgeführt.
+- React-SW steht bereits auf `v50`; ein Doku-Commit benötigt keinen Cache-Bump.
+
+**Phase 1 und 2 bleiben trotz grüner Unit-Tests offen**, bis mindestens diese
+automatisierten Gates existieren:
+
+1. Einheitlicher Backup-Parser für Dashboard-, Datenkontrolle-, Cloud- und
+   Legacy-Formate; Snapshot vor Replace/Merge; ID-Merge für Arrays.
+2. Idempotente Migration aus leerer DB, zwei Altständen, bereits migrierter,
+   neuerer und korrupter DB; Originaldaten bleiben bei Fehler unverändert.
+3. Fitness-Sanitizer in jedem Restore-Pfad und kein Alias-Mutieren über
+   `leseFitness()`.
+4. Eine Zielquelle, eine Consent-Quelle, mehrere Wassereinträge pro Tag und
+   ein Wasserziel.
+5. Deep Link, Back/Forward, Fenstertitel, ungültiger localStorage-Wert,
+   kanonische Space-/Tab-Paare und App-Modus-Start-URL.
+6. Mobile 360/390 px mit 44-px-Touchzielen, „Mehr“-Dialog, Tastatur,
+   Reduced Motion und verständlichen Progressbar-Labels.
+7. Kalter und warmer Offline-Start inklusive Fitness-Lazy-Chunk sowie
+   Koexistenz beider Service Worker.
+8. CSV-Formula-Injection, Datei-/Zeilen-/Zelllimits und atomarer Import-Commit.
 
 ---
 
@@ -12,11 +47,17 @@ Reihenfolge exakt wie in der Chronik/`tests-build`-Audit dokumentiert:
 2. `cd app && npx tsc -b && npx oxlint .` = **0 Fehler** (bekannte fast-refresh-Warnungen in `moduleRegistry.tsx` sind akzeptiert).
 3. `cd app && npx vitest run` = **grün** (alle bestehenden + neue Tests).
 4. `cd app && npx vite build` → `react/` neu bauen (muss mitcommittet werden, sonst geht nichts live).
-5. **SW-Cache bumpen**: `app/public/sw.js` `SHELL`/`ASSETS` `v49`→`v50` (React-SW). Root-`sw.js` `CACHE="babat-red-v305"` NUR bumpen, falls Vanilla-Assets berührt (bei einem reinen React-Modul: nein).
+5. **SW-Cache bumpen**: `app/public/sw.js` steht auf `v50`; nur bei echten
+   React-Laufzeitänderungen auf eine neue Version erhöhen. Root-`sw.js` nur
+   anfassen, wenn Vanilla-Assets betroffen sind.
 6. Neue Tabs → String `"health/<tab>"` in `tools/e2e/smoke.mjs` `TABS` (Zeile ~60) ergänzen, dann `npm run test:e2e` aus Root (Port 8917, Chromium via `CHROME_PATH`/`/opt/pw-browsers`).
 7. `node tools/validators/check-structure.mjs` = **0 Verstöße** (health ist bekannte Domäne; keine neue `features/`-Datei; keine neue Root-`.md` — dieser Plan liegt korrekt unter `docs/fitness/`).
 
-**Abnahmekriterium PHASE 0-fertig**: Alle sieben Gates grün + 0 JS-Exceptions in der Smoke-Suite + keine Regression in den 5 Kern-Flows.
+**Abnahmekriterium für diesen reinen PHASE-0-Doku-Audit:** nur die neun
+Planungsdateien sind verändert, `git diff --check` und Strukturvalidator sind
+grün, Quellen/Fakten sind belegt. Die sieben Laufzeit-Gates gelten für
+Implementierungswellen 1–10; vorhandene Evidenz wird klar von neu ausgeführten
+Tests getrennt.
 
 ⚠️ cwd-Falle (Chronik): Vitest/tsc IMMER aus `app/` starten (sonst TS5083/Phantom-Fails). Smoke aus Root nach vorherigem `vite build`.
 
@@ -152,10 +193,10 @@ Basis `migrations.ts`: aktuell nur `migrateToV1` (trivial), `CURRENT_DB_VERSION=
 | # | Test | Erwartung |
 |---|------|-----------|
 | U52 | Selbstheilung Fitness-State | DB ohne `redOs.fitness` | `fitnessState(db)` (Muster `xState`/`ros`) legt Default an, idempotent bei erneutem Aufruf |
-| U53 | Additive Feld-Migration (falls `CURRENT_DB_VERSION`→2) | Alt-DB v1 mit Fitness-Feldern ohne neues Unterfeld | `MIGRATIONS[2]` ergänzt additiv, **keine Feld-Löschung**, `schemaVersion` hochgesetzt |
+| U53 | Additive Feld-Migration (`CURRENT_DB_VERSION`→2) | Alt-DB v1 mit Fitness-Feldern ohne neues Unterfeld | `MIGRATIONS[2]` ergänzt additiv, **keine Feld-Löschung**, `schemaVersion` hochgesetzt |
 | U54 | Newer-DB-Schutz | persistierte DB mit höherer Version | wird NICHT downgegradet (kein Datenverlust) |
 | U55 | `heileListen`-Kandidat | falls neue `db.gesundheit`-Unterliste ungeguarded iteriert wird | Liste in `heileListen` aufgenommen, `undefined`→`[]` (kein Crash in Views) |
-| U56 | Migrations-Backup-Guard | Roh-Payload > 1.5 MB | Migrations-Backup übersprungen (Quota-Guard), IDB-Auto-Snapshot deckt ab, kein Wurf |
+| U56 | Migrations-Backup-Guard | Roh-Payload > 1.5 MB | lokales Migrations-Backup wird kontrolliert übersprungen, Original bleibt bei Fehler unverändert; kein falsches Vertrauen auf den erst später laufenden IDB-Auto-Snapshot |
 
 ---
 
@@ -173,7 +214,9 @@ Fitness-Tabs (entschieden): GENAU EIN registrierter Tab `fitness` (Übersicht/He
 
 VERWORFEN als Tab-Ids: `fitnessplan`/`fitnesseinkauf`/`fitnesstraining` sowie 10 hyphenierte Tab-Ids — Unteransichten sind interne View-Wechsel bzw. Hash-Suffixe, keine eigenen Tabs.
 
-⚠️ `fitnesseinkauf_`/`fitnesstraining_`/`fitnessprep_`/`fitnesswiegen_` sind **Kalender-Event-ID-Präfixe** (analog `mahlzeit_`), KEINE Tab-Ids — sie bleiben im Kalender-Kontext (§4.4) gültig.
+⚠️ `fitness_einkauf_`/`fitness_training_`/`fitness_prep_`/
+`fitness_wiegen_` sind **Kalender-Event-ID-Präfixe** (analog `mahlzeit_`),
+KEINE Tab-Ids — sie bleiben im Kalender-Kontext (§4.4) gültig.
 
 ⚠️ Nur den einen Tab eintragen, real in `moduleRegistry.MODULES` + `VALID_TABS` + `LEGACY_TAB_TO_SPACE(→health)` + `DOMAINS.health` (sonst 404 bzw. `domainVonTab`-Fallback auf `home` → Befund B2). Reine In-View-Umschalter (`Ansicht`-State wie bei `RedErnaehrung`) brauchen KEINEN eigenen Tab.
 
@@ -256,19 +299,25 @@ Jeder Punkt = expliziter Check nach dem Fitness-Merge. Nutzt die 5 bestehenden K
   - Liegt Fitness unter `db.redOs.fitness` → automatisch aus `DatenpaketExport` ausgeschlossen (redOs ist TABU, `DatenpaketExport.ts:11-15,75`). Test: `red-datenpaket.json` enthält KEINE Fitness-Datei.
   - Liegt Trainings-/Ernährungs-relevantes in `db.gesundheit` → nur bei `mitGesundheit`-Opt-in exportiert (bestehende Semantik). Test: ohne Opt-in kein `gesundheit.json`.
 - `ConsentService.darfAnKi(db,"health")` respektiert `health`-Opt-in (Default false). Fitness-KI-Auswertung (falls vorhanden) prüft dieses Gate — Test mit `health=false` → kein KI-Aufruf.
-- Voll-JSON-Backup (`DashboardBackup`) enthält Fitness-Daten (bewusst, gesamtes `db`) — Test: Roundtrip Export→Import stellt Fitness-State wieder her (`schemaVersion:4`-Umschlag).
+- Voll-JSON-Backup (`DashboardBackup`) enthält Fitness-Daten (bewusst, gesamtes `db`). Der Roundtrip-Test ist aktuell **blockiert**, weil Datenkontrolle und Dashboard unterschiedliche Umschläge erwarten; nach Vereinheitlichung muss Export→Replace sowie Export→Merge mit Vorher-Snapshot/Rollback den Fitness-State verlustfrei wiederherstellen.
 - Cloud-E2E-Backup: gesamte DB verschlüsselt → Fitness fließt chiffriert mit, keine Klartext-Leaks (Krypto unverändert, PBKDF2 250k/AES-GCM).
 - Papierkorb: falls Fitness-Objekte löschbar → `KORB_TYPEN` erweitern (Feld unter `redOs`), `stelleWiederHer` via `ros(db)` + Doppel-Restore-Schutz über `objekt.id`.
 
 ### 4.8 PWA / Service-Worker
-- React-SW-Bump `app/public/sw.js` `SHELL`/`ASSETS` v49→v50 + `react/`-Rebuild (Kopie muss v50-Stand enthalten). Root-`sw.js` NICHT anfassen (kein Vanilla-Asset berührt).
-- Kein zweiter SW registriert (nur bestehender `/react/sw.js`, Scope `/react/`).
-- Offline: Fitness-View lädt aus gecachter Shell (network-first Navigation, cache-first Assets); localStorage/IDB-Daten offline verfügbar.
+- React-SW steht auf `v50`. Bei der nächsten Laufzeitänderung gezielt bumpen
+  und `react/` neu bauen; Root-`sw.js` nicht allein wegen Fitness anfassen.
+- Kein weiterer Fitness-SW. Root- und React-SW müssen ihre Cache-Namespaces
+  getrennt bereinigen; aktuell können sie origin-weite fremde Caches löschen.
+- Der React-SW precacht aktuell nur die HTML-Shell. Ein warmer Besuch kann
+  Assets cachen, ein kalter Offline-Start samt Fitness-Lazy-Chunk ist nicht
+  garantiert und muss als eigenes E2E-Szenario grün sein.
 - SW-Update-Banner erscheint nach Deploy (nicht beim Erstbesuch).
 - ⚠️ Falls Fitness Erinnerungen/Notifications nutzt: auf `RedPings.tsx` aufsetzen (bestehende Permission-/Opt-in-Logik), KEINEN zweiten Notification-Pfad erfinden; `addErinnerung`-Typ `{id,text,zeit,repeat,erledigt}` (zeit=ms-Timestamp) beachten.
 
 ### 4.9 Design / A11y (Regression light)
-- Health-Akzent `#dd7f6e` (Koralle) via `--active-accent`; `AuroraBackground`, `TiltCard`, `WowBits` wiederverwenden — keine zweite Designsprache (RED Visual Standard §11).
+- Aktive Health-Domain-Tokens via CSS-Variablen verwenden und
+  Shell-`DomainAtmosphaere` erben; im Modul keine zweite Aurora oder harte
+  Akzentfarbe. `TiltCard`/`WowBits` nur standardkonform einsetzen.
 - Makro-Balken als `role="progressbar"` + `aria-valuenow` (null-sicher, `Math.round`).
 - Neue Charts (falls Trainingsvolumen/Gewicht) über `chartTheme.ts` + `ResponsiveContainer`, `isAnimationActive={false}` — ⚠️ bekannte Lücke: Charts ohne Screenreader-Summary; Fitness-Charts mit `role="img"`+`aria-label`-Wrapper + textueller Kennzahl versehen (schließt den dokumentierten A11y-Blind-Spot).
 - `prefers-reduced-motion`/`forced-colors`/44px-Touch/`minmax(0,1fr)` geerbt — 390 px kein Overflow.
@@ -287,13 +336,18 @@ Jeder Punkt = expliziter Check nach dem Fitness-Merge. Nutzt die 5 bestehenden K
 
 ## 6. Offene Punkte (zu entscheiden — nicht Teil der Abnahme, aber testrelevant)
 
-- **(offen/zu entscheiden)** Speicherort Fitness-State: `db.redOs.fitness` (backup-fähig, Datenpaket-tabu, `ros`/`xState`-Selbstheilung) vs. `db.gesundheit.<neu>` (migrations-fähig, Opt-in-Export) vs. freistehender `redOs.<key>`-localStorage (geräte-lokal, nicht im Backup/Datenpaket). Bestimmt, welche Regressionstests (§4.5 System B, §4.7 Export) greifen. Empfehlung: Kern-Fitnessdaten in `db.redOs.fitness`; UI-Zustände (Häkchen, aktive Ansicht) freistehend `redOs.fitness*`.
-- **(offen/zu entscheiden)** Eigene Tabs vs. In-View-Umschalter: bestimmt Anzahl neuer `TABS`/`VALID_TABS`-Einträge. `RedErnaehrung`-Muster (ein Tab, interner `Ansicht`-State) minimiert Verdrahtung.
-- **(offen/zu entscheiden)** Trainingslog: bestehendes `db.redOs.gym.logs`/`GymService` wiederverwenden (empfohlen — nicht doppeln) vs. eigenes Fitness-Log.
+- **Entschieden:** Kernzustand liegt in `db.redOs.fitness`; Health-Zeitreihen
+  und Gym-Logs bleiben Adapterquellen. Reiner UI-Zustand darf gerätelokal sein.
+- **Entschieden:** genau ein registrierter Tab `fitness`; Unteransichten müssen
+  trotzdem echte Hash-Deep-Links und History erhalten.
+- **Entschieden:** bestehendes `db.redOs.gym.logs`/`GymService` bleibt
+  Trainingslog-Quelle, bis eine explizite Session-Migration beschlossen ist.
 - **(offen/zu entscheiden)** Finance-Rückreferenz: additives `refModul?`/`refId?` an `FinanzEintrag` (Idempotenz `eintraege.some(e=>e.refId===…)`) vs. Übernahme-Flag im Fitness-Einkauf. Test S21 hängt an dieser Wahl.
-- **(offen/zu entscheiden)** `CURRENT_DB_VERSION`-Erhöhung nur nötig bei echtem Feld-Umbau in bestehenden Kern-Typen; additive `redOs`-Felder brauchen KEINE Migration (Selbstheilung genügt) → U53 nur dann relevant.
+- **Entschieden:** `CURRENT_DB_VERSION = 2` und eine idempotente Migration sind
+  vor Phase 3 Abnahmebedingung; Selbstheilung allein genügt dem Auftrag nicht.
 - **(zu verifizieren)** Reproduzierbarkeits-Lücke: Excel→TS-Konvertierung des Plans ist nicht als Skript committet — falls Fitness weitere Plandaten aus xlsx zieht, Skript unter `tools/fitness/xlsx-zu-json.py` nachreichen (Muster `tools/lexikon/`). Nicht Teil der Test-Abnahme, aber Voraussetzung für reproduzierbare Fixtures.
-- **(zu verifizieren)** Das im Auftrag genannte PDF „8 High-Protein-Rezepte" liegt NICHT im Upload-Ordner — Rezept-Import-Tests (U16/U37) laufen bis dahin nur gegen die vorhandenen 18 `REZEPTE`.
+- **Verifiziert:** xlsx und PDF liegen im Repo; die PDF enthält exakt acht
+  Rezeptseiten. Importtests bleiben offen, weil der Importservice noch fehlt.
 
 ---
 
@@ -306,4 +360,7 @@ RED Fitness gilt als abgenommen, wenn:
 3. Alle Regressionsbereiche (§4.1–4.9) unverändert grün — 5 bestehende Kern-Flows + Fitness-KI-tabu-Nachweis (S24/§4.7).
 4. `tsc -b`+`oxlint`=0, `vitest run` grün, `vite build`→`react/` committet, SW `v50`, `smoke.mjs` Exit 0, `check-structure.mjs` 0 Verstöße.
 
-Erst wenn alle vier Blöcke grün sind, ist PHASE 0 des Testplans erfüllt und das Modul deploy-bereit (Merge nach `main` weiterhin nur auf explizite Nutzer-Ansage „live/deploy").
+Erst wenn alle vier Blöcke grün sind, ist die **vollständige Modulabnahme**
+erfüllt und das Modul deploy-bereit. Der reine PHASE-0-Dokumentationsaudit ist
+davon getrennt; Merge nach `main` bleibt an die explizite Nutzer-Ansage
+„live/deploy“ gebunden.

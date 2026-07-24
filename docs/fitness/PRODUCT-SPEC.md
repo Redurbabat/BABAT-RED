@@ -1,9 +1,37 @@
-The document has been created at `/home/user/BABAT-RED/docs/fitness/PRODUCT-SPEC.md`.
-
 # Produkt-Spezifikation — RED Fitness (PHASE 0)
 
-> Status: PHASE 0 (Planung). Dieses Dokument beschreibt das WAS. Architektur, Datenmodell, Import-Spezifikation und Testplan folgen in eigenen PHASE-0-Dokumenten.
-> Grundlage: echtes Repo-Audit (siehe `docs/fitness/`-Reihe). Alle Datei-/Symbol-/Feldbezüge sind belegt; Offenes ist als **(offen/zu entscheiden)** markiert.
+> **Audit-Stand:** 2026-07-25 · Basis `origin/main`
+> `69f587de1a6fc2b75c83effc813a6f725d901d74`.
+> Dieses Dokument beschreibt das Zielprodukt. Bei Abweichungen zwischen älteren
+> Soll-Abschnitten und dem aktuellen Code gilt der folgende Ist-Stand.
+
+---
+
+## 0. Verifizierter Ist-Stand auf `main`
+
+| Phase | Status | Beleg / Abgrenzung |
+|---|---|---|
+| 0 — Audit | **abgeschlossen und neu abgeglichen** | Acht Dokumente unter `docs/fitness/` plus `TASKS-FITNESS.md` vorhanden |
+| 1 — Datenbasis | **technisches Fundament vorhanden, Abnahme offen** | Modelle, `RedOs.fitness?`, State-Service, Health-Adapter, Makro-/Mengenlogik und Zod-Schemas; 33 fokussierte Tests grün |
+| 2 — Shell | **nutzbarer Haupt-Tab, Abnahme offen** | Ein Lazy-Tab `#/health/fitness`, zehn interne Ansichten und Health-Zuordnung vorhanden |
+| 3–10 | **offen** | Die meisten Ansichten sind Platzhalter oder Links in bestehende Module |
+
+Vor Phase 3 ist eine Stabilisierungswelle Pflicht. Release-Blocker sind:
+
+- Backup- und Restore-Formate vereinheitlichen; vor jedem überschreibenden Import
+  einen Snapshot anlegen und Arrays beim Modus „Zusammenführen“ nicht still ersetzen.
+- Fitness-Sanitizer in echte Restore-Pfade hängen, mutationssichere Reads herstellen
+  und eine nachvollziehbare, idempotente Migration mit Legacy-Fixtures ergänzen.
+- Consent und aktive Ziele auf jeweils eine Quelle reduzieren; Wasseraufnahme und
+  Wasserziel systemweit konsistent berechnen.
+- Echte Unteransichts-Deep-Links samt Back/Forward, validierte Persistenzwerte,
+  App-Modus-Normalisierung, 44-px-Mobile-Navigation und einen Health-Dashboard-Einstieg liefern.
+- Die Shell-Domänenwelt und deren CSS-Tokens erben; keine zweite Aurora-Ebene und
+  keine fest verdrahtete Korallfarbe im Modul.
+
+Die nachfolgenden Abschnitte bleiben der verbindliche MVP-Zielkatalog. Eine beschriebene
+Funktion gilt erst dann als implementiert, wenn `TASKS-FITNESS.md` sie ausdrücklich als
+verifiziert markiert.
 
 ---
 
@@ -11,13 +39,16 @@ The document has been created at `/home/user/BABAT-RED/docs/fitness/PRODUCT-SPEC
 
 **RED Fitness** ist der Körper-Coach von BABAT RED: ein Ort, an dem Ernährung, Meal Prep, Einkauf, Vorrat und Training zusammenlaufen und der jeden Tag konkret sagt, *was jetzt zu tun ist* — was zu essen, was zu kaufen, was zu kochen, was zu trainieren, und ob die Makro- und Kalorienziele erreicht werden.
 
-RED Fitness ist ein **natives Modul der bestehenden React/TS/Vite-PWA**, KEINE separate App, kein Next.js, keine zweite PWA, keine neue Auth/DB. Es lebt bevorzugt unter `app/src/apps/health/fitness/` und wird über die reguläre 6-Punkt-Verdrahtung in die **health-Domäne** (`navigationRegistry.ts:220-240`, Akzent Koralle `#dd7f6e`) eingehängt.
+RED Fitness ist ein **natives Modul der bestehenden React/TS/Vite-PWA**, KEINE
+separate App, kein Next.js, keine zweite PWA, keine neue Auth/DB. Es lebt unter
+`app/src/apps/health/fitness/`, ist regulär in die **health-Domäne**
+eingehängt und erbt deren aktuelle Domainwelt und CSS-Tokens.
 
 **Verhältnis zum bestehenden `apps/health/ernaehrung`:** RED Fitness **gliedert das Ernährungsmodul ein und baut darauf auf — es dupliziert es NICHT.** Der 4000-kcal-Plan (`data/ernaehrungsplan.ts`, `ErnaehrungService.ts`, `ErnaehrungBridge.ts`) bleibt die Quelle für Plan-Daten, Zyklus-Logik und die Kalender-/Einkauf-/Rezept-Übernahme. RED Fitness ergänzt die heute fehlenden Bausteine: **Verzehr-Tracking (was wurde wirklich gegessen), Vorrat, Fortschritts-Kopplung an `db.gesundheit` und Training** — und stellt alles unter ein gemeinsames Dach mit einheitlicher Navigation. **(offen/zu entscheiden)** ob `ernaehrung` langfristig als eigener Tab bestehen bleibt oder vollständig in `fitness` aufgeht (empfohlen: zunächst beide, `ernaehrung` als eingebettete Ansicht wiederverwenden).
 
 **Leitprinzipien (aus dem Repo-Boden):**
 - **Local-first, kein Server.** Daten in `localStorage` (`meinOrganizer_v4`) + IndexedDB.
-- **Verschlüsseltes Backup** über den bestehenden Weg (Cloud-E2E `CloudService.ts`, Voll-JSON-Backup, Auto-Snapshots `autoBackup.ts`).
+- **Backup nach Schutzklasse:** Cloud-E2E über `CloudService.ts` ist verschlüsselt; Voll-JSON-Backup und lokale Auto-Snapshots sind derzeit Klartext. Restore-Umschläge müssen vor Phase 3 vereinheitlicht und getestet werden.
 - **Fitnessdaten sind KI-tabu ohne explizite Freigabe.** `darfAnKi(db, "health")` in `ConsentService.ts` ist **Default `health=false`** — Gesundheits-/Fitnessdaten gehen ohne Opt-in nirgends an externe KI; Datenpaket-Export nur bei `mitGesundheit`.
 - **Additiv, nie Bestehendes brechen.** Kein Feld löschen, keine bestehende Quelle der Wahrheit duplizieren (`db.gesundheit`, `db.redOs.gym.logs`, `db.rezepte`, `db.kalender`, `db.einkaufsliste`).
 
@@ -27,7 +58,10 @@ RED Fitness ist ein **natives Modul der bestehenden React/TS/Vite-PWA**, KEINE s
 
 ## 2. Die 10 Hauptansichten
 
-Umschaltung über eine interne Ansichts-Union (Muster `RedErnaehrung.tsx:Ansicht`), Standard = **Heute**. Akzent `#dd7f6e`, `AuroraBackground` (health-Welt geerbt).
+Umschaltung über ein zentrales, typisiertes View-Manifest, Standard = **Heute**.
+Jede Unteransicht besitzt einen Hash-Deep-Link. Die Health-Welt wird von der
+Shell geerbt; das Modul rendert keine zweite Atmosphäre und hardcodiert keine
+Domainfarbe.
 
 ### 2.1 Heute
 Die Startansicht: „Was jetzt?". Zeigt Datum, aktuellen Zyklustag (`zyklusTag(datum)`), die Mahlzeiten des Tages als abhakbare Karten und **live die Makro-Balken (Protein/KH/Fett/kcal) gegen die Tagesziele** — gespeist aus dem, was bereits abgehakt/gegessen wurde, nicht nur aus dem Soll. Meal-Prep-Hinweis an So/Mi. Schnell-Buttons: „gegessen", „Wasser +250/+500", Sprung zu Einkauf/Plan. Erweitert die heutige `RedErnaehrung`-Heute-Ansicht um echtes Verzehr-Tracking.
@@ -45,7 +79,7 @@ Die 18 Plan-Rezepte (`REZEPTE`, Codes B1–B3/L1–L6/D1–D6/S1–S3) mit Zutat
 Wochen-Einkaufsliste A (Tage 1–7) / B (Tage 8–14) — `einkaufFuer(datum)`, `EINKAUF_A` (40) / `EINKAUF_B` (37). Häkchen gerätelokal (`redOs.ernaehrungEinkauf`, `leseHaken/setzeHaken`). „Auf die Einkaufsliste übernehmen" (`einkaufAufListe` → `db.einkaufsliste`, dedup by Name). Neuer MVP-Baustein: **„Das fehlt noch"** = Einkauf minus Vorrat (siehe 2.6). Optional als Ausgabe übernehmen (siehe Nutzerflüsse).
 
 ### 2.6 Vorrat
-**Neu im MVP.** Was ist an Zutaten/Portionen zu Hause? Manuell pflegbarer Bestand (Menge/Einheit, optional Haltbarkeit). Der Vorrat wird gegen die Wochen-Einkaufsliste gerechnet → „Das fehlt noch". Meal-Prep verbraucht Vorrat, Kochen reduziert Portionen. Datenort: `db.redOs.fitness.vorrat` (selbstheilend, `ros(db)` für Writes) **(offen/zu entscheiden — Feldname/Ort)**.
+**Neu im MVP.** Was ist an Zutaten/Portionen zu Hause? Manuell pflegbarer Bestand (Menge/Einheit, optional Haltbarkeit). Der Vorrat wird gegen die Wochen-Einkaufsliste gerechnet → „Das fehlt noch". Meal-Prep verbraucht Vorrat, Kochen reduziert Portionen. Datenort ist im vorhandenen Phase-1-Modell entschieden: `db.redOs.fitness.pantryItems` plus `pantryTransactions` (selbstheilend, `ros(db)` für Writes). Ein Reservierungsmodell für geplante Meal-Prep-Verbräuche fehlt noch.
 
 ### 2.7 Meal Prep
 Die 5 Meal-Prep-Zeilen (`MEAL_PREP`: So/Mi Woche A, So/Mi Woche B, Täglich) mit Zeitpunkt, „für Tage", Kohlenhydrat-/Protein-/Gemüse-Komponente und Ablauf. Als Kalender-Termine übernehmbar (Modell B, stabile Id `fitness_prep_<datum>`). „Erledigt"-Abhaken füllt den Vorrat mit den vorgekochten Portionen.
@@ -67,7 +101,7 @@ Innerhalb von RED Fitness eine feste 5-Punkt-Bottom-Nav (Muster App-weite Mobile
 
 **Heute · Plan · Einkauf · Fortschritt · Mehr**
 
-„Mehr" öffnet die restlichen Ansichten (Ernährung, Rezepte, Vorrat, Meal Prep, Training, Einstellungen). Auf Desktop erscheinen alle 10 Ansichten als Umschalter-Chips. Der Health-Domänen-Rahmen (Sub-Nav, `data-domain="health"`, DomainAtmosphaere Koralle) wird über die korrekte 6-Punkt-Verdrahtung automatisch geerbt — **zwingend**, sonst `domainVonTab`-Fallback auf `home` (Audit-Befund B2).
+„Mehr" öffnet die restlichen Ansichten (Ernährung, Rezepte, Vorrat, Meal Prep, Training, Einstellungen). Auf Desktop erscheinen alle 10 Ansichten als Umschalter-Chips. Der Health-Domänen-Rahmen (Sub-Nav, `data-domain="health"`, aktuelle `DomainAtmosphaere` und CSS-Tokens) wird über die korrekte 6-Punkt-Verdrahtung automatisch geerbt — **zwingend**, sonst `domainVonTab`-Fallback auf `home` (Audit-Befund B2).
 
 ---
 
@@ -119,7 +153,7 @@ Seed-Standardwerte (aus `PLAN_META.ziele` + Auftrag):
 
 **Kalorien-Formel (verbindlich, eine Quelle):** `kcal = Protein×4 + KH×4 + Fett×9`. Gegenprobe Seed: 200×4 + 518,75×4 + 125×9 = 800 + 2075 + 1125 = **4000 kcal** ✓.
 
-**Alle Werte sind in §2.10 Einstellungen und im Onboarding-Schritt 3 änderbar.** Bei Änderung eines Ziels bleiben die übrigen konstant; KH kann optional als „Rest auf kcal" automatisch nachgezogen werden **(offen/zu entscheiden)**. Ziele liegen zentral in `db.redOs.fitness.ziele` (Datenort **entschieden**: Teilbaum `redOs.fitness`; genauer Feldname wird in DATA-MODEL.md festgelegt), nicht mehr isoliert in `PLAN_META`.
+**Alle Werte sind in §2.10 Einstellungen und im Onboarding-Schritt 3 änderbar.** Bei Änderung eines Ziels bleiben die übrigen konstant; KH kann optional als „Rest auf kcal" automatisch nachgezogen werden **(offen/zu entscheiden)**. Ziele liegen im vorhandenen Phase-1-Modell in `db.redOs.fitness.nutritionGoals`. Vor Phase 3 wird ein einziges kanonisches Aktivziel festgelegt; aktuell konkurrieren `NutritionGoal.aktiv`, `settings.aktivesZielProfilId` und `profile.aktivesZielProfilId`.
 
 ---
 
@@ -128,7 +162,9 @@ Seed-Standardwerte (aus `PLAN_META.ziele` + Auftrag):
 - **Keine medizinische, ernährungswissenschaftliche oder Trainings-Beratung.** RED Fitness ist ein persönliches Organisations- und Tracking-Werkzeug. Werte und Pläne sind Richtwerte, keine ärztliche Empfehlung. Sichtbarer Hinweis in Einstellungen und Onboarding (Muster „nur informativ" aus `PromilleService`).
 - **Keine Diagnose, keine Kalorienvorgabe als Gesundheitsversprechen.** Der 4000-kcal-Plan ist ein hinterlegter Beispielplan, kein für alle passendes Ziel.
 - **Keine automatische Schreibung in Finanzen/Kalender/Gesundheit ohne sichtbaren Klick.** Jede Übernahme ist klick-getrieben (Muster `addEintrag`/`einkaufAufListe`).
-- **Fitnessdaten verlassen das Gerät nur über verschlüsseltes Backup** und gehen nur bei explizitem `health`-Consent an KI.
+- Fitnessdaten gehen nur bei explizitem `health`-Consent an KI. Cloud-Backup
+  ist E2E-verschlüsselt; manuelle Voll-Backups und lokale Snapshots sind
+  dagegen Klartext und benötigen eine sichtbare Warnung.
 - **Kein Doppel bestehender Systeme:** Tracking bleibt in `db.gesundheit`, Training in `db.redOs.gym`, Rezepte in `db.rezepte` — RED Fitness liest/schreibt dort, ersetzt sie nicht.
 
 ---
@@ -137,8 +173,9 @@ Seed-Standardwerte (aus `PLAN_META.ziele` + Auftrag):
 
 **Navigation & Rahmen**
 - [ ] 1. Tab `fitness` ist über die volle 6-Punkt-Verdrahtung eingehängt (TabId, LEGACY_TAB_TO_SPACE→`health`, moduleRegistry, navigationRegistry health-Domäne, VALID_TABS, smoke.mjs).
-- [ ] 2. `domainVonTab("fitness").id === "health"` (kein `home`-Fallback); Breadcrumb, Sub-Nav, Koralle-Atmosphäre korrekt.
-- [ ] 3. Deep-Link `#/health/fitness` lädt die View; Boot/hashchange respektieren `erzwingeApp`.
+- [ ] 2. `domainVonTab("fitness").id === "health"` (kein `home`-Fallback); Breadcrumb, Sub-Nav und aktuelle Health-Domainwelt korrekt, ohne harte Modulfarbe.
+- [ ] 3. `#/health/fitness` und `#/health/fitness/<view>` laden kanonisch;
+      Back/Forward, Titel, Boot/hashchange und `erzwingeApp` bleiben konsistent.
 - [ ] 4. Mobile-Nav Heute/Plan/Einkauf/Fortschritt/Mehr, Touch-Ziele ≥44px, kein Horizontal-Overflow auf 360–390px.
 - [ ] 5. RED Fitness erscheint automatisch im App-Umschalter und in der Health-Kachel.
 
@@ -186,9 +223,14 @@ Seed-Standardwerte (aus `PLAN_META.ziele` + Auftrag):
 
 **Onboarding, Privacy, Qualität**
 - [ ] 32. 7-Schritte-Onboarding, jeder Schritt und das Ganze überspringbar; Zustand persistent.
-- [ ] 33. Fitnessdaten KI-tabu ohne `health`-Consent (`darfAnKi`), Datenpaket nur bei `mitGesundheit`; im verschlüsselten Backup enthalten.
+- [ ] 33. Fitnessdaten KI-tabu ohne `health`-Consent (`darfAnKi`);
+      direkte `redOs.fitness`-Daten bleiben aus dem Datenpaket, und Bridges nach
+      Kalender/Einkauf/Rezepte werden separat auf semantische Leaks getestet.
+      Cloud-Backup bleibt verschlüsselt; Klartext-Backups warnen sichtbar.
 - [ ] 34. Verifikations-Gate grün: `tsc -b` + `oxlint` 0 Fehler, `vitest run` grün (reine Service-Logik mit injizierter DB/fakeRng), `vite build`, `smoke.mjs` inkl. `"health/fitness"`, `check-structure.mjs`.
-- [ ] 35. `react/`-Build mitcommittet + SW-Cache gebumpt (`app/public/sw.js` SHELL/ASSETS sowie Root-`sw.js` `CACHE`).
+- [ ] 35. Bei Laufzeitänderungen `react/`-Build mitcommittet und
+      `app/public/sw.js` gebumpt; Root-`sw.js` nur bei Vanilla-Änderungen.
+      Beide Worker löschen ausschließlich ihre eigenen Cache-Namespaces.
 
 ---
 

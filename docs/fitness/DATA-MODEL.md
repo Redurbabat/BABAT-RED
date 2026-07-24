@@ -1,6 +1,59 @@
 # Datenmodell — RED Fitness
 
-> PHASE 0 · Planungsdokument · Stand 2026-07-24. Nicht-normativer Plan für das native Modul `app/src/apps/health/fitness/` innerhalb der bestehenden React/TS/Vite-PWA. Keine zweite App, keine neue DB, keine neue Auth. Grundlage: das Repo-Audit (data-store, health, calendar, finance, backup-crypto, import-cap). Offene Punkte sind als **(offen/zu entscheiden)** markiert.
+> PHASE 0 · Planungsdokument · Stand 2026-07-25 · Basis `origin/main`
+> `69f587de1a6fc2b75c83effc813a6f725d901d74`. Keine zweite App, keine
+> neue DB, keine neue Auth. Ältere Zieltabellen bleiben als Ausbauvertrag
+> erhalten; der folgende Block beschreibt den verifizierten Code-Stand.
+
+---
+
+## Audit-Ergebnis: implementiert, aber noch nicht migrationsfest
+
+**Implementiert:** `RedOs.fitness?: FitnessState`, interner
+`FitnessState.version = 1`, deterministischer Seed, selbstheilender
+`FitnessState`-Service, Zod-Randschemas, Health-Adapter und die vollständigen
+Top-Level-Collections aus `models/fitness.ts`. Ein globaler
+`CURRENT_DB_VERSION`-Sprung wurde nicht vorgenommen.
+
+**Abnahme-Lücken**
+
+- `sanitizeFitnessState()` ist exportiert und getestet, aber nicht in
+  `readStoredDb`, Datenkontrolle-, Dashboard- oder Cloud-Restore verdrahtet.
+- `leseFitness()` kopiert nur Top-Level, `settings` und `profile`; alle Arrays
+  bleiben Referenzen auf den Store. Sortieren oder Pushen auf einem vermeintlichen
+  Read-Modell kann die DB ohne `update()` verändern.
+- Drei Zielmarker konkurrieren:
+  `NutritionGoal.aktiv`, `settings.aktivesZielProfilId` und
+  `profile.aktivesZielProfilId`; `aktivesZiel()` berücksichtigt nur `aktiv`.
+- `FitnessSettings.kiFreigabe` ist keine synchronisierte Quelle von
+  `ConsentService.health` und darf nicht als Berechtigungsnachweis verwendet werden.
+- `MealPlanTemplateDay` ist typisiert, aber es gibt keine persistierbare
+  `mealPlanTemplateDays`-Collection. `fitnessSavedViews` ist ebenfalls nicht
+  implementiert.
+- `FitnessSource`/`FitnessImportJob.quelle` kennen PDF nicht; mehrere
+  persistierte Typen tragen nicht den dokumentierten gemeinsamen
+  `FitnessEntity`-Rumpf. Jobmodell und Import-Spec sind noch nicht kompatibel.
+- `MealCompletionLog.done` bildet teilweise/übersprungen/Undo-Historie nicht
+  ab; Mengenlogik kennt Reservierungen, das Persistenzmodell aber nicht.
+- `FitnessProfile` spiegelt Größe/Zielgewicht aus Health und `DailyCheckin`
+  überlappt mit `WohlService`. Diese Felder werden vor Phase 3 auf Adapter/
+  Referenzen statt parallele Wahrheiten reduziert.
+- Der Auftrag verlangt eine neue Datenversion, idempotente Migration,
+  Migrationsprotokoll und mindestens zwei Legacy-Zustände. Diese Abnahme ist mit
+  `CURRENT_DB_VERSION = 1` und reiner Selbstheilung noch nicht erfüllt.
+
+**Migrationsentscheidung für die nächste Welle**
+
+1. Ein versioniertes, einheitliches `BackupEnvelope` für Dashboard,
+   Datenkontrolle und Cloud definieren; Legacy-Parser für `.db`, `.daten` und
+   nackte DB erhalten.
+2. Vor Replace **und** Merge einen Snapshot erstellen. Merge-Semantik für jede
+   Fitness-Collection explizit nach stabiler ID festlegen; Arrays nie pauschal ersetzen.
+3. `CURRENT_DB_VERSION = 2` mit idempotentem Fitness-Migrator und Protokoll
+   ausführen, bevor Views lesen; mindestens „DB ohne Fitness“, zwei historische
+   DB-Formen, „Fitness v1/partiell korrupt“ und „bereits migriert“ testen.
+4. Restore anschließend zentral validieren und tief kopierte Read-Modelle liefern.
+   Keine Migration darf Nutzerfelder löschen.
 
 ---
 
@@ -19,7 +72,7 @@ Begründung (grounded aus dem data-store-Audit — die drei realen Speicherorte)
 Warum (2) und nicht (1) oder (3):
 
 - **KI-tabu „by design":** `db.redOs` wird vom Datenpaket-Export **nie** ausgeschrieben (Kommentar `DatenpaketExport.ts:11-15,75`). Damit ist die Anforderung „Fitnessdaten KI-tabu ohne explizite Freigabe" **strukturell** erfüllt, ohne eine neue Ausschluss-Regel zu erfinden. Zusätzlich läuft jede aktive KI-Übergabe durch `darfAnKi(db, kat)` (`ConsentService.ts:53`) — siehe §4.
-- **Verschlüsseltes Backup vorhanden:** Fitness liegt damit im E2E-Cloud-Backup (`CloudService.encryptDb` verschlüsselt die **komplette** `db` mit PBKDF2 250 000 / AES-GCM-256) und im IndexedDB-Auto-Snapshot (`autoBackup.ts`, gesamtes `localStorage[STORAGE_KEY]`).
+- **Backup vorhanden, aber mit zwei Schutzklassen:** Fitness liegt im E2E-Cloud-Backup (`CloudService.encryptDb` verschlüsselt die **komplette** `db` mit PBKDF2 250 000 / AES-GCM-256) und im IndexedDB-Auto-Snapshot (`autoBackup.ts`, gesamtes `localStorage[STORAGE_KEY]`). Der Auto-Snapshot und manuelle JSON-Exporte sind derzeit nicht verschlüsselt.
 - **Migrationsfähig:** Im Gegensatz zu (3) ist der Teilbaum von der Migrations-Pipeline erfasst (`migrations.ts`).
 - **(3) nur für Ephemeres:** freistehende `redOs.<key>` sind gerätelokal und **nicht** im Backup/Datenpaket — passt für „welche Ansicht ist aktiv", „welche Einkaufs-Häkchen" (Muster `redOs.ernaehrungEinkauf`), aber nicht für Trainings-/Ernährungs-Historie.
 
@@ -52,7 +105,7 @@ interface FitnessEntity {
   createdAt: string;          // ISO, new Date().toISOString()
   updatedAt: string;          // ISO, bei jeder Mutation gesetzt
   archivedAt?: string | null; // Soft-Delete statt Hard-Delete (Papierkorb-kompatibel)
-  sourceType: FitnessSource;  // "manual" | "seed" | "import-xlsx" | "adapter" | "bridge" | "ai-suggested"
+  sourceType: FitnessSource;  // aktuell inkl. "import-xlsx" | "import-csv"; Ziel zusätzlich "import-pdf"
   sourceReference?: string;   // z. B. "mealplan-4000-2026", Excel-Zellbezug, Bridge-Präfix
   importJobId?: string;       // FK → fitnessImportJobs.id, wenn per Import erzeugt
 }
@@ -81,7 +134,10 @@ interface FitnessEntity {
 
 ## 3. Zod-Schemas an den Datenrändern
 
-**Plan:** Zod (offen/zu entscheiden — Dependency-Freigabe nötig; alternativ handgeschriebene Guards nach bestehendem Muster `readStoredDb`/`JSON.parse`-Guards, um dem „nichts auf Vorrat"-Boden zu folgen). Falls Zod nicht freigegeben: **Typ-Guards + Sanitizer** je Rand.
+**Entschieden:** Zod ist vorhanden und wird an Datenrändern eingesetzt.
+`fitnessSchemas.ts` enthält erste Input-Schemas und einen Top-Level-Sanitizer.
+Vor Phase 3 fehlen noch vollständige Entity-Schemas sowie die zentrale
+Verdrahtung in `readStoredDb` und alle Restore-/Importpfade.
 
 Validierung **nur an den Rändern**, nicht im Hot-Path:
 - **Import** (xlsx→TS-Asset zur Build-Zeit, CSV zur Laufzeit): jede Zeile gegen `zRecipe`, `zIngredient`, `zMealSlot` etc. → Fehler landen in `fitnessImportWarnings`, gültige Zeilen werden übernommen (Teil-Import wie `importiereCsv` mit Kappe).
@@ -130,8 +186,13 @@ Deshalb sind die Fitness-„Tabellen" `weightEntries`, `waterEntries`, `bodyMeas
 **Ausgangslage (grounded):** `CURRENT_DB_VERSION = 1` (`migrations.ts:3`), aktuell nur `migrateToV1` (setzt bloß `schemaVersion:1`, keine echte Transformation). Newer-than-current wird **nie downgegradet** (`migrations.ts:39-41`). Migrations-Backup unter `babatred.migration-backup.v{from}-to-v{to}` (übersprungen bei `raw.length > 1_500_000`).
 
 **Plan RED Fitness:**
-1. **Kein Versionssprung nötig für den Start.** `redOs.fitness` wird rein **selbstheilend** angelegt (`fitnessState(db)` + `vervollstaendigeFitnessInPlace`) — additive Felderweiterungen brauchen keine formale Migration (Muster `gym`/`ops`/`music`, die nie in `createDefaultRedOs` standen). Fehlende Sub-Keys werden beim ersten Zugriff mit Defaults ergänzt.
-2. **Echter Feld-Umbau → `CURRENT_DB_VERSION` auf 2** und `MIGRATIONS[2]` in `migrations.ts:24` additiv ergänzen. Regeln: **idempotent** (mehrfach anwendbar ohne Schaden), **additiv** (keine Feldlöschung — Newer-DB-Schutz beachten), **kein stilles Überschreiben** (existierende Werte bleiben; nur fehlende werden ergänzt).
+1. **Ist-Stand:** `redOs.fitness` wird selbstheilend angelegt. Das erklärt,
+   warum der technische Start ohne Versionssprung funktioniert, ist aber keine
+   vollständige Migrations-/Restore-Abnahme.
+2. **Vor Phase 3 verpflichtend:** `CURRENT_DB_VERSION` auf 2 und
+   `MIGRATIONS[2]` additiv ergänzen. Regeln: **idempotent**, keine
+   Feldlöschung, kein stilles Überschreiben, unbekannte Felder erhalten,
+   Migrationsprotokoll ohne sensible Nutzwerte, Fallback auf Originalzustand.
 3. **Seed-Übernahme des bestehenden Ernährungsplans:** Der 4000-kcal-Plan bleibt **[ASSET]** (`data/ernaehrungsplan.ts`, statisch). Die Migration importiert **nicht** die Plan-Daten in `redOs.fitness` (keine Datenmengen in localStorage). Nur **Nutzer-Instanzdaten** (welcher Plan aktiv, welche Mahlzeiten als „gegessen" geloggt) landen in `redOs.fitness`. Idempotenz-Marker `fitness.seededPlanId = "mealplan-4000-2026"`, damit ein erneuter Boot nicht doppelt seedet.
 4. **Fallback bei kaputtem/fehlendem Teilbaum:** `leseFitness` liefert `createDefaultFitness()`; `fitnessState` heilt in-place. Kein Wurf, keine weiße Seite (Muster `readStoredDb`/`heileListen`).
 5. **`heileListen`-Erweiterung (offen/zu entscheiden):** Falls Fitness-Views neue `db.gesundheit`-Unterlisten ungeguarded iterieren, entsprechende Arrays in `heileListen(db)` (`store.ts:23`) aufnehmen — sonst crasht Altdaten-Load (belegtes Muster: `noten=[]`, `checks=[]`).
@@ -346,5 +407,7 @@ recipes/exercises/nutritionGoals ──tagIds[]──▶ fitnessTags
 4. **Makros intern exakt, Rundung nur Anzeige; Geld in Rappen (Integer).** Eine kanonische kcal-Formel `P·4+KH·4+F·9`.
 5. **Kalender/Einkauf/Finance nur über deduplizierende Bridges (Modell B), immer klick-getrieben, nie automatisch.** Feldnamen-Fallen: Kalender `title`/`catId`, Checklist-Item `text`, Kategorie `color`, Einkauf `menge`/`kat`/`done`, Finanz `kat`/`date`/`betrag`.
 6. **KI-tabu:** `redOs`-Lage schließt Datenpaket automatisch aus; jede aktive KI-Übergabe zusätzlich durch `darfAnKi(db, "health")` (opt-in, Default false).
-7. **Migration additiv & idempotent:** Start ohne Versionssprung (selbstheilend); echter Umbau → `CURRENT_DB_VERSION=2` + `MIGRATIONS[2]`, kein stilles Überschreiben, Newer-DB-Schutz.
-8. **xlsx nur Build-Zeit (Weg A) mit committetem `tools/fitness/`-Skript; Nutzer-Laufzeitimport nur CSV.** Zod/Guards nur an den Rändern.
+7. **Migration additiv & idempotent:** vor Phase 3
+   `CURRENT_DB_VERSION=2` + `MIGRATIONS[2]`, kein stilles Überschreiben,
+   Legacy-/Korruptionsfixtures und Newer-DB-Schutz.
+8. **xlsx/PDF-Seeds nur Build-Zeit (Weg A) mit committiertem `tools/fitness/`-Skript und Manifest; Nutzer-Laufzeitimport nur CSV.** Zod/Guards nur an den Rändern.

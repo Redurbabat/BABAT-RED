@@ -1,10 +1,42 @@
-Datei erstellt: `/home/user/BABAT-RED/docs/fitness/IMPORT-SPEC.md`
-
 # Import-Spezifikation — RED Fitness (PHASE 0)
 
 > Planungsdokument. Modul **RED Fitness** wird ein **natives** Modul der bestehenden React/TS/Vite-PWA unter `app/src/apps/health/fitness/` — **keine** zweite App, **kein** Next.js, **keine** neue Auth/DB. Es baut auf dem bestehenden Modul `app/src/apps/health/ernaehrung/` auf und gliedert dessen 4000-kcal-Plan ein, **ohne** die Daten zu doppeln.
 >
-> Diese Spec beschreibt **wie Daten in RED Fitness hineinkommen** (Excel, PDF, CSV) und die Regeln dafür. Datenmodell/Architektur/Migration sind Gegenstand separater PHASE-0-Dokumente. Standard-Zielwerte (Seed, aus `ernaehrung/data/ernaehrungsplan.ts` → `PLAN_META.ziele`): **4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g**; Kalorien = **P×4 + KH×4 + F×9**; Meal-Prep **So + Mi**. Local-first, verschlüsseltes Backup, Fitnessdaten **KI-tabu** ohne explizite Freigabe (`ConsentService.darfAnKi`).
+> Diese Spec beschreibt **wie Daten in RED Fitness hineinkommen** (Excel, PDF, CSV) und die Regeln dafür. Datenmodell/Architektur/Migration sind Gegenstand separater PHASE-0-Dokumente. Standard-Zielwerte (Seed, aus `ernaehrung/data/ernaehrungsplan.ts` → `PLAN_META.ziele`): **4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g**; Kalorien = **P×4 + KH×4 + F×9**; Meal-Prep **So + Mi**. Local-first; Cloud-Backup E2E-verschlüsselt, manuelle JSON- und lokale Auto-Snapshots derzeit Klartext. Fitnessdaten sind **KI-tabu** ohne explizite Freigabe (`ConsentService.darfAnKi`).
+
+---
+
+## 0. Quellen-Audit auf `main`
+
+**Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
+geprüft am 2026-07-25.
+
+Beide im Auftrag genannten Quellen sind seit Commit `dee430241` im Repository:
+
+| Quelle | Verifizierter Inhalt | Status |
+|---|---|---|
+| `4000kcal_mealplan_bis_ende_2026.xlsx` | 43.188 Bytes, 8 Blätter: Übersicht, 18 Rezepte, 14-Tage-Plan, 162 Kalendertage bis Jahresende, Einkauf A (40 Positionen), Einkauf B (37), Meal Prep (5 Zeilen), Quellen (5) | vorhanden; strukturell und visuell geprüft |
+| `g4ZxmbNyUCE84UqkDz7GN5aB0kDATZv01uYD95KJ.pdf` | 1.586.265 Bytes, 11 Seiten, Titel „High Protein Meals That Actually Taste Good“, exakt 8 Rezeptseiten mit Zutaten, Methode, Makros und Prep-Tipp | vorhanden; strukturell und visuell geprüft |
+
+Die acht PDF-Rezepte sind: Mixed Berry Cheesecake Protein Oats, Biscoff
+Cheesecake Protein Bowl, Crispy Chicken Rice Bowl, Big Mac Beef Bowl, Sweet
+Potato Beef & Cottage Cheese Bowl, Loaded Taco Potato Bowl, Frozen Yoghurt
+Protein Bark und High Protein Banana Bread.
+
+**Aktueller Implementierungsstand**
+
+- Die kuratierten Plan-Daten liegen bereits als Build-Zeit-Asset in
+  `apps/health/ernaehrung/data/ernaehrungsplan.ts`; das Workbook referenziert
+  die PDF auf Rezept-/Seitenebene.
+- Es gibt keinen Browser-xlsx- oder Browser-PDF-Importer. Das bleibt für diese
+  kuratierten Quellen bewusst Build-Zeit.
+- Zod ist bereits App-Dependency und vier Fitness-Randschemas sind implementiert.
+  Ein eigentlicher Fitness-Importservice mit Vorschau, Hash-Dedup,
+  Mengenlimits, atomarem Commit und Rollback fehlt noch.
+- Das reproduzierbare Konvertierungsskript samt Manifest/Prüfsummen fehlt. Das
+  ist der nächste Import-Deliverable, bevor Quelldaten neu erzeugt werden.
+- Source-Dateien nicht duplizieren oder erneut veröffentlichen. Vor öffentlicher
+  Auslieferung Lizenz/Provenienz der PDF und Datenschutz der Quelldateien prüfen.
 
 ---
 
@@ -25,7 +57,8 @@ Der bestehende Ernährungsplan wurde deshalb **zur Build-Zeit** konvertiert (`op
 
 ### 2.1 Quelle & Ist-Zustand
 
-- **Bereitgestellte Datei:** `/root/.claude/uploads/1c9bfb0d-0dfb-5eca-9494-c86f5668c02e/1a16105d-4000kcal_mealplan_bis_ende_2026.xlsx` (43 188 Bytes).
+- **Bereitgestellte Datei:** `4000kcal_mealplan_bis_ende_2026.xlsx`
+  im Repo-Root (43.188 Bytes).
 - **Bereits verarbeitet:** Die Blätter sind bereits als typisierte TS-Literale in `ernaehrung/data/ernaehrungsplan.ts` (2424 Zeilen) hinterlegt. **RED Fitness importiert die Excel NICHT erneut**, sondern **liest die bestehenden Exporte des `ernaehrung`-Moduls** (Wiederverwenden vor Neu).
 
 ### 2.2 Blatt-Erkennung & Zielstruktur (bereits im TS-Asset abgebildet)
@@ -81,15 +114,21 @@ Das Konvertierungs-Skript (Excel→JSON→TS) wurde **nicht** ins Repo committet
 
 ### 4.1 Ehrlicher Ist-Zustand
 
-**Die im Auftrag genannte PDF mit 8 High-Protein-Rezepten liegt aktuell NICHT im Upload-Ordner.** Der Upload enthält ausschließlich die eine xlsx (`…-4000kcal_mealplan_bis_ende_2026.xlsx`). Die PDF kann derzeit **weder gelesen noch verarbeitet** werden — der Nutzer muss sie **erneut bereitstellen**. Bis dahin werden **keine erfundenen Rezeptwerte** angelegt (§5, harte Regel).
+**Die PDF liegt im Repo-Root vor und wurde verifiziert.** Sie umfasst 11 Seiten
+mit Einführung, exakt acht Rezeptseiten und Schlussseite. Die Rezeptseiten
+enthalten Zutaten, Methode, Makros und Meal-Prep-Hinweise. Es fehlt nicht die
+Quelle, sondern der reproduzierbare Build-Zeit-Importer samt Manifest,
+Prüfsummen, Vorschau und atomarem Commit.
 
-### 4.2 Verarbeitungswege, sobald die PDF vorliegt
+### 4.2 Verarbeitungswege für die vorhandene PDF
 
 1. **Build-Zeit-Weg (EMPFEHLUNG, analog xlsx-Option A):** PDF → strukturiertes JSON → TS-Asset (z. B. `apps/health/fitness/data/proteinRezepte.ts`), Interface **wiederverwenden**: `Rezept` aus `ernaehrungsplan.ts` (`{code, kategorie, name, zutaten, zubereitung, protein, kh, fett, kcal, obstGemuese, quelle}`). Makros werden nur übernommen, wenn sie in der PDF **explizit stehen** oder eindeutig aus Zutatenmengen ableitbar sind — sonst als „(offen)" markiert, **nicht geschätzt**.
 2. **Stirling-Sidecar (nur wenn OCR/Extraktion nötig):** `StirlingService.stirlingOp` (`PDF_OPS: ocr/compress/toimg/removepw`). RED betreibt nichts selbst — dockt nur an den vom Nutzer gehosteten Stirling-Dienst an; ohne Sidecar „nicht verbunden". Reines Text-PDF braucht das nicht.
 3. **Manuelle Erfassung (Fallback):** Über die normale RED-Fitness-Rezept-Eingabe (falls vorgesehen) — dann `sourceType: "manuell"`, keine Import-Dedup nötig.
 
-> Der PDF-**Importer** wird in dieser Spec spezifiziert (Interface + Wege), aber **erst nach Bereitstellung der Datei** mit echten Daten befüllt. Kein Platzhalter-/Fake-Datensatz.
+> Der PDF-**Importer** wird in dieser Spec spezifiziert (Interface + Wege).
+> Die vorhandene Datei wird erst nach reproduzierbarer Extraktion, Vorschau und
+> Validierung in echte Seed-Daten überführt. Kein Platzhalter-/Fake-Datensatz.
 
 ---
 
@@ -116,7 +155,10 @@ Jeder importierte Eintrag trägt Herkunftsmetadaten (Muster wie `FinanzEintrag.q
 
 ### 5.4 Validierung (Zod)
 
-- Jede Import-Zeile wird gegen ein **Zod-Schema** validiert, bevor sie in die Vorschau kommt (Zahlenfelder numerisch, Pflichtfelder vorhanden, Enum-Werte gültig). `(offen/zu entscheiden)`: `zod` ist **noch keine** App-Dependency — Aufnahme wäre ein bewusster, zu dokumentierender Dependency-Entscheid (Muster AI_STACK); Alternative ist eine kleine dependency-freie Guard-Funktion. **Empfehlung:** Guard-Funktion, außer der übrige RED-AI-/Import-Ausbau bringt Zod ohnehin ein.
+- Jede Import-Zeile wird gegen ein **Zod-Schema** validiert, bevor sie in die
+  Vorschau kommt. Zod ist bereits App-Dependency; vier Randschemas existieren.
+  Für den echten Import fehlen noch vollständige Rezept-/Plan-/Job-Schemas,
+  Größenlimits und die zentrale Restore-Verdrahtung.
 
 ### 5.5 Warnungen & Fehlerbericht
 
@@ -125,12 +167,21 @@ Jeder importierte Eintrag trägt Herkunftsmetadaten (Muster wie `FinanzEintrag.q
 
 ### 5.6 Import-Jobs & Rollback
 
-- **`fitnessImportJobs`** — je Import ein Job-Eintrag `{ id, sourceType, sourceReference, zeit, angelegteIds: string[], uebersprungen, warnungen }`, damit ein Import als Ganzes **rückgängig** gemacht werden kann (entfernt genau `angelegteIds`). Muster: Snapshot-vor-Schreiben / Rollback wie in RED Code (`RedCodeOps`) und die Undo-Pfade des Papierkorbs.
-- **Speicherort** `(offen/zu entscheiden)`: Import-Jobs + Warnungen sind Betriebs-Metadaten und gehören **nicht** ins verschlüsselte Backup/Datenpaket. Empfehlung: gerätelokaler freistehender Store (`localStorage["redOs.fitnessImport"]`, Muster `redOs.ernaehrungEinkauf`), **nicht** in `db.redOs`. Die eigentlichen importierten **Nutzdaten** (Rezepte/Einträge) liegen dagegen migrations-/backupfähig in `db.rezepte` bzw. `db.gesundheit`/`db.redOs.fitness` (Datenmodell-Doku entscheidet den genauen Ort).
+- **Ist:** `FitnessState.importJobs` und `importWarnings` sind typisiert, aber
+  der Job kennt weder PDF noch Hash, Status oder `angelegteIds`; ein echter
+  Importservice existiert nicht.
+- **Ziel:** Job/Warnings bleiben als payload-freie Betriebsmetadaten in
+  `db.redOs.fitness`, damit Vorschau, Commit und Rollback über Neustarts
+  nachvollziehbar sind. Modell ergänzen um `pdf`, Dateihash, Status,
+  `angelegteIds` und Zählwerte. Keine Zutaten-, Notiz- oder Messwert-Payloads
+  ins Log schreiben. Ein Snapshot wird vor dem einzigen atomaren Commit erzeugt.
 
 ### 5.7 Keine erfundenen Werte
 
-- Fehlt ein Makro/Wert in der Quelle, wird er **berechnet** (nur wo eindeutig, z. B. `kcal` aus `P×4+KH×4+F×9`) **oder als leer/„(offen)" markiert** — **niemals geschätzt/erfunden**. Das gilt besonders für die noch fehlende Protein-Rezepte-PDF (§4).
+- Fehlt ein Makro/Wert in der Quelle, wird er **berechnet** (nur wo eindeutig,
+  z. B. `kcal` aus `P×4+KH×4+F×9`) **oder als leer/„(offen)" markiert** —
+  **niemals geschätzt/erfunden**. Auch bei der vorhandenen PDF werden nur
+  sichtbar belegte Werte übernommen.
 
 ---
 
@@ -154,7 +205,9 @@ Jeder importierte Eintrag trägt Herkunftsmetadaten (Muster wie `FinanzEintrag.q
 
 1. **Parse-/Validier-/Hash-Logik** rein und deterministisch → Vitest `*.test.ts` neben dem Service (Muster `ErnaehrungService.test.ts`/`ErnaehrungBridge.test.ts`): u. a. „Re-Import erzeugt 0 Duplikate", „fehlendes kcal wird aus Makros berechnet, nie geschätzt", „Zod/Guard weist kaputte Zeile ab und listet sie im Fehlerbericht", „Rollback entfernt genau `angelegteIds`". Aus `app/` ausführen (`npm run test:unit`).
 2. `cd app && npx tsc -b && npx oxlint .` = 0 Fehler.
-3. `npx vite build` → `react/` neu, Cache-Bump: `SHELL`/`ASSETS` in `app/public/sw.js` (aktuell `v49`) + Vanilla-`CACHE` in Root-`sw.js` (aktuell `v305`) nur falls dort betroffen.
+3. `npx vite build` → `react/` neu; `app/public/sw.js` steht aktuell auf `v50`
+   und wird nur bei Laufzeitänderungen gebumpt. Root-`sw.js` nur anfassen,
+   wenn Vanilla-Assets betroffen sind.
 4. Neuer Tab `health/fitness` → String in `tools/e2e/smoke.mjs` `TABS`, `npm run test:e2e` (Root).
 5. `node tools/validators/check-structure.mjs` (Domäne `health` bekannt, `apps/<domäne>/<modul>`).
 
@@ -163,6 +216,8 @@ Jeder importierte Eintrag trägt Herkunftsmetadaten (Muster wie `FinanzEintrag.q
 ## 8. Zusammenfassung der offenen Punkte
 
 - `(offen/zu entscheiden)` Konvertierungs-Skript `tools/fitness/xlsx-zu-json.*` nachreichen (§2.4).
-- `(offen/zu entscheiden)` Zod als Dependency vs. dependency-freie Guard-Funktion (§5.4).
-- `(offen/zu entscheiden)` Genauer Speicherort der importierten Nutzdaten (`db.gesundheit.<neu>` vs. `db.redOs.fitness`) — Datenmodell-Doku; Import-Jobs/Warnungen gerätelokal (§5.6).
-- **Blockiert:** Protein-Rezepte-PDF fehlt im Upload → PDF-Importer spezifiziert, aber ohne Daten (§4.1). Nutzer muss die Datei erneut bereitstellen.
+- **Entschieden:** Zod an Import-/Restore-Grenzen (§5.4).
+- **Entschieden:** neue Fitness-Nutzdaten sowie payload-freie Import-Jobs/
+  Warnungen in `db.redOs.fitness`; bestehende Health-/Gym-Werte nur über Adapter.
+- **Nicht mehr blockiert:** Protein-Rezepte-PDF ist vorhanden. Offen sind
+  Konvertierungsskript, Lizenz-/Provenienzprüfung und Importservice (§4.1).

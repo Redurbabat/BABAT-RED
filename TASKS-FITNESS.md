@@ -2,13 +2,19 @@
 
 > **Zweck:** Fortschritts-Checkliste für den Bau des nativen Moduls **RED Fitness** in BABAT RED. Spiegelt die **kanonische Phasenfolge 0–10 aus `docs/fitness/IMPLEMENTATION-PLAN.md`** (= Auftrag §42). Jede Aufgabe ist konkret und überprüfbar (Datei/Export/Test genannt).
 >
-> **Branch:** `feature/red-fitness` (abgezweigt von der aktuellen Arbeits-Branch-Spitze `claude/babat-red-redesign-r7gwsm`, damit der Ernährungsplan-Seed `apps/health/ernaehrung` enthalten ist — dieser ist auf `main` noch nicht gemergt; Rebase/Neuaufsetzen auf `origin/main` möglich, sobald der Ernährungsplan gemergt ist)
+> **Arbeitsbranch dieses Audits:** `team-codec-ultra`, direkt von
+> `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`
+> (2026-07-25). Der ältere Branch-Hinweis `feature/red-fitness` ist historisch.
 >
 > **Bindende Regel:** Nur **additiv**, **keine Regression** an Vanilla oder bestehender React-App, **kein Merge nach `main` ohne ausdrückliche Nutzer-Freigabe**. Verifikations-Kadenz je Phase: `cd app && npx tsc -b && npx oxlint . && npx vitest run` (0 Fehler/grün) → `npx vite build` → bei UI-Änderung `react/`-Build + `sw.js`-Bump mitcommitten → `npm run test:e2e` (Root) → `node tools/validators/check-structure.mjs`.
 >
-> **Standard-Ziele (Seed):** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g · Meal-Prep So + Mi. Kalorien = P×4 + KH×4 + F×9. Local-first, verschlüsseltes Backup, Fitnessdaten KI-tabu ohne explizite Freigabe (`ConsentService.darfAnKi` — `health` Default `false`).
+> **Standard-Ziele (Seed):** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g · Meal-Prep So + Mi. Kalorien = P×4 + KH×4 + F×9. Local-first; Cloud-Backup E2E-verschlüsselt, manuelle JSON- und lokale Auto-Snapshots derzeit im Klartext. Fitnessdaten sind KI-tabu ohne explizite Freigabe (`ConsentService.darfAnKi` — `health` Default `false`).
 
-**Fortschritt:** Phase 0 ✅ · Phase 1 ✅ · Phase 2 ✅ · Phasen 3–10 offen.
+**Fortschritt:** Phase 0 ✅ · Phase 1 🟡 Fundament vorhanden / Abnahme offen ·
+Phase 2 🟡 Shell vorhanden / Abnahme offen · Phasen 3–10 offen.
+
+**Nächster Schritt:** Phase 2.1 Stabilisierung. Keine neuen Phase-3-Schreibpfade,
+bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grün sind.
 
 ---
 
@@ -18,29 +24,51 @@
 - [x] Kern-Fakten belegt: `STORAGE_KEY="meinOrganizer_v4"`, `useDB(): [DB, (mutator)=>void]`, `uid()`, `ros(db)` vs. `leseRedOs(db)`, 6-Punkt-Verdrahtung, `KalenderEvent`/`FinanzEintrag`/`Gesundheit`-Felder, `db.redOs.gym.logs`
 - [x] Bestätigt: **kein xlsx-Parsing im Browser** vorhanden; `ernaehrung`-Plan liegt statisch in `data/ernaehrungsplan.ts` (Build-Zeit-Konvertierung, Muster A)
 - [x] Bestätigt: bestehendes Modul `apps/health/ernaehrung/` wird **eingegliedert, nicht gedoppelt**
-- [x] Branch `feature/red-fitness` von der Arbeits-Branch-Spitze angelegt
+- [x] Ursprünglicher Phase-0-Branch und Dokumente vorhanden
+- [x] Aktuellen `origin/main`-Stand geprüft und Audit-Branch
+      `team-codec-ultra` direkt davon erstellt
+- [x] xlsx (8 Blätter) und PDF (8 Rezeptseiten) im Repo verifiziert
 - [x] Alle 9 Planungsdokumente geschrieben: PRODUCT-SPEC, ARCHITECTURE, DATA-MODEL, INTEGRATIONS, IMPORT-SPEC, PRIVACY-SECURITY, IMPLEMENTATION-PLAN, TEST-PLAN, **TASKS-FITNESS**
 
 ---
 
-## Phase 1 — Datenmodell + Migration ✅
+## Phase 1 — Datenmodell + Migration 🟡
 
 - [x] Modul-Gerüst `app/src/apps/health/fitness/` mit `models/`, `services/`, `calculations/`, `validation/`, `index.ts` (noch keine UI — Phase 2)
 - [x] **Datenmodell** `models/fitness.ts`: gemeinsamer `FitnessEntity`-Rumpf (id/createdAt/updatedAt/archivedAt?/sourceType/sourceReference/importJobId?) + alle Entitäts-Typen (NutritionGoal, Ingredient, Recipe/RecipeIngredient, MealPlanTemplate/-Day, MealPlanDay, MealSlot, MealEntry, MealCompletionLog, GroceryList/-Item, PantryItem/-Transaction, MealPrepSession/-Task, BodyMeasurement, ProgressPhotoMeta, DailyCheckin, TrainingPlan/Workout/WorkoutExercise/Exercise, FitnessSettings, FitnessActivityLog, FitnessImportJob/-Warning, FitnessTag) + Top-Level `FitnessState`
 - [x] **Store-Integration** `schema.ts`: `RedOs.fitness?: FitnessState` additiv/optional; **type-only Import** (zur Compile-Zeit gelöscht → keine Laufzeit-/Bundle-Kopplung des Kern-Schemas ans Feature)
-- [x] **Selbstheilung** `services/FitnessState.ts`: `createDefaultFitness()` (rein & **deterministisch**, kein `uid()`/`Date`; Seed-Ziel 4000/200/125/518,75 + Fettband 120–130 + Wasserziel 2000) · `vervollstaendigeFitnessInPlace()` (füllt fehlende **und** heilt falsch typisierte Felder aus korruptem Backup, ohne Wurf; Objekt-Identität erhalten) · `fitnessState(db)` (Writes in-place über `ros(db)`) · `leseFitness(db)` (Kopie, **seiteneffektfrei**) · `aktivesZiel()`
+- [x] **Selbstheilung** `services/FitnessState.ts`: `createDefaultFitness()` (rein & **deterministisch**, kein `uid()`/`Date`; Seed-Ziel 4000/200/125/518,75 + Fettband 120–130 + Wasserziel 2000) · `vervollstaendigeFitnessInPlace()` (füllt fehlende **und** heilt falsch typisierte Felder aus korruptem Backup, ohne Wurf; Objekt-Identität erhalten) · `fitnessState(db)` (Writes in-place über `ros(db)`) · `leseFitness(db)` (nur Top-Level-/Profil-/Settings-Kopie; Arrays aliasieren noch den Store) · `aktivesZiel()`
 - [x] **Adapter statt Duplikat** `services/FitnessGesundheitAdapter.ts`: schreibt Gewicht/Wasser/Schlaf/Blutdruck/Schritte/Zielgewicht ausschließlich über die bestehenden `GesundheitService`-Mutatoren; Lese-Helfer (`gewichtVerlauf`/`letztesGewicht`/`gewichtSchnitt`/`wasserHeuteMl`/`bmiAktuell`/`zielgewicht`) — **keine Parallelquelle** zu `db.gesundheit`
 - [x] **Reine Makro-Logik** `calculations/FitnessMakroService.ts`: kanonische `kcalAus(p,kh,f)=p*4+kh*4+f*9`, `restKhG` (518,75 bei 4000/200/125), `makroSumme` (exakt, kcal kanonisch, keine Drift), `skaliereMakro`, `fettImBand`, `restMakros`, `prozent` — interne Werte exakt, Rundung nur Anzeige
 - [x] **Verpackungs-/Mengen-Logik** `calculations/FitnessMengenService.ts`: `packungen(benoetigt, packungsgröße, vorhanden, reserviert)` (verfügbar = max(0, vorhanden−reserviert); ceil; Überschuss; ungültige Packungsgröße → `gueltig:false`) · `umrechne`/`zuGramm`/`zuMl`/`kompatibel` (nur gleiche Dimension, inkompatibel → `null`)
 - [x] **Zod-Validierung an den Rändern** `validation/fitnessSchemas.ts`: `zNutritionGoalInput`/`zIngredientInput`/`zRecipeInput`/`zMealEntryInput` · `parseZeile` (wirft nie, Teil-Import) · `sanitizeFitnessState` (Müll → gültiger Default, falsch typisierte Felder geheilt, wirft nie)
-- [x] **Migration:** kein `CURRENT_DB_VERSION`-Sprung nötig — der Teilbaum wird rein selbstheilend angelegt (Muster `gym`/`ops`/`music`, die nie in `createDefaultRedOs` standen). `CURRENT_DB_VERSION` bleibt `1`; echter Feld-Umbau → später `MIGRATIONS[2]` additiv.
-- [x] **31 Vitest-Tests** (4 Dateien): Selbstheilung/Idempotenz/Härtung, Makro-Formel/Rest-KH/Drift-Freiheit/Fettband, Verpackungsrundung (1700 g @ 1000 → 2 Pack, 300 g Überschuss)/Vorrat/Reservierung/Einheiten, Zod-Parse/Sanitizer
+- [x] **Initiale Store-Integration:** Teilbaum wird selbstheilend angelegt;
+      `CURRENT_DB_VERSION` blieb für den technischen Start bei `1`
+- [ ] **Vertragliche Migration:** zentraler Versionssprung, idempotente
+      Transformation, Protokoll, Fallback und Legacy-Fixtures (siehe Abnahmegates)
+- [x] **33 Vitest-Tests** (4 Dateien): Selbstheilung/Idempotenz/Härtung, Makro-Formel/Rest-KH/Drift-Freiheit/Fettband, Verpackungsrundung (1700 g @ 1000 → 2 Pack, 300 g Überschuss)/Vorrat/Reservierung/Einheiten, Zod-Parse/Sanitizer
 - [x] **Verifikation:** `tsc -b` 0 · `oxlint` 0 · volle Regression **2617/2617** grün · `vite build` ok (**react/ unverändert** — Fitness tree-geshaked, Schema-Import type-only, kein UI/kein Bundle-Impact → **kein sw.js-Bump**) · `check-structure.mjs` grün
 - [x] **Adversariale Review** (5 Dimensionen + Verify-Pass) über die neue Logik
 
 ---
 
-## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, Modul rendert) ✅
+### Offene Abnahmegates Phase 1
+
+- [ ] `CURRENT_DB_VERSION = 2` + idempotentes `migrateToV2`,
+      Migrationsprotokoll und Tests aus leerer DB, zwei Altständen, bereits
+      migrierter, neuerer und korrupter DB
+- [ ] Einheitliches Backup-Envelope und Fitness-Sanitizer in allen Lade-/
+      Restore-Pfaden; Snapshot vor Replace **und** Merge
+- [ ] `leseFitness()` ohne Array-/Objekt-Aliase auf den Live-Store
+- [ ] Genau eine aktive Ziel-ID; `kiFreigabe` nicht als zweite Consent-Quelle
+- [ ] `mealPlanTemplateDays`, Saved Views, PDF-Source und
+      Vorratsreservierungen im finalen Persistenzmodell
+- [ ] Health-Eigentümer konsolidieren: Wasser-Summe/-Ziel, Größe,
+      Zielgewicht, Wohl und Gym nicht doppeln
+
+---
+
+## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, Modul rendert) 🟡
 
 - [x] `RedFitness.tsx` als Dach-Komponente: `AuroraBackground`, Akzent `#dd7f6e`, Props `{showToast, onNavigate}`, `useDB()` + `leseFitness`, **interner `ansicht`-Umschalter** (10 Ansichten, in `redOs.fitnessAnsicht` gemerkt); Heute zeigt Ist/Ziel-Makrobalken + Wasser/Gewicht aus dem Adapter; die anderen Ansichten rahmen/verlinken bestehende Bereiche (Ernährungsplan/Körper/Gym) statt zu doppeln
 - [x] **Punkt 1:** `TabId`-Union in `redOsSpaces.ts` um `"fitness"` erweitert (kein neuer Space)
@@ -51,6 +79,27 @@
 - [x] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS` Route `"health/fitness"`
 - [x] Verifikation (Playwright): `data-domain="health"` (kein `home`-Fallback), H1 rendert, 4 Makro-Balken, Ansicht persistiert über Reload, Mobile 390px 0px Overflow, 0 Exceptions; E2E-Smoke **135 Tabs** grün; `check-structure.mjs` grün; `app/public/sw.js` v49→v50 + `react/`-Build
 - [ ] (offen, Phase-2-Feinschliff) Deep-Link zu Unteransichten via Hash-Suffix (aktuell interner State + localStorage); eigene Error-Boundary je Ansicht
+
+---
+
+## Phase 2.1 — Stabilisierung vor Phase 3
+
+- [ ] Typisiertes View-Manifest + Allowlist für localStorage und Router
+- [ ] `#/health/fitness/<view>` mit Back/Forward, Titel und kanonischem
+      Space-/Tab-Paar
+- [ ] App-Modus-Start-URL und `changeSpace()` normalisieren; Rezept-CTA im
+      Fitness-App-Modus funktionsfähig
+- [ ] Legacy-Mapping `red-fitness` in `spaceToTab.ts` auf den kanonischen
+      `fitness`-Tab korrigieren und inkonsistente Space-/Tab-Paare normalisieren
+- [ ] Zehn Views einzeln lazy laden; Navigation außerhalb je View gekeyter
+      Error-Boundary
+- [ ] Mobile Navigation „Heute · Plan · Einkauf · Fortschritt · Mehr“,
+      Touchziele ≥44 px, Safe Area und zugänglicher Mehr-Dialog
+- [ ] Fitness in Ctrl-K sowie als minimalen Health-Dashboard-Einstieg aufnehmen
+- [ ] Domain-Tokens/Shell-Atmosphäre erben; zweite Aurora und harte Korallwerte entfernen
+- [ ] Backup-/Restore-/Migration-/Consent-/Health-Gates aus Phase 1 schließen
+- [ ] Kalter/warmer Offline-Test mit Fitness-Lazy-Chunk und getrennten
+      Service-Worker-Cache-Namespaces
 
 ---
 
@@ -68,7 +117,9 @@
 
 - [ ] Aktive Planinstanz (`mealPlanDays`) über der Vorlage; „nur diesen Tag / Vorlage ab hier / ganze Vorlage" ändern
 - [ ] xlsx-Import **Weg A** (Build-Zeit `openpyxl→JSON→TS`); Konvertierungsskript als `tools/fitness/xlsx-zu-json.py` committen (Reproduzierbarkeit)
-- [ ] PDF (8 High-Protein-Rezepte): sobald Datei vorliegt Build-Zeit-Erfassung; `fitnessImportJobs`/`fitnessImportWarnings`, Dedup per Hash, Vorschau, Rollback, keine erfundenen Werte
+- [ ] PDF (8 High-Protein-Rezepte) ist vorhanden/verifiziert: reproduzierbare
+      Build-Zeit-Erfassung mit Manifest/Prüfsummen; `fitnessImportJobs`/
+      `fitnessImportWarnings`, Dedup per Hash, Vorschau, atomarer Commit und Rollback
 - [ ] CSV-Laufzeitimport über `parseCsv`/`liesDateiAlsText` (dependency-frei) + `zod`-Zeilenprüfung (`parseZeile`)
 
 ---
@@ -118,7 +169,9 @@
 
 - [ ] Offline-Kernansichten (localStorage/IndexedDB, kein Server); **keine neue SW-Registrierung** — bestehenden erweitern
 - [ ] Performance: Fitness lazy, keine großen Bilder/Import-Libs im Boot-Chunk; Bundle-Impact dokumentieren
-- [ ] A11y/Design: RED Visual Standard (Graphit/Elfenbein/Gold, Koralle `#dd7f6e`), `minmax(0,1fr)`-Grids, 44px-Touch, `useReducedMotion`, `role=progressbar`/`aria-label`
+- [ ] A11y/Design: aktuelle Domainwelt und CSS-Tokens erben,
+      `minmax(0,1fr)`-Grids, 44px-Touch, `useReducedMotion`,
+      `role=progressbar` mit Ist/Ziel/Einheit
 - [ ] Datenschutz: `darfAnKi(db,"health")`-Gate; `redOs.fitness` automatisch Datenpaket-tabu; Backup/Restore (Voll-JSON + Cloud-E2E) intakt
 - [ ] Volle Kadenz grün (`tsc`/`oxlint`/`vitest`/`build`/`test:e2e`/`check-structure`); `react/`-Build + `sw.js`-Bump; Chronik-Eintrag in `CLAUDE.md`; `graphify update .`
 - [ ] PR; **Merge nach `main` erst nach ausdrücklicher Nutzer-Ansage „live/deploy"**
@@ -130,5 +183,7 @@
 > **Bereits ENTSCHIEDEN:** EIN Tab `fitness` (health-Domäne) + interner View-Umschalter · Fitness-Daten unter **`db.redOs.fitness.*`** (migrations-/backup-fähig, `ros(db)`-Selbstheilung; reine UI-Zustände gerätelokal) · Consent-Klasse **`health`** (kein neuer Enum) · Adapter statt Duplikat für Gewicht/Wasser/Schlaf/Blutdruck/Schritte/Kraft.
 
 1. **xlsx-Import-Weg:** **A** Build-Zeit-Konvertierung (empfohlen, `tools/fitness/xlsx-zu-json.py`) · **B** Browser-Dependency SheetJS (widerspricht No-Dependency-Boden) · **C** Nutzer-CSV über bestehenden `parseCsv`-Pfad.
-2. **PDF mit 8 High-Protein-Rezepten** liegt aktuell **nicht** im Upload (nur die xlsx). Muss erneut bereitgestellt werden; RED parst PDFs nicht clientseitig → Build-Zeit-Weg (A), sobald die Datei vorliegt.
+2. **Quellen:** xlsx und PDF liegen im Repo und sind verifiziert. Offen ist das
+   reproduzierbare Build-Zeit-Konvertierungsskript samt Manifest/Prüfsummen;
+   kein clientseitiges PDF-Parsing.
 3. **ernaehrung-Eingliederung:** genaue Grenze zwischen Fitness-Dach und eigenständigem `ernaehrung`-Tab (sichtbar lassen oder `versteckt: true`) — in Phase 3 festlegen.
