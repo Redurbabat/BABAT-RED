@@ -6,6 +6,7 @@ import { APP_FAVORITEN } from "../../settings/appModus";
 import type { TabId } from "../../app/redOsSpaces";
 import { DOMAINS } from "../../registry/navigationRegistry";
 import { useAppFavoriten, toggleAppFavorit, istAppFavorit } from "../../settings/appFavoriten";
+import { useAppVerlauf } from "../../settings/appVerlauf";
 import { RedDomainIcon } from "./RedDomainIcon";
 import { RedModuleIcon } from "./RedModuleIcon";
 
@@ -51,6 +52,7 @@ export function RedAppSwitcher({
 }: RedAppSwitcherProps) {
   const [query, setQuery] = useState("");
   const favoriten = useAppFavoriten();
+  const verlauf = useAppVerlauf();
   const needle = query.trim().toLowerCase();
 
   const treffer = useMemo(() => {
@@ -63,6 +65,13 @@ export function RedAppSwitcher({
   const favMeta = favoriten
     .map((t) => { const m = META.get(t); return m ? { ...m, label: FAV_LABEL.get(t) ?? m.label } : undefined; })
     .filter((m): m is BereichMeta => !!m);
+
+  // 🕘 Zuletzt genutzt — was NICHT schon in „Deine Apps" ist (kein Doppel), max 6.
+  const verlaufMeta = verlauf
+    .filter((t) => !favoriten.includes(t))
+    .map((t) => META.get(t))
+    .filter((m): m is BereichMeta => !!m)
+    .slice(0, 6);
 
   const kachel = (m: BereichMeta) => {
     const fav = istAppFavorit(m.tab);
@@ -149,6 +158,13 @@ export function RedAppSwitcher({
               </div>
               {favMeta.length === 0 && (
                 <div className="red-app-switcher-leer" role="status">Tippe unten den ⭐ an einem Bereich, um ihn hier anzuheften.</div>
+              )}
+
+              {verlaufMeta.length > 0 && (
+                <>
+                  <div className="red-app-switcher-label">Zuletzt genutzt</div>
+                  <div className="red-app-switcher-grid">{verlaufMeta.map(kachel)}</div>
+                </>
               )}
 
               {GRUPPEN.map((g) => (

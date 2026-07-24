@@ -22,6 +22,7 @@ import { SpaceSignatur } from "../components/wow/SpaceSignatur";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus";
+import { merkeApp } from "../settings/appVerlauf";
 import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
@@ -139,6 +140,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const waehleApp = (app: AktiveApp) => {
     setSwitcherOpen(false);
     setAktiveApp(app);
+    if (app !== "alle") merkeApp(app); // 🕘 „Zuletzt genutzt" im Umschalter
     onNavigate(app === "alle" ? "dashboard" : app);
   };
   // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.

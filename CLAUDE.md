@@ -838,6 +838,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   → single-quote. 3 Vitest-Tests (appFavoriten). Verifiziert: tsc/oxlint 0, Build ok, E2E 133 Tabs/0
   Exceptions, Playwright (Start 4; Kino anheften→5; Gym lösen→4 + persistiert nach Reload; Labels
   Kalender/Notizen/Lernen/Gym; 0 Fehler) + Screenshot. ⚠️ Nur auf den Branch bis „main puschen".
+  **App-Umschalter „Zuletzt genutzt" (sw v302):** neuer Store `settings/appVerlauf.ts`
+  (`redOs.appVerlauf` TabId[], neueste zuerst, dedupliziert, Cap 8; `merkeApp/getAppVerlauf/
+  useAppVerlauf`). Shell `waehleApp` ruft `merkeApp(app)` bei jedem App-Öffnen (nicht „alle"). Im
+  `RedAppSwitcher` neue Sektion „Zuletzt genutzt" (nur ohne Suche, self-hiding) — zeigt zuletzt
+  geöffnete Apps, die NICHT schon in „Deine Apps" sind (kein Doppel), max 6, via META-Lookup + kachel().
+  2 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest 2/2, Build ok, E2E 133 Tabs/0 Exceptions, Playwright
+  (Kino als App → Verlauf `["kino"]` → Sektion „Zuletzt genutzt" mit RED Kino, 0 Fehler).
+  ⚠️ Nur auf den Branch bis „main puschen" (v300–v302 gehen zusammen live).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
