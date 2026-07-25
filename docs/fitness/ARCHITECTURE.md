@@ -27,40 +27,37 @@ geprüft am 2026-07-25.
   `calculations/`, `validation/`, `RedFitness.tsx` und `index.ts`.
 - Der Haupt-Tab ist über `TabId`, `LEGACY_TAB_TO_SPACE`,
   `moduleRegistry`, `navigationRegistry`, `VALID_TABS` und
-  `smoke.mjs` verdrahtet; der React-Service-Worker steht auf `v50`.
-- `RedFitness` ist als Modul lazy geladen. Die zehn Unteransichten liegen
-  derzeit jedoch inline in einer Datei und verwenden
-  `localStorage["redOs.fitnessAnsicht"]`, nicht den Router.
+  `smoke.mjs` verdrahtet; der React-Service-Worker steht auf `v51`.
+- `RedFitness` und alle zehn Unteransichten besitzen getrennte Lazy-Chunks.
+  Das typisierte View-Manifest validiert den Komfortwert in
+  `localStorage["redOs.fitnessAnsicht"]`; die URL
+  `#/health/fitness/<view>` bleibt die Navigationsquelle.
 - Kernzustand liegt optional in `db.redOs.fitness`; Gewicht, Wasser, Schlaf,
   Blutdruck und Schritte bleiben über den Adapter in `db.gesundheit`.
 
-**Noch nicht architektonisch abgenommen**
+**Mit Phase 2.1 umgesetzt**
 
-1. Der Router ignoriert das dritte Hash-Segment. `#/health/fitness/plan`,
-   History, Fenstertitel und Back/Forward für Unteransichten funktionieren
-   daher nicht.
-2. Ein ungültiger persistierter Ansichts-String führt zu einer leeren
-   Modulfläche. Es fehlt ein zentrales, typisiertes View-Manifest mit Allowlist.
-3. Die zehn Ansichten haben keine eigenen Lazy-Grenzen und keine je Ansicht
-   gekeyte Error-Boundary; ein Fehler kann die komplette Fitness-Shell treffen.
-4. App-Modus, `changeSpace()` und fremde Start-URLs können URL und sichtbare
-   Domain auseinanderlaufen. Der CTA zu `rezepte` wird im Fitness-App-Modus
-   auf Fitness zurückgebogen und ist dann wirkungslos.
-5. Ctrl-K baut Modulnavigation aus `SPACES`; `spaceRegistry.health.nav` kennt
-   Fitness nicht. Ein dedizierter Einstieg im Health-Dashboard fehlt ebenfalls.
-6. `spaceToTab.ts` mappt den Legacy-Schlüssel `red-fitness` noch auf
-   `gesundheit`; widersprüchliche Paare wie `#/finance/fitness` werden nicht
-   kanonisiert.
-7. `RedFitness` hardcodiert Koralle und rendert eine zweite
-   `AuroraBackground`. Zielarchitektur ist: Shell-`DomainAtmosphaere` erben und
-   ausschließlich Domain-Tokens wie `var(--accent-c)` nutzen.
-8. Die beiden Service Worker besitzen keine namespaced Cache-Bereinigung und
-   können origin-weite Caches des jeweils anderen Workers löschen. Der
-   Fitness-Lazy-Chunk wird nicht vorab für einen kalten Offline-Start gecacht.
+1. Router, App-Shell und Fenstertitel synchronisieren Unterpfade,
+   Back/Forward und kanonische Space-/Tab-Paare.
+2. Ungültige Persistenzwerte oder Pfade fallen deterministisch auf „Heute“
+   zurück; der Router lehnt leere, fehlerhaft codierte und Steuerzeichen-
+   Segmente ab.
+3. Jede Ansicht besitzt eine eigene Lazy-Grenze und gekeyte Error-Boundary.
+4. App-Modus, `changeSpace()` und Start-URLs werden normalisiert; gleich-
+   domänige CTAs zu Ernährung, Gym und Körper bleiben benutzbar.
+5. Ctrl-K und das Health-Dashboard bieten einen expliziten Fitness-Einstieg.
+6. `spaceToTab.ts` mappt `red-fitness` auf `fitness`; widersprüchliche Paare
+   wie `#/finance/fitness` werden auf `health` kanonisiert.
+7. `RedFitness` erbt die Shell-Atmosphäre und nutzt ausschließlich Domain-
+   Tokens wie `var(--active-accent)`/`var(--accent-c)`.
+8. Mobile Navigation priorisiert „Heute · Plan · Einkauf · Fortschritt · Mehr“
+   mit Safe Area, ≥44-px-Zielen, Fokusfalle, Escape und Shortcut-Isolation.
+9. Root- und React-Service-Worker bereinigen ausschließlich ihre Namespaces.
+   Ein Build-Manifest cached Fitness sowie die sichtbaren Ernährung-/Gym-CTAs.
 
-**Verbindlicher nächster Architekturschnitt:** erst gemeinsame
-Restore-/Migrationsgrenze und `fitnessNavigation.ts` stabilisieren, dann die
-Phase-3-Fachansichten hinter einzeln ladbaren View-Modulen aufbauen.
+**Verbindlicher nächster Architekturschnitt:** nach vollständig grüner
+Phase-2.1-Kadenz die Phase-3-Fachansichten hinter den bestehenden Lazy-
+View-Modulen ausbauen.
 
 ---
 
@@ -267,7 +264,7 @@ Start-URL und Space-Wechsel müssen dieselbe kanonische Routing-Funktion nutzen.
 | **Ernährungs-Bridge** | `apps/health/ernaehrung/services/ErnaehrungBridge.ts` (`mahlzeitenInKalender`, `einkaufAufListe`, `rezepteUebernehmen`, `KAT_NAME`/`ensureKat`, stabile Id `mahlzeit_<datum>`) | `FitnessBridge` ruft diese wieder; für zusätzliche Fitness-Termine eigene stabile Präfixe `fitness_prep_<datum>`, `fitness_training_<datum>` (Modell B, editierbar) |
 | **Kalender** | `apps/projects/kalender/services/KalenderService.ts`: `addEvent(NeuesEvent)` (`:47`), `KalenderEvent` (`schema.ts:1355`), Kategorie `color`, Checklist-Item `text`; Dedup gegen `new Set(db.kalender.map(e=>e.id))` | Meal-Prep-/Training-Termine als **echte** Events (Modell B); `recur:"weekly"`+`recurUntil` für wiederkehrende Trainings statt N Einzel-Events; **nicht** in `SYNTH_PREFIXES` eintragen (sonst read-only) |
 | **Finance** | `apps/finance/finanzen/services/FinanzenService.ts`: `addEintrag(NeuerFinanzEintrag)` (`:36`, Felder `kat`/`date`, `quelle:"manuell"`), `KategorieEngine.erkenneKategorie` (Kategorie „Fitness" existiert in `FIN_HAENDLER`) | „Einkauf als Ausgabe übernehmen" — **nur im onClick** eines sichtbaren Buttons (nie Effekt/Boot). Idempotenz über additives `refId?`/`refModul?` **oder** Übernahme-Flag im Fitness-Einkauf (offen/zu entscheiden) |
-| **Gesundheit (Quelle der Wahrheit)** | `apps/health/gesundheit/services/GesundheitService.ts`: `db.gesundheit.gewicht/wasser/schlaf`, `addWasser`, `addGewicht`, `wasserStreak`, `calcBMI`; `HealthOsService` | `water/`, `checkins/`, `progress/` lesen/schreiben **hier** — **kein** Zweitspeicher. ⚠️ Wasser-Ziel vor Aggregation vereinheitlichen (2000 vs 3000 ml Divergenz, Audit health) |
+| **Gesundheit (Quelle der Wahrheit)** | `apps/health/gesundheit/services/GesundheitService.ts`: `db.gesundheit.gewicht/wasser/schlaf`, `addWasser`, `addGewicht`, `wasserStreak`, `calcBMI`; `HealthOsService`; gemeinsamer Default `WASSER_ZIEL_ML=2000` | `water/`, `checkins/`, `progress/` lesen/schreiben **hier** — **kein** Zweitspeicher; mehrere Wassereinträge pro Tag werden summiert |
 | **Gym/Training** | `apps/health/gym/services/GymService.ts` (`leseGymLogs`, `addGymLog`, `gymWochenStatistik`, `db.redOs.gym.logs`) | `training/`, `TrainingView` **verweisen/aggregieren** — Trainingsdaten bleiben in `db.redOs.gym` |
 | **Kraftrechner** | `apps/health/kraftrechner/services/KraftService.ts` (`einRepMax`, `prozentTabelle`, `scheibenProSeite`, rein) | optional in `training/` einbetten (kein Speicher) |
 | **Globale Suche** | `apps/…/MemorySucheService.ts` (`MemTyp`, `MEM_LABEL`, `alle(db)`, `zielTab`) | `FitnessSuche`: neuen `MemTyp` (z. B. `"mahlzeit"`) + `MEM_LABEL` + `alle()`-Schleife → Chip erscheint automatisch (Privat-Ausschluss geerbt) |
@@ -342,13 +339,14 @@ Tages-Aggregate dem `{date, …}`-Muster (`wasser`/`schritte`) folgen. Immer `ut
 
 ## 8. Migration
 
-Aktuell existiert nur `migrateToV1` (`CURRENT_DB_VERSION = 1`). Für den bloßen
-optionalen Teilbaum war Selbstheilung technisch ausreichend, sie erfüllt aber
-nicht den Migrationsvertrag des Auftrags und schützt echte Restore-Pfade nicht.
-Vor Phase 3 folgt daher `CURRENT_DB_VERSION = 2` mit idempotentem
-`MIGRATIONS[2]`, Migrationsprotokoll, Erhalt unbekannter Felder,
-Vorab-Snapshot/Fallback und Tests aus mindestens zwei Altständen. Kein Health-
-oder Gym-Datensatz wird dabei in Fitness kopiert.
+`CURRENT_DB_VERSION = 2` führt den optionalen Fitness-Teilbaum über ein
+idempotentes `migrateToV2` ein. Das payload-freie Migrationsprotokoll, der
+Erhalt unbekannter Felder, der Schutz neuerer DB-/Fitness-Versionen und
+Legacy-/Korrupt-Fixtures sind umgesetzt. Datei-, Cloud- und AutoSnapshot-
+Restore laufen anschließend durch dieselbe Validierungs-, Migrations- und
+Sanitizer-Grenze. Vor destruktiven Writes wird der exakte lokale Payload in
+IndexedDB gesichert und als optimistische Revision unmittelbar vor dem Write
+geprüft. Kein Health- oder Gym-Datensatz wird dabei in Fitness kopiert.
 
 ---
 
@@ -373,6 +371,13 @@ oder Gym-Datensatz wird dabei in Fitness kopiert.
 - **Motion** über `useReducedMotion`-geschützte wow-Bausteine; die
   Shell-`DomainAtmosphaere` nicht im Modul duplizieren —
   keine Ad-hoc-Animationen.
+- **Viewport-feste Modulnavigation:** Der Seitenübergang entfernt nach dem
+  Blur-Fade den CSS-Filter vollständig (`transitionEnd: filter:none`).
+  `blur(0px)` darf nicht stehen bleiben, weil es sonst einen Containing Block
+  erzeugt und mobile Fixed-Navigation/Dialoge aus dem Viewport verschiebt.
+- **Verifizierter Offline-Kern:** 38 gehashte Dateien (~2,14 MiB), inklusive
+  aller zehn Fitness-Views, Ernährung und Gym. Three.js ist wegen des
+  vorhandenen Gym-Ziels enthalten; Atlas/MapLibre bleiben lazy außerhalb.
 
 ---
 
@@ -407,7 +412,7 @@ Standard-Ziele (`data/seedZiele.ts`, aus `PLAN_META.ziele`): **4000 kcal/Tag, 20
 Guards (NaN/negativ/0), Tagessumme über leere/gemischte Listen, Abweichungs-Vorzeichen.
 Verifikations-Kadenz je Phase: `cd app && npx tsc -b && npx oxlint . && npx vitest run` grün →
 `npx vite build` → `react/` neu + `sw.js`-Bump (React: `SHELL`/`ASSETS` in `app/public/sw.js`,
-aktuell `v50`; Vanilla-`CACHE` unangetastet) → `smoke.mjs` (ein neuer Tab, Route exakt
+aktuell `v51`; Root-`CACHE` getrennt als `babat-red-v306`) → `smoke.mjs` (ein neuer Tab, Route exakt
 `health/fitness`) → `node tools/validators/check-structure.mjs`.
 
 ---

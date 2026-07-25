@@ -13,27 +13,27 @@ Audit 2026-07-25.
 
 | Bereich | Ist-Stand | Nächster belastbarer Schritt |
 |---|---|---|
-| Health | Adapter für Gewicht/Wasser/Schlaf/Blutdruck/Schritte vorhanden | Wassersumme in `HealthOsService` korrigieren; eine Wasserzielquelle |
-| Navigation | Haupt-Tab in Health vorhanden | Subview-Router, App-Modus-Normalisierung, Ctrl-K und Health-Dashboard-Einstieg |
+| Health | Adapter + gemeinsame Wassersumme/-Defaultquelle (2000 ml) | Phase-3-UI ausschließlich auf diesen Eigentümern aufbauen |
+| Navigation | Subview-Router, App-Modus, Ctrl-K und Health-Dashboard-Einstieg browser-/E2E-abgenommen | Phase-3-Inhalte ausschließlich über das View-Manifest ergänzen |
 | Ernährung | Bestehender Plan und Bridges werden verlinkt | Quellen zusammenführen, nicht Plan-/Rezeptdaten duplizieren |
 | Kalender | Bestehende `ErnaehrungBridge` als Muster vorhanden | Fitness-IDs vereinheitlichen, Dedup sowie Nutzeränderungen/-löschungen testen |
 | Finance | Generischer `addEintrag()` vorhanden | Nur sichtbarer Klick; Konto/Kategorie wählen; atomare Idempotenz ergänzen |
-| Dashboard/Suche | Keine Fitness-spezifische Integration | Minimaler Health-Einstieg vor Phase 3; Inhaltsindex/Widget erst datenschutzgeprüft |
+| Dashboard/Suche | Minimaler Health-/Ctrl-K-Einstieg vorhanden | Inhaltsindex/Widget erst mit Phase-3-Daten datenschutzgeprüft ergänzen |
 | Erinnerungen | Nur Datensätze/Kalendereinträge | Nicht als laufende Notification-Engine darstellen; `RedPings` ist ein Lazy-Leaf |
-| Backup/Restore | Fitness im DB-JSON enthalten | Formate vereinheitlichen, Snapshot vor Merge, ID-Merge und Sanitizer verdrahten |
-| Cloud | E2E-Chiffrat vorhanden | Eine Subscription, Dirty-Flag, Retry/Backoff und Konfliktentscheidung |
-| PWA/Offline | React-SW `v50`, warmes Cache-Verhalten | Cache-Namespace trennen und kalten Offline-Start inkl. Fitness-Chunk testen |
+| Backup/Restore | Kanonisches Envelope + Legacy-Parser, ID-Merge, Sanitizer, Snapshot-Revision/CAS; Regressionskadenz grün | Neue Fachschreibpfade an dieselbe Revision-Grenze anbinden |
+| Cloud | E2E-Chiffrat, eine Subscription, Dirty/Retry, Fingerprint-Basis und Upload-CAS | Supabase-Konfliktpfade in CI/Preview beobachten |
+| PWA/Offline | React-SW `v51`, 38-Datei-Build-Precache, getrennte Cache-Namespaces; kalter/warmer Browserpfad grün | Manifest bei neuen Phase-3-Lazy-Zielen gezielt erweitern |
 
-**Hochrisiko-Befund:** `DashboardBackup` exportiert
-`{schemaVersion, exportiert, db}`, die Datenkontrolle erwartet
-`{app, version, exportiert, daten}` oder eine nackte DB. Außerdem ersetzt der
-aktuelle „Zusammenführen“-Pfad Arrays über `deepMerge` vollständig und erstellt
-vor Merge keinen Snapshot. Bis dies behoben ist, darf kein Fitness-Restore als
-verlustfrei oder roundtrip-sicher bezeichnet werden.
+**Geschlossener Hochrisiko-Befund:** Dashboard und Datenkontrolle exportieren
+dasselbe versionierte Envelope; Legacy-Varianten bleiben lesbar. Merge verbindet
+Arrays nach stabiler ID. Replace/Merge/Cloud-/AutoSnapshot-Restore schreiben nur
+nach erfolgreicher Vorab-Sicherung und passender Payload-Revision.
 
-Der vorhandene Cloud-Pfad verschlüsselt, hat aber zwei parallele
-DB-Subscriptions und keine belastbare Dirty-during-upload-/Offline-Retry-Logik.
-Das ist vor automatischer Fitness-Synchronisation zu stabilisieren.
+Der Cloud-Pfad vergleicht keine Geräteuhren mehr: SHA-256-Fingerprints bilden
+die angewendete Remote-/Lokalbasis. Eine gemeinsame Queue plus Web Lock
+(Fallback: kurzlebige localStorage-Lease) serialisiert Uploads; PostgREST-CAS
+stoppt einen veralteten Writer. Bei unbekannter Basis oder beidseitiger
+Änderung pausiert Auto-Sync bis zur bewussten Nutzerentscheidung.
 
 ## Leitregeln für alle Integrationen (aus dem Auftrag, bindend)
 
@@ -198,7 +198,10 @@ und mit Privat-Ausschluss zusammenführen kann. Pro neuem Typ:
 
 Neues Objekt in `actionCommands` anhängen:
 
-- 💧 **„Wasser +250 / +500 ml"** — nutzt den **bestehenden** `addWasser(ml)` (`GesundheitService.ts:48`) via `update(...)`. ⚠️ **Wasser-Ziel-Divergenz beachten** (2000 ml in `wasserStreak` `GesundheitService.ts:68` vs. 3000 ml in `HealthOsService.WASSER_ZIEL:16`) — RED Fitness sollte **eine** Konstante referenzieren (offen/zu entscheiden: welche; Vorschlag: eine zentrale Fitness-Ziel-Konstante, die die Divergenz nicht verschärft).
+- 💧 **„Wasser +250 / +500 ml"** — nutzt den **bestehenden**
+  `addWasser(ml)` via `update(...)`. Alle Systemanzeigen referenzieren den
+  gemeinsamen Default `WASSER_ZIEL_ML = 2000`; das aktive Fitness-Ziel kann
+  diesen Wert nutzerspezifisch überschreiben.
 - ✅ **„Mahlzeit abhaken"** — schreibt in den Fitness-/Ernährungs-Häkchen-Store. Für localStorage-Mutationen ggf. lazy `import()` (Muster `neueNotiz` `:158-162`), damit der Boot-Chunk schlank bleibt.
 - `farbe: tabFarbe("fitness")` bzw. `tabFarbe("gym")` für den Farbpunkt.
 
@@ -246,7 +249,9 @@ derzeit verschlüsselt; manuelle JSON- und lokale Auto-Snapshots sind Klartext.
 
 - **`utils/portabel.ts`** (DIE eine Quelle, browser-only, keine Deps): `ladeJsonHerunter(name, obj)` (`:26`), `ladeCsvHerunter(name, kopf, zeilen)` (`:36`), `parseCsv(text)` (`:42`), `liesDateiAlsText(file)` (`:77`), `ladeIcsHerunter(...)` (`:88`). RED Fitness nutzt diese Helfer für Export/Import (Muster RED Kino `exportiere`/`importiere`) — **keine** eigene Download-/FileReader-Implementierung.
 - **Auto-Backup** (`settings/autoBackup.ts`): IDB `redOsAutoBackup`, 1 Snapshot/Tag, `sichereHeuteAutomatisch()` liest `localStorage[STORAGE_KEY]` = komplette Haupt-DB.
-- **Voll-JSON-Backup** (`DashboardBackup.tsx:54`): exportiert das **gesamte `db`** mit Schema-Umschlag `{schemaVersion:4, exportiert, db}`.
+- **Voll-JSON-Backup** (`DashboardBackup.tsx`/`DatenkontrolleService.ts`):
+  exportiert die **gesamte `db`** im kanonischen
+  `babat-red-backup`-Envelope v1.
 - **Datenpaket** (`DatenpaketExport.ts`): `gesundheit.json` ist **opt-in** (`mitGesundheit`, `:145`); **Tabu** (nie exportiert): Tresor, Tagebuch, `settings`, **`redOs`** (`:11-15,75`).
 
 ### Konsequenz aus der getroffenen Speicherort-Wahl
@@ -267,7 +272,10 @@ entbehrlichen UI-Zustand zulässig. Daraus ergeben sich drei Schutzpfade:
 ### Regeln
 
 - **Kern-Fitnessdaten** (Ziele, Verzehr, Planinstanzen, Vorrat) liegen in **(2)** `db.redOs.fitness`; bestehende Health-Zeitreihen verbleiben in **(1)** `db.gesundheit`. Keine neue parallele Wiege- oder Wasserhistorie anlegen.
-- **Restore vor Phase 3 blockiert:** `DashboardBackup` und Datenkontrolle verwenden inkompatible Umschläge. „Zusammenführen“ ersetzt Arrays und hat keinen Vorher-Snapshot. Erst Umschlag vereinheitlichen, Fitness-Sanitizer an alle Restore-Grenzen hängen und Replace/Merge/Rollback testen.
+- **Restore-Gate:** Datei-, Cloud- und AutoSnapshot-Pfade verwenden dieselbe
+  Strukturprüfung/Migration/Sanitizer-Grenze. Zusammenführen merged nach ID.
+  Replace und Merge sichern vorher den Ist-Payload; ein paralleler Write lässt
+  die optimistische Revision scheitern und wird nicht überschrieben.
 - **Bridge-Leak prüfen:** Fitnessdaten in `redOs` bleiben aus dem Datenpaket ausgeschlossen; in Kalender, Einkauf oder Rezepte übernommene Ableitungen liegen danach außerhalb dieses Teilbaums. Der Export muss diese semantische Herkunft entweder respektieren oder sichtbar als Nutzerentscheidung behandeln.
 - **Consent-Gate:** `darfAnKi(db, "health")` (`ConsentService.ts:53`) ist Default **false** (opt-in) — Fitnessdaten gehen nur nach expliziter Freigabe an KI. `intima|tresor|tagebuch` bleiben immer tabu.
 - **Writes nie über `leseRedOs()`** (liefert Kopie → Writes verpuffen) — immer `ros(db)` (in-place). Für Papierkorb-Anschluss ggf. `KORB_TYPEN` (`PapierkorbService.ts`) um einen Fitness-Typ erweitern (Muster `inventar`/`challenge`), Restore via `ros(db)[feld]`.
@@ -284,6 +292,6 @@ entbehrlichen UI-Zustand zulässig. Daraus ergeben sich drei Schutzpfade:
 | Globale Suche | System A `MemorySucheService.alle()`, neue `MemTyp`/`MEM_LABEL` | Privat-Ausschluss |
 | Command-Palette | `actionCommands`-Eintrag, `update(addWasser(...))`, `tabFarbe` | Nur unkritische Mutationen |
 | Erinnerungen | `addErinnerung(text, datum, zeit, repeat)` im onClick | Keine neue Notification-Engine |
-| Export/Backup | `utils/portabel.ts`; Kern in `db.redOs.fitness`, bestehende Health-Zeitreihen per Adapter | Cloud verschlüsselt; lokale/manuelle Pfade Klartext; Restore vor Phase 3 reparieren |
+| Export/Backup | Kanonisches Envelope; Kern in `db.redOs.fitness`, bestehende Health-Zeitreihen per Adapter | Cloud verschlüsselt; lokale/manuelle Pfade Klartext; Snapshot-Revision vor destruktivem Write |
 
 Alle sieben Integrationen nutzen **bestehende** Services und Muster. RED Fitness fügt hinzu und gliedert ein — es dupliziert weder den Ernährungsplan noch eine der Querschnittsschichten.

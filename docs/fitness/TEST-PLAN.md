@@ -4,22 +4,25 @@
 
 ---
 
-## Audit-Baseline und Testlücken
+## Abnahme-Baseline
 
 **Basis:** `origin/main` `69f587de1a6fc2b75c83effc813a6f725d901d74`,
 geprüft am 2026-07-25.
 
-- Fokussierter Lauf der vier vorhandenen Fitness-Suites:
-  **4 Dateien, 33 Tests, 33 grün**.
+- Kritische Phase-2.1-Matrix: **13 Dateien, 92 Tests, 92 grün**.
+- Finaler Gesamtlauf: **262 Dateien, 2709 Tests, 2709 grün**.
 - Der Lauf muss auf Windows über den realen Worktree-Pfad erfolgen. Über eine
   Workspace-Junction erzeugt Vitest/Vite aktuell einen falschen `/@fs/`-Import;
   das ist ein reproduzierbarer Umgebungsfehler, kein Fitness-Testfehler.
-- Der in Commit/Chronik dokumentierte 135-Routen-Smoke ist vorhandene Evidenz,
-  wurde in diesem reinen Doku-Audit aber nicht erneut als Vollsuite ausgeführt.
-- React-SW steht bereits auf `v50`; ein Doku-Commit benötigt keinen Cache-Bump.
+- Der E2E-Smoke wurde auf dem finalen Build erneut ausgeführt:
+  **135 Tabs**, zentrale Schreibflüsse grün, **0 JS-Exceptions**.
+- Die Phase-2.1-Laufzeitänderung hebt den React-SW auf `v51` und erzeugt ein
+  Build-Precache-Manifest mit 38 gehashten Dateien (~2,14 MiB).
+- Browser-Abnahme: Desktop und 390 px, Back/Forward, Plan→Ernährung,
+  Mehr-Dialog/Fokus/Escape sowie warmer und frischer Offline-Deep-Link grün;
+  der finale frische Offline-Lauf meldete 0 Browserfehler.
 
-**Phase 1 und 2 bleiben trotz grüner Unit-Tests offen**, bis mindestens diese
-automatisierten Gates existieren:
+**Die Phase-1-/2-/2.1-Gates sind implementiert und als Gesamtlauf grün:**
 
 1. Einheitlicher Backup-Parser für Dashboard-, Datenkontrolle-, Cloud- und
    Legacy-Formate; Snapshot vor Replace/Merge; ID-Merge für Arrays.
@@ -35,7 +38,8 @@ automatisierten Gates existieren:
    Reduced Motion und verständlichen Progressbar-Labels.
 7. Kalter und warmer Offline-Start inklusive Fitness-Lazy-Chunk sowie
    Koexistenz beider Service Worker.
-8. CSV-Formula-Injection, Datei-/Zeilen-/Zelllimits und atomarer Import-Commit.
+8. CSV-Formula-Injection, Datei-/Zeilen-/Zelllimits und atomarer Fachimport
+   bleiben Teil von Phase 4, nicht der Shell-/Persistenzabnahme.
 
 ---
 
@@ -47,9 +51,9 @@ Reihenfolge exakt wie in der Chronik/`tests-build`-Audit dokumentiert:
 2. `cd app && npx tsc -b && npx oxlint .` = **0 Fehler** (bekannte fast-refresh-Warnungen in `moduleRegistry.tsx` sind akzeptiert).
 3. `cd app && npx vitest run` = **grün** (alle bestehenden + neue Tests).
 4. `cd app && npx vite build` → `react/` neu bauen (muss mitcommittet werden, sonst geht nichts live).
-5. **SW-Cache bumpen**: `app/public/sw.js` steht auf `v50`; nur bei echten
-   React-Laufzeitänderungen auf eine neue Version erhöhen. Root-`sw.js` nur
-   anfassen, wenn Vanilla-Assets betroffen sind.
+5. **SW-Cache bumpen**: `app/public/sw.js` steht auf `v51`; nur bei echten
+   React-Laufzeitänderungen erhöhen. Root-`sw.js` steht auf `babat-red-v306`
+   und bereinigt ausschließlich eigene `babat-red-*`-Caches.
 6. Neue Tabs → String `"health/<tab>"` in `tools/e2e/smoke.mjs` `TABS` (Zeile ~60) ergänzen, dann `npm run test:e2e` aus Root (Port 8917, Chromium via `CHROME_PATH`/`/opt/pw-browsers`).
 7. `node tools/validators/check-structure.mjs` = **0 Verstöße** (health ist bekannte Domäne; keine neue `features/`-Datei; keine neue Root-`.md` — dieser Plan liegt korrekt unter `docs/fitness/`).
 
@@ -188,7 +192,8 @@ Quelle der Wahrheit: `db.gesundheit.gewicht: {id,date,kg}[]` (EINE Quelle, nicht
 
 ### 2.10 Migration — `FitnessMigrationService.test.ts`
 
-Basis `migrations.ts`: aktuell nur `migrateToV1` (trivial), `CURRENT_DB_VERSION=1`, Newer-than-current wird nie downgegradet.
+Basis `migrations.ts`: `migrateToV2`, `CURRENT_DB_VERSION=2`; neuere DB- und
+Fitness-Versionen werden weder downgegradet noch sanitisiert.
 
 | # | Test | Erwartung |
 |---|------|-----------|
@@ -266,7 +271,8 @@ Jeder Punkt = expliziter Check nach dem Fitness-Merge. Nutzt die 5 bestehenden K
 
 ### 4.2 Health-Domäne
 - `db.gesundheit`-Arrays bleiben EINE Quelle (Wiegen/Wasser/Schlaf) — Fitness liest, dupliziert nicht.
-- ⚠️ **Wasser-Ziel-Divergenz vereinheitlichen** (2000 ml `wasserStreak` vs. 3000 ml `HealthOsService.WASSER_ZIEL`): Fitness darf keine dritte Konstante einführen — Test pinnt EINE Quelle.
+- **Wasser-Ziel vereinheitlicht:** gemeinsamer Systemdefault 2000 ml; Test pinnt
+  Konstante und Summierung mehrerer Tageseinträge.
 - `schlafStunden` nur aus `GesundheitService` (nicht die Dublette in `HealthOsService`).
 - Bestehende Health-Tabs (`gesundheit`, `gym`, `ernaehrung`, `atem`, `kraftrechner`, `schlafrechner`, `promille`, Gruppen-Tabs `koerper`/`wohlprivat`/`sicherheit`) rendern weiter (Smoke).
 - `ernaehrung` bleibt intakt (`ErnaehrungService.test.ts`/`ErnaehrungBridge.test.ts` grün) — Fitness gliedert ein, ersetzt nicht.
@@ -299,19 +305,25 @@ Jeder Punkt = expliziter Check nach dem Fitness-Merge. Nutzt die 5 bestehenden K
   - Liegt Fitness unter `db.redOs.fitness` → automatisch aus `DatenpaketExport` ausgeschlossen (redOs ist TABU, `DatenpaketExport.ts:11-15,75`). Test: `red-datenpaket.json` enthält KEINE Fitness-Datei.
   - Liegt Trainings-/Ernährungs-relevantes in `db.gesundheit` → nur bei `mitGesundheit`-Opt-in exportiert (bestehende Semantik). Test: ohne Opt-in kein `gesundheit.json`.
 - `ConsentService.darfAnKi(db,"health")` respektiert `health`-Opt-in (Default false). Fitness-KI-Auswertung (falls vorhanden) prüft dieses Gate — Test mit `health=false` → kein KI-Aufruf.
-- Voll-JSON-Backup (`DashboardBackup`) enthält Fitness-Daten (bewusst, gesamtes `db`). Der Roundtrip-Test ist aktuell **blockiert**, weil Datenkontrolle und Dashboard unterschiedliche Umschläge erwarten; nach Vereinheitlichung muss Export→Replace sowie Export→Merge mit Vorher-Snapshot/Rollback den Fitness-State verlustfrei wiederherstellen.
+- Voll-JSON-Backup (`DashboardBackup`) enthält Fitness-Daten (bewusst, gesamtes
+  `db`). Dashboard und Datenkontrolle nutzen dasselbe Envelope; Tests decken
+  Legacy-Parser, Export-Roundtrip, ID-Merge, Replace, Sanitizer, Snapshot-
+  Fehlschlag und Payload-Revision ab.
 - Cloud-E2E-Backup: gesamte DB verschlüsselt → Fitness fließt chiffriert mit, keine Klartext-Leaks (Krypto unverändert, PBKDF2 250k/AES-GCM).
 - Papierkorb: falls Fitness-Objekte löschbar → `KORB_TYPEN` erweitern (Feld unter `redOs`), `stelleWiederHer` via `ros(db)` + Doppel-Restore-Schutz über `objekt.id`.
 
 ### 4.8 PWA / Service-Worker
-- React-SW steht auf `v50`. Bei der nächsten Laufzeitänderung gezielt bumpen
-  und `react/` neu bauen; Root-`sw.js` nicht allein wegen Fitness anfassen.
-- Kein weiterer Fitness-SW. Root- und React-SW müssen ihre Cache-Namespaces
-  getrennt bereinigen; aktuell können sie origin-weite fremde Caches löschen.
-- Der React-SW precacht aktuell nur die HTML-Shell. Ein warmer Besuch kann
-  Assets cachen, ein kalter Offline-Start samt Fitness-Lazy-Chunk ist nicht
-  garantiert und muss als eigenes E2E-Szenario grün sein.
-- SW-Update-Banner erscheint nach Deploy (nicht beim Erstbesuch).
+- React-SW steht auf `v51`; Root- und React-SW bereinigen ausschließlich ihre
+  eigenen Cache-Namespaces und behalten für offene Alt-Tabs eine Vorversion.
+- Der Produktionsbuild erzeugt ein Manifest für Shell, Fitness-Views und die
+  sichtbaren Ernährung-/Gym-CTA-Ziele. Install schlägt bei unvollständigem
+  Precache fehl, damit der alte vollständige Worker aktiv bleibt.
+- Der neue Worker wartet auf „Jetzt neu laden“, aktiviert dann über
+  `SKIP_WAITING` und lädt erst bei `controllerchange`. Ein Root-Controller löst
+  bei der ersten React-Installation keinen falschen Update-Banner aus.
+- Kalter und warmer Offline-Start sind im Browser abgenommen. Der frische
+  Offline-Deep-Link auf `#/health/fitness/fortschritt` rendert H1, Titel und
+  aktiven Tab aus dem SW-Cache ohne Browserfehler.
 - ⚠️ Falls Fitness Erinnerungen/Notifications nutzt: auf `RedPings.tsx` aufsetzen (bestehende Permission-/Opt-in-Logik), KEINEN zweiten Notification-Pfad erfinden; `addErinnerung`-Typ `{id,text,zeit,repeat,erledigt}` (zeit=ms-Timestamp) beachten.
 
 ### 4.9 Design / A11y (Regression light)
@@ -358,7 +370,7 @@ RED Fitness gilt als abgenommen, wenn:
 1. Alle Unit-Tests (§2, U1–U56) grün — insbesondere U2 (Rest-KH 518,75), U3/U4 (Fettbereich 120–130), U27 (Reis 1700 g→2 Pack/300 g), U11 (14× ~4000 kcal), U39 (Import-Rollback atomar).
 2. Alle 24 E2E-Szenarien (§3, S1–S24) ohne JS-Exception, Desktop + 390 px.
 3. Alle Regressionsbereiche (§4.1–4.9) unverändert grün — 5 bestehende Kern-Flows + Fitness-KI-tabu-Nachweis (S24/§4.7).
-4. `tsc -b`+`oxlint`=0, `vitest run` grün, `vite build`→`react/` committet, SW `v50`, `smoke.mjs` Exit 0, `check-structure.mjs` 0 Verstöße.
+4. `tsc -b`+`oxlint`=0, `vitest run` grün, `vite build`→`react/` committet, SW `v51`, `smoke.mjs` Exit 0, `check-structure.mjs` 0 Verstöße.
 
 Erst wenn alle vier Blöcke grün sind, ist die **vollständige Modulabnahme**
 erfüllt und das Modul deploy-bereit. Der reine PHASE-0-Dokumentationsaudit ist

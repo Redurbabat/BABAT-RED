@@ -25,40 +25,44 @@ geprüft am 2026-07-25.
 - Cloud-Backup verwendet vorhandene PBKDF2-/AES-GCM-Pfade; die Kryptografie
   wurde durch Fitness nicht verändert.
 
-**Noch nicht als sicher abgenommen**
+**Mit Phase 2.1 geschlossen**
 
-1. `FitnessSettings.kiFreigabe` ist ein nicht synchronisierter zweiter
-   Consent-Wert. Ausschließlich `ConsentService.darfAnKi(db, "health")` darf
-   autorisieren; die Spiegel-Einstellung ist zu entfernen oder rein abzuleiten.
-2. Manuelle Voll-Backups und lokale Tages-Snapshots enthalten die DB inklusive
+1. Ausschließlich `ConsentService.darfAnKi(db, "health")` autorisiert.
+   Ein altes `FitnessSettings.kiFreigabe` wird nie als Berechtigungsnachweis
+   gelesen.
+2. Dashboard und Datenkontrolle nutzen dasselbe versionierte Envelope;
+   Legacy-Formate bleiben lesbar. ID-basierter Merge sowie Snapshot mit
+   optimistischer Payload-Revision schützen Replace und Merge.
+3. `sanitizeFitnessState()` läuft an allen realen Lade-/Restore-Grenzen;
+   bekannte Strukturen werden rekursiv auf zerstörerische Grundtypen geprüft.
+4. Cloud Sync besitzt genau eine App-Subscription, Dirty-Replay,
+   Retry/Backoff, gemeinsame Upload-Queue/Lock und PostgREST-CAS. Remote- und
+   Lokalbasis werden per SHA-256-Fingerprint statt Geräteuhr bewertet; bei
+   Unklarheit pausiert Auto-Sync bis zur bewussten Entscheidung.
+5. Der medizinische Disclaimer ist im Fitness-Einstellungsblatt sichtbar.
+
+**Weiterhin offen vor den jeweiligen Fachfeatures**
+
+1. Manuelle Voll-Backups und lokale Tages-Snapshots enthalten die DB inklusive
    Fitness-/Health-Daten im Klartext. Das muss vor Download sichtbar gewarnt
    werden; „verschlüsseltes Backup“ gilt nur für den Cloud-E2E-Pfad.
-3. Dashboard-Backup und Datenkontrolle verwenden inkompatible Envelopes.
-   „Zusammenführen“ ersetzt Arrays, hat keinen Vorab-Snapshot und kann
-   Fitness-Historien verlieren. Restore bleibt bis zur Vereinheitlichung blockiert.
-4. `sanitizeFitnessState()` hängt in keinem echten Restore-Pfad. Korrupte oder
-   manipulierte verschachtelte Einträge können deshalb ungeprüft in den Store gelangen.
-5. Fortschrittsfoto-IndexedDB, Löschung, Downscale, Speicherbudget und
+2. Fortschrittsfoto-IndexedDB, Löschung, Downscale, Speicherbudget und
    verschlüsseltes Blob-Backup sind nur Zielarchitektur, nicht implementiert.
    Metadaten dürfen erst persistiert werden, wenn verwaiste `blobRef`s beim
    Restore/Löschen behandelt werden.
-6. Cloud Sync hat Doppel-Subscriptions und keine belastbare Dirty-/Retry-/
-   Konfliktlogik. Automatischer Restore darf keine neueren lokalen Daten
-   allein anhand eines Zeitstempels überschreiben.
-7. Ein medizinischer Disclaimer ist im aktuellen `RedFitness` noch nicht
-   sichtbar. Er ist vor Rechnern, Zielvorschlägen oder Gesundheitsauswertungen Pflicht.
-8. Kalender, Einkaufsliste und Rezepte werden im Datenpaket unabhängig vom
+3. Kalender, Einkaufsliste und Rezepte werden im Datenpaket unabhängig vom
    geschützten `redOs.fitness`-Teilbaum exportiert. Fitness-/Health-Inhalte, die
    eine Bridge dorthin kopiert, können dadurch die erwartete Health-Grenze
    semantisch umgehen. Jeder Bridge-Export braucht einen eigenen Test und
    nötigenfalls Klassifizierungs-/Redaktionsschritt.
-9. `FitnessActivityLog.detail` ist ein freies Textfeld. Logs dürfen nur
+4. `FitnessActivityLog.detail` ist ein freies Textfeld. Logs dürfen nur
    Ereignis-Metadaten aufnehmen; Messwerte, Notizen, Zutaten-/Gesundheitsdetails
    und Klartext-Prompts sind technisch auszuschließen.
 
-**Release-Gate vor Phase 3:** einheitliches versioniertes Backup-Envelope,
-Snapshot vor Replace und Merge, ID-basierte Array-Semantik, zentraler
-Fitness-Sanitizer, eine Consent-Quelle sowie Restore-/Cloud-Konflikttests.
+**Release-Gate vor Phase 3:** Die Sicherheitsmechanismen und ihre
+Typecheck-/Lint-/Unit-/Build-/E2E-/Browser-/Offline-Abnahme sind grün. Die
+PostgREST-CAS-Antworten sind deterministisch gemockt getestet; ein Schreibtest
+gegen produktives Supabase war bewusst nicht Teil dieser lokalen Abnahme.
 
 ---
 

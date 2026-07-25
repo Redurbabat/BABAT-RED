@@ -61,3 +61,13 @@
 
 **🏁 Alle 6 Phasen des RED-ARBEITSAUFTRAGs sind abgeschlossen (2026-07-10).**
 Offen bleiben nur die zwei ⛔-Betreiber-Entscheide in Phase 3 (Supabase-Log, 3D-Gym).
+
+## Separater Ausbaupfad — RED Fitness (Phasen 0–10)
+
+| Schritt | Status | Datum | Notiz |
+|---|---|---|---|
+| Phase 0 — Audit/Plan/Branch | ✅ | 2026-07-25 | `team-codec-ultra` direkt von geprüftem `origin/main`; neun Fitness-Dokumente abgeglichen |
+| Phase 1 — Daten-/Migrationsgrenzen | ✅ | 2026-07-25 | DB v2, Sanitizer, immutable Reads, kanonisches Ziel, gemeinsames Backup-Envelope und Revision-Gates |
+| Phase 2 — Navigation/Shell | ✅ | 2026-07-25 | zehn Lazy Views, Deep Links/History/App-Modus, Mobile-Nav, Ctrl-K und Health-Einstieg |
+| Phase 2.1 — Stabilisierung | ✅ | 2026-07-25 | Cloud-CAS/Fingerprints/Locks, PWA-Lifecycle/Precache, kalter+warmer Offline-Pfad; 262 Dateien/2709 Tests, 135-Tab-E2E grün |
+| Phasen 3–10 — Fachausbau | 🔧 | 2026-07-25 | offen; nächster Schritt Phase 3. Kein Merge/Deploy nach `main` ohne ausdrückliche Nutzerfreigabe |

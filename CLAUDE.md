@@ -1875,6 +1875,32 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   = leer ZUERST verifizieren → kein Inhaltsverlust) → dann Fast-Forward-Push,
   PR mergt sauber. Alternativ Force-with-lease nach Nutzer-Freigabe.
 
+- **Session 2026-07-25 „RED Fitness — Phase 2.1 Stabilisierung" (Branch
+  `team-codec-ultra`, Draft-PR #489, Basis `origin/main`
+  `69f587de1a6fc2b75c83effc813a6f725d901d74`):** Vor Phase 3 wurden die
+  Daten-/Restore-/Cloud-/PWA-Grenzen vollständig gehärtet. **DB/Restore:**
+  `CURRENT_DB_VERSION=2`, idempotente Migration, boot-leichter Fitness-Sanitizer,
+  immutable Reads, genau eine aktive Ziel-ID, gemeinsames versioniertes
+  Backup-Envelope samt Legacy-Parser/ID-Merge und optimistischer Payload-Revision
+  für Datei-, AutoSnapshot- und Cloud-Restore. **Cloud:** konto-/tabgebundene
+  SHA-256-Basis statt Geräteuhr, gemeinsame Upload-Queue, Web Lock mit
+  localStorage-Lease-Fallback, PostgREST-CAS, Dirty-Replay/Backoff und
+  Konfliktpause statt Last-Write-Wins. Kein Schreibtest gegen produktives
+  Supabase; CAS-Antworten deterministisch gemockt. **Shell:** typisiertes
+  Fitness-View-Manifest, zehn Lazy Views, Deep Links/Back/Forward/Titel,
+  App-Modus-/Space-Normalisierung, Ctrl-K/Health-Einstieg, bestehende
+  Ernährungs-/Gym-Ziele ohne Duplikat, 390-px-Navigation und zugänglicher
+  Mehr-Dialog. Der Seiten-Fade entfernt `filter` nach der Animation vollständig,
+  damit Fixed-Navigationen nicht in einem falschen Containing Block landen.
+  **PWA:** React-SW `v51`, kontrolliertes Update über `SKIP_WAITING`,
+  getrennte Root-/React-Namespaces und Build-Precache mit 38 Dateien
+  (~2,14 MiB; alle Fitness-Views + Ernährung/Gym; Atlas/MapLibre draußen).
+  **Verifiziert:** `tsc -b` grün; `oxlint` 0 Fehler; Vitest **262 Dateien /
+  2709 Tests**; Produktionsbuild; Strukturvalidator; E2E **135 Tabs / 0
+  JS-Exceptions**; Browser-QA Desktop/390 px, Plan→Ernährung, History,
+  Fokus/Escape sowie warmer und frischer Offline-Deep-Link ohne Browserfehler.
+  `react/` neu gebaut. Kein Merge/Deploy nach `main`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

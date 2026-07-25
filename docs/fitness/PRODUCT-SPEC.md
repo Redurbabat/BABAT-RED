@@ -7,27 +7,20 @@
 
 ---
 
-## 0. Verifizierter Ist-Stand auf `main`
+## 0. Verifizierter Ist-Stand auf `team-codec-ultra`
 
 | Phase | Status | Beleg / Abgrenzung |
 |---|---|---|
 | 0 — Audit | **abgeschlossen und neu abgeglichen** | Acht Dokumente unter `docs/fitness/` plus `TASKS-FITNESS.md` vorhanden |
-| 1 — Datenbasis | **technisches Fundament vorhanden, Abnahme offen** | Modelle, `RedOs.fitness?`, State-Service, Health-Adapter, Makro-/Mengenlogik und Zod-Schemas; 33 fokussierte Tests grün |
-| 2 — Shell | **nutzbarer Haupt-Tab, Abnahme offen** | Ein Lazy-Tab `#/health/fitness`, zehn interne Ansichten und Health-Zuordnung vorhanden |
+| 1 — Datenbasis | **Abnahmegates implementiert** | DB v2, idempotente Migration, Sanitizer an Lade-/Restore-Grenzen, immutable Reads, kanonische Ziel-ID und gehärtete Backup-Grenzen |
+| 2 — Shell | **Abnahmegates implementiert** | `#/health/fitness/<view>`, zehn getrennte Lazy Views, History/App-Modus, Mobile-Nav, Ctrl-K und Health-Einstieg |
+| 2.1 — Stabilisierung | **abgenommen** | Snapshot-Revision/CAS, Cloud-CAS/Fingerprints, SW v51 mit Offline-Manifest und kontrolliertem Update-Lifecycle |
 | 3–10 | **offen** | Die meisten Ansichten sind Platzhalter oder Links in bestehende Module |
 
-Vor Phase 3 ist eine Stabilisierungswelle Pflicht. Release-Blocker sind:
-
-- Backup- und Restore-Formate vereinheitlichen; vor jedem überschreibenden Import
-  einen Snapshot anlegen und Arrays beim Modus „Zusammenführen“ nicht still ersetzen.
-- Fitness-Sanitizer in echte Restore-Pfade hängen, mutationssichere Reads herstellen
-  und eine nachvollziehbare, idempotente Migration mit Legacy-Fixtures ergänzen.
-- Consent und aktive Ziele auf jeweils eine Quelle reduzieren; Wasseraufnahme und
-  Wasserziel systemweit konsistent berechnen.
-- Echte Unteransichts-Deep-Links samt Back/Forward, validierte Persistenzwerte,
-  App-Modus-Normalisierung, 44-px-Mobile-Navigation und einen Health-Dashboard-Einstieg liefern.
-- Die Shell-Domänenwelt und deren CSS-Tokens erben; keine zweite Aurora-Ebene und
-  keine fest verdrahtete Korallfarbe im Modul.
+Die verpflichtende Stabilisierungswelle vor Phase 3 ist im Branch umgesetzt und
+abgenommen: TypeScript, Lint, 262 Testdateien/2709 Tests, Produktionsbuild,
+135-Tab-E2E, Strukturvalidator sowie Desktop-, Mobile-, History- und frischer/
+warmer Offline-Browserpfad sind grün. Phase 3 darf auf diesen Grenzen beginnen.
 
 Die nachfolgenden Abschnitte bleiben der verbindliche MVP-Zielkatalog. Eine beschriebene
 Funktion gilt erst dann als implementiert, wenn `TASKS-FITNESS.md` sie ausdrücklich als
@@ -47,8 +40,12 @@ eingehängt und erbt deren aktuelle Domainwelt und CSS-Tokens.
 **Verhältnis zum bestehenden `apps/health/ernaehrung`:** RED Fitness **gliedert das Ernährungsmodul ein und baut darauf auf — es dupliziert es NICHT.** Der 4000-kcal-Plan (`data/ernaehrungsplan.ts`, `ErnaehrungService.ts`, `ErnaehrungBridge.ts`) bleibt die Quelle für Plan-Daten, Zyklus-Logik und die Kalender-/Einkauf-/Rezept-Übernahme. RED Fitness ergänzt die heute fehlenden Bausteine: **Verzehr-Tracking (was wurde wirklich gegessen), Vorrat, Fortschritts-Kopplung an `db.gesundheit` und Training** — und stellt alles unter ein gemeinsames Dach mit einheitlicher Navigation. **(offen/zu entscheiden)** ob `ernaehrung` langfristig als eigener Tab bestehen bleibt oder vollständig in `fitness` aufgeht (empfohlen: zunächst beide, `ernaehrung` als eingebettete Ansicht wiederverwenden).
 
 **Leitprinzipien (aus dem Repo-Boden):**
-- **Local-first, kein Server.** Daten in `localStorage` (`meinOrganizer_v4`) + IndexedDB.
-- **Backup nach Schutzklasse:** Cloud-E2E über `CloudService.ts` ist verschlüsselt; Voll-JSON-Backup und lokale Auto-Snapshots sind derzeit Klartext. Restore-Umschläge müssen vor Phase 3 vereinheitlicht und getestet werden.
+- **Local-first.** Primärdaten liegen in `localStorage` (`meinOrganizer_v4`) +
+  IndexedDB; die optionale Cloud enthält ausschließlich E2E-Chiffrat.
+- **Backup nach Schutzklasse:** Cloud-E2E über `CloudService.ts` ist verschlüsselt;
+  Voll-JSON-Backup und lokale Auto-Snapshots sind Klartext. Alle Datei-Formate
+  laufen durch ein versioniertes Envelope/Legacy-Gate; destruktive Writes nutzen
+  einen Vorab-Snapshot samt optimistischer Payload-Revision.
 - **Fitnessdaten sind KI-tabu ohne explizite Freigabe.** `darfAnKi(db, "health")` in `ConsentService.ts` ist **Default `health=false`** — Gesundheits-/Fitnessdaten gehen ohne Opt-in nirgends an externe KI; Datenpaket-Export nur bei `mitGesundheit`.
 - **Additiv, nie Bestehendes brechen.** Kein Feld löschen, keine bestehende Quelle der Wahrheit duplizieren (`db.gesundheit`, `db.redOs.gym.logs`, `db.rezepte`, `db.kalender`, `db.einkaufsliste`).
 
@@ -149,7 +146,7 @@ Seed-Standardwerte (aus `PLAN_META.ziele` + Auftrag):
 | Fett | **125 g/Tag** | Zielbereich **120–130 g** |
 | Kohlenhydrate | **≈ 518,75 g/Tag** | Rest-KH, ergibt sich rechnerisch |
 | Meal Prep | **Sonntag + Mittwoch** | frei wählbar |
-| Wasser | **(offen/zu entscheiden)** | EINE Konstante festlegen — Audit: heute divergent 2000 vs. 3000 ml |
+| Wasser | **2000 ml Default** | gemeinsamer `WASSER_ZIEL_ML`; im aktiven Ernährungsziel änderbar |
 
 **Kalorien-Formel (verbindlich, eine Quelle):** `kcal = Protein×4 + KH×4 + Fett×9`. Gegenprobe Seed: 200×4 + 518,75×4 + 125×9 = 800 + 2075 + 1125 = **4000 kcal** ✓.
 

@@ -7,53 +7,33 @@
 
 ---
 
-## Audit-Ergebnis: implementiert, aber noch nicht migrationsfest
+## Audit-Ergebnis nach Phase 2.1: migrations- und restore-fest
 
-**Implementiert:** `RedOs.fitness?: FitnessState`, interner
-`FitnessState.version = 1`, deterministischer Seed, selbstheilender
-`FitnessState`-Service, Zod-Randschemas, Health-Adapter und die vollständigen
-Top-Level-Collections aus `models/fitness.ts`. Ein globaler
-`CURRENT_DB_VERSION`-Sprung wurde nicht vorgenommen.
+**Implementiert:** `RedOs.fitness?: FitnessState`,
+`FitnessState.version = 2`, deterministischer Seed, boot-leichter Sanitizer,
+Zod-Randschemas, Health-Adapter und die vollständigen Top-Level-Collections aus
+`models/fitness.ts`. Die globale DB steht auf `CURRENT_DB_VERSION = 2`.
 
-**Abnahme-Lücken**
+**Geschlossene Abnahmegates**
 
-- `sanitizeFitnessState()` ist exportiert und getestet, aber nicht in
-  `readStoredDb`, Datenkontrolle-, Dashboard- oder Cloud-Restore verdrahtet.
-- `leseFitness()` kopiert nur Top-Level, `settings` und `profile`; alle Arrays
-  bleiben Referenzen auf den Store. Sortieren oder Pushen auf einem vermeintlichen
-  Read-Modell kann die DB ohne `update()` verändern.
-- Drei Zielmarker konkurrieren:
-  `NutritionGoal.aktiv`, `settings.aktivesZielProfilId` und
-  `profile.aktivesZielProfilId`; `aktivesZiel()` berücksichtigt nur `aktiv`.
-- `FitnessSettings.kiFreigabe` ist keine synchronisierte Quelle von
-  `ConsentService.health` und darf nicht als Berechtigungsnachweis verwendet werden.
-- `MealPlanTemplateDay` ist typisiert, aber es gibt keine persistierbare
-  `mealPlanTemplateDays`-Collection. `fitnessSavedViews` ist ebenfalls nicht
-  implementiert.
-- `FitnessSource`/`FitnessImportJob.quelle` kennen PDF nicht; mehrere
-  persistierte Typen tragen nicht den dokumentierten gemeinsamen
-  `FitnessEntity`-Rumpf. Jobmodell und Import-Spec sind noch nicht kompatibel.
-- `MealCompletionLog.done` bildet teilweise/übersprungen/Undo-Historie nicht
-  ab; Mengenlogik kennt Reservierungen, das Persistenzmodell aber nicht.
-- `FitnessProfile` spiegelt Größe/Zielgewicht aus Health und `DailyCheckin`
-  überlappt mit `WohlService`. Diese Felder werden vor Phase 3 auf Adapter/
-  Referenzen statt parallele Wahrheiten reduziert.
-- Der Auftrag verlangt eine neue Datenversion, idempotente Migration,
-  Migrationsprotokoll und mindestens zwei Legacy-Zustände. Diese Abnahme ist mit
-  `CURRENT_DB_VERSION = 1` und reiner Selbstheilung noch nicht erfüllt.
+- `sanitizeFitnessState()` läuft in `readStoredDb`, Migration sowie Datei-,
+  AutoSnapshot- und Cloud-Restore.
+- `leseFitness()` liefert eine tiefe, referenzunabhängige Lesekopie.
+- `activeNutritionGoalId` ist die kanonische Zielquelle; das alte `aktiv`-Flag
+  wird auf genau einen Datensatz normalisiert. `ConsentService.health` bleibt
+  die einzige Berechtigungsquelle, nie `FitnessSettings.kiFreigabe`.
+- `mealPlanTemplateDays`, `savedViews`, PDF-Quelle, Completion-Status und
+  Vorratsreservierungen sind persistierbar.
+- Health- und Gym-Eigentümer bleiben unverändert; Fitness legt keine parallele
+  Wasser-, Gewicht-, Wohl- oder Kraft-Historie an.
+- Das versionierte `BackupEnvelope` liest auch alle ausgelieferten Legacy-
+  Varianten. Merge kombiniert Objekt-Arrays nach stabiler ID; Replace und
+  Merge benötigen denselben IndexedDB-Snapshot samt exakter Payload-Revision.
+- `migrateToV2` ist idempotent, erhält unbekannte Felder und protokolliert ohne
+  Nutzpayload. Neuere DB-/Fitness-Versionen bleiben opak.
 
-**Migrationsentscheidung für die nächste Welle**
-
-1. Ein versioniertes, einheitliches `BackupEnvelope` für Dashboard,
-   Datenkontrolle und Cloud definieren; Legacy-Parser für `.db`, `.daten` und
-   nackte DB erhalten.
-2. Vor Replace **und** Merge einen Snapshot erstellen. Merge-Semantik für jede
-   Fitness-Collection explizit nach stabiler ID festlegen; Arrays nie pauschal ersetzen.
-3. `CURRENT_DB_VERSION = 2` mit idempotentem Fitness-Migrator und Protokoll
-   ausführen, bevor Views lesen; mindestens „DB ohne Fitness“, zwei historische
-   DB-Formen, „Fitness v1/partiell korrupt“ und „bereits migriert“ testen.
-4. Restore anschließend zentral validieren und tief kopierte Read-Modelle liefern.
-   Keine Migration darf Nutzerfelder löschen.
+**Noch offen:** Phase 3 füllt die fachlichen Collections und Schreibpfade; die
+hier beschriebenen Persistenz- und Eigentümergrenzen sind dafür verbindlich.
 
 ---
 
@@ -165,7 +145,12 @@ Schema-Module unter `app/src/apps/health/fitness/schema/` (rein, testbar mit Vit
 
 Deshalb sind die Fitness-„Tabellen" `weightEntries`, `waterEntries`, `bodyMeasurements`(nur der Nicht-Gewicht-Teil), `exercises`/`exerciseSets`(Kraft) **Adapter-Views**, keine eigenen Stores — siehe die Kennzeichnung `[ADAPTER]` in §7.
 
-**Wasser-Ziel-Vereinheitlichung (grounded-Bug):** Das Tagesziel steht divergent bei `2000 ml` (`wasserStreak`, `GesundheitService.ts:68`) vs. `3000 ml` (`HealthOsService.WASSER_ZIEL:16`) vs. teils 2000 in Dashboard-Widgets. RED Fitness **darf keine vierte Konstante** einführen. Plan: das Wasserziel wird zu einem **`nutritionGoals.wasserZielMl`-Wert** (Default aus dem aktiven Ziel-Profil; Seed 2000 ml, offen/zu entscheiden ob 3000), und die Fitness-Aggregation liest ausschließlich diesen. Konsolidierung der bestehenden Divergenz ist ein separater, additiver Fix (in der 500er-Liste vormerken), damit Anzeigen nicht widersprechen.
+**Wasser-Ziel-Vereinheitlichung:** `WASSER_ZIEL_ML = 2000` in
+`GesundheitKonstanten.ts` ist der gemeinsame Systemdefault. Bestehende
+Health-/Dashboard-/LifeScore-/Mission-Anzeigen referenzieren ihn; mehrere
+Einträge desselben Tages werden summiert. Das aktive Fitness-Ziel persistiert
+seinen änderbaren `wasserZielMl`-Wert mit demselben Seed, ohne eine parallele
+Wasserhistorie anzulegen.
 
 **KI-Gate an der Ausgabe:** Jede optionale KI-Übergabe von Fitness-Kontext läuft durch `darfAnKi(db, "health")` (`ConsentService.ts:53`). **Entscheidung:** Fitness nutzt die **bestehende** Consent-Klasse **`health`** — **kein** neuer Consent-Typ im MVP. `health` ist **Default `false`** (opt-in) und erfüllt „KI-tabu ohne explizite Freigabe" (im Gegensatz zu `aiExtern`/`finanzen`, die Default `true` sind). Eine eigene Consent-Klasse `fitness` in `ConsentStand` wird **nicht** eingeführt (kein neues Consent-Enum).
 
@@ -183,19 +168,24 @@ Deshalb sind die Fitness-„Tabellen" `weightEntries`, `waterEntries`, `bodyMeas
 
 ## 6. Migration
 
-**Ausgangslage (grounded):** `CURRENT_DB_VERSION = 1` (`migrations.ts:3`), aktuell nur `migrateToV1` (setzt bloß `schemaVersion:1`, keine echte Transformation). Newer-than-current wird **nie downgegradet** (`migrations.ts:39-41`). Migrations-Backup unter `babatred.migration-backup.v{from}-to-v{to}` (übersprungen bei `raw.length > 1_500_000`).
+**Ist-Stand:** `CURRENT_DB_VERSION = 2`; `migrateToV2` ist idempotent und
+additiv. Newer-than-current wird nie downgegradet. Das Migrations-Backup liegt
+unter `babatred.migration-backup.v{from}-to-v{to}` und wird für Rohdaten über
+1,5 MB bewusst übersprungen.
 
-**Plan RED Fitness:**
-1. **Ist-Stand:** `redOs.fitness` wird selbstheilend angelegt. Das erklärt,
-   warum der technische Start ohne Versionssprung funktioniert, ist aber keine
-   vollständige Migrations-/Restore-Abnahme.
-2. **Vor Phase 3 verpflichtend:** `CURRENT_DB_VERSION` auf 2 und
-   `MIGRATIONS[2]` additiv ergänzen. Regeln: **idempotent**, keine
-   Feldlöschung, kein stilles Überschreiben, unbekannte Felder erhalten,
-   Migrationsprotokoll ohne sensible Nutzwerte, Fallback auf Originalzustand.
+**Regeln RED Fitness:**
+1. `redOs.fitness` wird während Migration und Laden selbstheilend angelegt;
+   unbekannte Felder bleiben erhalten, zukünftige Teilbaum-Versionen opak.
+2. Das append-only Migrationsprotokoll enthält nur ID, Versionsgrenzen und
+   Status, keine sensiblen Nutzwerte. Ein fehlgeschlagener Persistenz-Write
+   lässt den bisherigen Payload bestehen.
 3. **Seed-Übernahme des bestehenden Ernährungsplans:** Der 4000-kcal-Plan bleibt **[ASSET]** (`data/ernaehrungsplan.ts`, statisch). Die Migration importiert **nicht** die Plan-Daten in `redOs.fitness` (keine Datenmengen in localStorage). Nur **Nutzer-Instanzdaten** (welcher Plan aktiv, welche Mahlzeiten als „gegessen" geloggt) landen in `redOs.fitness`. Idempotenz-Marker `fitness.seededPlanId = "mealplan-4000-2026"`, damit ein erneuter Boot nicht doppelt seedet.
-4. **Fallback bei kaputtem/fehlendem Teilbaum:** `leseFitness` liefert `createDefaultFitness()`; `fitnessState` heilt in-place. Kein Wurf, keine weiße Seite (Muster `readStoredDb`/`heileListen`).
-5. **`heileListen`-Erweiterung (offen/zu entscheiden):** Falls Fitness-Views neue `db.gesundheit`-Unterlisten ungeguarded iterieren, entsprechende Arrays in `heileListen(db)` (`store.ts:23`) aufnehmen — sonst crasht Altdaten-Load (belegtes Muster: `noten=[]`, `checks=[]`).
+4. **Fallback bei kaputtem/fehlendem Teilbaum:** `leseFitness` liefert
+   `createDefaultFitness()`; `heileListen` sanitisiert unterstützte Fitness-
+   Versionen an der realen Ladegrenze. Kein Wurf, keine weiße Seite.
+5. **Restore-Grenze:** Bekannte Grundtypen werden rekursiv geprüft. Vor einer
+   destruktiven Mutation wird der exakte Ist-Payload gesichert; weicht die
+   Revision beim Write ab, bricht Restore/Import ohne Überschreiben ab.
 6. **Ernährungs-Migration/Verschmelzung:** Der bestehende Häkchen-Store `redOs.ernaehrungEinkauf` [GERÄTELOKAL] bleibt unverändert nutzbar; RED Fitness **doppelt ihn nicht**, sondern liest ihn weiter über `ErnaehrungService.leseHaken()`. Der Ernährungs-Bereich wird **eingegliedert**, nicht ersetzt (Anforderung: nicht doppeln).
 
 ---
@@ -211,8 +201,10 @@ Reihenfolge wie im Auftrag. Je Bereich: **Zweck · Kern-Felder · WO gespeichert
 
 ### 7.2 `nutritionGoals`
 - **Zweck:** Makro-/Kalorienziele (versionierbar, mehrere Profile: „Aufbau 4000", „Definition …").
-- **Kern-Felder:** `id`, `name`, `kcal:number`, `proteinG:number`, `fettG:number`, `khG:number`, `fettMinG?`, `fettMaxG?`, `wasserZielMl:number`, `aktiv:boolean`, `gueltigAb?`. Seed = PLAN_META.ziele = `{kcal 4000, protein 200, fett 125, kh 518.75}` (kein Fettband-Feld in PLAN_META). Das Fett-Zielband 120–130 g ist eine **additive** Erweiterung des Fettziels über die Felder `fettMinG 120`/`fettMaxG 130` — es stammt **nicht** aus `PLAN_META.ziele`. `wasserZielMl 2000` *(offen)*.
-- **WO:** `redOs.fitness.nutritionGoals` (Array; genau eines `aktiv`). Werte **exakt** (kein Runden).
+- **Kern-Felder:** `id`, `name`, `kcal:number`, `proteinG:number`, `fettG:number`, `khG:number`, `fettMinG?`, `fettMaxG?`, `wasserZielMl:number`, Legacy-`aktiv:boolean`, `gueltigAb?`. Seed = PLAN_META.ziele = `{kcal 4000, protein 200, fett 125, kh 518.75}` (kein Fettband-Feld in PLAN_META). Das Fett-Zielband 120–130 g ist eine **additive** Erweiterung des Fettziels über die Felder `fettMinG 120`/`fettMaxG 130`; Wasser-Seed = 2000 ml.
+- **WO:** `redOs.fitness.nutritionGoals` plus kanonische
+  `activeNutritionGoalId`. Genau ein Legacy-`aktiv`-Flag wird darauf
+  normalisiert. Werte **exakt** (kein Runden).
 
 ### 7.3 `ingredients`
 - **Zweck:** Zutaten-Stammdaten mit Nährwerten je 100 g/ml.

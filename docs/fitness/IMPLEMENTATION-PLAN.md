@@ -4,8 +4,10 @@
 > **Kein** Next.js, **keine** zweite PWA, **keine** neue Auth/DB. Integration bevorzugt unter
 > `app/src/apps/health/fitness/`, eingehängt in die `health`-Domäne und deren
 > aktuelle Domainwelt/CSS-Tokens.
-> **Grundhaltung: streng additiv.** Die produktive Vanilla-App (`/`, `index.html`, `js/*.js`,
-> Wurzel-`sw.js`) bleibt in JEDER Phase unangetastet. Bestehendes `apps/health/ernaehrung`
+> **Grundhaltung: streng additiv.** Die produktive Vanilla-App (`/`, `index.html`, `js/*.js`)
+> bleibt funktional unangetastet. Der Wurzel-`sw.js` löscht seit der Stabilisierung
+> ausschließlich eigene `babat-red-*`-Caches und kann die React-Caches nicht mehr
+> versehentlich entfernen. Bestehendes `apps/health/ernaehrung`
 > wird **eingegliedert / darauf aufgebaut, NICHT gedoppelt**.
 > **Seed-Ziele:** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) ·
 > Rest-KH ≈ 518,75 g · Meal-Prep So+Mi. Formel: `kcal = P·4 + KH·4 + F·9`.
@@ -23,14 +25,15 @@
 | Phase | Status auf `main` | Abnahme |
 |---|---|---|
 | 0 | Dokumente vorhanden und gegen aktuellen Code neu auditiert | **erfüllt** |
-| 1 | Modelle, Store-Anbindung, Adapter, Berechnungen, Zod, 33 Tests | **teilweise** — zentrale Migration/Restore-Grenze und Datenkonsistenz fehlen |
-| 2 | Ein Health-Tab, Lazy-Shell, zehn interne Ansichten, SW `v50` | **teilweise** — Deep Links, Mobile-Nav, App-Modus, Dashboard-Einstieg und View-Isolation fehlen |
+| 1 | DB v2, Migration, Sanitizer, immutable Reads, Ziel-/Consent-Quelle, Backup-Grenzen | **abgenommen** |
+| 2 | Health-Tab, zehn getrennte Lazy Views, Deep Links/History, Mobile/App-Modus, SW `v51` | **abgenommen** |
+| 2.1 | Backup-/Cloud-CAS, PWA-Lifecycle und Cache-Trennung | **abgenommen** |
 | 3–10 | überwiegend Zielplanung | **offen** |
 
 ### Phase 2.1 — Stabilisierung vor neuen Fachfunktionen
 
-Diese Welle ist der konkrete nächste Schritt. Phase 3 beginnt erst nach grünem
-Gate:
+Diese Welle ist implementiert und vollständig grün abgenommen. Die folgende
+Liste beschreibt den erreichten Stand:
 
 1. **Datenintegrität:** `CURRENT_DB_VERSION = 2` mit idempotentem
    `migrateToV2`, Migrationsprotokoll ohne sensible Werte und Fixtures für
@@ -53,6 +56,13 @@ Gate:
 7. **Design/PWA:** Domain-Tokens und Shell-Atmosphäre erben; Cache-Namespaces
    trennen; kalten/warmen Offline-Start mit Fitness-Lazy-Chunk testen.
 
+**Abnahme 2026-07-25:** `tsc -b` und Produktionsbuild grün; `oxlint` ohne
+Fehler; 262 Testdateien/2709 Tests; 135-Tab-E2E ohne JS-Exception;
+Strukturvalidator grün. Browser-QA bestätigte Desktop und 390 px, Back/Forward,
+Plan→Ernährung, Mehr-Dialog mit Fokus/Escape sowie warmen und frischen
+Offline-Deep-Link. Das Precache umfasst 38 Dateien (~2,14 MiB); Atlas/MapLibre
+bleiben lazy außerhalb des Offline-Kerns.
+
 Die älteren Phasenabschnitte dokumentieren den ursprünglichen Zielpfad. Wo sie
 Phase 1/2 als Zukunft oder vollständig abgeschlossen beschreiben, gilt die
 Statusmatrix oben.
@@ -70,11 +80,11 @@ laufen aus `app/` (cwd-Drift → TS5083/Phantom-Fails, siehe Chronik).
 4. `cd app && npm run build` (= `tsc -b && vite build`) → Build-Output nach `react/` **mitcommitten**.
 5. `npm run test:e2e` aus ROOT (= `node tools/e2e/smoke.mjs`, Port 8917, Chromium via
    `CHROME_PATH`/`/opt/pw-browsers`) → **0 fails / 0 pageerror**, `#root`-Text ≥ 50 je Tab.
-6. **sw.js-Bump:** React-Cache = `SHELL`/`ASSETS` in `app/public/sw.js` (aktuell `v50`) bei
+6. **sw.js-Bump:** React-Cache = `SHELL`/`ASSETS` in `app/public/sw.js` (aktuell `v51`) bei
    tatsächlichen React-Laufzeitänderungen hochzählen
-   (NICHT die `v305` in der Wurzel-`sw.js` — das ist der Vanilla-SW). Danach ist der `react/`-Build
-   mit dem neuen `sw.js`-Stand committet. Vanilla-`CACHE` (`babat-red-v305`) nur anfassen, falls
-   Vanilla-Assets berührt würden — hier nie.
+   (getrennt von `babat-red-v306` im Wurzel-`sw.js`). Danach ist der `react/`-Build
+   mit dem neuen `sw.js`-Stand committet. Der Root-Worker bereinigt ausschließlich
+   `babat-red-*`; React nutzt ausschließlich `red-os-shell-*`/`red-os-assets-*`.
 7. `node tools/validators/check-structure.mjs` → **grün** (keine `app/src/features/`, nur die 11
    bekannten Domänen unter `apps/`, keine neue Root-`.md`).
 8. **Zwischen-Commit** je Phase (kleiner, benannter Commit; kein `git add -A` im geteilten
@@ -115,9 +125,9 @@ tests-build, import-cap). Kernbefunde, die alle Folgephasen tragen:
   Weg für Fitness-Termine — **NICHT** in `SYNTH_PREFIXES` eintragen.
 - **Finance:** `addEintrag({betrag,typ:"aus",kat,date,note,kontoId?})` (`FinanzenService.ts:36`),
   **nur klick-getrieben**, nie automatisch.
-- **Bekannte Inkonsistenzen zum Sauberhalten:** Wasser-Tagesziel divergiert (2000 ml in
-  `wasserStreak` vs. 3000 ml in `HealthOsService.WASSER_ZIEL`) → **eine Konstante** verwenden;
-  `schlafStunden` liegt doppelt vor → eine Quelle (`GesundheitService.schlafStunden`).
+- **Konsolidierte Health-Grenzen:** gemeinsamer Wasser-Default
+  `WASSER_ZIEL_ML = 2000`, mehrere Tageswerte werden summiert;
+  `schlafStunden` nutzt eine Quelle (`GesundheitService.schlafStunden`).
 - **Import:** Kein xlsx-Parsing im Browser (bewusst). Der 4000-kcal-Plan kam via Build-Zeit-
   Konvertierung als TS-Asset. xlsx und PDF mit acht High-Protein-Rezepten liegen inzwischen
   im Repo-Root und wurden im Quellen-Audit verifiziert.
@@ -187,26 +197,26 @@ Seed-Werten: `200·4 + 518,75·4 + 125·9 = 800 + 2075 + 1125 = 4000`. `kh` wird
 `kcal`, `protein`, `fett` **abgeleitet** (`kh = (kcal − protein·4 − fett·9) / 4`), damit kein
 widersprüchlicher Zustand persistiert.
 
-### 1.3 Zod (entschieden und teilweise umgesetzt)
+### 1.3 Zod und Persistenzgrenzen (umgesetzt)
 
-Zod war bereits im Repo vorhanden und ist App-Dependency. Die vier
-Fitness-Randschemas sowie `sanitizeFitnessState` existieren. Offen ist nicht die
-Dependency, sondern die vollständige Entity-Validierung und die Verdrahtung des
-Sanitizers in Laden, Dashboard-/Datenkontroll-/Cloud-Restore und Import.
+Zod war bereits im Repo vorhanden und ist App-Dependency. Die Fitness-
+Randschemas sowie der boot-leichte `sanitizeFitnessState` existieren. Der
+Sanitizer läuft an App-Load, Migration, Datei-Import, AutoSnapshot- und
+Cloud-Restore. Die gemeinsame Backup-Grenze prüft bekannte Strukturen rekursiv,
+erhält unbekannte Zukunftsfelder und verwirft beschädigte Grundtypen.
 
 ### 1.4 Migration
 
-- **Ist:** `CURRENT_DB_VERSION = 1` (`migrations.ts:3`), nur `migrateToV1`
-  (setzt `schemaVersion:1`). Selbstheilung erklärt den technischen Start, ist
-  aber keine vollständige Migrationsabnahme.
-- **Vor Phase 3 verpflichtend:** `CURRENT_DB_VERSION = 2` plus
-  `MIGRATIONS[2]`; idempotent, additiv, ohne Feldlöschung, mit
-  Migrationsprotokoll, Newer-DB-Schutz, Original-Fallback und Legacy-Fixtures.
-  `preserveMigrationBackup` überspringt Rohdaten über 1,5 MB; deshalb darf der
+- **Ist:** `CURRENT_DB_VERSION = 2` mit idempotentem `migrateToV2`,
+  payload-freiem append-only Migrationsprotokoll, Newer-DB-Schutz,
+  Original-Fallback und Legacy-Fixtures.
+- `redOs.fitness` wird additiv sanitisiert; ein Teilbaum mit einer zukünftigen
+  Fitness-Version sowie eine vollständig zukünftige DB bleiben opak.
+- `preserveMigrationBackup` sichert kleine Rohstände einmalig und überspringt
+  Rohdaten über 1,5 MB; deshalb darf der
   erst später laufende IDB-Auto-Snapshot nicht als Vorab-Sicherung gelten.
-- **`heileListen(db)` erweitern (zu prüfen):** Falls neue `db.redOs.fitness`-Unterlisten von Views
-  ungeguarded iteriert werden, in `store.ts:23-26` analog zu `noten`/`checks` ein `mealEntries = []`-
-  Fallback ergänzen. Sonst reicht `deepMerge(createDefaultDB(), …)` für Top-Level-Defaults.
+- `heileListen(db)` ruft den Fitness-Sanitizer für unterstützte Versionen an
+  der echten Ladegrenze auf; Views erhalten dadurch stets gültige Listen.
 
 ### 1.5 Service-Skelett (reine Logik + Selbstheilung)
 
@@ -231,8 +241,9 @@ Sanitizers in Laden, Dashboard-/Datenkontroll-/Cloud-Restore und Import.
 - Fett-Bereich: `fettMin ≤ fett ≤ fettMax`.
 - localStorage-Roundtrip für etwaige freistehende UI-Keys (Muster `appFavoriten.test.ts`).
 
-**Deliverables Phase 1:** `schema.ts`-Typen (additiv), `FitnessService.ts` + Tests. **Noch kein UI,
-noch keine Verdrahtung** (kommt Phase 2). `db.gesundheit`/`db.redOs.gym`/`ernaehrung` unberührt.
+**Deliverables Phase 1:** additive `schema.ts`-Typen, DB-v2-Migration,
+Persistenz-Sanitizer, immutable State-Services und Tests. `db.gesundheit`,
+`db.redOs.gym` und `ernaehrung` bleiben die jeweiligen Eigentümer ihrer Daten.
 
 **→ Kadenz 1–8 durchlaufen.** (tsc/oxlint/test:unit/build/e2e[unverändert, kein neuer Tab]/sw-Bump/
 check-structure/Commit.)
@@ -392,8 +403,9 @@ erneuter Übernahme).
 - **A11y-Lücke schließen (design-a11y-Audit):** Chart-Wrapper mit `role="img"` + `aria-label` +
   sr-only-Kennzahl-Zusammenfassung (Charts sind bislang für Screenreader stumm) — als
   wiederverwendbares Muster, das die 7 bestehenden Recharts-Views später übernehmen können.
-- **Wasser-Ziel vereinheitlichen** (health-Audit): eine Konstante (2000 vs. 3000 ml) — vor jeder
-  Fitness-Aggregation. `schlafStunden` nur aus `GesundheitService.schlafStunden`.
+- **Wasser-Ziel vereinheitlicht** (health-Audit): gemeinsamer Systemdefault
+  2000 ml; Fitness-Zielwert bleibt änderbar. `schlafStunden` nur aus
+  `GesundheitService.schlafStunden`.
 - Rollierende 7-/30-Tage-Fenster über `iso()` (driftfrei, Muster `tagesTrends.ts`).
 
 **Deliverables:** Fortschritts-Ansicht (Gewicht, Makro-Erreichung, Trainingsvolumen) mit

@@ -10,11 +10,12 @@
 >
 > **Standard-Ziele (Seed):** 4000 kcal/Tag · 200 g Protein · 125 g Fett (Bereich 120–130 g) · Rest-KH ≈ 518,75 g · Meal-Prep So + Mi. Kalorien = P×4 + KH×4 + F×9. Local-first; Cloud-Backup E2E-verschlüsselt, manuelle JSON- und lokale Auto-Snapshots derzeit im Klartext. Fitnessdaten sind KI-tabu ohne explizite Freigabe (`ConsentService.darfAnKi` — `health` Default `false`).
 
-**Fortschritt:** Phase 0 ✅ · Phase 1 🟡 Fundament vorhanden / Abnahme offen ·
-Phase 2 🟡 Shell vorhanden / Abnahme offen · Phasen 3–10 offen.
+**Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
+Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
+Phasen 3–10 offen.
 
-**Nächster Schritt:** Phase 2.1 Stabilisierung. Keine neuen Phase-3-Schreibpfade,
-bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grün sind.
+**Nächster Schritt:** Phase 3 — Ernährungskern und Tagesdashboard auf den
+abgenommenen Daten-, Navigations-, Backup- und PWA-Grenzen aufbauen.
 
 ---
 
@@ -32,7 +33,7 @@ bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grü
 
 ---
 
-## Phase 1 — Datenmodell + Migration 🟡
+## Phase 1 — Datenmodell + Migration ✅
 
 - [x] Modul-Gerüst `app/src/apps/health/fitness/` mit `models/`, `services/`, `calculations/`, `validation/`, `index.ts` (noch keine UI — Phase 2)
 - [x] **Datenmodell** `models/fitness.ts`: gemeinsamer `FitnessEntity`-Rumpf (id/createdAt/updatedAt/archivedAt?/sourceType/sourceReference/importJobId?) + alle Entitäts-Typen (NutritionGoal, Ingredient, Recipe/RecipeIngredient, MealPlanTemplate/-Day, MealPlanDay, MealSlot, MealEntry, MealCompletionLog, GroceryList/-Item, PantryItem/-Transaction, MealPrepSession/-Task, BodyMeasurement, ProgressPhotoMeta, DailyCheckin, TrainingPlan/Workout/WorkoutExercise/Exercise, FitnessSettings, FitnessActivityLog, FitnessImportJob/-Warning, FitnessTag) + Top-Level `FitnessState`
@@ -42,33 +43,33 @@ bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grü
 - [x] **Reine Makro-Logik** `calculations/FitnessMakroService.ts`: kanonische `kcalAus(p,kh,f)=p*4+kh*4+f*9`, `restKhG` (518,75 bei 4000/200/125), `makroSumme` (exakt, kcal kanonisch, keine Drift), `skaliereMakro`, `fettImBand`, `restMakros`, `prozent` — interne Werte exakt, Rundung nur Anzeige
 - [x] **Verpackungs-/Mengen-Logik** `calculations/FitnessMengenService.ts`: `packungen(benoetigt, packungsgröße, vorhanden, reserviert)` (verfügbar = max(0, vorhanden−reserviert); ceil; Überschuss; ungültige Packungsgröße → `gueltig:false`) · `umrechne`/`zuGramm`/`zuMl`/`kompatibel` (nur gleiche Dimension, inkompatibel → `null`)
 - [x] **Zod-Validierung an den Rändern** `validation/fitnessSchemas.ts`: `zNutritionGoalInput`/`zIngredientInput`/`zRecipeInput`/`zMealEntryInput` · `parseZeile` (wirft nie, Teil-Import) · `sanitizeFitnessState` (Müll → gültiger Default, falsch typisierte Felder geheilt, wirft nie)
-- [x] **Initiale Store-Integration:** Teilbaum wird selbstheilend angelegt;
-      `CURRENT_DB_VERSION` blieb für den technischen Start bei `1`
-- [ ] **Vertragliche Migration:** zentraler Versionssprung, idempotente
-      Transformation, Protokoll, Fallback und Legacy-Fixtures (siehe Abnahmegates)
+- [x] **Store-Integration:** Teilbaum wird an der realen Ladegrenze
+      selbstheilend angelegt; zukünftige DB-/Fitness-Versionen bleiben opak
+- [x] **Vertragliche Migration:** `CURRENT_DB_VERSION = 2`, idempotente
+      Transformation, append-only Protokoll, Original-Fallback und Legacy-Fixtures
 - [x] **33 Vitest-Tests** (4 Dateien): Selbstheilung/Idempotenz/Härtung, Makro-Formel/Rest-KH/Drift-Freiheit/Fettband, Verpackungsrundung (1700 g @ 1000 → 2 Pack, 300 g Überschuss)/Vorrat/Reservierung/Einheiten, Zod-Parse/Sanitizer
 - [x] **Verifikation:** `tsc -b` 0 · `oxlint` 0 · volle Regression **2617/2617** grün · `vite build` ok (**react/ unverändert** — Fitness tree-geshaked, Schema-Import type-only, kein UI/kein Bundle-Impact → **kein sw.js-Bump**) · `check-structure.mjs` grün
 - [x] **Adversariale Review** (5 Dimensionen + Verify-Pass) über die neue Logik
 
 ---
 
-### Offene Abnahmegates Phase 1
+### Abnahmegates Phase 1
 
-- [ ] `CURRENT_DB_VERSION = 2` + idempotentes `migrateToV2`,
+- [x] `CURRENT_DB_VERSION = 2` + idempotentes `migrateToV2`,
       Migrationsprotokoll und Tests aus leerer DB, zwei Altständen, bereits
       migrierter, neuerer und korrupter DB
-- [ ] Einheitliches Backup-Envelope und Fitness-Sanitizer in allen Lade-/
-      Restore-Pfaden; Snapshot vor Replace **und** Merge
-- [ ] `leseFitness()` ohne Array-/Objekt-Aliase auf den Live-Store
-- [ ] Genau eine aktive Ziel-ID; `kiFreigabe` nicht als zweite Consent-Quelle
-- [ ] `mealPlanTemplateDays`, Saved Views, PDF-Source und
+- [x] Einheitliches Backup-Envelope und Fitness-Sanitizer in allen Lade-/
+      Restore-Pfaden; Snapshot mit optimistischer Revision vor Replace **und** Merge
+- [x] `leseFitness()` ohne Array-/Objekt-Aliase auf den Live-Store
+- [x] Genau eine aktive Ziel-ID; `kiFreigabe` nicht als zweite Consent-Quelle
+- [x] `mealPlanTemplateDays`, Saved Views, PDF-Source und
       Vorratsreservierungen im finalen Persistenzmodell
-- [ ] Health-Eigentümer konsolidieren: Wasser-Summe/-Ziel, Größe,
+- [x] Health-Eigentümer konsolidieren: Wasser-Summe/-Ziel, Größe,
       Zielgewicht, Wohl und Gym nicht doppeln
 
 ---
 
-## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, Modul rendert) 🟡
+## Phase 2 — Navigation + Shell (6-Punkt-Verdrahtung, Modul rendert) ✅
 
 - [x] `RedFitness.tsx` als Dach-Komponente: `AuroraBackground`, Akzent `#dd7f6e`, Props `{showToast, onNavigate}`, `useDB()` + `leseFitness`, **interner `ansicht`-Umschalter** (10 Ansichten, in `redOs.fitnessAnsicht` gemerkt); Heute zeigt Ist/Ziel-Makrobalken + Wasser/Gewicht aus dem Adapter; die anderen Ansichten rahmen/verlinken bestehende Bereiche (Ernährungsplan/Körper/Gym) statt zu doppeln
 - [x] **Punkt 1:** `TabId`-Union in `redOsSpaces.ts` um `"fitness"` erweitert (kein neuer Space)
@@ -78,28 +79,38 @@ bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grü
 - [x] **Punkt 5:** `redOsRouter.ts` `VALID_TABS` `"fitness"`
 - [x] **Punkt 6:** `tools/e2e/smoke.mjs` `TABS` Route `"health/fitness"`
 - [x] Verifikation (Playwright): `data-domain="health"` (kein `home`-Fallback), H1 rendert, 4 Makro-Balken, Ansicht persistiert über Reload, Mobile 390px 0px Overflow, 0 Exceptions; E2E-Smoke **135 Tabs** grün; `check-structure.mjs` grün; `app/public/sw.js` v49→v50 + `react/`-Build
-- [ ] (offen, Phase-2-Feinschliff) Deep-Link zu Unteransichten via Hash-Suffix (aktuell interner State + localStorage); eigene Error-Boundary je Ansicht
+- [x] Unteransichts-Deep-Links via Hash-Suffix, Back/Forward und eigene
+      Error-Boundary je separat geladener Ansicht
 
 ---
 
 ## Phase 2.1 — Stabilisierung vor Phase 3
 
-- [ ] Typisiertes View-Manifest + Allowlist für localStorage und Router
-- [ ] `#/health/fitness/<view>` mit Back/Forward, Titel und kanonischem
+- [x] Typisiertes View-Manifest + Allowlist für localStorage und Router
+- [x] `#/health/fitness/<view>` mit Back/Forward, Titel und kanonischem
       Space-/Tab-Paar
-- [ ] App-Modus-Start-URL und `changeSpace()` normalisieren; Rezept-CTA im
+- [x] App-Modus-Start-URL und `changeSpace()` normalisieren; Rezept-CTA im
       Fitness-App-Modus funktionsfähig
-- [ ] Legacy-Mapping `red-fitness` in `spaceToTab.ts` auf den kanonischen
+- [x] Legacy-Mapping `red-fitness` in `spaceToTab.ts` auf den kanonischen
       `fitness`-Tab korrigieren und inkonsistente Space-/Tab-Paare normalisieren
-- [ ] Zehn Views einzeln lazy laden; Navigation außerhalb je View gekeyter
+- [x] Zehn Views einzeln lazy laden; Navigation außerhalb je View gekeyter
       Error-Boundary
-- [ ] Mobile Navigation „Heute · Plan · Einkauf · Fortschritt · Mehr“,
+- [x] Mobile Navigation „Heute · Plan · Einkauf · Fortschritt · Mehr“,
       Touchziele ≥44 px, Safe Area und zugänglicher Mehr-Dialog
-- [ ] Fitness in Ctrl-K sowie als minimalen Health-Dashboard-Einstieg aufnehmen
-- [ ] Domain-Tokens/Shell-Atmosphäre erben; zweite Aurora und harte Korallwerte entfernen
-- [ ] Backup-/Restore-/Migration-/Consent-/Health-Gates aus Phase 1 schließen
-- [ ] Kalter/warmer Offline-Test mit Fitness-Lazy-Chunk und getrennten
-      Service-Worker-Cache-Namespaces
+- [x] Fitness in Ctrl-K sowie als minimalen Health-Dashboard-Einstieg aufnehmen
+- [x] Domain-Tokens/Shell-Atmosphäre erben; zweite Aurora und harte Korallwerte entfernen
+- [x] Backup-/Restore-/Migration-/Consent-/Health-Gates aus Phase 1 schließen
+- [x] Kalter/warmer Offline-Test mit Fitness-Lazy-Chunk und getrennten
+      Service-Worker-Cache-Namespaces: frischer Offline-Deep-Link auf
+      `#/health/fitness/fortschritt`, korrekter Titel/aktiver Tab, 0 Browserfehler
+- [x] **Phase-2.1-Abnahme:** `tsc -b` grün · `oxlint` 0 Fehler ·
+      **262 Testdateien / 2709 Tests** grün · Produktionsbuild grün ·
+      **135 Tabs** im E2E-Smoke, 0 JS-Exceptions · Strukturvalidator grün ·
+      Desktop/390-px-Mobile, Back/Forward, Mehr-Dialog/Fokus/Escape und
+      Plan→Ernährung-CTA im Browser verifiziert
+- [x] Offline-Manifest verifiziert: 38 gehashte Assets (~2,14 MiB), alle zehn
+      Fitness-Views sowie bestehende Ernährungs-/Gym-Ziele; Atlas/MapLibre
+      bleiben außerhalb des Offline-Kerns
 
 ---
 
@@ -144,7 +155,8 @@ bevor Migration, Restore, Consent, Zielquelle, Navigation und Offline-Gates grü
 - [ ] Gewicht/Wasser/Schlaf/Blutdruck/Schritte über den **Adapter** (Quelle `db.gesundheit`); 7-/14-Tage-Schnitt, Trend; `bodyMeasurements`/`dailyCheckins` neu in `redOs.fitness`
 - [ ] `progressPhotos`: Metadaten in `redOs.fitness`, Blobs in IndexedDB (nie localStorage/Datenpaket), Löschfunktion, Speicher-Warnung
 - [ ] Charts via `chartTheme` + `ResponsiveContainer`, `isAnimationActive={false}`, `role="img"`/aria-Summary
-- [ ] **Wasser-Ziel-Divergenz** vereinheitlichen (2000 vs 3000 ml) → `nutritionGoals.wasserZielMl` als EINE Quelle
+- [x] **Wasser-Ziel-Divergenz** vereinheitlicht: gemeinsamer Systemdefault
+      `WASSER_ZIEL_ML = 2000`; aktives Ziel bleibt nutzeränderbar
 
 ---
 

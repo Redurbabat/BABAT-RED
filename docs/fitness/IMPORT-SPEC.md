@@ -205,9 +205,9 @@ Jeder importierte Eintrag trägt Herkunftsmetadaten (Muster wie `FinanzEintrag.q
 
 1. **Parse-/Validier-/Hash-Logik** rein und deterministisch → Vitest `*.test.ts` neben dem Service (Muster `ErnaehrungService.test.ts`/`ErnaehrungBridge.test.ts`): u. a. „Re-Import erzeugt 0 Duplikate", „fehlendes kcal wird aus Makros berechnet, nie geschätzt", „Zod/Guard weist kaputte Zeile ab und listet sie im Fehlerbericht", „Rollback entfernt genau `angelegteIds`". Aus `app/` ausführen (`npm run test:unit`).
 2. `cd app && npx tsc -b && npx oxlint .` = 0 Fehler.
-3. `npx vite build` → `react/` neu; `app/public/sw.js` steht aktuell auf `v50`
-   und wird nur bei Laufzeitänderungen gebumpt. Root-`sw.js` nur anfassen,
-   wenn Vanilla-Assets betroffen sind.
+3. `npx vite build` → `react/` neu; `app/public/sw.js` steht aktuell auf `v51`
+   und wird nur bei Laufzeitänderungen gebumpt. Root-`sw.js` nutzt getrennt
+   `babat-red-v306` und bereinigt nur eigene Cache-Namen.
 4. Neuer Tab `health/fitness` → String in `tools/e2e/smoke.mjs` `TABS`, `npm run test:e2e` (Root).
 5. `node tools/validators/check-structure.mjs` (Domäne `health` bekannt, `apps/<domäne>/<modul>`).
 
