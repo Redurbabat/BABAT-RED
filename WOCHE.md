@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v64**
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v65** — ALLES auf main (b8d021086)
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
@@ -24,7 +24,7 @@ Welle 6 (BACKLOG-500.md): Finanz-Brücke „Einkauf als Ausgabe buchen“ (klick
 Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- **Merge nach `main`**: main = d7b825a48 (bis Welle 3 live). Wellen 4–5 liegen auf dem Branch — FF möglich, wartet auf Ansage („main puschen“), danach Hard-Reload (SW v64).
+- Nichts: main = Branch = b8d021086 (Wellen 1–5 + Dependabot lucide 1.25 live). Hard-Reload nötig (SW v65).
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
   warten als eigene PRs — siehe TASKS-FITNESS.md.
 
