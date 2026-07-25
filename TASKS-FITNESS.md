@@ -12,10 +12,10 @@
 
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
-Phase 3 ✅ Verzehr-Log + Ist-vs-Soll · Phase 4 ✅ Rezept-Import (PDF) · Phasen 5–10 offen.
+Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat · Phasen 6–10 offen.
 
-**Nächster Schritt:** Phase 5 — Einkauf + Vorrat („Das fehlt noch" = Einkauf
-minus Vorrat, Verpackungsrundung, Vorrats-Transaktionen).
+**Nächster Schritt:** Phase 6 — Meal Prep (Sessions/Aufgaben, Kalender-Bridge)
+oder Phase 7 — Fortschritt (Gewicht/Maße/Fotos/Diagramme).
 
 ---
 
@@ -133,11 +133,12 @@ minus Vorrat, Verpackungsrundung, Vorrats-Transaktionen).
 
 ---
 
-## Phase 5 — Einkauf + Vorrat
+## Phase 5 — Einkauf + Vorrat ✅
 
-- [ ] Einkaufs-Aggregation je Zeitraum (1/3/7/14 T) → „Das fehlt noch" = `packungen()` gegen Vorrat/Reservierung
-- [ ] Vorrat (`pantryItems`/`pantryTransactions`, Bestand = Cache über Transaktionen); Übernahme in `db.einkaufsliste` via [BRIDGE] (`einkaufAufListe`-Muster, dedup `name.toLowerCase()`, Felder `{id,name,menge,kat,done}`)
-- [ ] Einkauf → Vorrat übernehmen; Vitest für Aggregation/Abzug/Rundung
+- [x] **Vorrat** `services/FitnessVorratService.ts`: `pantryItems.mengeVorhanden` als Bestands-Cache + `pantryTransactions` als Audit-Log (einkauf +/verbrauch −/korrektur); `addVorrat` (aufstocken bei Name+Einheit, Bestand nie negativ), `verbrauche`, `korrigiere`, `entferneVorrat`; `vorratInEinheit` (namens- & einheiten-bewusst, Umrechnung kompatibler Einheiten). `views/FitnessVorratView.tsx` (Erfassen/leeren/entfernen, Niedrig-Warnung).
+- [x] **„Das fehlt noch"** `services/FitnessEinkaufService.ts`: `fehltNoch(f, positionen)` = Wochen-Einkauf (`EINKAUF_A/B`) minus Vorrat je Position; `fehlendeAufEinkaufsliste` (nur Fehlmengen → `db.einkaufsliste` `{id,name,menge,kat,done}`, dedup by Name), `einkaufInVorrat` (Woche → Vorrat), `offeneFehlmenge`. `views/FitnessEinkaufView.tsx` (Woche A/B `aria-pressed`, Fehlmengen-Liste, Brücken). ⚠️ Abzug greift bei **Namensgleichheit** zur Plan-Zutat (Plan nutzt z. B. „Reis, gekocht") — Hauptpfad: „Woche in Vorrat übernehmen" (exakte Plan-Namen).
+- [x] 10 Vitest-Tests (Vorrat 5 + Einkauf 5). Verifiziert: tsc/oxlint 0, vitest **2732/2732**, Build ok, E2E-Smoke 135 Tabs, Playwright (Vorrat-Add + Transaktion, Fehlmenge → Einkaufsliste, Mobile 0px Overflow, 0 Exceptions); React-SW v53→v54.
+- [ ] (offen, Phase 5+) Verpackungsrundung (`packungen()`) sobald Packungsgrößen erfasst; Reservierungen (`pantryReservations`) für geplante Meal-Prep-Verbräuche; fuzzy Namens-Matching.
 
 ---
 
