@@ -1,12 +1,13 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v63**
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v64**
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
 - Welle 2 (Fitness-Dashboard-Widget, Phase 9a) — commit b80e0fe80
 - Welle 3 (Fitness-Rezepte in RED-Memory-Suche, Phase 9b) — commit 5490b0cd5
 - Welle 4 (Fitness-Views in der Befehlspalette, Phase 9c; lazy, Boot-Chunk +1,2 kB) — nach Welle-3-Push
+- Welle 5 (Ein-Klick-Erinnerungen Prep So+Mi / Wiegen täglich, Phase 9d) — nach Welle 4
 - main auf d7b825a48 (FF nach Einzug des PR-#490-Merge-Commits; Baum identisch zum verifizierten Stand)
 - Alle verifiziert: tsc/oxlint 0, vitest 2772/2772, Build, E2E 142 Tabs, Struktur grün.
 
@@ -17,14 +18,13 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 5 (BACKLOG-500.md): Ein-Klick-Erinnerungen (Prep So+Mi, Wiegen täglich) über addErinnerung.
+Welle 6 (BACKLOG-500.md): Finanz-Brücke „Einkauf als Ausgabe buchen“ (klick-getrieben, addEintrag).
 
 ## Wo ich genau stand
-Welle 4 komplett committet + gepusht (6b915639f), Arbeitsbaum sauber. Keine halbe Welle offen.
+Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- **Merge nach `main`**: main = d7b825a48 (bis Welle 3 live). Welle 4 (6b915639f) liegt
-  auf dem Branch — FF möglich, wartet auf Ansage („main puschen“), danach Hard-Reload (SW v63).
+- **Merge nach `main`**: main = d7b825a48 (bis Welle 3 live). Wellen 4–5 liegen auf dem Branch — FF möglich, wartet auf Ansage („main puschen“), danach Hard-Reload (SW v64).
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
   warten als eigene PRs — siehe TASKS-FITNESS.md.
 

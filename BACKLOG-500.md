@@ -30,9 +30,9 @@ Bereich: app/RedOsCommandPalette | Status: FERTIG
 - [x] 4.2 Verifikation (Palette findet + navigiert)
 
 ## Welle 5 — Fitness Phase 9d: Erinnerungen
-Bereich: fitness/views Settings | Status: offen
-- [ ] 5.1 Ein-Klick-Reminder: Prep (So+Mi), Wiegen (täglich) über addErinnerung — klick-getrieben
-- [ ] 5.2 Verifikation
+Bereich: fitness/views Settings | Status: FERTIG
+- [x] 5.1 Ein-Klick-Reminder: Prep (So+Mi), Wiegen (täglich) über addErinnerung — klick-getrieben
+- [x] 5.2 Verifikation
 
 ## Welle 6 — Fitness Phase 9e: Finanz-Brücke (optional, klick-getrieben)
 Bereich: fitness/Einkauf | Status: offen
