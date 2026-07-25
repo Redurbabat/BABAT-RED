@@ -361,6 +361,20 @@ function normalisiereNutritionGoals(f: Record<string, unknown>): void {
   }
 }
 
+function normalisiereBodyMeasurements(f: Record<string, unknown>): void {
+  const liste = f.bodyMeasurements as Record<string, unknown>[];
+  const belegteIds = new Set(
+    liste.map((m) => m.id).filter(istNichtLeererString),
+  );
+  for (const [index, m] of liste.entries()) {
+    normalisiereEntityBasis(m, index, "legacy-measurement", belegteIds);
+    if (!istIsoDatum(m.date)) m.date = UNKNOWN_DATE;
+    if (typeof m.typ !== "string" || !m.typ) m.typ = "taille";
+    if ("wertCm" in m) m.wertCm = nichtNegativeZahl(m.wertCm);
+    if ("prozent" in m) m.prozent = nichtNegativeZahl(m.prozent);
+  }
+}
+
 function normalisiereMealEntries(f: Record<string, unknown>): void {
   const entries = f.mealEntries as Record<string, unknown>[];
   const belegteIds = new Set(
@@ -418,6 +432,7 @@ export function vervollstaendigeFitnessInPlace(roh: Partial<FitnessState> | unkn
   normalisiereImportJobs(f);
   normalisiereNutritionGoals(f);
   normalisiereMealEntries(f);
+  normalisiereBodyMeasurements(f);
 
   if (
     typeof f.version !== "number"

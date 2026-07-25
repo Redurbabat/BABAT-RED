@@ -13,9 +13,9 @@
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
 Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat ·
-Phase 6 ✅ Meal Prep · Phasen 7–10 offen.
+Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phasen 8–10 offen.
 
-**Nächster Schritt:** Phase 7 — Fortschritt (Gewicht/Maße/Fotos/Diagramme).
+**Nächster Schritt:** Phase 8 — Training (auf bestehendem Gym-Kern).
 
 ---
 
@@ -154,13 +154,16 @@ Phase 6 ✅ Meal Prep · Phasen 7–10 offen.
 
 ---
 
-## Phase 7 — Fortschritt
+## Phase 7 — Fortschritt ✅
 
-- [ ] Gewicht/Wasser/Schlaf/Blutdruck/Schritte über den **Adapter** (Quelle `db.gesundheit`); 7-/14-Tage-Schnitt, Trend; `bodyMeasurements`/`dailyCheckins` neu in `redOs.fitness`
-- [ ] `progressPhotos`: Metadaten in `redOs.fitness`, Blobs in IndexedDB (nie localStorage/Datenpaket), Löschfunktion, Speicher-Warnung
-- [ ] Charts via `chartTheme` + `ResponsiveContainer`, `isAnimationActive={false}`, `role="img"`/aria-Summary
+- [x] **Ableitungs-Service** `services/FitnessFortschrittService.ts` (REINE Ableitung, keine Doppel-Speicherung): `gewichtFenster`/`gewichtKennzahlen` (Quelle `db.gesundheit` via Adapter; rollierende 7-/30-Tage-Fenster über `iso()`, **beidseitig gekappt** — Zukunfts-Tippfehler bleiben draußen; Schnitte/Trend über **Tages-Endwerte** statt roher Einträge), `kcalProTag`/`makroErreichung` (Quelle `mealEntries`; „geloggt" = Eintrag existiert, auch 0-kcal-Tage), `trainingsWochen` (Quelle `db.redOs.gym.logs`, Volumen = kg×Wdh×Sätze — GymService-Konvention), `tageZurueck`.
+- [x] **Körpermaße**: `masseEintragen`/`masseEntfernen`/`masseStand` (`bodyMeasurements` in `redOs.fitness`, 8 Typen inkl. KFA in %, Δ zum Vor-Eintrag); Sanitizer härtet jetzt auch `bodyMeasurements` (`normalisiereBodyMeasurements`: Basis + ISO-Datum + Wert-Guard) + `masseStand` defensiv → teilkorrupte Restores crashen nicht.
+- [x] **Fortschritts-View** `views/FitnessFortschrittView.tsx`: 4 Karten (Gewicht mit Eintrag/„Letzten Eintrag entfernen"/Gesundheit-Link, Kalorien-Erreichung 7 T, Trainingsvolumen 4 Wo., Maße-CRUD). Charts via Recharts + `chartTheme`, `isAnimationActive={false}`, Ziel-`ReferenceLine` mit `ifOverflow="extendDomain"` (Muster GesundheitWoche). **`ChartFigur`-Muster** (design-a11y-Audit): `figure role="img"` + sprechende aria-Summary, Recharts aria-hidden — wiederverwendbar für die 7 Bestands-Charts. Eingaben `type="text" inputMode="decimal"` (deutsches Komma funktioniert). Verborgene h2 „Fortschritt" + 4× h3 (SR-Outline korrekt). Deep-Link `#/health/fitness/fortschritt`; Heute-CTA über `writeRoute(routeForTab("fitness", fitnessViewPfad("heute")))`.
+- [x] **Adversariale Review-Welle** (16 Agenten): 13 Findings → 11 bestätigt (dedupliziert 8 behoben: Zukunfts-Kappung, extendDomain, Sanitizer-Härtung, Tages-Dedupe, 0-kcal-Logtage, No-op-CTA, Komma-Eingabe, Gewicht-Korrekturweg + Heading-Hierarchie), 2 fachlich verworfen (Bodyweight-Volumen = bewusste GymService-Konvention; Recharts 3 hat accessibilityLayer/Tastatur-Tooltip nativ).
+- [x] 12 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest **2762/2762**, Build ok, E2E-Smoke 135 Tabs, Playwright 14/14 (Kennzahlen, role=img-Summary, Ziellinie, Heute-CTA-Navigation, Adapter-Write, Maße-CRUD, Mobile 390px, 0 Exceptions); React-SW v55→v56.
 - [x] **Wasser-Ziel-Divergenz** vereinheitlicht: gemeinsamer Systemdefault
       `WASSER_ZIEL_ML = 2000`; aktives Ziel bleibt nutzeränderbar
+- [ ] (offen, Phase 7+) `progressPhotos` (Metadaten in `redOs.fitness`, Blobs in IndexedDB — nie localStorage/Datenpaket, Löschfunktion, Speicher-Warnung); `dailyCheckins`; Gewichts-Upsert pro Tag in `addGewicht` (Kern-Gesundheit, eigener PR).
 
 ---
 
