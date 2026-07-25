@@ -10,6 +10,7 @@ import { gewichtEintragen, gewichtLoeschen, gewichtVerlauf } from "../services/F
 import {
   gewichtFenster, gewichtKennzahlen, makroErreichung, trainingsWochen,
   MASS_TYPEN, massEinheit, masseEintragen, masseEntfernen, masseStand,
+  setzeCheckin, checkinFuer, checkinTrend,
 } from "../services/FitnessFortschrittService";
 import type { FitnessViewProps } from "./FitnessViewProps";
 
@@ -51,6 +52,8 @@ export default function FitnessFortschrittView({ showToast, onNavigate }: Fitnes
   const wochen = useMemo(() => trainingsWochen(db, 4), [db]);
   const hatTraining = wochen.some((w) => w.volumenKg > 0 || w.einheiten > 0);
   const masse = useMemo(() => masseStand(fitness), [fitness]);
+  const checkin = checkinFuer(fitness, iso(new Date()));
+  const trend = useMemo(() => checkinTrend(fitness, 7), [fitness]);
 
   const gewichtSpeichern = () => {
     const wert = Number(kg.replace(",", "."));
@@ -209,6 +212,45 @@ export default function FitnessFortschrittView({ showToast, onNavigate }: Fitnes
           <p className="red-fitness-note">
             Noch keine Trainings-Logs — starte im{" "}
             <button className="wow-btn" style={{ fontSize: 12, padding: "2px 10px" }} onClick={() => onNavigate("gym")}>Gym</button>.
+          </p>
+        )}
+      </article>
+
+      <article className="wow-card red-fitness-card">
+        <header className="red-fitness-card-heading">
+          <div>
+            <p className="red-fitness-eyebrow">Check-in</p>
+            <h3 style={{ margin: 0 }}>Wie geht es dir heute?</h3>
+          </div>
+          {checkin && <span style={{ fontSize: 13, whiteSpace: "nowrap" }}>✔ erfasst</span>}
+        </header>
+        {([["Stimmung", "stimmung"], ["Energie", "energie"]] as const).map(([label, feld]) => (
+          <div key={feld} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 6 }}>
+            <span style={{ fontSize: 12.5, opacity: 0.75, width: 72 }}>{label}</span>
+            {[1, 2, 3, 4, 5].map((n) => {
+              const aktiv = (feld === "stimmung" ? checkin?.stimmung : checkin?.energie) === n;
+              return (
+                <button
+                  key={n}
+                  onClick={() => {
+                    const st = feld === "stimmung" ? n : checkin?.stimmung ?? 3;
+                    const en = feld === "energie" ? n : checkin?.energie ?? 3;
+                    update(setzeCheckin(st, en));
+                  }}
+                  aria-pressed={aktiv}
+                  aria-label={`${label} ${n} von 5`}
+                  style={{ fontSize: 16, padding: "4px 9px", borderRadius: 10, outline: aktiv ? "1px solid #dd7f6e" : "none", background: aktiv ? "rgba(221,127,110,0.16)" : "transparent" }}
+                >
+                  {feld === "stimmung" ? ["😖", "🙁", "😐", "🙂", "😄"][n - 1] : ["🪫", "🥱", "😌", "💪", "⚡"][n - 1]}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        {trend.length >= 2 && (
+          <p className="red-fitness-note" style={{ marginTop: 8 }}>
+            7-Tage-Trend: {trend.map((c) => `${["😖", "🙁", "😐", "🙂", "😄"][(c.stimmung ?? 3) - 1]}`).join(" ")} ·
+            Ø Energie {Math.round((trend.reduce((s, c) => s + (c.energie ?? 0), 0) / trend.length) * 10) / 10}/5
           </p>
         )}
       </article>

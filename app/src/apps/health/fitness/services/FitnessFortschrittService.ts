@@ -219,3 +219,39 @@ export function masseStand(f: FitnessState): MassStand[] {
   }
   return out;
 }
+
+// ---- Daily Check-in (Welle 9.1): Stimmung & Energie 1–5, 1 Eintrag/Tag ----
+
+/** Check-in setzen/aktualisieren (Upsert pro Tag; Werte auf 1–5 geklemmt). Mutator. */
+export function setzeCheckin(stimmung: number, energie: number, datum?: string, jetzt?: string) {
+  return (db: DB) => {
+    const f = fitnessState(db);
+    const tag = datum ?? iso(new Date());
+    const ts = jetzt ?? new Date().toISOString();
+    const klemm = (n: number) => Math.min(5, Math.max(1, Math.round(n)));
+    const alt = f.dailyCheckins.find((c) => c.date === tag);
+    if (alt) {
+      alt.stimmung = klemm(stimmung);
+      alt.energie = klemm(energie);
+      alt.updatedAt = ts;
+    } else {
+      f.dailyCheckins.push({
+        id: uid(), createdAt: ts, updatedAt: ts, sourceType: "manual",
+        date: tag, stimmung: klemm(stimmung), energie: klemm(energie),
+      });
+    }
+  };
+}
+
+export function checkinFuer(f: FitnessState, datum: string) {
+  return f.dailyCheckins.find((c) => c.date === datum);
+}
+
+/** Letzte `tage` Check-ins als Mini-Trend (nur erfasste Tage, aufsteigend). */
+export function checkinTrend(f: FitnessState, tage: number, refHeute?: string) {
+  const ab = tageZurueck(tage - 1, refHeute);
+  const bis = refHeute ?? tageZurueck(0);
+  return f.dailyCheckins
+    .filter((c) => c.date >= ab && c.date <= bis && c.stimmung != null && c.energie != null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
