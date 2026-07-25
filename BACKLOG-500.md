@@ -20,9 +20,9 @@ Bereich: apps/home (NexusDashboard) | Status: FERTIG
 - [x] 2.3 Verifikation + SW-Bump
 
 ## Welle 3 — Fitness Phase 9b: RED-Memory-Suche
-Bereich: brain/memory | Status: offen
-- [ ] 3.1 MemTyp "fitness" + MEM_LABEL; Rezepte (redOs.fitness.recipes) durchsuchbar, zielTab fitness
-- [ ] 3.2 Wächter-Test (Privat-Ausschluss unberührt) + Verifikation
+Bereich: brain/memory | Status: FERTIG
+- [x] 3.1 MemTyp "fitness" + MEM_LABEL; Rezepte (redOs.fitness.recipes) durchsuchbar, zielTab fitness
+- [x] 3.2 Wächter-Test (Privat-Ausschluss unberührt) + Verifikation
 
 ## Welle 4 — Fitness Phase 9c: Befehlspalette
 Bereich: app/RedOsCommandPalette | Status: offen

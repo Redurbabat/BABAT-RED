@@ -83,3 +83,25 @@ describe("sucheAlles — Suchverhalten", () => {
     }
   });
 });
+
+describe("sucheAlles — Fitness-Rezepte (Phase 9b)", () => {
+  it("findet Fitness-Rezepte über Name/Kategorie/Zutaten, zielTab fitness", () => {
+    const d = db([]);
+    d.redOs!.fitness = {
+      ...(d.redOs!.fitness ?? {}),
+      recipes: [{
+        id: "rezept_smv_oats", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
+        sourceType: "import-pdf", name: "Mixed Berry Cheesecake Protein Oats", kategorie: "Frühstück",
+        zubereitung: "…", portionen: 1, proteinG: 42, khG: 52, fettG: 14, kcal: 510,
+        zutatenText: "Haferflocken Beeren Quark Whey",
+      }],
+    } as never;
+    const erg = sucheAlles(d, "cheesecake");
+    const r = erg.treffer.find((t) => t.typ === "fitness");
+    expect(r?.titel).toContain("Cheesecake");
+    expect(r?.zielTab).toBe("fitness");
+    expect(erg.zahlen.fitness).toBe(1); // Filter-Chip-Zählung
+    expect(sucheAlles(d, "haferflocken").treffer.some((t) => t.typ === "fitness")).toBe(true); // Zutaten
+    expect(sucheAlles(d, "frühstück").treffer.some((t) => t.typ === "fitness")).toBe(true); // Kategorie
+  });
+});
