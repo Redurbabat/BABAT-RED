@@ -1,0 +1,1 @@
+import{c as e}from"./vendor-v9Se1VNW.js";import{t}from"./FitnessInfoCard-C-Nn7-Mt.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`📦`,title:`Vorrat`,text:`Noch ist kein Vorrat erfasst. Die kommende Ansicht bündelt Bestand, Mindestmengen, Ablaufdaten und geplante Reservierungen.`})}export{r as default};

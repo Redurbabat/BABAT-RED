@@ -1,0 +1,1 @@
+import{c as e}from"./vendor-v9Se1VNW.js";import{t}from"./FitnessInfoCard-C-Nn7-Mt.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`📈`,title:`Fortschritt`,text:`Gewicht, Wasser, Schlaf und Blutdruck bleiben in deinem geschützten Gesundheitsbereich – eine Quelle, keine Kopien.`,target:`koerper`,cta:`Körper & Gesundheit öffnen`})}export{r as default};

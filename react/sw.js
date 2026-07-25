@@ -8,7 +8,7 @@
  *  - /react/assets/* (content-gehasht, unveränderlich): CACHE-FIRST.
  *  - Alles andere (Lexikon-Dumps, externe APIs): unberührt durchreichen.
  * ============================================================ */
-const CACHE_VERSION = 51;
+const CACHE_VERSION = 52;
 const SHELL = `red-os-shell-v${CACHE_VERSION}`;
 const ASSETS = `red-os-assets-v${CACHE_VERSION}`;
 const BEHALTENE_CACHES = new Set([

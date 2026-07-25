@@ -12,10 +12,10 @@
 
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
-Phasen 3–10 offen.
+Phase 3 ✅ Verzehr-Log + Ist-vs-Soll · Phasen 4–10 offen.
 
-**Nächster Schritt:** Phase 3 — Ernährungskern und Tagesdashboard auf den
-abgenommenen Daten-, Navigations-, Backup- und PWA-Grenzen aufbauen.
+**Nächster Schritt:** Phase 4 — Plan + Import (14-Tage-Planinstanz,
+xlsx Build-Zeit-Weg, PDF-Rezepte — die Quelldateien liegen jetzt im Repo-Root).
 
 ---
 
@@ -114,13 +114,13 @@ abgenommenen Daten-, Navigations-, Backup- und PWA-Grenzen aufbauen.
 
 ---
 
-## Phase 3 — Ernährungskern + Tagesdashboard (Eingliederung, kein Doppel)
+## Phase 3 — Ernährungskern + Tagesdashboard (Eingliederung, kein Doppel) ✅
 
-- [ ] Tagesansicht „Heute" mit Ist-vs-Soll-Makrobalken (`FitnessMakroService`) gegen `aktivesZiel(f)`; Verzehr-Log (`mealEntries`) abhaken/erfassen
-- [ ] Bestehende `RedErnaehrung`-Ansichten (Heute/Woche/Alle/Rezepte/Einkauf/Prep) rahmen/verlinken statt neu bauen; `PLAN_META.ziele` und Fitness-`nutritionGoals` als EINE Quelle verbinden
-- [ ] Zyklus-Logik wiederverwenden (`ErnaehrungService.tagFuer/zyklusTag`), `iso()`-Tagesgrenze
-- [ ] (offen) bleibt `ernaehrung` eigener Tab oder `versteckt: true` unter Fitness?
-- [ ] Verifikation: keine Regression an `ErnaehrungService.test.ts`/`ErnaehrungBridge.test.ts`
+- [x] **Verzehr-Log** `services/FitnessVerzehrService.ts`: geplante Mahlzeiten als „gegessen" abhaken → `mealEntries` mit STABILER Id `verzehr_<datum>_<code>` (idempotent, Toggle entfernt wieder); `logFreieMahlzeit` (freier Eintrag, kcal kanonisch); `entferneVerzehr`; pure Helfer `istGeloggt`/`verzehrDesTages`/`makroDesTages`. Writes über `fitnessState`/`ros`.
+- [x] **Heute-Ansicht** (`FitnessHeuteView`) verdrahtet: Ist-vs-Soll-Makrobalken (`makroSumme` der `mealEntries` des Tages) gegen `aktivesZiel(f)` **füllen sich beim Abhaken sofort** — verifiziert (2 Mahlzeiten → Kalorien-Ist „1994/4000, 50 %"). `useDB()` liefert `update`.
+- [x] Zyklus-Logik wiederverwendet (`ErnaehrungService.tagFuer`, `iso()`-Tagesgrenze) — kein Doppel; bestehende `RedErnaehrung`-Ansichten bleiben verlinkt/gerahmt.
+- [x] 7 Vitest-Tests (`FitnessVerzehrService.test.ts`: Toggle-Idempotenz, kein Doppel, Tages-Summe exakt, freier Eintrag, Tag-Isolation, Löschen). Verifikation: tsc/oxlint 0, vitest **2716/2716**, Build ok, E2E-Smoke 135 Tabs, Playwright (Anhaken füllt Ist, Abwählen entfernt, persistiert über Reload, Mobile 390px 0px Overflow, 0 Exceptions); React-SW v51→v52.
+- [ ] (offen, Phase 3+) bleibt `ernaehrung` eigener Tab oder `versteckt: true` unter Fitness? · reichere `MealCompletionLog`-Status (teilweise/übersprungen) im UI · freie-Mahlzeit-Eingabemaske
 
 ---
 

@@ -1,1 +1,0 @@
-import{c as e}from"./vendor-Bw7bXZwa.js";import{t}from"./FitnessInfoCard-Cywi-62D.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`📦`,title:`Vorrat`,text:`Noch ist kein Vorrat erfasst. Die kommende Ansicht bündelt Bestand, Mindestmengen, Ablaufdaten und geplante Reservierungen.`})}export{r as default};

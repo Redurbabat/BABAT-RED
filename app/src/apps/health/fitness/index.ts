@@ -15,6 +15,7 @@ export {
   SEED_GOAL_ID,
 } from "./services/FitnessState";
 export * as FitnessAdapter from "./services/FitnessGesundheitAdapter";
+export * as FitnessVerzehr from "./services/FitnessVerzehrService";
 export * as FitnessMakro from "./calculations/FitnessMakroService";
 export * as FitnessMengen from "./calculations/FitnessMengenService";
 export {
