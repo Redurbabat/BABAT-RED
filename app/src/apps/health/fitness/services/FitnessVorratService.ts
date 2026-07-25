@@ -131,3 +131,66 @@ export function entferneVorrat(pantryItemId: string) {
     f.pantryTransactions = f.pantryTransactions.filter((t) => t.pantryItemId !== pantryItemId);
   };
 }
+
+// ---- Reservierungen (Welle 8.2): geplante Verbräuche blocken Vorrat -------
+
+/** Aktive Reservierungen eines Items, in dessen Einheit summiert. */
+export function reservierteMenge(f: FitnessState, pantryItemId: string): number {
+  let summe = 0;
+  for (const r of f.pantryReservations) {
+    if (r.pantryItemId !== pantryItemId || r.status !== "aktiv") continue;
+    const item = f.pantryItems.find((p) => p.id === pantryItemId);
+    if (!item) continue;
+    if (r.einheit === item.einheit) summe += r.menge;
+    else if (kompatibel(r.einheit, item.einheit)) {
+      const u = umrechne(r.menge, r.einheit, item.einheit);
+      if (u != null) summe += u;
+    }
+  }
+  return summe;
+}
+
+/** Wie vorratInEinheit, aber abzüglich AKTIVER Reservierungen (nie < 0). */
+export function verfuegbarInEinheit(f: FitnessState, name: string, einheit: string): number {
+  const key = name.trim().toLowerCase();
+  let summe = 0;
+  for (const p of vorratListe(f)) {
+    if (p.name.trim().toLowerCase() !== key) continue;
+    const frei = Math.max(0, p.mengeVorhanden - reservierteMenge(f, p.id));
+    if (p.einheit === einheit) summe += frei;
+    else if (kompatibel(p.einheit, einheit)) {
+      const u = umrechne(frei, p.einheit, einheit);
+      if (u != null) summe += u;
+    }
+  }
+  return summe;
+}
+
+/** Menge eines Vorrats-Items reservieren (z. B. für die nächste Prep-Session). Mutator. */
+export function reserviere(pantryItemId: string, menge: number, grund: "meal-prep" | "meal-plan" | "manual" = "manual", fuerDatum?: string, jetzt?: string) {
+  return (db: DB) => {
+    if (!Number.isFinite(menge) || menge <= 0) return;
+    const f = fitnessState(db);
+    const item = f.pantryItems.find((p) => p.id === pantryItemId);
+    if (!item) return;
+    const ts = jetztIso(jetzt);
+    f.pantryReservations.push({
+      id: `resv_${uid()}`, createdAt: ts, updatedAt: ts, sourceType: "manual",
+      pantryItemId, menge, einheit: item.einheit, status: "aktiv", grund, fuerDatum,
+    });
+  };
+}
+
+/** Aktive Reservierungen eines Items freigeben. Mutator. */
+export function gibFrei(pantryItemId: string, jetzt?: string) {
+  return (db: DB) => {
+    const f = fitnessState(db);
+    const ts = jetztIso(jetzt);
+    for (const r of f.pantryReservations) {
+      if (r.pantryItemId === pantryItemId && r.status === "aktiv") {
+        r.status = "freigegeben";
+        r.updatedAt = ts;
+      }
+    }
+  };
+}

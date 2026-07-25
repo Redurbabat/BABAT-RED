@@ -3,7 +3,7 @@ import { uid } from "../../../../database/store";
 import type { FitnessState } from "../models/fitness";
 import type { EinkaufPos } from "../../ernaehrung/data/ernaehrungsplan";
 import { fitnessState } from "./FitnessState";
-import { vorratInEinheit, addVorrat, findeVorrat } from "./FitnessVorratService";
+import { verfuegbarInEinheit, addVorrat, findeVorrat } from "./FitnessVorratService";
 import { packungen } from "../calculations/FitnessMengenService";
 
 /* ============================================================
@@ -40,7 +40,7 @@ export function fmtMenge(n: number): string {
  * Einheiten-Umrechnung < 0,005 gilt als gedeckt → keine Schein-Fehlmengen). */
 export function fehltNoch(f: FitnessState, positionen: EinkaufPos[]): FehltPos[] {
   return positionen.map((p) => {
-    const vorhanden = vorratInEinheit(f, p.name, p.einheit);
+    const vorhanden = verfuegbarInEinheit(f, p.name, p.einheit); // abzüglich aktiver Reservierungen (Welle 8.2)
     const fehlt = Math.max(0, Math.round((p.menge - vorhanden) * 100) / 100);
     const item = findeVorrat(f, p.name, p.einheit);
     const groesse = item?.packungsGroesse;

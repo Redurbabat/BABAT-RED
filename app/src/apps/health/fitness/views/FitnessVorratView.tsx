@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { leseFitness } from "../services/FitnessState";
-import { vorratListe, addVorrat, verbrauche, entferneVorrat } from "../services/FitnessVorratService";
+import { vorratListe, addVorrat, verbrauche, entferneVorrat, reserviere, gibFrei, reservierteMenge } from "../services/FitnessVorratService";
 import type { FitnessViewProps } from "./FitnessViewProps";
 
 export default function FitnessVorratView({ showToast }: FitnessViewProps) {
@@ -62,12 +62,32 @@ export default function FitnessVorratView({ showToast }: FitnessViewProps) {
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
             {liste.map((p) => {
               const niedrig = p.mindestMenge != null && p.mengeVorhanden <= p.mindestMenge;
+              const reserviert = reservierteMenge(fitness, p.id);
               return (
                 <li key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 4px", flexWrap: "wrap" }}>
                   <span style={{ flex: 1, minWidth: 120 }}>
                     <strong>{p.name}</strong>{niedrig && <span style={{ color: "#dd7f6e" }}> · niedrig ⚠️</span>}
                   </span>
-                  <span style={{ fontSize: 13, opacity: 0.85, whiteSpace: "nowrap" }}>{Math.round(p.mengeVorhanden * 100) / 100} {p.einheit}</span>
+                  <span style={{ fontSize: 13, opacity: 0.85, whiteSpace: "nowrap" }}>
+                    {Math.round(p.mengeVorhanden * 100) / 100} {p.einheit}
+                    {reserviert > 0 && <span style={{ opacity: 0.7 }}> · 🔒 {Math.round(reserviert * 100) / 100} reserviert</span>}
+                  </span>
+                  <button
+                    className="wow-btn" style={{ padding: "3px 8px", fontSize: 12 }}
+                    onClick={() => {
+                      if (reserviert > 0) { update(gibFrei(p.id)); showToast(`${p.name}: Reservierung freigegeben`); return; }
+                      const roh = window.prompt(`Wie viel ${p.einheit} von „${p.name}“ fürs Meal Prep reservieren?`, String(Math.min(p.mengeVorhanden, p.packungsGroesse ?? p.mengeVorhanden)));
+                      if (roh == null) return;
+                      const m = Number(roh.replace(",", "."));
+                      if (!Number.isFinite(m) || m <= 0) { showToast("Ungültige Menge"); return; }
+                      update(reserviere(p.id, m, "meal-prep"));
+                      showToast(`${p.name}: ${m} ${p.einheit} reserviert 🔒 (zählt im Einkauf nicht mehr als verfügbar)`);
+                    }}
+                    aria-label={reserviert > 0 ? `${p.name}: Reservierung freigeben` : `${p.name} fürs Meal Prep reservieren`}
+                    title={reserviert > 0 ? "Reservierung freigeben" : "Fürs Meal Prep reservieren"}
+                  >
+                    {reserviert > 0 ? "🔓" : "🔒"}
+                  </button>
                   <button className="wow-btn" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => { update(verbrauche(p.id, p.mengeVorhanden)); showToast(`${p.name} als verbraucht markiert`); }} aria-label={`${p.name} verbrauchen`}>leer</button>
                   <button className="wow-btn" style={{ padding: "3px 8px", fontSize: 12 }} onClick={() => { update(entferneVorrat(p.id)); showToast(`${p.name} entfernt`); }} aria-label={`${p.name} entfernen`}>✕</button>
                 </li>

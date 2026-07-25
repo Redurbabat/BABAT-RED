@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v67** — Wellen 6–8.1 + Repo-Aufräumen auf dem Branch, main bis c116dd2d4
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v68** — Wellen 6–8.2 + Repo-Aufräumen auf dem Branch, main bis c116dd2d4
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
@@ -18,7 +18,7 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 8.2 (BACKLOG-500.md): pantryReservations für Prep-Verbräuche; danach Welle 9 (dailyCheckins/progressPhotos).
+Welle 9 (BACKLOG-500.md): dailyCheckins (Stimmung/Energie) + progressPhotos (IndexedDB).
 
 ## Wo ich genau stand
 Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.

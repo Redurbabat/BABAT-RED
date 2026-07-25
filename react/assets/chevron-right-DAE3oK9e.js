@@ -1,0 +1,1 @@
+import{Wi as e}from"./index-4m8n_zkr.js";var t=e(`chevron-right`,[[`path`,{d:`m9 18 6-6-6-6`,key:`mthhwq`}]]);export{t};
