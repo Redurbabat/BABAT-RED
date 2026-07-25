@@ -1,0 +1,59 @@
+# BACKLOG-500 — Dauerlauf-Warteschlange
+
+> Quelle der Aufgaben: TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
+> docs/fitness/IMPLEMENTATION-PLAN.md, Nutzer-Auftrag „Sub-Apps verbessern" (2026-07-25).
+> Regeln: Wellen von oben abarbeiten, ein Commit je Welle, nur Branch `team-codec-ultra`,
+> KEIN Merge nach `main` ohne Nutzer-Ansage. Neue Ideen ans Ende, nicht sofort bauen.
+
+## Welle 1 — Extern-Suite Feinschliff (Sub-Apps verbessern)
+Bereich: components/standard + apps/tools | Status: FERTIG (Welle 1)
+- [x] 1.1 ExternFrame: Vollbild-Knopf (requestFullscreen auf den Frame-Container, Fallback ausblenden)
+- [x] 1.2 ExternFrame: Offline-Hinweis (navigator.onLine + online/offline-Events) statt stillem Leerlauf
+- [x] 1.3 Werkzeugkasten-Katalog: Code Studio als Kachel aufnehmen (data/werkzeuge.ts)
+- [x] 1.4 Dauerhafter E2E-Test `tools/e2e/test-extern.mjs` (7 Sub-Apps, aus dem Scratchpad ins Repo)
+- [x] 1.5 Verifikation (tsc/oxlint/vitest/build/E2E/Playwright) + SW-Bump
+
+## Welle 2 — Fitness Phase 9a: Dashboard-Widget
+Bereich: apps/home (NexusDashboard) | Status: offen
+- [ ] 2.1 `FitnessWidget` in DashboardWidgets50: Makros heute (Ist/Ziel) + nächster Prep-Tag, self-hiding
+- [ ] 2.2 In die „Dein Tag im Blick"-Sektion einhängen, Klick → fitness
+- [ ] 2.3 Verifikation + SW-Bump
+
+## Welle 3 — Fitness Phase 9b: RED-Memory-Suche
+Bereich: brain/memory | Status: offen
+- [ ] 3.1 MemTyp "fitness" + MEM_LABEL; Rezepte (redOs.fitness.recipes) durchsuchbar, zielTab fitness
+- [ ] 3.2 Wächter-Test (Privat-Ausschluss unberührt) + Verifikation
+
+## Welle 4 — Fitness Phase 9c: Befehlspalette
+Bereich: app/RedOsCommandPalette | Status: offen
+- [ ] 4.1 Schnellaktionen: 🍽 Heute-Ansicht, 🧑‍🍳 Meal Prep, 📈 Fortschritt (writeRoute + fitnessViewPfad, lazy)
+- [ ] 4.2 Verifikation (Palette findet + navigiert)
+
+## Welle 5 — Fitness Phase 9d: Erinnerungen
+Bereich: fitness/views Settings | Status: offen
+- [ ] 5.1 Ein-Klick-Reminder: Prep (So+Mi), Wiegen (täglich) über addErinnerung — klick-getrieben
+- [ ] 5.2 Verifikation
+
+## Welle 6 — Fitness Phase 9e: Finanz-Brücke (optional, klick-getrieben)
+Bereich: fitness/Einkauf | Status: offen
+- [ ] 6.1 „Einkauf als Ausgabe buchen" (Betrag-Eingabe → addEintrag typ:"aus", kat Fitness), nie automatisch
+- [ ] 6.2 Verifikation
+
+## Welle 7 — Fitness Phase 10: Offline/Performance/Polish
+Bereich: fitness | Status: offen
+- [ ] 7.1 IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
+
+## Welle 8 — Vorrat-Ausbau (offene Phase-5-Punkte)
+Bereich: fitness/Vorrat | Status: offen
+- [ ] 8.1 packungen(): Verpackungsrundung sobald Packungsgrößen erfasst
+- [ ] 8.2 pantryReservations für geplante Prep-Verbräuche (grund "meal-prep")
+
+## Welle 9 — Fortschritt-Ausbau (offene Phase-7-Punkte)
+Bereich: fitness/Fortschritt | Status: offen
+- [ ] 9.1 dailyCheckins (Stimmung/Energie 1–5, Mini-Trend)
+- [ ] 9.2 progressPhotos: Metadaten in redOs.fitness, Blobs in IndexedDB, Löschfunktion, Speicher-Warnung
+
+## Ideen-Puffer (nicht sofort bauen)
+- Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
+- KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
+- Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen

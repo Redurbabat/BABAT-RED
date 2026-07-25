@@ -11,6 +11,7 @@ export function RedRadio() {
         titel="RED Radio"
         beschreibung="Weltweite Radiosender mit Karte, Suche, Filtern und Favoriten."
         hinweis="Streams & Senderliste kommen live aus dem Internet (radio-browser.info) — offline nicht verfügbar"
+        brauchtNetz
       />
     </section>
   );

@@ -33,6 +33,7 @@ export const WERKZEUG_KATEGORIEN: WerkzeugKategorie[] = [
     { tab: "codierer", icon: "🔡", label: "Codierer", beschreibung: "ROT13, Cäsar, Base64, Morse" },
     { tab: "buchstabieren", icon: "📢", label: "Buchstabieren", beschreibung: "NATO- und deutsches Buchstabieralphabet" },
     { tab: "textbausteine", icon: "📝", label: "Textbausteine", beschreibung: "Vorlagen mit Platzhaltern speichern & kopieren" },
+    { tab: "codestudio", icon: "💻", label: "Code Studio", beschreibung: "VS-Code-Nachbau im Browser (Monaco-Editor)" },
   ] },
   { titel: "Zufall, Geld & Spiele", icon: "🎲", werkzeuge: [
     { tab: "zufall", icon: "🎲", label: "Zufall & Entscheider", beschreibung: "Würfel, Münze, Auslosen, Teams, Passwort" },
