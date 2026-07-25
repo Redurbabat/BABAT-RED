@@ -1,6 +1,6 @@
 # BACKLOG-500 — Dauerlauf-Warteschlange
 
-> Quelle der Aufgaben: TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
+> Quelle der Aufgaben: docs/fitness/TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
 > docs/fitness/IMPLEMENTATION-PLAN.md, Nutzer-Auftrag „Sub-Apps verbessern" (2026-07-25).
 > Regeln: Wellen von oben abarbeiten, ein Commit je Welle, nur Branch `team-codec-ultra`,
 > KEIN Merge nach `main` ohne Nutzer-Ansage. Neue Ideen ans Ende, nicht sofort bauen.

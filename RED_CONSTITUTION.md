@@ -247,7 +247,7 @@ Das frühere Freigabe-Codewort „RED REDUR" (eingeführt 2026-07-06) ist
 **ersatzlos gestrichen**: Es hebelte die Schutz- und Review-Regeln aus.
 **Sicherheits- und Review-Regeln gelten IMMER** — es gibt keinen Bypass mehr.
 Für zügiges Arbeiten ohne Rückfragen gilt stattdessen die Durcharbeiten-Regel
-aus `RED-ARBEITSAUFTRAG.md` A4 (planen → durchziehen; Stopp-Ausnahmen A4.5).
+aus `docs/archiv/RED-ARBEITSAUFTRAG.md` A4 (planen → durchziehen; Stopp-Ausnahmen A4.5).
 
 ## REGEL 35 — Tech-Standards (RED-ARBEITSAUFTRAG A2, verbindlich)
 

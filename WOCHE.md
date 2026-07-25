@@ -26,7 +26,7 @@ Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offe
 ## Blockiert / für Redur
 - Nichts: main = Branch = b8d021086 (Wellen 1–5 + Dependabot lucide 1.25 live). Hard-Reload nötig (SW v65).
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
-  warten als eigene PRs — siehe TASKS-FITNESS.md.
+  warten als eigene PRs — siehe docs/fitness/TASKS-FITNESS.md.
 
 ## Gelernt (Fallen für die nächste Session)
 - vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/„no tests“).
