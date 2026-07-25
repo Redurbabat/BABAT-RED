@@ -40,8 +40,8 @@ Bereich: fitness/Einkauf | Status: FERTIG
 - [x] 6.2 Verifikation
 
 ## Welle 7 — Fitness Phase 10: Offline/Performance/Polish
-Bereich: fitness | Status: offen
-- [ ] 7.1 IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
+Bereich: fitness | Status: FERTIG (Phase 10 ✅)
+- [x] 7.1 (Audit statt Zerlegung: Kriterien waren wellenweise schon erfüllt — 13/13-Beleg) IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
 
 ## Welle 8 — Vorrat-Ausbau (offene Phase-5-Punkte)
 Bereich: fitness/Vorrat | Status: offen

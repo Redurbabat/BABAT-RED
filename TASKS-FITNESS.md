@@ -13,9 +13,10 @@
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
 Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat ·
-Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phase 8 ✅ Training · Phasen 9–10 offen.
+Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phase 8 ✅ Training ·
+Phase 9 ✅ Systemintegration · Phase 10 ✅ Offline/Polish-Audit — ALLE PHASEN FERTIG.
 
-**Nächster Schritt:** Phase 9 — Systemintegration (Dashboard/Suche/Palette/Erinnerungen).
+**Nächster Schritt:** Ausbau nach BACKLOG-500.md (Vorrat-Reservierungen, dailyCheckins, progressPhotos).
 
 ---
 
@@ -179,7 +180,15 @@ Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phase 8 ✅ Training · Phas
 
 ---
 
-## Phase 9 — Systemintegration (Dashboard, Suche, Palette, Finance, Erinnerungen)
+## Phase 9 — Systemintegration ✅ (Dauerlauf-Wellen 2–6, Commits b80e0fe80…f67307e63)
+
+- [x] 9a Dashboard-Widget (FitnessWidget, rohe db-Reads — kein Zod im Dashboard-Chunk)
+- [x] 9b RED-Memory-Suche (MemTyp "fitness", Rezepte; Privat-Wächter unberührt)
+- [x] 9c Befehlspalette (4 Aktionen, lazy import — Boot-Chunk +1,2 kB)
+- [x] 9d Erinnerungen (Prep So+Mi 09:00 / Wiegen täglich 07:00, addErinnerung, Dedup)
+- [x] 9e Finanz-Brücke (Einkauf als Ausgabe, klick-getrieben, kat Fitness)
+
+### Ursprüngliche Planung (erledigt s. o.)
 
 - [ ] Dashboard-Widget in `DashboardWidgets50.tsx` + `NexusDashboard`-Barrel/Grid (self-hiding), **nicht** über totes `dashboardWidgets.ts`
 - [ ] Globale Suche: `MemTyp`+`MEM_LABEL`+`alle(db)` in `MemorySucheService` (Tresor/Tagebuch/Intima tabu)
@@ -189,7 +198,13 @@ Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phase 8 ✅ Training · Phas
 
 ---
 
-## Phase 10 — Offline / Performance / Polish + Freigabe
+## Phase 10 — Offline / Performance / Polish ✅ (Audit-Welle 7)
+
+- [x] Audit 13/13 grün: OFFLINE-Deep-Link rendert aus dem SW-Precache; 390px-Sweep über
+      alle 10 Views (0px Overflow); Touch-Ziele ok (0/25 unter 28px); 0 Exceptions.
+      A11y/Lazy-Chunks/Design wurden je Bau-Welle erledigt (ChartFigur, aria, lazy imports).
+
+### Ursprüngliche Planung (erledigt s. o.)
 
 - [ ] Offline-Kernansichten (localStorage/IndexedDB, kein Server); **keine neue SW-Registrierung** — bestehenden erweitern
 - [ ] Performance: Fitness lazy, keine großen Bilder/Import-Libs im Boot-Chunk; Bundle-Impact dokumentieren

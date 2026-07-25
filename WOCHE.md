@@ -18,7 +18,7 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 7 (BACKLOG-500.md): Phase 10 lesen und in Einzelwellen zerlegen.
+Welle 8 (BACKLOG-500.md): Vorrat-Ausbau (packungen/Reservierungen). RED Fitness Phasen 0–10 KOMPLETT.
 
 ## Wo ich genau stand
 Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
