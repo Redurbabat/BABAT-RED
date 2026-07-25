@@ -361,6 +361,34 @@ export function KinoWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   );
 }
 
+/* 🏋️ Fitness heute: Kalorien/Protein gegen das aktive Ziel — bewusst über
+ * ROHE db-Lesezugriffe (kein FitnessState-Import: der zöge Zod/Sanitizer in
+ * den Dashboard-Chunk — Muster Befehlspalette/navigationBadges). */
+export function FitnessWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const fitness = db.redOs?.fitness;
+  const heute = iso(new Date());
+  const heutige = (fitness?.mealEntries ?? []).filter((e) => e?.date === heute);
+  if (!heutige.length) return null;
+  const kcal = Math.round(heutige.reduce((s, e) => s + (e.kcal || 0), 0));
+  const protein = Math.round(heutige.reduce((s, e) => s + (e.proteinG || 0), 0));
+  const ziel = (fitness?.nutritionGoals ?? []).find((g) => g?.aktiv);
+  const anteil = ziel?.kcal ? Math.round((kcal / ziel.kcal) * 100) : null;
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🏋️ Fitness heute</h3>
+      <button className="wow-row tappable" onClick={() => onNavigate("fitness")} style={{ borderRadius: 12, width: "100%" }}>
+        <span className="wow-row-ico" style={{ fontSize: 20 }}>{anteil !== null && anteil >= 100 ? "✅" : "🍽"}</span>
+        <span className="wow-row-text">
+          <strong>{kcal.toLocaleString("de-CH")}{ziel?.kcal ? ` / ${ziel.kcal.toLocaleString("de-CH")}` : ""} kcal</strong>
+          <small>{protein}{ziel?.proteinG ? ` / ${ziel.proteinG}` : ""} g Protein{anteil !== null ? ` · ${anteil} %` : ""}</small>
+        </span>
+        <span className="wow-chevron">›</span>
+      </button>
+    </TiltCard>
+  );
+}
+
 export function SchritteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
   const heute = iso(new Date());

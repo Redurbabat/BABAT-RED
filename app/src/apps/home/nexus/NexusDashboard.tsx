@@ -33,7 +33,7 @@ import {
   GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
   DokumenteWidget, LeseWidget, EinkaufWidget, FokusAufgabenWidget, ChallengeWidget,
   HeuteGeschafftWidget, NaechsterTerminWidget, MedikamenteWidget, BlutdruckWidget, SchritteWidget,
-  KinoWidget,
+  KinoWidget, FitnessWidget,
 } from "../../../app/DashboardWidgets50";
 import { DashboardTrends } from "../../../app/DashboardTrends";
 import { baueTrends } from "../../../app/tagesTrends";
@@ -364,6 +364,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
               <MedikamenteWidget onNavigate={onNavigate} />
               <BlutdruckWidget onNavigate={onNavigate} />
               <SchritteWidget onNavigate={onNavigate} />
+              <FitnessWidget onNavigate={onNavigate} />
               <InboxWidget onNavigate={onNavigate} />
               <EinkaufWidget onNavigate={onNavigate} />
               <LeseWidget onNavigate={onNavigate} />

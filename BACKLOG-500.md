@@ -14,10 +14,10 @@ Bereich: components/standard + apps/tools | Status: FERTIG (Welle 1)
 - [x] 1.5 Verifikation (tsc/oxlint/vitest/build/E2E/Playwright) + SW-Bump
 
 ## Welle 2 — Fitness Phase 9a: Dashboard-Widget
-Bereich: apps/home (NexusDashboard) | Status: offen
-- [ ] 2.1 `FitnessWidget` in DashboardWidgets50: Makros heute (Ist/Ziel) + nächster Prep-Tag, self-hiding
-- [ ] 2.2 In die „Dein Tag im Blick"-Sektion einhängen, Klick → fitness
-- [ ] 2.3 Verifikation + SW-Bump
+Bereich: apps/home (NexusDashboard) | Status: FERTIG
+- [x] 2.1 `FitnessWidget` in DashboardWidgets50: Makros heute (Ist/Ziel) + nächster Prep-Tag, self-hiding
+- [x] 2.2 In die „Dein Tag im Blick"-Sektion einhängen, Klick → fitness
+- [x] 2.3 Verifikation + SW-Bump
 
 ## Welle 3 — Fitness Phase 9b: RED-Memory-Suche
 Bereich: brain/memory | Status: offen
@@ -57,3 +57,5 @@ Bereich: fitness/Fortschritt | Status: offen
 - Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
 - KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen
+
+- (Notiz Welle 2) Prep-Tag-Zeile im Widget bewusst weggelassen: MealPrepService zöge den grossen Ernährungsplan-Datenblock in den Dashboard-Chunk. Bei Bedarf via lazy import nachrüsten.
