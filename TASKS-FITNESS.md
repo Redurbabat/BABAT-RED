@@ -12,10 +12,10 @@
 
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
-Phase 3 ✅ Verzehr-Log + Ist-vs-Soll · Phasen 4–10 offen.
+Phase 3 ✅ Verzehr-Log + Ist-vs-Soll · Phase 4 ✅ Rezept-Import (PDF) · Phasen 5–10 offen.
 
-**Nächster Schritt:** Phase 4 — Plan + Import (14-Tage-Planinstanz,
-xlsx Build-Zeit-Weg, PDF-Rezepte — die Quelldateien liegen jetzt im Repo-Root).
+**Nächster Schritt:** Phase 5 — Einkauf + Vorrat („Das fehlt noch" = Einkauf
+minus Vorrat, Verpackungsrundung, Vorrats-Transaktionen).
 
 ---
 
@@ -124,14 +124,12 @@ xlsx Build-Zeit-Weg, PDF-Rezepte — die Quelldateien liegen jetzt im Repo-Root)
 
 ---
 
-## Phase 4 — Plan + Import (xlsx/PDF)
+## Phase 4 — Plan + Import (xlsx/PDF) ✅ (Rezept-Import)
 
-- [ ] Aktive Planinstanz (`mealPlanDays`) über der Vorlage; „nur diesen Tag / Vorlage ab hier / ganze Vorlage" ändern
-- [ ] xlsx-Import **Weg A** (Build-Zeit `openpyxl→JSON→TS`); Konvertierungsskript als `tools/fitness/xlsx-zu-json.py` committen (Reproduzierbarkeit)
-- [ ] PDF (8 High-Protein-Rezepte) ist vorhanden/verifiziert: reproduzierbare
-      Build-Zeit-Erfassung mit Manifest/Prüfsummen; `fitnessImportJobs`/
-      `fitnessImportWarnings`, Dedup per Hash, Vorschau, atomarer Commit und Rollback
-- [ ] CSV-Laufzeitimport über `parseCsv`/`liesDateiAlsText` (dependency-frei) + `zod`-Zeilenprüfung (`parseZeile`)
+- [x] **PDF-Rezept-Import (Weg A, Build-Zeit):** die vom Nutzer bereitgestellte PDF (8 High-Protein-Rezepte, „SMV Fitness", Repo-Root) via pymupdf extrahiert und als kuratiertes Asset `data/fitnessRezepte.ts` (`SMV_REZEPTE`, 8 Rezepte) übernommen — **nur funktionale Daten** (Zutaten, Näherungs-Makros, knappe Zubereitung, Meal-Prep-Hinweis) **mit klarer Quellenangabe** (`SMV_QUELLE`), keine Fotos/Marketing. Makros **exakt gegen die PDF gegengeprüft** (8/8).
+- [x] **Import-Service** `services/FitnessRezeptImport.ts`: `importiereSmvRezepte` → `redOs.fitness.recipes` mit stabiler Id `rezept_smv_<code>` (idempotent, koexistiert mit gleichnamigen Nutzer-Rezepten), `sourceType:"import-pdf"`; schreibt genau EINEN `FitnessImportJob` (`quelle:"pdf"`, `status:"completed"`, `checksumSha256` der Quelle, Zeilen-Zähler) nur bei Neuzugang, Duplikate → `FitnessImportWarning`. 6 Vitest-Tests.
+- [x] **Rezepte-View** `views/FitnessRezepteView.tsx`: 8 Rezepte mit Makros + einklappbaren Zutaten/Zubereitung + Quellenangabe + „Alle importieren"; Deep-Link `#/health/fitness/rezepte`. Verifiziert: tsc/oxlint 0, vitest **2722/2722**, Build ok, E2E-Smoke 135 Tabs, Playwright (Import → 8 Rezepte + Job mit Checksum, idempotent, Mobile 0px Overflow, 0 Exceptions); React-SW v52→v53.
+- [ ] (offen, Phase 4+) aktive **Planinstanz** (`mealPlanDays`, „nur diesen Tag / Vorlage ab hier"); xlsx-Konvertierungsskript `tools/fitness/xlsx-zu-json.py` (Reproduzierbarkeit); CSV-Laufzeitimport; Import-Vorschau/Rollback-UI; Bridge in `db.rezepte`.
 
 ---
 

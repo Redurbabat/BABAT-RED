@@ -1,1 +1,0 @@
-import{c as e}from"./vendor-v9Se1VNW.js";import{t}from"./FitnessInfoCard-C-Nn7-Mt.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`🥣`,title:`Meal Prep`,text:`Der Rhythmus Sonntag und Mittwoch ist im Ernährungsplan sichtbar. Sessions, Timer und Vorrats-Updates werden hier ergänzt.`,target:`ernaehrung`,ernaehrungAnsicht:`prep`,cta:`Meal Prep öffnen`})}export{r as default};
