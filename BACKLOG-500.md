@@ -44,8 +44,8 @@ Bereich: fitness | Status: FERTIG (Phase 10 ✅)
 - [x] 7.1 (Audit statt Zerlegung: Kriterien waren wellenweise schon erfüllt — 13/13-Beleg) IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
 
 ## Welle 8 — Vorrat-Ausbau (offene Phase-5-Punkte)
-Bereich: fitness/Vorrat | Status: offen
-- [ ] 8.1 packungen(): Verpackungsrundung sobald Packungsgrößen erfasst
+Bereich: fitness/Vorrat | Status: 8.1 fertig, 8.2 offen
+- [x] 8.1 Verpackungsrundung: PantryItem.packungsGroesse (additiv) + Formularfeld + „→ N Pack à X“ im Einkauf (nutzt bestehendes packungen())
 - [ ] 8.2 pantryReservations für geplante Prep-Verbräuche (grund "meal-prep")
 
 ## Welle 9 — Fortschritt-Ausbau (offene Phase-7-Punkte)

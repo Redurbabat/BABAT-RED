@@ -79,6 +79,11 @@ export default function FitnessEinkaufView({ showToast, onNavigate }: FitnessVie
               <span style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", color: p.fehlt > 0 ? "#dd7f6e" : undefined }}>
                 {p.fehlt > 0 ? `${fmtMenge(p.fehlt)} ${p.einheit}` : "genug ✔"}
               </span>
+              {p.packAnzahl != null && (
+                <span style={{ fontSize: 11.5, opacity: 0.75, whiteSpace: "nowrap" }}>
+                  → {p.packAnzahl} Pack à {fmtMenge(p.packGroesse ?? 0)} {p.einheit}
+                </span>
+              )}
             </li>
           ))}
         </ul>

@@ -3,7 +3,8 @@ import { uid } from "../../../../database/store";
 import type { FitnessState } from "../models/fitness";
 import type { EinkaufPos } from "../../ernaehrung/data/ernaehrungsplan";
 import { fitnessState } from "./FitnessState";
-import { vorratInEinheit, addVorrat } from "./FitnessVorratService";
+import { vorratInEinheit, addVorrat, findeVorrat } from "./FitnessVorratService";
+import { packungen } from "../calculations/FitnessMengenService";
 
 /* ============================================================
  * 🛒 FitnessEinkaufService — „Das fehlt noch" (Phase 5).
@@ -23,6 +24,9 @@ export interface FehltPos {
   vorhanden: number;
   fehlt: number;
   hinweis?: string;
+  /** Verpackungsrundung (Welle 8): nur wenn der Vorrats-Eintrag eine Packungsgröße kennt. */
+  packAnzahl?: number;
+  packGroesse?: number;
 }
 
 /** Mengen-Anzeige: ganze Zahlen ab 1, sonst bis 2 Nachkommastellen — eine
@@ -38,7 +42,14 @@ export function fehltNoch(f: FitnessState, positionen: EinkaufPos[]): FehltPos[]
   return positionen.map((p) => {
     const vorhanden = vorratInEinheit(f, p.name, p.einheit);
     const fehlt = Math.max(0, Math.round((p.menge - vorhanden) * 100) / 100);
-    return { name: p.name, benoetigt: p.menge, einheit: p.einheit, vorhanden, fehlt, hinweis: p.hinweis || undefined };
+    const item = findeVorrat(f, p.name, p.einheit);
+    const groesse = item?.packungsGroesse;
+    const pack = fehlt > 0 && groesse && groesse > 0 ? packungen(fehlt, groesse) : null;
+    return {
+      name: p.name, benoetigt: p.menge, einheit: p.einheit, vorhanden, fehlt, hinweis: p.hinweis || undefined,
+      packAnzahl: pack?.gueltig ? pack.packungen : undefined,
+      packGroesse: pack?.gueltig ? groesse : undefined,
+    };
   });
 }
 

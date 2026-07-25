@@ -11,6 +11,7 @@ export default function FitnessVorratView({ showToast }: FitnessViewProps) {
 
   const [name, setName] = useState("");
   const [menge, setMenge] = useState("");
+  const [packung, setPackung] = useState("");
   const [einheit, setEinheit] = useState("g");
 
   const hinzufuegen = () => {
@@ -19,10 +20,12 @@ export default function FitnessVorratView({ showToast }: FitnessViewProps) {
       showToast("Bitte Name und Menge angeben");
       return;
     }
-    update(addVorrat({ name: name.trim(), menge: m, einheit }));
+    const pg = Number(packung.replace(",", "."));
+    update(addVorrat({ name: name.trim(), menge: m, einheit, packungsGroesse: Number.isFinite(pg) && pg > 0 ? pg : undefined }));
     showToast(`${name.trim()} zum Vorrat hinzugefügt 📦`);
     setName("");
     setMenge("");
+    setPackung("");
   };
 
   return (
@@ -41,6 +44,11 @@ export default function FitnessVorratView({ showToast }: FitnessViewProps) {
           <select aria-label="Einheit" value={einheit} onChange={(e) => setEinheit(e.target.value)} style={{ flex: "0 1 90px" }}>
             {["g", "kg", "ml", "l", "Stk", "Packung"].map((u) => <option key={u} value={u}>{u}</option>)}
           </select>
+          <input
+            aria-label="Packungsgröße (optional)" placeholder="Packung à (optional)" inputMode="decimal"
+            title="Übliche Packungsgröße in derselben Einheit — der Einkauf rechnet Fehlmengen dann in Packungen um"
+            value={packung} onChange={(e) => setPackung(e.target.value)} style={{ flex: "1 1 110px", minWidth: 100 }}
+          />
           <button className="wow-btn" onClick={hinzufuegen}>＋ Hinzufügen</button>
         </div>
       </article>

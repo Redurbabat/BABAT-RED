@@ -21,6 +21,7 @@ export interface VorratEingabe {
   mindestMenge?: number;
   ablaufDatum?: string;
   ort?: PantryItem["ort"];
+  packungsGroesse?: number;
 }
 
 function jetztIso(jetzt?: string): string {
@@ -70,6 +71,7 @@ export function addVorrat(eingabe: VorratEingabe, jetzt?: string, grund: PantryT
       if (eingabe.mindestMenge != null) item.mindestMenge = eingabe.mindestMenge;
       if (eingabe.ablaufDatum) item.ablaufDatum = eingabe.ablaufDatum;
       if (eingabe.ort) item.ort = eingabe.ort;
+      if (eingabe.packungsGroesse != null && eingabe.packungsGroesse > 0) item.packungsGroesse = eingabe.packungsGroesse;
     } else {
       item = {
         id: `pantry_${uid()}`,
@@ -82,6 +84,7 @@ export function addVorrat(eingabe: VorratEingabe, jetzt?: string, grund: PantryT
         mindestMenge: eingabe.mindestMenge,
         ablaufDatum: eingabe.ablaufDatum,
         ort: eingabe.ort,
+        packungsGroesse: eingabe.packungsGroesse && eingabe.packungsGroesse > 0 ? eingabe.packungsGroesse : undefined,
       };
       f.pantryItems.push(item);
     }
