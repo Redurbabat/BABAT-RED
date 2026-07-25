@@ -194,6 +194,9 @@ const RedRadio = lazy(() => import("../apps/home/radio/RedRadio").then((m) => ({
 const RedPapers = lazy(() => import("../apps/documents/papers/RedPapers").then((m) => ({ default: m.RedPapers })));
 const RedCodeStudio = lazy(() => import("../apps/tools/codestudio/RedCodeStudio").then((m) => ({ default: m.RedCodeStudio })));
 const RedOpenSea = lazy(() => import("../apps/universe/opensea/RedOpenSea").then((m) => ({ default: m.RedOpenSea })));
+const RedSatelliten = lazy(() => import("../apps/universe/satelliten/RedSatelliten").then((m) => ({ default: m.RedSatelliten })));
+const RedLitMap = lazy(() => import("../apps/documents/litmap/RedLitMap").then((m) => ({ default: m.RedLitMap })));
+const RedBlackhole = lazy(() => import("../apps/universe/blackhole/RedBlackhole").then((m) => ({ default: m.RedBlackhole })));
 const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
 const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
 const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
@@ -382,6 +385,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   papers: () => <RedPapers />,
   codestudio: () => <RedCodeStudio />,
   opensea: () => <RedOpenSea />,
+  satelliten: () => <RedSatelliten />,
+  litmap: () => <RedLitMap />,
+  blackhole: () => <RedBlackhole />,
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
   iban: () => <RedIban />,
   dart: () => <RedDart />,

@@ -17,10 +17,13 @@ export interface ExternFrameProps {
   beschreibung: string;
   /** Ehrlicher Hinweis, wenn die App externe Dienste braucht (offline eingeschränkt). */
   hinweis?: string;
+  /** GPU-/ressourcenintensive Apps starten erst per Klick (schont schwache Geräte). */
+  klickStart?: boolean;
 }
 
-export function ExternFrame({ slug, titel, beschreibung, hinweis }: ExternFrameProps) {
+export function ExternFrame({ slug, titel, beschreibung, hinweis, klickStart }: ExternFrameProps) {
   const [geladen, setGeladen] = useState(false);
+  const [gestartet, setGestartet] = useState(!klickStart);
   const url = `${import.meta.env.BASE_URL}extern/${slug}/index.html`;
 
   return (
@@ -44,18 +47,28 @@ export function ExternFrame({ slug, titel, beschreibung, hinweis }: ExternFrameP
         className="wow-card"
         style={{ padding: 0, overflow: "hidden", borderRadius: 14, position: "relative", height: "min(78vh, 900px)", minHeight: 420 }}
       >
-        {!geladen && (
-          <div role="status" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 13, opacity: 0.7 }}>
-            {titel} lädt …
+        {!gestartet ? (
+          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+            <button className="wow-btn primary" onClick={() => setGestartet(true)}>
+              ▶ {titel} starten
+            </button>
           </div>
+        ) : (
+          <>
+            {!geladen && (
+              <div role="status" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 13, opacity: 0.7 }}>
+                {titel} lädt …
+              </div>
+            )}
+            <iframe
+              src={url}
+              title={titel}
+              loading="lazy"
+              onLoad={() => setGeladen(true)}
+              style={{ width: "100%", height: "100%", border: 0, display: "block", background: "#0a0b0d" }}
+            />
+          </>
         )}
-        <iframe
-          src={url}
-          title={titel}
-          loading="lazy"
-          onLoad={() => setGeladen(true)}
-          style={{ width: "100%", height: "100%", border: 0, display: "block", background: "#0a0b0d" }}
-        />
       </div>
     </div>
   );

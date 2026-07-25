@@ -227,6 +227,9 @@ export type TabId =
   | "papers"
   | "codestudio"
   | "opensea"
+  | "satelliten"
+  | "litmap"
+  | "blackhole"
   | "feiertage"
   | "mitarbeiter"
   | "unterwegs"
@@ -425,6 +428,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   papers: "documents",
   codestudio: "workshop",
   opensea: "space",
+  satelliten: "space",
+  litmap: "documents",
+  blackhole: "space",
   feiertage: "dashboard",
   mitarbeiter: "dashboard",
   unterwegs: "dashboard",
