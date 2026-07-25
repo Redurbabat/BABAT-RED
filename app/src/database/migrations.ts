@@ -1,9 +1,14 @@
-import type { DB } from "./schema";
+import { sanitizeFitnessState } from "../apps/health/fitness/persistence/sanitizeFitnessState";
 
-export const CURRENT_DB_VERSION = 1;
+export const CURRENT_DB_VERSION = 2;
 export const MIGRATION_BACKUP_PREFIX = "babatred.migration-backup";
+export const FITNESS_V2_MIGRATION_ID = "db-v2-fitness-foundation";
 
-type PersistedDb = Partial<DB> & Record<string, unknown>;
+type PersistedDb = Record<string, unknown> & {
+  schemaVersion?: unknown;
+  migrationLog?: unknown;
+  redOs?: unknown;
+};
 
 export interface MigrationResult {
   data: PersistedDb;
@@ -21,8 +26,42 @@ function migrateToV1(data: PersistedDb): PersistedDb {
   return { ...data, schemaVersion: 1 };
 }
 
+function istObjekt(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function migrateToV2(data: PersistedDb): PersistedDb {
+  const redOs: Record<string, unknown> = istObjekt(data.redOs)
+    ? { ...data.redOs }
+    : {};
+  redOs.fitness = sanitizeFitnessState(redOs.fitness);
+
+  const vorhandeneLogs = Array.isArray(data.migrationLog)
+    ? data.migrationLog.slice()
+    : [];
+  const hatLog = vorhandeneLogs.some(
+    (entry) => istObjekt(entry) && entry.id === FITNESS_V2_MIGRATION_ID,
+  );
+  if (!hatLog) {
+    vorhandeneLogs.push({
+      id: FITNESS_V2_MIGRATION_ID,
+      fromVersion: 1,
+      toVersion: 2,
+      status: "ok",
+    });
+  }
+
+  return {
+    ...data,
+    redOs,
+    migrationLog: vorhandeneLogs,
+    schemaVersion: 2,
+  };
+}
+
 const MIGRATIONS: Record<number, (data: PersistedDb) => PersistedDb> = {
   1: migrateToV1,
+  2: migrateToV2,
 };
 
 /**
@@ -30,11 +69,8 @@ const MIGRATIONS: Record<number, (data: PersistedDb) => PersistedDb> = {
  * A database from a newer RED version is kept intact and never downgraded.
  */
 export function migratePersistedDb(value: unknown): MigrationResult {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { data: {}, fromVersion: 0, toVersion: CURRENT_DB_VERSION, changed: true };
-  }
-
-  const original = value as PersistedDb;
+  const istPersistierteDb = !!value && typeof value === "object" && !Array.isArray(value);
+  const original = istPersistierteDb ? value as PersistedDb : {};
   const fromVersion = readVersion(original);
   if (fromVersion > CURRENT_DB_VERSION) {
     return { data: original, fromVersion, toVersion: fromVersion, changed: false };
@@ -49,7 +85,7 @@ export function migratePersistedDb(value: unknown): MigrationResult {
     data,
     fromVersion,
     toVersion: readVersion(data),
-    changed: fromVersion !== readVersion(data),
+    changed: !istPersistierteDb || fromVersion !== readVersion(data),
   };
 }
 
@@ -67,10 +103,11 @@ export function preserveMigrationBackup(
   if (fromVersion >= toVersion) return null;
   // Größen-Guard: das Backup verdoppelt den kompletten DB-Payload in localStorage
   // (~5-MB-Quota geteilt mit der Live-DB). Große Bestände würden die Quota sprengen
-  // bzw. dauerhaft belegen — dann ehrlich überspringen; die täglichen IndexedDB-
-  // Auto-Snapshots (settings/autoBackup) decken die Sicherung separat ab.
+  // bzw. dauerhaft belegen — dann ehrlich überspringen. Der tägliche IndexedDB-
+  // Snapshot läuft beim Erststart erst NACH der Migration und ist deshalb kein
+  // Vorab-Backup. Bei einem Fehler bleibt der unveränderte Rohwert in STORAGE_KEY.
   if (raw.length > 1_500_000) {
-    console.warn(`Migrations-Backup übersprungen (${Math.round(raw.length / 1024)} KB > 1.5 MB) — IndexedDB-Auto-Snapshot übernimmt.`);
+    console.warn(`Migrations-Backup übersprungen (${Math.round(raw.length / 1024)} KB > 1.5 MB) — Original bleibt bis zum erfolgreichen Speichern erhalten.`);
     return null;
   }
   const key = migrationBackupKey(fromVersion, toVersion);

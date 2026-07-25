@@ -3,16 +3,22 @@ import {
   zNutritionGoalInput,
   zRecipeInput,
   zMealEntryInput,
+  zMealCompletionLogPersisted,
+  zPantryReservationPersisted,
+  zFitnessSavedViewPersisted,
+  zFitnessImportJobPersisted,
+  zFitnessStateEnvelope,
   parseZeile,
   sanitizeFitnessState,
 } from "./fitnessSchemas";
 import { SEED_GOAL_ID } from "../services/FitnessState";
+import { WASSER_ZIEL_ML } from "../../gesundheit/services/GesundheitKonstanten";
 
 describe("fitnessSchemas — Import-Grenze", () => {
   it("gültiges Ziel wird geparst (mit Default-Wasserziel)", () => {
     const r = parseZeile(zNutritionGoalInput, { name: "Aufbau", kcal: 4000, proteinG: 200, fettG: 125, khG: 518.75 });
     expect(r.ok).toBe(true);
-    expect(r.wert?.wasserZielMl).toBe(2000); // Default gegriffen
+    expect(r.wert?.wasserZielMl).toBe(WASSER_ZIEL_ML); // gemeinsamer Health-Default
   });
 
   it("negative/fehlende Werte werden abgewiesen (mit Feld-Hinweis)", () => {
@@ -65,5 +71,100 @@ describe("fitnessSchemas — sanitizeFitnessState (Restore)", () => {
   it("wirft nie", () => {
     expect(() => sanitizeFitnessState(undefined)).not.toThrow();
     expect(() => sanitizeFitnessState({ settings: 5 })).not.toThrow();
+  });
+
+  it("liefert die vollständige Phase-2.1-Persistenzhülle", () => {
+    const f = sanitizeFitnessState({
+      mealPlanTemplateDays: "kaputt",
+      pantryReservations: null,
+      savedViews: 7,
+    });
+    expect(zFitnessStateEnvelope.safeParse(f).success).toBe(true);
+  });
+});
+
+describe("fitnessSchemas — Phase-2.1-Persistenzfelder", () => {
+  const entity = {
+    id: "id-1",
+    createdAt: "2026-07-24T08:00:00.000Z",
+    updatedAt: "2026-07-24T08:00:00.000Z",
+    sourceType: "manual" as const,
+  };
+
+  it("prüft Completion-Status einschließlich teilweise/übersprungen", () => {
+    expect(zMealCompletionLogPersisted.safeParse({
+      id: "c1",
+      date: "2026-07-24",
+      mealSlotId: "slot-1",
+      status: "teilweise",
+      anteilProzent: 50,
+    }).success).toBe(true);
+    expect(zMealCompletionLogPersisted.safeParse({
+      id: "c2",
+      date: "2026-07-24",
+      mealSlotId: "slot-1",
+      status: "teilweise",
+      anteilProzent: 120,
+    }).success).toBe(false);
+    expect(zMealCompletionLogPersisted.safeParse({
+      id: "c3",
+      date: "2026-07-24",
+      mealSlotId: "slot-1",
+      status: "uebersprungen",
+    }).success).toBe(true);
+  });
+
+  it("prüft Vorratsreservierungen und gespeicherte Filter", () => {
+    expect(zPantryReservationPersisted.safeParse({
+      ...entity,
+      pantryItemId: "pantry-1",
+      menge: 600,
+      einheit: "g",
+      status: "aktiv",
+      fuerDatum: "2026-07-26",
+      grund: "meal-prep",
+    }).success).toBe(true);
+    expect(zPantryReservationPersisted.safeParse({
+      ...entity,
+      pantryItemId: "pantry-1",
+      menge: -1,
+      einheit: "g",
+      status: "aktiv",
+      grund: "manual",
+    }).success).toBe(false);
+
+    expect(zFitnessSavedViewPersisted.safeParse({
+      ...entity,
+      name: "Protein-Rezepte",
+      bereich: "rezepte",
+      filterJson: "{\"proteinMin\":30}",
+    }).success).toBe(true);
+    expect(zFitnessSavedViewPersisted.safeParse({
+      ...entity,
+      name: "Defekt",
+      bereich: "rezepte",
+      filterJson: "{",
+    }).success).toBe(false);
+  });
+
+  it("akzeptiert PDF-Jobs mit robusten Status- und Dateimetadaten", () => {
+    const job = {
+      id: "import-pdf-1",
+      quelle: "pdf",
+      status: "completed",
+      startedAt: "2026-07-24T08:00:00.000Z",
+      finishedAt: "2026-07-24T08:00:01.000Z",
+      mimeType: "application/pdf",
+      fileSizeBytes: 1024,
+      checksumSha256: "a".repeat(64),
+      sourceVersion: "2026-07",
+      zeilenGesamt: 8,
+      zeilenUebernommen: 8,
+      warnungen: 0,
+      fehler: 0,
+    };
+    expect(zFitnessImportJobPersisted.safeParse(job).success).toBe(true);
+    expect(zFitnessImportJobPersisted.safeParse({ ...job, quelle: "docx" }).success).toBe(false);
+    expect(zFitnessImportJobPersisted.safeParse({ ...job, fileSizeBytes: -1 }).success).toBe(false);
   });
 });

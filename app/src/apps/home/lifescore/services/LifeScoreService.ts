@@ -1,6 +1,7 @@
 import type { DB, LifeScoreTag } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
+import { WASSER_ZIEL_ML } from "../../../health/gesundheit/services/GesundheitKonstanten";
 
 /* ============================================================
  * 🏆 RED Life Score — RED Universe Stufe 1.
@@ -110,7 +111,7 @@ function teilGesundheit(db: DB, heute: string, gestern: string): LifeScoreTeil {
     details.push(`Schlaf ${h.toFixed(1)} h`);
   }
   if (wasserMl) {
-    werte.push(clamp((wasserMl / 2000) * 100));
+    werte.push(clamp((wasserMl / WASSER_ZIEL_ML) * 100));
     details.push(`Wasser ${(wasserMl / 1000).toFixed(1)} l`);
   }
   return {

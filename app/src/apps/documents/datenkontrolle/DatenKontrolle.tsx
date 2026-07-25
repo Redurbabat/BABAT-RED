@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
+import { dbStore } from "../../../database/store";
 import { iso } from "../../../utils/date";
-import { sichereSnapshotJetzt } from "../../../settings/autoBackup";
+import { sichereSnapshotMitRevisionJetzt } from "../../../settings/autoBackup";
 import {
   exportiereAlles,
   pruefeImport,
@@ -18,7 +19,8 @@ import {
  * ============================================================ */
 
 export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void }) {
-  const [db, update] = useDB();
+  const [db] = useDB();
+  const dateiInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [befund, setBefund] = useState<ImportBefund | null>(null);
   const [modus, setModus] = useState<ImportModus>("zusammenfuehren");
@@ -52,13 +54,26 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
 
   const anwenden = async () => {
     if (!befund?.ok || !befund.daten) return;
-    // 🛟 Vor dem ERSETZEN den Ist-Stand als Snapshot sichern (reversibel,
-    // Muster Cloud-Restore) — ein falsches Backup soll nichts unwiederbringlich kosten.
-    if (modus === "ersetzen") {
-      try { await sichereSnapshotJetzt(`vor-import-${new Date().toISOString().slice(0, 16)}`); } catch { /* Snapshot ist Netz */ }
+    // Merge und Replace können große Teile des Bestands verändern. Beide Wege
+    // warten deshalb auf denselben Vorher-Snapshot, bevor der Store mutiert.
+    const sicherung = await sichereSnapshotMitRevisionJetzt(
+      `vor-import-${modus}-${new Date().toISOString()}-${crypto.randomUUID()}`,
+    );
+    if (!sicherung.ok) {
+      showToast("❌ Import abgebrochen: Der Sicherheits-Snapshot konnte nicht gespeichert werden.");
+      return;
     }
-    update(wendeImportAn(befund.daten, modus));
-    showToast(modus === "ersetzen" ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)" : "Daten zusammengeführt");
+    const gespeichert = dbStore.updateBestaetigt(
+      wendeImportAn(befund.daten, modus, { snapshot: () => undefined }),
+      sicherung.revision,
+    );
+    if (!gespeichert) {
+      showToast("❌ Import abgebrochen: Daten wurden parallel geändert oder konnten nicht dauerhaft gespeichert werden.");
+      return;
+    }
+    showToast(modus === "ersetzen"
+      ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)"
+      : "Daten zusammengeführt (Ist-Stand vorher als Snapshot gesichert)");
     setText("");
     setBefund(null);
   };
@@ -85,11 +100,24 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
       {/* Import */}
       <div style={{ fontWeight: 600, marginBottom: 8 }}>Wiederherstellen / Importieren</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
-        <label className="wow-chip" style={{ cursor: "pointer" }}>
+        <button
+          type="button"
+          className="wow-chip"
+          onClick={() => dateiInput.current?.click()}
+        >
           📂 Datei wählen
-          <input type="file" accept="application/json,.json" style={{ display: "none" }}
-            onChange={(e) => dateiGewaehlt(e.target.files?.[0])} />
-        </label>
+        </button>
+        <input
+          ref={dateiInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          tabIndex={-1}
+          onChange={(e) => {
+            dateiGewaehlt(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
         <span style={{ fontSize: 11.5, opacity: 0.55 }}>… oder JSON unten einfügen.</span>
       </div>
       <textarea

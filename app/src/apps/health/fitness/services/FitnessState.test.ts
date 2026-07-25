@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { DB } from "../../../../database/schema";
+import { WASSER_ZIEL_ML } from "../../gesundheit/services/GesundheitKonstanten";
 import {
   fitnessState,
   leseFitness,
@@ -20,9 +21,14 @@ describe("FitnessState", () => {
     expect(a.version).toBe(FITNESS_STATE_VERSION);
     expect(a.nutritionGoals).toHaveLength(1);
     expect(a.nutritionGoals[0].id).toBe(SEED_GOAL_ID);
+    expect(a.nutritionGoals[0].wasserZielMl).toBe(WASSER_ZIEL_ML);
     expect(aktivesZiel(a).kcal).toBe(4000);
+    expect(a.activeNutritionGoalId).toBe(SEED_GOAL_ID);
     expect(a.settings.kalenderAuto).toBe(false);
-    expect(a.settings.kiFreigabe).toBe(false);
+    expect(a.settings.kiFreigabe).toBeUndefined();
+    expect(a.mealPlanTemplateDays).toEqual([]);
+    expect(a.pantryReservations).toEqual([]);
+    expect(a.savedViews).toEqual([]);
   });
 
   it("fitnessState legt den Teilbaub auf leerer DB an und persistiert ihn in-place", () => {
@@ -76,6 +82,75 @@ describe("FitnessState", () => {
     // … das persistierte Objekt bleibt aber unangetastet (kein Store-Write beim Lesen)
     expect("einheitVolumen" in persistiert).toBe(false);
     expect(gelesen.settings).not.toBe(persistiert);
+  });
+
+  it("leseFitness isoliert Arrays und verschachtelte Entitäten vollständig", () => {
+    const db = leereDb();
+    const persistiert = createDefaultFitness();
+    persistiert.nutritionGoals[0].name = "Persistiert";
+    persistiert.nutritionGoals[0].sourceReference = "quelle";
+    (db as unknown as { redOs: { fitness: unknown } }).redOs = { fitness: persistiert };
+
+    const gelesen = leseFitness(db);
+    gelesen.nutritionGoals[0].name = "Nur Kopie";
+    gelesen.nutritionGoals[0].sourceReference = "geaendert";
+    gelesen.nutritionGoals.push({ ...gelesen.nutritionGoals[0], id: "neu" });
+    gelesen.tags.push({ id: "tag", name: "Protein" });
+
+    expect(persistiert.nutritionGoals).toHaveLength(1);
+    expect(persistiert.nutritionGoals[0].name).toBe("Persistiert");
+    expect(persistiert.nutritionGoals[0].sourceReference).toBe("quelle");
+    expect(persistiert.tags).toEqual([]);
+    expect(gelesen.nutritionGoals).not.toBe(persistiert.nutritionGoals);
+    expect(gelesen.nutritionGoals[0]).not.toBe(persistiert.nutritionGoals[0]);
+  });
+
+  it("heilt genau eine kanonische Ziel-ID und liest alte Auswahlfelder weiter", () => {
+    const db = leereDb();
+    (db as unknown as { redOs: { fitness: unknown } }).redOs = {
+      fitness: {
+        version: 1,
+        profile: { aktivesZielProfilId: "ziel-a" },
+        settings: {
+          einheitGewicht: "kg",
+          einheitVolumen: "ml",
+          kalenderAuto: false,
+          aktivesZielProfilId: "ziel-b",
+        },
+        nutritionGoals: [
+          { id: "ziel-a", name: "A", kcal: 2000, proteinG: 100, fettG: 60, khG: 250, wasserZielMl: 2000, aktiv: true, createdAt: "x", updatedAt: "x", sourceType: "manual" },
+          { id: "ziel-b", name: "B", kcal: 3000, proteinG: 150, fettG: 80, khG: 350, wasserZielMl: 2500, aktiv: false, createdAt: "x", updatedAt: "x", sourceType: "manual" },
+        ],
+      },
+    };
+
+    const gelesen = leseFitness(db);
+    expect(gelesen.activeNutritionGoalId).toBe("ziel-b");
+    expect(aktivesZiel(gelesen).id).toBe("ziel-b");
+    expect(gelesen.nutritionGoals.map((ziel) => [ziel.id, ziel.aktiv])).toEqual([
+      ["ziel-a", false],
+      ["ziel-b", true],
+    ]);
+    expect(gelesen.settings.aktivesZielProfilId).toBe("ziel-b");
+    expect(gelesen.profile.aktivesZielProfilId).toBe("ziel-a");
+    // Reines Lesen migriert den persistierten Altstand nicht.
+    expect((db.redOs!.fitness as unknown as Record<string, unknown>).activeNutritionGoalId).toBeUndefined();
+  });
+
+  it("bewahrt ein altes kiFreigabe-Feld, legt aber kein neues Consent-Feld an", () => {
+    const db = leereDb();
+    (db as unknown as { redOs: { fitness: unknown } }).redOs = {
+      fitness: {
+        settings: {
+          einheitGewicht: "kg",
+          einheitVolumen: "ml",
+          kalenderAuto: false,
+          kiFreigabe: true,
+        },
+      },
+    };
+    expect(leseFitness(db).settings.kiFreigabe).toBe(true);
+    expect(Object.hasOwn(createDefaultFitness().settings, "kiFreigabe")).toBe(false);
   });
 
   it("vervollstaendigeFitnessInPlace hebt eine alte Version an und behält die Objekt-Identität", () => {

@@ -1,6 +1,7 @@
 import type { DB, Medikament } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
+import { WASSER_ZIEL_ML } from "./GesundheitKonstanten";
 
 /* ---------- 💊 Medikamente (500er #280) ---------- */
 
@@ -64,7 +65,7 @@ export function wasserStreak(db: DB): number {
   while (s < 365) {
     const ds = iso(d);
     const ml = db.gesundheit.wasser.filter((w) => w.date === ds).reduce((sum, w) => sum + w.ml, 0);
-    if (ml < 2000) break;
+    if (ml < WASSER_ZIEL_ML) break;
     s++;
     d.setDate(d.getDate() - 1);
   }

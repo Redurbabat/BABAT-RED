@@ -1,9 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../hooks/useDB";
 import type { TabId } from "./redOsSpaces";
 import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
 import { listeSnapshots, stelleSnapshotWiederHer, type AutoSnapshot } from "../settings/autoBackup";
+import {
+  BACKUP_ENVELOPE_VERSION,
+  erstelleBackupEnvelope,
+  leseBackupText,
+} from "../database/backupEnvelope";
+import { RED_VERSION } from "./version";
 
 /* ============================================================
  * 💾 Dashboard-Widget „Backup" (100er-Liste #11–13, #16, #20).
@@ -17,30 +23,35 @@ import { listeSnapshots, stelleSnapshotWiederHer, type AutoSnapshot } from "../s
 type Probe = { ok: boolean; text: string };
 
 function pruefeBackup(rohtext: string): Probe {
-  try {
-    const p = JSON.parse(rohtext);
-    const kern = p?.db ?? p; // schemaVersion-Umschlag ODER nackte DB
-    if (!kern || typeof kern !== "object" || !kern.settings || !kern.profil) {
-      return { ok: false, text: "❌ Keine gültige BABAT-RED-Sicherung (db/settings/profil fehlen)." };
-    }
-    const teile = [
-      `🧠 ${kern.redOs?.notizen?.length ?? 0} Notizen`,
-      `🃏 ${kern.flashcards?.length ?? 0} Karten`,
-      `💰 ${kern.finanzen?.eintraege?.length ?? 0} Buchungen`,
-      `📅 ${kern.kalender?.length ?? 0} Termine`,
-      `🔐 ${kern.passwoerter?.length ?? 0} Tresor-Einträge (chiffriert)`,
-    ];
-    const kopf = p?.schemaVersion ? `Schema v${p.schemaVersion}${p.exportiert ? `, exportiert ${String(p.exportiert).slice(0, 16).replace("T", " ")}` : ""}` : "älteres Format (ohne Schema-Umschlag)";
-    return { ok: true, text: `✅ Gültig — ${kopf} · ${teile.join(" · ")}` };
-  } catch {
-    return { ok: false, text: "❌ Datei ist kein lesbares JSON." };
-  }
+  const gelesen = leseBackupText(rohtext);
+  if (!gelesen.ok) return { ok: false, text: `❌ ${gelesen.fehler}` };
+
+  const { daten, quelle, version, exportiert, formatVersion, legacySchemaVersion } = gelesen.backup;
+  const teile = [
+    `🧠 ${daten.redOs?.notizen?.length ?? 0} Notizen`,
+    `🃏 ${daten.flashcards?.length ?? 0} Karten`,
+    `💰 ${daten.finanzen?.eintraege?.length ?? 0} Buchungen`,
+    `📅 ${daten.kalender?.length ?? 0} Termine`,
+    `🔐 ${daten.passwoerter?.length ?? 0} Tresor-Einträge (chiffriert)`,
+  ];
+  const format = quelle === "kanonisch"
+    ? `Backup-Format v${formatVersion}${version ? ` · ${version}` : ""}`
+    : quelle === "legacy-dashboard"
+      ? `älteres Dashboard-Format${legacySchemaVersion !== undefined ? ` · Schema v${legacySchemaVersion}` : ""}`
+      : quelle === "legacy-datenkontrolle"
+        ? `älteres Datenkontrolle-Format${version ? ` · ${version}` : ""}`
+        : "älteres Format (nackte Datenbank)";
+  const zeit = exportiert
+    ? `, exportiert ${exportiert.slice(0, 16).replace("T", " ")}`
+    : "";
+  return { ok: true, text: `✅ Gültig — ${format}${zeit} · ${teile.join(" · ")}` };
 }
 
 export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
   const [snaps, setSnaps] = useState<Omit<AutoSnapshot, "daten">[]>([]);
   const [probe, setProbe] = useState<Probe | null>(null);
+  const probeInput = useRef<HTMLInputElement>(null);
   // 🏷 500er #444: frei benennbarer Gerätename (fließt in Backup-Dateinamen).
   const [geraet, setGeraet] = useState(() => localStorage.getItem("redOs.geraetName") ?? "");
   useEffect(() => { void listeSnapshots().then(setSnaps); }, []);
@@ -51,11 +62,16 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
   const backupJetzt = () => {
     // 500er #450: sprechender Dateiname (Gerät + Schema); #429: Export-Verlauf
     const geraet = (localStorage.getItem("redOs.geraetName") || "browser").replace(/[^\wäöüÄÖÜ-]+/gu, "-");
-    ladeJsonHerunter(`babat-red-backup-${geraet}-v4-${iso(new Date())}.json`, { schemaVersion: 4, exportiert: new Date().toISOString(), db });
-    update((d) => { d.settings.lastBackup = new Date().toISOString(); });
+    const jetzt = new Date();
+    const exportiert = jetzt.toISOString();
+    ladeJsonHerunter(
+      `babat-red-backup-${geraet}-format-v${BACKUP_ENVELOPE_VERSION}-${iso(jetzt)}.json`,
+      erstelleBackupEnvelope(db, { version: RED_VERSION, exportiert }),
+    );
+    update((d) => { d.settings.lastBackup = exportiert; });
     try {
       const verlauf: string[] = JSON.parse(localStorage.getItem("redOs.exportVerlauf") ?? "[]");
-      verlauf.unshift(new Date().toISOString());
+      verlauf.unshift(exportiert);
       localStorage.setItem("redOs.exportVerlauf", JSON.stringify(verlauf.slice(0, 5)));
     } catch { /* voll */ }
   };
@@ -76,24 +92,29 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
         <button className="wow-btn" onClick={backupJetzt}>⬇️ JSON-Backup jetzt</button>
         <button className="wow-btn" onClick={() => onNavigate("einstellungen")}>☁️ Cloud-Einstellungen</button>
         {/* 🧪 500er #427: Backup-Datei testen — nur lesen, nichts wiederherstellen */}
-        <label className="wow-btn" style={{ cursor: "pointer" }}>
+        <button
+          type="button"
+          className="wow-btn"
+          onClick={() => probeInput.current?.click()}
+        >
           🧪 Backup testen
-          <input
-            type="file"
-            accept="application/json,.json"
-            style={{ display: "none" }}
-            aria-label="Backup-Datei zum Testen wählen"
-            onChange={(e) => {
-              const datei = e.target.files?.[0];
-              e.target.value = "";
-              if (!datei) return;
-              const leser = new FileReader();
-              leser.onload = () => setProbe(pruefeBackup(String(leser.result ?? "")));
-              leser.onerror = () => setProbe({ ok: false, text: "❌ Datei konnte nicht gelesen werden." });
-              leser.readAsText(datei);
-            }}
-          />
-        </label>
+        </button>
+        <input
+          ref={probeInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          tabIndex={-1}
+          onChange={(e) => {
+            const datei = e.target.files?.[0];
+            e.target.value = "";
+            if (!datei) return;
+            const leser = new FileReader();
+            leser.onload = () => setProbe(pruefeBackup(String(leser.result ?? "")));
+            leser.onerror = () => setProbe({ ok: false, text: "❌ Datei konnte nicht gelesen werden." });
+            leser.readAsText(datei);
+          }}
+        />
       </div>
       {probe && (
         <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#b5675f" }}>

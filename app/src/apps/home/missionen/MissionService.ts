@@ -6,6 +6,7 @@ import { ros } from "../../brain/wissen/services/WissenService";
 import { leseWelt } from "../atlas/services/WeltService";
 import { calcStreak } from "../../projects/gewohnheiten/services/GewohnheitenService";
 import { wasserStreak } from "../../health/gesundheit/services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../../health/gesundheit/services/GesundheitKonstanten";
 
 /* ============================================================
  * 🏆 RED Missionen — Gamification aus echten Daten.
@@ -93,12 +94,13 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
-  // Wasser-Ziel (2 l)
+  // Wasser-Ziel aus der gemeinsamen Health-Konstante.
   const wasserMl = (db.gesundheit?.wasser || []).filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
+  const wasserZielLiter = WASSER_ZIEL_ML / 1000;
   out.push({
-    id: "wasser", ico: "💧", titel: "2 Liter Wasser trinken",
-    detail: `${(wasserMl / 1000).toFixed(1)} l von 2 l`,
-    fortschritt: Math.min(2000, wasserMl), ziel: 2000, erfuellt: wasserMl >= 2000, xp: 20,
+    id: "wasser", ico: "💧", titel: `${wasserZielLiter} Liter Wasser trinken`,
+    detail: `${(wasserMl / 1000).toFixed(1)} l von ${wasserZielLiter} l`,
+    fortschritt: Math.min(WASSER_ZIEL_ML, wasserMl), ziel: WASSER_ZIEL_ML, erfuellt: wasserMl >= WASSER_ZIEL_ML, xp: 20,
   });
 
   // Heute eine Notiz schreiben

@@ -19,10 +19,26 @@ export function vaultBytes(b64: string): Uint8Array<ArrayBuffer> {
 }
 
 /* ===== Schlüsselableitung (PBKDF2 → AES-GCM) ===== */
-export async function vaultDerive(master: string, salt: Uint8Array): Promise<CryptoKey> {
+export function vaultIterations(value: unknown): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 100_000 ||
+    value > 5_000_000
+  ) {
+    throw new Error("Ungültige PBKDF2-Iterationszahl.");
+  }
+  return value;
+}
+
+export async function vaultDerive(
+  master: string,
+  salt: Uint8Array,
+  iterations = VAULT_ITERATIONS,
+): Promise<CryptoKey> {
   const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(master), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: salt as BufferSource, iterations: VAULT_ITERATIONS, hash: "SHA-256" },
+    { name: "PBKDF2", salt: salt as BufferSource, iterations: vaultIterations(iterations), hash: "SHA-256" },
     raw,
     { name: "AES-GCM", length: 256 },
     false,
@@ -55,7 +71,7 @@ export async function setupVault(master: string): Promise<{ meta: VaultMeta; key
 }
 
 export async function unlockVault(master: string, meta: VaultMeta): Promise<CryptoKey> {
-  const key = await vaultDerive(master, vaultBytes(meta.salt));
+  const key = await vaultDerive(master, vaultBytes(meta.salt), meta.iterations);
   const check = await vaultDecrypt(meta.check, key);
   if (check !== VAULT_CHECK) throw new Error("Prüfwert falsch");
   return key;

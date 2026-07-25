@@ -18,6 +18,7 @@ export type FitnessSource =
   | "seed"
   | "import-xlsx"
   | "import-csv"
+  | "import-pdf"
   | "adapter"
   | "bridge"
   | "ai-suggested";
@@ -44,6 +45,7 @@ export interface FitnessProfile {
   /** [ADAPTER] Spiegel auf db.gesundheit.gewichtZiel. */
   zielgewichtKg?: number | null;
   grundumsatzKcal?: number;
+  /** @deprecated Legacy-Lesefeld. Kanonisch ist FitnessState.activeNutritionGoalId. */
   aktivesZielProfilId?: string;
 }
 
@@ -169,11 +171,20 @@ export interface MealEntry extends FitnessEntity {
   quelle: "plan" | "frei";
 }
 
+export type MealCompletionStatus = "offen" | "erledigt" | "teilweise" | "uebersprungen";
+
 export interface MealCompletionLog {
   id: string;
   date: string; // ISO
   mealSlotId: string;
-  done: boolean;
+  /** Kanonischer Zustand; alte `done`-Logs werden beim Laden additiv abgebildet. */
+  status: MealCompletionStatus;
+  /** @deprecated Nur zum Lesen alter Daten. Neue Writes verwenden `status`. */
+  done?: boolean;
+  /** Optionaler Anteil für `teilweise`, 0..100. */
+  anteilProzent?: number;
+  /** Referenz auf einen durch diesen Log rückgängig gemachten Vorgänger. */
+  rueckgaengigVonLogId?: string;
   zeit?: string;
 }
 
@@ -217,6 +228,19 @@ export interface PantryTransaction {
   date: string; // ISO
   delta: number; // + Zugang / − Verbrauch
   grund: "einkauf" | "verbrauch" | "korrektur" | "verschwendung";
+  refId?: string;
+}
+
+export type PantryReservationStatus = "aktiv" | "verbraucht" | "freigegeben" | "storniert";
+
+/** Reservierte Vorratsmenge, z. B. für eine geplante Meal-Prep-Session. */
+export interface PantryReservation extends FitnessEntity {
+  pantryItemId: string;
+  menge: number;
+  einheit: string;
+  status: PantryReservationStatus;
+  fuerDatum?: string;
+  grund: "meal-prep" | "meal-plan" | "manual";
   refId?: string;
 }
 
@@ -303,9 +327,14 @@ export interface Exercise extends FitnessEntity {
 export interface FitnessSettings {
   einheitGewicht: "kg" | "lb";
   einheitVolumen: "ml" | "oz";
+  /** @deprecated Legacy-Lesefeld. Kanonisch ist FitnessState.activeNutritionGoalId. */
   aktivesZielProfilId?: string;
   kalenderAuto: boolean; // Default false — nie automatisch
-  kiFreigabe: boolean; // Spiegel auf ConsentService.health
+  /**
+   * @deprecated Kein Consent-Gate. Nur für alte Backups lesbar; die
+   * autoritative Freigabe kommt ausschließlich aus ConsentService.health.
+   */
+  kiFreigabe?: boolean;
 }
 
 export interface FitnessActivityLog {
@@ -322,14 +351,27 @@ export interface FitnessActivityLog {
   detail?: string;
 }
 
+export type FitnessImportQuelle = "xlsx" | "csv" | "pdf" | "anki-txt";
+export type FitnessImportStatus = "pending" | "running" | "completed" | "partial" | "failed" | "cancelled";
+
 export interface FitnessImportJob {
   id: string;
-  zeit: string; // ISO
-  quelle: "xlsx" | "csv" | "anki-txt";
+  /** @deprecated Legacy-Startzeit. `startedAt` ist kanonisch. */
+  zeit?: string; // ISO
+  quelle: FitnessImportQuelle;
+  status: FitnessImportStatus;
+  startedAt: string; // ISO
+  finishedAt?: string; // ISO
   dateiname?: string;
+  mimeType?: string;
+  fileSizeBytes?: number;
+  checksumSha256?: string;
+  sourceVersion?: string;
   zeilenGesamt: number;
   zeilenUebernommen: number;
   warnungen: number;
+  fehler: number;
+  errorMessage?: string;
 }
 
 export interface FitnessImportWarning {
@@ -347,6 +389,15 @@ export interface FitnessTag {
   farbe?: string;
 }
 
+/** Persistierbare Filter-/Ansichtskonfiguration eines Fitness-Bereichs. */
+export interface FitnessSavedView extends FitnessEntity {
+  name: string;
+  bereich: string;
+  /** Serialisierte, bereichsspezifische Filterdefinition. */
+  filterJson: string;
+  sort?: number;
+}
+
 /* ============================================================
  * FitnessState — der selbstheilende Teilbaum db.redOs.fitness.*
  * Enthält NUR Nutzer-Instanzdaten. Asset-Seeds (Plan-Katalog,
@@ -356,6 +407,8 @@ export interface FitnessTag {
 export interface FitnessState {
   /** Interne Feld-Version des Teilbaums (für additive Selbstheilung). */
   version: number;
+  /** Einzige kanonische Auswahl des aktiven Ernährungsziels. */
+  activeNutritionGoalId: string;
   profile: FitnessProfile;
   nutritionGoals: NutritionGoal[];
   ingredients: Ingredient[]; // nutzerergänzt (Basis = Asset)
@@ -363,6 +416,7 @@ export interface FitnessState {
   recipes: Recipe[]; // nutzerdefiniert (18 Seed = Asset)
   recipeIngredients: RecipeIngredient[];
   mealPlanTemplates: MealPlanTemplate[]; // nutzerdefiniert
+  mealPlanTemplateDays: MealPlanTemplateDay[]; // nutzerdefiniert
   mealPlanDays: MealPlanDay[];
   mealSlots: MealSlot[]; // Instanz-Overrides
   mealEntries: MealEntry[];
@@ -371,6 +425,7 @@ export interface FitnessState {
   groceryListItems: GroceryListItem[];
   pantryItems: PantryItem[];
   pantryTransactions: PantryTransaction[];
+  pantryReservations: PantryReservation[];
   mealPrepSessions: MealPrepSession[];
   mealPrepTasks: MealPrepTask[];
   bodyMeasurements: BodyMeasurement[];
@@ -384,6 +439,7 @@ export interface FitnessState {
   activityLogs: FitnessActivityLog[];
   importJobs: FitnessImportJob[];
   importWarnings: FitnessImportWarning[];
+  savedViews: FitnessSavedView[];
   tags: FitnessTag[];
   /** Idempotenz-Marker: welche Plan-Vorlage schon geseedet wurde. */
   seededPlanId?: string;

@@ -1,7 +1,79 @@
 import { createDefaultDB, type DB } from "./schema";
-import { migratePersistedDb, preserveMigrationBackup } from "./migrations";
+import {
+  CURRENT_DB_VERSION,
+  migratePersistedDb,
+  preserveMigrationBackup,
+} from "./migrations";
+import {
+  FITNESS_STATE_VERSION,
+  sanitizeFitnessState,
+} from "../apps/health/fitness/persistence/sanitizeFitnessState";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
+export const LAST_LOCAL_WRITE_KEY = "babatred_db_last_write_v1";
+
+export function letzterLokalerWriteMs(
+  storage: Pick<Storage, "getItem"> = localStorage,
+): number {
+  try {
+    const value = Number(storage.getItem(LAST_LOCAL_WRITE_KEY) ?? 0);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Exakte optimistische Revision des persistierten DB-Payloads. */
+export interface DbPayloadRevision {
+  payload: string | null;
+}
+
+const KEINE_MIGRATIONS_PERSISTENZ: Pick<Storage, "getItem" | "setItem"> = {
+  getItem: () => null,
+  setItem: () => undefined,
+};
+
+/**
+ * Schreibt Marker vor Payload und rollt den Marker bei einem Payload-Fehler
+ * bestmöglich zurück. Mit Revision wird unmittelbar vor dem synchronen Write
+ * konservativ abgebrochen, sobald ein anderer Tab inzwischen gespeichert hat.
+ */
+function schreibePayload(
+  payload: string,
+  erwarteteRevision?: DbPayloadRevision,
+): boolean {
+  let alterZeitstempel: string | null = null;
+  try {
+    if (
+      erwarteteRevision
+      && localStorage.getItem(STORAGE_KEY) !== erwarteteRevision.payload
+    ) {
+      return false;
+    }
+    alterZeitstempel = localStorage.getItem(LAST_LOCAL_WRITE_KEY);
+    localStorage.setItem(LAST_LOCAL_WRITE_KEY, String(Date.now()));
+    localStorage.setItem(STORAGE_KEY, payload);
+    return true;
+  } catch (e) {
+    try {
+      if (alterZeitstempel === null) localStorage.removeItem(LAST_LOCAL_WRITE_KEY);
+      else localStorage.setItem(LAST_LOCAL_WRITE_KEY, alterZeitstempel);
+    } catch { /* Metadaten-Rollback bleibt best effort. */ }
+    console.error("Speicher voll:", e);
+    return false;
+  }
+}
+
+/**
+ * Persistenz-Gate für externe Restore-Pfade. Die Revision muss aus genau der
+ * zuvor erfolgreich angelegten Vorsicherung stammen.
+ */
+export function schreibeDbPayloadBestaetigt(
+  payload: string,
+  erwarteteRevision: DbPayloadRevision,
+): boolean {
+  return schreibePayload(payload, erwarteteRevision);
+}
 
 export function deepMerge<T>(base: T, add: unknown): T {
   if (add === null || typeof add !== "object") return base;
@@ -17,21 +89,57 @@ export function deepMerge<T>(base: T, add: unknown): T {
   return result as T;
 }
 
+function istObjekt(wert: unknown): wert is Record<string, unknown> {
+  return wert !== null && typeof wert === "object" && !Array.isArray(wert);
+}
+
+function istZukuenftigeFitness(wert: unknown): wert is Record<string, unknown> {
+  if (!istObjekt(wert)) return false;
+  const version = wert.version;
+  return typeof version === "number"
+    && Number.isSafeInteger(version)
+    && version > FITNESS_STATE_VERSION;
+}
+
+function findeZukuenftigeFitness(wert: unknown): Record<string, unknown> | null {
+  if (!istObjekt(wert) || !istObjekt(wert.redOs)) return null;
+  return istZukuenftigeFitness(wert.redOs.fitness) ? wert.redOs.fitness : null;
+}
+
 /** Self-Heal für Pflicht-Unterlisten in Altdaten/Importen: viele Stellen
  * (SchuleService, HomeService, Statistik …) iterieren `f.noten`/`g.checks`
  * ohne Guard — ein importiertes Fach ohne `noten` riss sonst ganze Views um. */
 export function heileListen(db: DB): void {
   (db.faecher ?? []).forEach((f) => { if (!Array.isArray(f.noten)) f.noten = []; });
   (db.gewohnheiten ?? []).forEach((g) => { if (!Array.isArray(g.checks)) g.checks = []; });
+  if (
+    db.redOs?.fitness !== undefined
+    && !istZukuenftigeFitness(db.redOs.fitness)
+  ) {
+    db.redOs.fitness = sanitizeFitnessState(db.redOs.fitness);
+  }
 }
 
 export function readStoredDb(raw: string, storage: Pick<Storage, "getItem" | "setItem"> = localStorage): DB {
-  const migration = migratePersistedDb(JSON.parse(raw));
+  const gelesen: unknown = JSON.parse(raw);
+  const zukuenftigeFitness = findeZukuenftigeFitness(gelesen);
+  const migration = migratePersistedDb(gelesen);
+  // Ein Stand aus einer neueren RED-Version ist für diese Runtime opak. Weder
+  // Defaults noch Self-Heal dürfen unbekannte Semantik hinzufügen/umschreiben.
+  if (migration.fromVersion > CURRENT_DB_VERSION) {
+    return migration.data as unknown as DB;
+  }
   if (migration.changed) {
     try { preserveMigrationBackup(storage, raw, migration.fromVersion, migration.toVersion); }
     catch (e) { console.warn("Migrations-Sicherung konnte nicht angelegt werden:", e); }
   }
   const db = deepMerge(createDefaultDB(), migration.data);
+  // Auch bei einer älteren DB-Hülle kann der Fitness-Teilbaum bereits von
+  // einer neueren App stammen. migrateToV2 arbeitet auf einer Kopie; hier
+  // setzen wir den unveränderten, zuvor gelesenen Teilbaum wieder ein.
+  if (zukuenftigeFitness && db.redOs) {
+    (db.redOs as unknown as Record<string, unknown>).fitness = zukuenftigeFitness;
+  }
   heileListen(db);
   return db;
 }
@@ -102,12 +210,16 @@ class DBStore {
 
   save() {
     if (externerRestoreAktiv) return; // Restore angewendet → alter In-Memory-State darf nicht mehr schreiben
+    let payload: string;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-      tabKanal?.postMessage("changed");
+      payload = JSON.stringify(this.state);
     } catch (e) {
-      console.error("Speicher voll:", e);
+      console.error("Daten konnten nicht serialisiert werden:", e);
+      this.listeners.forEach((l) => l());
+      return;
     }
+    const gespeichert = schreibePayload(payload);
+    if (gespeichert) tabKanal?.postMessage("changed");
     this.listeners.forEach((l) => l());
   }
 
@@ -115,6 +227,48 @@ class DBStore {
     mutator(this.state);
     this.state = { ...this.state };
     this.save();
+  }
+
+  /**
+   * Kritischer, bestätigbarer Write für Import/Restore-nahe Mutationen.
+   * Der Mutator arbeitet auf einer tiefen JSON-Kopie; Live-State und
+   * localStorage wechseln erst, wenn der vollständige Payload geschrieben ist.
+   */
+  updateBestaetigt(
+    mutator: (draft: DB) => void,
+    erwarteteRevision?: DbPayloadRevision,
+  ): boolean {
+    if (externerRestoreAktiv) return false;
+
+    let kandidat: DB;
+    let payload: string;
+    try {
+      // Bei CAS ist die gesicherte Revision die autoritative Mutationsbasis.
+      // `this.state` kann den Broadcast eines anderen Tabs noch nicht gesehen
+      // haben, obwohl dessen Payload bereits gesichert und weiterhin aktuell ist.
+      const basis = erwarteteRevision
+        ? (
+            erwarteteRevision.payload === null
+              ? createDefaultDB()
+              : readStoredDb(erwarteteRevision.payload, KEINE_MIGRATIONS_PERSISTENZ)
+          )
+        : this.state;
+      kandidat = JSON.parse(JSON.stringify(basis)) as DB;
+      mutator(kandidat);
+      payload = JSON.stringify(kandidat);
+    } catch (e) {
+      console.error("Kritische Datenänderung konnte nicht vorbereitet werden:", e);
+      return false;
+    }
+
+    if (!schreibePayload(payload, erwarteteRevision)) {
+      return false;
+    }
+
+    this.state = { ...kandidat };
+    tabKanal?.postMessage("changed");
+    this.listeners.forEach((listener) => listener());
+    return true;
   }
 }
 
