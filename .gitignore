@@ -28,3 +28,7 @@ app/src/apps/learning/*.pdf
 
 # TEAM SYNAPSE E2E-Screenshots (Artefakte)
 tools/e2e/out/
+
+# Extern-App-Quellen (Kimi-Uploads): Builds landen in app/public/extern
+tools/extern-apps/*/node_modules/
+tools/extern-apps/*/dist/
