@@ -1,0 +1,1 @@
+import{c as e}from"./vendor-Bw7bXZwa.js";import{t}from"./FitnessInfoCard-Cywi-62D.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`💪`,title:`Training`,text:`Kraft-Logs, Übungen und Rechner bleiben im RED Gym. Fitness verbindet diese Daten später mit Plan und Fortschritt.`,target:`gym`,cta:`RED Gym öffnen`})}export{r as default};

@@ -28,6 +28,7 @@ import {
   deleteMedikament,
   medikamentReichtBis,
 } from "../services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../services/GesundheitKonstanten";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { addZiel } from "../../../projects/ziele/services/ZieleService";
 import { iso, fmtDate } from "../../../../utils/date";
@@ -36,8 +37,6 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 interface GesundheitViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
-
-const WASSER_ZIEL = 2000;
 
 export function GesundheitView({ showToast }: GesundheitViewProps) {
   const [db, update] = useDB();
@@ -68,7 +67,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   const medikamente = leseMedikamente(db);
 
   const wasserHeute = g.wasser.filter((w) => w.date === today).reduce((s, w) => s + w.ml, 0);
-  const wpct = Math.min(100, (wasserHeute / WASSER_ZIEL) * 100);
+  const wpct = Math.min(100, (wasserHeute / WASSER_ZIEL_ML) * 100);
   const streak = wasserStreak(db);
 
   const letzteGew = [...g.gewicht].sort((a, b) => b.date.localeCompare(a.date));
@@ -139,7 +138,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>
-          💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL} ml ({Math.round(wpct)}%)
+          💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL_ML} ml ({Math.round(wpct)}%)
         </h3>
         <div role="progressbar" aria-valuenow={Math.round(wpct)} aria-valuemin={0} aria-valuemax={100} aria-label="Wasserziel heute" style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
           <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "#22c55e" : "#06b6d4" }} />

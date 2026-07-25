@@ -8,19 +8,58 @@
  *  - /react/assets/* (content-gehasht, unveränderlich): CACHE-FIRST.
  *  - Alles andere (Lexikon-Dumps, externe APIs): unberührt durchreichen.
  * ============================================================ */
-const SHELL = "red-os-shell-v50";
-const ASSETS = "red-os-assets-v50";
+const CACHE_VERSION = 51;
+const SHELL = `red-os-shell-v${CACHE_VERSION}`;
+const ASSETS = `red-os-assets-v${CACHE_VERSION}`;
+const BEHALTENE_CACHES = new Set([
+  SHELL,
+  ASSETS,
+  `red-os-shell-v${CACHE_VERSION - 1}`,
+  `red-os-assets-v${CACHE_VERSION - 1}`,
+]);
 const START = "/react/";
+const PRECACHE_MANIFEST = `${START}precache-manifest.json`;
+
+async function cacheOfflineKern() {
+  const antwort = await fetch(PRECACHE_MANIFEST, { cache: "no-store" });
+  if (!antwort.ok) throw new Error(`Precache-Manifest: HTTP ${antwort.status}`);
+  const urls = await antwort.json();
+  if (!Array.isArray(urls) || !urls.every((url) => typeof url === "string")) {
+    throw new Error("Precache-Manifest hat ein ungültiges Format");
+  }
+  const cache = await caches.open(ASSETS);
+  await cache.addAll(urls);
+}
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll([START])).catch(() => {}));
-  self.skipWaiting();
+  e.waitUntil(
+    Promise.all([
+      caches.open(SHELL).then((c) =>
+        c.addAll([START, `${START}manifest.json`, `${START}favicon.svg`, PRECACHE_MANIFEST]),
+      ),
+      cacheOfflineKern(),
+    ]).catch((error) => {
+      console.error("Offline-Kern konnte nicht vollständig vorgeladen werden", error);
+      throw error; // alten, vollständigen Worker und dessen Caches aktiv lassen
+    }),
+  );
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data?.type === "SKIP_WAITING") {
+    e.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((ks) =>
-      Promise.all(ks.filter((k) => k !== SHELL && k !== ASSETS).map((k) => caches.delete(k))),
+      Promise.all(
+        ks
+          .filter((k) =>
+            /^red-os-(?:shell|assets)-v\d+$/.test(k) && !BEHALTENE_CACHES.has(k))
+          .map((k) => caches.delete(k)),
+      ),
     ).then(() => self.clients.claim()),
   );
 });
@@ -39,10 +78,16 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          caches.open(SHELL).then((c) => c.put(START, res.clone())).catch(() => {});
+          const contentType = res.headers.get("content-type")?.toLowerCase() || "";
+          if (res.ok && contentType.includes("text/html")) {
+            caches.open(SHELL).then((c) => c.put(START, res.clone())).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match(START).then((r) => r || caches.match(e.request))),
+        .catch(() =>
+          caches.open(SHELL).then((cache) =>
+            cache.match(START).then((r) => r || caches.match(e.request)),
+          )),
     );
     return;
   }

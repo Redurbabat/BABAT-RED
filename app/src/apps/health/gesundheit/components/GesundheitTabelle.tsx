@@ -4,6 +4,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { iso, fmtDate } from "../../../../utils/date";
 import { ladeCsvHerunter } from "../../../../utils/portabel";
 import { schlafStunden } from "../services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../services/GesundheitKonstanten";
 
 /* ============================================================
  * 📋 Gesundheits-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -179,7 +180,7 @@ export function GesundheitTabelle() {
   const wasserZelle = (z: TagZeile) => {
     if (!z.wasserMl) return leer;
     const l = z.wasserMl / 1000;
-    return <span style={{ fontWeight: 700, color: z.wasserMl >= 2000 ? GUT : STAHL }}>{l.toFixed(1)} <span style={{ opacity: 0.5, fontWeight: 400 }}>L</span></span>;
+    return <span style={{ fontWeight: 700, color: z.wasserMl >= WASSER_ZIEL_ML ? GUT : STAHL }}>{l.toFixed(1)} <span style={{ opacity: 0.5, fontWeight: 400 }}>L</span></span>;
   };
   const schlafZelle = (z: TagZeile) => {
     if (z.schlafH === null) return leer;

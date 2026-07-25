@@ -2,6 +2,7 @@ import { useDB } from "../hooks/useDB";
 import { TiltCard } from "../components/wow/TiltCard";
 import type { TabId } from "./redOsSpaces";
 import { addWasser } from "../apps/health/gesundheit/services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../apps/health/gesundheit/services/GesundheitKonstanten";
 import { toggleGewohnheit, istAktivAm } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
 import { iso } from "../utils/date";
 
@@ -25,7 +26,7 @@ export function DashboardSchnellErledigen({ onNavigate }: { onNavigate: (t: TabI
   const wasserHeute = (db.gesundheit?.wasser ?? []).filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
 
   // Nichts zu tun? Sektion ausblenden.
-  if (!offeneHabits.length && !topTodo && wasserHeute >= 2000) return null;
+  if (!offeneHabits.length && !topTodo && wasserHeute >= WASSER_ZIEL_ML) return null;
 
   return (
     <TiltCard intensity={4} glow={false}>

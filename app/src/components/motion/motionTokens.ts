@@ -16,6 +16,10 @@ export const pageVariants: Variants = {
     y: 0,
     filter: "blur(0px)",
     transition: { duration: 0.24, ease: premiumEase },
+    // Auch blur(0px) erzeugt einen Containing Block und verschiebt dadurch
+    // position:fixed-Navigationen in Modulen. Nach der Einblendung muss der
+    // Filter deshalb wirklich verschwinden.
+    transitionEnd: { filter: "none" },
   },
   exit: {
     opacity: 0,

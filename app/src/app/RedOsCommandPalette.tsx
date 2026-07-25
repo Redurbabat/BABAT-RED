@@ -220,6 +220,11 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         farbe: tabFarbe("gym"), run: () => onNavigate("gym"),
       },
       {
+        id: "action:fitness", label: "RED Fitness öffnen", detail: "Heute, Plan, Einkauf und Fortschritt", icon: "🎯",
+        keywords: "fitness ernährung meal prep plan einkauf fortschritt training health",
+        farbe: tabFarbe("fitness"), run: () => onNavigate("fitness"),
+      },
+      {
         id: "action:musik", label: "Fokus-Klang / Musik", detail: "Klangwelten & Lern-Modus", icon: "🎵",
         keywords: "musik klang fokus sound lernen konzentration aktion",
         farbe: tabFarbe("music"), run: () => onNavigate("music"),

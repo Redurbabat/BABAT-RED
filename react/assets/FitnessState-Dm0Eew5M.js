@@ -1,0 +1,1 @@
+import{d as e,l as t,u as n}from"./store-DJWPJmtL.js";import{t as r}from"./redOsState-BBUnmcqm.js";function i(i){let a=r(i).fitness;return a?e(n(a)):t()}export{i as t};

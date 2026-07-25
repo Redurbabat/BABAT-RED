@@ -1,180 +1,314 @@
-import { useMemo, useState } from "react";
-import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { useDB } from "../../../hooks/useDB";
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type LazyExoticComponent,
+} from "react";
 import type { TabId } from "../../../app/redOsSpaces";
-import { iso } from "../../../utils/date";
-import { leseFitness, aktivesZiel } from "./services/FitnessState";
-import { makroSumme, prozent, fettImBand } from "./calculations/FitnessMakroService";
-import { letztesGewicht, wasserHeuteMl } from "./services/FitnessGesundheitAdapter";
+import {
+  RED_ROUTE_CHANGE_EVENT,
+  parseRedRoute,
+  routeForTab,
+  routeHash,
+  writeRoute,
+} from "../../../app/redOsRouter";
+import { ViewErrorBoundary } from "../../../components/ViewErrorBoundary";
+import { ViewLoader } from "../../../components/ViewLoader";
+import {
+  FITNESS_VIEWS,
+  fitnessViewAusPfad,
+  fitnessViewMeta,
+  fitnessViewPfad,
+  leseFitnessView,
+  merkeFitnessView,
+  type FitnessViewId,
+} from "./fitnessNavigation";
+import type { FitnessViewProps } from "./views/FitnessViewProps";
+import "./RedFitness.css";
 
-/* ============================================================
- * 🏋️ RED Fitness — Dach-Modul (Phase 2: Navigation + Shell).
- *
- * EIN Tab `fitness` (health-Domäne) mit internem Ansichten-Umschalter
- * (Muster RedErnaehrung). Nutzt die Phase-1-Datenschicht (leseFitness +
- * Makro-Logik + Gesundheits-Adapter) und rahmt/verlinkt bestehende Bereiche
- * (Ernährungsplan, Körper, Gym), statt sie zu doppeln. Native Ansichten
- * (Verzehr-Log, Vorrat, Training …) folgen in den Phasen 3–8.
- * ============================================================ */
+const FitnessHeuteView = lazy(() => import("./views/FitnessHeuteView"));
+const FitnessSettingsView = lazy(() => import("./views/FitnessSettingsView"));
 
-const AKZENT = "#dd7f6e";
-type Ansicht =
-  | "heute" | "ernaehrung" | "plan" | "rezepte" | "einkauf"
-  | "vorrat" | "prep" | "fortschritt" | "training" | "settings";
+const ErnaehrungView = lazy(() => import("./views/FitnessErnaehrungView"));
+const PlanView = lazy(() => import("./views/FitnessPlanView"));
+const RezepteView = lazy(() => import("./views/FitnessRezepteView"));
+const EinkaufView = lazy(() => import("./views/FitnessEinkaufView"));
+const VorratView = lazy(() => import("./views/FitnessVorratView"));
+const PrepView = lazy(() => import("./views/FitnessPrepView"));
+const FortschrittView = lazy(() => import("./views/FitnessFortschrittView"));
+const TrainingView = lazy(() => import("./views/FitnessTrainingView"));
 
-const ANSICHT_KEY = "redOs.fitnessAnsicht";
-function leseAnsicht(): Ansicht {
-  try {
-    const v = localStorage.getItem(ANSICHT_KEY);
-    return (v as Ansicht) || "heute";
-  } catch {
-    return "heute";
-  }
-}
+const VIEW_COMPONENTS: Record<
+  FitnessViewId,
+  LazyExoticComponent<ComponentType<FitnessViewProps>>
+> = {
+  heute: FitnessHeuteView,
+  ernaehrung: ErnaehrungView,
+  plan: PlanView,
+  rezepte: RezepteView,
+  einkauf: EinkaufView,
+  vorrat: VorratView,
+  prep: PrepView,
+  fortschritt: FortschrittView,
+  training: TrainingView,
+  settings: FitnessSettingsView,
+};
 
-const WOCHENTAG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-const TABS: [Ansicht, string][] = [
-  ["heute", "🎯 Heute"], ["ernaehrung", "🍽 Ernährung"], ["plan", "📆 Plan"], ["rezepte", "🍳 Rezepte"],
-  ["einkauf", "🛒 Einkauf"], ["vorrat", "📦 Vorrat"], ["prep", "🧑‍🍳 Meal Prep"], ["fortschritt", "📈 Fortschritt"],
-  ["training", "💪 Training"], ["settings", "⚙️ Einstellungen"],
+const MOBILE_PRIMARY_VIEWS: FitnessViewId[] = [
+  "heute",
+  "plan",
+  "einkauf",
+  "fortschritt",
 ];
 
-export function RedFitness({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
-  const [db] = useDB();
-  const [ansicht, setAnsichtState] = useState<Ansicht>(leseAnsicht);
-  const setAnsicht = (a: Ansicht) => {
-    setAnsichtState(a);
-    try { localStorage.setItem(ANSICHT_KEY, a); } catch { /* voll */ }
+type RedFitnessProps = {
+  showToast: (message: string) => void;
+  onNavigate: (tab: TabId) => void;
+};
+
+function aktuelleFitnessView(): FitnessViewId {
+  const route = parseRedRoute();
+  if (route?.tab !== "fitness") return leseFitnessView();
+  return fitnessViewAusPfad(route.path, leseFitnessView()).view;
+}
+
+export function RedFitness({ showToast, onNavigate }: RedFitnessProps) {
+  const [ansicht, setAnsicht] = useState<FitnessViewId>(aktuelleFitnessView);
+  const [mehrOffen, setMehrOffen] = useState(false);
+  const desktopTabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const mehrButton = useRef<HTMLButtonElement>(null);
+  const mehrDialog = useRef<HTMLDivElement>(null);
+  const viewPanel = useRef<HTMLElement>(null);
+  const ActiveView = VIEW_COMPONENTS[ansicht];
+  const aktiveMeta = fitnessViewMeta(ansicht);
+  const mehrAktiv = fitnessViewMeta(ansicht).gruppe === "mehr";
+
+  useEffect(() => {
+    const synchronisiere = () => {
+      setMehrOffen(false);
+      const route = parseRedRoute();
+      if (route?.tab !== "fitness") return;
+      const aufloesung = fitnessViewAusPfad(route.path, leseFitnessView());
+      setAnsicht(aufloesung.view);
+      merkeFitnessView(aufloesung.view);
+      const canonical = routeForTab("fitness", fitnessViewPfad(aufloesung.view));
+      if (!aufloesung.kanonisch || routeHash(route) !== routeHash(canonical)) {
+        writeRoute(canonical, true);
+      }
+    };
+
+    window.addEventListener("hashchange", synchronisiere);
+    window.addEventListener("popstate", synchronisiere);
+    window.addEventListener(RED_ROUTE_CHANGE_EVENT, synchronisiere);
+    synchronisiere();
+    return () => {
+      window.removeEventListener("hashchange", synchronisiere);
+      window.removeEventListener("popstate", synchronisiere);
+      window.removeEventListener(RED_ROUTE_CHANGE_EVENT, synchronisiere);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mehrOffen) return;
+    const erstesElement = mehrDialog.current?.querySelector<HTMLButtonElement>("button");
+    erstesElement?.focus();
+  }, [mehrOffen]);
+
+  const waehleAnsicht = (view: FitnessViewId, fokusInhalt = true) => {
+    setAnsicht(view);
+    merkeFitnessView(view);
+    setMehrOffen(false);
+    writeRoute(routeForTab("fitness", fitnessViewPfad(view)));
+    if (fokusInhalt) {
+      window.requestAnimationFrame(() => viewPanel.current?.focus());
+    }
   };
 
-  const f = useMemo(() => leseFitness(db), [db]);
-  const ziel = aktivesZiel(f);
-  const heuteDatum = iso(new Date());
-  const istHeute = useMemo(
-    () => makroSumme(f.mealEntries.filter((e) => e.date === heuteDatum)),
-    [f, heuteDatum],
-  );
-  const gewicht = letztesGewicht(db);
-  const wasserMl = wasserHeuteMl(db);
-
-  const chip = (aktiv: boolean): React.CSSProperties => ({
-    fontSize: 12.5, fontWeight: aktiv ? 800 : 500, padding: "5px 12px", borderRadius: 20,
-    opacity: aktiv ? 1 : 0.75, outline: aktiv ? `1px solid ${AKZENT}` : "none",
-    background: aktiv ? "rgba(221,127,110,0.14)" : "transparent",
-  });
-
-  const MakroBalken = ({ label, ist, ziel: z, einheit, band }: { label: string; ist: number; ziel: number; einheit: string; band?: boolean }) => {
-    const pct = Math.min(100, Math.max(0, Math.round(prozent(ist, z))));
-    const imBand = band ? fettImBand(ist, ziel.fettMinG, ziel.fettMaxG) : true;
-    return (
-      <div style={{ flex: "1 1 130px", minWidth: 120 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
-          <span style={{ opacity: 0.75 }}>{label}</span>
-          <span><strong>{Math.round(ist)}</strong>/{Math.round(z)} {einheit}{band && !imBand ? " ⚠️" : ""}</span>
-        </div>
-        <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} ${pct}%`}
-          style={{ height: 7, borderRadius: 20, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: AKZENT, borderRadius: 20 }} />
-        </div>
-      </div>
-    );
+  const desktopKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % FITNESS_VIEWS.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + FITNESS_VIEWS.length) % FITNESS_VIEWS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = FITNESS_VIEWS.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const view = FITNESS_VIEWS[nextIndex];
+    waehleAnsicht(view.id, false);
+    desktopTabs.current[nextIndex]?.focus();
   };
 
-  const Platzhalter = ({ titel, text, ziel: zielTab, cta }: { titel: string; text: string; ziel?: TabId; cta?: string }) => (
-    <div className="wow-card" style={{ padding: 14, display: "grid", gap: 8 }}>
-      <strong style={{ fontSize: 14 }}>{titel}</strong>
-      <div style={{ fontSize: 12.5, opacity: 0.8 }}>{text}</div>
-      {zielTab && <div><button className="wow-btn" onClick={() => onNavigate(zielTab)}>{cta ?? "Öffnen"} →</button></div>}
-    </div>
-  );
+  const dialogKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setMehrOffen(false);
+      mehrButton.current?.focus();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const buttons = [...(mehrDialog.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+    if (!buttons.length) return;
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   return (
-    <div style={{ position: "relative", minHeight: "60vh" }}>
-      <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 28px" }}>
-        <div style={{ marginBottom: 12 }}>
-          <h1 style={{ margin: 0, fontSize: 24 }}>🏋️ RED Fitness</h1>
-          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-            Ernährung · Meal Prep · Vorrat · Fortschritt · Training — dein Fitness-Dach mit Ziel <strong>{ziel.kcal} kcal</strong> / {ziel.proteinG} g Protein
+    <div className="red-fitness">
+      <header className="red-fitness-hero">
+        <div>
+          <p className="red-fitness-eyebrow">Health · Fitness</p>
+          <h1>RED Fitness</h1>
+          <p>
+            Ernährung, Meal Prep, Fortschritt und Training – verbunden in deiner
+            privaten Health-Welt.
+          </p>
+        </div>
+        <span className="red-fitness-current">
+          <span aria-hidden="true">{aktiveMeta.icon}</span>
+          {aktiveMeta.label}
+        </span>
+      </header>
+
+      <nav
+        className="red-fitness-desktop-nav"
+        role="tablist"
+        aria-label="Fitness-Ansichten"
+      >
+        {FITNESS_VIEWS.map((view, index) => (
+          <button
+            key={view.id}
+            ref={(element) => { desktopTabs.current[index] = element; }}
+            id={`fitness-tab-${view.id}`}
+            type="button"
+            role="tab"
+            aria-selected={ansicht === view.id}
+            aria-controls="fitness-view-panel"
+            tabIndex={ansicht === view.id ? 0 : -1}
+            onClick={() => waehleAnsicht(view.id)}
+            onKeyDown={(event) => desktopKeyDown(event, index)}
+          >
+            <span aria-hidden="true">{view.icon}</span>
+            {view.label}
+          </button>
+        ))}
+      </nav>
+
+      <section
+        ref={viewPanel}
+        id="fitness-view-panel"
+        className="red-fitness-view"
+        role="tabpanel"
+        aria-labelledby={`fitness-tab-${ansicht}`}
+        tabIndex={-1}
+      >
+        <ViewErrorBoundary key={ansicht}>
+          <Suspense fallback={<ViewLoader />}>
+            <ActiveView showToast={showToast} onNavigate={onNavigate} />
+          </Suspense>
+        </ViewErrorBoundary>
+      </section>
+
+      <nav className="red-fitness-mobile-nav" aria-label="Fitness-Navigation">
+        {MOBILE_PRIMARY_VIEWS.map((viewId) => {
+          const view = fitnessViewMeta(viewId);
+          return (
+            <button
+              key={view.id}
+              type="button"
+              aria-current={ansicht === view.id ? "page" : undefined}
+              onClick={() => waehleAnsicht(view.id)}
+            >
+              <span aria-hidden="true">{view.icon}</span>
+              <small>{view.shortLabel}</small>
+            </button>
+          );
+        })}
+        <button
+          ref={mehrButton}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={mehrOffen}
+          aria-controls="fitness-mehr-dialog"
+          aria-current={mehrAktiv ? "page" : undefined}
+          onClick={() => setMehrOffen(true)}
+        >
+          <span aria-hidden="true">•••</span>
+          <small>Mehr</small>
+        </button>
+      </nav>
+
+      {mehrOffen && (
+        <div
+          className="red-fitness-more-backdrop"
+          onMouseDown={(event) => {
+            if (event.currentTarget === event.target) {
+              setMehrOffen(false);
+              mehrButton.current?.focus();
+            }
+          }}
+        >
+          <div
+            ref={mehrDialog}
+            id="fitness-mehr-dialog"
+            className="red-fitness-more-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fitness-mehr-title"
+            onKeyDown={dialogKeyDown}
+          >
+            <header>
+              <div>
+                <p className="red-fitness-eyebrow">Alle Bereiche</p>
+                <h2 id="fitness-mehr-title">Mehr in Fitness</h2>
+              </div>
+              <button
+                type="button"
+                className="red-fitness-dialog-close"
+                aria-label="Mehr-Menü schließen"
+                onClick={() => {
+                  setMehrOffen(false);
+                  mehrButton.current?.focus();
+                }}
+              >
+                ×
+              </button>
+            </header>
+            <div className="red-fitness-more-grid">
+              {FITNESS_VIEWS.filter((view) => view.gruppe === "mehr").map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  aria-current={ansicht === view.id ? "page" : undefined}
+                  onClick={() => waehleAnsicht(view.id)}
+                >
+                  <span aria-hidden="true">{view.icon}</span>
+                  <strong>{view.label}</strong>
+                  <small>{view.beschreibung}</small>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-
-        <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
-          {TABS.map(([a, l]) => (
-            <button key={a} onClick={() => setAnsicht(a)} aria-pressed={ansicht === a} style={chip(ansicht === a)}>{l}</button>
-          ))}
-        </div>
-
-        {ansicht === "heute" && (
-          <div style={{ display: "grid", gap: 12 }}>
-            <div className="wow-card" style={{ padding: 14 }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-                <strong style={{ fontSize: 16 }}>{WOCHENTAG[new Date().getDay()]}</strong>
-                <span style={{ fontSize: 12.5, padding: "2px 9px", borderRadius: 20, background: "rgba(221,127,110,0.16)", color: AKZENT, fontWeight: 700 }}>Ziel: {ziel.name}</span>
-              </div>
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <MakroBalken label="Kalorien" ist={istHeute.kcal} ziel={ziel.kcal} einheit="kcal" />
-                <MakroBalken label="Protein" ist={istHeute.proteinG} ziel={ziel.proteinG} einheit="g" />
-                <MakroBalken label="Kohlenhydrate" ist={istHeute.khG} ziel={ziel.khG} einheit="g" />
-                <MakroBalken label="Fett" ist={istHeute.fettG} ziel={ziel.fettG} einheit="g" band />
-              </div>
-              <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 8 }}>
-                Ist-Werte aus deinem Verzehr-Log (Erfassung folgt in Phase 3). Fett-Zielband {ziel.fettMinG}–{ziel.fettMaxG} g.
-              </div>
-            </div>
-
-            <div className="wow-card" style={{ padding: 12, display: "flex", gap: 16, flexWrap: "wrap" }}>
-              <div><div style={{ fontSize: 11, opacity: 0.65 }}>💧 Wasser heute</div><strong>{wasserMl} / {ziel.wasserZielMl} ml</strong></div>
-              <div><div style={{ fontSize: 11, opacity: 0.65 }}>⚖️ Gewicht</div><strong>{gewicht != null ? `${gewicht} kg` : "—"}</strong></div>
-            </div>
-
-            <div className="wow-card" style={{ padding: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <span style={{ fontSize: 12.5, opacity: 0.75, marginRight: 4 }}>Schnellzugriff:</span>
-              <button className="wow-btn" onClick={() => onNavigate("ernaehrung")}>🍽 Ernährungsplan</button>
-              <button className="wow-btn" onClick={() => onNavigate("koerper")}>🩺 Körper &amp; Gewicht</button>
-              <button className="wow-btn" onClick={() => onNavigate("gym")}>💪 Gym</button>
-            </div>
-          </div>
-        )}
-
-        {ansicht === "ernaehrung" && (
-          <Platzhalter titel="🍽 Ernährung" text="Der 4000-kcal-Ernährungsplan (Heute/Woche/Alle Tage/Rezepte/Einkauf/Meal Prep) läuft im bestehenden Bereich RED Ernährungsplan. RED Fitness rahmt ihn — kein Doppel." ziel="ernaehrung" cta="Zum Ernährungsplan" />
-        )}
-        {ansicht === "plan" && (
-          <Platzhalter titel="📆 Plan" text="14-Tage-Zyklus, Kalenderzuordnung bis 31.12.2026 und Meal-Prep-Rhythmus stehen im Ernährungsplan. Eigene Planinstanzen/Ersatz-Logik folgen in Phase 4." ziel="ernaehrung" cta="Plan öffnen" />
-        )}
-        {ansicht === "rezepte" && (
-          <Platzhalter titel="🍳 Rezepte" text="Die Rezept-Bibliothek des Plans liegt im Ernährungsplan und in RED Rezepte. Native Rezept-Verwaltung mit rechenbaren Makros folgt in Phase 3/4." ziel="rezepte" cta="Zu RED Rezepte" />
-        )}
-        {ansicht === "einkauf" && (
-          <Platzhalter titel="🛒 Einkauf" text="Wochen-Einkaufslisten (Woche A/B) mit Häkchen und Übernahme sind im Ernährungsplan aktiv. „Das fehlt noch“ mit Vorrats-Abzug + Packungsrundung folgt in Phase 5." ziel="ernaehrung" cta="Einkauf öffnen" />
-        )}
-        {ansicht === "vorrat" && (
-          <Platzhalter titel="📦 Vorrat" text="Vorratshaltung (was ist zu Hause) mit Mindestbestand, Ablauf und Transaktions-Historie — die Datenschicht steht (Phase 1), die Ansicht folgt in Phase 5." />
-        )}
-        {ansicht === "prep" && (
-          <Platzhalter titel="🧑‍🍳 Meal Prep" text="Der Meal-Prep-Rhythmus (So + Mi) mit Aufgabenblock läuft im Ernährungsplan. Sessions mit Timer/Etiketten/Vorrats-Update folgen in Phase 6." ziel="ernaehrung" cta="Meal Prep öffnen" />
-        )}
-        {ansicht === "fortschritt" && (
-          <Platzhalter titel="📈 Fortschritt" text="Gewicht, Wasser, Schlaf und Blutdruck kommen aus deinem Gesundheits-Bereich (eine Quelle der Wahrheit). Körpermaße, Fortschrittsfotos und Diagramme folgen in Phase 7." ziel="koerper" cta="Zu Körper & Gesundheit" />
-        )}
-        {ansicht === "training" && (
-          <Platzhalter titel="💪 Training" text="Kraft-Logs und Rechner laufen im RED Gym. Trainingspläne, Workouts und Volumen-Auswertung binden wir in Phase 8 direkt ein — ohne den Gym-Store zu doppeln." ziel="gym" cta="Zu RED Gym" />
-        )}
-        {ansicht === "settings" && (
-          <div style={{ display: "grid", gap: 10 }}>
-            <div className="wow-card" style={{ padding: 14, display: "grid", gap: 6 }}>
-              <strong style={{ fontSize: 14 }}>⚙️ Aktives Ziel</strong>
-              <div style={{ fontSize: 12.5, opacity: 0.85 }}>
-                {ziel.name}: <strong>{ziel.kcal} kcal</strong> · {ziel.proteinG} g Protein · {ziel.khG} g KH · {ziel.fettG} g Fett (Band {ziel.fettMinG}–{ziel.fettMaxG}) · {ziel.wasserZielMl} ml Wasser
-              </div>
-              <div style={{ fontSize: 11.5, opacity: 0.6 }}>Einheiten: {f.settings.einheitGewicht} / {f.settings.einheitVolumen}. Kalender-Übernahme: {f.settings.kalenderAuto ? "auto" : "manuell"}. KI-Freigabe: {f.settings.kiFreigabe ? "an" : "aus (Standard)"}.</div>
-              <div style={{ fontSize: 11.5, opacity: 0.6 }}>Ziele/Einheiten bearbeitbar ab Phase 3. Fitnessdaten sind lokal &amp; KI-tabu ohne ausdrückliche Freigabe.</div>
-            </div>
-            <div><button className="wow-btn" onClick={() => showToast("Einstellungen folgen in Phase 3 🏗️")}>Bearbeiten (folgt)</button></div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

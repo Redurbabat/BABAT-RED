@@ -1,10 +1,15 @@
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, spaceFromTab } from "./redOsSpaces";
+import { domainVonTab } from "../registry/navigationRegistry";
 
 export type RedRoute = {
   space: SpaceId;
   tab: TabId;
+  /** Optionale modulinterne Route, z. B. `["plan"]` bei RED Fitness. */
+  path?: string[];
 };
+
+export const RED_ROUTE_CHANGE_EVENT = "red-route-change";
 
 const VALID_SPACES: SpaceId[] = [
   "dashboard",
@@ -329,26 +334,60 @@ function isTabId(value: string | undefined): value is TabId {
   return !!value && VALID_TABS.includes(value as TabId);
 }
 
+function dekodierePfad(teile: readonly string[]): string[] | null {
+  const pfad: string[] = [];
+  for (const teil of teile) {
+    if (!teil) return null;
+    try {
+      const dekodiert = decodeURIComponent(teil);
+      if (!dekodiert || /[\u0000-\u001f\u007f]/u.test(dekodiert)) return null;
+      pfad.push(dekodiert);
+    } catch {
+      return null;
+    }
+  }
+  return pfad;
+}
+
 export function parseRedRoute(hash = window.location.hash): RedRoute | null {
   const raw = hash.replace(/^#\/?/, "").trim();
   if (!raw) return null;
 
-  const [spacePart, tabPart] = raw.split("/").filter(Boolean);
+  const [spacePart, tabPart, ...rest] = raw.split("/");
   if (isSpaceId(spacePart)) {
     const fallbackTab = getSpace(spacePart).tab;
     const tab = isTabId(tabPart) ? tabPart : fallbackTab;
-    return { space: spacePart, tab };
+    const path = isTabId(tabPart) ? dekodierePfad(rest) : [];
+    if (path === null) return null;
+    return {
+      // Ein Tab gehört immer zu genau einem kanonischen Space. Fremde Paare
+      // wie #/finance/fitness werden beim nächsten Write auf health korrigiert.
+      space: spaceFromTab(tab),
+      tab,
+      ...(path.length ? { path } : {}),
+    };
   }
 
   if (isTabId(spacePart)) {
-    return { space: spaceFromTab(spacePart), tab: spacePart };
+    const pathTeile = tabPart === undefined ? [] : [tabPart, ...rest];
+    const path = dekodierePfad(pathTeile);
+    if (path === null) return null;
+    return {
+      space: spaceFromTab(spacePart),
+      tab: spacePart,
+      ...(path.length ? { path } : {}),
+    };
   }
 
   return null;
 }
 
-export function routeForTab(tab: TabId): RedRoute {
-  return { space: spaceFromTab(tab), tab };
+export function routeForTab(tab: TabId, path: readonly string[] = []): RedRoute {
+  return {
+    space: spaceFromTab(tab),
+    tab,
+    ...(path.length ? { path: [...path] } : {}),
+  };
 }
 
 export function routeForSpace(space: SpaceId): RedRoute {
@@ -357,7 +396,25 @@ export function routeForSpace(space: SpaceId): RedRoute {
 
 export function routeHash(route: RedRoute): string {
   const spaceHome = getSpace(route.space).tab;
-  return route.tab === spaceHome ? `#/${route.space}` : `#/${route.space}/${route.tab}`;
+  const path = (route.path ?? []).map((segment) => {
+    if (!segment || /[\u0000-\u001f\u007f]/u.test(segment)) {
+      throw new Error("Ungültiges internes Routensegment.");
+    }
+    return encodeURIComponent(segment);
+  }).join("/");
+  if (!path && route.tab === spaceHome) return `#/${route.space}`;
+  return `#/${route.space}/${route.tab}${path ? `/${path}` : ""}`;
+}
+
+/** Erzwingt im Einzel-App-Modus dieselbe Domain und bewahrt interne Pfade. */
+export function routeImAppModus(
+  route: RedRoute,
+  aktiveApp: "alle" | TabId,
+): RedRoute {
+  if (aktiveApp === "alle") return route;
+  return domainVonTab(route.tab).id === domainVonTab(aktiveApp).id
+    ? route
+    : routeForTab(aktiveApp);
 }
 
 export function writeRoute(route: RedRoute, replace = false) {
@@ -369,4 +426,7 @@ export function writeRoute(route: RedRoute, replace = false) {
   } else {
     window.history.pushState(null, "", nextUrl);
   }
+  // pushState/replaceState lösen selbst kein popstate/hashchange aus.
+  // Dieses Ereignis hält App-Shell und modulinterne Router synchron.
+  window.dispatchEvent(new Event(RED_ROUTE_CHANGE_EVENT));
 }

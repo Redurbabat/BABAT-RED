@@ -7,11 +7,18 @@ import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { emit } from "../core/kernel";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { spaceFromTab } from "./redOsSpaces";
-import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
+import {
+  RED_ROUTE_CHANGE_EVENT,
+  parseRedRoute,
+  routeForSpace,
+  routeForTab,
+  routeHash,
+  routeImAppModus,
+  writeRoute,
+  type RedRoute,
+} from "./redOsRouter";
 import { getLook } from "../settings/redLook";
 import { getAktiveApp } from "../settings/appModus";
-import { domainVonTab } from "../registry/navigationRegistry";
 import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
@@ -20,61 +27,33 @@ import { markStart, messeEnde } from "./tabPerf";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 import { ViewLoader } from "../components/ViewLoader";
+import {
+  fitnessViewAusPfad,
+  fitnessViewMeta,
+} from "../apps/health/fitness/fitnessNavigation";
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
 
-function isTabId(value: string | null): value is TabId {
-  return !!value;
-}
-
-function isSpaceId(value: string | null): value is SpaceId {
-  return [
-    "dashboard",
-    "learning",
-    "finance",
-    "knowledge",
-    "documents",
-    "projects",
-    "health",
-    "alltag",
-    "atlas",
-    "council",
-    "settings",
-  ].includes(value ?? "");
-}
-
-// 🪟 App-Modus: ist eine Einzel-App aktiv (≠ "alle"), bleibt man in DEREN Bereich
-// (Domäne). Jedes Ziel aus einem ANDEREN Bereich (Route, ⌘K, Deep-Link, interne
-// navigate-Aufrufe) wird auf die aktive App zurückgebogen → „nur die Bereich sehen".
-// Bereichsinterne Views (z. B. Kalender-Monat) bleiben nutzbar.
-function erzwingeApp(zielTab: TabId): TabId {
-  const app = getAktiveApp();
-  if (app === "alle") return zielTab;
-  return domainVonTab(zielTab).id === domainVonTab(app).id ? zielTab : app;
+function leseStartRoute(): RedRoute {
+  const look = getLook();
+  let route: RedRoute;
+  if (look.startInWelt) {
+    route = routeForTab("wissensgraph");
+  } else {
+    const parsed = parseRedRoute();
+    const saved = localStorage.getItem(TAB_KEY) as TabId | null;
+    const savedRoute = saved ? parseRedRoute(`#/${saved}`) : null;
+    route = parsed ?? savedRoute ?? routeForTab("dashboard");
+  }
+  return routeImAppModus(route, getAktiveApp());
 }
 
 function App() {
-  const [tab, setTab] = useState<TabId>(() => {
-    // 🚀 „Start im Universum": jeder App-Start landet in der Wissenswelt.
-    // Muss VOR der Route geprüft werden — der Router schreibt bei jeder
-    // Navigation den Hash, ein Reload trägt also praktisch immer eine Route.
-    const start = getLook().startInWelt ? "wissensgraph" : (() => {
-      const route = parseRedRoute();
-      if (route) return route.tab;
-      const saved = localStorage.getItem(TAB_KEY);
-      return isTabId(saved) ? saved : "dashboard";
-    })();
-    return erzwingeApp(start);
-  });
-  const [space, setSpace] = useState<SpaceId>(() => {
-    if (getAktiveApp() !== "alle") return spaceFromTab(tab); // 🪟 App-Modus: Space zum (erzwungenen) Tab
-    if (getLook().startInWelt) return spaceFromTab(tab); // 🚀 Space passend zur Wissenswelt
-    const route = parseRedRoute();
-    if (route) return route.space;
-    const saved = localStorage.getItem(SPACE_KEY);
-    return isSpaceId(saved) ? saved : spaceFromTab(tab);
-  });
+  const [initialRoute] = useState<RedRoute>(leseStartRoute);
+  const [tab, setTab] = useState<TabId>(initialRoute.tab);
+  const [space, setSpace] = useState<SpaceId>(initialRoute.space);
+  const [routePath, setRoutePath] = useState<string[]>(initialRoute.path ?? []);
   const { message, showToast } = useToast();
 
   useEffect(() => {
@@ -82,7 +61,9 @@ function App() {
     // aus dem Start-Bundle (Audit D2); Theme sofort (kein Flackern).
     // Perf (Lighthouse-Welle): CreatorService zieht computeHome/LifeScore/Wissen —
     // lazy laden, das eigene Theme greift Millisekunden später (Boot-Pfad bleibt schlank).
-    void import("../apps/ai/creator/CreatorService").then((m) => m.wendeAktivesThemeAn(dbStore.getSnapshot()));
+    void import("../apps/ai/creator/CreatorService")
+      .then((m) => m.wendeAktivesThemeAn(dbStore.getSnapshot()))
+      .catch(() => {});
     wendePaletteAn(lesePalette(dbStore.getSnapshot()));
     import("../apps/ai/agenten/services/AutomationService")
       .then((m) => dbStore.update(m.dailyBrainUpdate()))
@@ -106,61 +87,91 @@ function App() {
   }, [tab]);
 
   useEffect(() => {
-    const route = parseRedRoute();
-    if (!route || getLook().startInWelt) {
-      // ohne Route ODER „Start im Universum": URL an den Start-Tab angleichen
-      writeRoute({ space, tab }, true);
-    }
-
-    const onRouteChange = () => {
-      const next = parseRedRoute();
-      if (!next) return;
-      const zielTab = erzwingeApp(next.tab); // 🪟 App-Modus-Wächter (auch bei hashchange/Deep-Link)
-      if (zielTab !== next.tab) { writeRoute(routeForTab(zielTab), true); setSpace(spaceFromTab(zielTab)); setTab(zielTab); return; }
+    const uebernehmeRoute = (requested: RedRoute) => {
+      const next = routeImAppModus(requested, getAktiveApp());
+      // Normalisiert sowohl App-Modus-Fremdrouten als auch falsche Space/Tab-
+      // Paare, ohne einen zusätzlichen History-Eintrag anzulegen.
+      if (routeHash(next) !== window.location.hash) {
+        writeRoute(next, true);
+        return;
+      }
       setSpace(next.space);
       setTab(next.tab);
+      const path = next.path ?? [];
+      setRoutePath((aktuell) => (
+        aktuell.length === path.length && aktuell.every((teil, i) => teil === path[i])
+          ? aktuell
+          : [...path]
+      ));
+    };
+
+    const onRouteChange = () => {
+      const requested = parseRedRoute();
+      if (requested) uebernehmeRoute(requested);
     };
 
     window.addEventListener("hashchange", onRouteChange);
     window.addEventListener("popstate", onRouteChange);
+    window.addEventListener(RED_ROUTE_CHANGE_EVENT, onRouteChange);
+
+    const requested = getLook().startInWelt
+      ? initialRoute
+      : (parseRedRoute() ?? initialRoute);
+    uebernehmeRoute(requested);
+
     return () => {
       window.removeEventListener("hashchange", onRouteChange);
       window.removeEventListener("popstate", onRouteChange);
+      window.removeEventListener(RED_ROUTE_CHANGE_EVENT, onRouteChange);
     };
-    // Bewusst nur beim Mount: initiale Route einmal schreiben + Listener einmal
-    // registrieren. space/tab als Deps würden bei jeder Navigation doppelte
-    // History-Einträge erzeugen.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialRoute]);
 
   useEffect(() => {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
     merkeTabBesuch(tab); // 🕘 „Zuletzt besucht"-Widget
     messeEnde(); // ⏱ Umschaltzeit je Bereich (Team Control #48)
-    const meta = alleTabsMitMeta()[tab]; // 🪟 Fenstertitel je Tab (500er #42)
-    document.title = meta ? `RED · ${meta.label}` : "BABAT RED";
   }, [tab, space]);
+
+  useEffect(() => {
+    const meta = alleTabsMitMeta()[tab]; // 🪟 Fenstertitel je Tab (500er #42)
+    if (!meta) {
+      document.title = "BABAT RED";
+      return;
+    }
+    if (tab === "fitness") {
+      const view = fitnessViewAusPfad(routePath).view;
+      document.title = `RED · ${meta.label} · ${fitnessViewMeta(view).label}`;
+      return;
+    }
+    document.title = `RED · ${meta.label}`;
+  }, [routePath, tab]);
 
   // ⚡ Automation Engine (Wenn→Dann) einmalig starten — statisch importiert,
   // damit der Handler VOR dem Daily Brain Update registriert ist.
   // Perf: RegelService (→ Vorschlag→Kalender/Home) erst NACH dem Boot laden.
-  useEffect(() => { void import("../apps/ai/autopilot/RegelService").then((m) => m.starteAutomation()); }, []);
+  useEffect(() => {
+    void import("../apps/ai/autopilot/RegelService")
+      .then((m) => m.starteAutomation())
+      .catch(() => {});
+  }, []);
 
   const navigate = (nextTab: TabId) => {
-    const next = routeForTab(erzwingeApp(nextTab)); // 🪟 App-Modus-Wächter
+    const next = routeImAppModus(routeForTab(nextTab), getAktiveApp());
     markStart(next.tab); // ⏱ #48
     setTab(next.tab);
     setSpace(next.space);
+    setRoutePath(next.path ?? []);
     writeRoute(next);
     emit("tab.gewechselt", next.tab);
   };
 
   const changeSpace = (nextSpace: SpaceId) => {
-    const next = routeForSpace(nextSpace);
+    const next = routeImAppModus(routeForSpace(nextSpace), getAktiveApp());
     markStart(next.tab); // ⏱ #48
     setSpace(next.space);
     setTab(next.tab);
+    setRoutePath(next.path ?? []);
     writeRoute(next);
   };
 

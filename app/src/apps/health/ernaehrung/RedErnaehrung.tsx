@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
@@ -10,15 +10,57 @@ import {
 import {
   mahlzeitenInKalender, neueKalenderTage, einkaufAufListe, neueEinkauf, geaenderteEinkauf, rezepteUebernehmen, neueRezepte,
 } from "./services/ErnaehrungBridge";
+import {
+  ernaehrungAnsichtAusPfad,
+  type ErnaehrungAnsicht,
+} from "./services/ErnaehrungNavigation";
+import {
+  RED_ROUTE_CHANGE_EVENT,
+  parseRedRoute,
+  routeForTab,
+  routeHash,
+  writeRoute,
+} from "../../../app/redOsRouter";
 
 const AKZENT = "#dd7f6e";
-type Ansicht = "heute" | "woche" | "alle" | "rezepte" | "einkauf" | "prep";
 const POS_ICON: Record<string, string> = { "Frühstück": "🥣", "Lunch": "🍚", "Dinner": "🍽", "Snack": "🍫", "Makro-Finisher": "🎯" };
 const WOCHENTAG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
 export function RedErnaehrung({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
-  const [ansicht, setAnsicht] = useState<Ansicht>("heute");
+  const [ansicht, setAnsicht] = useState<ErnaehrungAnsicht>(() => {
+    const route = parseRedRoute();
+    return route?.tab === "ernaehrung"
+      ? ernaehrungAnsichtAusPfad(route.path).ansicht
+      : "heute";
+  });
+
+  useEffect(() => {
+    const synchronisiere = () => {
+      const route = parseRedRoute();
+      if (route?.tab !== "ernaehrung") return;
+      const aufloesung = ernaehrungAnsichtAusPfad(route.path);
+      setAnsicht(aufloesung.ansicht);
+      const canonical = routeForTab("ernaehrung", [aufloesung.ansicht]);
+      if (!aufloesung.kanonisch || routeHash(route) !== routeHash(canonical)) {
+        writeRoute(canonical, true);
+      }
+    };
+    window.addEventListener("hashchange", synchronisiere);
+    window.addEventListener("popstate", synchronisiere);
+    window.addEventListener(RED_ROUTE_CHANGE_EVENT, synchronisiere);
+    synchronisiere();
+    return () => {
+      window.removeEventListener("hashchange", synchronisiere);
+      window.removeEventListener("popstate", synchronisiere);
+      window.removeEventListener(RED_ROUTE_CHANGE_EVENT, synchronisiere);
+    };
+  }, []);
+
+  const waehleAnsicht = (naechste: ErnaehrungAnsicht) => {
+    setAnsicht(naechste);
+    writeRoute(routeForTab("ernaehrung", [naechste]));
+  };
 
   const heuteDatum = heute();
   const inPlan = imPlan(heuteDatum);
@@ -105,8 +147,8 @@ export function RedErnaehrung({ showToast, onNavigate }: { showToast: (m: string
         </div>
 
         <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
-          {([["heute", "🎯 Heute"], ["woche", "📆 Woche"], ["alle", "🗓 Alle Tage"], ["rezepte", "🍳 Rezepte"], ["einkauf", "🛒 Einkauf"], ["prep", "🧑‍🍳 Meal Prep"]] as [Ansicht, string][]).map(([a, l]) => (
-            <button key={a} onClick={() => setAnsicht(a)} aria-pressed={ansicht === a} style={chip(ansicht === a)}>{l}</button>
+          {([["heute", "🎯 Heute"], ["woche", "📆 Woche"], ["alle", "🗓 Alle Tage"], ["rezepte", "🍳 Rezepte"], ["einkauf", "🛒 Einkauf"], ["prep", "🧑‍🍳 Meal Prep"]] as [ErnaehrungAnsicht, string][]).map(([a, l]) => (
+            <button key={a} onClick={() => waehleAnsicht(a)} aria-pressed={ansicht === a} style={chip(ansicht === a)}>{l}</button>
           ))}
         </div>
 

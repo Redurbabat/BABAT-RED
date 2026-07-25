@@ -1,0 +1,500 @@
+.red-fitness {
+  --fitness-accent: var(--active-accent, var(--accent-c));
+  position: relative;
+  width: min(100%, 980px);
+  min-width: 0;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 2px 0 30px;
+  color: var(--text-c);
+}
+
+.red-fitness-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--fitness-accent) 24%, var(--border-c));
+  border-radius: 18px;
+  background:
+    linear-gradient(125deg, color-mix(in srgb, var(--fitness-accent) 12%, transparent), transparent 58%),
+    color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow: 0 22px 70px -48px color-mix(in srgb, var(--fitness-accent) 75%, transparent);
+}
+
+.red-fitness-hero h1,
+.red-fitness-card h2,
+.red-fitness-more-dialog h2 {
+  margin: 0;
+}
+
+.red-fitness-hero h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: -0.035em;
+}
+
+.red-fitness-hero > div > p:last-child {
+  max-width: 640px;
+  margin: 6px 0 0;
+  color: var(--muted-c);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.red-fitness-eyebrow {
+  margin: 0 0 5px;
+  color: var(--fitness-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.red-fitness-current,
+.red-fitness-goal-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid color-mix(in srgb, var(--fitness-accent) 38%, transparent);
+  border-radius: 999px;
+  color: var(--fitness-accent);
+  background: color-mix(in srgb, var(--fitness-accent) 11%, transparent);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.red-fitness-desktop-nav {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--fitness-accent) 16%, var(--border-c));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  scrollbar-width: thin;
+}
+
+.red-fitness-desktop-nav button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted-c);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.red-fitness-desktop-nav button[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--fitness-accent) 34%, transparent);
+  color: var(--text-c);
+  background: color-mix(in srgb, var(--fitness-accent) 12%, transparent);
+  box-shadow: inset 0 -2px var(--fitness-accent);
+}
+
+.red-fitness-view {
+  min-width: 0;
+  outline: none;
+}
+
+.red-fitness-view:focus-visible {
+  border-radius: 16px;
+  outline: 2px solid var(--fitness-accent);
+  outline-offset: 4px;
+}
+
+.red-fitness-view-grid {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.red-fitness-card {
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 20px);
+  border-color: color-mix(in srgb, var(--fitness-accent) 16%, var(--border-c));
+}
+
+.red-fitness-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.red-fitness-card h2 {
+  font-size: 18px;
+}
+
+.red-fitness-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.red-fitness-macro {
+  min-width: 0;
+}
+
+.red-fitness-macro-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--muted-c);
+  font-size: 12px;
+}
+
+.red-fitness-macro-label span:last-child {
+  color: var(--text-c);
+  text-align: right;
+}
+
+.red-fitness-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-c) 9%, transparent);
+}
+
+.red-fitness-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fitness-accent) 72%, white), var(--fitness-accent));
+  transition: width 220ms ease;
+}
+
+.red-fitness-note {
+  margin: 14px 0 0;
+  color: var(--muted-c);
+  font-size: 11.5px;
+}
+
+.red-fitness-signal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.red-fitness-signal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.red-fitness-signal > span {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--fitness-accent) 12%, transparent);
+  font-size: 20px;
+}
+
+.red-fitness-signal div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.red-fitness-signal small {
+  color: var(--muted-c);
+}
+
+.red-fitness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.red-fitness-actions .wow-btn,
+.red-fitness-empty .wow-btn,
+.red-fitness-card > .wow-btn {
+  min-height: 44px;
+}
+
+.red-fitness-empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 210px;
+}
+
+.red-fitness-empty-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--fitness-accent) 13%, transparent);
+  font-size: 30px;
+}
+
+.red-fitness-empty p:not(.red-fitness-eyebrow) {
+  max-width: 620px;
+  margin: 8px 0 0;
+  color: var(--muted-c);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.red-fitness-settings-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.red-fitness-settings-list div {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fitness-accent) 7%, transparent);
+}
+
+.red-fitness-settings-list dt {
+  color: var(--muted-c);
+  font-size: 10.5px;
+}
+
+.red-fitness-settings-list dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.red-fitness-disclaimer {
+  border-left: 3px solid var(--fitness-accent);
+}
+
+.red-fitness-disclaimer p {
+  margin: 6px 0 0;
+  color: var(--muted-c);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.red-fitness-mobile-nav,
+.red-fitness-more-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .red-fitness {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-os-shell[data-app-modus] .red-fitness {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-fitness-hero {
+    align-items: flex-start;
+  }
+
+  .red-fitness-current {
+    display: none;
+  }
+
+  .red-fitness-desktop-nav {
+    display: none;
+  }
+
+  .red-fitness-macro-grid,
+  .red-fitness-signal-grid,
+  .red-fitness-settings-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .red-fitness-card-heading,
+  .red-fitness-empty {
+    align-items: flex-start;
+  }
+
+  .red-fitness-empty {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .red-fitness-empty .wow-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .red-fitness-mobile-nav {
+    position: fixed;
+    right: 10px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px;
+    border: 1px solid color-mix(in srgb, var(--fitness-accent) 30%, var(--border-c));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(18px);
+  }
+
+  .red-os-shell[data-app-modus] .red-fitness-mobile-nav {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-fitness-mobile-nav button {
+    display: grid;
+    min-width: 0;
+    min-height: 50px;
+    place-items: center;
+    gap: 2px;
+    padding: 4px 1px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--muted-c);
+    background: transparent;
+  }
+
+  .red-fitness-mobile-nav button[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--fitness-accent) 35%, transparent);
+    color: var(--text-c);
+    background: color-mix(in srgb, var(--fitness-accent) 12%, transparent);
+  }
+
+  .red-fitness-mobile-nav button > span {
+    min-height: 20px;
+    color: var(--fitness-accent);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .red-fitness-mobile-nav small {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .red-fitness-more-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: flex;
+    align-items: flex-end;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  .red-fitness-more-dialog {
+    width: min(100%, 560px);
+    max-height: min(76vh, 620px);
+    margin: 0 auto;
+    padding: 16px;
+    overflow-y: auto;
+    border: 1px solid color-mix(in srgb, var(--fitness-accent) 34%, var(--border-c));
+    border-radius: 20px;
+    background: var(--panel);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
+  }
+
+  .red-fitness-more-dialog > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .red-fitness-dialog-close {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 24px;
+  }
+
+  .red-fitness-more-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .red-fitness-more-grid button {
+    display: grid;
+    min-width: 0;
+    min-height: 88px;
+    justify-items: start;
+    gap: 3px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--fitness-accent) 16%, var(--border-c));
+    border-radius: 12px;
+    color: var(--text-c);
+    background: color-mix(in srgb, var(--fitness-accent) 6%, transparent);
+    text-align: left;
+  }
+
+  .red-fitness-more-grid button[aria-current="page"] {
+    border-color: var(--fitness-accent);
+    box-shadow: inset 3px 0 var(--fitness-accent);
+  }
+
+  .red-fitness-more-grid button > span {
+    font-size: 20px;
+  }
+
+  .red-fitness-more-grid button > small {
+    overflow: hidden;
+    color: var(--muted-c);
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 390px) {
+  .red-fitness-hero,
+  .red-fitness-card {
+    padding: 14px;
+  }
+
+  .red-fitness-more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-fitness-progress > span {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .red-fitness-desktop-nav button[aria-selected="true"],
+  .red-fitness-mobile-nav button[aria-current="page"],
+  .red-fitness-more-grid button[aria-current="page"] {
+    border-color: Highlight;
+  }
+}
