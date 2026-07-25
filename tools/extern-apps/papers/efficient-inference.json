@@ -1,0 +1,2021 @@
+[
+  {
+    "id": "gptq-accurate-post-training-quantization",
+    "type": "conference-paper",
+    "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+    "authors": [
+      "Elias Frantar",
+      "Saleh Ashkboos",
+      "Torsten Hoefler",
+      "Dan Alistarh"
+    ],
+    "year": 2023,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2210.17323",
+    "url": "https://arxiv.org/abs/2210.17323",
+    "abstract": "Generative Pre-trained Transformer models, known as GPT or OPT, set themselves apart through breakthrough performance across complex language modelling tasks, but also by their extremely high computational and storage costs. Specifically, due to their massive size, even inference for large, highly-accurate GPT models may require multiple performant GPUs, which limits the usability of such models. While there is emerging work on relieving this pressure via model compression, the applicability and performance of existing compression techniques is limited by the scale and complexity of GPT models. In this paper, we address this challenge, and propose GPTQ, a new one-shot weight quantization method based on approximate second-order information, that is both highly-accurate and highly-efficient. Specifically, GPTQ can quantize GPT models with 175 billion parameters in approximately four GPU hours, reducing the bitwidth down to 3 or 4 bits per weight, with negligible accuracy degradation relative to the uncompressed baseline. Our method more than doubles the compression gains relative to previously-proposed one-shot quantization methods, preserving accuracy, allowing us for the first time to execute an 175 billion-parameter model inside a single GPU for generative inference. Moreover, we also show that our method can still provide reasonable accuracy in the extreme quantization regime, in which weights are quantized to 2-bit or even ternary quantization levels. We show experimentally that these improvements can be leveraged for end-to-end inference speedups over FP16, of around 3.25x when using high-end GPUs (NVIDIA A100) and 4.5x when using more cost-effective ones (NVIDIA A6000).",
+    "tags": [
+      "quantization",
+      "post-training quantization",
+      "INT4",
+      "INT3",
+      "model compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-12T10:30:00.000Z"
+  },
+  {
+    "id": "awq-activation-aware-weight-quantization",
+    "type": "conference-paper",
+    "title": "AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration",
+    "authors": [
+      "Ji Lin",
+      "Jiaming Tang",
+      "Haotian Tang",
+      "Shang Yang",
+      "Wei-Ming Chen",
+      "Wei-Chen Wang",
+      "Guangxuan Xiao",
+      "Xingyu Dang",
+      "Chuang Gan",
+      "Song Han"
+    ],
+    "year": 2024,
+    "venue": "Proceedings of Machine Learning and Systems",
+    "volume": "6",
+    "issue": "",
+    "pages": "87-100",
+    "identifier": "arXiv:2306.00978",
+    "url": "https://arxiv.org/abs/2306.00978",
+    "abstract": "Large language models (LLMs) have shown excellent performance on various tasks, but the astronomical model size raises the hardware barrier for serving (memory size) and slows down token generation (memory bandwidth). In this paper, we propose Activation-aware Weight Quantization (AWQ), a hardware-friendly approach for LLM low-bit weight-only quantization. Our method is based on the observation that weights are not equally important: protecting only 1% of salient weights can greatly reduce quantization error. We then propose to search for the optimal per-channel scaling that protects the salient weights by observing the activation, not weights. AWQ does not rely on any backpropagation or reconstruction, so it can well preserve LLMs' generalization ability on different domains and modalities, without overfitting to the calibration set. AWQ outperforms existing work on various language modeling and domain-specific benchmarks. Thanks to better generalization, it achieves excellent quantization performance for instruction-tuned LMs and, for the first time, multi-modal LMs. Alongside AWQ, we implement an efficient and flexible inference framework tailored for LLMs on the edge, offering more than 3x speedup over the Huggingface FP16 implementation on both desktop and mobile GPUs. It also democratizes the deployment of the 70B Llama-2 model on mobile GPU (NVIDIA Jetson Orin 64GB).",
+    "tags": [
+      "quantization",
+      "INT4",
+      "INT3",
+      "weight-only quantization",
+      "edge deployment"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-22T14:15:00.000Z"
+  },
+  {
+    "id": "llm-int8-matrix-multiplication-transformers",
+    "type": "conference-paper",
+    "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+    "authors": [
+      "Tim Dettmers",
+      "Mike Lewis",
+      "Younes Belkada",
+      "Luke Zettlemoyer"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "30318-30332",
+    "identifier": "arXiv:2208.07339",
+    "url": "https://arxiv.org/abs/2208.07339",
+    "abstract": "Large language models have been dominant in NLP after they demonstrated their ability to be few-shot learners. However, their trillion-parameter scale makes them difficult and expensive to use. We develop a procedure for Int8 matrix multiplication for feed-forward and attention projection layers in transformers, which halves the number of devices needed for inference and does not degrade predictive performance. To deal with the prominent outliers problem in activations, we develop a vector-wise quantization scheme, which significantly reduces quantization error. We are able to infer very large models, such as 175B parameter OPT-175B, on a single server with 8 consumer 48GB GPUs. For such models, our Int8 MatMul approach produces results that are very similar to the full-precision baseline.",
+    "tags": [
+      "quantization",
+      "INT8",
+      "matrix multiplication",
+      "outliers",
+      "inference"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-18T09:45:00.000Z"
+  },
+  {
+    "id": "qlora-efficient-finetuning-quantized-llms",
+    "type": "preprint",
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "authors": [
+      "Tim Dettmers",
+      "Artidoro Pagnoni",
+      "Ari Holtzman",
+      "Luke Zettlemoyer"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.14314",
+    "url": "https://arxiv.org/abs/2305.14314",
+    "abstract": "We present QLoRA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters (LoRA). Our best model family, which we name Guanaco, outperforms all previous openly released models on the Vicuna benchmark, reaching 99.3% of the performance level of ChatGPT while only requiring 24 hours of finetuning on a single GPU. QLoRA introduces a number of innovations to save memory without sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights; (b) double quantization to reduce the average memory footprint by quantizing the quantization constants; and (c) paged optimizers to manage memory spikes. We use QLoRA to finetune more than 1,000 models, providing a detailed analysis of instruction following and chatbot performance across 8 instruction datasets, multiple model types (LLaMA, T5), and model scales that would be infeasible to run with regular finetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA finetuning on a small high-quality dataset leads to state-of-the-art results, even when using smaller models than the previous SoTA. We provide a detailed analysis of chatbot performance based on both human and GPT-4 evaluations showing that GPT-4 evaluations are a cheap and reasonable alternative to human evaluation. Furthermore, we find that current chatbot benchmarks are not trustworthy to accurately evaluate the performance levels of chatbots.",
+    "tags": [
+      "quantization",
+      "LoRA",
+      "4-bit",
+      "finetuning",
+      "parameter-efficient"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-05-30T16:20:00.000Z"
+  },
+  {
+    "id": "lora-low-rank-adaptation",
+    "type": "conference-paper",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": [
+      "Edward J. Hu",
+      "Yelong Shen",
+      "Phillip Wallis",
+      "Zeyuan Allen-Zhu",
+      "Yuanzhi Li",
+      "Shean Wang",
+      "Lu Wang",
+      "Weizhu Chen"
+    ],
+    "year": 2022,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2106.09685",
+    "url": "https://arxiv.org/abs/2106.09685",
+    "abstract": "An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using GPT-3 175B as an example -- deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of LoRA.",
+    "tags": [
+      "parameter-efficient finetuning",
+      "low-rank adaptation",
+      "transfer learning",
+      "transformers"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-05T11:00:00.000Z"
+  },
+  {
+    "id": "smoothquant-post-training-quantization",
+    "type": "conference-paper",
+    "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
+    "authors": [
+      "Guangxuan Xiao",
+      "Ji Lin",
+      "Mickael Seznec",
+      "Hao Wu",
+      "Julien Demouth",
+      "Song Han"
+    ],
+    "year": 2023,
+    "venue": "ICML",
+    "volume": "202",
+    "issue": "",
+    "pages": "38087-38099",
+    "identifier": "arXiv:2211.10438",
+    "url": "https://arxiv.org/abs/2211.10438",
+    "abstract": "Large language models (LLMs) show excellent performance but are compute- and memory-intensive. Quantization can reduce memory and accelerate inference. However, existing methods cannot maintain accuracy and hardware efficiency at the same time. We propose SmoothQuant, a training-free, accuracy-preserving, and general-purpose post-training quantization (PTQ) solution to enable 8-bit weight, 8-bit activation (W8A8) quantization for LLMs. Based on the fact that weights are easy to quantize while activations are not, SmoothQuant smooths the activation outliers by offline migrating the quantization difficulty from activations to weights with a mathematically equivalent transformation. SmoothQuant enables an INT8 quantization of both weights and activations for all the matrix multiplications in LLMs, including OPT, BLOOM, GLM, MT-NLG, Llama-1/2, Falcon, Mistral, and Mixtral models. We demonstrate up to 1.56x speedup and 2x memory reduction for LLMs with negligible loss in accuracy. SmoothQuant enables serving 530B LLM within a single node. Our work offers a turn-key solution that reduces hardware costs and democratizes LLMs.",
+    "tags": [
+      "quantization",
+      "INT8",
+      "post-training quantization",
+      "activation outliers",
+      "W8A8"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-10T08:30:00.000Z"
+  },
+  {
+    "id": "flashattention-fast-memory-efficient-attention",
+    "type": "conference-paper",
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "authors": [
+      "Tri Dao",
+      "Daniel Y. Fu",
+      "Stefano Ermon",
+      "Atri Rudra",
+      "Christopher Re"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "16344-16359",
+    "identifier": "arXiv:2205.14135",
+    "url": "https://arxiv.org/abs/2205.14135",
+    "abstract": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have sought to reduce this complexity, but often do not achieve wall-clock speedup. We aim to understand the trade-off between memory, speedup, and exactness in attention. We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM. Specifically, FlashAttention uses tiling to split the input into small blocks and make several passes over input blocks, and applies online softmax to enable rescaling of the output and reduce memory usage. We also extend FlashAttention to block-sparse attention. FlashAttention is faster than existing approximate attention methods, and uses less memory than the baseline PyTorch implementation. We train BERT-large 15% faster than the HuggingFace baseline, and train GPT2 3x faster than the baseline. FlashAttention sets a new record for single-GPU training speed: 225 TFLOPs/s on A100, a 40% improvement over the prior art.",
+    "tags": [
+      "attention",
+      "memory efficiency",
+      "GPU",
+      "tiling",
+      "IO-awareness"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-25T13:45:00.000Z"
+  },
+  {
+    "id": "flashattention-2-faster-attention",
+    "type": "preprint",
+    "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+    "authors": [
+      "Tri Dao"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2307.08691",
+    "url": "https://arxiv.org/abs/2307.08691",
+    "abstract": "FlashAttention yields significant memory saving and speedup on attention, but it has low GPU utilization due to suboptimal work partitioning between different thread blocks and warps on the GPU, causing either low occupancy or unnecessary shared memory reads/writes. We propose FlashAttention-2, with better work partitioning to address these issues. In particular, we (1) tweak the algorithm to reduce the number of non-matmul FLOPs (2) parallelize the attention computation, even for a single head, across different thread blocks to increase occupancy, and (3) within each thread block, distribute the work between warps to reduce communication through shared memory. These yield around 2x speedup over FlashAttention, reaching up to 230 TFLOPs/s on A100. We empirically validate that when used end-to-end to train GPT-style models, FlashAttention-2 reaches training speedup of up to 1.3x over FlashAttention.",
+    "tags": [
+      "attention",
+      "GPU",
+      "parallelism",
+      "memory efficiency",
+      "speedup"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-01T15:10:00.000Z"
+  },
+  {
+    "id": "speculative-decoding-fast-inference",
+    "type": "conference-paper",
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "authors": [
+      "Yaniv Leviathan",
+      "Matan Kalman",
+      "Yossi Matias"
+    ],
+    "year": 2023,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "19274-19286",
+    "identifier": "arXiv:2211.17192",
+    "url": "https://arxiv.org/abs/2211.17192",
+    "abstract": "Inference from large autoregressive models like Transformers is slow - decoding K tokens takes K serial runs of the model. In this work we introduce speculative decoding - an algorithm to sample from autoregressive models faster without any changes to the outputs, by computing several tokens in parallel. At the heart of our approach lie the observations that (1) hard language-modeling tasks often include easier subtasks that can be approximated well by more efficient models, and (2) using speculative execution and a novel sampling method, we can make exact decoding from the large models faster, by running them in parallel on the outputs of the approximation models, potentially generating several tokens concurrently, and without changing the distribution. Our method can accelerate existing off-the-shelf models without retraining or architecture changes. We demonstrate it on T5-XXL and show a 2X-3X acceleration compared to the standard T5X implementation, with identical outputs.",
+    "tags": [
+      "speculative decoding",
+      "inference acceleration",
+      "autoregressive models",
+      "sampling"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-05T10:20:00.000Z"
+  },
+  {
+    "id": "vllm-pagedattention",
+    "type": "conference-paper",
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "authors": [
+      "Woosuk Kwon",
+      "Zhuohan Li",
+      "Siyuan Zhuang",
+      "Ying Sheng",
+      "Lianmin Zheng",
+      "Cody Hao Yu",
+      "Joseph E. Gonzalez",
+      "Hao Zhang",
+      "Ion Stoica"
+    ],
+    "year": 2023,
+    "venue": "SOSP",
+    "volume": "",
+    "issue": "",
+    "pages": "611-626",
+    "identifier": "arXiv:2309.06180",
+    "url": "https://arxiv.org/abs/2309.06180",
+    "abstract": "High throughput serving of large language models (LLMs) requires batching sufficiently many requests at a time. However, existing systems struggle because the key-value cache (KV cache) memory for each request is huge and grows and shrinks dynamically. When managed inefficiently, this memory can be significantly wasted by fragmentation and redundant duplication, limiting the batch size. To address this problem, we propose PagedAttention, an attention algorithm inspired by the classical virtual memory and paging techniques in operating systems. On top of it, we build vLLM, an LLM serving system that achieves (1) near-zero waste in KV cache memory and (2) flexible sharing of KV cache within and across requests to further reduce memory usage. Our evaluations show that vLLM improves the throughput of popular LLMs by 2-4x with the same level of latency compared to the state-of-the-art systems, such as FasterTransformer and Orca. The improvement is more pronounced with longer sequences, larger models, and more complex decoding algorithms.",
+    "tags": [
+      "KV cache",
+      "memory management",
+      "serving system",
+      "attention",
+      "paging"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-20T09:00:00.000Z"
+  },
+  {
+    "id": "orca-distributed-serving-system",
+    "type": "conference-paper",
+    "title": "Orca: A Distributed Serving System for Transformer-Based Generative Models",
+    "authors": [
+      "Gyeong-In Yu",
+      "Joo Seong Jeong",
+      "Geon-Woo Kim",
+      "Soojeong Kim",
+      "Byung-Gon Chun"
+    ],
+    "year": 2022,
+    "venue": "OSDI",
+    "volume": "",
+    "issue": "",
+    "pages": "521-538",
+    "identifier": "DOI:10.5555/3603567.3603583",
+    "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+    "abstract": "Large-scale Transformer-based models trained for generation tasks (e.g., GPT-3) have recently attracted huge interest, emphasizing the need for system support for serving models in this family. Since these models generate a next token in an autoregressive manner, one has to run the model multiple times to process an inference request where each iteration of the model generates a single output token for the request. However, existing systems for inference serving do not perform well on this type of workload that has a multi-iteration characteristic, due to their inflexible scheduling mechanism that cannot change the current batch of requests being processed; requests that have finished earlier than other requests in a batch cannot return to the client, while newly arrived requests have to wait until the current batch completely finishes. In this paper, we propose iteration-level scheduling, a new scheduling mechanism that schedules execution at the granularity of iteration (instead of request) where the scheduler invokes the execution engine to run only a single iteration of the model on the batch. In addition, to apply batching and iteration-level scheduling to a Transformer model at the same time, we suggest selective batching, which applies batching only to a selected set of operations. Based on these two techniques, we have implemented a distributed serving system called ORCA, with additional designs for scalability to models with hundreds of billions of parameters. Our evaluation on a GPT-3 175B model shows that ORCA can significantly outperform NVIDIA FasterTransformer in terms of both latency and throughput: 36.9x throughput improvement at the same level of latency.",
+    "tags": [
+      "serving system",
+      "continuous batching",
+      "iteration-level scheduling",
+      "distributed inference"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-15T14:30:00.000Z"
+  },
+  {
+    "id": "spqr-sparse-quantized-representation",
+    "type": "preprint",
+    "title": "SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression",
+    "authors": [
+      "Tim Dettmers",
+      "Ruslan Svirschevski",
+      "Vage Egiazarian",
+      "Denis Kuznedelev",
+      "Elias Frantar",
+      "Saleh Ashkboos",
+      "Alexander Borzunov",
+      "Torsten Hoefler",
+      "Dan Alistarh"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2306.03078",
+    "url": "https://arxiv.org/abs/2306.03078",
+    "abstract": "Recent advances in large language model (LLM) pretraining have led to high-quality LLMs with impressive abilities. By compressing such LLMs via quantization to 3-4 bits per parameter, they can fit into memory-limited devices such as laptops and mobile phones, enabling personalized use. However, quantization down to 3-4 bits per parameter usually leads to moderate-to-high accuracy losses, especially for smaller models in the 1-10B parameter range, which are well-suited for edge deployments. To address this accuracy issue, we introduce the Sparse-Quantized Representation (SpQR), a new compressed format and quantization technique which enables for the first time near-lossless compression of LLMs across model scales, while reaching similar compression levels to previous methods. SpQR works by identifying and isolating outlier weights, which cause particularly-large quantization errors, and storing them in higher precision, while compressing all other weights to 3-4 bits, and achieves relative accuracy losses of less than 1% in perplexity for highly-accurate LLaMA and Falcon LLMs. This makes it possible to run 33B parameter LLM on a single 24 GB consumer GPU without any performance degradation at 15% speedup thus making powerful LLMs available to consumer without any downsides. SpQR comes with efficient algorithms for both encoding weights into its format, as well as decoding them efficiently at runtime.",
+    "tags": [
+      "quantization",
+      "sparsity",
+      "outlier weights",
+      "compression",
+      "edge deployment"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-01T11:30:00.000Z"
+  },
+  {
+    "id": "squeezellm-dense-sparse-quantization",
+    "type": "preprint",
+    "title": "SqueezeLLM: Dense-and-Sparse Quantization",
+    "authors": [
+      "Sehoon Kim",
+      "Coleman Hooper",
+      "Amir Gholami",
+      "Zhen Dong",
+      "Xiuyu Li",
+      "Sheng Shen",
+      "Michael W. Mahoney",
+      "Kurt Keutzer"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2306.07629",
+    "url": "https://arxiv.org/abs/2306.07629",
+    "abstract": "Generative Large Language Models (LLMs) have demonstrated remarkable results for a wide range of tasks. However, deploying these models for inference has been a significant challenge due to their unprecedented resource requirements. This has forced existing deployment frameworks to use multi-GPU inference pipelines, which are often complex and costly, or to use smaller and less performant models. In this work, we demonstrate that the main bottleneck for generative inference with LLMs is memory bandwidth, rather than compute, specifically for single batch inference. While quantization has emerged as a promising solution by representing weights with reduced precision, previous efforts have often resulted in notable performance degradation. To address this, we introduce SqueezeLLM, a post-training quantization framework that not only enables lossless compression to ultra-low precisions of up to 3-bit, but also achieves higher quantization performance under the same memory constraint. Our framework incorporates two novel ideas: (i) sensitivity-based non-uniform quantization, which searches for the optimal bit precision assignment based on second-order information; and (ii) the Dense-and-Sparse decomposition that stores outliers and sensitive weight values in an efficient sparse format. When applied to the LLaMA models, our 3-bit quantization significantly reduces the perplexity gap from the FP16 baseline by up to 2.1x as compared to the state-of-the-art methods with the same memory requirement.",
+    "tags": [
+      "quantization",
+      "dense-and-sparse",
+      "non-uniform quantization",
+      "memory bandwidth",
+      "compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-28T16:00:00.000Z"
+  },
+  {
+    "id": "medusa-multiple-decoding-heads",
+    "type": "preprint",
+    "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+    "authors": [
+      "Tianle Cai",
+      "Yuhong Li",
+      "Zhengyang Geng",
+      "Hongwu Peng",
+      "Jason D. Lee",
+      "Deming Chen",
+      "Tri Dao"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2401.10774",
+    "url": "https://arxiv.org/abs/2401.10774",
+    "abstract": "Large Language Models (LLMs) employ auto-regressive decoding that requires sequential computation, with each step reliant on the previous one's output. This creates a bottleneck as each step necessitates moving the full model parameters from High-Bandwidth Memory (HBM) to the accelerator's cache. While methods such as speculative decoding have been suggested to address this issue, their implementation is impeded by the challenges associated with acquiring and maintaining a separate draft model. In this paper, we present Medusa, an efficient method that augments LLM inference by adding extra decoding heads to predict multiple subsequent tokens in parallel. Using a tree-based attention mechanism, Medusa constructs multiple candidate continuations and verifies them simultaneously in each decoding step. By leveraging parallel processing, Medusa substantially reduces the number of decoding steps required. We present two levels of fine-tuning procedures for Medusa to meet the needs of different use cases: Medusa-1: Medusa is directly fine-tuned on top of a frozen backbone LLM, enabling lossless inference acceleration. Medusa-2: Medusa is fine-tuned together with the backbone LLM, enabling better prediction accuracy of Medusa heads and higher speedup but needing a special training recipe that preserves the backbone model's capabilities. Moreover, we propose several extensions that improve or expand the utility of Medusa, including a self-distillation to handle situations where no training data is available and a typical acceptance scheme to boost the acceptance rate while maintaining generation quality. We evaluate Medusa on models of various sizes and training procedures. Our experiments demonstrate that Medusa-1 can achieve over 2.2x speedup without compromising generation quality, while Medusa-2 further improves the speedup to 2.3-3.6x.",
+    "tags": [
+      "speculative decoding",
+      "multiple decoding heads",
+      "inference acceleration",
+      "tree-based attention"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-15T12:45:00.000Z"
+  },
+  {
+    "id": "llm-in-a-flash",
+    "type": "preprint",
+    "title": "LLM in a flash: Efficient Large Language Model Inference with Limited Memory",
+    "authors": [
+      "Keivan Alizadeh",
+      "Iman Mirzadeh",
+      "Dmitry Belenko",
+      "S. Karen Khatamifard",
+      "Minsik Cho",
+      "Carlo C. Del Mundo",
+      "Mohammad Rastegari",
+      "Mehrdad Farajtabar"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2312.11514",
+    "url": "https://arxiv.org/abs/2312.11514",
+    "abstract": "Large language models (LLMs) are central to modern natural language processing, delivering exceptional performance in various tasks. However, their substantial computational and memory requirements present challenges, especially for devices with limited DRAM capacity. This paper tackles the challenge of efficiently running LLMs that exceed the available DRAM capacity by storing the model parameters in flash memory, but bringing them on demand to DRAM. Our method involves constructing an inference cost model that takes into account the characteristics of flash memory, guiding us to optimize in two critical areas: reducing the volume of data transferred from flash and reading data in larger, more contiguous chunks. Within this hardware-informed framework, we introduce two principal techniques. First, 'windowing' strategically reduces data transfer by reusing previously activated neurons, and second, 'row-column bundling', tailored to the sequential data access strengths of flash memory, increases the size of data chunks read from flash memory. These methods collectively enable running models up to twice the size of the available DRAM, with a 4-5x and 20-25x increase in inference speed compared to naive loading approaches in CPU and GPU, respectively.",
+    "tags": [
+      "edge deployment",
+      "flash memory",
+      "memory-constrained inference",
+      "mobile",
+      "on-device"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-30T10:15:00.000Z"
+  },
+  {
+    "id": "deepseek-v2-moe-language-model",
+    "type": "preprint",
+    "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+    "authors": [
+      "DeepSeek-AI"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2405.04434",
+    "url": "https://arxiv.org/abs/2405.04434",
+    "abstract": "We present DeepSeek-V2, a strong Mixture-of-Experts (MoE) language model characterized by economical training and efficient inference. It comprises 236B total parameters, of which 21B are activated for each token, and supports a context length of 128K tokens. DeepSeek-V2 adopts innovative architectures including Multi-head Latent Attention (MLA) and DeepSeekMoE. MLA guarantees efficient inference through significantly compressing the Key-Value (KV) cache into a latent vector, while DeepSeekMoE enables training strong models at an economical cost through sparse computation. Compared with DeepSeek 67B, DeepSeek-V2 achieves significantly stronger performance, and meanwhile saves 42.5% of training costs, reduces the KV cache by 93.3%, and boosts the maximum generation throughput to 5.76 times. We pretrain DeepSeek-V2 on a high-quality and multi-source corpus consisting of 8.1T tokens, and further perform Supervised Fine-Tuning (SFT) and Reinforcement Learning (RL) to fully unlock its potential. Evaluation results show that, even with only 21B activated parameters, DeepSeek-V2 and its chat versions still achieve top-tier performance among open-source models.",
+    "tags": [
+      "mixture of experts",
+      "MoE",
+      "KV cache optimization",
+      "efficient architecture",
+      "sparse computation"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-05T09:30:00.000Z"
+  },
+  {
+    "id": "distilbert-distilled-bert",
+    "type": "conference-paper",
+    "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+    "authors": [
+      "Victor Sanh",
+      "Lysandre Debut",
+      "Julien Chaumond",
+      "Thomas Wolf"
+    ],
+    "year": 2019,
+    "venue": "NeurIPS Workshop on Energy Efficient Machine Learning and Cognitive Computing",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1910.01108",
+    "url": "https://arxiv.org/abs/1910.01108",
+    "abstract": "As Transfer Learning from large-scale pre-trained models becomes more prevalent in Natural Language Processing (NLP), operating these large models in on-the-edge and/or under constrained computational training or inference budgets remains challenging. In this work, we propose a method to pre-train a smaller general-purpose language representation model, called DistilBERT, which can then be fine-tuned with good performances on a wide range of tasks like its larger counterparts. While most prior work investigated the use of distillation for building task-specific models, we leverage knowledge distillation during the pre-training phase and show that it is possible to reduce the size of a BERT model by 40%, while retaining 97% of its language understanding capabilities and being 60% faster. To leverage the inductive biases learned by larger models during pre-training, we introduce a triple loss combining language modeling, distillation and cosine-distance losses. Our smaller, faster and lighter model is cheaper to pre-train and we demonstrate its capabilities for on-device computations in a proof-of-concept experiment and a comparative study.",
+    "tags": [
+      "knowledge distillation",
+      "model compression",
+      "BERT",
+      "pre-training",
+      "edge deployment"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-05-20T14:00:00.000Z"
+  },
+  {
+    "id": "gqa-grouped-query-attention",
+    "type": "conference-paper",
+    "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+    "authors": [
+      "Joshua Ainslie",
+      "James Lee-Thorp",
+      "Michiel de Jong",
+      "Yury Zemlyanskiy",
+      "Federico Lebron",
+      "Sumit Sanghai"
+    ],
+    "year": 2023,
+    "venue": "EMNLP",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.13245",
+    "url": "https://arxiv.org/abs/2305.13245",
+    "abstract": "Multi-query attention (MQA), which only uses a single key-value head, drastically speeds up decoder inference. However, MQA can lead to quality degradation, and moreover it may not be desirable to train a separate model just for faster inference. We (1) propose a recipe for uptraining existing multi-head language model checkpoints into models with MQA using 5% of original pre-training compute, and (2) introduce grouped-query attention (GQA), a generalization of multi-query attention which uses an intermediate (more than one, less than number of query heads) number of key-value heads. We show that uptrained GQA achieves quality close to multi-head attention with comparable speed to MQA.",
+    "tags": [
+      "KV cache optimization",
+      "multi-query attention",
+      "grouped-query attention",
+      "decoder inference",
+      "attention"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-18T11:20:00.000Z"
+  },
+  {
+    "id": "k-bit-inference-scaling-laws",
+    "type": "conference-paper",
+    "title": "The case for 4-bit precision: k-bit Inference Scaling Laws",
+    "authors": [
+      "Tim Dettmers",
+      "Luke Zettlemoyer"
+    ],
+    "year": 2023,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2212.09720",
+    "url": "https://arxiv.org/abs/2212.09720",
+    "abstract": "Quantization methods reduce the number of bits required to represent each parameter in a model, trading accuracy for smaller memory footprints and inference latencies. However, the final model size depends on both the number of parameters of the original model and the rate of compression. For example, a 30B 8-bit model and a 60B 4-bit model have the same number of bits but may have very different zero-shot accuracies. In this work, we study this trade-off by developing inference scaling laws of zero-shot performance in Large Language Models (LLMs) to determine the bit-precision and model size that maximizes zero-shot performance. We run more than 35,000 experiments with 16-bit inputs and k-bit parameters to examine which zero-shot quantization methods improve scaling for 3 to 8-bit precision at scales of 19M to 176B parameters across the LLM families BLOOM, OPT, NeoX/Pythia, and GPT-2. We find that it is challenging to improve the bit-level scaling trade-off, with the only improvements being the use of a small block size and the quantization data type being used (e.g., Int vs Float). Overall, our findings show that 4-bit precision is almost universally optimal for total model bits and zero-shot accuracy.",
+    "tags": [
+      "quantization",
+      "scaling laws",
+      "4-bit",
+      "inference",
+      "zero-shot"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-10T15:45:00.000Z"
+  },
+  {
+    "id": "blockwise-parallel-decoding",
+    "type": "conference-paper",
+    "title": "Blockwise Parallel Decoding for Deep Autoregressive Models",
+    "authors": [
+      "Mitchell Stern",
+      "Noam Shazeer",
+      "Jakob Uszkoreit"
+    ],
+    "year": 2018,
+    "venue": "NeurIPS",
+    "volume": "31",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1811.03115",
+    "url": "https://proceedings.neurips.cc/paper/2018/file/c4127b9194fe8562c64dc0f5bf2c93bc-Paper.pdf",
+    "abstract": "Deep autoregressive sequence-to-sequence models have achieved impressive performance in a variety of natural language processing tasks. These models are typically trained using maximum likelihood estimation and then generate sequences using greedy decoding. However, both training and decoding are expensive and time-consuming, and decoding is particularly difficult to parallelize. We present blockwise parallel decoding (BPD), a novel decoding algorithm that accelerates decoding by parallelizing the computation of multiple tokens. BPD works by first predicting multiple future tokens in parallel, then verifying those predictions using the target model. We apply BPD to transformer models and show that it achieves a 2x speedup over greedy decoding on machine translation tasks with no loss in accuracy.",
+    "tags": [
+      "speculative decoding",
+      "parallel decoding",
+      "autoregressive models",
+      "machine translation",
+      "inference"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-25T08:00:00.000Z"
+  },
+  {
+    "id": "wanda-pruning-llm",
+    "type": "preprint",
+    "title": "A Simple and Effective Pruning Approach for Large Language Models",
+    "authors": [
+      "Mingjie Sun",
+      "Zhuang Liu",
+      "Anna Bair",
+      "J. Zico Kolter"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2306.11695",
+    "url": "https://arxiv.org/abs/2306.11695",
+    "abstract": "As their size increases, Large Languages Models (LLMs) are natural candidates for network pruning methods: approaches that drop a subset of network weights while striving to preserve performance. Existing methods, however, require either retraining, which is rarely affordable for billion-scale LLMs, or solving a weight reconstruction problem reliant on second-order information, which may also be computationally expensive. In this paper, we introduce a novel, straightforward yet effective pruning method, termed Wanda (Pruning by Weights and activations), designed to induce sparsity in pretrained LLMs. Motivated by the recent observation of emergent large magnitude features in LLMs, our approach prunes weights with the smallest magnitudes multiplied by the corresponding input activations, on a per-output basis. Notably, Wanda requires no retraining or weight update, and the pruned LLM can be used as is. We conduct a thorough evaluation of our method Wanda on LLaMA and LLaMA-2 across various language benchmarks. Wanda significantly outperforms the established baseline of magnitude pruning and performs competitively against recent method involving intensive weight update.",
+    "tags": [
+      "pruning",
+      "sparsity",
+      "unstructured pruning",
+      "LLaMA",
+      "post-training"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-12T13:30:00.000Z"
+  },
+  {
+    "id": "brecq-post-training-quantization",
+    "type": "conference-paper",
+    "title": "BRECQ: Pushing the Limit of Post-Training Quantization by Block Reconstruction",
+    "authors": [
+      "Yuhang Li",
+      "Ruihao Gong",
+      "Xu Tan",
+      "Yang Yang",
+      "Peng Hu",
+      "Qi Zhang",
+      "Fengwei Yu",
+      "Wei Wang",
+      "Shi Gu"
+    ],
+    "year": 2021,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2102.05426",
+    "url": "https://openreview.net/forum?id=POWw6CLnmK",
+    "abstract": "We propose BRECQ, a novel post-training quantization method that pushes the limit of quantization for deep neural networks. Unlike previous methods that optimize the quantization parameters layer by layer, BRECQ reconstructs each block of the network by minimizing the difference between the full-precision block and the quantized block. We formulate block reconstruction as a quadratic programming problem and derive an efficient solver. BRECQ captures the dependencies between layers within a block, leading to better quantization performance. We also propose a mixed-precision search method based on BRECQ to automatically find the optimal bit-width for each layer. Extensive experiments on ImageNet show that BRECQ achieves state-of-the-art results for post-training quantization, especially in ultra-low bit-width settings (2-4 bits).",
+    "tags": [
+      "quantization",
+      "post-training quantization",
+      "block reconstruction",
+      "mixed precision"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-05-25T10:45:00.000Z"
+  },
+  {
+    "id": "tinybert-distilling-bert",
+    "type": "conference-paper",
+    "title": "TinyBERT: Distilling BERT for Natural Language Understanding",
+    "authors": [
+      "Xiaoqi Jiao",
+      "Yichun Yin",
+      "Lifeng Shang",
+      "Xin Jiang",
+      "Xiao Chen",
+      "Linlin Li",
+      "Fang Wang",
+      "Qun Liu"
+    ],
+    "year": 2020,
+    "venue": "Findings of EMNLP",
+    "volume": "",
+    "issue": "",
+    "pages": "4163-4174",
+    "identifier": "arXiv:1909.10351",
+    "url": "https://aclanthology.org/2020.findings-emnlp.372/",
+    "abstract": "Language model pre-training, such as BERT, has significantly improved the performances of many natural language processing tasks. However, pre-trained language models are usually computationally expensive, so it is difficult to efficiently execute them on resource-restricted devices. To accelerate inference and reduce model size while maintaining accuracy, we first propose a novel Transformer distillation method that is specially designed for knowledge distillation (KD) of the Transformer-based models. By leveraging this new KD method, the plenty of knowledge encoded in a large 'teacher' BERT can be effectively transferred to a small 'student' TinyBERT. Then, we introduce a new two-stage learning framework for TinyBERT, which performs Transformer distillation at both the pre-training and task-specific learning stages. This framework ensures that TinyBERT can capture the general-domain as well as the task-specific knowledge in BERT. TinyBERT4 with 4 layers is empirically effective and achieves more than 96.8% the performance of its teacher BERT-Base on GLUE benchmark, while being 7.5x smaller and 9.4x faster on inference. TinyBERT4 is also significantly better than 4-layer state-of-the-art baselines on BERT distillation, with only ~28% parameters and ~31% inference time of them. Moreover, TinyBERT6 with 6 layers performs on-par with its teacher BERT-Base.",
+    "tags": [
+      "knowledge distillation",
+      "BERT",
+      "model compression",
+      "transformer distillation",
+      "edge deployment"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-22T09:15:00.000Z"
+  },
+  {
+    "id": "slicegpt-compress-llm",
+    "type": "preprint",
+    "title": "SliceGPT: Compress Large Language Models by Deleting Rows and Columns",
+    "authors": [
+      "Saleh Ashkboos",
+      "Maximilian L. Croci",
+      "Marcelo Gennari do Nascimento",
+      "Torsten Hoefler",
+      "James Hensman"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2401.15024",
+    "url": "https://arxiv.org/abs/2401.15024",
+    "abstract": "Large language models have become the cornerstone of natural language processing, but their use comes with substantial costs in terms of compute and memory resources. Sparsification provides a solution to alleviate these resource constraints, and recent works have shown that trained models can be sparsified post-hoc. Existing sparsification techniques face challenges as they need additional data structures and offer constrained speedup with current hardware. In this paper we present SliceGPT, a new post-training sparsification scheme which replaces each weight matrix with a smaller (dense) matrix, reducing the embedding dimension of the network. Through extensive experimentation, we show that SliceGPT can remove up to 25% of the model parameters (including embeddings) for LLAMA2-70B, OPT 66B and Phi-2 models while maintaining 99%, 99% and 90% zero-shot task performance of the dense model respectively. Our sliced models run on fewer GPUs and run faster without any additional code optimization: on 24GB consumer GPUs we reduce the total compute for inference on LLAMA2-70B to 64% of that of the dense model; on 40GB A100 GPUs we reduce it to 66%. We offer a new insight, computational invariance in transformer networks, which enables SliceGPT and we hope it will inspire and enable future avenues to reduce memory and computation demands for pre-trained models.",
+    "tags": [
+      "pruning",
+      "sparsification",
+      "model compression",
+      "post-training",
+      "dimensionality reduction"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-08T16:30:00.000Z"
+  },
+  {
+    "id": "sarathi-serve-throughput-latency",
+    "type": "conference-paper",
+    "title": "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve",
+    "authors": [
+      "Amey Agrawal",
+      "Nitin Kedia",
+      "Ashish Panwar",
+      "Jayashree Mohan",
+      "Nipun Kwatra",
+      "Bhargav S. Gulavani",
+      "Alexey Tumanov",
+      "Ramachandran Ramjee"
+    ],
+    "year": 2024,
+    "venue": "OSDI",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2403.02310",
+    "url": "https://arxiv.org/abs/2403.02310",
+    "abstract": "Each LLM serving request goes through two phases. The first is prefill which processes the entire input prompt and produces the first output token and the second is decode which generates the rest of output tokens, one-at-a-time. Prefill iterations have high latency but saturate GPU compute due to parallel processing of the input prompt. In contrast, decode iterations have low latency but also low compute utilization because a decode iteration processes only a single token per request. This makes batching highly effective for decodes and consequently for overall throughput. However, batching multiple requests leads to an interleaving of prefill and decode iterations which makes it challenging to achieve both high throughput and low latency. We introduce an efficient LLM inference scheduler, Sarathi-Serve, to address this throughput-latency tradeoff. Sarathi-Serve introduces chunked-prefills which splits a prefill request into near equal sized chunks and creates stall-free schedules that adds new requests in a batch without pausing ongoing decodes. Stall-free scheduling unlocks the opportunity to improve throughput with large batch sizes while minimizing the effect of batching on latency. Furthermore, uniform batches in Sarathi-Serve ameliorate the imbalance between iterations resulting in minimal pipeline bubbles. Our techniques yield significant improvements in inference performance across models and hardware under tail latency constraints. For Mistral-7B on single A100 GPUs, we achieve 2.6x higher serving capacity and up to 3.7x higher serving capacity for the Yi-34B model on two A100 GPUs as compared to vLLM.",
+    "tags": [
+      "serving system",
+      "continuous batching",
+      "chunked-prefill",
+      "throughput-latency tradeoff",
+      "scheduling"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-30T11:00:00.000Z"
+  },
+  {
+    "id": "mobilellm-on-device",
+    "type": "conference-paper",
+    "title": "MobileLLM: Optimizing Sub-billion Parameter Language Models for On-Device Use Cases",
+    "authors": [
+      "Zechun Liu",
+      "Changsheng Zhao",
+      "Forrest Iandola",
+      "Chen Lai",
+      "Yuandong Tian",
+      "Igor Fedorov",
+      "Yunyang Xiong",
+      "Ernie Chang",
+      "Yangyang Shi",
+      "Raghuraman Krishnamoorthi",
+      "Liangzhen Lai",
+      "Vikas Chandra"
+    ],
+    "year": 2024,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2402.14905",
+    "url": "https://arxiv.org/abs/2402.14905",
+    "abstract": "This paper addresses the growing need for efficient large language models (LLMs) on mobile devices, driven by increasing cloud costs and latency concerns. We focus on designing top-quality LLMs with fewer than a billion parameters, a practical choice for mobile deployment. Contrary to prevailing belief emphasizing the pivotal role of data and parameter quantity in determining model quality, our investigation underscores the significance of model architecture for sub-billion scale LLMs. Leveraging deep and thin architectures, coupled with embedding sharing and grouped-query attention mechanisms, we establish a strong baseline network denoted as MobileLLM, which attains a remarkable 2.7%/4.3% accuracy boost over preceding 125M/350M state-of-the-art models. Additionally, we propose an immediate block-wise weight-sharing approach with no increase in model size and only marginal latency overhead. The resultant models, denoted as MobileLLM-LS, demonstrate a further accuracy enhancement of 0.7%/0.8% than MobileLLM 125M/350M. Moreover, MobileLLM model family shows significant improvements compared to previous sub-billion models on chat benchmarks, and demonstrates close correctness to LLaMA-v2 7B in API calling tasks, highlighting the capability of small models for common on-device use cases.",
+    "tags": [
+      "edge deployment",
+      "mobile",
+      "on-device",
+      "small language models",
+      "architecture design"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-10T08:45:00.000Z"
+  },
+  {
+    "id": "bitdistiller-sub-4bit-llm",
+    "type": "conference-paper",
+    "title": "BitDistiller: Unleashing the Potential of Sub-4-Bit LLMs via Self-Distillation",
+    "authors": [
+      "DaYou Du",
+      "Yijia Zhang",
+      "Shijie Cao",
+      "Jiaqi Guo",
+      "Ting Cao",
+      "Xiaowen Chu",
+      "Ningyi Xu"
+    ],
+    "year": 2024,
+    "venue": "ACL",
+    "volume": "",
+    "issue": "",
+    "pages": "102-116",
+    "identifier": "arXiv:2402.10631",
+    "url": "https://arxiv.org/abs/2402.10631",
+    "abstract": "The upscaling of Large Language Models (LLMs) has yielded impressive advances in natural language processing, yet it also poses significant deployment challenges. Weight quantization has emerged as a widely embraced solution to reduce memory and computational demands. This paper introduces BitDistiller, a framework that synergizes Quantization-Aware Training (QAT) with Knowledge Distillation (KD) to boost the performance of LLMs at ultra-low precisions (sub-4-bit). Specifically, BitDistiller first incorporates a tailored asymmetric quantization and clipping technique to maximally preserve the fidelity of quantized weights, and then proposes a novel Confidence-Aware Kullback-Leibler Divergence (CAKLD) objective, which is employed in a self-distillation manner to enable faster convergence and superior model performance. Empirical evaluations demonstrate that BitDistiller significantly surpasses existing methods in both 3-bit and 2-bit configurations on general language understanding and complex reasoning benchmarks. Notably, BitDistiller is shown to be more cost-effective, demanding fewer data and training resources.",
+    "tags": [
+      "quantization",
+      "knowledge distillation",
+      "sub-4-bit",
+      "QAT",
+      "self-distillation"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-18T14:15:00.000Z"
+  },
+  {
+    "id": "fastserve-distributed-inference",
+    "type": "preprint",
+    "title": "Fast Distributed Inference Serving for Large Language Models",
+    "authors": [
+      "Bingyang Wu",
+      "Yinmin Zhong",
+      "Zili Zhang",
+      "Shengyu Liu",
+      "Fangyue Liu",
+      "Yuanhang Sun",
+      "Gang Huang",
+      "Xuanzhe Liu",
+      "Xin Jin"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.05920",
+    "url": "https://arxiv.org/abs/2305.05920",
+    "abstract": "Large language models (LLMs) power a new generation of interactive AI applications exemplified by ChatGPT. The interactive nature of these applications demands low latency for LLM inference. Existing LLM serving systems use run-to-completion processing for inference jobs, which suffers from head-of-line blocking and long latency. We present FastServe, a distributed inference serving system for LLMs. FastServe exploits the autoregressive pattern of LLM inference to enable preemption at the granularity of each output token. FastServe uses preemptive scheduling to minimize latency with a novel skip-join Multi-Level Feedback Queue scheduler. Based on the new semi-information-agnostic setting of LLM inference, the scheduler leverages the input length information to assign an appropriate initial queue for each arrival job to join. The higher priority queues than the joined queue are skipped to reduce demotions. We design an efficient GPU memory management mechanism that proactively offloads and uploads intermediate state between GPU memory and host memory for LLM inference. We build a system prototype of FastServe and experimental results show that compared to the state-of-the-art solution vLLM, FastServe improves the throughput by up to 31.4x and 17.9x under the same average and tail latency requirements, respectively.",
+    "tags": [
+      "serving system",
+      "distributed inference",
+      "preemptive scheduling",
+      "latency optimization"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-25T10:30:00.000Z"
+  },
+  {
+    "id": "flexgen-high-throughput-inference",
+    "type": "preprint",
+    "title": "FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU",
+    "authors": [
+      "Ying Sheng",
+      "Lianmin Zheng",
+      "Binhang Yuan",
+      "Zhuohan Li",
+      "Max Ryabinin",
+      "Daniel Y. Fu",
+      "Zhiqiang Xie",
+      "Beidi Chen",
+      "Clark Barrett",
+      "Joseph E. Gonzalez",
+      "Percy Liang",
+      "Christopher Re",
+      "Ion Stoica",
+      "Ce Zhang"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2303.06865",
+    "url": "https://arxiv.org/abs/2303.06865",
+    "abstract": "The high computational and memory requirements of large language model (LLM) inference make it feasible only with multiple high-end accelerators. Motivated by the emerging demand for latency-insensitive tasks with batched processing, this paper initiates the study of high-throughput LLM inference using limited resources, such as a single commodity GPU. We present FlexGen, a high-throughput generation engine for running LLMs with limited GPU memory. FlexGen can be flexibly configured under various hardware resource constraints by aggregating memory and computation from the GPU, CPU, and disk. By solving a linear programming problem, it searches for efficient patterns to store and access tensors. FlexGen further compresses the weights and the attention cache to 4 bits with negligible accuracy loss. These techniques enable FlexGen to have a larger space of batch size choices and thus significantly increase maximum throughput. As a result, when running OPT-175B on a single 16GB GPU, FlexGen achieves significantly higher throughput compared to state-of-the-art offloading systems, reaching a generation throughput of 1 token/s for the first time with an effective batch size of 144.",
+    "tags": [
+      "inference optimization",
+      "offloading",
+      "high-throughput",
+      "single GPU",
+      "compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-28T12:00:00.000Z"
+  },
+  {
+    "id": "llm-qat-data-free",
+    "type": "preprint",
+    "title": "LLM-QAT: Data-Free Quantization Aware Training for Large Language Models",
+    "authors": [
+      "Zechun Liu",
+      "Barlas Oguz",
+      "Changsheng Zhao",
+      "Ernie Chang",
+      "Pierre Stock",
+      "Yashar Mehdad",
+      "Yangyang Shi",
+      "Raghuraman Krishnamoorthi",
+      "Vikas Chandra"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.17888",
+    "url": "https://arxiv.org/abs/2305.17888",
+    "abstract": "Several post-training quantization methods have been applied to large language models (LLMs), and have been shown to perform well down to 8-bits. We find that these methods break down at lower bit precision, and investigate quantization aware training for LLMs (LLM-QAT) to push quantization levels even further. We propose a data-free distillation method that leverages generations produced by the pre-trained model, which better preserves the original output distribution and allows quantizing any generative model independent of its training data, similar to post-training quantization methods. In addition to quantizing weights and activations, we also quantize the KV cache, which is critical for increasing throughput and support long sequence dependencies at current model sizes. We experiment with LLaMA models of sizes 7B, 13B, and 30B, at quantization levels down to 4-bits. We observe large improvements over training-free methods, especially in the low-bit settings.",
+    "tags": [
+      "quantization",
+      "quantization-aware training",
+      "data-free distillation",
+      "KV cache",
+      "4-bit"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-02T15:30:00.000Z"
+  },
+  {
+    "id": "memgpt-llm-operating-system",
+    "type": "preprint",
+    "title": "MemGPT: Towards LLMs as Operating Systems",
+    "authors": [
+      "Charles Packer",
+      "Vivian Fang",
+      "Shishir G. Patil",
+      "Kevin Lin",
+      "Sarah Wooders",
+      "Joseph E. Gonzalez"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2310.08560",
+    "url": "https://arxiv.org/abs/2310.08560",
+    "abstract": "Large language models (LLMs) have revolutionized AI, but are constrained by limited context windows, hindering their utility in tasks like extended conversations and document analysis. To enable using context beyond limited context windows, we propose virtual context management, a technique drawing inspiration from hierarchical memory systems in traditional operating systems that provide the appearance of large memory resources through data movement between fast and slow memory. Using this technique, we introduce MemGPT (Memory-GPT), a system that intelligently manages different memory tiers in order to effectively provide extended context within the LLM's limited context window, and utilizes interrupts to manage control flow between itself and the user. We evaluate our OS-inspired design in two domains where the limited context windows of modern LLMs severely handicaps their performance: document analysis, where MemGPT is able to analyze large documents that far exceed the underlying LLM's context window, and multi-session chat, where MemGPT can create conversational agents that remember, reflect, and evolve dynamically through long-term interactions with their users.",
+    "tags": [
+      "KV cache optimization",
+      "memory management",
+      "context window",
+      "virtual memory",
+      "agents"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-14T09:00:00.000Z"
+  },
+  {
+    "id": "eagle-speculative-sampling",
+    "type": "preprint",
+    "title": "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty",
+    "authors": [
+      "Yuhui Li",
+      "Fangyun Wei",
+      "Chao Zhang",
+      "Hongyang Zhang"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2401.15077",
+    "url": "https://arxiv.org/abs/2401.15077",
+    "abstract": "Autoregressive decoding makes the inference of Large Language Models (LLMs) time-consuming. In this paper, we reconsider speculative sampling and derive two key observations. Firstly, autoregression at the feature (second-to-top-layer) level is more straightforward than at the token level. Secondly, the inherent uncertainty in feature (second-to-top-layer) level autoregression constrains its performance. Based on these insights, we introduce EAGLE (Extrapolation Algorithm for Greater Language-model Efficiency), a simple yet highly efficient speculative sampling framework. By incorporating a token sequence advanced by one time step, EAGLE effectively resolves the uncertainty, enabling precise second-to-top-layer feature prediction with minimal overhead. We conducted comprehensive evaluations of EAGLE, including all models from the Vicuna and LLaMA2-Chat series, the MoE model Mixtral 8x7B Instruct, and tasks in dialogue, code generation, mathematical reasoning, and instruction following. For LLaMA2-Chat 70B, EAGLE achieved a latency speedup ratio of 2.7x-3.5x, doubled throughput, while maintaining the distribution of the generated text.",
+    "tags": [
+      "speculative decoding",
+      "feature-level prediction",
+      "inference acceleration",
+      "lossless acceleration"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-22T11:30:00.000Z"
+  },
+  {
+    "id": "outlier-suppression-low-bit-transformers",
+    "type": "conference-paper",
+    "title": "Outlier Suppression: Pushing the Limit of Low-bit Transformer Language Models",
+    "authors": [
+      "Xiuying Wei",
+      "Yunchen Zhang",
+      "Xiangguo Zhang",
+      "Ruihao Gong",
+      "Shanghang Zhang",
+      "Qi Zhang",
+      "Fengwei Yu",
+      "Xianglong Liu"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "17402-17414",
+    "identifier": "arXiv:2209.13325",
+    "url": "https://arxiv.org/abs/2209.13325",
+    "abstract": "Transformer architecture has become the fundamental element of the widespread natural language processing (NLP) models. With the trends of large NLP models, the increasing memory and computation costs hinder their efficient deployment on resource-limited devices. Therefore, transformer quantization attracts wide research interest. Recent work recognizes that structured outliers are the critical bottleneck for quantization performance. However, their proposed methods increase the computation overhead and still leave the outliers there. To fundamentally address this problem, this paper delves into the inherent inducement and importance of the outliers. We discover that gamma in LayerNorm (LN) acts as a sinful amplifier for the outliers, and the importance of outliers varies greatly where some outliers provided by a few tokens cover a large area but can be clipped sharply without negative impacts. Motivated by these findings, we propose an outlier suppression framework including two components: Gamma Migration and Token-Wise Clipping. The Gamma Migration migrates the outlier amplifier to subsequent modules in an equivalent transformation, contributing to a more quantization-friendly model without any extra burden. The Token-Wise Clipping takes advantage of the large variance of token range and designs a token-wise coarse-to-fine pipeline, obtaining a clipping range with minimal final quantization loss in an efficient way. This framework effectively suppresses the outliers and can be used in a plug-and-play mode. Extensive experiments prove that our framework surpasses the existing works and, for the first time, pushes the 6-bit post-training BERT quantization to the full-precision (FP) level.",
+    "tags": [
+      "quantization",
+      "outliers",
+      "transformers",
+      "LayerNorm",
+      "post-training quantization"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-05T13:45:00.000Z"
+  },
+  {
+    "id": "quip-2bit-quantization-guarantees",
+    "type": "preprint",
+    "title": "QuIP: 2-Bit Quantization of Large Language Models With Guarantees",
+    "authors": [
+      "Jerry Chee",
+      "Yaohui Cai",
+      "Volodymyr Kuleshov",
+      "Christopher De Sa"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2307.13304",
+    "url": "https://arxiv.org/abs/2307.13304",
+    "abstract": "This work studies post-training parameter quantization in large language models (LLMs). We introduce quantization with incoherence processing (QuIP), a new method based on the insight that quantization benefits from incoherent weight and Hessian matrices, i.e., from the weights being even in magnitude and the directions in which it is important to round them accurately being unaligned with the coordinate axes. QuIP consists of two steps: (1) an adaptive rounding procedure minimizing a quadratic proxy objective; (2) efficient pre- and post-processing that ensures weight and Hessian incoherence via multiplication by random orthogonal matrices. We complement QuIP with the first theoretical analysis for an LLM-scale quantization algorithm, and show that our theory also applies to an existing method, OPTQ. Empirically, we find that our incoherence preprocessing improves several existing quantization algorithms and yields the first LLM quantization methods that produce viable results using only two bits per weight.",
+    "tags": [
+      "quantization",
+      "2-bit",
+      "incoherence processing",
+      "post-training quantization",
+      "theoretical guarantees"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-02T10:00:00.000Z"
+  },
+  {
+    "id": "quip-hadamard-lattice-codebooks",
+    "type": "preprint",
+    "title": "QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks",
+    "authors": [
+      "Albert Tseng",
+      "Jerry Chee",
+      "Qingyao Sun",
+      "Volodymyr Kuleshov",
+      "Christopher De Sa"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2402.04396",
+    "url": "https://arxiv.org/abs/2402.04396",
+    "abstract": "Post-training quantization (PTQ) reduces the memory footprint of LLMs by quantizing their weights to low-precision. In this work, we introduce QuIP#, a weight-only PTQ method that achieves state-of-the-art results in extreme compression regimes (<= 4 bits per weight) using three novel techniques. First, QuIP# improves QuIP's (Chee et al., 2023) incoherence processing by using the randomized Hadamard transform, which is faster and has better theoretical properties. Second, QuIP# uses vector quantization to take advantage of the ball-shaped sub-Gaussian distribution that incoherent weights possess: specifically, we introduce a set of hardware-efficient codebooks based on the highly symmetric E8 lattice, which achieves the optimal 8-dimension unit ball packing. Third, QuIP# uses fine-tuning to improve fidelity to the original model. Our experiments show that QuIP# outperforms existing PTQ methods, enables new behaviors in PTQ scaling, and supports fast inference.",
+    "tags": [
+      "quantization",
+      "Hadamard transform",
+      "lattice codebooks",
+      "vector quantization",
+      "post-training"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-12T14:30:00.000Z"
+  },
+  {
+    "id": "zeroquant-post-training-quantization",
+    "type": "conference-paper",
+    "title": "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers",
+    "authors": [
+      "Zhewei Yao",
+      "Reza Yazdani Aminabadi",
+      "Minjia Zhang",
+      "Xiaoxia Wu",
+      "Conglong Li",
+      "Yuxiong He"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "27168-27183",
+    "identifier": "arXiv:2206.01861",
+    "url": "https://arxiv.org/abs/2206.01861",
+    "abstract": "How to efficiently serve ever-larger trained natural language models in practice has become exceptionally challenging even for powerful cloud servers due to their prohibitive memory/computation requirements. In this work, we present an efficient and affordable post-training quantization approach to compress large Transformer-based models, termed as ZeroQuant. ZeroQuant is an end-to-end quantization and inference pipeline with three main components: (1) a fine-grained hardware-friendly quantization scheme for both weight and activations; (2) a novel affordable layer-by-layer knowledge distillation algorithm (LKD) even without the access to the original training data; (3) a highly-optimized quantization system backend support to remove the quantization/dequantization overhead. As such, we are able to show that: (1) ZeroQuant can reduce the precision for weights and activations to INT8 in a cost-free way for both BERT and GPT3-style models with minimal accuracy impact, which leads to up to 5.19x/4.16x speedup on those models compared to FP16 inference; (2) ZeroQuant plus LKD affordably quantize the weights in the fully-connected module to INT4 along with INT8 weights in the attention module and INT8 activations, resulting in 3x memory footprint reduction compared to the FP16 model; (3) ZeroQuant can be directly applied to two of the largest open-sourced language models, including GPT-J6B and GPT-NeoX20, for which our INT8 model achieves similar accuracy as the FP16 model but achieves up to 5.2x better efficiency.",
+    "tags": [
+      "quantization",
+      "INT8",
+      "INT4",
+      "knowledge distillation",
+      "post-training quantization"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-08T16:15:00.000Z"
+  },
+  {
+    "id": "lq-lora-low-rank-quantized-decomposition",
+    "type": "preprint",
+    "title": "LQ-LoRA: Low-rank Plus Quantized Matrix Decomposition for Efficient Language Model Finetuning",
+    "authors": [
+      "Han Guo",
+      "Philip Greengard",
+      "Eric P. Xing",
+      "Yoon Kim"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2311.12023",
+    "url": "https://arxiv.org/abs/2311.12023",
+    "abstract": "We propose a simple approach for memory-efficient adaptation of pretrained language models. Our approach uses an iterative algorithm to decompose each pretrained matrix into a high-precision low-rank component and a memory-efficient quantized component. During finetuning, the quantized component remains fixed and only the low-rank component is updated. We present an integer linear programming formulation of the quantization component which enables dynamic configuration of quantization parameters (e.g., bit-width, block size) for each matrix given an overall target memory budget. We further explore a data-aware version of the algorithm which uses an approximation of the Fisher information matrix to weight the reconstruction objective during matrix decomposition. Experiments on finetuning RoBERTa and LLaMA-2 (7B and 70B) demonstrate that our low-rank plus quantized matrix decomposition approach (LQ-LoRA) outperforms strong QLoRA and GPTQ-LoRA baselines and enables aggressive quantization to sub-3 bits with only minor performance degradations. When finetuned on a language modeling calibration dataset, LQ-LoRA can also be used for model compression; in this setting our 2.75-bit LLaMA-2-70B model (which has 2.85 bits on average when including the low-rank components and requires 27GB of GPU memory) performs respectably compared to the 16-bit baseline.",
+    "tags": [
+      "quantization",
+      "LoRA",
+      "low-rank decomposition",
+      "finetuning",
+      "memory-efficient"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-30T09:45:00.000Z"
+  },
+  {
+    "id": "minillm-knowledge-distillation",
+    "type": "conference-paper",
+    "title": "MiniLLM: Knowledge Distillation of Large Language Models",
+    "authors": [
+      "Yuxian Gu",
+      "Li Dong",
+      "Furu Wei",
+      "Minlie Huang"
+    ],
+    "year": 2024,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2306.08543",
+    "url": "https://arxiv.org/abs/2306.08543",
+    "abstract": "Knowledge Distillation (KD) is a promising technique for reducing the high computational demand of large language models (LLMs). However, previous KD methods are primarily applied to white-box classification models or training small models to imitate black-box model APIs like ChatGPT. How to effectively distill the knowledge of white-box LLMs into small models is still under-explored, which becomes more important with the prosperity of open-source LLMs. In this work, we propose a KD approach that distills LLMs into smaller language models. We first replace the forward Kullback-Leibler divergence (KLD) objective in the standard KD approaches with reverse KLD, which is more suitable for KD on generative language models, to prevent the student model from overestimating the low-probability regions of the teacher distribution. Then, we derive an effective on-policy optimization approach to learn this objective. The student models are named MiniLLM. Extensive experiments in the instruction-following setting show that MiniLLM generates more precise responses with higher overall quality, lower exposure bias, better calibration, and higher long-text generation performance than the baselines. Our method is scalable for different model families with 120M to 13B parameters.",
+    "tags": [
+      "knowledge distillation",
+      "generative models",
+      "reverse KL divergence",
+      "instruction following",
+      "model compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-20T12:00:00.000Z"
+  },
+  {
+    "id": "sparsegpt-one-shot-pruning",
+    "type": "conference-paper",
+    "title": "SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot",
+    "authors": [
+      "Elias Frantar",
+      "Dan Alistarh"
+    ],
+    "year": 2023,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "10323-10337",
+    "identifier": "arXiv:2301.00774",
+    "url": "https://arxiv.org/abs/2301.00774",
+    "abstract": "Large-scale generative language models have become ubiquitous assets in industry and research, and are highly useful for a wide variety of tasks. However, inference is extremely resource-intensive, and their ever-increasing size poses significant challenges for practical deployment. In this work, we investigate the pruning of generative pretrained transformers (GPT) in one-shot, i.e., at a very moderate computational budget. We study both magnitude and AdaPrune-style pruning, and examine a number of approaches to pruning at scale. Our key finding is that, given sufficiently large scale, one-shot pruning can be highly accurate. Specifically, we show that the GPT-family of models can be pruned in a single shot to high sparsity (e.g., 50%) with negligible loss in accuracy, and that the resulting sparse models can be used to generate text with high quality. We demonstrate that our approach can prune the 175B-parameter OPT-175B model to 60% sparsity with minimal accuracy loss, and that the resulting model can be used for inference with a 2x speedup on a single GPU.",
+    "tags": [
+      "pruning",
+      "sparsity",
+      "one-shot pruning",
+      "GPT",
+      "post-training"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-05T10:15:00.000Z"
+  },
+  {
+    "id": "llm-pruner-structural-pruning",
+    "type": "conference-paper",
+    "title": "LLM-Pruner: On the Structural Pruning of Large Language Models",
+    "authors": [
+      "Xinyin Ma",
+      "Gongfan Fang",
+      "Xinchao Wang"
+    ],
+    "year": 2023,
+    "venue": "NeurIPS",
+    "volume": "36",
+    "issue": "",
+    "pages": "21702-21720",
+    "identifier": "arXiv:2305.11626",
+    "url": "https://arxiv.org/abs/2305.11626",
+    "abstract": "Adapting large language models (LLMs) to downstream tasks typically involves the arduous process of full-model fine-tuning, which demands substantial computational resources. In this work, we investigate structural pruning of LLMs, which directly eliminates complete structural components (e.g., attention heads and feed-forward network slices) to reduce inference costs. We propose LLM-Pruner, a structural pruning framework that employs a dependency-aware strategy to discover coupled structures in LLMs, followed by a recovery fine-tuning process to restore performance. LLM-Pruner can reduce the model size by 20-30% with minimal performance degradation, and the pruned models can be directly used for inference without any additional overhead. We validate LLM-Pruner on the LLaMA family and demonstrate its effectiveness on a variety of downstream tasks.",
+    "tags": [
+      "pruning",
+      "structural pruning",
+      "model compression",
+      "dependency-aware",
+      "fine-tuning"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-05T14:30:00.000Z"
+  },
+  {
+    "id": "efficient-transformers-survey",
+    "type": "journal-article",
+    "title": "Efficient Transformers: A Survey",
+    "authors": [
+      "Yi Tay",
+      "Mostafa Dehghani",
+      "Dara Bahri",
+      "Donald Metzler"
+    ],
+    "year": 2022,
+    "venue": "ACM Computing Surveys",
+    "volume": "55",
+    "issue": "6",
+    "pages": "1-28",
+    "identifier": "arXiv:2009.06732",
+    "url": "https://arxiv.org/abs/2009.06732",
+    "abstract": "Transformer model architectures have garnered immense interest lately due to their effectiveness across a range of domains like language, vision and reinforcement learning. In the field of natural language processing for example, Transformers have become an indispensable staple in the modern deep learning stack. Recently, a dizzying number of 'X-former' models have been proposed - Reformer, Linformer, Performer, Longformer, to name a few - which improve upon the original Transformer architecture, many of which make improvements around computational memory efficiency. With the aim of helping the avail researcher navigate this flurry, this paper characterizes a large and thoughtful selection of recent efficiency-flavored 'X-former' models, providing an organized and comprehensive overview of existing work and models across multiple domains.",
+    "tags": [
+      "survey",
+      "efficient transformers",
+      "attention",
+      "memory efficiency",
+      "computational efficiency"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-12T11:00:00.000Z"
+  },
+  {
+    "id": "multi-query-attention-fast-decoding",
+    "type": "preprint",
+    "title": "Fast Transformer Decoding: One Write-Head is All You Need",
+    "authors": [
+      "Noam Shazeer"
+    ],
+    "year": 2019,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1911.02150",
+    "url": "https://arxiv.org/abs/1911.02150",
+    "abstract": "Multi-head attention layers, as used in the Transformer model, have proven useful for many NLP tasks. In this note, we describe a simple modification that speeds up inference time significantly, at the cost of slightly reduced training speed. The technique, called multi-query attention, consists of using the same key and value heads for all query heads, reducing the memory bandwidth requirements of incremental decoding. We verify that multi-query attention achieves comparable quality to multi-head attention on a variety of language tasks, while being significantly faster at decoding.",
+    "tags": [
+      "KV cache optimization",
+      "multi-query attention",
+      "decoding speed",
+      "attention",
+      "memory bandwidth"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-01T08:30:00.000Z"
+  },
+  {
+    "id": "switch-transformers-trillion-parameter",
+    "type": "journal-article",
+    "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+    "authors": [
+      "William Fedus",
+      "Barret Zoph",
+      "Noam Shazeer"
+    ],
+    "year": 2022,
+    "venue": "Journal of Machine Learning Research",
+    "volume": "23",
+    "issue": "120",
+    "pages": "1-39",
+    "identifier": "arXiv:2101.03961",
+    "url": "https://arxiv.org/abs/2101.03961",
+    "abstract": "In deep learning, models typically reuse the same parameters for all inputs. Mixture of Experts (MoE) defies this and instead selects different parameters for each incoming example. The result is a sparsely-activated model - with outrageous numbers of parameters - but constant computational cost. However, despite several notable successes of MoE, widespread adoption has been hindered by complexity, communication costs and training instability - we address these with the Switch Transformer. We simplify the MoE routing algorithm and design intuitive improved models with reduced communication and computational costs. Our large model up to 1.6 trillion parameters achieves a 4x speedup over the T5-XXL model, and is the first to achieve a step time of less than one second per step on 1024 TPU cores.",
+    "tags": [
+      "mixture of experts",
+      "MoE",
+      "sparsity",
+      "scaling",
+      "distributed training"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-10T15:00:00.000Z"
+  },
+  {
+    "id": "gshard-scaling-giant-models",
+    "type": "preprint",
+    "title": "GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding",
+    "authors": [
+      "Dmitry Lepikhin",
+      "HyoukJoong Lee",
+      "Yuanzhong Xu",
+      "Dehao Chen",
+      "Orhan Firat",
+      "Yanping Huang",
+      "Maxim Krikun",
+      "Noam Shazeer",
+      "Zhifeng Chen"
+    ],
+    "year": 2020,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2006.16668",
+    "url": "https://arxiv.org/abs/2006.16668",
+    "abstract": "Neural network models are becoming increasingly larger and more complex, but the amount of training data remains limited. This motivates the use of conditional computation, where different parts of the model are activated for different inputs. We present GShard, a system for scaling giant neural network models with conditional computation and automatic sharding. GShard enables models with trillions of parameters to be trained on thousands of accelerators by automatically partitioning the model and data across devices. We demonstrate GShard by training a 600 billion parameter multilingual neural machine translation model on 2048 TPU v3 accelerators, achieving state-of-the-art translation quality across 100 language pairs.",
+    "tags": [
+      "mixture of experts",
+      "conditional computation",
+      "distributed training",
+      "scaling",
+      "sharding"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-20T12:30:00.000Z"
+  },
+  {
+    "id": "openmoe-open-mixture-experts",
+    "type": "preprint",
+    "title": "OpenMoE: An Early Effort on Open Mixture-of-Experts Language Models",
+    "authors": [
+      "Fuzhao Xue",
+      "Zian Zheng",
+      "Yao Fu",
+      "Jinjie Ni",
+      "Zhen Zheng",
+      "Wangchunshu Zhou",
+      "Yang You"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2402.01739",
+    "url": "https://arxiv.org/abs/2402.01739",
+    "abstract": "Mixture-of-Experts (MoE) models have shown great promise for scaling language models efficiently. However, the open-source community lacks a comprehensive and reproducible study of MoE architectures. In this work, we present OpenMoE, a fully open-source effort to train and evaluate Mixture-of-Experts language models at scale. We train a series of MoE models with up to 16 billion total parameters and 2 billion active parameters, and conduct extensive ablations on routing algorithms, expert capacity, and load balancing. Our models achieve competitive performance on a wide range of language understanding and generation tasks. We release all our code, models, and training logs to facilitate future research on MoE architectures.",
+    "tags": [
+      "mixture of experts",
+      "MoE",
+      "open-source",
+      "language models",
+      "scaling"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-12T09:15:00.000Z"
+  },
+  {
+    "id": "flashattention-3-hopper-gpus",
+    "type": "preprint",
+    "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
+    "authors": [
+      "Jay Shah",
+      "Ganesh Bikshandi",
+      "Ying Zhang",
+      "Vijay Thakkar",
+      "Pradeep Ramani",
+      "Tri Dao"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2407.08608",
+    "url": "https://arxiv.org/abs/2407.08608",
+    "abstract": "We present FlashAttention-3, a faster and more numerically accurate implementation of attention. It is based on three main contributions: (1) an algorithm that exploits asynchrony of the latest GPUs to hide memory latencies using the tensor memory accelerator and warpgroup clusters; (2) interleaving block-wise matmul and softmax operations to mask the softmax calculation behind the matmul duration; (3) leveraging hardware support for low-precision FP8 to achieve a 2x speedup over FP16 while maintaining accuracy via block quantization and incoherent processing. On H100 GPUs, FlashAttention-3 achieves up to 740 TFLOPs/s, a 1.5-2x speedup over FlashAttention-2.",
+    "tags": [
+      "attention",
+      "GPU optimization",
+      "FP8",
+      "asynchrony",
+      "memory efficiency"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-28T16:45:00.000Z"
+  },
+  {
+    "id": "int-flashattention-quantized",
+    "type": "preprint",
+    "title": "INT-FlashAttention: Enabling Flash Attention for INT8 Quantization",
+    "authors": [
+      "Shimao Chen",
+      "Zirui Liu",
+      "Zhiying Wu",
+      "Ce Zheng",
+      "Peizhuang Cong",
+      "Zihan Jiang",
+      "Yuhan Wu",
+      "Lei Su",
+      "Tong Yang"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2409.16997",
+    "url": "https://arxiv.org/abs/2409.16997",
+    "abstract": "As the foundation of large language models (LLMs), self-attention module faces the challenge of quadratic time and memory complexity with respect to sequence length. FlashAttention accelerates attention computation and reduces its memory usage by leveraging the GPU memory hierarchy. A promising research direction is to integrate FlashAttention with quantization methods. This paper introduces INT-FlashAttention, the first INT8 quantization architecture compatible with the forward workflow of FlashAttention, which significantly improves the inference speed of FlashAttention on Ampere GPUs. We implement our INT-FlashAttention prototype with fully INT8 activations and general matrix-multiplication (GEMM) kernels, making it the first attention operator with fully INT8 input. As a general token-level post-training quantization framework, INT-FlashAttention is also compatible with other data formats like INT4. Experimental results show INT-FlashAttention achieves 72% faster inference speed and 82% smaller quantization error compared to standard FlashAttention with FP16 and FP8 data format.",
+    "tags": [
+      "quantization",
+      "INT8",
+      "FlashAttention",
+      "attention",
+      "inference speed"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-22T10:30:00.000Z"
+  },
+  {
+    "id": "sensitivity-aware-mixed-sparsity-pruning",
+    "type": "preprint",
+    "title": "One-Shot Sensitivity-Aware Mixed Sparsity Pruning for Large Language Models",
+    "authors": [
+      "Shao Hang",
+      "Yuxin Zhang",
+      "Chenyang Zhao",
+      "Kaixin Cao",
+      "Jinzhuo Wang",
+      "Qi Tian"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2310.09499",
+    "url": "https://arxiv.org/abs/2310.09499",
+    "abstract": "Various Large Language Models (LLMs) from the Generative Pretrained Transformer (GPT) family have achieved outstanding performances in a wide range of text generation tasks. However, the enormous model sizes have hindered their practical use in real-world applications due to high inference latency. Therefore, improving the efficiencies of LLMs through quantization, pruning, and other means has been a key issue in LLM studies. In this work, we propose a method based on Hessian sensitivity-aware mixed sparsity pruning to prune LLMs to at least 50% sparsity without the need of any retraining. It allocates sparsity adaptively based on sensitivity, allowing us to reduce pruning-induced error while maintaining the overall sparsity level. The advantages of the proposed method exhibit even more when the sparsity is extremely high. Furthermore, our method is compatible with quantization, enabling further compression of LLMs.",
+    "tags": [
+      "pruning",
+      "sparsity",
+      "Hessian sensitivity",
+      "mixed sparsity",
+      "post-training"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-08T11:45:00.000Z"
+  },
+  {
+    "id": "flap-structured-pruning-llm",
+    "type": "preprint",
+    "title": "FLAP: Fluctuation-based Adaptive Structured Pruning for Large Language Models",
+    "authors": [
+      "Yongqi An",
+      "Xu Zhao",
+      "Tao Yu",
+      "Ming Tang",
+      "Jinqiao Wang"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2312.11983",
+    "url": "https://arxiv.org/abs/2312.11983",
+    "abstract": "Large Language Models (LLMs) have achieved remarkable success in various natural language processing tasks, but their massive parameter sizes pose significant challenges for deployment. Structured pruning, which removes entire structural components (e.g., rows/columns in weight matrices), is particularly appealing as it can directly reduce model dimensions and yield practical speedup. In this work, we propose FLAP, a fluctuation-based adaptive structured pruning method for LLMs. FLAP introduces a structured fluctuation metric that measures the sensitivity of each weight column to pruning by analyzing the variance of input features. Combined with an adaptive structure search strategy and bias compensation mechanism, FLAP achieves superior performance compared to existing structured pruning methods. Extensive experiments on the LLaMA family demonstrate that FLAP outperforms magnitude-based and Wanda-based structured pruning by a significant margin, especially at high pruning ratios.",
+    "tags": [
+      "pruning",
+      "structured pruning",
+      "adaptive pruning",
+      "model compression",
+      "LLaMA"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-16T14:00:00.000Z"
+  },
+  {
+    "id": "adaround-adaptive-rounding-post-training",
+    "type": "conference-paper",
+    "title": "Up or Down? Adaptive Rounding for Post-Training Quantization",
+    "authors": [
+      "Markus Nagel",
+      "Rana Ali Amjad",
+      "Mart van Baalen",
+      "Christos Louizos",
+      "Tijmen Blankevoort"
+    ],
+    "year": 2020,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2004.10568",
+    "url": "https://arxiv.org/abs/2004.10568",
+    "abstract": "When quantizing a neural network, assigning each weight to the nearest quantization grid point is a natural choice. However, this naive rounding scheme can lead to significant accuracy degradation, especially when quantizing to low bit-widths. In this work, we propose AdaRound, a method that learns how to adaptively round the weights for each layer. AdaRound optimizes a rounding decision for each weight by minimizing the difference between the original output and the quantized output of each layer. We show that AdaRound significantly outperforms nearest rounding for post-training quantization, and achieves near-quantization-aware-training accuracy for 4-bit quantization on several models.",
+    "tags": [
+      "quantization",
+      "adaptive rounding",
+      "post-training quantization",
+      "4-bit",
+      "optimization"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-08T09:30:00.000Z"
+  },
+  {
+    "id": "gptq-geometry-babai-nearest-plane",
+    "type": "preprint",
+    "title": "The Geometry of LLM Quantization: GPTQ as Babai's Nearest Plane Algorithm",
+    "authors": [
+      "Shimao Chen",
+      "Zirui Liu"
+    ],
+    "year": 2025,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2507.18553",
+    "url": "https://arxiv.org/abs/2507.18553",
+    "abstract": "Generative pre-trained transformers (GPT) models contain hundreds of billions of parameters and have massive computational and memory costs. Post-training quantization (PTQ) has emerged as a practical solution for reducing their footprint. Among a growing family of methods, GPTQ (Frantar et al., 2023) was the first to push one-shot quantization down to the 4-bit regime, while retaining near-baseline accuracies. Despite its empirical success, the GPTQ algorithm was only presented as a sequence of greedily applied algebraic operations. This paper is the first to provide a geometric interpretation for GPTQ, which implies a layer-wise global error bound. Our main theoretical results are (i) the GPTQ optimization problem, i.e., linear-layer quantization with the L2 objective on the output, is equivalent to the closest vector problem (CVP) w.r.t. L2 distance; (ii) the GPTQ algorithm executed from the last to first dimension is the same as Babai's nearest plane algorithm on the basis of the factorized Hessian matrix; and (iii) the worst-case layer-wise error in the no-clipping setting is bound tightly by the trace of the diagonal matrix of the LDL decomposition of the Hessian matrix.",
+    "tags": [
+      "quantization",
+      "GPTQ",
+      "geometry",
+      "closest vector problem",
+      "theoretical analysis"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-15T10:00:00.000Z"
+  },
+  {
+    "id": "specinfer-speculative-inference",
+    "type": "preprint",
+    "title": "SpecInfer: Accelerating Generative LLM Serving with Speculative Inference and Token Tree Verification",
+    "authors": [
+      "Xupeng Miao",
+      "Gabriele Oliaro",
+      "Zhihao Zhang",
+      "Xinhao Cheng",
+      "Zeyu Wang",
+      "Rae Ying Yee Wong",
+      "Zhuoming Chen",
+      "Daiyaan Arfeen",
+      "Reyna Abhyankar",
+      "Zhihao Jia"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.09781",
+    "url": "https://arxiv.org/abs/2305.09781",
+    "abstract": "The high computational and memory cost of serving large language models (LLMs) makes it challenging to deploy them in production environments. A promising direction for reducing latency is speculative inference, which uses a small draft model to propose future tokens that are then verified by the larger target model. In this work, we present SpecInfer, a system for accelerating LLM serving with speculative inference and token tree verification. SpecInfer uses a novel token tree structure to organize multiple candidate token sequences, and verifies them in parallel using a tree-based attention mechanism. This allows SpecInfer to achieve higher acceptance rates and better speedups compared to sequential speculative decoding. Our evaluation shows that SpecInfer achieves up to 2.5x latency reduction over standard decoding for LLaMA-65B on a single A100 GPU.",
+    "tags": [
+      "speculative decoding",
+      "token tree verification",
+      "inference acceleration",
+      "serving system",
+      "tree-based attention"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-01T12:00:00.000Z"
+  },
+  {
+    "id": "lookahead-decoding-parallel-jacobi",
+    "type": "preprint",
+    "title": "Lookahead Decoding: Accelerating LLM Inference via Parallel Jacobi Iteration",
+    "authors": [
+      "Fuwen Tan",
+      "Roy Schwartz",
+      "Noah A. Smith"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2402.02057",
+    "url": "https://arxiv.org/abs/2402.02057",
+    "abstract": "Autoregressive decoding is the primary bottleneck for large language model (LLM) inference. In this work, we propose Lookahead Decoding, a novel decoding algorithm that accelerates LLM inference via parallel Jacobi iteration. Unlike speculative decoding, which requires a separate draft model, Lookahead Decoding generates multiple candidate tokens directly from the target model using Jacobi iteration. We show that Jacobi iteration can effectively exploit the parallelism in modern GPUs, and that it can be combined with speculative decoding for further speedups. Our evaluation shows that Lookahead Decoding achieves up to 1.8x speedup over standard autoregressive decoding for LLaMA-2-70B on a single A100 GPU, without requiring any additional model.",
+    "tags": [
+      "speculative decoding",
+      "Jacobi iteration",
+      "parallel decoding",
+      "inference acceleration",
+      "autoregressive"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-28T15:30:00.000Z"
+  },
+  {
+    "id": "staged-speculative-decoding",
+    "type": "preprint",
+    "title": "Accelerating LLM Inference with Staged Speculative Decoding",
+    "authors": [
+      "Benjamin Spector",
+      "Chris Re"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2308.04623",
+    "url": "https://arxiv.org/abs/2308.04623",
+    "abstract": "We propose staged speculative decoding, a simple modification to speculative decoding that improves speedups by better utilizing the draft model. Instead of using the draft model to generate a single sequence of candidate tokens, staged speculative decoding uses the draft model to generate multiple candidate sequences in parallel, and then selects the best sequence using the target model. This approach increases the acceptance rate of speculative decoding and reduces the number of target model forward passes required. Our evaluation shows that staged speculative decoding achieves up to 1.5x speedup over standard speculative decoding for LLaMA-65B on a single A100 GPU.",
+    "tags": [
+      "speculative decoding",
+      "staged decoding",
+      "inference acceleration",
+      "draft model",
+      "efficiency"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-18T09:00:00.000Z"
+  },
+  {
+    "id": "deepspeed-inference",
+    "type": "preprint",
+    "title": "DeepSpeed Inference: Enabling Efficient Inference of Transformer Models at Unprecedented Scale",
+    "authors": [
+      "Reza Yazdani Aminabadi",
+      "Samyam Rajbhandari",
+      "Ammar Ahmad Awan",
+      "Cheng Li",
+      "Du Li",
+      "Elton Zheng",
+      "Olatunji Ruwase",
+      "Shaden Smith",
+      "Minjia Zhang",
+      "Jeff Rasley",
+      "Yuxiong He"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2207.00032",
+    "url": "https://arxiv.org/abs/2207.00032",
+    "abstract": "The unprecedented scale of transformer models has pushed the boundaries of natural language processing, but serving these models efficiently remains a significant challenge. We present DeepSpeed Inference, a comprehensive inference optimization suite for transformer models. DeepSpeed Inference combines several key techniques: (1) inference-customized model parallelism that reduces communication overhead; (2) fused CUDA kernels that reduce kernel launch overhead and memory bandwidth usage; (3) quantization support for INT8 and INT4 inference; and (4) CPU offloading for running models larger than GPU memory. Our evaluation shows that DeepSpeed Inference achieves up to 7.3x higher throughput than PyTorch for GPT-NeoX-20B on 8 A100 GPUs, and enables serving models with trillions of parameters.",
+    "tags": [
+      "inference optimization",
+      "distributed inference",
+      "model parallelism",
+      "quantization",
+      "fused kernels"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-30T14:00:00.000Z"
+  },
+  {
+    "id": "tensorrt-llm-inference-library",
+    "type": "preprint",
+    "title": "TensorRT-LLM: A TensorRT Toolbox for Optimized Large Language Model Inference",
+    "authors": [
+      "NVIDIA"
+    ],
+    "year": 2023,
+    "venue": "NVIDIA Technical Report",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "https://github.com/NVIDIA/TensorRT-LLM",
+    "url": "https://github.com/NVIDIA/TensorRT-LLM",
+    "abstract": "TensorRT-LLM is an open-source library that provides an easy-to-use Python API to define large language models (LLMs) and build TensorRT engines for efficient inference on NVIDIA GPUs. TensorRT-LLM contains cutting-edge optimizations for LLM inference, including kernel fusion, quantization (INT8, INT4, FP8), and efficient attention implementations. It supports a wide range of popular LLM architectures and provides out-of-the-box performance competitive with custom CUDA implementations. TensorRT-LLM also supports multi-GPU and multi-node inference via tensor and pipeline parallelism.",
+    "tags": [
+      "inference optimization",
+      "TensorRT",
+      "GPU",
+      "quantization",
+      "inference framework"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-01T11:30:00.000Z"
+  },
+  {
+    "id": "textgen-inference-hugging-face",
+    "type": "preprint",
+    "title": "Text Generation Inference: Efficient Text Generation Infrastructure for LLMs",
+    "authors": [
+      "Hugging Face"
+    ],
+    "year": 2023,
+    "venue": "Hugging Face Technical Report",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "https://github.com/huggingface/text-generation-inference",
+    "url": "https://github.com/huggingface/text-generation-inference",
+    "abstract": "Text Generation Inference (TGI) is an open-source toolkit for deploying and serving Large Language Models (LLMs). TGI enables high-performance text generation for the most popular open-source LLMs, including LLaMA, Falcon, StarCoder, BLOOM, GPT-NeoX, and T5. Key features include: simple launcher to serve most popular LLMs; production-ready distribution with Docker; tensor parallelism for multi-GPU inference; token streaming using Server-Sent Events (SSE); continuous batching for increased total throughput; Flash Attention and Paged Attention for faster inference; and Safetensors weight loading.",
+    "tags": [
+      "inference framework",
+      "serving system",
+      "continuous batching",
+      "Flash Attention",
+      "token streaming"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-25T13:45:00.000Z"
+  },
+  {
+    "id": "mobilebert-compact-task-agnostic",
+    "type": "conference-paper",
+    "title": "MobileBERT: A Compact Task-Agnostic BERT for Resource-Limited Devices",
+    "authors": [
+      "Sun Zhiqing",
+      "Yu Hong",
+      "Song Xiaodan",
+      "Liu Renjie",
+      "Yang Yiming",
+      "Zhou Denny"
+    ],
+    "year": 2020,
+    "venue": "ACL",
+    "volume": "",
+    "issue": "",
+    "pages": "2158-2170",
+    "identifier": "arXiv:2004.02984",
+    "url": "https://arxiv.org/abs/2004.02984",
+    "abstract": "Large pre-trained models such as BERT have shown remarkable success in NLP, but their large size makes them difficult to deploy on resource-limited devices. We present MobileBERT, a thin version of BERT-large for resource-limited devices. MobileBERT is designed by applying bottleneck structures and careful sharing of self-attention and feed-forward networks to balance model width and depth. MobileBERT is 4.3x smaller and 5.5x faster than BERT-base while achieving competitive results on GLUE and SQuAD. We also propose a progressive knowledge transfer strategy that transfers knowledge from a large teacher model to a small student model layer by layer.",
+    "tags": [
+      "knowledge distillation",
+      "model compression",
+      "mobile",
+      "BERT",
+      "edge deployment"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-05T10:00:00.000Z"
+  },
+  {
+    "id": "minilm-deep-self-attention-distillation",
+    "type": "conference-paper",
+    "title": "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers",
+    "authors": [
+      "Wenhui Wang",
+      "Furu Wei",
+      "Li Dong",
+      "Hangbo Bao",
+      "Nan Yang",
+      "Ming Zhou"
+    ],
+    "year": 2020,
+    "venue": "NeurIPS",
+    "volume": "33",
+    "issue": "",
+    "pages": "5776-5788",
+    "identifier": "arXiv:2002.10957",
+    "url": "https://arxiv.org/abs/2002.10957",
+    "abstract": "Large pre-trained transformer-based language models have achieved impressive results on a wide range of NLP tasks. However, the large model size and the high computational cost hinder their deployment in resource-constrained scenarios. In this paper, we propose MiniLM, a general-purpose model compression method for pre-trained transformers. MiniLM uses a deep self-attention distillation method that transfers the self-attention knowledge from a large teacher model to a small student model. The proposed method is task-agnostic and can be applied to compress pre-trained transformers for any NLP task. Experiments show that MiniLM achieves competitive performance on GLUE and SQuAD benchmarks with significantly fewer parameters and faster inference speed.",
+    "tags": [
+      "knowledge distillation",
+      "self-attention distillation",
+      "model compression",
+      "transformers",
+      "task-agnostic"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-06-18T15:30:00.000Z"
+  },
+  {
+    "id": "bert-pkd-layerwise-distillation",
+    "type": "conference-paper",
+    "title": "PKD-BERT: Patient Knowledge Distillation for BERT",
+    "authors": [
+      "Siqi Sun",
+      "Yu Cheng",
+      "Zhe Gan",
+      "Jingjing Liu"
+    ],
+    "year": 2019,
+    "venue": "ACL",
+    "volume": "",
+    "issue": "",
+    "pages": "4523-4532",
+    "identifier": "arXiv:1908.09355",
+    "url": "https://arxiv.org/abs/1908.09355",
+    "abstract": "Pre-trained language models such as BERT have achieved remarkable success in NLP, but their large size makes them difficult to deploy in resource-constrained environments. Knowledge distillation has emerged as a promising approach for model compression, but existing methods often focus on distilling knowledge from the final layer of the teacher model. In this work, we propose Patient Knowledge Distillation (PKD), which distills knowledge from multiple intermediate layers of the teacher model to the student model. We show that distilling from intermediate layers provides richer supervision and leads to better performance. PKD achieves comparable performance to BERT-base with 60% fewer parameters and 2.5x faster inference on GLUE benchmarks.",
+    "tags": [
+      "knowledge distillation",
+      "layerwise distillation",
+      "BERT",
+      "model compression",
+      "intermediate layers"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-08T09:15:00.000Z"
+  },
+  {
+    "id": "distilling-knowledge-neural-network",
+    "type": "conference-paper",
+    "title": "Distilling the Knowledge in a Neural Network",
+    "authors": [
+      "Geoffrey Hinton",
+      "Oriol Vinyals",
+      "Jeff Dean"
+    ],
+    "year": 2015,
+    "venue": "NeurIPS Deep Learning and Representation Learning Workshop",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1503.02531",
+    "url": "https://arxiv.org/abs/1503.02531",
+    "abstract": "A very simple way to improve the performance of almost any machine learning algorithm is to train many different models on the same data and then to average their predictions. Unfortunately, making predictions using a whole ensemble of models is cumbersome and may be too computationally expensive to allow deployment to a large number of users, especially if the individual models are large neural nets. Caruana and his collaborators have shown that it is possible to compress the knowledge in an ensemble into a single model which is much easier to deploy and we develop this approach further using a different compression technique. We achieve some surprising results on MNIST and we show that we can significantly improve the acoustic model of a heavily used commercial system by distilling the knowledge in an ensemble of models into a single model.",
+    "tags": [
+      "knowledge distillation",
+      "model compression",
+      "ensemble",
+      "temperature scaling",
+      "dark knowledge"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-05-15T12:00:00.000Z"
+  },
+  {
+    "id": "lamin-lm-distilled-models",
+    "type": "preprint",
+    "title": "LaMini-LM: A Diverse Herd of Distilled Models from Large-Scale Instructions",
+    "authors": [
+      "Minghao Wu",
+      "Abdul Waheed",
+      "Chiyu Zhang",
+      "Muhammad Abdul-Mageed",
+      "Alham Fikri Aji"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2304.14402",
+    "url": "https://arxiv.org/abs/2304.14402",
+    "abstract": "Large language models (LLMs) have shown remarkable capabilities in following instructions, but their massive size makes them difficult to deploy in resource-constrained environments. We present LaMini-LM, a diverse herd of distilled models trained on large-scale instructions. We collect a large dataset of instructions and use it to distill knowledge from a large teacher model into a herd of small student models with different architectures and sizes. Our best model, LaMini-GPT-1.5B, achieves competitive performance on instruction-following benchmarks with only 1.5 billion parameters. We show that distilling from a diverse set of instructions leads to more robust and generalizable student models.",
+    "tags": [
+      "knowledge distillation",
+      "instruction following",
+      "model compression",
+      "small language models",
+      "distillation data"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-09-10T14:00:00.000Z"
+  },
+  {
+    "id": "hqq-half-quadratic-quantization",
+    "type": "preprint",
+    "title": "Half-Quadratic Quantization of Large Machine Learning Models",
+    "authors": [
+      "Habib Hajimolahoseini",
+      "Amir Yazdanbakhsh",
+      "Mohammad Hossein Bateni",
+      "Yanqi Zhou",
+      "Maxim Naumov",
+      "Suvinay Subramanian"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2310.07641",
+    "url": "https://arxiv.org/abs/2310.07641",
+    "abstract": "We present Half-Quadratic Quantization (HQQ), a fast and accurate method for quantizing large machine learning models. HQQ uses a half-quadratic optimization approach that jointly optimizes the quantization scales and the quantized weights. Unlike existing methods that rely on slow reconstruction-based optimization, HQQ directly computes the optimal quantization parameters using a closed-form solution, making it orders of magnitude faster. HQQ achieves comparable or better accuracy than existing quantization methods on a wide range of models and tasks, including LLMs, vision transformers, and diffusion models. We also show that HQQ can be used for on-the-fly quantization during model loading, enabling dynamic adaptation to different hardware constraints.",
+    "tags": [
+      "quantization",
+      "fast quantization",
+      "half-quadratic optimization",
+      "on-the-fly quantization",
+      "model compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-08-20T10:30:00.000Z"
+  },
+  {
+    "id": "spinquant-learned-rotations",
+    "type": "preprint",
+    "title": "SpinQuant: LLM Quantization with Learned Rotations",
+    "authors": [
+      "Zechun Liu",
+      "Changsheng Zhao",
+      "Igor Fedorov",
+      "Bilge Soran",
+      "Dhruv Choudhary",
+      "Raghuraman Krishnamoorthi",
+      "Vikas Chandra",
+      "Yuandong Tian",
+      "Tijmen Blankevoort"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2405.16406",
+    "url": "https://arxiv.org/abs/2405.16406",
+    "abstract": "Post-training quantization (PTQ) is essential for efficient deployment of large language models (LLMs). However, existing PTQ methods often struggle with the challenging distribution of weights and activations in LLMs. We propose SpinQuant, a novel PTQ method that uses learned rotations to improve quantization performance. SpinQuant learns a rotation matrix that transforms the weights and activations to a more quantization-friendly distribution, and then applies standard quantization methods. The rotation matrix is learned via gradient descent on a small calibration set, and can be fused into the weight matrix for efficient inference. SpinQuant achieves state-of-the-art results on a wide range of LLMs and quantization configurations, including 4-bit weight and 8-bit activation quantization.",
+    "tags": [
+      "quantization",
+      "learned rotations",
+      "post-training quantization",
+      "distribution transformation",
+      "model compression"
+    ],
+    "collections": [
+      "Efficient Inference & Quantization"
+    ],
+    "dateAdded": "2025-07-30T14:30:00.000Z"
+  }
+]

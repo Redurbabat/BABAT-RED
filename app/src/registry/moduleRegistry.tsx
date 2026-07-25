@@ -190,6 +190,10 @@ const RedKraftrechner = lazy(() => import("../apps/health/kraftrechner/RedKraftr
 const RedGeschenke = lazy(() => import("../apps/home/geschenke/RedGeschenke").then((m) => ({ default: m.RedGeschenke })));
 const RedWatchlist = lazy(() => import("../apps/home/watchlist/RedWatchlist").then((m) => ({ default: m.RedWatchlist })));
 const RedKino = lazy(() => import("../apps/home/kino/RedKino").then((m) => ({ default: m.RedKino })));
+const RedRadio = lazy(() => import("../apps/home/radio/RedRadio").then((m) => ({ default: m.RedRadio })));
+const RedPapers = lazy(() => import("../apps/documents/papers/RedPapers").then((m) => ({ default: m.RedPapers })));
+const RedCodeStudio = lazy(() => import("../apps/tools/codestudio/RedCodeStudio").then((m) => ({ default: m.RedCodeStudio })));
+const RedOpenSea = lazy(() => import("../apps/universe/opensea/RedOpenSea").then((m) => ({ default: m.RedOpenSea })));
 const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
 const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
 const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
@@ -374,6 +378,10 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   geschenke: () => <RedGeschenke />,
   watchlist: () => <RedWatchlist />,
   kino: () => <RedKino />,
+  radio: () => <RedRadio />,
+  papers: () => <RedPapers />,
+  codestudio: () => <RedCodeStudio />,
+  opensea: () => <RedOpenSea />,
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
   iban: () => <RedIban />,
   dart: () => <RedDart />,
