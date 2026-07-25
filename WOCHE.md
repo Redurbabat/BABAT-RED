@@ -1,0 +1,37 @@
+# Dauerlauf — Stand
+
+Zuletzt: 2026-07-25 ~17:20 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v62**
+
+## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
+- Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
+- Welle 2 (Fitness-Dashboard-Widget, Phase 9a) — commit b80e0fe80
+- Welle 3 (Fitness-Rezepte in RED-Memory-Suche, Phase 9b) — commit 5490b0cd5
+- Alle verifiziert: tsc/oxlint 0, vitest 2772/2772, Build, E2E 142 Tabs, Struktur grün.
+
+## Davor in derselben Session (Kontext)
+- Fitness Phasen 6–8 (Meal Prep · Fortschritt · Training) mit je adversarialer Review-Welle.
+- `main` per FF auf 39a1a2b5d deployt (= bis Fitness Phase 8) — Nutzer-Ansage lag vor.
+- 7 Kimi-Sub-Apps als iframe-Bereiche integriert (b7afa13bf + b3fa901f7):
+  Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
+
+## Als Nächstes
+Welle 4 (BACKLOG-500.md): Befehlspalette-Schnellaktionen für Fitness-Views
+(writeRoute + fitnessViewPfad, lazy — Muster „RED empfiehlt“-Signale).
+
+## Wo ich genau stand
+Welle 3 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+
+## Blockiert / für Redur
+- **Merge nach `main`**: Branch liegt 5 Commits vor main (7 Sub-Apps + Wellen 1–3).
+  FF ist möglich — wartet auf deine Ansage („main puschen“), danach Hard-Reload (SW v62).
+- Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
+  warten als eigene PRs — siehe TASKS-FITNESS.md.
+
+## Gelernt (Fallen für die nächste Session)
+- vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/„no tests“).
+- Kimi-Zips: Lockfiles zeigen auf `npm.mirrors.msh.team` → löschen, `--legacy-peer-deps`;
+  `BrowserRouter` bricht unter `/react/extern/` (→ HashRouter); blockierende
+  Google-Fonts-`@import`s aus dem CSS entfernen (hängen hinter dem SW → App bleibt leer).
+- Dashboard-/Memory-Chunks: NIE FitnessState/MealPrepService statisch importieren
+  (zieht Zod bzw. den Ernährungsplan-Datenblock) — rohe db-Reads oder lazy import.
+- JSX/Test-Strings: „…"-Konstrukte mit geradem `"` brechen den String — typografisches `“` nutzen.

@@ -1976,3 +1976,21 @@ This project is indexed by GitNexus as **BABAT-RED** (20468 symbols, 49061 relat
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+- **Session 2026-07-25 „Fitness 6–8 + Sub-Apps + Dauerlauf" (Branch `team-codec-ultra`):**
+  (1) **RED Fitness Phasen 6–8** gebaut (Meal Prep mit Zyklustage-korrekter Zeilen-Wahl —
+  Plan-Start Do=ZT1, Excel-Wochentag-Labels verschoben!; Fortschritt mit ChartFigur-a11y-Muster
+  + beidseitig gekappten Fenstern; Training auf dem Gym-Kern mit Kalender-Wochentagen), je
+  16/12-Agenten-Review, alle bestätigten Funde gefixt. `main` per FF auf 39a1a2b5d deployt
+  (Nutzer-Ansage). React-SW v55→v62. TASKS-FITNESS.md = Phasenstand.
+  (2) **7 Kimi-Sub-Apps** als isolierte iframe-Bereiche (`ExternFrame`, Builds in
+  `app/public/extern/`, Quellen+Rebuild in `tools/extern-apps/`, bewusst NICHT im SW-Precache):
+  📻 Radio (home) · 📑 Papers/502 (documents) · 💻 Code Studio (tools) · 🌊 Open Sea (universe,
+  three.js lokal gevendort) · 🛰 Satelliten (universe, HashRouter-Fix) · 🗺 Literatur-Karte
+  (documents, Fonts-@import-Fix) · 🕳 Gargantua 3D (universe, Klick-Start, komplett lokal).
+  E2E `tools/e2e/test-extern.mjs`; Smoke jetzt **142 Tabs**. ⚠️ Kimi-Fallen siehe WOCHE.md.
+  (3) **Dauerlauf eingerichtet** (Skill red-dauerlauf): `BACKLOG-500.md` (Wellen-Queue) +
+  `WOCHE.md` (Übergabe), beide in der check-structure-Allowlist. Wellen 1–3 fertig
+  (Extern-Feinschliff · Fitness-Dashboard-Widget · Memory-Suche „fitness"). ⚠️ Muster:
+  Dashboard-/Memory-/Palette-Chunks nie FitnessState statisch importieren (Zod-Bloat) —
+  rohe db-Reads; vitest 2772/2772.
