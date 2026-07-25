@@ -1,11 +1,13 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:20 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v62**
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v63**
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
 - Welle 2 (Fitness-Dashboard-Widget, Phase 9a) — commit b80e0fe80
 - Welle 3 (Fitness-Rezepte in RED-Memory-Suche, Phase 9b) — commit 5490b0cd5
+- Welle 4 (Fitness-Views in der Befehlspalette, Phase 9c; lazy, Boot-Chunk +1,2 kB) — nach Welle-3-Push
+- main auf d7b825a48 (FF nach Einzug des PR-#490-Merge-Commits; Baum identisch zum verifizierten Stand)
 - Alle verifiziert: tsc/oxlint 0, vitest 2772/2772, Build, E2E 142 Tabs, Struktur grün.
 
 ## Davor in derselben Session (Kontext)
@@ -15,8 +17,7 @@ Zuletzt: 2026-07-25 ~17:20 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 4 (BACKLOG-500.md): Befehlspalette-Schnellaktionen für Fitness-Views
-(writeRoute + fitnessViewPfad, lazy — Muster „RED empfiehlt“-Signale).
+Welle 5 (BACKLOG-500.md): Ein-Klick-Erinnerungen (Prep So+Mi, Wiegen täglich) über addErinnerung.
 
 ## Wo ich genau stand
 Welle 3 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.

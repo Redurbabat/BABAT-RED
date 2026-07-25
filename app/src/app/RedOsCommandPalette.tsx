@@ -234,6 +234,23 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         keywords: "kalender heute termine tag agenda aktion",
         farbe: tabFarbe("kalenderheute"), run: () => onNavigate("kalenderheute"),
       },
+      // 🏋️ RED Fitness (Phase 9c): interne Views direkt anspringen. Lazy import
+      // der fitnessNavigation — kein Fitness-Code im Palette-/Boot-Chunk.
+      ...([
+        ["heute", "Fitness: Heute", "Makros, Mahlzeiten abhaken", "🍽", "fitness heute mahlzeit makro kalorien essen"],
+        ["prep", "Fitness: Meal Prep", "Prep-Session und Checkliste", "🧑‍🍳", "fitness meal prep vorkochen session"],
+        ["fortschritt", "Fitness: Fortschritt", "Gewicht, Kalorien, Training, Maße", "📈", "fitness fortschritt gewicht trend maße"],
+        ["training", "Fitness: Training", "Nächste Einheit, Rekorde, Trainingstage", "🏋️", "fitness training gym einheit rekord"],
+      ] as const).map(([view, label, detail, icon, keywords]) => ({
+        id: `action:fitness-${view}`, label, detail, icon, keywords: `${keywords} aktion`,
+        farbe: tabFarbe("fitness"),
+        run: () => {
+          void import("../apps/health/fitness/fitnessNavigation").then(async (nav) => {
+            const router = await import("./redOsRouter");
+            router.writeRoute(router.routeForTab("fitness", nav.fitnessViewPfad(view)));
+          });
+        },
+      })),
     ];
 
     const inhaltCommands: Command[] = sucheInhalte(db).map((h, i) => ({

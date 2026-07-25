@@ -25,9 +25,9 @@ Bereich: brain/memory | Status: FERTIG
 - [x] 3.2 Wächter-Test (Privat-Ausschluss unberührt) + Verifikation
 
 ## Welle 4 — Fitness Phase 9c: Befehlspalette
-Bereich: app/RedOsCommandPalette | Status: offen
-- [ ] 4.1 Schnellaktionen: 🍽 Heute-Ansicht, 🧑‍🍳 Meal Prep, 📈 Fortschritt (writeRoute + fitnessViewPfad, lazy)
-- [ ] 4.2 Verifikation (Palette findet + navigiert)
+Bereich: app/RedOsCommandPalette | Status: FERTIG
+- [x] 4.1 Schnellaktionen: 🍽 Heute-Ansicht, 🧑‍🍳 Meal Prep, 📈 Fortschritt (writeRoute + fitnessViewPfad, lazy)
+- [x] 4.2 Verifikation (Palette findet + navigiert)
 
 ## Welle 5 — Fitness Phase 9d: Erinnerungen
 Bereich: fitness/views Settings | Status: offen
