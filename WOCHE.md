@@ -20,11 +20,11 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
 Welle 5 (BACKLOG-500.md): Ein-Klick-Erinnerungen (Prep So+Mi, Wiegen täglich) über addErinnerung.
 
 ## Wo ich genau stand
-Welle 3 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+Welle 4 komplett committet + gepusht (6b915639f), Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- **Merge nach `main`**: Branch liegt 5 Commits vor main (7 Sub-Apps + Wellen 1–3).
-  FF ist möglich — wartet auf deine Ansage („main puschen“), danach Hard-Reload (SW v62).
+- **Merge nach `main`**: main = d7b825a48 (bis Welle 3 live). Welle 4 (6b915639f) liegt
+  auf dem Branch — FF möglich, wartet auf Ansage („main puschen“), danach Hard-Reload (SW v63).
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
   warten als eigene PRs — siehe TASKS-FITNESS.md.
 
