@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v65** — ALLES auf main (b8d021086)
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v66** — Welle 6 auf dem Branch, main bis c116dd2d4
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
@@ -18,7 +18,7 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 6 (BACKLOG-500.md): Finanz-Brücke „Einkauf als Ausgabe buchen“ (klick-getrieben, addEintrag).
+Welle 7 (BACKLOG-500.md): Phase 10 lesen und in Einzelwellen zerlegen.
 
 ## Wo ich genau stand
 Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.

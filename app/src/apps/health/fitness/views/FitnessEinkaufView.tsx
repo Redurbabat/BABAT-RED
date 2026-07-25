@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { addEintrag } from "../../../finance/finanzen/services/FinanzenService";
 import { leseFitness } from "../services/FitnessState";
 import { heute, zyklusTag, istWocheA } from "../../ernaehrung/services/ErnaehrungService";
 import { EINKAUF_A, EINKAUF_B } from "../../ernaehrung/data/ernaehrungsplan";
@@ -10,6 +11,15 @@ export default function FitnessEinkaufView({ showToast, onNavigate }: FitnessVie
   const [db, update] = useDB();
   const fitness = useMemo(() => leseFitness(db), [db]);
   const [woche, setWoche] = useState<"A" | "B">(istWocheA(zyklusTag(heute())) ? "A" : "B");
+  const [betrag, setBetrag] = useState("");
+
+  const alsAusgabe = () => {
+    const wert = Number(betrag.replace(",", "."));
+    if (!Number.isFinite(wert) || wert <= 0) { showToast("Bitte einen gültigen Betrag eingeben"); return; }
+    update(addEintrag({ betrag: Math.round(wert * 100) / 100, typ: "aus", kat: "Fitness", date: heute(), note: `Wochen-Einkauf ${woche} (Ernährungsplan)` }));
+    setBetrag("");
+    showToast(`CHF ${wert.toFixed(2)} als Fitness-Ausgabe gebucht 💰`);
+  };
 
   const positionen = woche === "A" ? EINKAUF_A : EINKAUF_B;
   const fehl = useMemo(() => fehltNoch(fitness, positionen), [fitness, positionen]);
@@ -44,6 +54,17 @@ export default function FitnessEinkaufView({ showToast, onNavigate }: FitnessVie
             📦 Woche in Vorrat übernehmen
           </button>
           <button className="wow-btn" onClick={() => onNavigate("ernaehrung")}>Wochen-Einkauf öffnen →</button>
+        </div>
+        {/* 💰 Finanz-Brücke (Phase 9e): klick-getrieben, NIE automatisch (finance-Audit).
+            Betrag kommt vom Kassenzettel — der Plan kennt keine Preise. */}
+        <div className="red-fitness-actions" style={{ marginTop: 8 }}>
+          <input
+            type="text" inputMode="decimal" placeholder="Betrag CHF" aria-label="Einkaufs-Betrag in CHF"
+            value={betrag} onChange={(e) => setBetrag(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") alsAusgabe(); }}
+            style={{ width: 110 }}
+          />
+          <button className="wow-btn" onClick={alsAusgabe}>💰 Einkauf als Ausgabe buchen</button>
         </div>
       </article>
 

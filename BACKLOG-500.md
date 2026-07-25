@@ -35,9 +35,9 @@ Bereich: fitness/views Settings | Status: FERTIG
 - [x] 5.2 Verifikation
 
 ## Welle 6 — Fitness Phase 9e: Finanz-Brücke (optional, klick-getrieben)
-Bereich: fitness/Einkauf | Status: offen
-- [ ] 6.1 „Einkauf als Ausgabe buchen" (Betrag-Eingabe → addEintrag typ:"aus", kat Fitness), nie automatisch
-- [ ] 6.2 Verifikation
+Bereich: fitness/Einkauf | Status: FERTIG
+- [x] 6.1 „Einkauf als Ausgabe buchen" (Betrag-Eingabe → addEintrag typ:"aus", kat Fitness), nie automatisch
+- [x] 6.2 Verifikation
 
 ## Welle 7 — Fitness Phase 10: Offline/Performance/Polish
 Bereich: fitness | Status: offen
