@@ -12,10 +12,10 @@
 
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
-Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat · Phasen 6–10 offen.
+Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat ·
+Phase 6 ✅ Meal Prep · Phasen 7–10 offen.
 
-**Nächster Schritt:** Phase 6 — Meal Prep (Sessions/Aufgaben, Kalender-Bridge)
-oder Phase 7 — Fortschritt (Gewicht/Maße/Fotos/Diagramme).
+**Nächster Schritt:** Phase 7 — Fortschritt (Gewicht/Maße/Fotos/Diagramme).
 
 ---
 
@@ -142,10 +142,15 @@ oder Phase 7 — Fortschritt (Gewicht/Maße/Fotos/Diagramme).
 
 ---
 
-## Phase 6 — Meal Prep
+## Phase 6 — Meal Prep ✅
 
-- [ ] `mealPrepSessions`/`mealPrepTasks` (So/Mi); Batch-Mengen aus Rezepten; Etiketten/Restmengen → Vorrat
-- [ ] Kalender-Termin via [BRIDGE] Modell B, stabile Id `fitness_prep_<datum>`, `recur:"weekly"`+`recurUntil` (driftfrei); **nicht** in `SYNTH_PREFIXES` (bleibt editierbar)
+- [x] **Prep-Service** `services/FitnessMealPrepService.ts`: `prepZeileFuer` (nur So/Mi **im Plan-Zeitraum**; ⚠️ Zeile über die **Zyklustage-Spanne des Folgetags**, NICHT übers Excel-Wochentag-Label — Plan-Start 23.07.2026 = DONNERSTAG = ZT 1, die „Sonntag/Mittwoch"-Labels sind gegen die realen Wochentage verschoben), `fuerTageAus` (Folgetage exakt innerhalb der Spanne, ans Plan-Ende geklemmt → lückenlose, überlappungsfreie Abdeckung), `sessionLabel` („Sonntag · Zyklustage 5–7" — ehrlich), `naechsterPrepTag`, `aufgabenAus` (KH/Protein/Gemüse + Ablauf-Sätze, „—" übersprungen), `starteSession` (stabile Id `prep_<datum>`, idempotent), `toggleAufgabe` (alles erledigt ↔ `abgeschlossen`), `letzteOffeneSession`, `entferneSession`, `fortschritt`.
+- [x] **Kalender-Brücke** `prepInKalender`: je Prep-Wochentag (So/Mi) **EIN** Event `recur:"weekly"` + `recurUntil=PLAN_META.ende`, stabile Id `fitness_prep_<datum>`, Kategorie „🍽 Ernährung" wiederverwendet, Notiz nennt beide alternierenden Zyklustage-Spannen; **nicht** in `SYNTH_PREFIXES` (bleibt editierbar). Dedup über den Wochentag **aus der Event-Id** (übersteht Nutzer-Verschiebung); nach Plan-Ende NO-OP (keine Geister-Events mit `date > recurUntil`).
+- [x] **Prep-View** `views/FitnessPrepView.tsx`: Nächster-Prep-Tag-Karte (nach Plan-Ende ehrlicher Leerzustand, Kalender-Button ausgeblendet), Session-Start, Checkliste (Standard-`.red-fitness-progress` + `aria-valuetext`), aktive Karte zeigt auch die **jüngste offene ältere Session** (gestern angefangen → heute fertig), „Vorbereitet für"-Tage, Täglich-Hinweis, Verlauf mit Entfernen-Knopf für unfertige; Singular-/Plural-Toast; Deep-Link `#/health/fitness/prep`.
+- [x] **Adversariale Review-Welle** (16 Agenten, correctness/integration/a11y + Verify): 13 Findings, 6 dedupliziert behoben — (1) HIGH fuerTage↔Zeilen-Widerspruch (Donnerstag-Anker; jetzt ZT-basiert: So 26.07. kocht ZT 5–7, Mi 29.07. kocht ZT 8–11 inkl. Linsen-Curry Tag 8; jeder Tag genau 1× abgedeckt), (2) Plan-Ende/-Start-Guards überall, (3) offene Sessions bleiben bedienbar, (4) Id-basiertes Kalender-Dedup, (5) Standard-Progressbar (reduced-motion/Akzent/`aria-valuetext`), (6) Toast-Singular.
+- [x] 17 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest **2751/2751**, Build ok, E2E-Smoke 135 Tabs, Playwright 12/12 (Session→5 Aufgaben, 2/5-Fortschritt in DB, 2 weekly-Kalender-Events + Dedup, Reload-Persistenz, Mobile 390px 0 Overflow, 0 Exceptions); React-SW v54→v55.
+- [ ] (offen, Phase 6+) Batch-Mengen aus Rezepten; Etiketten/Restmengen → Vorrat; Reservierungen (`pantryReservations`, `grund:"meal-prep"`).
+- [ ] (offen, vorbestehend, Kern-Kalender) `expandEvents` parst `e.date` per `new Date("YYYY-MM-DD")` = UTC-Mitternacht, rendert aber über lokales `iso()` → in UTC-negativen Zeitzonen rutschen ALLE wiederkehrenden Termine (auch `mahlzeit_`/`geb_`) einen Tag nach vorn. Betrifft nicht CH (UTC+1/+2); Fix gehört in `KalenderService`, nicht in Fitness (hohe Blast-Radius, eigener PR).
 
 ---
 

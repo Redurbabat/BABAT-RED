@@ -19,6 +19,7 @@ export * as FitnessVerzehr from "./services/FitnessVerzehrService";
 export * as FitnessRezeptImport from "./services/FitnessRezeptImport";
 export * as FitnessVorrat from "./services/FitnessVorratService";
 export * as FitnessEinkauf from "./services/FitnessEinkaufService";
+export * as FitnessMealPrep from "./services/FitnessMealPrepService";
 export { SMV_REZEPTE, SMV_QUELLE, type FitnessKatalogRezept } from "./data/fitnessRezepte";
 export * as FitnessMakro from "./calculations/FitnessMakroService";
 export * as FitnessMengen from "./calculations/FitnessMengenService";
