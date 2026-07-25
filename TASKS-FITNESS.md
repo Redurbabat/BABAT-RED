@@ -13,9 +13,9 @@
 **Fortschritt:** Phase 0 ✅ · Phase 1 ✅ Daten-/Migrationsgrenzen ·
 Phase 2 ✅ Navigation/Shell · Phase 2.1 ✅ stabilisiert und abgenommen ·
 Phase 3 ✅ Verzehr-Log · Phase 4 ✅ Rezept-Import · Phase 5 ✅ Einkauf + Vorrat ·
-Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phasen 8–10 offen.
+Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phase 8 ✅ Training · Phasen 9–10 offen.
 
-**Nächster Schritt:** Phase 8 — Training (auf bestehendem Gym-Kern).
+**Nächster Schritt:** Phase 9 — Systemintegration (Dashboard/Suche/Palette/Erinnerungen).
 
 ---
 
@@ -167,10 +167,15 @@ Phase 6 ✅ Meal Prep · Phase 7 ✅ Fortschritt · Phasen 8–10 offen.
 
 ---
 
-## Phase 8 — Training
+## Phase 8 — Training ✅
 
-- [ ] Kraft-Logs aus `db.redOs.gym.logs` (`GymService`) anzeigen — kein Doppel; Rechner `KraftService.einRepMax/prozentTabelle/scheibenProSeite` einbinden
-- [ ] `trainingPlans`/`workouts`/`workoutExercises` (neu) + `exercises`-Katalog ([ASSET] `uebungen.ts`); Volumen/Rekorde; optional Kalender-Bridge `fitness_training_<datum>` `recur:"weekly"`
+- [x] **Trainings-Service** `services/FitnessTrainingService.ts` — KEIN Zweitsystem, reine Ableitung aus `db.redOs.gym.logs`/Gym-Katalogen: `planVorschlag` (Rotation über TRAININGSPLAENE; Tie-Break: bei Treffer-Gleichstand gewinnt der spätere Plan → nach Push+Pull-Doppeleinheit kommt Legs), `zuletztTrainiert`, `persoenlicheRekorde` (⚠️ Körpergewichts-Übungen: max-Wdh-Log statt `bestwert` — dessen Epley-Score ist bei 0 kg blind und lieferte nur den neuesten Log), `trainingsTagHinweis` (Training↔Ernährung: Protein/kcal heute vs aktives Ziel), `uebungName`.
+- [x] **Kalender-Brücke**: je gewähltem Wochentag EIN `recur:"weekly"`-Event `fitness_training_<datum>` (unbefristet, `recurUntil:""`), Kategorie „🏋️ Training", Dedup über Wochentag aus der Id (übersteht Verschieben), `trainingAusKalender` mit `window.confirm` (KalenderView-Muster — Nutzer-Edits gehen sonst wortlos verloren); Toast weist bei aktivem Kalender-Kategorie-Filter auf den neuen Chip hin (`kalenderFilterAktiv`). **Nicht** in `SYNTH_PREFIXES`.
+- [x] **Trainings-View** `views/FitnessTrainingView.tsx`: Nächste-Einheit-Karte (Plan/Fokus/Dauer + Gym-/Kraftrechner-Sprung), Wochen-Statistik (`gymWochenStatistik`), PR-Liste (≈1RM), Wochentag-Chips mit zustands-spezifischen `aria-label`n (eingeplant ≠ ausgewählt), Übungsliste des Plans; Deep-Link `#/health/fitness/training`.
+- [x] **Adversariale Review-Welle** (12 Agenten): 9 Findings → 7 bestätigt (4 im Scope gefixt: Körpergewichts-PR, Tie-Break, confirm+aria an den Chips, Filter-Hinweis-Toast; 2 vorbestehende Kern-Kalender-Befunde dokumentiert, s. u.; Kategorie-Filter-Kante per Toast-Hinweis abgemildert), 2 verworfen.
+- [x] 9 Vitest-Tests. Verifiziert: tsc/oxlint 0, vitest **2771/2771**, Build ok, E2E-Smoke 135 Tabs, Playwright 10/10 (Rotation Push→Pull, PRs, 2 weekly-Events + confirm-Entfernen, Mobile 390px, 0 Exceptions); React-SW v56→v57.
+- [ ] (offen, vorbestehend, Kern-Kalender — ergänzt den UTC-Parse-Befund aus Phase 6): in UTC-negativen Zonen rendert `expandEvents` weekly-Serien einen Tag früher → Wochentag-Titel („Training (Montag)") und Kalender-Anzeige widersprechen sich; Kalender-Kategorie-Filter blendet frisch angelegte Kategorien aus (Fix gehört in KalenderView: neue Kategorie ins gespeicherte Filter-Set aufnehmen).
+- [ ] (offen, Phase 8+) eigene `trainingPlans`/`workouts` in `redOs.fitness` (bisher bewusst verlinkt statt gedoppelt); `prozentTabelle`/`scheibenProSeite` inline (aktuell Sprung zum Kraftrechner).
 
 ---
 
