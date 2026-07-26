@@ -112,7 +112,7 @@ export const EXERCISES: Exercise[] = [
   {
     id: 'ch5',
     name: 'Cable Crossovers',
-    germanName: 'Kabelzug über Kreuz',
+    germanName: 'Butterfly / Kabelzug über Kreuz',
     muscleGroup: 'chest',
     difficulty: 'intermediate',
     equipment: 'cable',

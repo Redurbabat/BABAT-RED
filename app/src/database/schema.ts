@@ -544,7 +544,24 @@ export interface GymLog {
   uebungId: string;   // Referenz auf den Code-Katalog (data/uebungen.ts)
   gewicht: number;    // kg (0 = Körpergewicht)
   wdh: number;
+  /** ⚠️ Das Live-Training loggt JEDEN Satz einzeln (saetze = 1); nur der
+   * manuelle Verlauf-Tab schreibt Blöcke > 1. Auswertungen multiplizieren
+   * gewicht × wdh × saetze — nie zusätzlich mit einer Satz-Annahme. */
   saetze: number;
+  /** Geführte Einheit (G1, additiv): gruppiert Sätze einer Session. Alt-Logs haben das Feld nicht. */
+  sessionId?: string;
+  /** Plan, aus dem die Einheit gestartet wurde (Referenz auf data/trainingsplaene.ts). */
+  planId?: string;
+}
+
+/** 🏋️ RED Gym — Zustand unter redOs.gym (additiv, selbstheilend im GymService). */
+export interface GymState {
+  logs: GymLog[];
+  /** 🔁 Datumsfreie Trainings-Rotation (G4): Position rückt NUR beim Abschluss
+   * einer Einheit vor — nie durch Zeitablauf. Pause ⇒ dieselbe Einheit wartet. */
+  rotation?: { reihenfolge: string[]; position: number };
+  /** Trainings-Einheiten-Ziel pro Woche (Default 5). */
+  wochenZiel?: number;
 }
 
 /* ============================================================
@@ -729,8 +746,8 @@ export interface RedOs {
   };
   /** 🏋️ RED Gym (Nachtschicht Block 5) — lokales Trainings-Log. Additiv/
    * optional; selbstheilend im GymService. Übungs-KATALOG ist Code (data/),
-   * hier liegen nur die eigenen Trainings-Einträge. */
-  gym?: { logs: GymLog[] };
+   * hier liegen nur die eigenen Trainings-Einträge + Rotations-Zustand. */
+  gym?: GymState;
   /** 🏋️ RED Fitness (Phase 1) — selbstheilender Teilbaum für Ernährungs-,
    * Meal-Prep-, Vorrats-, Fortschritts- und Trainings-Instanzdaten. Additiv/
    * optional; wird je Zugriff über fitnessState(db) angelegt. Gewicht/Wasser/

@@ -54,6 +54,10 @@ Bereich: fitness/Fortschritt | Status: FERTIG — BACKLOG-500 v1 KOMPLETT
 - [x] 9.2 progressPhotos: FitnessFotoService (IDB redFitnessFotos, 10-MB-Guard) + Foto-Karte im Fortschritt (Upload/Thumbnails/Löschen/Speicher-Warnung)
 
 ## Ideen-Puffer (nicht sofort bauen)
+- Gym G10.4: Trainingsplan-Export für Garmin — geprüft 2026-07-26: kein bestehender
+  Exportweg in tools/, Garmin importiert Workouts nur als binäres .FIT (eigener
+  Encoder nötig) → nicht "ohne Aufwand", bewusst hierher statt in die Gym-Wellen.
+  Die Rotation nennt die Garmin-Übungsnamen (EN/DE) bereits in den Plan-Daten.
 - Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
 - KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen

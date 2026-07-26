@@ -102,6 +102,17 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
   verschoben; Zeilen-Wahl läuft über die Zyklustage der Folgetage!). Kalender-Brücken:
   stabile Ids `mahlzeit_`/`fitness_prep_`/`fitness_training_` (weekly, editierbar,
   NICHT in SYNTH_PREFIXES; Dedup über Datum in der Id).
+- **RED Gym Rotation (GYM-AUFTRAG G1–G10, 2026-07-26, `docs/fitness/GYM-AUFTRAG.md`):**
+  5-Tage-Rotation Pull A→Push A→Legs→Pull B→Push B→Legs, **DATUMSFREI** — Position
+  (`redOs.gym.rotation`) rückt NUR beim Einheits-Abschluss vor (`rotationVor`), nie
+  per Zeitablauf; `wochenZiel` Default 5. Pläne mit Vorgaben: `PlanUebung`
+  (Sätze/wdhVon–wdhBis/pauseSek/zeitBasiert) — Leser IMMER über `planUebungen()/
+  planUebungIds()` (Alt-Pläne haben nur `uebungIds`). `GymLog.sessionId/planId`
+  additiv (Session-Gruppe = sessionId, Alt-Logs via datum). Progression:
+  alle Sätze ≥ wdhBis → +2,5 kg (Körpergewicht → +1 Wdh). Kalender = VIRTUELLE
+  Events (`GymBridgeService`, `gym_<datum>`, keine echten Einträge). ⚠️ Muster:
+  `naechstesTraining` VOR `update(rotationVor())` lesen (Store mutiert in place);
+  Körpergewichts-Volumen zählt mit `aktuellesKoerpergewicht(db)`.
 - **7 Kimi-Sub-Apps** als isolierte iframe-Bereiche (`components/standard/ExternFrame`,
   Builds in `app/public/extern/<slug>/`, Quellen+Rebuild `tools/extern-apps/README.md`,
   bewusst NICHT im SW-Precache): Radio(home) · Papers/502(documents) ·
