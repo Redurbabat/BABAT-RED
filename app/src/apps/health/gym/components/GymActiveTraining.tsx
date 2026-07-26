@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { GYM_UEBUNGEN } from "../data/uebungen";
-import type { Trainingsplan } from "../data/trainingsplaene";
+import { planUebungIds, type Trainingsplan } from "../data/trainingsplaene";
 import { addGymLog } from "../services/GymService";
 import { GymExerciseScene } from "./GymExerciseScene";
 
@@ -12,7 +12,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("8");
   const [rest, setRest] = useState(0);
-  const exercises = plan.uebungIds.map((id) => GYM_UEBUNGEN.find((exercise) => exercise.id === id)).filter((exercise) => exercise !== undefined);
+  const exercises = planUebungIds(plan).map((id) => GYM_UEBUNGEN.find((exercise) => exercise.id === id)).filter((exercise) => exercise !== undefined);
   const exercise = exercises[exerciseIndex];
   const targetSets = 3;
 

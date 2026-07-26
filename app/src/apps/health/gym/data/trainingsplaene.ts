@@ -1,10 +1,37 @@
+/** EINE Übung im Plan mit Vorgaben (G1): Sätze × Wdh-Bereich × Pause. */
+export interface PlanUebung {
+  uebungId: string;
+  saetze: number;
+  wdhVon: number;
+  wdhBis: number;
+  pauseSek: number;
+  /** true = wdhVon/wdhBis sind Sekunden (Plank, Seitplank) */
+  zeitBasiert?: boolean;
+}
+
 export interface Trainingsplan {
   id: string;
   name: string;
   fokus: string;
   beschreibung: string;
   dauer: string;
-  uebungIds: string[];
+  /** Alt-Format (nur IDs) — bleibt lesbar; Vorgaben kommen dann aus dem Fallback 3×8–12/90 s. */
+  uebungIds?: string[];
+  uebungen?: PlanUebung[];
+}
+
+/** Fallback für Alt-Pläne ohne Vorgaben — entspricht dem bisher fest verdrahteten Verhalten. */
+export const PLAN_FALLBACK = { saetze: 3, wdhVon: 8, wdhBis: 12, pauseSek: 90 } as const;
+
+/** Normalisiert alte (uebungIds) und neue (uebungen) Pläne auf EIN Format. */
+export function planUebungen(plan: Trainingsplan): PlanUebung[] {
+  if (plan.uebungen?.length) return plan.uebungen;
+  return (plan.uebungIds ?? []).map((uebungId) => ({ uebungId, ...PLAN_FALLBACK }));
+}
+
+/** Nur die Übungs-IDs eines Plans, format-unabhängig. */
+export function planUebungIds(plan: Trainingsplan): string[] {
+  return planUebungen(plan).map((u) => u.uebungId);
 }
 
 export const TRAININGSPLAENE: Trainingsplan[] = [

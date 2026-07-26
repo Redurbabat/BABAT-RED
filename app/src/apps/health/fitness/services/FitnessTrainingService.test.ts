@@ -6,7 +6,7 @@ import {
   belegteTrainingstage, naechsterWochentag, trainingInKalender, trainingAusKalender,
   TRAINING_EVENT_PREFIX,
 } from "./FitnessTrainingService";
-import { TRAININGSPLAENE } from "../../gym/data/trainingsplaene";
+import { planUebungIds, TRAININGSPLAENE } from "../../gym/data/trainingsplaene";
 
 const REF = "2026-07-25"; // Samstag
 const TS = "2026-07-25T10:00:00.000Z";
@@ -30,7 +30,7 @@ describe("FitnessTrainingService — Ableitungen", () => {
     expect(planVorschlag(db).id).toBe(TRAININGSPLAENE[0].id); // ohne Logs: erster Plan
     // Kompletten Push-Tag loggen (alle 5 Übungen → eindeutiger Treffer-Sieger)
     const push = TRAININGSPLAENE.find((p) => p.id === "push")!;
-    for (const u of push.uebungIds) db.redOs!.gym!.logs.push(log("2026-07-23", u, 50, 8));
+    for (const u of planUebungIds(push)) db.redOs!.gym!.logs.push(log("2026-07-23", u, 50, 8));
     const idx = TRAININGSPLAENE.findIndex((p) => p.id === "push");
     expect(planVorschlag(db).id).toBe(TRAININGSPLAENE[(idx + 1) % TRAININGSPLAENE.length].id);
   });
@@ -39,7 +39,7 @@ describe("FitnessTrainingService — Ableitungen", () => {
     const db = baueDb();
     const push = TRAININGSPLAENE.find((p) => p.id === "push")!;
     const pull = TRAININGSPLAENE.find((p) => p.id === "pull")!;
-    for (const u of [...push.uebungIds, ...pull.uebungIds]) {
+    for (const u of [...planUebungIds(push), ...planUebungIds(pull)]) {
       db.redOs!.gym!.logs.push(log("2026-07-23", u, 50, 8));
     }
     const pullIdx = TRAININGSPLAENE.findIndex((p) => p.id === "pull");

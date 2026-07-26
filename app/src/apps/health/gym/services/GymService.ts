@@ -1,4 +1,4 @@
-import type { DB, GymLog } from "../../../../database/schema";
+import type { DB, GymLog, GymState } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
@@ -12,13 +12,32 @@ export function leseGymLogs(db: DB): GymLog[] {
   return Array.isArray(r.gym?.logs) ? r.gym.logs : [];
 }
 
-function logsInPlace(db: DB): GymLog[] {
-  const r = ros(db);
-  if (!r.gym || !Array.isArray(r.gym.logs)) r.gym = { logs: [] };
-  return r.gym.logs;
+/** Ganzer Gym-Zustand als KOPIE (nur lesen) — heilt fehlende/kaputte logs. */
+export function leseGym(db: DB): GymState {
+  const r = leseRedOs(db);
+  const gym = r.gym ?? { logs: [] };
+  return { ...gym, logs: Array.isArray(gym.logs) ? gym.logs : [] };
 }
 
-export function addGymLog(uebungId: string, gewicht: number, wdh: number, saetze: number) {
+/** In-place-Zugriff für Mutatoren — heilt logs, ohne rotation/wochenZiel zu verwerfen. */
+export function gymInPlace(db: DB): GymState {
+  const r = ros(db);
+  if (!r.gym) r.gym = { logs: [] };
+  if (!Array.isArray(r.gym.logs)) r.gym.logs = [];
+  return r.gym;
+}
+
+function logsInPlace(db: DB): GymLog[] {
+  return gymInPlace(db).logs;
+}
+
+export function addGymLog(
+  uebungId: string,
+  gewicht: number,
+  wdh: number,
+  saetze: number,
+  kontext?: { sessionId?: string; planId?: string },
+) {
   return (db: DB) => {
     logsInPlace(db).push({
       id: uid(),
@@ -27,6 +46,8 @@ export function addGymLog(uebungId: string, gewicht: number, wdh: number, saetze
       gewicht: Math.max(0, gewicht),
       wdh: Math.max(1, Math.round(wdh)),
       saetze: Math.max(1, Math.round(saetze)),
+      ...(kontext?.sessionId ? { sessionId: kontext.sessionId } : {}),
+      ...(kontext?.planId ? { planId: kontext.planId } : {}),
     });
   };
 }

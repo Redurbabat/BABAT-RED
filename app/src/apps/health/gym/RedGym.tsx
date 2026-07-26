@@ -3,7 +3,7 @@ import { Activity, ArrowLeft, Calculator, Check, CircleAlert, ClipboardList, Dum
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
-import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
+import { planUebungIds, TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
 import { GymExerciseScene } from "./components/GymExerciseScene";
@@ -223,7 +223,7 @@ function Trainingsplaene({ onStart, onOpenExercise }: { onStart: (plan: Training
           <strong>{plan.fokus}</strong>
           <p>{plan.beschreibung}</p>
           <div className="gym-plan-exercises">
-            {plan.uebungIds.map((id, index) => {
+            {planUebungIds(plan).map((id, index) => {
               const exercise = GYM_UEBUNGEN.find((item) => item.id === id);
               return exercise ? <button key={id} onClick={() => onOpenExercise(id)}>{String(index + 1).padStart(2, "0")} {exercise.name}</button> : null;
             })}
