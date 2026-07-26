@@ -5,6 +5,7 @@ import { GYM_UEBUNGEN } from "../data/uebungen";
 import { PLAN_FALLBACK, planUebungen, type Trainingsplan } from "../data/trainingsplaene";
 import { addGymLog, verlaufFuer } from "../services/GymService";
 import { heutigesTraining, naechstesTraining, rotationVor } from "../services/GymRotationService";
+import { naechsteLast } from "../services/GymProgressionService";
 import { GymExerciseScene } from "./GymExerciseScene";
 
 /** „Letztes Mal" je Übung (G5.3): jüngste frühere Session (sessionId, sonst
@@ -37,9 +38,21 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
     [db, exercise, sessionId],
   );
 
-  // G5.2: Wdh-Eingabe je Übung mit dem unteren Zielwert vorbelegen.
+  // G6: Progressions-Vorschlag je Übung — als überschreibbare Vorbelegung.
+  const vorschlag = useMemo(
+    () => (exercise ? naechsteLast(db, plan, exercise.id) : null),
+    // Nur beim Übungswechsel neu rechnen — die eigenen Sätze DIESER Session
+    // sollen den Vorschlag nicht laufend verschieben.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [exercise?.id, plan],
+  );
+
+  // G5.2/G6.2: Eingaben je Übung vorbelegen (Gewicht aus dem Vorschlag,
+  // Wdh aus Vorschlag bei Körpergewicht, sonst unterer Zielwert).
   useEffect(() => {
-    setReps(String(eintrag.wdhVon));
+    setWeight(vorschlag && vorschlag.gewicht > 0 ? String(vorschlag.gewicht) : "");
+    setReps(String(vorschlag?.wdh ?? eintrag.wdhVon));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eintrag.uebungId, eintrag.wdhVon]);
 
   useEffect(() => {
@@ -95,6 +108,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
             Ziel: {targetSets} × {eintrag.wdhVon}–{eintrag.wdhBis} {einheit} · Pause {Math.floor(eintrag.pauseSek / 60)}:{String(eintrag.pauseSek % 60).padStart(2, "0")}
             {vorher && <> · <strong data-e2e="gym-letztes-mal">Letztes Mal: {vorher}</strong></>}
           </p>
+          {vorschlag && vorher && <p className="gym-live-ziel" data-e2e="gym-vorschlag">💡 {vorschlag.grund}</p>}
           <div className="gym-set-progress" aria-label={`Sätze: ${setsDone} von ${targetSets}`}>
             {Array.from({ length: targetSets }, (_, set) => <span key={set} className={set < setsDone ? "done" : ""}>{set + 1}</span>)}
           </div>
