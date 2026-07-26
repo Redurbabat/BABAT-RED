@@ -23,20 +23,23 @@ function balkenFarbe(bucket: number): string {
 export function NotenAnalyseKarte() {
   const [db] = useDB();
   const [semFilter, setSemFilter] = useState("");
+  // Welle L3 (Härtung, CLAUDE.md §7): Deps auf db statt db.faecher — der Store
+  // mutiert in place, db.faecher behält die Referenz und Memos würden nach
+  // einem Noten-Eintrag nicht neu rechnen (Muster KartenTabelle).
   const faecher = useMemo(
     () => (semFilter ? db.faecher.filter((f) => f.semesterId === semFilter) : db.faecher),
-    [db.faecher, semFilter],
+    [db, semFilter],
   );
 
-  const verlauf = useMemo(() => gesamtNotenProMonat(faecher), [faecher]);
-  const gesamt = useMemo(() => gesamtSchnitt(faecher), [faecher]);
-  const quote = useMemo(() => bestandenQuote(faecher), [faecher]);
-  const risiko = useMemo(() => risikoFaecher(faecher), [faecher]);
-  const { beste, schwaechste } = useMemo(() => besteUndSchwaechste(faecher), [faecher]);
+  const verlauf = useMemo(() => gesamtNotenProMonat(faecher), [db, faecher]);
+  const gesamt = useMemo(() => gesamtSchnitt(faecher), [db, faecher]);
+  const quote = useMemo(() => bestandenQuote(faecher), [db, faecher]);
+  const risiko = useMemo(() => risikoFaecher(faecher), [db, faecher]);
+  const { beste, schwaechste } = useMemo(() => besteUndSchwaechste(faecher), [db, faecher]);
   const verteilung = useMemo(() => {
     const v = notenVerteilung(faecher);
     return [1, 2, 3, 4, 5, 6].map((n) => ({ note: String(n), anzahl: v[n] }));
-  }, [faecher]);
+  }, [db, faecher]);
 
   const benotete = faecher.filter((f) => f.noten.some((n) => !n.dispensiert));
   const [wwFach, setWwFach] = useState(benotete[0]?.id || "");

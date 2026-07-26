@@ -1,5 +1,6 @@
 import type { DB, LexisWort } from "../../../../database/schema";
 import { leseLexis } from "../../lexis/services/LexisService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 📊 RED Lexis-Statistik (Blueprint LEX-006) — Tages-/Wochen-/
@@ -42,7 +43,10 @@ export interface LexisStatistik {
   fehlerMuster: { label: string; anzahl: number }[];
 }
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+/* ⚠️ Welle L3: früher stand hier ein eigenes UTC-iso (toISOString) — die
+ * verglichenen Keys (lernVerlauf, srsFaellig/fsrsFaellig) werden aber überall
+ * mit dem LOKALEN iso() geschrieben → Heute/Streak/Fälligkeit rutschten im
+ * Drift-Fenster um einen Tag. Jetzt dieselbe Quelle wie die Schreiber. */
 
 export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   const lx = leseLexis(db);

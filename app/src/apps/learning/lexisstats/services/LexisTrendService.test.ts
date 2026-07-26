@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { iso } from "../../../../utils/date";
 import { createDefaultDB } from "../../../../database/schema";
 import { addEigenesWort, lex } from "../../lexis/services/LexisService";
 import { baueLexisTrend, niveauVerteilung } from "./LexisTrendService";
@@ -10,7 +11,7 @@ const HEUTE = new Date("2026-06-15T12:00:00Z");
 const key = (offset: number) => {
   const d = new Date(HEUTE);
   d.setDate(d.getDate() - offset);
-  return d.toISOString().slice(0, 10);
+  return iso(d);
 };
 
 /** Frische DB mit 5 eigenen Wörtern (kurmanci) + gesetzten Reifegraden und

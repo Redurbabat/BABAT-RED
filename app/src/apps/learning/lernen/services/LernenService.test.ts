@@ -267,6 +267,18 @@ describe("noteSechsFortschritt", () => {
     expect(r[1]).toEqual({ fachId: "f1", name: "Mathe", schnitt: 4.5, luecke: 1.5 });
     expect(r[2]).toEqual({ fachId: "f2", name: "Bio", schnitt: 5.67, luecke: 0.33 });
   });
+
+  it("Welle L3: dispensierte Noten zählen nicht (Semantik wie fachSchnitt)", () => {
+    const d = createDefaultDB();
+    // Vanilla seedet dispensiert sogar als wert null + gewichtung 0 → ohne
+    // Filter ergab `gewichtung || 1` eine Phantom-Nullnote.
+    const dispensiert = { ...note(2, 1), dispensiert: true };
+    const vanillaStil = { ...note(0, 0), dispensiert: true, wert: null as unknown as number };
+    d.faecher = [fach("f1", "Mathe", [note(5, 1), dispensiert, vanillaStil])];
+    const r = noteSechsFortschritt(d);
+    expect(r[0].schnitt).toBe(5);
+    expect(r[0].luecke).toBe(1);
+  });
 });
 
 /* ============================================================ */

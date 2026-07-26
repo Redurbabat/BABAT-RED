@@ -1,5 +1,6 @@
 import type { DB, LexisNiveau } from "../../../../database/schema";
 import { leseLexis } from "../../lexis/services/LexisService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 📈 RED Lexis-Trend — abgeleitete Woche-über-Woche-Entwicklung,
@@ -10,7 +11,9 @@ import { leseLexis } from "../../lexis/services/LexisService";
  * Bewusst KEINE Duplizierung von baueLexisStatistik.
  * ============================================================ */
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+/* ⚠️ Welle L3: lokales iso() statt UTC-toISOString — die lernVerlauf-Keys
+ * schreibt LexisService mit lokaler Tagesgrenze (gleiche Klasse wie der
+ * Kalender-Kern-Fix in Welle 11). */
 
 export interface LexisTrend {
   /** Summe Bewertungen der letzten 7 Tage (Tag 0..6). */
