@@ -5,12 +5,13 @@ import { CHART_AKZENTE, chartAchse, chartGitter, chartTooltip } from "../../../.
 import { MiniHeatmap } from "../../../projects/kalender/components/MiniHeatmap";
 import "../../../projects/kalender/components/CalendarApp.css"; // .calendar-heatmap-Styles der MiniHeatmap
 import {
-  aktuellesKoerpergewicht,
   einheitenProWoche,
+  gewichtPlateauHinweis,
   gewichtVerlauf,
   trainingsHeatmap,
   volumenProGruppe,
 } from "../services/GymStatistikService";
+import { aktuellesKoerpergewicht } from "../services/GymService";
 import { wochenZiel } from "../services/GymRotationService";
 
 /* 📊 RED Gym — Statistik-Ansicht (Welle G8, REGEL 35: Recharts + chartTheme).
@@ -26,6 +27,7 @@ export function GymStatistik() {
   const gewicht = useMemo(() => gewichtVerlauf(db), [db]);
   const heat = useMemo(() => trainingsHeatmap(db), [db]);
   const ziel = db.gesundheit.gewichtZiel ?? null;
+  const plateau = useMemo(() => gewichtPlateauHinweis(db), [db]);
   const hatLogs = wochen.some((w) => w.einheiten > 0);
 
   return (
@@ -95,6 +97,7 @@ export function GymStatistik() {
               </LineChart>
             </ResponsiveContainer>
           </div>
+          {plateau && <p className="gym-dashboard-hinweis" style={{ marginTop: 10 }} data-e2e="gym-plateau-hinweis">🍽 {plateau}</p>}
         </div>
       )}
 

@@ -544,6 +544,9 @@ export interface GymLog {
   uebungId: string;   // Referenz auf den Code-Katalog (data/uebungen.ts)
   gewicht: number;    // kg (0 = Körpergewicht)
   wdh: number;
+  /** ⚠️ Das Live-Training loggt JEDEN Satz einzeln (saetze = 1); nur der
+   * manuelle Verlauf-Tab schreibt Blöcke > 1. Auswertungen multiplizieren
+   * gewicht × wdh × saetze — nie zusätzlich mit einer Satz-Annahme. */
   saetze: number;
   /** Geführte Einheit (G1, additiv): gruppiert Sätze einer Session. Alt-Logs haben das Feld nicht. */
   sessionId?: string;

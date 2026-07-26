@@ -76,6 +76,13 @@ export function bestwert(db: DB, uebungId: string): GymLog | null {
   );
 }
 
+/** Aktuelles Körpergewicht (jüngste Messung in db.gesundheit) — 0 ohne Messung. */
+export function aktuellesKoerpergewicht(db: DB): number {
+  const messungen = db.gesundheit.gewicht ?? [];
+  if (!messungen.length) return 0;
+  return messungen.reduce((best, m) => (m.date > best.date ? m : best)).kg || 0;
+}
+
 export function gymWochenStatistik(db: DB) {
   const start = new Date();
   start.setDate(start.getDate() - 6);
@@ -83,7 +90,10 @@ export function gymWochenStatistik(db: DB) {
   const logs = leseGymLogs(db).filter((log) => log.datum >= ab);
   const einheiten = new Set(logs.map((log) => log.datum)).size;
   const saetze = logs.reduce((sum, log) => sum + log.saetze, 0);
-  const volumen = logs.reduce((sum, log) => sum + log.gewicht * log.wdh * log.saetze, 0);
+  // G10.1: Körpergewichts-Sätze (0 kg) zählen mit dem aktuellen Körpergewicht —
+  // sonst stehen Klimmzüge und Dips mit null Arbeitsvolumen da.
+  const koerperKg = aktuellesKoerpergewicht(db);
+  const volumen = logs.reduce((sum, log) => sum + (log.gewicht > 0 ? log.gewicht : koerperKg) * log.wdh * log.saetze, 0);
 
   return { einheiten, saetze, volumen: Math.round(volumen) };
 }

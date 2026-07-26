@@ -54,6 +54,10 @@ Bereich: fitness/Fortschritt | Status: offen
 - [ ] 9.2 progressPhotos: Metadaten in redOs.fitness, Blobs in IndexedDB, Löschfunktion, Speicher-Warnung
 
 ## Ideen-Puffer (nicht sofort bauen)
+- Gym G10.4: Trainingsplan-Export für Garmin — geprüft 2026-07-26: kein bestehender
+  Exportweg in tools/, Garmin importiert Workouts nur als binäres .FIT (eigener
+  Encoder nötig) → nicht "ohne Aufwand", bewusst hierher statt in die Gym-Wellen.
+  Die Rotation nennt die Garmin-Übungsnamen (EN/DE) bereits in den Plan-Daten.
 - Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
 - KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen

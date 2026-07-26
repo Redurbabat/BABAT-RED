@@ -97,9 +97,24 @@ export function trainingsHeatmap(db: DB, tage = 84, heute = new Date()): Heatmap
   return liste;
 }
 
-/** Aktuelles Körpergewicht (jüngste Messung) — für Körpergewichts-Volumen. */
-export function aktuellesKoerpergewicht(db: DB): number {
-  const messungen = db.gesundheit.gewicht ?? [];
-  if (!messungen.length) return 0;
-  return messungen.reduce((best, m) => (m.date > best.date ? m : best)).kg || 0;
+/** G10.3 — Gewicht × Ernährung: liegt das 7-Tage-Mittel seit zwei Wochen
+ * flach (±0,3 kg) und das Ziel ist Aufbau, ist ESSEN der Hebel — nicht mehr
+ * Training. Braucht Messungen in beiden Fenstern, sonst null (kein Raten). */
+export function gewichtPlateauHinweis(db: DB, heute = new Date()): string | null {
+  const ziel = db.gesundheit.gewichtZiel;
+  if (!ziel) return null;
+  const punkte = gewichtVerlauf(db, 90, heute);
+  if (punkte.length < 4) return null;
+  const juengster = punkte[punkte.length - 1];
+  if (juengster.datum < tagAb(heute, -6)) return null; // keine frische Messung
+  const vergleichsTag = tagAb(heute, -14);
+  const aeltere = punkte.filter((p) => p.datum <= vergleichsTag);
+  const vergleich = aeltere[aeltere.length - 1];
+  if (!vergleich || vergleich.datum < tagAb(heute, -28)) return null;
+  const delta = (juengster.mittel ?? 0) - (vergleich.mittel ?? 0);
+  if (Math.abs(delta) >= 0.3) return null;
+  if (ziel > (juengster.mittel ?? 0)) {
+    return `7-Tage-Mittel seit zwei Wochen flach (${juengster.mittel} kg) — für das ${ziel}-kg-Ziel ist Essen der Hebel: Kalorien erhöhen (siehe Ernährungsplan), nicht mehr trainieren.`;
+  }
+  return null;
 }

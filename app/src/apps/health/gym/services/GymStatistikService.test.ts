@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { createDefaultDB, type DB, type GymLog, type RedOs } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 import {
-  aktuellesKoerpergewicht,
   einheitenProWoche,
+  gewichtPlateauHinweis,
   gewichtVerlauf,
   trainingsHeatmap,
   volumenProGruppe,
 } from "./GymStatistikService";
+import { aktuellesKoerpergewicht } from "./GymService";
 
 const HEUTE = new Date("2026-07-22T12:00:00"); // Mittwoch
 
@@ -77,6 +78,27 @@ describe("GymStatistikService (Welle G8)", () => {
     expect(tage[83].date).toBe(heute);
     expect(tage[83].level).toBe(2);
     expect(tage[0].level).toBe(0);
+  });
+
+  it("gewichtPlateauHinweis: flaches Mittel + Aufbau-Ziel → Kalorien-Hinweis, sonst null", () => {
+    const messreihe = (kgAlt: number, kgNeu: number) => db([], (x) => {
+      x.gesundheit.gewichtZiel = 68;
+      x.gesundheit.gewicht = [
+        { id: "g1", date: "2026-07-01", kg: kgAlt },
+        { id: "g2", date: "2026-07-05", kg: kgAlt },
+        { id: "g3", date: "2026-07-08", kg: kgAlt },
+        { id: "g4", date: "2026-07-19", kg: kgNeu },
+        { id: "g5", date: "2026-07-22", kg: kgNeu },
+      ];
+    });
+    // zwei Wochen flach bei 63 kg, Ziel 68 → Hinweis nennt Kalorien
+    expect(gewichtPlateauHinweis(messreihe(63, 63), HEUTE)).toContain("Kalorien erhöhen");
+    // klarer Aufwärtstrend → kein Hinweis
+    expect(gewichtPlateauHinweis(messreihe(62, 63.5), HEUTE)).toBeNull();
+    // ohne Ziel → kein Hinweis
+    const ohneZiel = messreihe(63, 63);
+    ohneZiel.gesundheit.gewichtZiel = null;
+    expect(gewichtPlateauHinweis(ohneZiel, HEUTE)).toBeNull();
   });
 
   it("aktuellesKoerpergewicht: jüngste Messung gewinnt, leere Liste → 0", () => {
