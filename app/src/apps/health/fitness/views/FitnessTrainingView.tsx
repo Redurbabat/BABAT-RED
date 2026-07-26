@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
 import { leseFitness } from "../services/FitnessState";
 import { gymWochenStatistik } from "../../gym/services/GymService";
+import { planUebungIds } from "../../gym/data/trainingsplaene";
 import {
   planVorschlag, zuletztTrainiert, persoenlicheRekorde, trainingsTagHinweis, uebungName,
   belegteTrainingstage, trainingInKalender, trainingAusKalender, kalenderFilterAktiv,
@@ -36,7 +37,7 @@ export default function FitnessTrainingView({ showToast, onNavigate }: FitnessVi
           </div>
         </header>
         <p className="red-fitness-note">
-          {plan.fokus} · {plan.dauer} · {plan.uebungIds.length} Übungen — {plan.beschreibung}
+          {plan.fokus} · {plan.dauer} · {planUebungIds(plan).length} Übungen — {plan.beschreibung}
           {letztes && <> Zuletzt trainiert: <strong>{letztes.vorTagen === 0 ? "heute" : `vor ${letztes.vorTagen} Tag${letztes.vorTagen === 1 ? "" : "en"}`}</strong> ({fmtDate(letztes.datum)}).</>}
         </p>
         <div className="red-fitness-actions" style={{ marginTop: 6 }}>
@@ -163,7 +164,7 @@ export default function FitnessTrainingView({ showToast, onNavigate }: FitnessVi
           </div>
         </header>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
-          {plan.uebungIds.map((id) => (
+          {planUebungIds(plan).map((id) => (
             <li key={id} style={{ padding: "4px 2px", fontSize: 13.5 }}>{uebungName(id)}</li>
           ))}
         </ul>

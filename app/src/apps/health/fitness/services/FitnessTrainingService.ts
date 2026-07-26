@@ -4,7 +4,7 @@ import { iso } from "../../../../utils/date";
 import type { FitnessState } from "../models/fitness";
 import { leseGymLogs, bestwert } from "../../gym/services/GymService";
 import { GYM_UEBUNGEN, epley1RM } from "../../gym/data/uebungen";
-import { TRAININGSPLAENE, type Trainingsplan } from "../../gym/data/trainingsplaene";
+import { planUebungIds, TRAININGSPLAENE, type Trainingsplan } from "../../gym/data/trainingsplaene";
 import { aktivesZiel } from "./FitnessState";
 import { makroDesTages } from "./FitnessVerzehrService";
 import { tageZurueck } from "./FitnessFortschrittService";
@@ -65,7 +65,7 @@ export function planVorschlag(db: DB): Trainingsplan {
   let besterIdx = -1;
   let beste = 0;
   TRAININGSPLAENE.forEach((p, i) => {
-    const treffer = p.uebungIds.filter((u) => amTag.has(u)).length;
+    const treffer = planUebungIds(p).filter((u) => amTag.has(u)).length;
     if (treffer > 0 && treffer >= beste) { beste = treffer; besterIdx = i; }
   });
   return TRAININGSPLAENE[(besterIdx + 1) % TRAININGSPLAENE.length] ?? TRAININGSPLAENE[0];

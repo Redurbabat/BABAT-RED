@@ -3500,7 +3500,11 @@ html {
 .gym-live-exercise-title > span { font-size: 27px; }
 .gym-live-exercise-title h3, .gym-live-exercise-title p { margin: 0; }
 .gym-live-exercise-title p { margin-top: 3px; color: var(--muted-c); font-size: 12px; }
-.gym-set-progress { display: flex; gap: 7px; margin: 14px 0; }
+.gym-dashboard-hinweis { display: flex; align-items: center; gap: 7px; margin: 0; padding: 9px 12px; border: 1px solid rgba(214,179,106,.3); border-radius: 9px; background: rgba(214,179,106,.07); color: var(--text-c); font-size: 13px; }
+.gym-dashboard-hinweis strong { color: #e2c892; }
+.gym-live-ziel { margin: 8px 0 0; color: var(--muted-c); font-size: 12.5px; }
+.gym-live-ziel strong { color: var(--text-c); font-weight: 600; }
+.gym-set-progress { display: flex; gap: 7px; margin: 14px 0; flex-wrap: wrap; }
 .gym-set-progress span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border-c); border-radius: 50%; color: var(--muted-c); font-size: 12px; }
 .gym-set-progress span.done { border-color: #4ade80; background: rgba(74,222,128,.18); color: #d5ffe5; }
 .gym-rest-panel { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; padding: 9px 10px; border: 1px solid rgba(255,211,122,.34); border-radius: 9px; background: rgba(255,211,122,.08); }

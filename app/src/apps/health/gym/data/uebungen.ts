@@ -474,9 +474,41 @@ const CORE_UEBUNGEN: GymUebung[] = [
     fehler: ["Zu tief ohne Kontrolle", "Knie fallen nach innen", "Schmerz ignorieren"],
     tipp: "Nur schmerzfreie Bewegungsweite nutzen und zunächst an einer Stütze lernen.",
   },
+  /* ===== Welle G2 (2026-07-26): Übungen für Redurs 5-Tage-Rotation.
+   * butterfly/beinstrecker kommen NICHT hierhin — Aura hat sie schon (ch5/le3),
+   * sie bekommen stabile IDs über AURA_ID_ALIASES (kein gespaltener Verlauf). */
+  {
+    id: "ueberkopf_trizeps", name: "Überkopf-Trizepsstrecken", emoji: "💪", equipment: "Maschine/Kabel",
+    englischerName: "Overhead Triceps Extension", level: "Mittel", gruppe: "arms", animationType: "press",
+    muskeln: ["Trizeps"],
+    schritte: [
+      "Mit dem Rücken zum Kabelturm stehen, Seil über Kopf greifen.",
+      "Ellbogen neben den Ohren fixieren, Rumpf fest, leichte Schrittstellung.",
+      "Unterarme nach vorn-oben strecken, nur der Ellbogen bewegt sich.",
+      "Langsam hinter den Kopf zurückführen, Dehnung im Trizeps spüren.",
+    ],
+    fehler: ["Ellbogen wandern nach außen", "Hohlkreuz beim Strecken", "Zu viel Gewicht — Schultern übernehmen"],
+    tipp: "Die Überkopf-Position trainiert den langen Trizepskopf — leichter als beim Pushdown starten.",
+  },
+  {
+    id: "brustgest_rudern", name: "Brustgestütztes Rudern", emoji: "🚣", equipment: "Maschine/Kabel",
+    englischerName: "Chest Supported Row", level: "Anfänger", gruppe: "back", animationType: "pull",
+    muskeln: ["mittlerer Rücken", "Latissimus", "hintere Schulter", "Bizeps"],
+    schritte: [
+      "Brust fest aufs Polster der Schrägbank oder Maschine legen.",
+      "Griffe fassen, Schulterblätter aktiv nach hinten-unten setzen.",
+      "Ellbogen nah am Körper Richtung Hüfte ziehen, Brust bleibt am Polster.",
+      "Arme kontrolliert strecken, ohne die Schultern nach vorn fallen zu lassen.",
+    ],
+    fehler: ["Brust hebt beim Ziehen vom Polster ab", "Schwung aus dem Oberkörper", "Nur Arme statt Rücken ziehen"],
+    tipp: "Das Polster nimmt den unteren Rücken raus — ideal nach schwerem Kreuzheben oder bei langer Baustellen-Woche.",
+  },
 ];
 
 export const AURA_ID_ALIASES: Record<string, string> = {
+  // Welle G2: stabile IDs für Redurs Rotations-Pläne
+  ch5: "butterfly",
+  le3: "beinstrecker",
   ch1: "bankdruecken",
   ch2: "schraegbank",
   ch6: "liegestuetz",

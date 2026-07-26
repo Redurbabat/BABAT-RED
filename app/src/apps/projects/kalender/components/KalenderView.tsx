@@ -30,6 +30,7 @@ import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
 import { kreditRatenAsEvents, aboZahlungenAsEvents, wiederkehrendAsEvents } from "../services/FinanzenBridgeService";
 import { learningDatesAsEvents } from "../services/LearningBridgeService";
 import { healthDatesAsEvents } from "../services/HealthBridgeService";
+import { gymPlanAsEvents } from "../services/GymBridgeService";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -207,6 +208,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
       ...wiederkehrendAsEvents(db, from, to),
       ...learningDatesAsEvents(db),
       ...healthDatesAsEvents(db),
+      ...gymPlanAsEvents(db),
     ].filter((event) => event.date >= from && event.date <= to);
   }, [db, from, showConnected, to]);
   const expanded = useMemo(

@@ -1,4 +1,4 @@
-import type { DB, GymLog } from "../../../../database/schema";
+import type { DB, GymLog, GymState } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
@@ -12,13 +12,32 @@ export function leseGymLogs(db: DB): GymLog[] {
   return Array.isArray(r.gym?.logs) ? r.gym.logs : [];
 }
 
-function logsInPlace(db: DB): GymLog[] {
-  const r = ros(db);
-  if (!r.gym || !Array.isArray(r.gym.logs)) r.gym = { logs: [] };
-  return r.gym.logs;
+/** Ganzer Gym-Zustand als KOPIE (nur lesen) — heilt fehlende/kaputte logs. */
+export function leseGym(db: DB): GymState {
+  const r = leseRedOs(db);
+  const gym = r.gym ?? { logs: [] };
+  return { ...gym, logs: Array.isArray(gym.logs) ? gym.logs : [] };
 }
 
-export function addGymLog(uebungId: string, gewicht: number, wdh: number, saetze: number) {
+/** In-place-Zugriff für Mutatoren — heilt logs, ohne rotation/wochenZiel zu verwerfen. */
+export function gymInPlace(db: DB): GymState {
+  const r = ros(db);
+  if (!r.gym) r.gym = { logs: [] };
+  if (!Array.isArray(r.gym.logs)) r.gym.logs = [];
+  return r.gym;
+}
+
+function logsInPlace(db: DB): GymLog[] {
+  return gymInPlace(db).logs;
+}
+
+export function addGymLog(
+  uebungId: string,
+  gewicht: number,
+  wdh: number,
+  saetze: number,
+  kontext?: { sessionId?: string; planId?: string },
+) {
   return (db: DB) => {
     logsInPlace(db).push({
       id: uid(),
@@ -27,6 +46,8 @@ export function addGymLog(uebungId: string, gewicht: number, wdh: number, saetze
       gewicht: Math.max(0, gewicht),
       wdh: Math.max(1, Math.round(wdh)),
       saetze: Math.max(1, Math.round(saetze)),
+      ...(kontext?.sessionId ? { sessionId: kontext.sessionId } : {}),
+      ...(kontext?.planId ? { planId: kontext.planId } : {}),
     });
   };
 }
@@ -61,6 +82,13 @@ export function bestwert(db: DB, uebungId: string): GymLog | null {
   );
 }
 
+/** Aktuelles Körpergewicht (jüngste Messung in db.gesundheit) — 0 ohne Messung. */
+export function aktuellesKoerpergewicht(db: DB): number {
+  const messungen = db.gesundheit.gewicht ?? [];
+  if (!messungen.length) return 0;
+  return messungen.reduce((best, m) => (m.date > best.date ? m : best)).kg || 0;
+}
+
 export function gymWochenStatistik(db: DB) {
   const start = new Date();
   start.setDate(start.getDate() - 6);
@@ -68,7 +96,10 @@ export function gymWochenStatistik(db: DB) {
   const logs = leseGymLogs(db).filter((log) => log.datum >= ab);
   const einheiten = new Set(logs.map((log) => log.datum)).size;
   const saetze = logs.reduce((sum, log) => sum + log.saetze, 0);
-  const volumen = logs.reduce((sum, log) => sum + log.gewicht * log.wdh * log.saetze, 0);
+  // G10.1: Körpergewichts-Sätze (0 kg) zählen mit dem aktuellen Körpergewicht —
+  // sonst stehen Klimmzüge und Dips mit null Arbeitsvolumen da.
+  const koerperKg = aktuellesKoerpergewicht(db);
+  const volumen = logs.reduce((sum, log) => sum + (log.gewicht > 0 ? log.gewicht : koerperKg) * log.wdh * log.saetze, 0);
 
   return { einheiten, saetze, volumen: Math.round(volumen) };
 }

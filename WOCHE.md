@@ -1,6 +1,39 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-26 ~19:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v75** — Kern-Kalender-Wellen 11+12 fertig; auf dem Branch (nicht main): G1/G2 + 11/12, main bis 5f0ab1310
+Zuletzt: 2026-07-26 ~19:30 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v75** — Kern-Kalender-Wellen 11+12 fertig; origin/main (inkl. PR #491 GYM-AUFTRAG) in den Branch gemergt; auf dem Branch (nicht main): G1/G2 + 11/12 + Merge
+
+## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)
+Zuletzt dort: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw damals v72
+
+### Dort fertig (GYM-AUFTRAG.md Wellen G1–G10)
+Nutzer-Auftrag (GYM-AUFTRAG.md, aus Garmin-Plan-PDF): Rotation, Plan-Vorgaben, Kalender, Statistik.
+Alle 10 Wellen gebaut, je eigener Commit auf `claude/gym-module-analysis-795izi`:
+- G1 Datenmodell: `PlanUebung` + `planUebungen()/planUebungIds()`-Normalisierung (uebungIds bleibt lesbar),
+  `GymLog.sessionId/planId` additiv, `redOs.gym` = GymState (logs + rotation + wochenZiel), gymInPlace heilt
+  logs OHNE rotation/wochenZiel zu verwerfen. Alle uebungIds-Leser (RedGym/GymActiveTraining/Fitness) umgestellt.
+- G2 Übungen: neu `ueberkopf_trizeps` + `brustgest_rudern` (Core-Format); `butterfly`/`beinstrecker` als
+  AURA_ID_ALIASES (ch5/le3) — Katalog hatte sie schon, Alias statt Duplikat (kein gespaltener Verlauf).
+- G3 Pläne: red-pull-a/red-push-a/red-legs/red-pull-b/red-push-b mit Sätzen/Wdh-Bereich/PauseSek aus dem
+  Garmin-Plan, Plank zeitBasiert; Validator-Test deckt beide Plan-Formate.
+- G4 GymRotationService: DATUMSFREI — Position rückt nur bei Abschluss vor (Pause ⇒ selbe Einheit wartet).
+  Standard-Reihe Pull A→Push A→Legs→Pull B→Push B→Legs; ruhetagEmpfohlen (3 Tage Folge), wochenZiel Default 5.
+- G5 Live-Training: Sätze/Pause/Wdh-Ziel aus PlanUebung (Fallback 3×90 s), „Letztes Mal: 50 kg × 10, 10, 11",
+  Satz-Punkte dynamisch, sessionId+planId je Satz, Abschluss rückt Rotation vor (nur wenn Einheit = anstehende).
+- G6 GymProgressionService: alle Sätze der letzten Session ≥ wdhBis → +2,5 kg, sonst gleich; Körpergewicht → +1 Wdh.
+  Als überschreibbare Vorbelegung im Gewichtsfeld.
+- G7 GymBridgeService (kalender/services): Rotation als VIRTUELLE Events, 14 Tage, wochenZiel je 7-Tage-Block,
+  max 3 Trainingstage in Folge; keine echten Einträge (keine Karteileichen).
+- G8 GymStatistik (neuer interner Tab): Einheiten/Woche (12 W), Volumen je Muskelgruppe, Gewicht mit 7-Tage-Mittel
+  + Ziel-Referenzlinie, Frequenz-Heatmap (MiniHeatmap wiederverwendet, CalendarApp.css mitimportiert).
+- G9 Dashboard: Empfehlung aus heutigesTraining() statt `plans[einheiten % länge]`, Wochenziel /5, Karte
+  „Als Nächstes" (JETZT/DANN), Pause-Zeile ohne Schuldgefühl-Ton, Ruhetag-Hinweis (blockiert nichts).
+- G10: Körpergewichts-Volumen zählt mit aktuellem Körpergewicht (aktuellesKoerpergewicht in GymService),
+  saetze-Kommentar im Schema, gewichtPlateauHinweis („Kalorien erhöhen", nicht „mehr trainieren");
+  Garmin-Export geprüft → .FIT-Encoder nötig → BACKLOG-500 Ideen-Puffer.
+- Verifiziert: tsc/oxlint(src) 0, vitest **2802/2802** (+31), Build, Struktur-Validator, E2E-Smoke **142 Tabs**
+  grün, gezielter Gym-Playwright-Lauf **22/22** (Rotation/Statistik/Live/Kalender/Mobile 390px, 0 Exceptions).
+- ⚠️ Muster: verlaufFuer-Gruppen = sessionId, Alt-Logs gruppieren über datum; naechstesTraining VOR
+  update(rotationVor()) lesen (Store mutiert in place).
 
 ## Fertig in diesem Lauf (Session 2026-07-26, „Weiter arbeiten ohne Pause")
 - Welle 11 (Kern-Kalender: expandEvents parst Datumsstrings LOKAL statt UTC — der langlebige
@@ -17,13 +50,16 @@ Zuletzt: 2026-07-26 ~19:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
 
 ## Als Nächstes
 Ideen-Puffer: Papers/Litmap ↔ RED Brain (Paper als Notiz); Gym Session-Persistenz über Reload,
-Sätze/Wdh-Vorgaben je Plan, Zirkel in die DB; ggf. neues Backlog aus docs/roadmap (Lauf 0).
+Zirkel in die DB (Sätze/Wdh-Vorgaben je Plan kamen via PR #491); Garmin-.FIT-Export (Puffer);
+ggf. neues Backlog aus docs/roadmap (Lauf 0).
 
 ## Wo ich genau stand
-Wellen 11+12 komplett committet, Doku nachgezogen, Branch gepusht. Keine halbe Welle offen.
+Wellen 11+12 committet, origin/main (PR #491) eingemergt (Gym-Konflikte = Vereinigung beider
+Feature-Sätze: Plan-Pause läuft jetzt über den driftfreien starteRest-Anker), Doku nachgezogen,
+Branch gepusht. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- Auf dem Branch, wartet auf „main puschen": Gym G1/G2 + Kalender-Wellen 11/12 (SW-Zielstand v75).
+- Auf dem Branch, wartet auf „main puschen": Gym G1/G2 + Kalender-Wellen 11/12 + #491-Merge (SW-Zielstand v75).
 - Nach Deploy: hart neu laden (SW-Update v75).
 
 ## Gelernt (Fallen für die nächste Session)

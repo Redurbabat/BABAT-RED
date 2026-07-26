@@ -69,7 +69,11 @@ Bereich: apps/projects/kalender | Status: FERTIG
       — commit 03ed9c52f
 
 ## Ideen-Puffer (nicht sofort bauen)
+- Gym G10.4: Trainingsplan-Export für Garmin — geprüft 2026-07-26: kein bestehender
+  Exportweg in tools/, Garmin importiert Workouts nur als binäres .FIT (eigener
+  Encoder nötig) → nicht "ohne Aufwand", bewusst hierher statt in die Gym-Wellen.
+  Die Rotation nennt die Garmin-Übungsnamen (EN/DE) bereits in den Plan-Daten.
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen
-- Gym: Session-Persistenz über Reload; Sätze/Wdh-Vorgaben je Plan; Zirkel in die DB statt localStorage
+- Gym: Session-Persistenz über Reload; Zirkel in die DB statt localStorage (Sätze/Wdh-Vorgaben je Plan kamen via PR #491)
 
 - (Notiz Welle 2) Prep-Tag-Zeile im Widget bewusst weggelassen: MealPrepService zöge den grossen Ernährungsplan-Datenblock in den Dashboard-Chunk. Bei Bedarf via lazy import nachrüsten.

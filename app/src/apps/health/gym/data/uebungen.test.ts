@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES as AURA_EXERCISES } from "./auraExercises";
 import { AURA_ID_ALIASES, GYM_UEBUNGEN } from "./uebungen";
-import { TRAININGSPLAENE } from "./trainingsplaene";
+import { planUebungen, TRAININGSPLAENE } from "./trainingsplaene";
 
 describe("RED Gym exercise catalog", () => {
   it("integrates the complete AuraGym catalog", () => {
@@ -15,6 +15,11 @@ describe("RED Gym exercise catalog", () => {
     expect(ids).toContain("bankdruecken");
     expect(ids).toContain("kniebeuge");
     expect(ids).toContain("kreuzheben");
+    // Welle G2: Übungen der 5-Tage-Rotation (2 neue Core + 2 Aura-Aliase)
+    expect(ids).toContain("ueberkopf_trizeps");
+    expect(ids).toContain("brustgest_rudern");
+    expect(ids).toContain("butterfly");
+    expect(ids).toContain("beinstrecker");
   });
 
   it("provides usable coaching content for every exercise", () => {
@@ -34,9 +39,19 @@ describe("RED Gym exercise catalog", () => {
   });
 
   it("resolves every existing training plan exercise", () => {
+    // G3.2-Validator: gilt für Alt-Pläne (uebungIds) UND neue Pläne (uebungen) —
+    // ein Tippfehler in einer uebungId fiele sonst erst im Live-Training auf.
     const ids = new Set(GYM_UEBUNGEN.map((exercise) => exercise.id));
     for (const plan of TRAININGSPLAENE) {
-      for (const exerciseId of plan.uebungIds) expect(ids.has(exerciseId)).toBe(true);
+      const eintraege = planUebungen(plan);
+      expect(eintraege.length).toBeGreaterThan(0);
+      for (const eintrag of eintraege) {
+        expect(ids.has(eintrag.uebungId)).toBe(true);
+        expect(eintrag.saetze).toBeGreaterThanOrEqual(1);
+        expect(eintrag.wdhVon).toBeGreaterThanOrEqual(1);
+        expect(eintrag.wdhBis).toBeGreaterThanOrEqual(eintrag.wdhVon);
+        expect(eintrag.pauseSek).toBeGreaterThanOrEqual(30);
+      }
     }
   });
 });

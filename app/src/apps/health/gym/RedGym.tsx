@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, Calculator, Check, CircleAlert, ClipboardList, Dumbbell, LayoutDashboard, Library, Lightbulb, ListPlus, Plus, Search, ShieldCheck } from "lucide-react";
+import { Activity, ArrowLeft, Calculator, ChartNoAxesCombined, Check, CircleAlert, ClipboardList, Dumbbell, LayoutDashboard, Library, Lightbulb, ListPlus, Plus, Search, ShieldCheck } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
-import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
+import { planUebungIds, TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
 import { spieleErfolg } from "../../../settings/redSound";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
@@ -11,6 +11,7 @@ import { GymExerciseScene } from "./components/GymExerciseScene";
 import { GymActiveTraining } from "./components/GymActiveTraining";
 import { GymDashboard } from "./components/GymDashboard";
 import { GymRoutineBuilder } from "./components/GymRoutineBuilder";
+import { GymStatistik } from "./components/GymStatistik";
 import { loadSession } from "../../settings/cloud/services/CloudService";
 import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
 import "./gym.css";
@@ -22,13 +23,14 @@ import "./gym.css";
 
 const AKZENT = "#d6b36a";
 const ROUTINE_STORAGE_KEY = "red-gym-routine-v1";
-type GymTab = "dashboard" | "uebungen" | "routine" | "plaene" | "training" | "log" | "rechner";
+type GymTab = "dashboard" | "uebungen" | "routine" | "plaene" | "training" | "log" | "statistik" | "rechner";
 const GYM_NAV: Array<{ id: Exclude<GymTab, "training">; label: string; icon: typeof Dumbbell }> = [
   { id: "dashboard", label: "Übersicht", icon: LayoutDashboard },
   { id: "uebungen", label: "Übungen", icon: Library },
   { id: "routine", label: "Mein Zirkel", icon: ListPlus },
   { id: "plaene", label: "Pläne", icon: ClipboardList },
   { id: "log", label: "Verlauf", icon: Activity },
+  { id: "statistik", label: "Statistik", icon: ChartNoAxesCombined },
   { id: "rechner", label: "Tools", icon: Calculator },
 ];
 const GERAET_FILTER = ["Alle", "Langhantel", "Kurzhantel", "Maschine/Kabel", "Körpergewicht", "Kettlebell", "Bänder"] as const;
@@ -213,6 +215,8 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
 
         {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={logVorwahl} />}
 
+        {tab === "statistik" && <GymStatistik />}
+
         {tab === "rechner" && (
           <div style={{ display: "grid", gap: 12 }}>
             <EinRmRechner />
@@ -234,7 +238,7 @@ function Trainingsplaene({ onStart, onOpenExercise }: { onStart: (plan: Training
           <strong>{plan.fokus}</strong>
           <p>{plan.beschreibung}</p>
           <div className="gym-plan-exercises">
-            {plan.uebungIds.map((id, index) => {
+            {planUebungIds(plan).map((id, index) => {
               const exercise = GYM_UEBUNGEN.find((item) => item.id === id);
               return exercise ? <button key={id} onClick={() => onOpenExercise(id)}>{String(index + 1).padStart(2, "0")} {exercise.name}</button> : null;
             })}
