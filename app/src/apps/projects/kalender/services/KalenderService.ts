@@ -148,6 +148,12 @@ export function holidaysInRange(from: string, to: string): Feiertag[] {
   return out.filter((h) => h.date >= from && h.date <= to);
 }
 
+/** "YYYY-MM-DD" als LOKALE Mitternacht (Muster ErnaehrungService.parse). */
+function lokalesDatum(s: string): Date {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
 export function expandEvents(events: KalenderEvent[], from: string, to: string): KalenderEvent[] {
   const out: KalenderEvent[] = [];
   events.forEach((e) => {
@@ -165,9 +171,13 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
       }
       return;
     }
-    let cur = new Date(e.date);
+    // ⚠️ LOKAL parsen: new Date("YYYY-MM-DD") wäre UTC-Mitternacht, und weil
+    // iso() mit lokalen Gettern formatiert, rutschten Vorkommen in Zeitzonen
+    // westlich von UTC einen Tag nach vorn (Kern-Befund der Review-Wellen —
+    // „Training (Montag)" stand dort sonntags im Kalender).
+    let cur = lokalesDatum(e.date);
     const ankerTag = cur.getDate(); // TQ-W5: Monats-Anker (verhindert 31.→3. Drift)
-    const limitTime = Math.min(new Date(to).getTime(), e.recurUntil ? new Date(e.recurUntil).getTime() : new Date(to).getTime());
+    const limitTime = Math.min(lokalesDatum(to).getTime(), e.recurUntil ? lokalesDatum(e.recurUntil).getTime() : lokalesDatum(to).getTime());
     const limit = new Date(limitTime);
     let g = 0;
     while (cur <= limit && g < 2000) {
