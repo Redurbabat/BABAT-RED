@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v71** — Wellen 6–10 KOMPLETT (Backlog v1 fertig) + Repo-Aufräumen auf dem Branch, main bis c116dd2d4
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v71** — Wellen 6–10 KOMPLETT (Backlog v1 fertig) — ALLES auf main
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
@@ -24,7 +24,7 @@ BACKLOG-500 v1 ist KOMPLETT (Wellen 1–10 inkl. iPhone-Icons + Fortschritts-Fot
 Wellen 9.2 + 10 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- Nichts: main = Branch = b8d021086 (Wellen 1–5 + Dependabot lucide 1.25 live). Hard-Reload nötig (SW v65).
+- Nichts: main = Branch (Wellen 1–10 + Repo-Aufräumen + neue CLAUDE.md live). Hard-Reload nötig (SW v71); fürs neue iPhone-Icon die Home-Bildschirm-App neu hinzufügen.
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
   warten als eigene PRs — siehe docs/fitness/TASKS-FITNESS.md.
 
