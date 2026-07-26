@@ -118,6 +118,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌", versteckt: true },
       { tab: "reader", label: "Reader", icon: "📖", versteckt: true },
       { tab: "sprachpakete", label: "Sprach-Pakete", icon: "🌍", versteckt: true },
+      { tab: "fotovokabeln", label: "Foto-Vokabeln", icon: "📸", versteckt: true },
       { tab: "recall", label: "Recall", icon: "🔁", versteckt: true },
       { tab: "path", label: "Pfad", icon: "🧭", versteckt: true },
       { tab: "lernstoff", label: "Lernstoff", icon: "📥", versteckt: true },

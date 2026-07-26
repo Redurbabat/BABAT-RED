@@ -766,6 +766,11 @@ export interface RedOs {
   /** 🎓 RED Tutor — Fortschritt je Lektion: Liste erledigter Block-IDs.
    * Additiv/optional; selbstheilend im TutorService. */
   tutor?: { fortschritt: Record<string, string[]> };
+  /** 📸 RED Foto-Vokabeln — Lernfortschritt zum Foto-Wortschatz (Welle L1).
+   * Additiv/optional; selbstheilend im FotoVokabelnService. Die Wort-DATEN
+   * (Fotos + Übersetzungen) sind statische Assets unter public/lernbilder/
+   * — hier liegt NUR der persönliche Fortschritt (localStorage-schonend). */
+  fotoVokabeln?: { gelernt: string[]; richtig: number; falsch: number };
   /** ⚙️ RED Automations — Ein/Aus + letzte Ausführung je Regel (Katalog in
    * apps/ai/automationen/data). Additiv/optional; selbstheilend. */
   automationen?: { regeln: Record<string, { aktiv: boolean; letzteAusfuehrung?: string }> };

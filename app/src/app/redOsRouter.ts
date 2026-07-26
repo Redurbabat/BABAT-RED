@@ -328,6 +328,7 @@ const VALID_TABS: TabId[] = [
   "datenbank",
   "reader",
   "sprachpakete",
+  "fotovokabeln",
   "audionotiz",
   "music",
   "weltkarte",

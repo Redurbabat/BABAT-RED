@@ -228,6 +228,7 @@ const RedTradingJournal = lazy(() => import("../apps/finance/journal/RedTradingJ
 const RedPapierkorb = lazy(() => import("../apps/settings/papierkorb/RedPapierkorb").then((m) => ({ default: m.RedPapierkorb })));
 const RedReader = lazy(() => import("../apps/learning/reader/RedReader").then((m) => ({ default: m.RedReader })));
 const RedSprachpakete = lazy(() => import("../apps/learning/sprachpakete/RedSprachpakete").then((m) => ({ default: m.RedSprachpakete })));
+const RedFotoVokabeln = lazy(() => import("../apps/learning/fotovokabeln/RedFotoVokabeln").then((m) => ({ default: m.RedFotoVokabeln })));
 const RedAudioNotiz = lazy(() => import("../apps/tools/sidecars/RedAudioNotiz").then((m) => ({ default: m.RedAudioNotiz })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
@@ -419,6 +420,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   papierkorb: (c) => <RedPapierkorb showToast={c.showToast} />,
   reader: (c) => <RedReader showToast={c.showToast} />,
   sprachpakete: (c) => <RedSprachpakete showToast={c.showToast} onNavigate={c.navigate} />,
+  fotovokabeln: (c) => <RedFotoVokabeln showToast={c.showToast} />,
   audionotiz: (c) => <RedAudioNotiz showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
@@ -750,6 +752,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   sprachen: (c) => (
     <LernGruppe titel="Sprachen" icon="🗣" ctx={c} merkKey="sprachen" tabs={[
       { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "fotovokabeln", label: "Foto-Vokabeln", icon: "📸" },
       { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
       { tab: "reader", label: "Reader", icon: "📖" },
       { tab: "sprachpakete", label: "Sprach-Pakete", icon: "🌍" },
