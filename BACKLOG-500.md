@@ -58,9 +58,17 @@ Bereich: apps/health/gym | Status: FERTIG
 - [x] G1 Bestwert-Fix (Körpergewicht = max Wdh) + GymService.test.ts (5 Tests); driftfreie Timer mit Erfolgston/Vibration + Stopp; Queue-Reset; „Training läuft“-Banner
 - [x] G2 Verlaufs-Filter + Mehr-laden + Chart im Log-Tab; Log-Vorbefüllung aus dem Übungs-Detail; Sätze-Kennzahl im Dashboard; Kosmetik
 
+## Welle 11+12 — Kern-Kalender-Befunde (aus dem Ideen-Puffer, 2026-07-26)
+Bereich: apps/projects/kalender | Status: FERTIG
+- [x] 11 expandEvents parst "YYYY-MM-DD" lokal statt UTC (lokalesDatum-Helper; wiederkehrende
+      Termine rutschen westlich von UTC nicht mehr 1 Tag) + expandEvents.tz.test.ts (4 Tests
+      unter TZ America/New_York) — commit 730d2f1a3
+- [x] 12 Kategorie-Filter: neues Modul kategorieFilter.ts persistiert {aktiv, bekannt};
+      frisch angelegte Kategorien (Fitness-Brücken!) werden automatisch sichtbar; Alt-Format
+      wird via legacy-Flag schonend migriert (Teilfilter bleibt). 5 Tests + Playwright-Beleg
+      — commit 03ed9c52f
+
 ## Ideen-Puffer (nicht sofort bauen)
-- Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
-- KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen
 - Gym: Session-Persistenz über Reload; Sätze/Wdh-Vorgaben je Plan; Zirkel in die DB statt localStorage
 
