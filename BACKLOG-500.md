@@ -1,6 +1,6 @@
 # BACKLOG-500 — Dauerlauf-Warteschlange
 
-> Quelle der Aufgaben: TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
+> Quelle der Aufgaben: docs/fitness/TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
 > docs/fitness/IMPLEMENTATION-PLAN.md, Nutzer-Auftrag „Sub-Apps verbessern" (2026-07-25).
 > Regeln: Wellen von oben abarbeiten, ein Commit je Welle, nur Branch `team-codec-ultra`,
 > KEIN Merge nach `main` ohne Nutzer-Ansage. Neue Ideen ans Ende, nicht sofort bauen.
@@ -35,23 +35,23 @@ Bereich: fitness/views Settings | Status: FERTIG
 - [x] 5.2 Verifikation
 
 ## Welle 6 — Fitness Phase 9e: Finanz-Brücke (optional, klick-getrieben)
-Bereich: fitness/Einkauf | Status: offen
-- [ ] 6.1 „Einkauf als Ausgabe buchen" (Betrag-Eingabe → addEintrag typ:"aus", kat Fitness), nie automatisch
-- [ ] 6.2 Verifikation
+Bereich: fitness/Einkauf | Status: FERTIG
+- [x] 6.1 „Einkauf als Ausgabe buchen" (Betrag-Eingabe → addEintrag typ:"aus", kat Fitness), nie automatisch
+- [x] 6.2 Verifikation
 
 ## Welle 7 — Fitness Phase 10: Offline/Performance/Polish
-Bereich: fitness | Status: offen
-- [ ] 7.1 IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
+Bereich: fitness | Status: FERTIG (Phase 10 ✅)
+- [x] 7.1 (Audit statt Zerlegung: Kriterien waren wellenweise schon erfüllt — 13/13-Beleg) IMPLEMENTATION-PLAN Phase 10 lesen und in Einzelwellen zerlegen (ans Backlog-Ende)
 
 ## Welle 8 — Vorrat-Ausbau (offene Phase-5-Punkte)
-Bereich: fitness/Vorrat | Status: offen
-- [ ] 8.1 packungen(): Verpackungsrundung sobald Packungsgrößen erfasst
-- [ ] 8.2 pantryReservations für geplante Prep-Verbräuche (grund "meal-prep")
+Bereich: fitness/Vorrat | Status: FERTIG
+- [x] 8.1 Verpackungsrundung: PantryItem.packungsGroesse (additiv) + Formularfeld + „→ N Pack à X“ im Einkauf (nutzt bestehendes packungen())
+- [x] 8.2 pantryReservations: reserviere/gibFrei/verfuegbarInEinheit; 🔒-Aktion im Vorrat; Einkauf rechnet mit dem UNreservierten Vorrat
 
 ## Welle 9 — Fortschritt-Ausbau (offene Phase-7-Punkte)
-Bereich: fitness/Fortschritt | Status: offen
-- [ ] 9.1 dailyCheckins (Stimmung/Energie 1–5, Mini-Trend)
-- [ ] 9.2 progressPhotos: Metadaten in redOs.fitness, Blobs in IndexedDB, Löschfunktion, Speicher-Warnung
+Bereich: fitness/Fortschritt | Status: FERTIG — BACKLOG-500 v1 KOMPLETT
+- [x] 9.1 dailyCheckins: setzeCheckin/checkinFuer/checkinTrend + Check-in-Karte im Fortschritt (Emoji 1–5, Upsert/Tag, 7-Tage-Trend)
+- [x] 9.2 progressPhotos: FitnessFotoService (IDB redFitnessFotos, 10-MB-Guard) + Foto-Karte im Fortschritt (Upload/Thumbnails/Löschen/Speicher-Warnung)
 
 ## Ideen-Puffer (nicht sofort bauen)
 - Gym G10.4: Trainingsplan-Export für Garmin — geprüft 2026-07-26: kein bestehender

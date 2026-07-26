@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useDB } from "../../../../hooks/useDB";
 import { iso, fmtDate } from "../../../../utils/date";
@@ -10,7 +10,12 @@ import { gewichtEintragen, gewichtLoeschen, gewichtVerlauf } from "../services/F
 import {
   gewichtFenster, gewichtKennzahlen, makroErreichung, trainingsWochen,
   MASS_TYPEN, massEinheit, masseEintragen, masseEntfernen, masseStand,
+  setzeCheckin, checkinFuer, checkinTrend,
 } from "../services/FitnessFortschrittService";
+import {
+  fotoSpeichern, fotoMetaHinzufuegen, fotoMetaEntfernen, deleteFoto, getFoto,
+  fotosSortiert, speicherStand, type SpeicherStand,
+} from "../services/FitnessFotoService";
 import type { FitnessViewProps } from "./FitnessViewProps";
 
 /* Screenreader-fähiger Chart-Rahmen (design-a11y-Audit): der Rahmen trägt
@@ -51,6 +56,50 @@ export default function FitnessFortschrittView({ showToast, onNavigate }: Fitnes
   const wochen = useMemo(() => trainingsWochen(db, 4), [db]);
   const hatTraining = wochen.some((w) => w.volumenKg > 0 || w.einheiten > 0);
   const masse = useMemo(() => masseStand(fitness), [fitness]);
+  const checkin = checkinFuer(fitness, iso(new Date()));
+  const trend = useMemo(() => checkinTrend(fitness, 7), [fitness]);
+  const fotos = useMemo(() => fotosSortiert(fitness), [fitness]);
+  const fotoInput = useRef<HTMLInputElement>(null);
+  const [fotoUrls, setFotoUrls] = useState<Record<string, string>>({});
+  const [speicher, setSpeicher] = useState<SpeicherStand | null>(null);
+
+  // Blobs der sichtbaren Fotos laden → Object-URLs (Revoke beim Unmount/Wechsel).
+  useEffect(() => {
+    let aktiv = true;
+    const urls: Record<string, string> = {};
+    void (async () => {
+      for (const meta of fotos.slice(0, 24)) {
+        try {
+          const blob = await getFoto(meta.blobRef);
+          if (blob && aktiv) urls[meta.blobRef] = URL.createObjectURL(blob);
+        } catch { /* IDB nicht verfügbar → Platzhalter */ }
+      }
+      if (aktiv) setFotoUrls(urls);
+    })();
+    void speicherStand().then((st) => { if (aktiv) setSpeicher(st); });
+    return () => {
+      aktiv = false;
+      for (const u of Object.values(urls)) URL.revokeObjectURL(u);
+    };
+  }, [fotos]);
+
+  const fotoHochladen = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const blobRef = await fotoSpeichern(file);
+      update(fotoMetaHinzufuegen(blobRef));
+      showToast("Foto gespeichert 📸 (bleibt nur auf diesem Gerät)");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Foto konnte nicht gespeichert werden");
+    }
+  };
+
+  const fotoLoeschen = async (id: string, blobRef: string) => {
+    if (!window.confirm("Dieses Fortschritts-Foto endgültig löschen?")) return;
+    update(fotoMetaEntfernen(id));
+    try { await deleteFoto(blobRef); } catch { /* Meta ist weg, Blob-Reste unkritisch */ }
+    showToast("Foto gelöscht");
+  };
 
   const gewichtSpeichern = () => {
     const wert = Number(kg.replace(",", "."));
@@ -210,6 +259,97 @@ export default function FitnessFortschrittView({ showToast, onNavigate }: Fitnes
             Noch keine Trainings-Logs — starte im{" "}
             <button className="wow-btn" style={{ fontSize: 12, padding: "2px 10px" }} onClick={() => onNavigate("gym")}>Gym</button>.
           </p>
+        )}
+      </article>
+
+      <article className="wow-card red-fitness-card">
+        <header className="red-fitness-card-heading">
+          <div>
+            <p className="red-fitness-eyebrow">Check-in</p>
+            <h3 style={{ margin: 0 }}>Wie geht es dir heute?</h3>
+          </div>
+          {checkin && <span style={{ fontSize: 13, whiteSpace: "nowrap" }}>✔ erfasst</span>}
+        </header>
+        {([["Stimmung", "stimmung"], ["Energie", "energie"]] as const).map(([label, feld]) => (
+          <div key={feld} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 6 }}>
+            <span style={{ fontSize: 12.5, opacity: 0.75, width: 72 }}>{label}</span>
+            {[1, 2, 3, 4, 5].map((n) => {
+              const aktiv = (feld === "stimmung" ? checkin?.stimmung : checkin?.energie) === n;
+              return (
+                <button
+                  key={n}
+                  onClick={() => {
+                    const st = feld === "stimmung" ? n : checkin?.stimmung ?? 3;
+                    const en = feld === "energie" ? n : checkin?.energie ?? 3;
+                    update(setzeCheckin(st, en));
+                  }}
+                  aria-pressed={aktiv}
+                  aria-label={`${label} ${n} von 5`}
+                  style={{ fontSize: 16, padding: "4px 9px", borderRadius: 10, outline: aktiv ? "1px solid #dd7f6e" : "none", background: aktiv ? "rgba(221,127,110,0.16)" : "transparent" }}
+                >
+                  {feld === "stimmung" ? ["😖", "🙁", "😐", "🙂", "😄"][n - 1] : ["🪫", "🥱", "😌", "💪", "⚡"][n - 1]}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        {trend.length >= 2 && (
+          <p className="red-fitness-note" style={{ marginTop: 8 }}>
+            7-Tage-Trend: {trend.map((c) => `${["😖", "🙁", "😐", "🙂", "😄"][(c.stimmung ?? 3) - 1]}`).join(" ")} ·
+            Ø Energie {Math.round((trend.reduce((s, c) => s + (c.energie ?? 0), 0) / trend.length) * 10) / 10}/5
+          </p>
+        )}
+      </article>
+
+      <article className="wow-card red-fitness-card">
+        <header className="red-fitness-card-heading">
+          <div>
+            <p className="red-fitness-eyebrow">Fotos</p>
+            <h3 style={{ margin: 0 }}>📸 Fortschritts-Fotos</h3>
+          </div>
+          {fotos.length > 0 && <span style={{ fontSize: 13, whiteSpace: "nowrap" }}>{fotos.length}</span>}
+        </header>
+        <p className="red-fitness-note">
+          Fotos bleiben auf diesem Gerät (IndexedDB) — sie landen nie im Backup, Datenpaket oder bei einer KI.
+        </p>
+        <input
+          ref={fotoInput} type="file" accept="image/*" style={{ display: "none" }}
+          aria-label="Fortschritts-Foto wählen"
+          onChange={(e) => { void fotoHochladen(e.target.files?.[0]); e.target.value = ""; }}
+        />
+        <div className="red-fitness-actions" style={{ marginTop: 4 }}>
+          <button className="wow-btn" onClick={() => fotoInput.current?.click()}>📸 Foto hinzufügen (max. 10 MB)</button>
+        </div>
+        {speicher?.warnung && (
+          <p role="status" className="red-fitness-note" style={{ color: "#dd7f6e" }}>
+            ⚠️ Gerätespeicher zu {speicher.prozent} % voll ({speicher.usageMB} / {speicher.quotaMB} MB) — alte Fotos löschen schafft Platz.
+          </p>
+        )}
+        {fotos.length > 0 && (
+          <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 8 }}>
+            {fotos.slice(0, 24).map((meta) => (
+              <li key={meta.id} style={{ display: "grid", gap: 4 }}>
+                {fotoUrls[meta.blobRef] ? (
+                  <img
+                    src={fotoUrls[meta.blobRef]} alt={`Fortschritts-Foto vom ${fmtDate(meta.date)}`}
+                    style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
+                  />
+                ) : (
+                  <div aria-hidden="true" style={{ width: "100%", aspectRatio: "1", borderRadius: 10, background: "rgba(255,255,255,0.06)", display: "grid", placeItems: "center", fontSize: 20 }}>📸</div>
+                )}
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ fontSize: 11, opacity: 0.7, flex: 1 }}>{fmtDate(meta.date)}</span>
+                  <button
+                    onClick={() => { void fotoLoeschen(meta.id, meta.blobRef); }}
+                    aria-label={`Foto vom ${fmtDate(meta.date)} löschen`}
+                    style={{ fontSize: 11, padding: "1px 6px", borderRadius: 8 }}
+                  >
+                    🗑
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </article>
 

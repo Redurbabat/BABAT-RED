@@ -52,6 +52,6 @@ node ../tools/e2e/smoke.mjs   # E2E (braucht Chromium)
 
 ## Arbeitsweise & Regeln
 
-Verbindliche Regeln für jede (KI-)Session: **`RED-ARBEITSAUFTRAG.md`** (Master-Regeln +
-aktueller Einsatz), `PHASEN-STATUS.md` (Fortschritt), `RED_CONSTITUTION.md`,
+Verbindliche Regeln für jede (KI-)Session: **`docs/archiv/RED-ARBEITSAUFTRAG.md`** (archivierter Master-Regeln +
+aktueller Einsatz), `WOCHE.md` + `BACKLOG-500.md` (laufender Stand), `RED_CONSTITUTION.md`,
 `AI_START_HERE.md`, `CLAUDE.md`. Doku-Bibliothek unter `docs/`.

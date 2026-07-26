@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw: app/public/sw.js **v66** — NUR auf dem Branch (PR offen, KEIN Merge nach main)
+Zuletzt: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw: app/public/sw.js **v72** — via PR #491 nach main gemergt (Nutzer-Ansage „Main puschen")
 
 ## Fertig in diesem Lauf (Session 2026-07-26, „GYM-AUFTRAG.md Wellen G1–G10")
 Nutzer-Auftrag (GYM-AUFTRAG.md, aus Garmin-Plan-PDF): Rotation, Plan-Vorgaben, Kalender, Statistik.
@@ -36,6 +36,8 @@ Alle 10 Wellen gebaut, je eigener Commit auf `claude/gym-module-analysis-795izi`
 
 # Vorheriger Stand (2026-07-25, Branch `team-codec-ultra`)
 
+Zuletzt: 2026-07-25 ~17:45 UTC | sw damals **v71** — Wellen 6–10 KOMPLETT (Backlog v1 fertig) — alles auf main
+
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
 - Welle 2 (Fitness-Dashboard-Widget, Phase 9a) — commit b80e0fe80
@@ -52,15 +54,15 @@ Alle 10 Wellen gebaut, je eigener Commit auf `claude/gym-module-analysis-795izi`
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-Welle 6 (BACKLOG-500.md): Finanz-Brücke „Einkauf als Ausgabe buchen“ (klick-getrieben, addEintrag).
+BACKLOG-500 v1 ist KOMPLETT (Wellen 1–10 inkl. iPhone-Icons + Fortschritts-Fotos). Nächster Lauf: neues Backlog aus Ideen-Puffer + docs/roadmap befüllen (Lauf 0).
 
 ## Wo ich genau stand
-Welle 5 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+Wellen 9.2 + 10 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- Nichts: main = Branch = b8d021086 (Wellen 1–5 + Dependabot lucide 1.25 live). Hard-Reload nötig (SW v65).
+- Nichts: main = Branch (Wellen 1–10 + Repo-Aufräumen + neue CLAUDE.md live). Hard-Reload nötig (SW v71); fürs neue iPhone-Icon die Home-Bildschirm-App neu hinzufügen.
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
-  warten als eigene PRs — siehe TASKS-FITNESS.md.
+  warten als eigene PRs — siehe docs/fitness/TASKS-FITNESS.md.
 
 ## Gelernt (Fallen für die nächste Session)
 - vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/„no tests“).

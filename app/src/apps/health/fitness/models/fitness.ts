@@ -220,6 +220,8 @@ export interface PantryItem extends FitnessEntity {
   mindestMenge?: number;
   ablaufDatum?: string;
   ort?: "kuehlschrank" | "gefrierschrank" | "vorratsschrank" | "kueche" | "sonstiges";
+  /** Übliche Packungsgröße (gleiche Einheit) → Verpackungsrundung im Einkauf (Welle 8). */
+  packungsGroesse?: number;
 }
 
 export interface PantryTransaction {

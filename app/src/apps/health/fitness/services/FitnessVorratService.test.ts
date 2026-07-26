@@ -4,6 +4,7 @@ import { fitnessState } from "./FitnessState";
 import {
   addVorrat, verbrauche, korrigiere, entferneVorrat,
   vorratListe, findeVorrat, vorratInEinheit,
+  reserviere, gibFrei, reservierteMenge, verfuegbarInEinheit,
 } from "./FitnessVorratService";
 
 const leereDb = () => ({}) as unknown as DB;
@@ -61,5 +62,38 @@ describe("FitnessVorratService", () => {
     const f = fitnessState(db);
     expect(f.pantryItems).toHaveLength(0);
     expect(f.pantryTransactions.filter((t) => t.pantryItemId === id)).toHaveLength(0);
+  });
+});
+
+describe("FitnessVorratService — Reservierungen (Welle 8.2)", () => {
+  const TS2 = "2026-07-25T10:00:00.000Z";
+  it("reserviere blockt Vorrat: verfuegbar sinkt, gibFrei stellt ihn wieder her", () => {
+    const db = leereDb();
+    addVorrat({ name: "Reis", menge: 1000, einheit: "g" }, TS2)(db);
+    let f = fitnessState(db);
+    const item = f.pantryItems[0];
+    reserviere(item.id, 600, "meal-prep", "2026-07-26", TS2)(db);
+    f = fitnessState(db);
+    expect(reservierteMenge(f, item.id)).toBe(600);
+    expect(verfuegbarInEinheit(f, "Reis", "g")).toBe(400);
+    expect(vorratInEinheit(f, "Reis", "g")).toBe(1000); // Bestand selbst unverändert
+    expect(f.pantryReservations[0].grund).toBe("meal-prep");
+    gibFrei(item.id, TS2)(db);
+    f = fitnessState(db);
+    expect(verfuegbarInEinheit(f, "Reis", "g")).toBe(1000);
+    expect(f.pantryReservations[0].status).toBe("freigegeben"); // Historie bleibt
+  });
+
+  it("Reservierung nie unter 0 verfügbar; ungültige Mengen sind No-ops", () => {
+    const db = leereDb();
+    addVorrat({ name: "Milch", menge: 500, einheit: "ml" }, TS2)(db);
+    let f = fitnessState(db);
+    const item = f.pantryItems[0];
+    reserviere(item.id, 800, "manual", undefined, TS2)(db); // mehr als da ist
+    f = fitnessState(db);
+    expect(verfuegbarInEinheit(f, "Milch", "ml")).toBe(0); // geklemmt, nicht negativ
+    reserviere(item.id, -5, "manual", undefined, TS2)(db);
+    reserviere("gibtsnicht", 10, "manual", undefined, TS2)(db);
+    expect(fitnessState(db).pantryReservations).toHaveLength(1);
   });
 });

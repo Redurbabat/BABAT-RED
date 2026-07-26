@@ -5,6 +5,7 @@ import { fitnessState } from "./FitnessState";
 import {
   tageZurueck, gewichtFenster, gewichtKennzahlen, kcalProTag, makroErreichung,
   trainingsWochen, masseEintragen, masseEntfernen, masseStand,
+  setzeCheckin, checkinFuer, checkinTrend,
 } from "./FitnessFortschrittService";
 
 const REF = "2026-07-25";
@@ -158,5 +159,20 @@ describe("FitnessFortschrittService — Training & Maße", () => {
     expect(taille?.wert).toBe(90); // wert-loser Eintrag übersprungen, kein Crash
     expect(geheilt.bodyMeasurements.every((m) => typeof m.date === "string")).toBe(true);
     expect(geheilt.bodyMeasurements.every((m) => typeof m.createdAt === "string")).toBe(true);
+  });
+});
+
+describe("FitnessFortschrittService — Daily Check-in (Welle 9.1)", () => {
+  it("setzeCheckin upsertet pro Tag, klemmt 1–5; checkinTrend liefert das Fenster aufsteigend", () => {
+    const db = baueDb();
+    setzeCheckin(4, 9, "2026-07-24", TS)(db); // 9 → geklemmt auf 5
+    setzeCheckin(2, 3, "2026-07-25", TS)(db);
+    setzeCheckin(5, 4, "2026-07-25", TS)(db); // Upsert am selben Tag
+    const f = fitnessState(db);
+    expect(f.dailyCheckins).toHaveLength(2);
+    expect(checkinFuer(f, "2026-07-25")).toMatchObject({ stimmung: 5, energie: 4 });
+    expect(checkinFuer(f, "2026-07-24")).toMatchObject({ stimmung: 4, energie: 5 });
+    const trend = checkinTrend(f, 7, REF);
+    expect(trend.map((c) => c.date)).toEqual(["2026-07-24", "2026-07-25"]);
   });
 });

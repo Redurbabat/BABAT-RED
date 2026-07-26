@@ -82,3 +82,20 @@ describe("FitnessEinkaufService — Das fehlt noch", () => {
     expect(fehltNoch(f, POS).every((x) => x.fehlt === 0)).toBe(true); // jetzt alles gedeckt
   });
 });
+
+describe("FitnessEinkaufService — Verpackungsrundung (Welle 8)", () => {
+  it("fehltNoch schlägt Packungen vor, wenn der Vorrat eine Packungsgröße kennt", () => {
+    const db = leereDb();
+    addVorrat({ name: "Reis", menge: 300, einheit: "g", packungsGroesse: 500 }, TS)(db);
+    const fehl = fehltNoch(fitnessState(db), POS); // Reis braucht 1000 → fehlt 700 → 2×500er
+    const reis = fehl.find((x) => x.name === "Reis")!;
+    expect(reis.fehlt).toBe(700);
+    expect(reis.packAnzahl).toBe(2);
+    expect(reis.packGroesse).toBe(500);
+    // Ohne Packungsgröße: kein Vorschlag (Milch)
+    expect(fehl.find((x) => x.name === "Milch")!.packAnzahl).toBeUndefined();
+    // Gedeckt → kein Vorschlag
+    addVorrat({ name: "Reis", menge: 700, einheit: "g" }, TS)(db);
+    expect(fehltNoch(fitnessState(db), POS).find((x) => x.name === "Reis")!.packAnzahl).toBeUndefined();
+  });
+});
