@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarDays, Clock3, Link2, ShieldCheck } from "lucide-react";
 import { useDB } from "../../../../hooks/useDB";
@@ -18,6 +18,7 @@ import {
   type NeuesEvent,
 } from "../services/KalenderService";
 import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, type TagZelle } from "../services/KalenderGridService";
+import { ladeKategorieFilter, speichereKategorieFilter } from "../services/kategorieFilter";
 import { exportIcs, parseIcs } from "../services/IcsService";
 import { exportCsv, parseCsv } from "../services/CsvService";
 import { buildPrintHtml } from "../services/PrintService";
@@ -54,7 +55,6 @@ interface KalenderViewProps {
 }
 
 const CALENDAR_ANCHOR_KEY = "redOs.calendarAnchor";
-const CATEGORY_FILTER_KEY = "redOs.calendarCategoryFilter";
 
 // "board" und "timeline" sind reine In-View-Modi (keine eigene Route) — sie teilen
 // die Agenda-TabId, changeView navigiert aber bewusst NICHT dorthin (siehe unten).
@@ -69,19 +69,6 @@ const VIEW_TAB: Record<ViewMode, TabId> = {
   jahr: "kalenderjahr",
   statistik: "kalenderanalyse",
 };
-
-/** Kategorie-Filter aus localStorage laden. null = alle Kategorien sichtbar,
- *  leeres Set = keine sichtbar (bewusst unterscheidbar). */
-function initialCategoryFilter(): Set<string> | null {
-  try {
-    const raw = localStorage.getItem(CATEGORY_FILTER_KEY);
-    if (raw === null) return null;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set<string>(parsed) : null;
-  } catch {
-    return null;
-  }
-}
 
 function initialAnchor(): string {
   try {
@@ -147,7 +134,15 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
   const [, setWeekStartTick] = useState(0);
-  const [activeCategoryIds, setActiveCategoryIds] = useState<Set<string> | null>(initialCategoryFilter);
+  const [catInit] = useState(() => {
+    const stand = ladeKategorieFilter();
+    // Alt-Format kannte keine bekannt-Liste: alle heutigen Kategorien übernehmen,
+    // sonst würde der Auto-Sichtbarkeits-Effect den alten Teilfilter aufheben.
+    if (stand.legacy) for (const k of db.kategorien) stand.bekannt.add(k.id);
+    return stand;
+  });
+  const [activeCategoryIds, setActiveCategoryIds] = useState<Set<string> | null>(catInit.filter);
+  const bekannteKategorien = useRef(catInit.bekannt);
   const [showConnected, setShowConnected] = useState(true);
 
   const anchorDate = new Date(`${anchor}T12:00:00`);
@@ -162,11 +157,25 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   }, [anchor]);
 
   useEffect(() => {
-    try {
-      if (activeCategoryIds === null) localStorage.removeItem(CATEGORY_FILTER_KEY);
-      else localStorage.setItem(CATEGORY_FILTER_KEY, JSON.stringify([...activeCategoryIds]));
-    } catch { /* local preference only */ }
+    speichereKategorieFilter(activeCategoryIds, bekannteKategorien.current);
   }, [activeCategoryIds]);
+
+  // Welle 12: frisch angelegte Kategorien (Brücken wie „🍽 Ernährung"/„🏋️ Training")
+  // automatisch sichtbar schalten — ein gespeicherter Teilfilter würde sie sonst
+  // still ausblenden, obwohl der Nutzer sie nie abgewählt hat.
+  useEffect(() => {
+    const neue = db.kategorien.map((k) => k.id).filter((id) => !bekannteKategorien.current.has(id));
+    if (!neue.length) return;
+    for (const id of neue) bekannteKategorien.current.add(id);
+    if (activeCategoryIds !== null) {
+      setActiveCategoryIds((current) => {
+        if (current === null) return current;
+        const next = new Set(current);
+        for (const id of neue) next.add(id);
+        return next.size === db.kategorien.length ? null : next;
+      });
+    }
+  }, [db.kategorien.length, activeCategoryIds, db.kategorien]);
 
   function rangeForView(): { from: string; to: string } {
     if (view === "cockpit") return { from: today, to: addDaysToDate(today, 42) };
