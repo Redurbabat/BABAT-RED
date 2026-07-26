@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-26 ~20:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v75** — ALLES auf main (FF a9fbd1a00→7077fdf9a, Nutzer-Ansage „main puschen"): Gym G1/G2 + Kalender-Wellen 11/12 + #491-Merge + Hosting-Fix (iframe-Header!) + Cloudflare-Konfig
+Zuletzt: 2026-07-27 ~00:15 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v78** — main ist auf 2f2f5d96b (v75: Gym+Kalender+Hosting-Fix); NUR auf dem Branch (warten auf „main puschen"): Lern-Wellen L1–L3 (Foto-Vokabeln · Karten-Pakete · Bug-Audit)
 
 ## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)
 Zuletzt dort: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw damals v72
