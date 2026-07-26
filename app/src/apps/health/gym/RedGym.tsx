@@ -4,6 +4,7 @@ import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
+import { spieleErfolg } from "../../../settings/redSound";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
 import { GymExerciseScene } from "./components/GymExerciseScene";
@@ -123,7 +124,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
         </header>
         <div className="gym-app-context">
           <span>{GYM_UEBUNGEN.length} Übungen</span><i />
-          <span>10 Bewegungsmuster</span><i />
+          <span>{TRAININGSPLAENE.length} Pläne</span><i />
           <span>{routineIds.length} im Zirkel</span>
         </div>
         <nav className="gym-app-nav" aria-label="RED Gym Navigation">
@@ -133,6 +134,15 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
             </button>
           ))}
         </nav>
+        {activePlan && tab !== "training" && (
+          <button
+            className="wow-btn primary"
+            style={{ margin: "8px 0 0", width: "100%" }}
+            onClick={() => setTab("training")}
+          >
+            ▶ Training läuft: {activePlan.name} — fortsetzen
+          </button>
+        )}
 
         {tab === "dashboard" && <GymDashboard plans={TRAININGSPLAENE} stats={wochenStats} exerciseCount={GYM_UEBUNGEN.length} routineCount={routineIds.length} onStartPlan={startPlan} onOpenPlans={() => setTab("plaene")} onOpenLibrary={() => setTab("uebungen")} onOpenRoutine={() => setTab("routine")} />}
 
@@ -169,7 +179,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
                       {u.englischerName && <small>{u.englischerName}</small>}
                       <p>{u.beschreibung ?? u.muskeln.join(" · ")}</p>
                       <div className="gym-exercise-tags"><span>{u.equipment}</span><span>{u.muskeln.slice(0, 2).join(" · ")}</span></div>
-                      {best && <strong className="gym-exercise-best">Bestwert {best.gewicht} kg × {best.wdh}</strong>}
+                      {best && <strong className="gym-exercise-best">Bestwert {best.gewicht > 0 ? `${best.gewicht} kg × ${best.wdh}` : `${best.wdh} Wdh (Körpergewicht)`}</strong>}
                     </div>
                     <footer>
                       <button className="gym-exercise-details" onClick={() => setOffen(u)}>Technik ansehen</button>
@@ -336,7 +346,7 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
                 <span style={{ opacity: 0.55 }}> · ≈1RM {epley1RM(l.gewicht, l.wdh)} kg</span>
               </span>
               <button aria-label="Eintrag löschen" title="Eintrag löschen" style={{ fontSize: 12 }}
-                onClick={() => { if (confirm("Diesen Log-Eintrag löschen?")) update(loescheGymLog(l.id)); }}>🗑</button>
+                onClick={() => { if (window.confirm("Diesen Log-Eintrag löschen?")) update(loescheGymLog(l.id)); }}>🗑</button>
             </div>
           ))}
         </div>
@@ -370,18 +380,26 @@ function EinRmRechner() {
 }
 
 function PausenTimer() {
+  // Date.now()-Anker statt Sekunden-Dekrement (Muster RedTimer): driftfrei,
+  // mit Stopp-Knopf und Endsignal (Sound-Opt-in + Vibration).
   const [rest, setRest] = useState<number | null>(null);
   const intRef = useRef<number>(0);
+  const endeRef = useRef<number>(0);
   useEffect(() => () => window.clearInterval(intRef.current), []);
+  const stoppe = () => { window.clearInterval(intRef.current); setRest(null); };
   const starte = (s: number) => {
     window.clearInterval(intRef.current);
+    endeRef.current = Date.now() + s * 1000;
     setRest(s);
     intRef.current = window.setInterval(() => {
-      setRest((r) => {
-        if (r === null || r <= 1) { window.clearInterval(intRef.current); return r !== null && r <= 1 ? 0 : r; }
-        return r - 1;
-      });
-    }, 1000);
+      const verbleibend = Math.max(0, Math.ceil((endeRef.current - Date.now()) / 1000));
+      setRest(verbleibend);
+      if (verbleibend <= 0) {
+        window.clearInterval(intRef.current);
+        spieleErfolg();
+        try { navigator.vibrate?.(200); } catch { /* nicht unterstützt */ }
+      }
+    }, 250);
   };
   return (
     <div className="wow-card" style={{ padding: 14 }}>
@@ -390,6 +408,9 @@ function PausenTimer() {
         {[60, 90, 120, 180].map((s) => (
           <button key={s} className="wow-chip" style={{ cursor: "pointer" }} onClick={() => starte(s)} data-e2e={`timer-${s}`}>{s} s</button>
         ))}
+        {rest !== null && rest > 0 && (
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={stoppe} aria-label="Pausen-Timer stoppen" data-e2e="timer-stopp">■ Stopp</button>
+        )}
         {rest !== null && (
           <span style={{ fontSize: 24, fontWeight: 800, color: rest === 0 ? "#4ade80" : AKZENT, marginLeft: "auto" }} data-e2e="timer-anzeige" role="timer">
             {rest === 0 ? "✅ Weiter geht's!" : `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`}

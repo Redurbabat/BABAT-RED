@@ -46,10 +46,16 @@ export function verlaufFuer(db: DB, uebungId: string): GymLog[] {
     .sort((a, b) => b.datum.localeCompare(a.datum));
 }
 
-/** Bestleistung (höchstes Gewicht × Wdh als Epley-1RM) je Übung. */
+/** Bestleistung je Übung: höchster Epley-1RM (Gewicht × (1 + Wdh/30)).
+ * ⚠️ Körpergewichts-Übungen (alle Logs mit 0 kg) haben Epley-Score 0 für
+ * JEDEN Log — dort gewinnt stattdessen die höchste Wiederholungszahl
+ * (sonst käme wegen der Neueste-zuerst-Sortierung einfach der letzte Log). */
 export function bestwert(db: DB, uebungId: string): GymLog | null {
   const logs = verlaufFuer(db, uebungId);
   if (!logs.length) return null;
+  if (logs.every((l) => l.gewicht <= 0)) {
+    return logs.reduce((best, l) => (l.wdh > best.wdh ? l : best));
+  }
   return logs.reduce((best, l) =>
     l.gewicht * (1 + l.wdh / 30) > best.gewicht * (1 + best.wdh / 30) ? l : best,
   );

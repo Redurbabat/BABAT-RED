@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { GYM_UEBUNGEN } from "../data/uebungen";
 import type { Trainingsplan } from "../data/trainingsplaene";
 import { addGymLog } from "../services/GymService";
+import { spieleErfolg } from "../../../../settings/redSound";
 import { GymExerciseScene } from "./GymExerciseScene";
 
 export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainingsplan; onFinish: () => void; showToast: (message: string) => void }) {
@@ -16,11 +17,28 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
   const exercise = exercises[exerciseIndex];
   const targetSets = 3;
 
+  // Date.now()-Anker statt Sekunden-Dekrement (Muster RedTimer): kein Drift,
+  // EIN Interval pro Pause; bei 0 → Erfolgston (Sound-Opt-in) + Vibration.
+  const restEnde = useRef(0);
+  const restAktiv = rest > 0;
   useEffect(() => {
-    if (rest <= 0) return;
-    const timer = window.setInterval(() => setRest((current) => Math.max(0, current - 1)), 1000);
+    if (!restAktiv) return;
+    const timer = window.setInterval(() => {
+      const verbleibend = Math.max(0, Math.ceil((restEnde.current - Date.now()) / 1000));
+      setRest(verbleibend);
+      if (verbleibend <= 0) {
+        window.clearInterval(timer);
+        spieleErfolg();
+        try { navigator.vibrate?.(200); } catch { /* nicht unterstützt */ }
+      }
+    }, 250);
     return () => window.clearInterval(timer);
-  }, [rest]);
+  }, [restAktiv]);
+
+  const starteRest = (sekunden: number) => {
+    restEnde.current = Date.now() + sekunden * 1000;
+    setRest(sekunden);
+  };
 
   if (!exercise) return null;
 
@@ -30,7 +48,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
     if (parsedReps < 1) { showToast("Bitte Wiederholungen eingeben."); return; }
     update(addGymLog(exercise.id, parsedWeight, parsedReps, 1));
     setSetsDone((current) => current + 1);
-    setRest(90);
+    starteRest(90);
     showToast(`Satz ${setsDone + 1} für ${exercise.name} gespeichert.`);
   };
 
@@ -69,7 +87,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
         <aside className="gym-workout-queue" aria-label="Trainingsreihenfolge">
           <p className="red-kicker">HEUTE</p>
           {exercises.map((item, index) => (
-            <button key={item.id} className={index === exerciseIndex ? "active" : ""} onClick={() => { setExerciseIndex(index); setSetsDone(0); }}>
+            <button key={item.id} className={index === exerciseIndex ? "active" : ""} onClick={() => { setExerciseIndex(index); setSetsDone(0); setWeight(""); setRest(0); }}>
               <span>{String(index + 1).padStart(2, "0")}</span><strong>{item.name}</strong><small>{index < exerciseIndex ? "Erledigt" : index === exerciseIndex ? "Aktiv" : "Geplant"}</small>
             </button>
           ))}
