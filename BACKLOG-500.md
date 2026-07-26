@@ -49,9 +49,9 @@ Bereich: fitness/Vorrat | Status: FERTIG
 - [x] 8.2 pantryReservations: reserviere/gibFrei/verfuegbarInEinheit; 🔒-Aktion im Vorrat; Einkauf rechnet mit dem UNreservierten Vorrat
 
 ## Welle 9 — Fortschritt-Ausbau (offene Phase-7-Punkte)
-Bereich: fitness/Fortschritt | Status: 9.1 fertig, 9.2 (progressPhotos/IndexedDB) offen
+Bereich: fitness/Fortschritt | Status: FERTIG — BACKLOG-500 v1 KOMPLETT
 - [x] 9.1 dailyCheckins: setzeCheckin/checkinFuer/checkinTrend + Check-in-Karte im Fortschritt (Emoji 1–5, Upsert/Tag, 7-Tage-Trend)
-- [ ] 9.2 progressPhotos: Metadaten in redOs.fitness, Blobs in IndexedDB, Löschfunktion, Speicher-Warnung
+- [x] 9.2 progressPhotos: FitnessFotoService (IDB redFitnessFotos, 10-MB-Guard) + Foto-Karte im Fortschritt (Upload/Thumbnails/Löschen/Speicher-Warnung)
 
 ## Ideen-Puffer (nicht sofort bauen)
 - Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
