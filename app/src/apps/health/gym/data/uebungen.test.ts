@@ -15,6 +15,11 @@ describe("RED Gym exercise catalog", () => {
     expect(ids).toContain("bankdruecken");
     expect(ids).toContain("kniebeuge");
     expect(ids).toContain("kreuzheben");
+    // Welle G2: Übungen der 5-Tage-Rotation (2 neue Core + 2 Aura-Aliase)
+    expect(ids).toContain("ueberkopf_trizeps");
+    expect(ids).toContain("brustgest_rudern");
+    expect(ids).toContain("butterfly");
+    expect(ids).toContain("beinstrecker");
   });
 
   it("provides usable coaching content for every exercise", () => {
