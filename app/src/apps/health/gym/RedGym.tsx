@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, Calculator, Check, CircleAlert, ClipboardList, Dumbbell, LayoutDashboard, Library, Lightbulb, ListPlus, Plus, Search, ShieldCheck } from "lucide-react";
+import { Activity, ArrowLeft, Calculator, ChartNoAxesCombined, Check, CircleAlert, ClipboardList, Dumbbell, LayoutDashboard, Library, Lightbulb, ListPlus, Plus, Search, ShieldCheck } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
@@ -10,6 +10,7 @@ import { GymExerciseScene } from "./components/GymExerciseScene";
 import { GymActiveTraining } from "./components/GymActiveTraining";
 import { GymDashboard } from "./components/GymDashboard";
 import { GymRoutineBuilder } from "./components/GymRoutineBuilder";
+import { GymStatistik } from "./components/GymStatistik";
 import { loadSession } from "../../settings/cloud/services/CloudService";
 import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
 import "./gym.css";
@@ -21,13 +22,14 @@ import "./gym.css";
 
 const AKZENT = "#d6b36a";
 const ROUTINE_STORAGE_KEY = "red-gym-routine-v1";
-type GymTab = "dashboard" | "uebungen" | "routine" | "plaene" | "training" | "log" | "rechner";
+type GymTab = "dashboard" | "uebungen" | "routine" | "plaene" | "training" | "log" | "statistik" | "rechner";
 const GYM_NAV: Array<{ id: Exclude<GymTab, "training">; label: string; icon: typeof Dumbbell }> = [
   { id: "dashboard", label: "Übersicht", icon: LayoutDashboard },
   { id: "uebungen", label: "Übungen", icon: Library },
   { id: "routine", label: "Mein Zirkel", icon: ListPlus },
   { id: "plaene", label: "Pläne", icon: ClipboardList },
   { id: "log", label: "Verlauf", icon: Activity },
+  { id: "statistik", label: "Statistik", icon: ChartNoAxesCombined },
   { id: "rechner", label: "Tools", icon: Calculator },
 ];
 const GERAET_FILTER = ["Alle", "Langhantel", "Kurzhantel", "Maschine/Kabel", "Körpergewicht", "Kettlebell", "Bänder"] as const;
@@ -201,6 +203,8 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
         {tab === "training" && activePlan && <GymActiveTraining plan={activePlan} showToast={showToast} onFinish={() => { setActivePlan(null); setTab("dashboard"); showToast("Training beendet. Deine Sätze sind lokal gespeichert."); }} />}
 
         {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={GYM_UEBUNGEN[0].id} />}
+
+        {tab === "statistik" && <GymStatistik />}
 
         {tab === "rechner" && (
           <div style={{ display: "grid", gap: 12 }}>
