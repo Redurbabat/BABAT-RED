@@ -35,6 +35,17 @@ Alle 10 Wellen gebaut, je eigener Commit auf `claude/gym-module-analysis-795izi`
 - ⚠️ Muster: verlaufFuer-Gruppen = sessionId, Alt-Logs gruppieren über datum; naechstesTraining VOR
   update(rotationVor()) lesen (Store mutiert in place).
 
+## Fertig im Lern-Lauf (2026-07-26 Abend, „lern bereich, echte fotos, bugs")
+- Welle L1 📸 Foto-Vokabeln: neues Modul, 183 Wörter mit ECHTEN Fotos (Wikipedia/Commons,
+  Assets in public/lernbilder/ 6,3 MB, Lizenz je Bild), Kurmancî/EN/FR, Galerie + 2 Quiz-Modi,
+  Playwright 10/10 — 595727a37
+- Welle L2 Karten-Bibliothek +3 Pakete/74 Karten (Kurmancî · Schweizerdeutsch · Werkzeug)
+  → 59 Pakete/1'892 Karten — aae348883
+- Welle L3 Bug-Audit: 7/8 Funde bestätigt + gefixt (4× UTC-iso-Drift wie Kalender-Welle-11,
+  dispensierte Noten, Streak-UTC-Parse, Top-N-Import, Memo-Deps-Härtung) — 60c1fce23
+- Stand: vitest 2828/2828, E2E **143 Tabs**, SW v78 — auf dem Branch, WARTET auf „main puschen".
+- Lösch-Kandidaten (Doppelungen) in BACKLOG-500 gelistet — NUR auf Nutzer-Ansage.
+
 ## Fertig in diesem Lauf (Session 2026-07-26, „Weiter arbeiten ohne Pause")
 - Welle 11 (Kern-Kalender: expandEvents parst Datumsstrings LOKAL statt UTC — der langlebige
   Review-Befund; + expandEvents.tz.test.ts, 4 Tests unter TZ America/New_York) — commit 730d2f1a3

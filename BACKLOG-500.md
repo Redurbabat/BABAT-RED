@@ -68,7 +68,29 @@ Bereich: apps/projects/kalender | Status: FERTIG
       wird via legacy-Flag schonend migriert (Teilfilter bleibt). 5 Tests + Playwright-Beleg
       — commit 03ed9c52f
 
+## Welle L1–L3 — Lern-Bereich-Ausbau (Nutzer-Auftrag 2026-07-26)
+Bereich: apps/learning | Status: FERTIG
+- [x] L1 📸 Foto-Vokabeln: neues Modul (Tab fotovokabeln, Sprachen-Gruppe) — 183 Wörter/11
+      Kategorien mit ECHTEN Fotos (public/lernbilder/, Wikipedia/Commons, Lizenz je Bild),
+      Kurmancî/EN/FR, Galerie + Quiz Bild→Wort + Wort→Bild, Fortschritt in
+      db.redOs.fotoVokabeln — commit 595727a37
+- [x] L2 Karten-Bibliothek +3 Pakete/74 Karten (Kurmancî Alltag · Schweizerdeutsch ·
+      Werkzeug & Baustellen-Praxis) → 59 Pakete/1'892 Karten — commit aae348883
+- [x] L3 Bug-Audit (8 Finder-Hypothesen, je 1 adversarialer Verifizierer, 7 bestätigt+gefixt):
+      4× UTC-iso-Drift (LexisStatistik/LexisTrend/Exam/Ziele), dispensierte Noten
+      (noteSechsFortschritt/Gamification), Quiz-Streak-UTC-Parse, importiereTopBasis-Top-N,
+      NotenAnalyseKarte-Deps-Härtung — commit 60c1fce23
+
+## Lösch-Kandidaten (NUR auf Nutzer-Ansage — Regel 4, alles funktioniert)
+- Doppelter Buch-Reader: lexis/components/LexisReader (kann EPUB) vs. Modul reader/RedReader
+  (bewusst ohne EPUB) — zwei parallele Speicher
+- Doppelte Statistik: lexis-Untertab „statistik" vs. Modul lexisstats
+- Doppelte Konjugation: lexis/VerbKonjugator vs. Modul konjugation
+- Zwei Starter-Formate in lexis/data (lexikonKurmanci vs. vokabular.ts — nur ersteres sauber gemappt)
+
 ## Ideen-Puffer (nicht sofort bauen)
+- Foto-Vokabeln: Wortschatz-Ausbau (weitere 100+ Wörter), Fotos in Lexis-Wortkarten einblenden
+  (bildId additiv), SRS-Anbindung (gelernte Foto-Wörter als Lexis-Wörter übernehmen)
 - Gym G10.4: Trainingsplan-Export für Garmin — geprüft 2026-07-26: kein bestehender
   Exportweg in tools/, Garmin importiert Workouts nur als binäres .FIT (eigener
   Encoder nötig) → nicht "ohne Aufwand", bewusst hierher statt in die Gym-Wellen.
