@@ -1,0 +1,4 @@
+# Cloudflare Pages — Weiterleitungen (Gegenstück zu vercel.json "redirects").
+# / führt zur React-App, /classic bleibt der Weg zur eingefrorenen Vanilla-App.
+/ /react/ 302
+/classic /index.html 302
