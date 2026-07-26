@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-26 ~19:30 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v75** — Kern-Kalender-Wellen 11+12 fertig; origin/main (inkl. PR #491 GYM-AUFTRAG) in den Branch gemergt; auf dem Branch (nicht main): G1/G2 + 11/12 + Merge
+Zuletzt: 2026-07-26 ~20:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v75** — ALLES auf main (FF a9fbd1a00→7077fdf9a, Nutzer-Ansage „main puschen"): Gym G1/G2 + Kalender-Wellen 11/12 + #491-Merge + Hosting-Fix (iframe-Header!) + Cloudflare-Konfig
 
 ## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)
 Zuletzt dort: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw damals v72
@@ -59,8 +59,12 @@ Feature-Sätze: Plan-Pause läuft jetzt über den driftfreien starteRest-Anker),
 Branch gepusht. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- Auf dem Branch, wartet auf „main puschen": Gym G1/G2 + Kalender-Wellen 11/12 + #491-Merge (SW-Zielstand v75).
-- Nach Deploy: hart neu laden (SW-Update v75).
+- Deploy v75 ist live → auf jedem Gerät einmal HART neu laden.
+- Sub-App-Karten (Radio/Papers/…) waren live durch X-Frame-Options DENY blockiert — mit
+  diesem Deploy gefixt; bitte im Browser prüfen.
+- Cloudflare-Pages-Wechsel: _redirects/_headers liegen auf main; Redur legt das Konto an
+  (Production branch main, Build leer, Output "/"). Vor dem Domain-Wechsel Datenpaket
+  exportieren — localStorage hängt an der Domain!
 
 ## Gelernt (Fallen für die nächste Session)
 - vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/„no tests“).
