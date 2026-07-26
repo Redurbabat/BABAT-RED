@@ -306,6 +306,7 @@ export type TabId =
   | "datenbank"
   | "reader"
   | "sprachpakete"
+  | "fotovokabeln"
   | "audionotiz"
   | "schaltsim"
   | "voltarena"
@@ -580,6 +581,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   diagnose: "settings",
   reader: "learning",
   sprachpakete: "learning",
+  fotovokabeln: "learning",
   music: "dashboard",
   audionotiz: "workshop",
   entscheidung: "council",
