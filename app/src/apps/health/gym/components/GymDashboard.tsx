@@ -40,7 +40,7 @@ export function GymDashboard({ plans, stats, exerciseCount, routineCount, onStar
 
       <div className="gym-dashboard-grid">
         <div className="gym-metric"><Dumbbell size={16} /><span>Wochenziel</span><strong>{stats.einheiten}<small>/3</small></strong><i><b style={{ width: `${weeklyProgress}%` }} /></i></div>
-        <div className="gym-metric"><ChartNoAxesCombined size={16} /><span>Arbeitsvolumen</span><strong>{stats.volumen.toLocaleString("de-CH")}<small> kg</small></strong><p>letzte sieben Tage</p></div>
+        <div className="gym-metric"><ChartNoAxesCombined size={16} /><span>Arbeitsvolumen</span><strong>{stats.volumen.toLocaleString("de-CH")}<small> kg</small></strong><p>{stats.saetze} Sätze · letzte sieben Tage</p></div>
         <button className="gym-metric is-action" onClick={onOpenRoutine}><TimerReset size={16} /><span>Mein Zirkel</span><strong>{routineCount}<small> Übungen</small></strong><p>Reihenfolge bearbeiten <ArrowRight size={13} /></p></button>
       </div>
 

@@ -53,9 +53,15 @@ Bereich: fitness/Fortschritt | Status: FERTIG — BACKLOG-500 v1 KOMPLETT
 - [x] 9.1 dailyCheckins: setzeCheckin/checkinFuer/checkinTrend + Check-in-Karte im Fortschritt (Emoji 1–5, Upsert/Tag, 7-Tage-Trend)
 - [x] 9.2 progressPhotos: FitnessFotoService (IDB redFitnessFotos, 10-MB-Guard) + Foto-Karte im Fortschritt (Upload/Thumbnails/Löschen/Speicher-Warnung)
 
+## Welle G1+G2 — Gym-Bereich verbessern (Nutzer-Auftrag 2026-07-25)
+Bereich: apps/health/gym | Status: FERTIG
+- [x] G1 Bestwert-Fix (Körpergewicht = max Wdh) + GymService.test.ts (5 Tests); driftfreie Timer mit Erfolgston/Vibration + Stopp; Queue-Reset; „Training läuft“-Banner
+- [x] G2 Verlaufs-Filter + Mehr-laden + Chart im Log-Tab; Log-Vorbefüllung aus dem Übungs-Detail; Sätze-Kennzahl im Dashboard; Kosmetik
+
 ## Ideen-Puffer (nicht sofort bauen)
 - Kern-Kalender: expandEvents-UTC-Parse lokal machen (eigener PR, hohe Blast-Radius)
 - KalenderView: neue Kategorie beim Anlegen ins gespeicherte Filter-Set aufnehmen
 - Papers/Litmap ↔ RED Brain: Paper als Notiz übernehmen
+- Gym: Session-Persistenz über Reload; Sätze/Wdh-Vorgaben je Plan; Zirkel in die DB statt localStorage
 
 - (Notiz Welle 2) Prep-Tag-Zeile im Widget bewusst weggelassen: MealPrepService zöge den grossen Ernährungsplan-Datenblock in den Dashboard-Chunk. Bei Bedarf via lazy import nachrüsten.

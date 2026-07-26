@@ -60,6 +60,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
   const [levelFilter, setLevelFilter] = useState<(typeof LEVEL_FILTER)[number]>("Alle");
   const [suche, setSuche] = useState("");
   const [activePlan, setActivePlan] = useState<Trainingsplan | null>(null);
+  const [logVorwahl, setLogVorwahl] = useState(GYM_UEBUNGEN[0].id);
   const [routineIds, setRoutineIds] = useState<string[]>(ladeRoutine);
   const [visibleLimit, setVisibleLimit] = useState(24);
   const wochenStats = gymWochenStatistik(db);
@@ -147,7 +148,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
         {tab === "dashboard" && <GymDashboard plans={TRAININGSPLAENE} stats={wochenStats} exerciseCount={GYM_UEBUNGEN.length} routineCount={routineIds.length} onStartPlan={startPlan} onOpenPlans={() => setTab("plaene")} onOpenLibrary={() => setTab("uebungen")} onOpenRoutine={() => setTab("routine")} />}
 
         {tab === "uebungen" && (offen
-          ? <UebungDetail u={offen} onZurueck={() => setOffen(null)} />
+          ? <UebungDetail u={offen} onZurueck={() => setOffen(null)} onLoggen={() => { setLogVorwahl(offen.id); setOffen(null); setTab("log"); }} />
           : (
             <div className="gym-library">
               <header className="gym-library-header">
@@ -210,7 +211,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
 
         {tab === "training" && activePlan && <GymActiveTraining plan={activePlan} showToast={showToast} onFinish={() => { setActivePlan(null); setTab("dashboard"); showToast("Training beendet. Deine Sätze sind lokal gespeichert."); }} />}
 
-        {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={GYM_UEBUNGEN[0].id} />}
+        {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={logVorwahl} />}
 
         {tab === "rechner" && (
           <div style={{ display: "grid", gap: 12 }}>
@@ -245,13 +246,14 @@ function Trainingsplaene({ onStart, onOpenExercise }: { onStart: (plan: Training
   );
 }
 
-function UebungDetail({ u, onZurueck }: { u: GymUebung; onZurueck: () => void }) {
+function UebungDetail({ u, onZurueck, onLoggen }: { u: GymUebung; onZurueck: () => void; onLoggen: () => void }) {
   const [db] = useDB();
   const verlauf = verlaufFuer(db, u.id).slice(0, 5);
   const coaching = u.fehler.length ? u.fehler : (u.hinweise ?? []);
   return (
     <article className="gym-exercise-detail">
       <button className="gym-detail-back" onClick={onZurueck}><ArrowLeft size={15} /> Zur Bibliothek</button>
+      <button className="wow-btn" style={{ marginLeft: 8 }} onClick={onLoggen}>＋ Im Verlauf loggen</button>
       <GymExerciseScene exercise={u} />
       <header className="gym-detail-header">
         <div>
@@ -292,7 +294,12 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
   const [gewicht, setGewicht] = useState("");
   const [wdh, setWdh] = useState("8");
   const [saetze, setSaetze] = useState("3");
-  const logs = leseGymLogs(db).slice().sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 30);
+  const [verlaufFilter, setVerlaufFilter] = useState("alle");
+  const [logLimit, setLogLimit] = useState(30);
+  const alleLogs = leseGymLogs(db).slice().sort((a, b) => b.datum.localeCompare(a.datum));
+  const gefiltert = verlaufFilter === "alle" ? alleLogs : alleLogs.filter((l) => l.uebungId === verlaufFilter);
+  const logs = gefiltert.slice(0, logLimit);
+  const geloggteUebungen = [...new Set(alleLogs.map((l) => l.uebungId))];
   const name = (id: string) => GYM_UEBUNGEN.find((u) => u.id === id)?.name ?? id;
 
   useEffect(() => setUebungId(initialExerciseId), [initialExerciseId]);
@@ -330,6 +337,21 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
           <button className="wow-btn primary" onClick={speichern} data-e2e="gym-log-speichern">💾 Loggen</button>
         </div>
       </div>
+      {geloggteUebungen.length > 0 && (
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <select
+            value={verlaufFilter}
+            onChange={(e) => { setVerlaufFilter(e.target.value); setLogLimit(30); }}
+            aria-label="Verlauf nach Übung filtern"
+            style={{ minWidth: 180 }}
+          >
+            <option value="alle">Alle Übungen ({alleLogs.length})</option>
+            {geloggteUebungen.map((id) => <option key={id} value={id}>{name(id)}</option>)}
+          </select>
+          <span style={{ fontSize: 12, opacity: 0.6 }}>{gefiltert.length} Einträge</span>
+        </div>
+      )}
+      {verlaufFilter !== "alle" && <GymVerlaufChart db={db} uebungId={verlaufFilter} />}
       {logs.length === 0 ? (
         <div className="wow-card" style={{ padding: 20, textAlign: "center", display: "grid", gap: 8, justifyItems: "center" }}>
           <span style={{ fontSize: 30 }} aria-hidden="true">📓</span>
@@ -349,6 +371,11 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
                 onClick={() => { if (window.confirm("Diesen Log-Eintrag löschen?")) update(loescheGymLog(l.id)); }}>🗑</button>
             </div>
           ))}
+          {gefiltert.length > logLimit && (
+            <button className="wow-btn" onClick={() => setLogLimit((l) => l + 30)}>
+              ⤵ Mehr laden ({gefiltert.length - logLimit} weitere)
+            </button>
+          )}
         </div>
       )}
     </div>

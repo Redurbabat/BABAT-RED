@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v71** — Wellen 6–10 KOMPLETT (Backlog v1 fertig) — ALLES auf main
+Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v73** — Backlog v1 + Gym-Wellen G1/G2 fertig; G1/G2 auf dem Branch, main bis 5f0ab1310
 
 ## Fertig in diesem Lauf (Session 2026-07-25, „Weiter ohne Pause verbesser es")
 - Welle 1 (Extern-Feinschliff: Vollbild, Offline-Banner, Werkzeugkasten, `tools/e2e/test-extern.mjs` 16/16) — commit 200b8397c
@@ -18,13 +18,13 @@ Zuletzt: 2026-07-25 ~17:45 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.
   Radio · Papers(502) · Code Studio · Open Sea · Satelliten · Literatur-Karte · Gargantua 3D.
 
 ## Als Nächstes
-BACKLOG-500 v1 ist KOMPLETT (Wellen 1–10 inkl. iPhone-Icons + Fortschritts-Fotos). Nächster Lauf: neues Backlog aus Ideen-Puffer + docs/roadmap befüllen (Lauf 0).
+Gym-Wellen G1/G2 fertig (Commits 2dc90ab98 + folgend). Nächster Lauf: neues Backlog aus Ideen-Puffer + docs/roadmap (Lauf 0).
 
 ## Wo ich genau stand
 Wellen 9.2 + 10 komplett committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ## Blockiert / für Redur
-- Nichts: main = Branch (Wellen 1–10 + Repo-Aufräumen + neue CLAUDE.md live). Hard-Reload nötig (SW v71); fürs neue iPhone-Icon die Home-Bildschirm-App neu hinzufügen.
+- Gym-Wellen G1/G2 (SW v73) liegen auf dem Branch — FF möglich, wartet auf „main puschen“.
 - Kern-Kalender-Befunde (expandEvents-UTC-Drift, Kategorie-Filter vs neue Kategorien)
   warten als eigene PRs — siehe docs/fitness/TASKS-FITNESS.md.
 

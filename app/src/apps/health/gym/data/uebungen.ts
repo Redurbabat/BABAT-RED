@@ -1,6 +1,6 @@
 /* ============================================================
  * 🏋️ RED Gym — Übungskatalog (Nachtschicht Block 5).
- * 30 Übungen (14 Grundübungen + 16 Ausbau Phase 3), je: Muskelgruppen, 4 Technik-Schritte, 3 typische
+ * 107 Übungen (100 AuraGym + 7 Core) (14 Grundübungen + 16 Ausbau Phase 3), je: Muskelgruppen, 4 Technik-Schritte, 3 typische
  * Fehler, 1 Profi-Tipp. Inhalte vor Show — bewusst ohne 3D (Annahme:
  * eisen-3d-gym.jsx existiert nicht im Repo; R3F = Tag-Session-Entscheid).
  * ============================================================ */
