@@ -1994,3 +1994,35 @@ This project is indexed by GitNexus as **BABAT-RED** (20468 symbols, 49061 relat
   (Extern-Feinschliff · Fitness-Dashboard-Widget · Memory-Suche „fitness"). ⚠️ Muster:
   Dashboard-/Memory-/Palette-Chunks nie FitnessState statisch importieren (Zod-Bloat) —
   rohe db-Reads; vitest 2772/2772.
+
+- **Session 2026-07-26 „RED Gym: Rotation + Plan-Vorgaben (GYM-AUFTRAG G1–G10)" (Branch
+  `claude/gym-module-analysis-795izi`, PR offen, KEIN Merge nach main):** Garmin-5-Tage-Plan des
+  Nutzers (Ziel 68 kg) als datumsfreie Rotation ins Gym-Modul. (1) **Datenmodell:** `PlanUebung`
+  (Sätze/wdhVon–wdhBis/pauseSek/zeitBasiert) + Normalisierung `planUebungen()/planUebungIds()`
+  (Alt-Pläne mit nur `uebungIds` bleiben lesbar, Fallback 3×8–12/90 s); `GymLog.sessionId/planId`
+  additiv; `redOs.gym` = `GymState` {logs, rotation, wochenZiel}; `gymInPlace` heilt logs ohne
+  Nachbarfelder zu verwerfen. (2) **Katalog:** neu `ueberkopf_trizeps`+`brustgest_rudern`;
+  `butterfly`/`beinstrecker` via AURA_ID_ALIASES (ch5/le3) statt Duplikat. (3) **5 Pläne**
+  red-pull-a/-push-a/-legs/-pull-b/-push-b mit echten Vorgaben; Plank zeitbasiert. (4)
+  **GymRotationService — DATUMSFREI:** Position rückt NUR beim Abschluss vor (Pause ⇒ dieselbe
+  Einheit wartet, kein Nachholen); Reihe Pull A→Push A→Legs→Pull B→Push B→Legs; `ruhetagEmpfohlen`
+  (3 Tage Folge, nur Hinweis), `wochenZiel` Default 5. (5) **Live-Training** liest die Vorgaben
+  (dynamische Satz-Punkte, Ziel-Zeile, Wdh-Vorbelegung), zeigt **„Letztes Mal: 50 kg × 10, 10, 11"**
+  (Session-Gruppe: sessionId, Alt-Logs via datum), loggt sessionId+planId je Satz und rückt beim
+  Abschluss die Rotation vor (nur wenn die Einheit die anstehende ist; Exit-Knopf bricht nur ab).
+  ⚠️ `naechstesTraining` VOR `update(rotationVor())` lesen — Store mutiert in place. (6)
+  **GymProgressionService:** alle Sätze der letzten Session ≥ wdhBis → +2,5 kg, sonst gleiches
+  Gewicht; Körpergewicht → +1 Wdh; als überschreibbare Vorbelegung. (7) **GymBridgeService**
+  (kalender/services, Muster HealthBridge): Rotation als VIRTUELLE Kalender-Events (14 T,
+  wochenZiel je 7-Tage-Block, max 3 in Folge, `gym_<datum>`) — keine echten Einträge. (8)
+  **GymStatistik** (neuer interner Tab, Recharts+chartTheme): Einheiten/Woche (12 W, Einheit =
+  sessionId bzw. Datum), Volumen je Muskelgruppe, Gewicht mit gleitendem 7-Tage-Mittel +
+  Ziel-Referenz, Frequenz-Heatmap (MiniHeatmap + CalendarApp.css wiederverwendet). (9)
+  **Dashboard:** Empfehlung aus `heutigesTraining()` statt `plans[einheiten % länge]` (sprang
+  wöchentlich zurück), Wochenziel /5, Karte „Als Nächstes", Pause-/Ruhetag-Hinweise (informativ).
+  (10) **Fixes:** Körpergewichts-Sätze zählen im Volumen mit `aktuellesKoerpergewicht(db)`
+  (vorher 0), saetze=1-Kommentar im Schema, `gewichtPlateauHinweis` (2 Wochen flach + Aufbau-Ziel
+  → „Kalorien erhöhen", nicht „mehr trainieren"); Garmin-Workout-Export bräuchte .FIT-Encoder →
+  BACKLOG-500. Verifiziert: tsc/oxlint(src) 0, vitest 2802/2802 (+31), Build, Struktur, E2E-Smoke
+  142 Tabs, gezielter Gym-Playwright 22/22 (Desktop+390px, 0 Exceptions); app/public/sw.js v65→v66,
+  react/ neu gebaut. Auftrag liegt als docs/fitness/GYM-AUFTRAG.md im Repo.
