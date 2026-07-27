@@ -4,7 +4,7 @@
 > Vision: die weltweit umfassendste Plattform für kurdische Sprache & Kultur,
 > erweiterbar auf jede Sprache. Kein weiterer Vokabeltrainer — ein lebendes
 > Wissensnetz, verbunden mit dem ganzen RED-OS.
-> Code: `app/src/features/lexis/` · Zustand: `DB.redOs.lexis` (additiv,
+> Code: `app/src/apps/learning/lexis/` (P0.8: Pfad korrigiert — `features/` existiert nicht mehr) · Zustand: `DB.redOs.lexis` (additiv,
 > selbstheilend über `lex()` im LexisService).
 
 ## Stand v1 (PRs #136 + #137)

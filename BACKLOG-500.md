@@ -88,6 +88,22 @@ Bereich: apps/learning | Status: FERTIG
 - Doppelte Konjugation: lexis/VerbKonjugator vs. Modul konjugation
 - Zwei Starter-Formate in lexis/data (lexikonKurmanci vs. vokabular.ts — nur ersteres sauber gemappt)
 
+## LEXIS-AUFTRAG (Nutzer 2026-07-27, docs/lexis/LEXIS-AUFTRAG.md) — laufende Warteschlange
+Regel ab jetzt: KEINE neuen isolierten Sprachmodule — alles wird Funktion in Lexis.
+- [x] LX-P0.1 Fünf Hauptbereiche + Heute-Start + Links + Session-Resume + Wortschatz-Check — commit bc92421f7
+- [x] LX-P0.2 Foto-Validator (fand schwarzes tisch.jpg → ersetzt) + Inventar + Doku + diese Warteschlange
+- [ ] LX-P1 Lernkern: LanguageProfile · LearningItem je Fertigkeit/Richtung · SRS-Migration
+      (srs* NIE löschen, legacy-mixed) · EINE Scheduler-Schnittstelle (SM-2 führt) ·
+      Attempt-Log · zeitbasierter Session-Planer + Rückstandsmodus · Exercise-Engine
+      (Karten/Foto/Hören anbinden, Fisher-Yates-Distraktoren)
+- [ ] LX-P2 Kurs: Manifest (Kurs→Einheit→Lektion→Schritt) · Kurmancî-Grundkurs 15 Einheiten ·
+      Einheitstests · Onboarding 7 Schritte + Einstufung · Kursfortschritt auf Heute
+- [ ] LX-P3 Fertigkeiten: Hörtraining-Ausbau · Shadowing · Schreibstufen 1-4 ·
+      Grammatik im Kurs · Reader graded texts · Fortschritt = Können statt XP
+- [ ] LX-P4 Inhaltsqualität: Lexeme/Sense-Modell · ContentReviewStatus · Build-Checks ·
+      Review-Workflow · Bild↔Bedeutung
+- [ ] LX-P5 (erst danach): weitere Sprachen, KI-Dialog, Server-Aussprache (Opt-in), Soziales
+
 ## Ideen-Puffer (nicht sofort bauen)
 - Foto-Vokabeln: Wortschatz-Ausbau (weitere 100+ Wörter), Fotos in Lexis-Wortkarten einblenden
   (bildId additiv), SRS-Anbindung (gelernte Foto-Wörter als Lexis-Wörter übernehmen)

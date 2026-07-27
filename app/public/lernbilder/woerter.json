@@ -120,19 +120,6 @@
    "ku": "derence"
   },
   {
-   "id": "tisch",
-   "wort": "der Tisch",
-   "fr": "la table",
-   "en": "table",
-   "kategorie": "zuhause",
-   "artikel": "Tisch",
-   "beschreibung": "Möbelstück mit einer flachen Oberfläche zum Ablegen von Gege",
-   "lizenz": "Public domain",
-   "urheber": "AnonymousUnknown author",
-   "datei": "F._Weber_Co._Sphinx_Drawing_Table.svg",
-   "ku": "mase"
-  },
-  {
    "id": "bett",
    "wort": "das Bett",
    "fr": "le lit",
@@ -2377,6 +2364,19 @@
    "urheber": "Chris Hunkeler",
    "datei": "Speedsuit.jpg",
    "ku": "bazdan"
+  },
+  {
+   "id": "tisch",
+   "wort": "der Tisch",
+   "fr": "la table",
+   "en": "table",
+   "kategorie": "zuhause",
+   "artikel": "en:Table (furniture)",
+   "beschreibung": "Piece of furniture with a flat top",
+   "lizenz": "CC BY-SA 4.0",
+   "urheber": "Neoclassicism Enthusiast",
+   "datei": "Beautiful_Baroque_gilded_table_from_the_Cinquantenaire_Museum_%28Bruxelles%2C_Belgium%29.jpg",
+   "ku": "mase"
   }
  ]
 }
