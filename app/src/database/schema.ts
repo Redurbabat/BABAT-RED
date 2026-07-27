@@ -1090,6 +1090,50 @@ export interface LexisWort {
   fsrsWdh?: number;
 }
 
+/* ============ LEXIS-AUFTRAG P1: Lernmodell V2 (additiv) ============
+ * Kernproblem V1: wortAntwort() bewertet IMMER denselben Wortdatensatz —
+ * Erkennen, aktives Abrufen, Hören und Schreiben landen im selben SRS-
+ * Zustand. V2 führt einen Lernzustand PRO Fertigkeit+Richtung ein.
+ * Die alten srs*-/fsrs*-Felder am Wort bleiben UNANGETASTET (Migration
+ * verlustfrei: sie dienen als vorsichtige Ausgangsschätzung, Auftrag §7). */
+
+/** Trainierbare Fertigkeit (Auftrag §7; speaking/usage/reading reserviert für P3). */
+export type LexisSkill = "recognition" | "recall" | "listening" | "spelling" | "speaking" | "usage" | "reading";
+
+/** Abfrage-Richtung eines Lernzustands. */
+export type LexisRichtungV2 = "ziel-basis" | "basis-ziel" | "nur-ziel";
+
+/** SRS-Zustand pro Wort × Fertigkeit × Richtung. Die Felder spiegeln SM-2
+ * (führende Engine, Auftrag §7: nie zwei Systeme über Fälligkeit entscheiden
+ * lassen); `legacyMixed` markiert aus dem alten Misch-Zustand gesäte Items. */
+export interface LexisLernItem {
+  id: string;             // `${wortId}|${skill}|${richtung}`
+  wortId: string;
+  skill: LexisSkill;
+  richtung: LexisRichtungV2;
+  srsFaellig?: string;
+  srsIntervall?: number;
+  srsEf?: number;
+  srsWdh?: number;
+  /** true = Startzustand aus den alten Misch-srs*-Feldern übernommen;
+   * wird nach der ersten echten Antwort auf false gesetzt. */
+  legacyMixed?: boolean;
+  erstellt: string;       // ISO-Datum
+}
+
+/** Gemeinsamer Versuchs-Datensatz aller Übungsformen (Auftrag §6/§23).
+ * Bewusst schlank und GEKAPPT (localStorage!) — Verdichtung im Service. */
+export interface LexisVersuch {
+  id: string;
+  ts: string;             // ISO-Datum+Zeit
+  wortId: string;
+  skill: LexisSkill;
+  richtung: LexisRichtungV2;
+  korrekt: boolean;
+  bewertung?: number;     // SrsBewertung 0-3, wo vorhanden
+  quelle: "training" | "foto" | "hoeren" | "diktat" | "quiz" | "check";
+}
+
 export interface LexisSprache {
   code: string;
   woerter: LexisWort[];
@@ -1104,6 +1148,11 @@ export interface LexisSprache {
   /** 📈 Lern-Aktivität pro Tag (ISO-Datum → Anzahl Bewertungen) für den
    * Lern-Coach; gekappt auf die letzten ~30 Tage. Additiv/optional. */
   lernVerlauf?: Record<string, number>;
+  /** P1: Lernzustände pro Fertigkeit+Richtung (LernItemService, selbstheilend).
+   * Additiv/optional — V1-Training funktioniert ohne sie unverändert. */
+  lernItems?: LexisLernItem[];
+  /** P1: gemeinsames Versuchs-Log aller Übungsformen (gekappt auf 500). */
+  versuche?: LexisVersuch[];
 }
 
 /** 🎛 Lernmodus-Konfiguration: der Nutzer steuert vollständig, WAS und

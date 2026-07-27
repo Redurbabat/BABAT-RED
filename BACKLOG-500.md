@@ -92,10 +92,10 @@ Bereich: apps/learning | Status: FERTIG
 Regel ab jetzt: KEINE neuen isolierten Sprachmodule — alles wird Funktion in Lexis.
 - [x] LX-P0.1 Fünf Hauptbereiche + Heute-Start + Links + Session-Resume + Wortschatz-Check — commit bc92421f7
 - [x] LX-P0.2 Foto-Validator (fand schwarzes tisch.jpg → ersetzt) + Inventar + Doku + diese Warteschlange
-- [ ] LX-P1 Lernkern: LanguageProfile · LearningItem je Fertigkeit/Richtung · SRS-Migration
-      (srs* NIE löschen, legacy-mixed) · EINE Scheduler-Schnittstelle (SM-2 führt) ·
-      Attempt-Log · zeitbasierter Session-Planer + Rückstandsmodus · Exercise-Engine
-      (Karten/Foto/Hören anbinden, Fisher-Yates-Distraktoren)
+- [x] LX-P1 Lernkern-Fundament: LernItem je Fertigkeit/Richtung + Legacy-Saat ·
+      ReviewScheduler (SM-2 führt) · Versuchs-Log (Kappe 500) · Zeit-Session-Planer +
+      Rückstandsmodus · Karten/Foto/Diktat angebunden · Fisher-Yates + Kategorie-
+      Distraktoren — Rest (LanguageProfile→P2, alle 10 Übungsformen→PR4)
 - [ ] LX-P2 Kurs: Manifest (Kurs→Einheit→Lektion→Schritt) · Kurmancî-Grundkurs 15 Einheiten ·
       Einheitstests · Onboarding 7 Schritte + Einstufung · Kursfortschritt auf Heute
 - [ ] LX-P3 Fertigkeiten: Hörtraining-Ausbau · Shadowing · Schreibstufen 1-4 ·

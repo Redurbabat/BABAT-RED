@@ -1,5 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
+import { verbucheItemAntwort } from "../../lexis/services/LernItemService";
 
 /* 📸 RED Foto-Vokabeln (Welle L1) — Wörter mit ECHTEN Fotos lernen.
  *
@@ -96,24 +97,51 @@ export function toggleGelernt(id: string) {
   };
 }
 
-/** Quiz-Antwort verbuchen. */
-export function zaehleQuizAntwort(korrekt: boolean) {
+/** Quiz-Antwort verbuchen. P1 (Auftrag §9): zusätzlich zum globalen Zähler
+ * wird — wenn das Foto-Wort im persönlichen Kurmancî-Wörterbuch existiert —
+ * der fertigkeits-spezifische Lernzustand geführt: Bild→Wort trainiert
+ * Erkennen (recognition), Wort→Bild aktiven Abruf (recall). */
+export function zaehleQuizAntwort(korrekt: boolean, fotoWort?: FotoWort, richtungBildWort?: boolean) {
   return (db: DB) => {
     const f = inPlace(db);
     if (korrekt) f.richtig += 1;
     else f.falsch += 1;
+    if (!fotoWort?.ku) return;
+    const ku = fotoWort.ku.toLowerCase();
+    const w = (leseRedOs(db).lexis?.sprachen?.kurmanci?.woerter ?? []).find((x) => x.wort.toLowerCase() === ku);
+    if (!w) return;
+    verbucheItemAntwort(
+      w.id,
+      richtungBildWort ? "recognition" : "recall",
+      richtungBildWort ? "ziel-basis" : "basis-ziel",
+      korrekt ? 2 : 0, "foto", "kurmanci",
+    )(db);
   };
 }
 
-/** N zufällige Quiz-Aufgaben: je 1 Ziel + 3 Ablenker aus demselben Pool. */
-export function baueQuizRunde(woerter: FotoWort[], anzahl: number): { ziel: FotoWort; optionen: FotoWort[] }[] {
+/** Fisher-Yates (P1, Auftrag §9 — der frühere sort(random)-Trick mischt
+ * nachweislich schief); optional seedbar für reproduzierbare Tests. */
+export function mische<T>(arr: T[], zufall: () => number = Math.random): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** N zufällige Quiz-Aufgaben: je 1 Ziel + 3 Ablenker — SEMANTISCH gewählt
+ * (P1, Auftrag §9): bevorzugt gleiche Kategorie (ähnliche Schwierigkeit,
+ * keine offensichtlich unpassenden Optionen), aufgefüllt aus dem Rest. */
+export function baueQuizRunde(
+  woerter: FotoWort[], anzahl: number, zufall: () => number = Math.random,
+): { ziel: FotoWort; optionen: FotoWort[] }[] {
   if (woerter.length < 4) return [];
-  const pool = [...woerter].sort(() => Math.random() - 0.5).slice(0, anzahl);
+  const pool = mische(woerter, zufall).slice(0, anzahl);
   return pool.map((ziel) => {
-    const ablenker = woerter
-      .filter((w) => w.id !== ziel.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    return { ziel, optionen: [ziel, ...ablenker].sort(() => Math.random() - 0.5) };
+    const gleicheKategorie = mische(woerter.filter((w) => w.id !== ziel.id && w.kategorie === ziel.kategorie), zufall);
+    const rest = mische(woerter.filter((w) => w.id !== ziel.id && w.kategorie !== ziel.kategorie), zufall);
+    const ablenker = [...gleicheKategorie, ...rest].slice(0, 3);
+    return { ziel, optionen: mische([ziel, ...ablenker], zufall) };
   });
 }

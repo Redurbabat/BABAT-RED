@@ -3,6 +3,8 @@ import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { heutePlan, leseLernConfig, wortAntwort } from "../services/LexisService";
+import { verbucheItemAntwort } from "../services/LernItemService";
+import { SESSION_MODI, planeZeitSession } from "../services/SessionPlanerService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 import { iso } from "../../../../utils/date";
 import { getNextRecommendedNodes } from "../../lexisgraph/services/LexisGraphService";
@@ -101,12 +103,28 @@ export function LexisTraining({ startWortId, onFertig, onZumNetz }: {
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="session-wahl">
         {fortsetzenKnopf}
-        <h3 style={{ margin: "0 0 4px" }}>🎯 Wie viel heute?</h3>
+        <h3 style={{ margin: "0 0 4px" }}>🎯 Wie viel Zeit heute?</h3>
         <p style={{ margin: "0 0 12px", fontSize: 12.5, opacity: 0.7 }}>{gesamt} im Tagesplan · davon {faellig} Wiederholungen</p>
+        {/* P1 (§8): Rückstandsmodus ehrlich ankündigen statt Riesen-Session */}
+        {(() => {
+          const probe = planeZeitSession(db, SESSION_MODI[1].minuten);
+          return probe.rueckstandsModus ? (
+            <p className="wow-card" style={{ padding: "8px 12px", margin: "0 0 12px", fontSize: 12.5 }} data-e2e="rueckstand-hinweis">
+              📚 Du hast <strong>{probe.faelligGesamt} Wiederholungen</strong> offen. Jede Sitzung nimmt
+              die wichtigsten zuerst — neue Wörter sind vorübergehend reduziert.
+            </p>
+          ) : null;
+        })()}
         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-          {[5, 10, 20].map((n) => (
-            <button key={n} className="wow-btn" onClick={() => { setReihe(planeReihe(n, false)); setStart(Date.now()); }}>{n} Wörter</button>
-          ))}
+          {SESSION_MODI.map((m) => {
+            const p = planeZeitSession(db, m.minuten);
+            return (
+              <button key={m.id} className="wow-btn" disabled={!p.wortIds.length}
+                onClick={() => { setReihe(p.wortIds); setStart(Date.now()); }}>
+                {m.label} · ~{m.minuten} Min ({p.wortIds.length})
+              </button>
+            );
+          })}
           <button className="wow-btn primary" onClick={() => { setReihe(planeReihe(null, false)); setStart(Date.now()); }}>Ganzer Plan ({gesamt})</button>
         </div>
         {faellig > 0 && (
@@ -177,6 +195,14 @@ export function LexisTraining({ startWortId, onFertig, onZumNetz }: {
 
   const antworten = (b: SrsBewertung) => {
     update(wortAntwort(aktuelles.id, b));
+    // P1: zusätzlich den fertigkeits-spezifischen Lernzustand führen —
+    // KU→DE ist Erkennen (recognition), DE→KU aktiver Abruf (recall).
+    update(verbucheItemAntwort(
+      aktuelles.id,
+      vorwaerts ? "recognition" : "recall",
+      vorwaerts ? "ziel-basis" : "basis-ziel",
+      b, "training",
+    ));
     if (b >= 2) setRichtig((r) => r + 1);
     else setFalsche((f) => (f.includes(aktuelles.id) ? f : [...f, aktuelles.id])); // #79
     setOffen(false);

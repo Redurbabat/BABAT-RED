@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisWort } from "../../../../database/schema";
 import { leseLexis, lexisBonusXp } from "../services/LexisService";
+import { verbucheItemAntwort } from "../services/LernItemService";
 import { hatStimme, ladeStimmen, sprich, stummSchalten, ttsVerfuegbar } from "../services/AudioService";
 
 interface Props {
@@ -60,6 +61,10 @@ export function LexisAudio({ showToast, sprache }: Props) {
     const norm = (s: string) => s.trim().toLowerCase().normalize("NFC");
     const richtig = norm(eingabe) === norm(wort.wort);
     setSession((s) => ({ richtig: s.richtig + (richtig ? 1 : 0), versuche: s.versuche + 1 }));
+    // P1 (Auftrag §10-Befund): Diktat aktualisiert jetzt die fertigkeits-
+    // spezifischen Lernzustände — gehört UND geschrieben, nicht nur XP.
+    update(verbucheItemAntwort(wort.id, "listening", "nur-ziel", richtig ? 2 : 0, "diktat", sprache));
+    update(verbucheItemAntwort(wort.id, "spelling", "nur-ziel", richtig ? 2 : 0, "diktat", sprache));
     if (richtig) { update(lexisBonusXp(1)); showToast("✅ richtig gehört!"); naechstesWort(); }
     else { setAufgedeckt(true); showToast(`❌ war „${wort.wort}"`); }
   };

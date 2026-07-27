@@ -131,7 +131,7 @@ export function RedFotoVokabeln({ showToast }: { showToast: (m: string) => void 
 
       {woerter && modus !== "lernen" && (
         <FotoQuiz key={`${modus}-${kategorie}`} richtungBildWort={modus === "bildwort"} woerter={sichtbar}
-          onAntwort={(ok) => update(zaehleQuizAntwort(ok))} showToast={showToast} kaputteBilder={kaputteBilder} bildFehlt={bildFehlt} />
+          onAntwort={(ok, ziel) => update(zaehleQuizAntwort(ok, ziel, modus === "bildwort"))} showToast={showToast} kaputteBilder={kaputteBilder} bildFehlt={bildFehlt} />
       )}
     </div>
   );
@@ -140,7 +140,7 @@ export function RedFotoVokabeln({ showToast }: { showToast: (m: string) => void 
 function FotoQuiz({ richtungBildWort, woerter, onAntwort, showToast, kaputteBilder, bildFehlt }: {
   richtungBildWort: boolean;
   woerter: FotoWort[];
-  onAntwort: (korrekt: boolean) => void;
+  onAntwort: (korrekt: boolean, ziel: FotoWort) => void;
   showToast: (m: string) => void;
   kaputteBilder: Set<string>;
   bildFehlt: (id: string) => void;
@@ -170,7 +170,7 @@ function FotoQuiz({ richtungBildWort, woerter, onAntwort, showToast, kaputteBild
     if (gewaehlt) return;
     const korrekt = w.id === ziel.id;
     setGewaehlt(w.id);
-    onAntwort(korrekt);
+    onAntwort(korrekt, ziel);
     if (korrekt) setPunkte((p) => p + 1);
     else showToast(`Richtig wäre: ${ziel.wort}`);
     window.setTimeout(() => { setGewaehlt(null); setFrage((f) => f + 1); }, korrekt ? 700 : 1600);

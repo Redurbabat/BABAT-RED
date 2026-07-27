@@ -34,7 +34,26 @@ Sitzungslängen als ZEIT (Kurz ~5 · Standard ~10 · Intensiv ~20 Min), nicht Wo
       das schwarze SVG-„tisch"-Bild; Paar-Checks Bild↔Datensatz, Lizenzen, Magic-Bytes)
 - [x] P0.10 Inventar + Duplikate (siehe unten)
 
-### P1 — Lernkern (nächste Wellen)
+### P1 — Lernkern (Welle LX-P1, 2026-07-27 — Fundament FERTIG)
+- [x] LexisLernItem pro Fertigkeit+Richtung (schema additiv; recognition/recall/listening/
+      spelling aktiv, speaking/usage/reading reserviert) + LernItemService
+- [x] Verlustfreie Migration: Items werden beim ersten Kontakt aus den alten srs*-Feldern
+      GESÄT (halbes Intervall, legacyMixed) — Wort-Felder bleiben unangetastet
+- [x] EINE führende Scheduler-Schnittstelle (ReviewScheduler, SM2_SCHEDULER wrappt sm2();
+      FSRS bleibt reine Parallel-Statistik ohne Fälligkeits-Entscheid)
+- [x] Gemeinsamer Versuchs-Datensatz LexisVersuch (gekappt auf 500, localStorage-Schutz)
+- [x] Zeitbasierter Session-Planer (Kurz ~5 / Standard ~10 / Intensiv ~20 Min; 50-65 %
+      Wiederholungen, ~20 % neu, ~20 % schwache aus dem Fehler-Log, verzahnt statt Block)
+- [x] Rückstandsmodus (überfälligste zuerst, neue auf max 2 reduziert, ehrlicher Hinweis)
+- [x] Karten-Training führt Items (KU→DE=recognition, DE→KU=recall)
+- [x] Foto-Quiz führt Items (Bild→Wort=recognition, Wort→Bild=recall; Match über KU-Lemma)
+      + Fisher-Yates + Kategorie-Distraktoren (seedbar)
+- [x] Diktat führt listening+spelling-Items (statt nur XP)
+- [x] skillStaerken(db): Fertigkeits-Prozente aus echten Versuchen (Basis für P3-Fortschritt)
+OFFEN in P1 (bewusst verschoben): LanguageProfile (kommt mit Onboarding/P2), Vereinheitlichung
+ALLER 10 Übungsformen auf die Exercise-Engine (PR 4 — Quiz/Memory/Satzbau/Zahlen folgen).
+
+#### Ursprünglicher P1-Plan
 LanguageProfile · LearningItem pro Fertigkeit+Richtung (recognition/recall/listening/
 spelling/speaking/usage/reading) · verlustfreie SRS-Migration (legacy-mixed-Zustand,
 srs*-Felder NIE löschen) · EINE führende Scheduler-Schnittstelle (SM-2 führt, FSRS nur
