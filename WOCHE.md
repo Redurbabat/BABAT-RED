@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-27 ~00:15 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v78** — main ist auf 2f2f5d96b (v75: Gym+Kalender+Hosting-Fix); NUR auf dem Branch (warten auf „main puschen"): Lern-Wellen L1–L3 (Foto-Vokabeln · Karten-Pakete · Bug-Audit)
+Zuletzt: 2026-07-27 ~01:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v79** — main bis 44cc31114 (L1–L3 live); NUR auf dem Branch: LEXIS-AUFTRAG P0 komplett (5 Bereiche, Heute-Start, Session-Resume, Wortschatz-Check, Foto-Validator). Auftrag: docs/lexis/LEXIS-AUFTRAG.md, Warteschlange LX-P1–P5 in BACKLOG-500. REGEL: keine neuen isolierten Sprachmodule!
 
 ## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)
 Zuletzt dort: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw damals v72
