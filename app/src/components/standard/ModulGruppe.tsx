@@ -1,7 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { renderModule, type ModuleCtx } from "../../registry/moduleRegistry";
 import type { TabId } from "../../app/redOsSpaces";
+import { domainVonTab } from "../../registry/navigationRegistry";
+import { RedDomainIcon } from "../red-os/RedDomainIcon";
+import { RedModuleIcon } from "../red-os/RedModuleIcon";
 import { ViewLoader } from "../ViewLoader";
+import "./ModulGruppe.css";
 
 /* ============================================================
  * 🗂 ModulGruppe (Phase 2, REGEL 36) — DIE generische App-Shell-Gruppe:
@@ -37,7 +41,7 @@ function toolsFortschritt(tab: string): { n: number; m: number } | null {
   } catch { return null; }
 }
 
-export function ModulGruppe({ titel, icon, tabs, ctx, merkKey }: {
+export function ModulGruppe({ titel, tabs, ctx, merkKey }: {
   titel: string;
   icon: string;
   tabs: GruppenTab[];
@@ -63,29 +67,45 @@ export function ModulGruppe({ titel, icon, tabs, ctx, merkKey }: {
     el?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [aktiv]);
 
+  const domainId = domainVonTab(tabs[0].tab).id;
+
   return (
-    <div data-e2e={`gruppe-${merkKey}`}>
-      <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap", marginBottom: 6 }}>
-        <h1 style={{ margin: 0, fontSize: 22 }}>{icon} {titel}</h1>
-        <span style={{ fontSize: 11.5, opacity: 0.55 }}>{tabs.length} Bereiche</span>
+    <div className="red-module-group" data-e2e={`gruppe-${merkKey}`}>
+      <div className="red-module-group-heading">
+        <span className="red-module-group-domain-icon">
+          <RedDomainIcon domainId={domainId} size={18} />
+        </span>
+        <div>
+          <h1>{titel}</h1>
+          <span>{tabs.length} Module</span>
+        </div>
       </div>
-      <div ref={leisteRef} style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10, scrollbarWidth: "thin" }}>
+      <div ref={leisteRef} className="red-module-group-tabs" role="tablist" aria-label={`${titel} Module`}>
         {tabs.map((t) => {
           const fs = toolsFortschritt(t.tab);
           const komplett = fs && fs.n >= fs.m;
           return (
-            <button key={t.tab} className="wow-chip" aria-pressed={aktiv === t.tab}
+            <button
+              key={t.tab}
+              type="button"
+              role="tab"
+              className="red-module-group-tab"
+              aria-selected={aktiv === t.tab}
+              aria-pressed={aktiv === t.tab}
               onClick={() => wechsle(t.tab)}
-              style={{ cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, ...(aktiv === t.tab ? { outline: "2px solid var(--active-accent, #f59e0b)", fontWeight: 700 } : {}) }}>
-              {t.icon} {t.label}
-              {fs && <span style={{ marginLeft: 6, fontSize: 10.5, opacity: 0.85, color: komplett ? "#4ade80" : "inherit" }}>{komplett ? "🏅" : `${fs.n}/${fs.m}`}</span>}
+            >
+              <RedModuleIcon tab={t.tab} domainId={domainId} size={15} />
+              <span>{t.label}</span>
+              {fs && <small data-complete={komplett ? "1" : undefined}>{komplett ? "Fertig" : `${fs.n}/${fs.m}`}</small>}
             </button>
           );
         })}
       </div>
-      <Suspense fallback={<ViewLoader />}>
-        {renderModule(aktiv, ctx)}
-      </Suspense>
+      <div className="red-module-group-content">
+        <Suspense fallback={<ViewLoader />}>
+          {renderModule(aktiv, ctx)}
+        </Suspense>
+      </div>
     </div>
   );
 }

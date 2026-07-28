@@ -140,10 +140,10 @@
   color: var(--wow-accent);
 }
 .wow-hero h1 {
-  font-size: clamp(26px, 4vw, 40px);
+  font-size: 40px;
   line-height: 1.05;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 8px 0 6px;
   background: linear-gradient(120deg, #fff, #cbd5f5 60%, var(--wow-accent));
   -webkit-background-clip: text;
@@ -157,7 +157,7 @@
 .wow-stat .wow-card-inner { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .wow-stat-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wow-muted); }
 .wow-stat-value {
-  font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  font-size: 30px; font-weight: 800; letter-spacing: 0; line-height: 1.1;
   background: linear-gradient(120deg, #fff, var(--wow-card-accent, var(--wow-accent)));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -185,7 +185,7 @@
 .wow-ring { position: relative; display: grid; place-items: center; }
 .wow-ring svg { position: absolute; inset: 0; }
 .wow-ring-center { text-align: center; z-index: 1; }
-.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: -0.02em; }
+.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: 0; }
 .wow-ring-center small { font-size: 11px; color: var(--wow-muted); }
 
 /* ---------- iOS-Toggle ---------- */
@@ -258,7 +258,7 @@
   font-size: 40px;
 }
 .wow-profile-meta { flex: 1; min-width: 180px; }
-.wow-profile-meta h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 2px; }
+.wow-profile-meta h2 { font-size: 24px; font-weight: 800; letter-spacing: 0; margin: 0 0 2px; }
 .wow-profile-meta p { color: var(--wow-muted); margin: 0; }
 .wow-profile-stats { display: flex; gap: 22px; margin-top: 12px; }
 .wow-profile-stats div { text-align: center; }
@@ -308,7 +308,7 @@
 .wow-view > * { position: relative; z-index: 1; }
 .wow-view > .wow-aurora { z-index: -1; }
 .wow-view-head { margin-bottom: 20px; }
-.wow-view-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.wow-view-head h1 { font-size: 30px; font-weight: 800; letter-spacing: 0; margin: 0; }
 .wow-view-head p { color: var(--wow-muted); margin: 4px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -364,7 +364,7 @@
 .wow-shell .red-topbar strong {
   background: linear-gradient(120deg, #fff, color-mix(in srgb, var(--active-accent, #7dd3fc) 80%, #fff));
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  font-weight: 800; letter-spacing: -0.01em;
+  font-weight: 800; letter-spacing: 0;
 }
 .wow-shell .red-command-search {
   background: rgba(255, 255, 255, 0.05);
@@ -444,7 +444,7 @@
 }
 .uni-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; color: var(--wow-accent); margin: 0; }
 .uni-head h1 {
-  font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 4px;
+  font-size: 40px; font-weight: 800; letter-spacing: 0; margin: 4px 0 4px;
   background: linear-gradient(120deg, #fff, #b9c6ff 55%, var(--wow-accent-3));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -477,7 +477,7 @@
 .uni-core-glow { position: absolute; inset: -40%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--core,#7dd3fc) 40%, transparent), transparent 65%); }
 .uni-core-label { position: relative; text-align: center; color: #06101f; text-shadow: 0 1px 2px rgba(255,255,255,0.5); }
-.uni-core-label strong { display: block; font-size: 30px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+.uni-core-label strong { display: block; font-size: 30px; font-weight: 900; letter-spacing: 0; line-height: 1; }
 .uni-core-label small { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
 
 /* Planeten */
@@ -769,7 +769,7 @@ html[data-fx-glow="0"] .red-dock button.active::after {
 .red-boot-aus { opacity: 0; pointer-events: none; }
 .red-boot-kern { display: grid; justify-items: center; gap: 10px; }
 .red-boot-kern strong {
-  font-size: clamp(28px, 5vw, 44px); letter-spacing: .18em;
+  font-size: 44px; letter-spacing: .18em;
   color: #f8fafc; text-shadow: 0 0 34px rgba(251,113,133,.55);
   animation: redBootPuls 1.4s ease-in-out infinite;
 }

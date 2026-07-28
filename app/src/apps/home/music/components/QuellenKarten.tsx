@@ -60,7 +60,7 @@ export function QuellenKarten({ db, update, showToast, akzent }: {
               ) : (
                 <>
                   <div style={{ fontSize: 11.5, opacity: 0.7, marginBottom: 8, lineHeight: 1.5 }}>{p.einrichtung()}</div>
-                  <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.6 }}>API-Key fehlt (Vercel-Env-Var)</span>
+                  <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.6 }}>API-Key fehlt (Cloudflare-Variable)</span>
                 </>
               )}
             </div>

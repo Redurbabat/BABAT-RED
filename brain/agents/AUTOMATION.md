@@ -115,7 +115,7 @@ mit Datum, Zweck, Scope und Abschalt-Weg.
   entscheidet nichts, der Nutzer entscheidet).
 - **Nie irreversibel:** kein automatisches Löschen von Nutzerdaten, kein
   `git push --force`, kein Publish, kein Versand an Dritte.
-- **Kein Deploy per Automation:** Merges auf `main` deployt Vercel
+- **Kein Deploy per Automation:** Merges auf `main` deployt Cloudflare Pages
   automatisch — deshalb erzeugt keine Automation eigenmächtig Merges
   (CLAUDE.md-Regel: kein Push auf `main` ohne Deploy-Wunsch).
 - Automationen laufen mit minimalen Rechten; Geheimnisse nur aus lokaler

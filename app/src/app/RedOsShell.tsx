@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
@@ -169,6 +169,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const activeModule = domain.module.find((item) => item.tab === activeTab);
   const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
   const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.25 });
   const look = useRedLook();
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
@@ -229,6 +231,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-app-modus={appModus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
+      <motion.div
+        className="red-scroll-progress"
+        style={{ scaleX: reduceMotion ? scrollYProgress : smoothScrollProgress }}
+        aria-hidden="true"
+      />
       <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
@@ -314,15 +321,36 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
 
         <div className="red-sidebar-footer">
-          <button className="red-profile-button" onClick={() => setSwitcherOpen(true)}
-            aria-haspopup="dialog"
-            title="App wechseln — jeder Bereich als eigene App">
-            <span className="red-avatar">{db.profil.emoji || initials}</span>
-            <span>
-              <strong>{db.profil.name || "Profil"}</strong>
-              <small>{db.settings.workspace || "privat"}</small>
-            </span>
-          </button>
+          <div className="red-profile-controls">
+            <button
+              className="red-profile-button"
+              onClick={() => {
+                setSwitcherOpen(false);
+                setProfileOpen((open) => !open);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={profileOpen}
+              title="Profil direkt bearbeiten"
+            >
+              <span className="red-avatar">{db.profil.emoji || initials}</span>
+              <span>
+                <strong>{db.profil.name || "Profil"}</strong>
+                <small>{db.settings.workspace || "privat"}</small>
+              </span>
+            </button>
+            <button
+              className="red-switcher-shortcut"
+              onClick={() => {
+                setProfileOpen(false);
+                setSwitcherOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-label="App wechseln"
+              title="App wechseln"
+            >
+              <Grid3X3 size={16} />
+            </button>
+          </div>
           <AnimatePresence>
             {profileOpen && (
               <RedProfilePopover

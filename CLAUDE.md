@@ -22,14 +22,16 @@ optionalem Supabase-Cloud-Sync. Daten in `localStorage` (Key `meinOrganizer_v4`)
 | **Vanilla** (Backup/Classic) | `/index.html` bzw. `/classic` | `index.html`, `js/*.js`, `sw.js` | eingefroren, nie kaputt machen |
 
 **Zwei Service-Worker:** React-UI-Änderung → `app/public/sw.js` `CACHE_VERSION`
-bumpen (Stand: **v66**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
-babat-red-v306). Nach Deploy: Nutzer muss **hart neu laden**.
+bumpen (Stand: **v81**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
+babat-red-v308). Nach Deploy: Nutzer muss **hart neu laden**.
 
-## 3. Deployment (Vercel)
+## 3. Deployment (Cloudflare Pages)
 
-Projekt `red-bbt/babat-red` → `babat-red.vercel.app`. Vercel deployt **automatisch
-`main`** (statisch, kein Build-Schritt — deshalb wird `react/` mitcommittet).
-Claude kann Vercel nicht erreichen (Sandbox) → nach Merge prüft der Nutzer im Browser.
+BABAT RED wird ausschließlich über **Cloudflare Pages** aus `main` ausgeliefert.
+Der verbindliche Build ist `npm run build:cloudflare`; er erzeugt das geprüfte
+`dist/`-Artefakt mit React-App, Classic-Fallback, Redirects und Security-Headern.
+Vercel ist nicht mehr Teil der Architektur. Nach jedem Deploy wird die veröffentlichte
+Cloudflare-Version im Browser geprüft.
 
 ## 4. HARTE REGELN
 

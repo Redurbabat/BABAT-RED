@@ -91,8 +91,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 14px; }
-  h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
+  h1 { font-size: 20px; font-weight: 650; letter-spacing: 0; margin: 0 0 14px; }
+  h2 { font-size: 16px; font-weight: 600; letter-spacing: 0; margin: 0 0 10px; }
   h3 { font-size: 13px; font-weight: 600; color: var(--muted-c); text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 8px; }
   h4 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
   p  { margin: 0 0 8px; }
@@ -605,7 +605,7 @@
 .red-hero h1 {
   max-width: 780px;
   margin: 8px 0 12px;
-  font-size: clamp(34px, 5vw, 70px);
+  font-size: 56px;
   line-height: 0.98;
   letter-spacing: 0;
 }
@@ -1176,7 +1176,7 @@
 .health-os-hero h1 {
   max-width: 720px;
   margin: 8px 0 12px;
-  font-size: clamp(30px, 3.6vw, 52px);
+  font-size: 46px;
   line-height: 1.05;
   letter-spacing: 0;
   overflow-wrap: break-word;
@@ -1465,7 +1465,7 @@
 .motion-showcase-copy strong {
   color: #f8fafc;
   font-size: 20px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .motion-showcase-copy small {
   color: #94a3b8;
@@ -1648,6 +1648,10 @@
   .red-hero {
     grid-template-columns: 1fr;
     min-height: 0;
+  }
+
+  .red-hero h1 {
+    font-size: 38px;
   }
 
   .health-os-hero {
@@ -3428,7 +3432,7 @@ html {
 
 /* RED Gym: eigenständiger Trainingsbereich mit lokalem 3D-Bewegungsmodell. */
 .red-gym-app { --gym-accent: #ff5c7a; --gym-panel: rgba(18, 23, 31, 0.78); }
-.health-space-subnav { position: relative; z-index: 2; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 18px; padding: 8px; border: 1px solid var(--border-c); border-radius: 13px; background: color-mix(in srgb, var(--panel) 75%, transparent); backdrop-filter: blur(14px); }
+.health-space-subnav { position: relative; z-index: 2; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 18px; padding: 8px; border: 1px solid var(--border-c); border-radius: 8px; background: color-mix(in srgb, var(--panel) 75%, transparent); backdrop-filter: blur(14px); }
 .health-space-subnav strong { margin-right: auto; padding: 0 8px; color: var(--text-c); font-size: 13px; }
 .health-space-subnav button { border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; background: transparent; color: var(--muted-c); cursor: pointer; font-size: 12px; }
 .health-space-subnav button:hover, .health-space-subnav button.active { border-color: color-mix(in srgb, #34d399 55%, var(--border-c)); background: color-mix(in srgb, #34d399 15%, transparent); color: var(--text-c); }

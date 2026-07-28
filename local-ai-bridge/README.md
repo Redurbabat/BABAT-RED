@@ -1,7 +1,7 @@
 # 🌉 RED Local AI Bridge
 
-Damit die **RED-Webseite** (`babat-red.vercel.app`, HTTPS) mit deinem **lokalen Ollama**
-sprechen kann, ohne dass die Vercel-Seite direkt `localhost` ansprechen muss.
+Damit die **RED-Webseite** (Cloudflare Pages, HTTPS) mit deinem **lokalen Ollama**
+sprechen kann, ohne dass die Cloudflare-Seite direkt `localhost` ansprechen muss.
 
 Die Bridge ist ein winziger Server, der **auf deinem Laptop** läuft. Er:
 - nimmt Anfragen der RED-Webseite entgegen (nur von erlaubten Adressen — **CORS-Schutz**),
@@ -110,7 +110,7 @@ tippst. Der Browser kann keine Shell — deshalb führt **die Bridge** feste
 |---|---|---|
 | `PORT` | `8787` | Port der Bridge |
 | `OLLAMA_URL` | `http://localhost:11434` | Adresse deines Ollama |
-| `ALLOWED_ORIGIN` | `https://babat-red.vercel.app,http://localhost:5173` | erlaubte Webseiten (Komma-getrennt) |
+| `ALLOWED_ORIGIN` | `http://localhost:5173,http://127.0.0.1:5173` | erlaubte Webseiten (Komma-getrennt); deine genaue Cloudflare-Domain ausdrücklich ergänzen |
 | `RED_BRIDGE_SECRET` | *(leer)* | Zugangswort; leer = Schutz aus |
 
 ## Sicherheit

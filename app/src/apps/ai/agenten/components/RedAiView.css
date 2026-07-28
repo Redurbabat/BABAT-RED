@@ -1,0 +1,46 @@
+.red-ai-view {
+  --ai-surface: rgba(14, 15, 16, 0.84);
+  --ai-line: rgba(218, 202, 169, 0.12);
+}
+
+.red-ai-view > .wow-hero {
+  min-height: 188px;
+  border-color: var(--ai-line);
+  background:
+    linear-gradient(90deg, rgba(201, 167, 106, 0.055), transparent 42%),
+    var(--ai-surface);
+}
+
+.red-ai-view > .wow-hero h1 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  letter-spacing: 0;
+}
+
+.red-ai-view > .wow-hero h1 svg {
+  color: var(--active-accent);
+  stroke-width: 1.5;
+}
+
+.red-ai-view .klapp-raster-agenten > .glass {
+  border-radius: 8px;
+  background: rgba(18, 18, 18, 0.8);
+  box-shadow: none;
+}
+
+.red-ai-view .klapp-raster-agenten > .glass:hover {
+  border-color: color-mix(in srgb, var(--active-accent) 30%, transparent);
+  background: rgba(23, 22, 20, 0.9);
+}
+
+@media (max-width: 840px) {
+  .red-ai-view > .wow-hero {
+    min-height: 160px;
+  }
+
+  .red-ai-view > .wow-hero h1 svg {
+    width: 27px;
+    height: 27px;
+  }
+}

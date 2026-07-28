@@ -10,6 +10,21 @@
   background: var(--shell-ink);
 }
 
+.red-os-shell[data-shell-version="2"] .red-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--active-accent) 68%, #8fa5ae),
+    color-mix(in srgb, var(--active-accent) 82%, #e2c892)
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--active-accent) 28%, transparent);
+  transform-origin: left center;
+}
+
 .red-os-shell[data-shell-version="2"] > .wow-aurora {
   --wow-accent-2: #8d6c3c !important;
   --wow-zeit: #756247 !important;
@@ -25,6 +40,13 @@
   opacity: 0.16;
   filter: blur(120px) saturate(0.42);
   mix-blend-mode: soft-light;
+}
+
+/* Die Shell besitzt bereits genau eine Atmosphären-Ebene. Alte Modul-
+ * Hintergründe bleiben kompatibel, werden innerhalb der Shell aber nicht
+ * zusätzlich gerendert. Das reduziert Paint-Arbeit und visuelles Rauschen. */
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-aurora {
+  display: none;
 }
 
 .red-os-shell[data-shell-version="2"].is-collapsed {
@@ -427,6 +449,47 @@
   border-radius: 8px;
 }
 
+.red-os-shell[data-shell-version="2"] .red-profile-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-controls .red-profile-button {
+  min-width: 0;
+  flex: 1;
+}
+
+.red-os-shell[data-shell-version="2"] .red-switcher-shortcut {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  border-color: rgba(218, 202, 169, 0.1);
+  border-radius: 7px;
+  color: #858a87;
+  background: rgba(226, 216, 194, 0.025);
+}
+
+.red-os-shell[data-shell-version="2"] .red-switcher-shortcut:hover {
+  color: #e2ddd2;
+  border-color: color-mix(in srgb, var(--active-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--active-accent) 7%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls {
+  display: grid;
+  justify-items: center;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls .red-profile-button {
+  width: 42px;
+  padding-inline: 4px;
+  justify-content: center;
+}
+
 @media (max-width: 1120px) and (min-width: 841px) {
   .red-os-shell[data-shell-version="2"] { grid-template-columns: 204px minmax(0, 1fr); }
   .red-os-shell[data-shell-version="2"].is-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
@@ -434,6 +497,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-shell-version="2"] .red-scroll-progress {
+    box-shadow: none;
+  }
+
   .red-os-shell[data-shell-version="2"] .red-space-item,
   .red-os-shell[data-shell-version="2"] .red-section-item {
     transition: none;

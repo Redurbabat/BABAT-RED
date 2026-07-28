@@ -37,7 +37,7 @@
 .gym-command-hero::before { position: absolute; inset: 0; z-index: -1; content: ""; background: linear-gradient(90deg, rgba(214,179,106,.07), transparent 1px), linear-gradient(rgba(214,179,106,.05), transparent 1px); background-size: 96px 96px; mask-image: linear-gradient(90deg, transparent, #000 60%, #000); }
 .gym-command-copy { position: relative; z-index: 3; max-width: 610px; }
 .gym-command-copy .red-kicker { color: var(--gym-gold); }
-.gym-command-copy h2 { margin: 10px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 5vw, 64px); font-weight: 400; line-height: .98; }
+.gym-command-copy h2 { margin: 10px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: 58px; font-weight: 400; line-height: .98; }
 .gym-command-copy h2 span { color: rgba(236,233,225,.5); }
 .gym-command-copy > p:not(.red-kicker) { max-width: 520px; margin: 0; color: rgba(236,233,225,.62); font-size: 14px; line-height: 1.7; }
 .gym-command-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -145,7 +145,7 @@ button.gym-metric { cursor: pointer; }
 .gym-detail-back { display: inline-flex; justify-self: start; align-items: center; gap: 6px; border: 0; color: rgba(236,233,225,.55); background: transparent; cursor: pointer; font-size: 11px; }
 .gym-detail-back:hover { color: var(--gym-gold); }
 .gym-detail-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 4px 0; }
-.gym-detail-header h2 { margin: 4px 0 1px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px,4vw,46px); font-weight: 500; }
+.gym-detail-header h2 { margin: 4px 0 1px; font-family: Georgia, "Times New Roman", serif; font-size: 46px; font-weight: 500; }
 .gym-detail-header > div > span { color: rgba(236,233,225,.36); font-size: 11px; }
 .gym-detail-specs { display: flex; max-width: 48%; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .gym-detail-specs span { padding: 6px 8px; border: 1px solid var(--gym-line); border-radius: 5px; color: rgba(236,233,225,.48); font-size: 9px; }
@@ -211,6 +211,7 @@ button.gym-metric { cursor: pointer; }
   .gym-command-hero { min-height: 520px; align-items: end; margin-inline: -10px; padding: 28px 18px 32px; }
   .gym-command-copy { max-width: 100%; }
   .gym-command-copy h2 { font-size: 39px; }
+  .gym-detail-header h2 { font-size: 34px; }
   .gym-command-copy > p:not(.red-kicker) { max-width: 92%; }
   .gym-command-actions .wow-btn { flex: 1; }
   .gym-kinetic-core { inset: 0; opacity: .5; mask-image: linear-gradient(to bottom,#000 0%,#000 55%,transparent 82%); }

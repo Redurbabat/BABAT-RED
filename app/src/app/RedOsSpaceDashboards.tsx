@@ -22,10 +22,12 @@ import {
   Code2,
   Contact,
   Cpu,
+  DatabaseBackup,
   Droplets,
   Dumbbell,
   FileText,
   FolderKanban,
+  Gauge,
   Goal,
   HeartPulse,
   House,
@@ -35,14 +37,17 @@ import {
   Network,
   NotebookText,
   Orbit,
+  Palette,
   PlugZap,
   RadioTower,
   Scale,
   ScanLine,
+  Settings2,
   ShieldCheck,
   ShoppingCart,
   Tag,
   Target,
+  UserRound,
   Utensils,
   Waves,
   Wrench,
@@ -237,6 +242,44 @@ export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#c9a76a", icon: House },
         { label: "Sidecars", detail: "Lokale Dienste verwalten", tab: "sidecars", accent: "#8fa5ae", icon: RadioTower },
         { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#c9a76a", icon: Network },
+      ]}
+    />
+  );
+}
+
+export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+  const [db] = useDB();
+  const themeMode = db.theme.mode || "dunkel";
+  const profileName = db.profil.name || "RED Profil";
+  const backupDate = db.settings.lastBackup;
+  const backupReady = !!backupDate;
+
+  return (
+    <WowOverview
+      eyebrow="RED SETTINGS"
+      title="System Control"
+      subtitle="Profil, Darstellung, Datenschutz und Leistung als klar getrennte Arbeitsbereiche."
+      accent={db.theme.accent || "#c9a76a"}
+      domainId="settings"
+      statusText={backupReady ? "Backup vorhanden" : "Backup prüfen"}
+      onNavigate={(tab) => onNavigate(tab as TabId)}
+      actions={[
+        { label: "Look anpassen", tab: "look", primary: true, icon: Palette },
+        { label: "Systemstatus", tab: "system", icon: Gauge },
+        { label: "Kontrolle", tab: "kontrolle", icon: Settings2 },
+      ]}
+      stats={[
+        { label: "Profil", value: profileName, detail: db.profil.rolle || "Personal OS", accent: "#c9a76a", icon: UserRound, tab: "kontrolle" },
+        { label: "Darstellung", value: themeMode, detail: `Schrift ${db.settings.fontSize || "mittel"}`, accent: db.theme.accent || "#c9a76a", icon: Palette, tab: "look" },
+        { label: "Backup", value: backupReady ? "Bereit" : "Offen", detail: backupReady ? "lokaler Stand vorhanden" : "noch nicht eingerichtet", accent: backupReady ? "#8fa5ae" : "#c9a76a", icon: DatabaseBackup, tab: "schutz" },
+      ]}
+      modules={[
+        { label: "Look", detail: "Theme, Motion und 3D", tab: "look", accent: db.theme.accent || "#c9a76a", icon: Palette },
+        { label: "System", detail: "Status, Leistung und Diagnose", tab: "system", accent: "#8fa5ae", icon: Gauge },
+        { label: "Kontrolle", detail: "Profil, Sprache und Bedienung", tab: "kontrolle", accent: "#c9a76a", icon: Settings2 },
+        { label: "Daten & Schutz", detail: "Backup, Freigaben und Export", tab: "schutz", accent: "#7fb99b", icon: ShieldCheck },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#9b845d", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene lokale RED-Dienste", tab: "ecosystem", accent: "#9aa5ad", icon: ScanLine },
       ]}
     />
   );

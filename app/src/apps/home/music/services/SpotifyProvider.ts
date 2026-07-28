@@ -19,7 +19,7 @@ export const spotifyProvider: MusicProvider = {
   istVerbunden: (db) => !!leseRedOs(db).music?.spotify?.verbunden,
   konto: (db) => leseRedOs(db).music?.spotify?.nutzer,
   einrichtung: () =>
-    "Spotify-App im Developer-Dashboard anlegen, die Client-ID als VITE_SPOTIFY_CLIENT_ID in den Vercel-Env-Vars setzen und diese Redirect-URI eintragen: " +
+    "Spotify-App im Developer-Dashboard anlegen, die Client-ID als VITE_SPOTIFY_CLIENT_ID in Cloudflare Pages setzen und diese Redirect-URI eintragen: " +
     redirectUri() +
     " — Vollwiedergabe braucht Spotify Premium (API-Vorgabe).",
   connect: async () => {

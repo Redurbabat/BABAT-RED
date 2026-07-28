@@ -1,0 +1,1 @@
+import{l as e}from"./vendor-Cbbhxo83.js";import{t}from"./FitnessInfoCard-BYwd97g7.js";var n=e();function r(e){return(0,n.jsx)(t,{...e,icon:`📅`,title:`Plan`,text:`Der bestehende 14-Tage-Zyklus, die Kalenderzuordnung und dein Meal-Prep-Rhythmus sind bereits im Ernährungsplan verfügbar.`,target:`ernaehrung`,ernaehrungAnsicht:`woche`,cta:`Plan öffnen`})}export{r as default};

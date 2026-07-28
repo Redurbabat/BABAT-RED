@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /* 🆕 „Was ist neu?" (500er #500): zeigt nach einem Update den jüngsten
  * CHANGELOG-Abschnitt EINMAL als Karte auf dem Dashboard. Gelesen wird
- * /CHANGELOG.md (liegt im Repo-Root und wird von Vercel mit ausgeliefert);
+ * /CHANGELOG.md (liegt im Repo-Root und wird vom Hosting mit ausgeliefert);
  * „Gesehen" merkt sich den Abschnittstitel in localStorage. Offline oder
  * ohne Datei → Karte erscheint einfach nicht. */
 

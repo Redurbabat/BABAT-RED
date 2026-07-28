@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { Bot } from "lucide-react";
 import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
 import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
@@ -17,7 +18,6 @@ import { ladeHerunter } from "../../../../utils/portabel";
 import { uebernimmAufgabe } from "../services/AutomationService";
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
 import { intentAktion } from "../../kernel/intent/IntentRouter";
 import { contextBudget } from "../../kernel/context/ContextBudgetService";
@@ -28,6 +28,7 @@ import { werkzeugeFuerAgent } from "../../toolcall/services/ToolAgentBridge";
 import { laufeWerkzeugSchleife } from "../../toolcall/services/ToolCallRunner";
 import { fuehreToolAktionAus, type ToolAktion } from "../../toolcall/services/ToolExecutor";
 import { istToolcallAktiv, setzeToolcallAktiv } from "../../toolcall/services/ToolCallSettings";
+import "./RedAiView.css";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
 interface SpeechRec {
@@ -85,12 +86,11 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
   const aufgaben = offeneAufgaben(r.notizen).slice(0, 6);
 
   return (
-    <div className="wow-view">
-      <AuroraBackground accent="#c9a76a" />
+    <div className="wow-view red-ai-view">
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">AI · RED Council</p>
-          <h1>🤖 RED AI</h1>
+          <h1><Bot size={34} aria-hidden="true" /> RED AI</h1>
           <p>
             Dein Agenten-Team. Jeder Agent hat Rolle, Ziele und Regeln (definiert in <code>/brain/agents</code>) und kennt dein Gedächtnis.
           </p>
@@ -443,7 +443,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
 
       <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, lineHeight: 1.5 }}>
         {provider === "ollama" ? (
-          <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen.
+          <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS={window.location.origin}</code> setzen.
           <b> (B) Bridge (empfohlen)</b> — den Mini-Server in <code>local-ai-bridge/</code> starten (<code>npm install &amp;&amp; npm start</code>),
           Server-Adresse auf <code>http://localhost:8787</code> zeigen und das Bridge-Secret eintragen. Anleitung: <code>local-ai-bridge/README.md</code>.</>
         ) : provider === "anthropic" ? (

@@ -24,6 +24,7 @@ const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").th
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
 const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const SettingsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.SettingsSpaceDashboard })));
 const ToolsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ToolsSpaceDashboard })));
 const UniverseSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.UniverseSpaceDashboard })));
 const BrainOsOverview = lazy(() => import("../apps/brain/overview/BrainOsOverview").then((m) => ({ default: m.BrainOsOverview })));
@@ -467,7 +468,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   council: (c) => <CouncilOverview onNavigate={c.navigate} />,
   redai: (c) => <RedAiView showToast={c.showToast} onNavigate={c.navigate} />,
 
-  settings: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
+  settings: (c) => <SettingsSpaceDashboard onNavigate={c.navigate} />,
   einstellungen: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
   kontrolle: (c) => <RedSettings showToast={c.showToast} navigate={c.navigate} />,
   diagnose: (c) => <RedSystemDiag showToast={c.showToast} navigate={c.navigate} />,

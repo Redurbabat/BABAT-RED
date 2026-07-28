@@ -567,7 +567,7 @@ export interface GymState {
 /* ============================================================
  * 🎵 Team Musik — Spotify/YouTube-Anbindung über die offiziellen APIs.
  * Tokens liegen unter `redOs` → automatisch Datenpaket-tabu (kein Export).
- * API-Keys/Client-IDs kommen aus Vercel-Env-Vars, NIE in die DB.
+ * API-Keys/Client-IDs kommen aus Cloudflare-Build-Variablen, NIE in die DB.
  * ============================================================ */
 export type MusicProviderId = "spotify" | "youtube";
 export interface MusicConn {
@@ -656,7 +656,7 @@ export interface RedOs {
   sidecars?: Record<string, { url?: string; token?: string; enabled?: boolean }>;
   sidecarLog?: { zeit: string; id: string; ms: number; ok: boolean; note?: string }[];
   /** 🎵 Team Musik — Verbindungsstatus + Tokens (Spotify/YouTube). Additiv/optional,
-   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Vercel-Env-Vars. */
+   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Cloudflare-Build-Variablen. */
   music?: MusicState;
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),

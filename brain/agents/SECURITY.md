@@ -41,7 +41,7 @@ kommt mit Begründung und sicherer Alternative.
 
 **Schritt 1 — Diff sichten** (`/security-review` als Rahmen). Sofort-Fragen:
 Berührt der PR `js/vault*`/Tresor-Code, `app/src/features/cloud/`,
-Einstellungen mit Keys, `sw.js`, `vercel.json`, CI/Workflows oder
+Einstellungen mit Keys, `sw.js`, `wrangler.jsonc`, `_headers`, CI/Workflows oder
 `package.json`?
 
 **Schritt 2 — Krypto-Check.** Iterationszahl, Algorithmus, Salt/IV-Erzeugung,

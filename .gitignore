@@ -14,15 +14,16 @@ graphify-out/
 tools/lexikon/quellen/
 
 # Node-Abhängigkeiten (Root-Workspace) — nie in Git.
-# react/ bleibt bewusst getrackt: Vercel serviert den Build vom Repo-Root.
+# react/ bleibt vorerst getrackt; Cloudflare erhält ein separates dist/-Artefakt.
 node_modules/
 
 # RED MCP-Server (opt-in, SDK nicht vendored)
 tools/mcp/node_modules/
 tools/mcp/package-lock.json
 
-# Versehentliche Vite-Builds im Repo-Root (echter Build liegt in react/) — nie in Git.
+# Generiertes Cloudflare-Pages-Artefakt - nie in Git.
 dist/
+.wrangler/
 .gitnexus/
 app/src/apps/learning/*.pdf
 

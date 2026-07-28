@@ -802,7 +802,7 @@ function renderEinkaufsliste(){
       <button class="ghost" onclick="joinSharedList()">📋 Link eingeben (beitreten)</button>
       ${DB.settings.sharedListToken?`<button class="ghost small" onclick="copySharedLink()">📋 Link kopieren</button><button class="danger small" onclick="leaveSharedList()">✕ Trennen</button>`:""}
     </div>
-    ${DB.settings.sharedListToken?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--panel2);font-size:12px;word-break:break-all"><span class="muted">Dein Link: </span><strong>babat-red.vercel.app/index.html?list=${DB.settings.sharedListToken}</strong></div>`:""}
+    ${DB.settings.sharedListToken?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--panel2);font-size:12px;word-break:break-all"><span class="muted">Dein Link: </span><strong>${APP_URL}/classic.html?list=${DB.settings.sharedListToken}</strong></div>`:""}
   </div>
   <div class="card"><h2>Hinzufügen</h2>
     <div class="row"><div class="field" style="margin:0"><input id="ek_name" placeholder="z.B. Milch, Brot..." onkeydown="if(event.key==='Enter')addEinkauf()"></div><div class="field" style="max-width:120px;margin:0"><input id="ek_menge" placeholder="Menge (optional)"></div><div class="field" style="max-width:130px;margin:0"><input id="ek_kat" placeholder="Kategorie" list="ek_katlist"><datalist id="ek_katlist">${["Obst & Gemüse","Milchprodukte","Fleisch","Getränke","Süßes","Hygiene","Sonstiges"].map(k=>`<option>${k}</option>`).join("")}</datalist></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addEinkauf()">＋</button></div></div></div>
@@ -1259,7 +1259,7 @@ function autoKategorie(name){
 function exportICSWithToast(){exportICS();showBackupToast("✅ Kalender als .ics exportiert!");}
 
 /* ===== WHATSAPP TEILEN (Feature 19) ===== */
-const APP_URL="https://babat-red.vercel.app";
+const APP_URL=location.origin;
 function shareWhatsApp(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 function shareTermin(eventId){
   const e=DB.kalender.find(x=>x.id===eventId);if(!e)return;
@@ -1272,7 +1272,7 @@ function shareStundenzettel(){
 
 /* ===== QR-CODE FÜR APP (Feature 20) ===== */
 function showAppQR(){
-  showQR("https://babat-red.vercel.app","📱 BABAT RED App");
+  showQR(APP_URL+"/react/","📱 BABAT RED App");
 }
 
 /* ===== JAHRESBERICHT PDF (Feature 21) ===== */
@@ -1311,7 +1311,7 @@ function jahresberichtPDF(){
     <div class="card"><h2>📅 Termine</h2><div class="big">${DB.kalender.filter(e=>e.date>=from&&e.date<=to).length}</div><div class="sub2">Kalender-Einträge</div></div>
   </div>
   ${DB.faecher.length?`<div class="section"><h2>🎓 Noten nach Fach</h2><table><thead><tr><th>Fach</th><th>Noten</th><th>Ø gewichtet</th><th>Lernzeit</th></tr></thead><tbody>${DB.faecher.map(f=>{const a=fachSchnitt(f);return`<tr><td><strong>${esc(f.name)}</strong></td><td>${f.noten.length}</td><td style="color:${a?gradeColorHex(Math.round(a)):"#6b7280"};font-weight:700">${a?a.toFixed(2):"–"}</td><td>${pomoFmt(f.lernSek||0)}</td></tr>`;}).join("")}</tbody></table></div>`:""}
-  <div class="footer">BABAT RED · babat-red-red-bbt.vercel.app · Jahresbericht ${year}</div>
+  <div class="footer">BABAT RED · ${APP_URL.replace(/^https?:\/\//,"")} · Jahresbericht ${year}</div>
   <script>window.print()<\/script></body></html>`);w.document.close();
 }
 
@@ -1792,7 +1792,7 @@ async function createSharedList(){
     const{error}=await sb.from("shared_lists").insert({token,name:"Einkaufsliste von "+DB.profil.name,items:DB.einkaufsliste||[],created_by:_sbUser.id});
     if(error)throw error;
     DB.settings.sharedListToken=token;save();
-    await navigator.clipboard.writeText(`https://babat-red.vercel.app/index.html?list=${token}`);
+    await navigator.clipboard.writeText(`${APP_URL}/classic.html?list=${token}`);
     showBackupToast("✅ Link erstellt & kopiert! Schicke ihn weiter.");
     renderEinkaufsliste();
   }catch(e){showBackupToast("❌ Fehler: "+e.message);}
@@ -1816,7 +1816,7 @@ async function syncSharedList(){
   try{await sb.from("shared_lists").update({items:DB.einkaufsliste,updated_at:new Date().toISOString()}).eq("token",DB.settings.sharedListToken);}catch(e){console.warn("Geteilte Liste Sync fehlgeschlagen:",e);}
 }
 function copySharedLink(){
-  const link=`https://babat-red.vercel.app/index.html?list=${DB.settings.sharedListToken}`;
+  const link=`${APP_URL}/classic.html?list=${DB.settings.sharedListToken}`;
   navigator.clipboard.writeText(link);showBackupToast("✅ Link kopiert!");
 }
 function leaveSharedList(){

@@ -14,6 +14,9 @@ import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
 import { addWasser } from "../apps/health/gesundheit/services/GesundheitService";
 import { toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
+import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
+import { fitnessViewPfad } from "../apps/health/fitness/fitnessNavigation";
+import { routeForTab, writeRoute } from "./redOsRouter";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -156,8 +159,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         id: "action:neue-notiz", label: "Neue Notiz anlegen", detail: "Aktion · legt an und öffnet das Brain", icon: "＋",
         keywords: "neue notiz anlegen schreiben aktion erstellen",
         run: () => {
-          // Perf: WissenService nicht im Boot-Pfad — erst beim Klick laden.
-          void import("../apps/brain/wissen/services/WissenService").then((m) => update(m.neueNotiz("Neue Notiz", "inbox").mutator));
+          update(neueNotiz("Neue Notiz", "inbox").mutator);
           onNavigate("wissen");
         },
       },
@@ -234,8 +236,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         keywords: "kalender heute termine tag agenda aktion",
         farbe: tabFarbe("kalenderheute"), run: () => onNavigate("kalenderheute"),
       },
-      // 🏋️ RED Fitness (Phase 9c): interne Views direkt anspringen. Lazy import
-      // der fitnessNavigation — kein Fitness-Code im Palette-/Boot-Chunk.
+      // RED Fitness: interne Views direkt anspringen.
       ...([
         ["heute", "Fitness: Heute", "Makros, Mahlzeiten abhaken", "🍽", "fitness heute mahlzeit makro kalorien essen"],
         ["prep", "Fitness: Meal Prep", "Prep-Session und Checkliste", "🧑‍🍳", "fitness meal prep vorkochen session"],
@@ -245,10 +246,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         id: `action:fitness-${view}`, label, detail, icon, keywords: `${keywords} aktion`,
         farbe: tabFarbe("fitness"),
         run: () => {
-          void import("../apps/health/fitness/fitnessNavigation").then(async (nav) => {
-            const router = await import("./redOsRouter");
-            router.writeRoute(router.routeForTab("fitness", nav.fitnessViewPfad(view)));
-          });
+          writeRoute(routeForTab("fitness", fitnessViewPfad(view)));
         },
       })),
     ];

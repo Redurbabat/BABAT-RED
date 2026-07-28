@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { TabId } from "../../app/redOsSpaces";
 import { wurdeBesucht } from "../../app/zuletztTabs";
 import type { DB } from "../../database/schema";
@@ -21,6 +21,8 @@ type RedSectionNavigationProps = {
   onNavigate: (tab: TabId) => void;
 };
 
+const MODULE_PREVIEW_LIMIT = 10;
+
 export function RedSectionNavigation({
   domain,
   activeTab,
@@ -30,8 +32,17 @@ export function RedSectionNavigation({
   onNavigate,
 }: RedSectionNavigationProps) {
   const [draggedFavorite, setDraggedFavorite] = useState<TabId | null>(null);
+  const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
   const favorites = leseFavoriten();
   const modules = domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt);
+  const isExpandable = modules.length > MODULE_PREVIEW_LIMIT;
+  const isExpanded = !!expandedDomains[domain.id];
+  const previewModules = modules.slice(0, MODULE_PREVIEW_LIMIT);
+  const activeModule = modules.find((item) => item.tab === activeTab);
+  if (activeModule && !previewModules.some((item) => item.tab === activeModule.tab)) {
+    previewModules.push(activeModule);
+  }
+  const visibleModules = isExpandable && !isExpanded ? previewModules : modules;
 
   return (
     <nav
@@ -87,7 +98,7 @@ export function RedSectionNavigation({
       )}
 
       <div id="red-section-module-list" className="red-section-items">
-        {modules.map((item) => {
+        {visibleModules.map((item) => {
           const badge = item.badge?.(db) ?? 0;
           const isNew = item.tab !== activeTab && !wurdeBesucht(item.tab);
           const label = immersionsTabLabel(item.tab, item.label);
@@ -120,6 +131,20 @@ export function RedSectionNavigation({
             </button>
           );
         })}
+        {isExpandable && (
+          <button
+            type="button"
+            className="red-section-more"
+            aria-expanded={isExpanded}
+            onClick={() => setExpandedDomains((current) => ({
+              ...current,
+              [domain.id]: !isExpanded,
+            }))}
+          >
+            <span>{isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
+            <strong>{isExpanded ? "Weniger" : `${modules.length - previewModules.length} weitere`}</strong>
+          </button>
+        )}
       </div>
     </nav>
   );

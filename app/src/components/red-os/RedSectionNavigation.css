@@ -17,6 +17,39 @@
   gap: 2px;
 }
 
+.red-os-shell[data-shell-version="2"] .red-section-more {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px dashed rgba(218, 202, 169, 0.12);
+  border-radius: 6px;
+  color: #777d79;
+  background: rgba(226, 216, 194, 0.018);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-more:hover,
+.red-os-shell[data-shell-version="2"] .red-section-more:focus-visible {
+  color: #d3cec3;
+  border-color: color-mix(in srgb, var(--active-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--active-accent) 5%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-more > span {
+  display: grid;
+  width: 28px;
+  place-items: center;
+  color: var(--active-accent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-more strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+
 .red-os-shell[data-shell-version="2"] .red-section-favorites {
   display: flex;
   gap: 4px;
@@ -112,6 +145,20 @@
   display: none;
 }
 
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-more {
+  width: 42px;
+  justify-content: center;
+  padding-inline: 6px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-more > span {
+  width: 28px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-more strong {
+  display: none;
+}
+
 .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-badge {
   position: absolute;
   top: 1px;
@@ -146,7 +193,9 @@
   }
 
   .red-os-shell[data-shell-version="2"] .red-section-sidebar .red-section-item,
-  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-item {
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-item,
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar .red-section-more,
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-more {
     width: auto;
     min-width: max-content;
     justify-content: flex-start;
@@ -161,6 +210,10 @@
   .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-neu-punkt {
     position: static;
     margin-left: auto;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-more strong {
+    display: block;
   }
 }
 

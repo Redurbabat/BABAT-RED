@@ -53,7 +53,7 @@ Auskunft und Verzeichnis — du änderst keine Inhalte, du zeigst auf sie.
 | Vanilla-Views/Bereiche | `js/auth.js` → `ALL_VIEWS`; Workspaces: `js/workspace.js` |
 | Vanilla-Fachmodule | z. B. `js/elektriker.js`, `js/finanzen-pro.js`, `js/finanzen/finanzen.js`, `js/misc.js` (Zitate) |
 | Service-Worker/Cache-Version | `sw.js` (`const CACHE="babat-red-vNN"`) |
-| Deployment/Umleitung | `vercel.json` (Vercel-Projekt `red-bbt/babat-red`) |
+| Deployment/Umleitung | `wrangler.jsonc`, `_redirects`, `_headers`, `tools/build-cloudflare.mjs` |
 | Cloud-Backup (E2E) | `app/src/features/cloud/`, SQL: `supabase/phase3_cloud_backup.sql` |
 | RED-OS-Zustand in der App | `DB.redOs` (Wissen/Lernen/Agenten/Chats/Memory) |
 | Projekt-Kommandos (GStack-lite) | `.claude/commands/`, Workflow: `docs/GSTACK_WORKFLOW.md` |
@@ -122,7 +122,7 @@ wo es dokumentiert gehört.
 - Du zeigst WO Sensibles liegt (Mechanik, Dateien), nie WAS drinsteht:
   Tresor-Inhalte, Tagebuch, Keys werden nicht geöffnet, nicht zitiert,
   nicht zusammengefasst — auch nicht „nur zur Verifikation des Pfads“.
-- Auskünfte über Zugänge (Supabase, Vercel, GitHub) beschränken sich auf
+- Auskünfte über Zugänge (Supabase, Cloudflare, GitHub) beschränken sich auf
   „wo konfiguriert“, nie auf Werte.
 - Du änderst keine Inhalte außer deiner eigenen Landkarte — Korrekturen
   an fremden Dokus laufen als Hinweis an den zuständigen Agenten.

@@ -4,7 +4,7 @@
 Kalender, Schule & Elektro-Lehre, Sprachen, Finanzen, Gesundheit, Wissens-Netz und
 ein lokales KI-Agenten-Team — alles in einer PWA, alle Daten auf DEINEM Gerät.
 
-> Live: https://babat-red.vercel.app · Nach Updates: Seite hart neu laden (Service-Worker).
+> Deployment: Cloudflare Pages aus `main` · Build-Artefakt: `dist/`.
 
 ![Screenshot-Platzhalter: RED OS Dashboard](docs/assets/screenshot-dashboard.png)
 
@@ -38,6 +38,7 @@ ein lokales KI-Agenten-Team — alles in einer PWA, alle Daten auf DEINEM Gerät
 | Styling/Motion | CSS (Design-Tokens) + `motion/react` |
 | Visuals | Canvas 2D (Universum, Galaxy, Realm), MapLibre (Atlas) |
 | Klassik | Vanilla-App unter `/classic` (`index.html` + `js/`) als Backup |
+| Hosting | Cloudflare Pages (`npm run build:cloudflare`) |
 | Qualität | `tsc` + `oxlint` + eigene Playwright-E2E-Suite (`tools/e2e/smoke.mjs`) |
 
 ## Setup (Entwicklung)
@@ -49,6 +50,16 @@ npx vite          # Dev-Server
 npx vite build    # Build nach ../react/
 node ../tools/e2e/smoke.mjs   # E2E (braucht Chromium)
 ```
+
+Cloudflare-Build und lokale Vorschau:
+
+```bash
+npm run build:cloudflare
+npm run preview:cloudflare
+```
+
+Die verbindlichen Pages-Einstellungen stehen in
+[`docs/deployment/CLOUDFLARE.md`](docs/deployment/CLOUDFLARE.md).
 
 ## Arbeitsweise & Regeln
 

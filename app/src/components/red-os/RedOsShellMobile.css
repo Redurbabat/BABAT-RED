@@ -79,6 +79,24 @@
     padding: 0;
   }
 
+  .red-os-shell[data-shell-version="2"] .red-profile-controls,
+  .red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls {
+    display: flex;
+    width: 100%;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-profile-controls .red-profile-button,
+  .red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls .red-profile-button {
+    width: auto;
+    flex: 1;
+    justify-content: flex-start;
+    padding-inline: 9px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content[data-active-tab="health"] .health-os-space:not(.health-os-gym-view) > .health-space-subnav {
+    display: none;
+  }
+
   .red-os-shell[data-shell-version="2"] .red-mobile-nav {
     left: 9px;
     right: 9px;

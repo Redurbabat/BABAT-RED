@@ -30,10 +30,20 @@ jobs:
         run: npm run test:unit -- --reporter=dot
       - name: Lint (oxlint)
         working-directory: app
-        run: npx oxlint .
+        run: npx oxlint src
       - name: Build (Vite)
         working-directory: app
         run: npm run build
+      - name: Cloudflare-Artefakt erstellen
+        run: node tools/build-cloudflare.mjs
+      - name: Cloudflare-Artefakt prüfen
+        run: |
+          test -f dist/index.html
+          test -f dist/react/index.html
+          test -f dist/classic.html
+          test -f dist/CHANGELOG.md
+          test -f dist/_headers
+          test -f dist/_redirects
 
   vanilla-syntax:
     name: node --check (js/)

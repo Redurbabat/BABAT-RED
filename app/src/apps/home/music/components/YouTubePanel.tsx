@@ -164,7 +164,7 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
       <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <b style={{ fontSize: 13 }}>🔍 YouTube-Suche</b>
-          {!ytKeyVorhanden() && <span style={{ fontSize: 10.5, opacity: 0.6 }}>braucht den API-Key (VITE_YOUTUBE_API_KEY in Vercel) — der Link-Player oben geht ohne</span>}
+          {!ytKeyVorhanden() && <span style={{ fontSize: 10.5, opacity: 0.6 }}>braucht den API-Key (VITE_YOUTUBE_API_KEY in Cloudflare Pages) — der Link-Player oben geht ohne</span>}
         </div>
         {ytKeyVorhanden() ? (
           <>
@@ -188,7 +188,7 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
         ) : (
           <div style={{ fontSize: 11, opacity: 0.6 }}>
             Setup: Google Cloud Console → „YouTube Data API v3" aktivieren → Key als <code>VITE_YOUTUBE_API_KEY</code> in
-            den Vercel-Env-Vars. Danach: Suche, Playlist-Import, Titel-Anzeige. <b>OAuth-Login (eigene Playlists) folgt als
+            Cloudflare Pages. Danach: Suche, Playlist-Import, Titel-Anzeige. <b>OAuth-Login (eigene Playlists) folgt als
             eigener Schritt</b> — braucht zusätzlich eine Client-ID.
           </div>
         )}
