@@ -28,11 +28,10 @@ await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 
 await cp(resolve(repoRoot, "react"), resolve(outputDir, "react"), { recursive: true });
-await cp(resolve(repoRoot, "js"), resolve(outputDir, "js"), { recursive: true });
 
-await copyFile("index.html", "classic.html");
-await copyFile("style.css");
 await copyFile("manifest.json");
+// sw.js ist ein Tombstone: meldet den alten Classic-Worker bei Bestands-
+// Nutzern ab. Muss weiter unter /sw.js ausgeliefert werden.
 await copyFile("sw.js");
 await copyFile("CHANGELOG.md");
 await copyFile("_headers");
@@ -59,5 +58,4 @@ await writeFile(
 
 console.log("Cloudflare Pages artifact ready:");
 console.log(`  React app: ${resolve(outputDir, "react", "index.html")}`);
-console.log(`  Classic fallback: ${resolve(outputDir, "classic.html")}`);
 console.log(`  Output: ${outputDir}`);

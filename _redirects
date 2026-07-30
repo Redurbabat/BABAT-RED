@@ -1,5 +1,3 @@
-# Cloudflare Pages routes. React is the primary app; classic remains available.
+# Cloudflare Pages routes. Die RED-OS-App unter /react/ ist die einzige App.
 / /react/ 302
 /react /react/ 301
-/classic /classic.html 302
-/classic/ /classic.html 302
