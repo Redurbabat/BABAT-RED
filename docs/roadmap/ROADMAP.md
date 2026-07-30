@@ -3,6 +3,47 @@
 > Reihenfolge der Umsetzung. Nordstern: `VISION.md`. Ein Meilenstein nach dem anderen,
 > jeder einzeln getestet, committet, deployt.
 
+---
+
+## 🧭 ENTSCHEIDUNGS-QUELLE — was JETZT gebaut wird  ·  Stand 2026-07-30
+
+**Für Menschen UND KI-Agenten:** Dieser Block ist die **eine Quelle der Wahrheit**,
+was als Nächstes drankommt und warum. Punkte sind referenzierbar (**R1, R2 …**) —
+„mach R3". Bei Konflikt mit den Phasen weiter unten oder älteren Backlogs **gilt
+dieser Block.** Entscheidungen sind bewusst getroffen: **kein Menü, ein Plan.**
+
+**Prinzipien (bindend):** (1) **Grün vor Commit** (`tsc` + Tests + `oxlint` + Build).
+(2) **Nichts Kaputtes shippen** — sonst zurücknehmen und ehrlich melden. (3) **Human-Gate**
+für neue Deps / große / irreversible Änderungen / echtes Löschen. (4) **Local-first**,
+keine Deps auf Vorrat. (5) Klein & nachvollziehbar committen.
+
+### 🔴 JETZT (in dieser Reihenfolge)
+- **R1 — Sicherheits-Filter `dompurify`** an allen HTML-Anzeige-Pfaden (`dangerouslySetInnerHTML`, KI-/Import-/Crawler-Inhalt). Echter Security-Gewinn, in den Team-Reports empfohlen. *Entscheidung: freigegeben* — diese eine Dependency ist die Ausnahme wert. **[S]**
+- **R2 — PR #497 mergen** (Hygiene, RED-Akzent, strict TS, Classic entfernt, 1. UI-Test). Fertig & grün, bringt −57 MB Repo + RED-Branding live. **[S]**
+- **R3 — Toten Hell/Dunkel-Schalter entfernen** (er tut nichts; echtes Light-Theme ist R4). Ehrlichkeit vor Schein. **[S]**
+
+### 🟡 ALS NÄCHSTES
+- **R4 — Echtes Light-Theme** (eigenes Design-Projekt, mit Screenshot-Iteration). Token-Ebene flippt schon korrekt; ~15 hartkodierte Dunkelflächen + Glas-Karten müssen fürs Helle neu gedacht werden. Diagnose liegt vor. **[L]**
+- **R5 — Render-Tests ausbauen** (vitest-`include` um `.test.tsx` erweitern + Tests für die 3–4 größten Views). Erster UI-Test ist gelegt. **[M]**
+- **R6 — Atlas-Lernwelle** (Länder-Statistik, Zeit-Quiz, Ländergrenzen, Hauptstadt-Wetter, Sonnenstand). Braucht 5 `WeltService`-Funktionen → eigene, sorgfältige Welle (Regressionsrisiko). **[M]**
+
+### 🟢 SPÄTER
+- **R7 — ECHO-Wochensynthese** (Brain fasst die Woche zusammen: meistvernetzte Notizen, offene Aufgaben). KI-abhängig.
+- **R8 — Doku eindampfen** (7 erledigte Team-Reports ins Archiv + alle Links reparieren; `docs/` mit 146 Dateien verschlanken).
+- **R9 — Automatische Effekt-Drosselung** (schwaches Gerät / Akku / Datensparen → weniger Animation).
+- **R10 — Echtes 3D für den Elektro-Simulator** (heute bewusst Canvas-2D-Pseudo-3D).
+
+### ⛔ MACHEN WIR (VORERST) NICHT — bewusste Grenzen
+Light-Theme „schnell" per Token-Flip (bewiesen unmöglich → nur R4) · schwere Deps ohne klaren Bedarf (three.js/R3F) · voll ausmodellierte Elektro-Physik (lern-korrekt vereinfacht) · Auto-Merge nach `main` (immer Human-Gate).
+
+### 🙋 Nur DU (Betreiber) kannst freigeben
+- **R1** `dompurify` (empfohlen ✅), optional `turndown` / `web-vitals` / `zod`.
+- **Alt-PR #394** (RED Settings + Learning + CI) — prüfen: noch relevant → mergen, sonst schließen.
+
+---
+
+## 📜 Historie & Phasen (Kontext — was bereits gebaut wurde)
+
 ## Phase 0 — Fundament gelegt ✅ (abgeschlossen)
 
 - Alle 22 Bereiche als React/TypeScript-Module portiert (`app/`), live unter `/react/`
