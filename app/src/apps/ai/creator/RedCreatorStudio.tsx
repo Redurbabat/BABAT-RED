@@ -19,8 +19,8 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
   // Theme-Baukasten
   const [tName, setTName] = useState("Mein Theme");
   const [a1, setA1] = useState("#8fa5ae");
-  const [a2, setA2] = useState("#c9a76a");
-  const [a3, setA3] = useState("#e2c892");
+  const [a2, setA2] = useState("#e0404d");
+  const [a3, setA3] = useState("#f2a7ab");
 
   // Widget-Baukasten
   const [wLabel, setWLabel] = useState("");
@@ -56,7 +56,7 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
       <AuroraBackground accent={a1} />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#e2c892" }}>🏗 CREATOR STUDIO</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#f2a7ab" }}>🏗 CREATOR STUDIO</p>
           <h1>Bau dir dein RED</h1>
           <p>Gestalte eigene Farb-Themes für die ganze App und stecke dir eigene Widgets aus deinen Daten zusammen — ohne Code.</p>
         </div>

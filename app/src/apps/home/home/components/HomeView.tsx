@@ -44,7 +44,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       {/* Kopf */}
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">

@@ -66,8 +66,8 @@ export function WochenReport({ showToast }: { showToast: (m: string) => void }) 
 
       {report && (
         <div style={{ marginTop: 12 }} data-e2e="wochen-report-text">
-          <div style={{ border: "1px solid rgba(201,167,106,0.4)", background: "rgba(201,167,106,0.08)", borderRadius: 10, padding: "10px 12px" }}>
-            <div style={{ fontSize: 10.5, color: "#c9a76a", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 5 }}>🤖 KI-generiert · nicht gespeichert</div>
+          <div style={{ border: "1px solid rgba(224,64,77,0.4)", background: "rgba(224,64,77,0.08)", borderRadius: 10, padding: "10px 12px" }}>
+            <div style={{ fontSize: 10.5, color: "#e0404d", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 5 }}>🤖 KI-generiert · nicht gespeichert</div>
             <div style={{ fontSize: 13.5, lineHeight: 1.6 }}>{report}</div>
           </div>
           {basis && (

@@ -11,7 +11,7 @@ import { calcBMI } from "../gesundheit/services/GesundheitService";
  * Nutzt die Explorer-Engine; echte Gesundheitswerte am Herz.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedHuman({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

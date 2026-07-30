@@ -1,13 +1,13 @@
 .red-ai-view {
   --ai-surface: rgba(14, 15, 16, 0.84);
-  --ai-line: rgba(218, 202, 169, 0.12);
+  --ai-line: rgba(224, 110, 112, 0.12);
 }
 
 .red-ai-view > .wow-hero {
   min-height: 188px;
   border-color: var(--ai-line);
   background:
-    linear-gradient(90deg, rgba(201, 167, 106, 0.055), transparent 42%),
+    linear-gradient(90deg, rgba(224, 64, 77, 0.055), transparent 42%),
     var(--ai-surface);
 }
 

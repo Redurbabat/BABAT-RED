@@ -60,7 +60,7 @@ export function GesundheitWoche({ db }: { db: DB }) {
         </div>
         <div>
           <div style={{ fontSize: 11.5, opacity: 0.65, marginBottom: 4 }}>😴 Schlaf — Ø {schlafSchnitt.toFixed(1)} h {schlafSchnitt > 0 && schlafSchnitt < 7 ? "⚠️" : ""}</div>
-          <Balken werte={daten.schlaf} farbe="#c9a76a" einheit="h" ziel={8} />
+          <Balken werte={daten.schlaf} farbe="#e0404d" einheit="h" ziel={8} />
         </div>
         {daten.letztes?.kg && (
           <div style={{ fontSize: 12.5, alignSelf: "center" }}>

@@ -92,7 +92,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Documents</p>

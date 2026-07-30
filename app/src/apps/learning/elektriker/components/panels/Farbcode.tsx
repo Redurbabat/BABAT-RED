@@ -7,7 +7,7 @@ import {
 /* 🎨 Widerstands-Farbcode-Decoder — UI-Modus der Berechnungen-Ansicht.
  * Reine Ableitung aus der Ring-Auswahl, kein neuer Speicher. Gold-Graphit-Palette. */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const GRUEN = "#3fb950";
 const ZIEGEL = "#b5675f";

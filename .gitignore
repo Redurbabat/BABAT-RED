@@ -14,8 +14,11 @@ graphify-out/
 tools/lexikon/quellen/
 
 # Node-Abhängigkeiten (Root-Workspace) — nie in Git.
-# react/ bleibt vorerst getrackt; Cloudflare erhält ein separates dist/-Artefakt.
 node_modules/
+
+# Vite-Build-Output — wird bei jedem Build aus app/ neu erzeugt (outDir ../react)
+# und von Cloudflare selbst gebaut. Gehört NICHT in Git (spart ~57 MB).
+react/
 
 # RED MCP-Server (opt-in, SDK nicht vendored)
 tools/mcp/node_modules/
@@ -33,3 +36,16 @@ tools/e2e/out/
 # Extern-App-Quellen (Kimi-Uploads): Builds landen in app/public/extern
 tools/extern-apps/*/node_modules/
 tools/extern-apps/*/dist/
+
+# Secrets — nie in Git (Beispiel-Dateien bleiben erlaubt)
+.env
+*.env
+.env.local
+*.env.local
+!*.env.example
+
+# Lose Roh-Uploads im Repo-Root (PDF/XLSX/DOCX) — Inhalte gehören in Code/docs,
+# nicht als Binär-Klumpen ins Git. (Nur Root-Ebene, docs/ bleibt unberührt.)
+/*.pdf
+/*.xlsx
+/*.docx

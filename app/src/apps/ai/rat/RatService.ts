@@ -227,8 +227,8 @@ export interface RatSynthese {
 }
 
 export const AMPEL_EMOJI: Record<RatAmpel, string> = { gruen: "🟢", gelb: "🟡", rot: "🔴" };
-/** Gold-Graphit-Palette (kein Neon): grün #3fb950 · gelb Gold #c9a76a · rot Warnung #b5675f. */
-export const AMPEL_FARBE: Record<RatAmpel, string> = { gruen: "#3fb950", gelb: "#c9a76a", rot: "#b5675f" };
+/** Gold-Graphit-Palette (kein Neon): grün #3fb950 · gelb Gold #e0404d · rot Warnung #b5675f. */
+export const AMPEL_FARBE: Record<RatAmpel, string> = { gruen: "#3fb950", gelb: "#e0404d", rot: "#b5675f" };
 export const AMPEL_WORT: Record<RatAmpel, string> = {
   gruen: "überwiegend dafür", gelb: "mit Vorbehalt", rot: "überwiegend dagegen",
 };

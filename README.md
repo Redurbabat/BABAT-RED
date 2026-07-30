@@ -37,7 +37,6 @@ ein lokales KI-Agenten-Team — alles in einer PWA, alle Daten auf DEINEM Gerät
 | App | React 19 + TypeScript + Vite (unter `app/`, Build nach `react/`) |
 | Styling/Motion | CSS (Design-Tokens) + `motion/react` |
 | Visuals | Canvas 2D (Universum, Galaxy, Realm), MapLibre (Atlas) |
-| Klassik | Vanilla-App unter `/classic` (`index.html` + `js/`) als Backup |
 | Hosting | Cloudflare Pages (`npm run build:cloudflare`) |
 | Qualität | `tsc` + `oxlint` + eigene Playwright-E2E-Suite (`tools/e2e/smoke.mjs`) |
 

@@ -219,7 +219,7 @@ export function NotenTabelle() {
     </span>
   );
   const typBadge = (t: string) => t
-    ? <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: "1px solid var(--border-c)", background: "rgba(201,167,106,0.12)", color: "var(--muted-c)", whiteSpace: "nowrap" }}>{t}</span>
+    ? <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: "1px solid var(--border-c)", background: "rgba(224,64,77,0.12)", color: "var(--muted-c)", whiteSpace: "nowrap" }}>{t}</span>
     : <span style={{ opacity: 0.35 }}>—</span>;
 
   // --- CSV-Import: Datei lesen, Vorschau, Bestätigen ---

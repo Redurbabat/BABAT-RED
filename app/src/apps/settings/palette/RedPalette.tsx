@@ -17,7 +17,7 @@ import { LookPortabel } from "./LookPortabel";
  * den RedLook-Akzent (--accent-c) als auch die --wow-accent-Variablen.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedPalette({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -25,7 +25,7 @@ export function RedPalette({ showToast, onNavigate }: {
 }) {
   const [db, update] = useDB();
   const aktuell = lesePalette(db);
-  const [eigen, setEigen] = useState<string>(aktuell?.accent ?? "#c9a76a");
+  const [eigen, setEigen] = useState<string>(aktuell?.accent ?? "#e0404d");
   const [mix, setMix] = useState<boolean>(istMix());
   const [mixTick, setMixTick] = useState(0); // Re-Render nach Bereichsfarben-Änderung (localStorage)
 

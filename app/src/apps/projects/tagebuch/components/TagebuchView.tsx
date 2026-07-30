@@ -36,7 +36,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Journal · Reflexion</p>
@@ -52,7 +52,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
             <button
               key={m}
               onClick={() => setMood(m)} aria-label={`Stimmung ${m}`} title={`Stimmung ${m}`}
-              style={{ fontSize: 22, opacity: mood === m ? 1 : 0.4, border: mood === m ? "2px solid #c9a76a" : "1px solid var(--border-c)" }}
+              style={{ fontSize: 22, opacity: mood === m ? 1 : 0.4, border: mood === m ? "2px solid #e0404d" : "1px solid var(--border-c)" }}
             >
               {m}
             </button>

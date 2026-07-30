@@ -5,7 +5,7 @@
   --shell-raised: #151617;
   --shell-text: #e8e4da;
   --shell-muted: #7d817f;
-  --shell-border: rgba(218, 202, 169, 0.11);
+  --shell-border: rgba(224, 110, 112, 0.11);
   grid-template-columns: 232px minmax(0, 1fr);
   background: var(--shell-ink);
 }
@@ -19,14 +19,14 @@
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--active-accent) 68%, #8fa5ae),
-    color-mix(in srgb, var(--active-accent) 82%, #e2c892)
+    color-mix(in srgb, var(--active-accent) 82%, #f2a7ab)
   );
   box-shadow: 0 0 12px color-mix(in srgb, var(--active-accent) 28%, transparent);
   transform-origin: left center;
 }
 
 .red-os-shell[data-shell-version="2"] > .wow-aurora {
-  --wow-accent-2: #8d6c3c !important;
+  --wow-accent-2: #8f2d38 !important;
   --wow-zeit: #756247 !important;
   opacity: 0.34;
   filter: saturate(0.42) sepia(0.18);
@@ -83,7 +83,7 @@
   flex: 0 0 36px;
   border: 1px solid rgba(226, 200, 146, 0.28);
   border-radius: 7px;
-  color: #e2c892;
+  color: #f2a7ab;
   background: linear-gradient(145deg, #18150f, #0d0e0f);
   box-shadow: inset 0 1px rgba(255, 247, 224, 0.06), 0 8px 24px rgba(89, 63, 24, 0.2);
   font-size: 13px;
@@ -127,9 +127,9 @@
 .red-os-shell[data-shell-version="2"] .red-brand-search:hover,
 .red-os-shell[data-shell-version="2"] .red-collapse:hover,
 .red-os-shell[data-shell-version="2"] .red-fokus-knopf:hover {
-  color: #e2c892;
-  border-color: rgba(201, 167, 106, 0.36);
-  background: rgba(201, 167, 106, 0.08);
+  color: #f2a7ab;
+  border-color: rgba(224, 64, 77, 0.36);
+  background: rgba(224, 64, 77, 0.08);
 }
 
 .red-os-shell[data-shell-version="2"] .red-space-nav {
@@ -203,7 +203,7 @@
 
 .red-os-shell[data-shell-version="2"] .red-sidebar-footer {
   padding-top: 8px;
-  border-top: 1px solid rgba(218, 202, 169, 0.08);
+  border-top: 1px solid rgba(224, 110, 112, 0.08);
 }
 
 .red-os-shell[data-shell-version="2"] .red-profile-button {
@@ -216,7 +216,7 @@
 }
 
 .red-os-shell[data-shell-version="2"] .red-profile-button:hover {
-  border-color: rgba(218, 202, 169, 0.13);
+  border-color: rgba(224, 110, 112, 0.13);
   background: rgba(226, 216, 194, 0.03);
 }
 
@@ -232,7 +232,7 @@
 .red-os-shell[data-shell-version="2"] .red-topbar {
   min-height: 58px;
   padding: 9px 20px;
-  border-bottom-color: rgba(218, 202, 169, 0.09);
+  border-bottom-color: rgba(224, 110, 112, 0.09);
   background: rgba(8, 9, 9, 0.84);
   backdrop-filter: blur(16px);
 }
@@ -292,7 +292,7 @@
 .red-os-shell[data-shell-version="2"] .red-command-search {
   width: min(360px, 38vw);
   min-height: 36px;
-  border: 1px solid rgba(218, 202, 169, 0.1);
+  border: 1px solid rgba(224, 110, 112, 0.1);
   border-radius: 7px;
   color: #858886;
   background: rgba(226, 216, 194, 0.025);
@@ -309,7 +309,7 @@
 .red-os-shell[data-shell-version="2"] .red-command-search kbd {
   margin-left: auto;
   color: #666966;
-  border-color: rgba(218, 202, 169, 0.09);
+  border-color: rgba(224, 110, 112, 0.09);
   background: rgba(226, 216, 194, 0.025);
 }
 
@@ -346,7 +346,7 @@
   top: 58px;
   height: calc(100vh - 58px);
   padding: 14px 10px;
-  border-right-color: rgba(218, 202, 169, 0.085);
+  border-right-color: rgba(224, 110, 112, 0.085);
   background: rgba(13, 14, 14, 0.78);
   backdrop-filter: blur(12px);
 }
@@ -356,7 +356,7 @@
   margin-bottom: 6px;
   padding: 3px 6px 8px;
   border: 0;
-  border-bottom: 1px solid rgba(218, 202, 169, 0.08);
+  border-bottom: 1px solid rgba(224, 110, 112, 0.08);
   border-radius: 0;
   color: #848784;
   background: transparent;
@@ -422,7 +422,7 @@
   left: 0;
   right: 0;
   z-index: 20;
-  border-bottom-color: rgba(218, 202, 169, 0.06);
+  border-bottom-color: rgba(224, 110, 112, 0.06);
   background: linear-gradient(180deg, rgba(6, 7, 7, 0.94), rgba(6, 7, 7, 0.28));
 }
 
@@ -467,7 +467,7 @@
   flex: 0 0 34px;
   place-items: center;
   padding: 0;
-  border-color: rgba(218, 202, 169, 0.1);
+  border-color: rgba(224, 110, 112, 0.1);
   border-radius: 7px;
   color: #858a87;
   background: rgba(226, 216, 194, 0.025);

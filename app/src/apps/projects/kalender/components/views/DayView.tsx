@@ -19,7 +19,7 @@ export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayV
   const free = longestFreeSlot(events, dateIso);
   const now = new Date();
   const isToday = dateIso === iso(now);
-  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
     <div className="calendar-day-view">

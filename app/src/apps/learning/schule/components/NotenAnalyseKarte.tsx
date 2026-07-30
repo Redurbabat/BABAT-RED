@@ -16,7 +16,7 @@ import {
 
 function balkenFarbe(bucket: number): string {
   if (bucket < 4) return "#b5675f"; // ungenügend
-  if (bucket === 4) return "#c9a76a"; // knapp genügend
+  if (bucket === 4) return "#e0404d"; // knapp genügend
   return "#3fb950"; // gut
 }
 
@@ -72,8 +72,8 @@ export function NotenAnalyseKarte() {
 
       {/* Kennzahlen */}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <div style={{ padding: "8px 14px", borderRadius: 8, background: "var(--panel-2)", borderLeft: "3px solid #c9a76a" }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#c9a76a" }}>{gesamt ? rundeZehntel(gesamt).toFixed(1) : "—"}</div>
+        <div style={{ padding: "8px 14px", borderRadius: 8, background: "var(--panel-2)", borderLeft: "3px solid #e0404d" }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "#e0404d" }}>{gesamt ? rundeZehntel(gesamt).toFixed(1) : "—"}</div>
           <div style={{ fontSize: 11, color: "var(--muted-c)" }}>Gesamtschnitt</div>
         </div>
         <div style={{ padding: "8px 14px", borderRadius: 8, background: "var(--panel-2)", borderLeft: "3px solid #3fb950" }}>
@@ -121,7 +121,7 @@ export function NotenAnalyseKarte() {
                 <XAxis dataKey="monat" {...chartAchse} />
                 <YAxis {...chartAchse} domain={[1, 6]} ticks={[1, 2, 3, 4, 5, 6]} />
                 <Tooltip {...chartTooltip} formatter={(v) => [`Ø ${Number(v).toFixed(2)}`, ""]} />
-                <Line type="monotone" dataKey="schnitt" stroke="#c9a76a" strokeWidth={2} dot={{ r: 3, fill: "#c9a76a", strokeWidth: 0 }} activeDot={{ r: 5 }} isAnimationActive={false} />
+                <Line type="monotone" dataKey="schnitt" stroke="#e0404d" strokeWidth={2} dot={{ r: 3, fill: "#e0404d", strokeWidth: 0 }} activeDot={{ r: 5 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

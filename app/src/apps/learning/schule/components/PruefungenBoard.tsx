@@ -15,7 +15,7 @@ import type { PruefungEintrag } from "../../../../database/schema";
  * ============================================================ */
 
 const BUCKET_FARBE: Record<PruefBucket, string> = {
-  heute: "#c9a76a", woche: "#e2c892", kommende: "#8fa5ae", spaeter: "#6f7d84", vorbei: "#5a5c5e",
+  heute: "#e0404d", woche: "#f2a7ab", kommende: "#8fa5ae", spaeter: "#6f7d84", vorbei: "#5a5c5e",
 };
 
 function countdownText(date: string, heute: string): string {
@@ -87,12 +87,12 @@ export function PruefungenBoard({ showToast }: { showToast: ReturnType<typeof us
 
       {/* Nächste-Prüfung-Banner + Wochenlast */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "stretch" }}>
-        <div style={{ flex: 2, minWidth: 200, padding: "10px 14px", borderRadius: 10, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <div style={{ flex: 2, minWidth: 200, padding: "10px 14px", borderRadius: 10, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           {naechste ? (
             <>
               <div style={{ fontSize: 11, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Nächste Prüfung</div>
               <div style={{ fontSize: 16, fontWeight: 700 }}>{naechste.titel || "Prüfung"} · {fachName(naechste.fachId)}</div>
-              <div style={{ fontSize: 13, color: "#c9a76a", fontWeight: 600 }}>{fmtDate(naechste.date)} — {countdownText(naechste.date, heute)}</div>
+              <div style={{ fontSize: 13, color: "#e0404d", fontWeight: 600 }}>{fmtDate(naechste.date)} — {countdownText(naechste.date, heute)}</div>
             </>
           ) : <div style={{ color: "var(--muted-c)" }}>Keine anstehende Prüfung. Trage oben deine nächste ein.</div>}
         </div>
@@ -101,7 +101,7 @@ export function PruefungenBoard({ showToast }: { showToast: ReturnType<typeof us
           <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 40 }}>
             {last.map((w) => (
               <div key={w.woche} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }} title={`Woche ${w.woche === 0 ? "diese" : "+" + w.woche}: ${w.anzahl} Prüfung(en)`}>
-                <div style={{ width: "100%", height: `${(w.anzahl / maxLast) * 32}px`, minHeight: w.anzahl ? 4 : 0, background: w.anzahl >= 3 ? "#b5675f" : "#c9a76a", borderRadius: 3 }} />
+                <div style={{ width: "100%", height: `${(w.anzahl / maxLast) * 32}px`, minHeight: w.anzahl ? 4 : 0, background: w.anzahl >= 3 ? "#b5675f" : "#e0404d", borderRadius: 3 }} />
                 <span style={{ fontSize: 10, color: "var(--muted-c)" }}>{w.woche === 0 ? "jetzt" : "+" + w.woche}</span>
               </div>
             ))}

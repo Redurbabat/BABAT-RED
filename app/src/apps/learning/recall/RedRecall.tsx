@@ -180,7 +180,7 @@ export function RedRecall({ showToast, onNavigate }: {
       <AuroraBackground />
       <div style={{ position: "relative", maxWidth: 780, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-          <GlowRing value={stat.masteryProzent} size={54} color="#c9a76a" />
+          <GlowRing value={stat.masteryProzent} size={54} color="#e0404d" />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Recall</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -200,7 +200,7 @@ export function RedRecall({ showToast, onNavigate }: {
           </div>
           <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#8fa5ae" />
           <Kennzahl wert={`${stat.masteryProzent} %`} label="gefestigt" sub="Stabilität ≥ 21 Tage" farbe="#3fb950" />
-          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#c9a76a" />
+          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#e0404d" />
           <Kennzahl wert={`${gami.streak}🔥`} label="Lern-Streak" sub={`Level ${gami.level} · ${gami.titel}`} farbe="#e8b339" />
         </div>
 
@@ -240,7 +240,7 @@ export function RedRecall({ showToast, onNavigate }: {
                 {REIFE_GRUPPEN.map((g) => (
                   <button key={g.key} className="wow-chip" aria-pressed={reife === g.key} data-e2e={`reife-${g.key}`}
                     onClick={() => { setReife(g.key); setZeigeAntwort(false); }} title={g.hinweis}
-                    style={{ cursor: "pointer", opacity: reife === g.key ? 1 : 0.6, ...(reife === g.key ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                    style={{ cursor: "pointer", opacity: reife === g.key ? 1 : 0.6, ...(reife === g.key ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                     {g.label} ({reifeCounts[g.key]})
                   </button>
                 ))}
@@ -253,21 +253,21 @@ export function RedRecall({ showToast, onNavigate }: {
               {[[20, "20 Karten"], [50, "50 Karten"], [0, "Alle"]].map(([n, l]) => (
                 <button key={n} className="wow-chip" aria-pressed={limit === n} data-e2e={`limit-${n}`}
                   onClick={() => setLimit(n as number)}
-                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                   {l}
                 </button>
               ))}
               {/* 500er #195: Reihenfolge mischen */}
               <button className="wow-chip" aria-pressed={zufall} data-e2e="zufall-toggle"
                 onClick={() => { setZufall((v) => !v); setZeigeAntwort(false); }}
-                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                 🔀 Zufall
               </button>
               {/* 500er #83: Schwierigkeits-Mix */}
               <button className="wow-chip" aria-pressed={mixAn} data-e2e="mix-toggle"
                 onClick={toggleMix}
                 title="Fällige Karten so ordnen, dass schwache und zufällige Karten früher drankommen (≈ 70 % fällig · 20 % schwach · 10 % Zufall). Ändert nur die Reihenfolge, nicht die Bewertung."
-                style={{ cursor: "pointer", ...(mixAn ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                style={{ cursor: "pointer", ...(mixAn ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                 🎚 Mix
               </button>
               {mixAn && (
@@ -280,7 +280,7 @@ export function RedRecall({ showToast, onNavigate }: {
               {RICHTUNGEN.map((r) => (
                 <button key={r.key} className="wow-chip" aria-pressed={richtung === r.key} data-e2e={`richtung-${r.key}`}
                   onClick={() => { setRichtung(r.key); setZeigeAntwort(false); }} title={r.hinweis}
-                  style={{ cursor: "pointer", ...(richtung === r.key ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                  style={{ cursor: "pointer", ...(richtung === r.key ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                   {r.label}
                 </button>
               ))}
@@ -336,7 +336,7 @@ export function RedRecall({ showToast, onNavigate }: {
                   <div>
                     <div>{seiten.frage}</div>
                     {zeigeAntwort && (
-                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #c9a76a)", fontWeight: 600 }}>
+                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #e0404d)", fontWeight: 600 }}>
                         {seiten.antwort}
                       </div>
                     )}

@@ -284,7 +284,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
               {entdeckungen.slice(0, 6).map((e, i) => (
                 <button key={`${e.typ}-${i}`} type="button" onClick={() => onNavigate(e.zielTab)}
-                  style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", borderRadius: 8, border: "1px solid var(--red-border, rgba(218,202,169,0.12))", borderLeft: "2px solid var(--red-warm-gold, #c9a76a)", background: "var(--red-graphite, #111214)", color: "inherit", cursor: "pointer" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", borderRadius: 8, border: "1px solid var(--red-border, rgba(224,110,112,0.12))", borderLeft: "2px solid var(--red-warm-gold, #e0404d)", background: "var(--red-graphite, #111214)", color: "inherit", cursor: "pointer" }}>
                   <span style={{ fontSize: 22, lineHeight: 1, flex: "none" }}>{e.icon}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <strong style={{ display: "block", fontSize: 13.5 }}>{e.titel}</strong>

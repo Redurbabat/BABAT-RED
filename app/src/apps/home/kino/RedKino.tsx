@@ -16,7 +16,7 @@ import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
  * Gerätelokal, Logik in KinoService (getestet).
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const GENRES_KATALOG = [...new Set(FILM_KATALOG.map((f) => f.genre))].sort((a, b) => a.localeCompare(b, "de"));
 
 let zaehler = 0;

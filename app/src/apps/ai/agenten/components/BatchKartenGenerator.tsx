@@ -159,7 +159,7 @@ export function BatchKartenGenerator({ showToast }: { showToast: (m: string) => 
                     <button
                       onClick={() => uebernehmen(i)}
                       title="Als echte Lernkarte übernehmen"
-                      style={{ fontSize: 11.5, padding: "3px 9px", background: "rgba(201,167,106,0.16)", border: "1px solid rgba(201,167,106,0.5)", color: "#c9a76a" }}
+                      style={{ fontSize: 11.5, padding: "3px 9px", background: "rgba(224,64,77,0.16)", border: "1px solid rgba(224,64,77,0.5)", color: "#e0404d" }}
                     >
                       ✓ Übernehmen
                     </button>
@@ -168,7 +168,7 @@ export function BatchKartenGenerator({ showToast }: { showToast: (m: string) => 
                     </button>
                   </>
                 ) : v.status === "uebernommen" ? (
-                  <span style={{ fontSize: 10.5, padding: "1px 8px", borderRadius: 999, border: "1px solid rgba(201,167,106,0.5)", background: "rgba(201,167,106,0.12)", color: "#c9a76a", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: 10.5, padding: "1px 8px", borderRadius: 999, border: "1px solid rgba(224,64,77,0.5)", background: "rgba(224,64,77,0.12)", color: "#e0404d", whiteSpace: "nowrap" }}>
                     ✓ als Karte übernommen
                   </span>
                 ) : v.status === "duplikat" ? (

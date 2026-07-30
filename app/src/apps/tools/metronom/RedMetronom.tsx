@@ -115,8 +115,8 @@ export function RedMetronom() {
                     width: betont ? 20 : 16,
                     height: betont ? 20 : 16,
                     borderRadius: "50%",
-                    background: aktiv ? (betont ? "#e2c892" : AKZENT) : "rgba(255,255,255,0.14)",
-                    boxShadow: aktiv ? `0 0 10px ${betont ? "#e2c892" : AKZENT}` : "none",
+                    background: aktiv ? (betont ? "#f2a7ab" : AKZENT) : "rgba(255,255,255,0.14)",
+                    boxShadow: aktiv ? `0 0 10px ${betont ? "#f2a7ab" : AKZENT}` : "none",
                     transition: "background 60ms, box-shadow 60ms",
                   }}
                 />

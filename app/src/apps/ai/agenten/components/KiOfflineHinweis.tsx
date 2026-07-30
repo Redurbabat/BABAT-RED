@@ -30,8 +30,8 @@ export function KiOfflineHinweis({
     marginTop: kompakt ? 6 : 10,
     padding: kompakt ? "7px 10px" : "10px 12px",
     borderRadius: 10,
-    border: "1px solid rgba(201,167,106,0.4)", // Gold, gedämpft
-    background: "rgba(201,167,106,0.08)",
+    border: "1px solid rgba(224,64,77,0.4)", // Gold, gedämpft
+    background: "rgba(224,64,77,0.08)",
     fontSize: 12.5,
     lineHeight: 1.5,
   };

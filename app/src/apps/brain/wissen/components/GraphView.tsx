@@ -4,7 +4,7 @@ import { graphDaten, layoutGraph } from "../services/WissenService";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
-  projects: "#8d6c3c",
+  projects: "#8f2d38",
   areas: "#3fb950",
   resources: "#8fa5ae",
   archive: "#6b7280",

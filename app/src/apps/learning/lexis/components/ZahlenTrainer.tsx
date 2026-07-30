@@ -14,7 +14,7 @@ import type { ZahlItem } from "../services/ZahlenService";
 const BEST_KEY = "redOs.zahlenBestserie";
 type Modus = "woerter" | "ziffern";
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const GRUEN = "#3fb950";
 const ROT = "#b5675f";
 

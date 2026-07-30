@@ -18,7 +18,7 @@ import type { TodoEintrag } from "../../../../database/schema";
 
 const PRIO_META: Record<TodoPrio, { label: string; farbe: string; punkt: string }> = {
   hoch: { label: "Hoch", farbe: "#b5675f", punkt: "🔴" },
-  mittel: { label: "Mittel", farbe: "#c9a76a", punkt: "🟡" },
+  mittel: { label: "Mittel", farbe: "#e0404d", punkt: "🟡" },
   niedrig: { label: "Niedrig", farbe: "#8fa5ae", punkt: "🟢" },
 };
 const STATUS_META: Record<TodoStatus, { label: string; farbe: string }> = {

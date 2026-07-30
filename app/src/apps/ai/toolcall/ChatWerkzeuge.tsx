@@ -15,7 +15,7 @@ import { fuehreToolAktionAus, type ToolAktion } from "./services/ToolExecutor";
  * Bewusst schlank + in-Modul, damit die große Chat-View minimal berührt wird (eine Zeile).
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 type Status = "offen" | "ok" | "blockiert";
 
 export function ChatWerkzeuge({ agentId, frage, showToast }: {

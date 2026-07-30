@@ -17,7 +17,7 @@ import { baueQuizOptionen, bewerteAntwort } from "./sprachlaborHelfer";
 
 const AKZENT = "#8fa5ae";
 /** Warmes Gold für den „Fast richtig"-Hinweis (Gold-Graphit-Palette). */
-const FAST = "#c9a76a";
+const FAST = "#e0404d";
 type Modus = "hoeren" | "satz";
 
 export function RedSprachlabor({ showToast, onNavigate }: {

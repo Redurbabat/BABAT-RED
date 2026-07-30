@@ -36,7 +36,7 @@ const paket: KartenPaket = {
   id: "test-paket",
   fach: "Test Fach",
   ico: "🧪",
-  farbe: "#c9a76a",
+  farbe: "#e0404d",
   beschreibung: "Test-Paket für die Unit-Tests",
   karten: [
     { f: "Frage 1", b: "Antwort 1" },
@@ -210,7 +210,7 @@ describe("importiereKartenPaket", () => {
     expect(db.semester).toHaveLength(1);
     const fach = db.faecher[0];
     expect(fach.name).toBe("Test Fach");
-    expect(fach.color).toBe("#c9a76a");
+    expect(fach.color).toBe("#e0404d");
     expect(db.flashcards.every((c) => c.fachId === fach.id)).toBe(true);
   });
 

@@ -10,7 +10,7 @@ import { baueStadt } from "./data/stadt";
  * Gebäude aus echten Datenbereichen; Antippen öffnet den Bereich.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedCity({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

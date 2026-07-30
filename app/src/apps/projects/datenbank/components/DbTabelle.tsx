@@ -66,7 +66,7 @@ export function DbTabelle<T>({
           {gruppen
             ? gruppen.map((g) => (
               <Fragment key={g.key}>
-                <tr style={{ background: "rgba(201,167,106,0.06)" }}>
+                <tr style={{ background: "rgba(224,64,77,0.06)" }}>
                   <td colSpan={cols.length} style={{ ...zelleStil, fontWeight: 700 }}>
                     <span style={{ display: "inline-block", width: 9, height: 9, borderRadius: 3, background: g.farbe ?? DB_GOLD, marginRight: 8 }} />
                     {g.label} <span style={{ opacity: 0.6, fontWeight: 400 }}>· {g.zeilen.length}</span>

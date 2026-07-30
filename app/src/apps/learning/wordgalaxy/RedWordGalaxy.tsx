@@ -192,7 +192,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
               {sichtbar.length === 0 && (
                 <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none" }}>
                   <div className="wow-card" style={{ padding: "12px 16px", textAlign: "center", fontSize: 13, opacity: 0.85 }}>
-                    Keine Sterne für diesen Filter — <span style={{ color: "#c9a76a" }}>Filter zurücksetzen</span> unten links.
+                    Keine Sterne für diesen Filter — <span style={{ color: "#e0404d" }}>Filter zurücksetzen</span> unten links.
                   </div>
                 </div>
               )}
@@ -226,9 +226,9 @@ function Chip({ aktiv, onClick, label, aria }: { aktiv: boolean; onClick: () => 
       style={{
         padding: "5px 11px", fontSize: 12.5, borderRadius: 999, cursor: "pointer",
         whiteSpace: "nowrap",
-        border: `1px solid ${aktiv ? "rgba(201,167,106,0.7)" : "rgba(143,165,174,0.3)"}`,
-        background: aktiv ? "rgba(201,167,106,0.16)" : "rgba(255,255,255,0.03)",
-        color: aktiv ? "#e2c892" : "inherit",
+        border: `1px solid ${aktiv ? "rgba(224,64,77,0.7)" : "rgba(143,165,174,0.3)"}`,
+        background: aktiv ? "rgba(224,64,77,0.16)" : "rgba(255,255,255,0.03)",
+        color: aktiv ? "#f2a7ab" : "inherit",
       }}
     >
       {label}

@@ -50,7 +50,7 @@ export interface NavDomain {
 
 export const DOMAINS: NavDomain[] = [
   {
-    id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#c9a76a", tone: "Dein Start",
+    id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#e0404d", tone: "Dein Start",
     module: [
       { tab: "dashboard", label: "Dashboard", icon: "🏠" },
       { tab: "mitarbeiter", label: "RED Mitarbeiter", icon: "🤝", badge: (db) => badgeFns.dringendeSignale?.(db) ?? 0 },

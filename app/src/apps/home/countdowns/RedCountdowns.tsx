@@ -14,7 +14,7 @@ import { lese as leseGeschenke, type Geschenk } from "../geschenke/services/Gesc
  * noch keine) — verbindet Countdowns ↔ Geschenke.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const EMOJIS = ["🎯", "🎂", "✈️", "🎄", "🎓", "💍", "🏔", "🎉", "📆", "⏰"];
 const ANLASS_RE = /geburtstag|jubil|hochzeit|jahrestag|🎂|🎉|💍/i;
 

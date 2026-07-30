@@ -10,7 +10,7 @@ import { ros, leseRedOs } from "../../../database/redOsState";
 export interface Palette { accent: string; accent2: string; accent3: string }
 
 export const PALETTEN: { id: string; name: string; p: Palette }[] = [
-  { id: "rot", name: "RED (Standard)", p: { accent: "#c9a76a", accent2: "#8d6c3c", accent3: "#e2c892" } },
+  { id: "rot", name: "RED (Standard)", p: { accent: "#e0404d", accent2: "#8f2d38", accent3: "#f2a7ab" } },
   { id: "ozean", name: "Ozean", p: { accent: "#22d3ee", accent2: "#3b82f6", accent3: "#6366f1" } },
   { id: "wald", name: "Wald", p: { accent: "#34d399", accent2: "#10b981", accent3: "#059669" } },
   { id: "sonne", name: "Sonne", p: { accent: "#f59e0b", accent2: "#f97316", accent3: "#ef4444" } },
@@ -21,7 +21,7 @@ export const PALETTEN: { id: string; name: string; p: Palette }[] = [
   { id: "lava", name: "Lava", p: { accent: "#f43f5e", accent2: "#fb7185", accent3: "#f59e0b" } },
   { id: "mono", name: "Graphit", p: { accent: "#94a3b8", accent2: "#64748b", accent3: "#475569" } },
   // #478 saisonaler Akzent, dezent: Newroz (Frühling/März) — Gold + frisches Grün + Brass.
-  { id: "newroz", name: "🌱 Newroz", p: { accent: "#c9a76a", accent2: "#6ea36a", accent3: "#8d6c3c" } },
+  { id: "newroz", name: "🌱 Newroz", p: { accent: "#e0404d", accent2: "#6ea36a", accent3: "#8f2d38" } },
 ];
 
 /* 🎨 30 Farbwelten aus der Marken-Bildwelt (dyslove.design-PDF): je Foto eine
@@ -65,7 +65,7 @@ export const BILDWELT_PALETTEN: { id: string; name: string; p: Palette }[] = [
 export const DOMAIN_MIX: Record<string, Palette> = {
   // 🎭 Abgestimmt auf die Bereichs-Welten (settings/domainAtmos.ts):
   // gleiche Farbton-Familie wie der jeweilige Hintergrund.
-  home: { accent: "#c9a76a", accent2: "#a5803c", accent3: "#d6c19a" },
+  home: { accent: "#e0404d", accent2: "#a83039", accent3: "#e79aa0" },
   calendar: { accent: "#86aac1", accent2: "#5383a2", accent3: "#b2c6d3" },
   learning: { accent: "#62b6cb", accent2: "#3f8a9e", accent3: "#9ad2df" },
   brain: { accent: "#8b79c9", accent2: "#5f4f9c", accent3: "#b3a6dd" },

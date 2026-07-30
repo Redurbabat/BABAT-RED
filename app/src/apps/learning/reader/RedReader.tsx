@@ -246,8 +246,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           const beste = besteLeseWoche();
           return (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="lese-statistik">
-              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
-              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
               {beste && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }}>🏅 Beste Woche: {beste.anzahl}</span>}
               {streakWochen >= 2 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }} data-e2e="lese-streak">🔥 Lese-Streak: {streakWochen} Wochen</span>}
             </div>
@@ -257,10 +257,10 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         {/* 📝 Struktur-Kennzahlen des aktuellen Textes (Länge & Satzbau) */}
         {stat && stat.woerter > 0 && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="text-statistik">
-            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📝 {stat.woerter.toLocaleString("de-CH")} Wörter</span>
-            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>❑ {stat.saetze} {stat.saetze === 1 ? "Satz" : "Sätze"}</span>
-            {stat.absaetze > 1 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>¶ {stat.absaetze} Absätze</span>}
-            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }} title="Durchschnittliche Wörter pro Satz — je höher, desto komplexer der Satzbau">Ø {stat.oeWpS} Wörter/Satz</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>📝 {stat.woerter.toLocaleString("de-CH")} Wörter</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>❑ {stat.saetze} {stat.saetze === 1 ? "Satz" : "Sätze"}</span>
+            {stat.absaetze > 1 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>¶ {stat.absaetze} Absätze</span>}
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }} title="Durchschnittliche Wörter pro Satz — je höher, desto komplexer der Satzbau">Ø {stat.oeWpS} Wörter/Satz</span>
             <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(143,165,174,0.12)", border: "1px solid var(--border-c)" }}>⏱ ~{stat.lesezeitMin} Min Lesezeit</span>
           </div>
         )}

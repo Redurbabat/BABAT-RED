@@ -43,7 +43,7 @@ export const DOMAIN_WELTEN: Record<string, DomainWelt> = {
   // 🏠 Home — warmes Graphit mit Gold-Glut: ankommen.
   home: {
     basis: "radial-gradient(120% 120% at 40% 12%, #17130c 0%, #0e0d0a 55%, #080808 100%)",
-    a: "#4a3b22", b: "#c9a76a44", c: "#2a2318", szene: "glut",
+    a: "#4a3b22", b: "#e0404d44", c: "#2a2318", szene: "glut",
   },
   // 📅 Calendar — Nachthimmel-Stahlblau mit Zeit-Ringen: Ruhe & Takt.
   calendar: {

@@ -8,7 +8,7 @@ import { baueWrapped, wrappedFazit, type Zeitraum } from "./services/WrappedServ
  * 🎁 RED Wrapped — dein RED-Rückblick in Zahlen.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedWrapped({ onNavigate }: {
   showToast: (msg: string) => void;

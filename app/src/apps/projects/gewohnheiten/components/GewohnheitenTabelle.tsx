@@ -32,7 +32,7 @@ export function GewohnheitenTabelle({ gwh, heute }: { gwh: Gewohnheit[]; heute: 
   const pfeil = (f: SortFeld) => (f === sortFeld ? (asc ? " ▲" : " ▼") : "");
 
   const heuteOffen = (g: Gewohnheit) => !(g.checks || []).includes(heute);
-  const rateFarbe = (r: number) => (r >= 80 ? "#3fb950" : r >= 50 ? "#c9a76a" : "#b5675f");
+  const rateFarbe = (r: number) => (r >= 80 ? "#3fb950" : r >= 50 ? "#e0404d" : "#b5675f");
 
   const exportCsv = () => ladeCsvHerunter(
     "red-gewohnheiten.csv",

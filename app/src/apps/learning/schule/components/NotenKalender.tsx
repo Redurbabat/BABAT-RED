@@ -228,11 +228,11 @@ export function NotenKalender() {
               style={{
                 ...zelle,
                 cursor: hatNoten ? "pointer" : "default",
-                border: istHeute ? "2px solid #c9a76a" : "1px solid var(--border-c)",
-                background: istGewaehlt ? "rgba(201,167,106,0.16)" : hatNoten ? "var(--panel-2)" : "transparent",
+                border: istHeute ? "2px solid #e0404d" : "1px solid var(--border-c)",
+                background: istGewaehlt ? "rgba(224,64,77,0.16)" : hatNoten ? "var(--panel-2)" : "transparent",
               }}
             >
-              <div style={{ fontSize: 11, fontWeight: istHeute ? 800 : 600, color: istHeute ? "#c9a76a" : "var(--muted-c)" }}>{tag}</div>
+              <div style={{ fontSize: 11, fontWeight: istHeute ? 800 : 600, color: istHeute ? "#e0404d" : "var(--muted-c)" }}>{tag}</div>
               {tagNoten.slice(0, 3).map((n) => marker(n))}
               {tagNoten.length > 3 && (
                 <span style={{ fontSize: 10, color: "var(--muted-c)" }}>+{tagNoten.length - 3} mehr</span>

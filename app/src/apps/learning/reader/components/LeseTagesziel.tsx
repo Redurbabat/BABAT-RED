@@ -9,7 +9,7 @@ import {
  * heutigen Stand bei jedem Render frisch aus localStorage — die
  * Eltern-View (RedReader) rendert nach „🕸 Gelesen" ohnehin neu. */
 
-const GOLD = "#c9a76a";       // Fortschritt
+const GOLD = "#e0404d";       // Fortschritt
 const GRUEN = "#3fb950";      // erreicht
 const STAHL = "rgba(143,165,174,0.18)"; // Balken-Untergrund
 const SCHNELL: readonly number[] = [25, 50, 100, 200];

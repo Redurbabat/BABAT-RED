@@ -1,1 +1,0 @@
-var e=`RED 1.0`;export{e as t};

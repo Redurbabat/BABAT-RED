@@ -26,7 +26,7 @@ function Swatch({ hex, gross }: { hex: string; gross?: boolean }) {
 }
 
 export function RedFarben() {
-  const [hex, setHex] = useState("#c9a76a");
+  const [hex, setHex] = useState("#e0404d");
   const [bg, setBg] = useState("#101314");
   const [art, setArt] = useState<PalettenArt>("analog");
 
@@ -65,7 +65,7 @@ export function RedFarben() {
               <span>RGB {rgb.r}, {rgb.g}, {rgb.b}</span>
               <span>HSL {hsl.h}°, {hsl.s}%, {hsl.l}%</span>
             </div>
-          ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Kein gültiger HEX-Wert (z. B. #c9a76a).</div>}
+          ) : <div style={{ marginTop: 12, fontSize: 13, opacity: 0.8 }}>Kein gültiger HEX-Wert (z. B. #e0404d).</div>}
         </div>
 
         <div className="wow-card" style={{ padding: 16, marginBottom: 12 }}>

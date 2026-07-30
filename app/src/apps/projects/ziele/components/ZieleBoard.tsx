@@ -14,7 +14,7 @@ import { fmtDate } from "../../../../utils/date";
  * Rein additiv, keine Ziele-Mutation, keine geteilten Dateien.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const GRUEN = "#3fb950";
 

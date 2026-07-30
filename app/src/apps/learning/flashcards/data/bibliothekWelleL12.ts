@@ -47,7 +47,7 @@ export const NEUE_PAKETE_L12: KartenPaket[] = [
     id: "kommunikation-umgang",
     fach: "Kommunikation & Umgangsformen",
     ico: "🗣",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Zuhören, Feedback, Konflikte lösen und sicher auftreten — im Beruf und privat",
     karten: [
       { f: "Was ist aktives Zuhören?", b: "Voll beim Gegenüber sein: ausreden lassen, nachfragen, mit eigenen Worten zusammenfassen — statt innerlich die Antwort vorzubereiten." },

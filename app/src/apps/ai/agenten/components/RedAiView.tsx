@@ -782,9 +782,9 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
                 <span data-e2e="entwurf-badge"
                   title={gesichert ? "Als Notiz übernommen" : "Noch nicht übernommen — mit 🧠→ als Notiz sichern"}
                   style={{ fontSize: 10.5, padding: "1px 8px", borderRadius: 999, whiteSpace: "nowrap",
-                    border: `1px solid ${gesichert ? "rgba(201,167,106,0.5)" : "var(--border-c)"}`,
-                    background: gesichert ? "rgba(201,167,106,0.12)" : "transparent",
-                    color: gesichert ? "#c9a76a" : "var(--muted-c)" }}>
+                    border: `1px solid ${gesichert ? "rgba(224,64,77,0.5)" : "var(--border-c)"}`,
+                    background: gesichert ? "rgba(224,64,77,0.12)" : "transparent",
+                    color: gesichert ? "#e0404d" : "var(--muted-c)" }}>
                   {gesichert ? "✓ übernommen" : "✎ Entwurf – noch nicht übernommen"}
                 </span>
                 <button aria-label="Antwort kopieren" data-e2e="antwort-kopieren" title="Antwort kopieren"
@@ -912,7 +912,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           <span style={{ fontSize: 11, opacity: 0.6, display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }} role="status">
             📎 {letzteQuellen.length} {letzteQuellen.length === 1 ? "Notiz" : "Notizen"} genutzt:
             {letzteQuellen.map((titel) => (
-              <span key={titel} style={{ padding: "1px 6px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>{titel}</span>
+              <span key={titel} style={{ padding: "1px 6px", borderRadius: 6, background: "rgba(224,64,77,0.12)", border: "1px solid rgba(224,64,77,0.28)", whiteSpace: "nowrap" }}>{titel}</span>
             ))}
           </span>
         )}
@@ -921,7 +921,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
       {toolVorschlaege.length > 0 && (
         <div data-e2e="tool-vorschlaege" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
           {toolVorschlaege.map((v, index) => (
-            <div key={v.callId || `${v.toolId}:${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(201,167,106,0.4)", background: "rgba(201,167,106,0.08)", flexWrap: "wrap" }}>
+            <div key={v.callId || `${v.toolId}:${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(224,64,77,0.4)", background: "rgba(224,64,77,0.08)", flexWrap: "wrap" }}>
               <span style={{ fontSize: 18 }} aria-hidden="true">🎛</span>
               <span style={{ flex: 1, fontSize: 13, minWidth: 180 }}>
                 <b>{v.label}</b>

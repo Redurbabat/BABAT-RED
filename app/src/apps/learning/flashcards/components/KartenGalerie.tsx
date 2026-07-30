@@ -19,7 +19,7 @@ import { KartenText } from "./KartenText";
  * ============================================================ */
 
 const OHNE_FACH = "— Ohne Fach";
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 
 export function KartenGalerie({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashcard) => void }) {
   const [db] = useDB();

@@ -7,7 +7,7 @@ import { graphKennzahlen, schluesselKnoten } from "../services/GraphMetrikServic
  * Eigene Datei, damit RedLexisGraph.tsx schlank bleibt (REGEL 10). */
 
 /* Gold-Graphit-Palette (RED Visual Standard) — bewusst kein Neon. */
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const ZIEGEL = "#b5675f";
 const GRUEN = "#3fb950";

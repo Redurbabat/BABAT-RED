@@ -68,10 +68,10 @@ export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string)
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🔮 WAS-WÄRE-WENN</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#e0404d" }}>🔮 WAS-WÄRE-WENN</p>
           <h1>Entscheidungs-Simulator</h1>
           <p>Gib eine Entscheidung und ihre Optionen ein. RED vergleicht sie im Kontext deiner Ziele — mit Score und Szenarien. Entscheiden tust du.</p>
         </div>
@@ -157,13 +157,13 @@ export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string)
                     <div key={o.id} style={{ border: `1px solid ${gewaehlt ? "#34d399" : "var(--wow-stroke)"}`, borderRadius: 12, padding: "12px 14px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <strong style={{ flex: 1 }}>{o.text} {empf && <span className="wow-chip active" style={{ fontSize: 11 }}>bester Score</span>}</strong>
-                        <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#c9a76a" }}>{score}</span>
+                        <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#e0404d" }}>{score}</span>
                         <button className={`wow-btn${gewaehlt ? " primary" : ""}`} style={{ padding: "6px 12px" }} onClick={() => update(waehleOption(e.id, o.id))}>
                           {gewaehlt ? "✓ gewählt" : "wählen"}
                         </button>
                       </div>
                       <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.08)", marginTop: 8, overflow: "hidden" }}>
-                        <div style={{ width: `${score}%`, height: "100%", background: "linear-gradient(90deg,#8d6c3c,#c9a76a)" }} />
+                        <div style={{ width: `${score}%`, height: "100%", background: "linear-gradient(90deg,#8f2d38,#e0404d)" }} />
                       </div>
                       {(o.pro.length > 0 || o.contra.length > 0) && (
                         <div style={{ display: "flex", gap: 18, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>

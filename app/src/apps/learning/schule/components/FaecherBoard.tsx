@@ -21,9 +21,9 @@ interface Spalte {
 
 // Schweizer Notenlogik: 4.0 = genügend. Farben aus dem RED-Standard (Ziegel/Gold/Stahl/Grün).
 const SPALTEN: Spalte[] = [
-  { id: "ohne", titel: "Ohne Noten", farbe: "#8d6c3c", test: (s) => s === null },
+  { id: "ohne", titel: "Ohne Noten", farbe: "#8f2d38", test: (s) => s === null },
   { id: "gefahr", titel: "🔴 Gefährdet (< 4.0)", farbe: "#b5675f", test: (s) => s !== null && s < 4 },
-  { id: "grenz", titel: "🟡 Grenzwertig (4.0–4.4)", farbe: "#c9a76a", test: (s) => s !== null && s >= 4 && s < 4.5 },
+  { id: "grenz", titel: "🟡 Grenzwertig (4.0–4.4)", farbe: "#e0404d", test: (s) => s !== null && s >= 4 && s < 4.5 },
   { id: "solide", titel: "🔵 Solide (4.5–5.4)", farbe: "#8fa5ae", test: (s) => s !== null && s >= 4.5 && s < 5.5 },
   { id: "top", titel: "🟢 Top (≥ 5.5)", farbe: "#3fb950", test: (s) => s !== null && s >= 5.5 },
 ];
@@ -111,7 +111,7 @@ export function FaecherBoard({ onOpen }: { onOpen?: (fachId: string) => void } =
                           // 🎯 Für gefährdete Fächer: welche Note bräuchte die nächste Prüfung (Gewicht 1) für eine 6?
                           const noetig = neededGrade(fach, 6, 1);
                           return noetig !== null && noetig <= 6
-                            ? <span> · 🎯 nächste ≥ <b style={{ color: "#c9a76a" }}>{noetig.toFixed(1)}</b> für 6</span>
+                            ? <span> · 🎯 nächste ≥ <b style={{ color: "#e0404d" }}>{noetig.toFixed(1)}</b> für 6</span>
                             : null;
                         })()}
                       </div>

@@ -14,7 +14,7 @@ import {
  * ============================================================ */
 
 const STUFE_FARBE: Record<MasteryStufe, string> = {
-  neu: "#8fa5ae", lernend: "#b5675f", jung: "#c9a76a", reif: "#e2c892", gefestigt: "#3fb950",
+  neu: "#8fa5ae", lernend: "#b5675f", jung: "#e0404d", reif: "#f2a7ab", gefestigt: "#3fb950",
 };
 
 function kurzTag(datum: string): string {
@@ -48,7 +48,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
           <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 2 }}>Deine Erinnerungs-Gesundheit auf einen Blick — abgeleitet aus der FSRS-Schicht.</div>
         </div>
         {pensum > 0 && (
-          <span style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, background: "rgba(201,167,106,0.12)", border: "1px solid var(--border-c)", whiteSpace: "nowrap" }}
+          <span style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, background: "rgba(224,64,77,0.12)", border: "1px solid var(--border-c)", whiteSpace: "nowrap" }}
             title="Empfohlene Karten pro Tag, um die nächsten 7 Tage gleichmäßig abzuarbeiten">
             🎯 {pensum} Karten/Tag
           </span>
@@ -64,7 +64,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
         <div style={{ fontSize: 20, opacity: 0.5 }}>→</div>
         <div>
           <div style={{ fontSize: 11, opacity: 0.6 }}>in {prognose.tage} Tagen ohne Üben</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: prognose.spaeter < 70 ? "#b5675f" : "#c9a76a" }}>{prognose.spaeter}%</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: prognose.spaeter < 70 ? "#b5675f" : "#e0404d" }}>{prognose.spaeter}%</div>
         </div>
         <div style={{ flex: 1, minWidth: 140, fontSize: 11.5, opacity: 0.65 }}>
           {prognose.jetzt - prognose.spaeter >= 10
@@ -85,7 +85,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
               <Tooltip {...chartTooltip} formatter={(v) => [`${v} fällig`, ""]} labelFormatter={(l) => `${l}`} />
               <Bar dataKey="faellig" radius={[3, 3, 0, 0]} isAnimationActive={false}>
                 {workload.map((w, i) => (
-                  <Cell key={i} fill={w.faellig >= workloadMax && workloadMax > 3 ? "#b5675f" : "#c9a76a"} />
+                  <Cell key={i} fill={w.faellig >= workloadMax && workloadMax > 3 ? "#b5675f" : "#e0404d"} />
                 ))}
               </Bar>
             </BarChart>

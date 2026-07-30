@@ -92,7 +92,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
             return (
               <div key={tag} title={`${tag}: ${n}`} style={{
                 flex: 1, height: `${Math.max(4, Math.min(100, (n / max) * 100))}%`,
-                background: n > 0 ? "#c9a76a" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
+                background: n > 0 ? "#e0404d" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
               }} />
             );
           })}
@@ -100,7 +100,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 12.5, flex: 1, minWidth: 200, opacity: 0.85 }}>{coach.grund}</span>
           {coach.empfehlung !== coach.tagesziel && (
-            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#c9a76a" }}
+            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#e0404d" }}
               onClick={() => {
                 update(setzeTagesziel(coach.empfehlung));
                 showToast(`🎯 Tagesziel auf ${coach.empfehlung} angepasst — ${coach.empfehlung > coach.tagesziel ? "mehr Schwung!" : "besser durchzuhalten."}`);
@@ -117,7 +117,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
       const stand = leseAdaptivStand();
       const heuteAngepasst = !!stand && stand.datum === heute && stand.auf < stand.von;
       return (
-        <div className="wow-card" style={{ padding: 12, display: "grid", gap: 6, borderColor: "rgba(201,167,106,0.4)" }} data-e2e="adaptiv-hinweis">
+        <div className="wow-card" style={{ padding: 12, display: "grid", gap: 6, borderColor: "rgba(224,64,77,0.4)" }} data-e2e="adaptiv-hinweis">
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <strong style={{ fontSize: 13 }}>📉 Adaptive Neue-Wörter-Rate</strong>
             <span style={{ fontSize: 11.5, opacity: 0.6 }}>
@@ -125,7 +125,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
             </span>
           </div>
           {heuteAngepasst && stand
-            ? <div style={{ fontSize: 12.5, color: "#c9a76a" }}>🎯 Tagesziel {stand.von} → {stand.auf} — <b>angepasst, weil Quote &lt; 60 %</b>.</div>
+            ? <div style={{ fontSize: 12.5, color: "#e0404d" }}>🎯 Tagesziel {stand.von} → {stand.auf} — <b>angepasst, weil Quote &lt; 60 %</b>.</div>
             : e && e.senken
               ? <div style={{ fontSize: 12.5, opacity: 0.85 }}>Quote unter 60 % — Tagesziel wird auf {e.empfohlen} gesenkt.</div>
               : <div style={{ fontSize: 12.5, opacity: 0.7 }}>{e ? "Quote ≥ 60 % — keine Anpassung nötig. ✓" : "Übe ein paar Tage — dann greift die Anpassung automatisch."}</div>}

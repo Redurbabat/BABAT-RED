@@ -9,7 +9,7 @@ import {
   type Lesezeichen,
 } from "./services/LesezeichenService";
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 let idZaehler = 0;
 function neueId(): string {
@@ -51,7 +51,7 @@ export function RedLesezeichen() {
     width: "100%",
     padding: "8px 10px",
     borderRadius: 8,
-    border: "1px solid rgba(201,167,106,0.28)",
+    border: "1px solid rgba(224,64,77,0.28)",
     background: "rgba(255,255,255,0.04)",
     color: "inherit",
     fontSize: 14,
@@ -172,7 +172,7 @@ export function RedLesezeichen() {
                         fontSize: 11,
                         padding: "1px 8px",
                         borderRadius: 999,
-                        border: "1px solid rgba(201,167,106,0.3)",
+                        border: "1px solid rgba(224,64,77,0.3)",
                         opacity: 0.85,
                       }}
                     >

@@ -130,7 +130,7 @@ export interface DbSammlung<T> {
 
 /* — Palette (Graphit/Gold-Standard, RED Visual Standard §3). Semantische
  * Statusfarben behalten Rot/Amber/Grün; Gold markiert Priorität/Auswahl. — */
-export const DB_GOLD = "#c9a76a";
+export const DB_GOLD = "#e0404d";
 export const DB_STAHL = "#8fa5ae";
 export const DB_GRUEN = "#3fb950";
 export const DB_AMBER = "#d9a441";

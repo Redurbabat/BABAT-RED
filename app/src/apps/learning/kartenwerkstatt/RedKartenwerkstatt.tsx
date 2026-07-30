@@ -77,12 +77,12 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         {(Object.keys(FORMAT_LABEL) as BulkFormat[]).map((k) => (
           <button key={k} className="wow-chip" onClick={() => setFormat(k)} aria-pressed={format === k}
             aria-label={`Format ${FORMAT_LABEL[k]}`}
-            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#c9a76a", color: "#e2c892", fontWeight: 700 } : undefined) }}>
+            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "#f2a7ab", fontWeight: 700 } : undefined) }}>
             {FORMAT_LABEL[k]}
           </button>
         ))}
         {format === "auto" && !!text.trim() && (
-          <span style={{ fontSize: 11, color: "#c9a76a" }} aria-live="polite">erkannt: {ERKANNT_LABEL[erkannt]}</span>
+          <span style={{ fontSize: 11, color: "#e0404d" }} aria-live="polite">erkannt: {ERKANNT_LABEL[erkannt]}</span>
         )}
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Bulk-Eingabe"

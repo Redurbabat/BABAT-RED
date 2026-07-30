@@ -21,7 +21,7 @@ import { EigeneWoerter } from "./components/EigeneWoerter";
  * Ergänzt RED Lexis (Kurmancî-Kern bleibt unberührt) um mehrsprachige Inhalte.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 type Unter = "woerter" | "karten" | "quiz" | "spiele" | "eigene" | "themen" | "grammatik" | "verben" | "texte" | "stats";
 

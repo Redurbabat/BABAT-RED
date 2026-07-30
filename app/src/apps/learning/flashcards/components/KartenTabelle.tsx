@@ -18,7 +18,7 @@ import { MassenTagLeiste } from "./MassenTagLeiste";
  * kein Schema-Feld, die SR-Engines (sm2/fsrs) bleiben unangetastet.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 
 type SortFeld = "fach" | "front" | "back" | "tags" | "reife" | "faellig";
@@ -217,7 +217,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
       <Fragment key={rk}>
         <tr
           onClick={() => setOffen(auf ? "" : rk)}
-          style={{ borderBottom: "1px solid var(--border-c)", cursor: "pointer", background: auf ? "rgba(201,167,106,0.06)" : undefined }}
+          style={{ borderBottom: "1px solid var(--border-c)", cursor: "pointer", background: auf ? "rgba(224,64,77,0.06)" : undefined }}
         >
           <td style={zelleStil}>{fachZelle(z)}</td>
           <td style={{ ...zelleStil, fontWeight: 600, maxWidth: 240 }}>{z.emoji ? z.emoji + " " : ""}{kappen(z.front, 72)}</td>

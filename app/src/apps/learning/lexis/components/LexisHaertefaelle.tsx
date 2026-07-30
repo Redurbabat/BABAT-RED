@@ -19,7 +19,7 @@ const BEWERTUNGEN: { b: SrsBewertung; label: string; farbe: string }[] = [
 ];
 
 /** Ziegel für sehr harte, Gold für knifflige Wörter (Gold-Graphit-Palette). */
-const scoreFarbe = (s: number) => (s >= 75 ? "#b5675f" : "#c9a76a");
+const scoreFarbe = (s: number) => (s >= 75 ? "#b5675f" : "#e0404d");
 
 export function LexisHaertefaelle() {
   const [db, update] = useDB();

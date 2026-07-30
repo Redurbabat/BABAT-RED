@@ -70,9 +70,9 @@ export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Dat
   const karten2: WrappedKarte[] = [
     { icon: "🧠", wert: String(notizen), label: "neue Notizen", farbe: "#aa9ab8" },
     { icon: "🎴", wert: String(karten), label: "Karteikarten gesamt", farbe: "#8fa5ae" },
-    { icon: "📚", wert: String(lernTage), label: "Lern-Tage", farbe: "#8d6c3c" },
+    { icon: "📚", wert: String(lernTage), label: "Lern-Tage", farbe: "#8f2d38" },
     { icon: "✅", wert: String(richtig), label: "richtige Antworten", farbe: "#4ade80" },
-    { icon: "🔥", wert: String(gami.streak), label: "Tage Streak (aktuell)", farbe: "#c9a76a" },
+    { icon: "🔥", wert: String(gami.streak), label: "Tage Streak (aktuell)", farbe: "#e0404d" },
     { icon: "⭐", wert: `Lvl ${gami.level}`, label: gami.titel, farbe: "#e8b339" },
     { icon: "✓", wert: String(habitChecks), label: "Gewohnheits-Haken", farbe: "#22c55e" },
     { icon: "💰", wert: `${bilanz >= 0 ? "+" : ""}${bilanz}`, label: "Finanz-Bilanz (CHF)", farbe: bilanz >= 0 ? "#4ade80" : "#f87171" },
@@ -88,7 +88,7 @@ export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Dat
     { icon: "📄", wert: String(dokumente), label: "Dokumente abgelegt", farbe: "#c0b8a4" },
     { icon: "🏁", wert: String(challengeChecks), label: "Challenge-Haken", farbe: "#e8b339" },
     { icon: "📇", wert: String(kontakte), label: "Kontakte", farbe: "#7d6fc9" },
-    { icon: "🎬", wert: String(filmeGesehen), label: "Filme & Serien gesehen", farbe: "#c9a76a" },
+    { icon: "🎬", wert: String(filmeGesehen), label: "Filme & Serien gesehen", farbe: "#e0404d" },
   ];
   return karten2.filter((k) => k.wert !== "0" || k.label.includes("Bilanz"));
 }

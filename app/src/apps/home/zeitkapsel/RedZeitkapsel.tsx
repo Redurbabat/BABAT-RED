@@ -32,14 +32,14 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#e2c892" />
+      <AuroraBackground accent="#f2a7ab" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🕰 ZEITKAPSEL</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#e0404d" }}>🕰 ZEITKAPSEL</p>
           <h1>Eine Botschaft an dein zukünftiges Ich</h1>
           <p>
             Schreib etwas, das du später lesen willst — RED versiegelt es bis zu deinem Datum.
-            {bereit.length > 0 && <> <strong style={{ color: "#c9a76a" }}> {bereit.length} bereit zum Öffnen!</strong></>}
+            {bereit.length > 0 && <> <strong style={{ color: "#e0404d" }}> {bereit.length} bereit zum Öffnen!</strong></>}
           </p>
         </div>
       </section>
@@ -69,7 +69,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
           <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎉 Bereit zum Öffnen · {bereit.length}</h3>
           <div className="wow-grid cols-2 wow-scene">
             {bereit.map((k) => (
-              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#c9a76a" }}>
+              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#e0404d" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 26 }}>🎁</span>
                   <div style={{ flex: 1 }}>

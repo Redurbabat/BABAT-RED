@@ -82,13 +82,13 @@ export function RedConductor({ showToast, onNavigate }: {
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span style={{
                 fontSize: 22, fontWeight: 800, minWidth: 34, textAlign: "center",
-                color: proaktiv.length ? "#c9a76a" : "#8fa5ae",
+                color: proaktiv.length ? "#e0404d" : "#8fa5ae",
               }} data-e2e="denkt-mit-anzahl">{proaktiv.length}</span>
               <div>
                 <div style={{ fontWeight: 700 }}>🤖 RED denkt mit</div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>
                   {proaktiv.length
-                    ? <>proaktive Vorschläge offen — <span style={{ color: "#c9a76a" }}>{sichere.length} sicher (Tags)</span>{zuPruefen > 0 && <> · <span style={{ color: "#8fa5ae" }}>{zuPruefen} zum Prüfen (Termine/Ausbauen)</span></>}</>
+                    ? <>proaktive Vorschläge offen — <span style={{ color: "#e0404d" }}>{sichere.length} sicher (Tags)</span>{zuPruefen > 0 && <> · <span style={{ color: "#8fa5ae" }}>{zuPruefen} zum Prüfen (Termine/Ausbauen)</span></>}</>
                     : "aktuell nichts vorzuschlagen — dein Wissen ist gepflegt"}
                 </div>
               </div>

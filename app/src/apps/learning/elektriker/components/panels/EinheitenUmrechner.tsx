@@ -7,8 +7,8 @@ import {
 /* 🔁 Einheiten-Umrechner — UI-Modus der Berechnungen-Ansicht.
  * Reine Ableitung aus Eingabe + Auswahl, kein neuer Speicher. Gold-Graphit-Palette. */
 
-const GOLD = "#c9a76a";
-const CHAMPAGNER = "#e2c892";
+const GOLD = "#e0404d";
+const CHAMPAGNER = "#f2a7ab";
 const STAHL = "#8fa5ae";
 const GRUEN = "#3fb950";
 const ZIEGEL = "#b5675f";

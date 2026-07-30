@@ -10,7 +10,7 @@ import { pomodorosHeute } from "./services/PomodoroService";
  * ✅ RED Fokus — alle offenen Dinge an einem Ort.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const ICON: Record<FokusPunkt["quelle"], string> = { todo: "✅", notiz: "🧠", hausaufgabe: "📚", ziel: "🎯" };
 
 export function RedFokus({ showToast, onNavigate }: {

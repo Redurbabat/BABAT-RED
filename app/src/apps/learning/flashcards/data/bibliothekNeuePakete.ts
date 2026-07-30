@@ -13,7 +13,7 @@ export const NEUE_PAKETE: KartenPaket[] = [
     id: "motoren-antriebe",
     fach: "Motoren & Antriebe",
     ico: "🔄",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Asynchronmotor, Stern-Dreieck, Frequenzumrichter, Motorschutz",
     karten: [
       { f: "Aus welchen zwei Hauptteilen besteht ein Asynchronmotor?", b: "Stator (feststehend, mit Wicklung) und Rotor (drehend, meist Kurzschlussläufer)" },
@@ -94,7 +94,7 @@ export const NEUE_PAKETE: KartenPaket[] = [
     id: "messtechnik-vertiefung",
     fach: "Messtechnik & Prüfen",
     ico: "📏",
-    farbe: "#e2c892",
+    farbe: "#f2a7ab",
     beschreibung: "NIN-Messungen, Isolationsmessung, RCD-Test, Messkategorien",
     karten: [
       { f: "Welche Erstprüfungen verlangt die NIN sinngemäss vor Inbetriebnahme?", b: "Besichtigen, Erproben und MESSEN (u. a. PE-Durchgängigkeit, Isolation, Abschaltbedingungen, RCD)" },
@@ -128,7 +128,7 @@ export const NEUE_PAKETE: KartenPaket[] = [
     id: "recht-alltag-ch",
     fach: "Recht im Alltag (CH)",
     ico: "⚖️",
-    farbe: "#8d6c3c",
+    farbe: "#8f2d38",
     beschreibung: "Verträge, Miete, Arbeit, Betreibung, Versicherungen — ABU-Kernstoff",
     karten: [
       { f: "Welche zwei Gesetzbücher regeln das CH-Privatrecht hauptsächlich?", b: "ZGB (Zivilgesetzbuch) und OR (Obligationenrecht)" },
@@ -206,7 +206,7 @@ export const NEUE_PAKETE: KartenPaket[] = [
     id: "bewerbung-beruf",
     fach: "Bewerbung & Berufsweg",
     ico: "💼",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Dossier, Vorstellungsgespräch, Lohnabrechnung, Weiterbildung EFZ→HFP",
     karten: [
       { f: "Was gehört in ein vollständiges Bewerbungsdossier?", b: "Motivationsschreiben, Lebenslauf, Zeugnisse/Diplome, ggf. Referenzen und Arbeitsproben" },
@@ -274,7 +274,7 @@ export const NEUE_PAKETE: KartenPaket[] = [
     id: "allgemeinwissen-welt",
     fach: "Allgemeinwissen Welt",
     ico: "🌍",
-    farbe: "#e2c892",
+    farbe: "#f2a7ab",
     beschreibung: "Geografie, Organisationen, Erfindungen, Kultur — Quiz-Futter",
     karten: [
       { f: "Wie viele Kontinente gibt es (übliche Zählung)?", b: "7: Europa, Asien, Afrika, Nord-/Südamerika, Australien/Ozeanien, Antarktis" },

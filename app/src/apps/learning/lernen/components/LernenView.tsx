@@ -83,7 +83,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
           <span className="wow-stat-value">{stat.kartenGelernt}/{stat.kartenGesamt}</span>
           <span className="wow-stat-detail">Karten im Training</span>
         </TiltCard>
-        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#c9a76a" } as React.CSSProperties}>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#e0404d" } as React.CSSProperties}>
           <span className="wow-stat-spark" aria-hidden="true">❓</span>
           <span className="wow-stat-value">{stat.quizSchnitt}%</span>
           <span className="wow-stat-detail">Quiz-Schnitt (letzte 10)</span>
@@ -530,7 +530,7 @@ function GamiLeiste({ db }: { db: DB }) {
         </div>
         {/* XP-Balken bis zum nächsten Level */}
         <div style={{ height: 10, background: "var(--panel-2)", borderRadius: 99, overflow: "hidden" }}>
-          <div style={{ height: 10, width: `${g.levelProzent}%`, background: "linear-gradient(90deg,#8fa5ae,#c9a76a)", borderRadius: 99, transition: "width .5s ease" }} />
+          <div style={{ height: 10, width: `${g.levelProzent}%`, background: "linear-gradient(90deg,#8fa5ae,#e0404d)", borderRadius: 99, transition: "width .5s ease" }} />
         </div>
         <div style={{ fontSize: 12, color: "var(--wow-muted, var(--muted-c))", marginTop: 4 }}>
           {g.xpImLevel} / {g.xpProLevel} XP bis Level {g.level + 1} · gesamt {g.xp} XP

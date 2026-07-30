@@ -10,11 +10,11 @@ import type { GraphStil } from "./UniversumGraph";
  *   • einer kleinen Form-Vorschau (schematische Punkte — Vorschau-Hinweis)
  * Rein additiv: der bestehende schnelle Welt-Wechsler bleibt daneben,
  * dieser Hub ist die aufgeräumte Gesamtsicht (Gruppen + Suche).
- * Gold-Graphit-Chrome (Gold #c9a76a, Stahlblau #8fa5ae); die bunten
+ * Gold-Graphit-Chrome (Gold #e0404d, Stahlblau #8fa5ae); die bunten
  * 3D-Knoten der Welten selbst werden NICHT angefasst.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 
 /** Schematische Grundform je Welt — nur für die Mini-Vorschau. */

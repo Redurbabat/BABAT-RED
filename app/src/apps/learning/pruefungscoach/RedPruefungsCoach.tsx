@@ -7,7 +7,7 @@ import { coachPruefungen } from "./PruefungsCoachService";
 import { coachTagesLast, coachProTagBalken, coachBereitschaft, coachAmpelLegende } from "./CoachInsights";
 import type { TabId } from "../../../app/redOsSpaces";
 
-const FARBE = { rot: "#c9a76a", gelb: "#f59f00", gruen: "#37b24d" } as const;
+const FARBE = { rot: "#e0404d", gelb: "#f59f00", gruen: "#37b24d" } as const;
 const SPUR = "rgba(143,165,174,0.16)"; // Stahl-Track für Balken
 
 /* 🧑‍🏫 RED Prüfungs-Coach — Countdown + adaptiver Lernplan je Prüfung. */
@@ -36,12 +36,12 @@ export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => vo
           </button>
           {naechste && (
             <div
-              style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 9, padding: "7px 13px", borderRadius: 999, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)" }}
+              style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 9, padding: "7px 13px", borderRadius: 999, background: "rgba(224,64,77,0.12)", border: "1px solid rgba(224,64,77,0.28)" }}
               aria-label={`Tägliche Lernlast über alle Prüfungen: ${last.proTag} Karten pro Tag. ${last.hinweis}`}
             >
               <span style={{ fontSize: 15 }} aria-hidden="true">⚖️</span>
               <span style={{ fontSize: 12.5, lineHeight: 1.35 }}>
-                <strong style={{ color: "#e2c892" }}>{last.proTag} Karten/Tag</strong>
+                <strong style={{ color: "#f2a7ab" }}>{last.proTag} Karten/Tag</strong>
                 <span style={{ color: "var(--wow-muted)" }}> · {last.hinweis}</span>
               </span>
             </div>
@@ -124,7 +124,7 @@ export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => vo
                   aria-label={`Vorbereitung ${bereit.prozent} Prozent: ${bereit.gelernt} von ${bereit.gesamt} Karten vorausgeplant, ${bereit.offen} fällig`}
                   style={{ height: 7, borderRadius: 6, background: SPUR, overflow: "hidden" }}
                 >
-                  <div style={{ width: `${bereit.prozent}%`, height: "100%", background: bereit.prozent >= 100 ? "#3fb950" : "#c9a76a", borderRadius: 6 }} />
+                  <div style={{ width: `${bereit.prozent}%`, height: "100%", background: bereit.prozent >= 100 ? "#3fb950" : "#e0404d", borderRadius: 6 }} />
                 </div>
               </div>
             )}

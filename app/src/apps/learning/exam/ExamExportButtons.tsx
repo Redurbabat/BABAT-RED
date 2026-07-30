@@ -34,7 +34,7 @@ export function ExamExportButtons({
         Nimm den Pruefungssatz offline mit: Markdown zum Ausdrucken und Lernen, CSV fuer Anki oder Tabellen.
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="wow-btn" onClick={exportMarkdown} aria-label="Fragen als Markdown herunterladen" style={{ borderColor: "#c9a76a" }}>
+        <button className="wow-btn" onClick={exportMarkdown} aria-label="Fragen als Markdown herunterladen" style={{ borderColor: "#e0404d" }}>
           ⬇ Markdown
         </button>
         <button className="wow-btn" onClick={exportCsv} aria-label="Fragen als CSV herunterladen" style={{ borderColor: "#8fa5ae" }}>

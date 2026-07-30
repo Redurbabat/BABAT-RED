@@ -159,7 +159,7 @@ function Pomodoro() {
   };
 
   const aktuell = plan[idx];
-  const farbe = aktuell.art === "arbeit" ? "#c9a76a" : "#8fa5ae";
+  const farbe = aktuell.art === "arbeit" ? "#e0404d" : "#8fa5ae";
 
   return (
     <div className="wow-card" style={{ padding: 20 }}>

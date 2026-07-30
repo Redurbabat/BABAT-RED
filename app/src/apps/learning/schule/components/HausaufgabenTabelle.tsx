@@ -18,7 +18,7 @@ import type { HausaufgabeEintrag } from "../../../../database/schema";
 
 const STATUS_META: Record<HausaufgabeStatus, { label: string; farbe: string }> = {
   ueberfaellig: { label: "Überfällig", farbe: "#b5675f" },
-  heute: { label: "Heute fällig", farbe: "#c9a76a" },
+  heute: { label: "Heute fällig", farbe: "#e0404d" },
   offen: { label: "Offen", farbe: "#8fa5ae" },
   erledigt: { label: "Erledigt", farbe: "#3fb950" },
 };
@@ -145,7 +145,7 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
       {/* Kennzahlen */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {kennKachel(kennzahlen.ueberfaellig, "Überfällig", "#b5675f")}
-        {kennKachel(kennzahlen.heute, "Heute", "#c9a76a")}
+        {kennKachel(kennzahlen.heute, "Heute", "#e0404d")}
         {kennKachel(kennzahlen.offen, "Offen", "#8fa5ae")}
         {kennKachel(kennzahlen.erledigt, "Erledigt", "#3fb950")}
         <div style={{ flex: 1, minWidth: 120, alignSelf: "stretch", display: "flex", flexDirection: "column", justifyContent: "center", gap: 4 }}>

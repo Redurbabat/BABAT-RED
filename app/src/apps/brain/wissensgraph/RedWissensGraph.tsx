@@ -1722,7 +1722,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
@@ -1763,7 +1763,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <div data-e2e="graph-autospar" role="status" style={{
             position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 5,
             padding: "4px 10px", borderRadius: 999, fontSize: 11, fontFamily: "ui-monospace, monospace",
-            background: "rgba(9,11,14,0.85)", color: "#c9a76a", border: "1px solid rgba(201,167,106,0.5)",
+            background: "rgba(9,11,14,0.85)", color: "#e0404d", border: "1px solid rgba(224,64,77,0.5)",
           }} title="Niedrige Bildrate erkannt — Effekt-Dichte automatisch reduziert. Erholt sich die Rate, kehren die Effekte zurück.">
             ⚡ Auto-Sparmodus
           </div>
@@ -1791,7 +1791,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           {wochenKnoten.length > 0 && (
             <button className={`wow-chip${tourAktiv ? " active" : ""}`} aria-pressed={tourAktiv}
               data-e2e="woche-tour" onClick={tourWoche}
-              style={tourAktiv ? { borderColor: "#c9a76a", color: "#e2c892" } : undefined}
+              style={tourAktiv ? { borderColor: "#e0404d", color: "#f2a7ab" } : undefined}
               title={`Kamera-Tour zu den ${wochenKnoten.length} Knoten der letzten 7 Tage`}
               aria-label="Meine Woche — Kamera-Tour der letzten 7 Tage">
               {tourAktiv ? "⏹ Woche" : "🎥 Woche"}

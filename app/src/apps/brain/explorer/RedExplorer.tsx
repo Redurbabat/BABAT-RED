@@ -11,7 +11,7 @@ import { baueUniversum, type UniKnoten } from "../wissensgraph/UniversumGraph";
  * (baueUniversum), rein lesend.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const AUSGEBLENDET = new Set(["zentrum", "hub", "ghost", "tag"]);
 
 export function RedExplorer({ onNavigate }: {

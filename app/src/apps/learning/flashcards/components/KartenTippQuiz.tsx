@@ -18,11 +18,11 @@ import { KartenText } from "./KartenText";
  * Gold-Graphit-Palette, deutsch, Leerzustand, aria-Labels.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const ZIEGEL = "#b5675f";
 const GRUEN = "#3fb950";
-const CHAMPAGNER = "#e2c892";
+const CHAMPAGNER = "#f2a7ab";
 
 const MAX_SESSION = 20;
 

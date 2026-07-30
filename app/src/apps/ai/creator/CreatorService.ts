@@ -21,9 +21,9 @@ export const QUELLEN: WidgetQuelle[] = [
   { id: "streak", label: "Lern-Streak", ico: "🔥", accent: "#f59f00" },
   { id: "bilanz", label: "Monatsbilanz", ico: "💰", accent: "#34d399" },
   { id: "notizen", label: "Notizen im Brain", ico: "🧠", accent: "#aa9ab8" },
-  { id: "termin", label: "Nächster Termin", ico: "📅", accent: "#e2c892" },
-  { id: "gewohnheiten", label: "Gewohnheiten heute", ico: "🏅", accent: "#8d6c3c" },
-  { id: "ziele", label: "Aktive Ziele", ico: "🎯", accent: "#c9a76a" },
+  { id: "termin", label: "Nächster Termin", ico: "📅", accent: "#f2a7ab" },
+  { id: "gewohnheiten", label: "Gewohnheiten heute", ico: "🏅", accent: "#8f2d38" },
+  { id: "ziele", label: "Aktive Ziele", ico: "🎯", accent: "#e0404d" },
 ];
 
 export function widgetWert(db: DB, quelle: string): { value: string; detail: string } {

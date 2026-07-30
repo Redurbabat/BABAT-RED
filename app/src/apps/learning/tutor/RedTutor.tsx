@@ -28,7 +28,7 @@ import {
  * ============================================================ */
 
 const AKZENT = "#8faab5";
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const GRUEN = "#3fb950";
 
 const STATUS_LABEL: Record<LektionStatus | "alle", string> = {
@@ -86,7 +86,7 @@ function FilterChip({ aktiv, label, onClick, ariaLabel }: {
         padding: "5px 11px",
         cursor: "pointer",
         border: `1px solid ${aktiv ? GOLD : "var(--panel-2)"}`,
-        background: aktiv ? "rgba(201,167,106,0.14)" : undefined,
+        background: aktiv ? "rgba(224,64,77,0.14)" : undefined,
         color: aktiv ? GOLD : undefined,
         fontWeight: aktiv ? 700 : 500,
       }}
@@ -124,7 +124,7 @@ function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate
           className="wow-card"
           style={{
             padding: 14, textAlign: "left", display: "flex", alignItems: "center", gap: 12,
-            cursor: "pointer", border: `1px solid ${GOLD}`, background: "rgba(201,167,106,0.08)",
+            cursor: "pointer", border: `1px solid ${GOLD}`, background: "rgba(224,64,77,0.08)",
           }}
         >
           <div style={{ fontSize: 24 }}>{empf.icon}</div>
@@ -269,7 +269,7 @@ function QuizBlock({ lektion, block }: { lektion: Lektion; block: Extract<Lektio
     if (i === block.richtig) update(markiereErledigt(lektion.id, block.id));
   };
   return (
-    <div className="wow-card" style={{ padding: 16, borderLeft: "3px solid #c9a76a" }}>
+    <div className="wow-card" style={{ padding: 16, borderLeft: "3px solid #e0404d" }}>
       <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>❓ Quiz {erledigt ? "· ✓ gelöst" : ""}</div>
       <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{block.frage}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

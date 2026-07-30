@@ -9,7 +9,7 @@ import {
   importierePromptsJson,
 } from "./services/PromptService";
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const LEER = { titel: "", text: "", tagsRoh: "" };
 
 export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {

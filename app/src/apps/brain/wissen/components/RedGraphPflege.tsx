@@ -56,7 +56,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
 
   return (
     <div className="wow-view" style={{ maxWidth: 920, margin: "0 auto" }}>
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Knowledge · Graph-Pflege</p>

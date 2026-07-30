@@ -82,7 +82,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
-      <AuroraBackground accent="#c9a76a" />
+      <AuroraBackground accent="#e0404d" />
       <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🎙 RED Audio-Notiz"
           untertitel="Sprechen oder Audio laden → Text → Notiz. Audio geht NUR an deinen eigenen Whisper-Server."
