@@ -47,7 +47,7 @@ export function WowRow({
 }
 
 /** Glow-Ring (SVG) für Scores — mit weichem Leuchten und Fortschritts-Bogen. */
-export function GlowRing({ value, max = 100, size = 128, color = "#c9a76a", label, sub }: {
+export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", label, sub }: {
   value: number; max?: number; size?: number; color?: string; label?: string; sub?: string;
 }) {
   const reduce = useReducedMotion();

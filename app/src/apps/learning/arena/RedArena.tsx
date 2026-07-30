@@ -351,7 +351,7 @@ export function RedArena({ showToast, onNavigate }: {
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🎮 RED Arena</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#c9a76a", fontWeight: 600 }}>
+              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#e0404d", fontWeight: 600 }}>
                 {rang.emoji} {rang.titel}
               </span>
               {" · "}Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
@@ -393,13 +393,13 @@ export function RedArena({ showToast, onNavigate }: {
                 <div role="progressbar" aria-label={`Rang-Fortschritt: ${rang.titel}`}
                   aria-valuenow={Math.round(rang.fortschritt * 100)} aria-valuemin={0} aria-valuemax={100}
                   style={{ height: 7, borderRadius: 99, background: "rgba(255,255,255,0.10)", overflow: "hidden" }}>
-                  <div style={{ width: `${Math.round(rang.fortschritt * 100)}%`, height: "100%", background: "linear-gradient(90deg,#8d6c3c,#c9a76a)" }} />
+                  <div style={{ width: `${Math.round(rang.fortschritt * 100)}%`, height: "100%", background: "linear-gradient(90deg,#8f2d38,#e0404d)" }} />
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center", marginTop: 12 }}>
                   {abzeichen.map((e) => (
                     <span key={e.text} title={e.erreicht ? `Freigeschaltet: ${e.text}` : `Gesperrt: ${e.text}`}
                       className="wow-chip"
-                      style={{ fontSize: 11.5, opacity: e.erreicht ? 1 : 0.4, color: e.erreicht ? "#e2c892" : undefined, filter: e.erreicht ? undefined : "grayscale(1)" }}>
+                      style={{ fontSize: 11.5, opacity: e.erreicht ? 1 : 0.4, color: e.erreicht ? "#f2a7ab" : undefined, filter: e.erreicht ? undefined : "grayscale(1)" }}>
                       {e.emoji} {e.text}
                     </span>
                   ))}
@@ -428,10 +428,10 @@ export function RedArena({ showToast, onNavigate }: {
               <h2 style={{ margin: "6px 0" }}>Game Over</h2>
               {fazit && (
                 <>
-                  <div aria-label={`Bewertung: ${fazit.sterne} von 5 Sternen`} style={{ fontSize: 20, letterSpacing: 2, color: "#c9a76a" }}>
+                  <div aria-label={`Bewertung: ${fazit.sterne} von 5 Sternen`} style={{ fontSize: 20, letterSpacing: 2, color: "#e0404d" }}>
                     {"★".repeat(fazit.sterne)}<span style={{ color: "rgba(255,255,255,0.22)" }}>{"★".repeat(5 - fazit.sterne)}</span>
                   </div>
-                  <div style={{ fontWeight: 700, color: fazit.rekord ? "#3fb950" : "#e2c892", fontSize: 14 }}>{fazit.note}</div>
+                  <div style={{ fontWeight: 700, color: fazit.rekord ? "#3fb950" : "#f2a7ab", fontSize: 14 }}>{fazit.note}</div>
                 </>
               )}
               <p style={{ opacity: 0.8, fontSize: 15 }}>

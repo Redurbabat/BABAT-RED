@@ -14,7 +14,7 @@ import { ladeCsvHerunter } from "../../../../utils/portabel";
  * Schema-Feld, keine Ziele-Mutation, keine geteilten Dateien.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const GRUEN = "#3fb950";
 
@@ -176,7 +176,7 @@ export function ZieleTabelle() {
       <Fragment key={rk}>
         <tr
           onClick={() => setOffen(auf ? "" : rk)}
-          style={{ borderBottom: "1px solid var(--border-c)", cursor: "pointer", background: auf ? "rgba(201,167,106,0.06)" : undefined }}
+          style={{ borderBottom: "1px solid var(--border-c)", cursor: "pointer", background: auf ? "rgba(224,64,77,0.06)" : undefined }}
         >
           <td style={{ ...zelleStil, fontWeight: 600, maxWidth: 260 }}>{z.status === "erledigt" ? "🏆 " : ""}{kappen(z.txt, 76)}</td>
           <td style={zelleStil}>{z.kat ? <span style={{ background: GOLD, color: "#1a1613", borderRadius: 6, padding: "1px 6px", fontSize: 11, fontWeight: 600 }}>{z.kat}</span> : <span style={{ opacity: 0.4 }}>—</span>}</td>

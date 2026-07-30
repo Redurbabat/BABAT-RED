@@ -6,7 +6,7 @@ import { LexisHaertefaelle } from "./LexisHaertefaelle";
 import { iso as isoLokal } from "../../../../utils/date";
 
 const NIVEAU_FARBE: Record<string, string> = {
-  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#8d6c3c",
+  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#8f2d38",
 };
 
 /** 📊 Statistik-/Fortschritts-Dashboard (Bereich 9 der Nutzer-Vision):

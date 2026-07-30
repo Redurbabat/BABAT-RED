@@ -16,7 +16,7 @@ import {
  * `wendeTagAenderungenAn`. Kein neuer Speicher, keine neue Route.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const GRUEN = "#3fb950";
 

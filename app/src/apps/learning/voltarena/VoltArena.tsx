@@ -26,8 +26,8 @@ const MODUS_ICO: Record<string, string> = { runner: "⚡", boss: "👾", blitz: 
 const MODUS_LABEL: Record<string, string> = { runner: "Volt Runner", boss: "Boss-Rush", blitz: "Blitz-Modus", reaktion: "Reaktion" };
 
 /* Gold-Graphit-Palette (RED Visual Standard) — konsistent mit Reaktion.tsx im selben Modul. */
-const GOLD = "#c9a76a";
-const CHAMPAGNER = "#e2c892";
+const GOLD = "#e0404d";
+const CHAMPAGNER = "#f2a7ab";
 const GRUEN = "#3fb950";
 
 export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
@@ -47,7 +47,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   if (spiel === "boss") {
     return (
       <div className="wow-view">
-        <AuroraBackground accent="#c9a76a" />
+        <AuroraBackground accent="#e0404d" />
         <BossRush showToast={showToast} onZurueck={() => setSpiel("menue")} />
       </div>
     );
@@ -63,7 +63,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   if (spiel === "reaktion") {
     return (
       <div className="wow-view">
-        <AuroraBackground accent="#c9a76a" />
+        <AuroraBackground accent="#e0404d" />
         <Reaktion showToast={showToast} onZurueck={() => setSpiel("menue")} />
       </div>
     );
@@ -121,7 +121,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Überlebens-Blitz: jede Frage hat ihre eigene 5-Sekunden-Uhr. Je schneller die richtige
             Antwort, desto mehr Punkte. Timeout oder Fehler kostet ein Leben — 3 Leben.
           </div>
-          <div style={{ fontSize: 12, color: "#c9a76a", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "#e0404d", marginTop: 6 }}>
             🏆 Bestwert: {leseReaktionBest() || "—"}
           </div>
         </button>

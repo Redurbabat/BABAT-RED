@@ -10,7 +10,7 @@ import { berechneMemoryRank, type RangEintrag } from "./services/MemoryRankServi
  * Zeigt, WELCHE Gedanken dein Denken am stärksten tragen — und warum.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedMemoryRank({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

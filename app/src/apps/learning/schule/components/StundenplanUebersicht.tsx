@@ -30,7 +30,7 @@ export function StundenplanUebersicht() {
             <div style={{ fontSize: 14, color: "var(--muted-c)" }}>Wochenende — keine Lektionen.</div>
           ) : naechste ? (
             <div style={{ fontSize: 15, fontWeight: 700 }}>
-              <span style={{ color: "#c9a76a" }}>{naechste.stunde}. Stunde</span> · {naechste.name}
+              <span style={{ color: "#e0404d" }}>{naechste.stunde}. Stunde</span> · {naechste.name}
               {naechste.raum && <span style={{ color: "var(--muted-c)", fontWeight: 400 }}> · {naechste.raum}</span>}
             </div>
           ) : (
@@ -51,7 +51,7 @@ export function StundenplanUebersicht() {
 
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {wochenstunden.slice(0, 8).map((f) => (
-          <span key={f.name} style={{ fontSize: 12, padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>
+          <span key={f.name} style={{ fontSize: 12, padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>
             {f.name} <strong>×{f.anzahl}</strong>
           </span>
         ))}

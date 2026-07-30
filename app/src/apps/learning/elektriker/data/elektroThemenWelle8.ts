@@ -10,7 +10,7 @@ import type { ElThema, ElUebung } from "./elektrikerData";
 
 export const EL_THEMEN_W8: ElThema[] = [
   {
-    id: "beleuchtung", ico: "💡", titel: "Beleuchtungstechnik", farbe: "#e2c892",
+    id: "beleuchtung", ico: "💡", titel: "Beleuchtungstechnik", farbe: "#f2a7ab",
     erkl: "Die Lichttechnik rechnet mit vier Grundgrössen: Der Lichtstrom Φ (Lumen) ist das gesamte abgegebene Licht, die Lichtstärke I (Candela) das Licht in eine Richtung, die Beleuchtungsstärke E (Lux) das ankommende Licht pro Fläche und die Leuchtdichte das, was das Auge als Helligkeit sieht.",
     formeln: ["E = Φ / A  [lx = lm/m²]", "Lichtausbeute = Φ / P  [lm/W]", "Farbtemperatur in Kelvin [K]"],
     bsp: "Ein LED-Panel mit 4000 lm leuchtet einen Arbeitsplatz von 8 m² gleichmässig aus: E = 4000 / 8 = 500 lx — typischer Richtwert für Büroarbeit (Norm prüfen).",
@@ -38,7 +38,7 @@ export const EL_THEMEN_W8: ElThema[] = [
     uebung: { frage: "Warum sind die Adernpaare im Netzwerkkabel verdrillt?", antworten: ["Damit das Kabel flexibler ist", "Störungen treffen beide Adern gleich und heben sich auf", "Zur besseren Kühlung", "Nur aus Platzgründen"], richtig: 1, erkl: "Die Verdrillung sorgt dafür, dass Störfelder beide Adern gleich treffen — die Differenz bleibt sauber (Gegentaktübertragung)." },
   },
   {
-    id: "elektronik", ico: "🔬", titel: "Elektronik-Grundlagen", farbe: "#8d6c3c",
+    id: "elektronik", ico: "🔬", titel: "Elektronik-Grundlagen", farbe: "#8f2d38",
     erkl: "Halbleiter-Bauteile stecken heute in jeder Installation: Die Diode lässt Strom nur in eine Richtung durch (Ventil), der Gleichrichter macht aus AC DC, der Kondensator glättet, der Transistor schaltet oder verstärkt. Ein Netzteil kombiniert alles: Trafo → Gleichrichter → Glättung → Regler.",
     formeln: ["LED-Vorwiderstand: R = (U − U_F) / I", "Si-Diode: Durchlass ca. 0,7 V", "B2-Brücke: je 2 Dioden pro Halbwelle"],
     bsp: "24-V-Steuerungs-Netzteil: Der Trafo senkt auf Kleinspannung, die B2-Brücke richtet gleich, der Elko glättet die Halbwellen, ein Regler stabilisiert auf 24 V DC.",

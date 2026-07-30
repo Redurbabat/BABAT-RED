@@ -11,9 +11,9 @@ import { sanitizeHtml } from "../../../utils/sanitize";
  * Grundstein für den Digital Twin. Alles lokal aus deinen Notizen abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 const TREND_ICON: Record<Trend, string> = { wachsend: "📈", stabil: "▬", abklingend: "📉" };
-const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#c9a76a" };
+const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#e0404d" };
 
 export function RedKnowledgeDna({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

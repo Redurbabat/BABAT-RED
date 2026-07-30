@@ -25,7 +25,7 @@
   gap: 9px;
   margin-top: 5px;
   padding: 6px 8px;
-  border: 1px dashed rgba(218, 202, 169, 0.12);
+  border: 1px dashed rgba(224, 110, 112, 0.12);
   border-radius: 6px;
   color: #777d79;
   background: rgba(226, 216, 194, 0.018);
@@ -55,7 +55,7 @@
   gap: 4px;
   padding: 2px 4px 9px;
   flex-wrap: wrap;
-  border-bottom: 1px solid rgba(218, 202, 169, 0.06);
+  border-bottom: 1px solid rgba(224, 110, 112, 0.06);
   margin-bottom: 6px;
 }
 
@@ -65,7 +65,7 @@
   height: 30px;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(218, 202, 169, 0.1);
+  border: 1px solid rgba(224, 110, 112, 0.1);
   border-radius: 6px;
   color: #989a95;
   background: rgba(226, 216, 194, 0.025);
@@ -89,8 +89,8 @@
   margin-left: auto;
   padding: 1px 6px;
   border-radius: 999px;
-  color: #e2c892;
-  background: rgba(201, 167, 106, 0.18);
+  color: #f2a7ab;
+  background: rgba(224, 64, 77, 0.18);
   font-size: 9px;
   font-weight: 700;
   line-height: 16px;

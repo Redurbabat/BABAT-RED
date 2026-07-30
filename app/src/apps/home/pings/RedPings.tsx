@@ -15,7 +15,7 @@ import { sammleFokus } from "../../projects/fokus/services/FokusService";
  * fällige Karten & offene Aufgaben. Nichts verlässt das Gerät.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 function setzeAktiv(aktiv: boolean) {
   return (db: DB) => { const r = ros(db); r.pings = { ...(r.pings ?? { aktiv: false }), aktiv }; };

@@ -532,7 +532,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <span><RedDomainIcon domainId={item.id} size={18} /></span>
               <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
               {anz > 0 && (
-                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #c9a76a)", color: "#0a0a0a" }}>{anz}</span>
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #e0404d)", color: "#0a0a0a" }}>{anz}</span>
               )}
             </button>
           );

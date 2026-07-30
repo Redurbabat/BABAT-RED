@@ -257,7 +257,7 @@ function DuellHistorie({ eintraege }: { eintraege: DuellEintrag[] }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
         {eintraege.slice(0, 8).map((e, i) => (
           <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 12, padding: "4px 8px", background: "var(--panel-2)", borderRadius: 8 }}>
-            <span style={{ color: "#c9a76a", fontWeight: 600 }}>{e.sieger ? `🏆 ${e.sieger}` : "🤝 Remis"}</span>
+            <span style={{ color: "#e0404d", fontWeight: 600 }}>{e.sieger ? `🏆 ${e.sieger}` : "🤝 Remis"}</span>
             <span style={{ opacity: 0.75 }}>{e.nameA} {e.a} : {e.b} {e.nameB}</span>
             <span style={{ opacity: 0.5, whiteSpace: "nowrap" }}>{(e.datum || "").slice(0, 10)}</span>
           </div>
@@ -341,10 +341,10 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
         <input aria-label="Name Spieler A" value={nameA} onChange={(e) => setNameA(e.target.value)}
           style={{ flex: 1, minWidth: 120, padding: "5px 8px", borderRadius: 8, fontSize: 12.5, color: "#8fa5ae" }} />
         <input aria-label="Name Spieler B" value={nameB} onChange={(e) => setNameB(e.target.value)}
-          style={{ flex: 1, minWidth: 120, padding: "5px 8px", borderRadius: 8, fontSize: 12.5, color: "#c9a76a" }} />
+          style={{ flex: 1, minWidth: 120, padding: "5px 8px", borderRadius: 8, fontSize: 12.5, color: "#e0404d" }} />
       </div>
       <div style={{ fontSize: 12, opacity: 0.65 }}>
-        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#8fa5ae" : "#c9a76a" }}>{spieler === 0 ? nA : nB}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
+        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#8fa5ae" : "#e0404d" }}>{spieler === 0 ? nA : nB}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
       </div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>

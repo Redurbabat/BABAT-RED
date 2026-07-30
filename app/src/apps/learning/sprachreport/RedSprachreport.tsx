@@ -101,9 +101,9 @@ export function RedSprachreport({ onNavigate }: {
           {kachel("📚", stats.gelernt, "gelernt", "#8fa5ae")}
           {kachel("💪", stats.aktiv, "sitzt gut", "#4ade80")}
           {kachel("⏰", stats.faellig, "fällig", "#e8b339")}
-          {kachel("⭐", stats.favoriten, "Favoriten", "#e2c892")}
-          {kachel("🔥", stats.streak, "Streak", "#c9a76a")}
-          {kachel("✨", stats.xp, "LEXIS-XP", "#8d6c3c")}
+          {kachel("⭐", stats.favoriten, "Favoriten", "#f2a7ab")}
+          {kachel("🔥", stats.streak, "Streak", "#e0404d")}
+          {kachel("✨", stats.xp, "LEXIS-XP", "#8f2d38")}
         </div>
 
         <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
@@ -152,7 +152,7 @@ export function RedSprachreport({ onNavigate }: {
                         title={`${t.kurz}: ${t.anzahl} ${t.anzahl === 1 ? "Bewertung" : "Bewertungen"}`}
                         style={{
                           width: "100%", maxWidth: 26, height: h, borderRadius: 4,
-                          background: t.anzahl === 0 ? "var(--panel-2)" : t.istHeute ? "#c9a76a" : AKZENT,
+                          background: t.anzahl === 0 ? "var(--panel-2)" : t.istHeute ? "#e0404d" : AKZENT,
                           opacity: t.anzahl === 0 ? 0.5 : 1,
                         }}
                       />

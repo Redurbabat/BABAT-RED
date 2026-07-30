@@ -12,7 +12,7 @@ import {
 } from "./services/ChallengeStatistik";
 
 const AKZENT = "#8faab5";
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const GRUEN = "#3fb950";
 const ZIEGEL = "#b5675f";
 
@@ -60,7 +60,7 @@ function TeamKalender({ c }: { c: ChallengeStatus["c"] }) {
   return (
     <div style={{ display: "grid", gap: 3, marginTop: 8 }} data-e2e="team-kalender" aria-label="Gemeinsamer 14-Tage-Kalender">
       {zeile(c.team.nameA, c.checks, "#8faab5")}
-      {zeile(c.team.nameB, c.team.checksB, "#c9a76a")}
+      {zeile(c.team.nameB, c.team.checksB, "#e0404d")}
     </div>
   );
 }

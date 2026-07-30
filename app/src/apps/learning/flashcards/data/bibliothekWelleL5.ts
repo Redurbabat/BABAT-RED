@@ -15,7 +15,7 @@ export const NEUE_PAKETE_L5: KartenPaket[] = [
     id: "arbeitssicherheit-bau",
     fach: "Arbeitssicherheit Baustelle",
     ico: "🦺",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "PSA, Leitern & Gerüste, SUVA-Regeln, Verhalten im Notfall",
     karten: [
       { f: "Wofür steht die Abkürzung PSA?", b: "Persönliche Schutzausrüstung — z. B. Helm, Schutzbrille, Gehörschutz, Sicherheitsschuhe, Handschuhe." },
@@ -88,7 +88,7 @@ export const NEUE_PAKETE_L5: KartenPaket[] = [
     id: "digital-sicherheit",
     fach: "Digitale Sicherheit",
     ico: "🔐",
-    farbe: "#8d6c3c",
+    farbe: "#8f2d38",
     beschreibung: "Passwörter, Phishing, 2FA, Backups und sicheres Verhalten im Netz",
     karten: [
       { f: "Was macht ein starkes Passwort aus?", b: "Lang (12+ Zeichen), einzigartig pro Dienst, nicht erratbar (kein Name/Geburtsdatum) — am besten eine Passphrase aus mehreren Wörtern." },
@@ -122,7 +122,7 @@ export const NEUE_PAKETE_L5: KartenPaket[] = [
     id: "versicherung-vorsorge-ch",
     fach: "Versicherungen & Vorsorge CH",
     ico: "🏦",
-    farbe: "#e2c892",
+    farbe: "#f2a7ab",
     beschreibung: "3-Säulen-System, AHV, BVG, Krankenkasse, Unfallversicherung",
     karten: [
       { f: "Wie heissen die 3 Säulen der Schweizer Altersvorsorge?", b: "1. Säule: staatliche Vorsorge (AHV/IV), 2. Säule: berufliche Vorsorge (BVG/Pensionskasse), 3. Säule: private Vorsorge (3a/3b)." },
@@ -190,7 +190,7 @@ export const NEUE_PAKETE_L5: KartenPaket[] = [
     id: "umwelt-energie",
     fach: "Umwelt & Energie",
     ico: "🌍",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Klima, Energieträger, Effizienz und die CH-Energiezukunft",
     karten: [
       { f: "Was ist der Treibhauseffekt?", b: "Gase wie CO₂ und Methan halten Wärmestrahlung in der Atmosphäre zurück — natürlich lebenswichtig, durch den Menschen aber verstärkt (Erderwärmung)." },

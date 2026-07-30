@@ -18,7 +18,7 @@ import { begruessung } from "./services/MitarbeiterService";
  * Es werden NUR die bereits nicht-privaten Signal-Titel ans Modell gegeben.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedMitarbeiter({ onNavigate }: { onNavigate?: (tab: TabId) => void }) {
   const [db] = useDB();
@@ -81,7 +81,7 @@ export function RedMitarbeiter({ onNavigate }: { onNavigate?: (tab: TabId) => vo
             style={{ fontSize: 12.5, fontWeight: 700 }}>{kiLaeuft ? "🤖 RED denkt nach …" : "🤖 RED nach dem Tag fragen"}</button>
           <div role="status" aria-live="polite">
             {kiText && (
-              <div style={{ marginTop: 10, padding: "10px 12px", borderLeft: `3px solid ${AKZENT}`, background: "rgba(201,167,106,.06)", borderRadius: 6, fontSize: 13.5, lineHeight: 1.5 }}>{kiText}</div>
+              <div style={{ marginTop: 10, padding: "10px 12px", borderLeft: `3px solid ${AKZENT}`, background: "rgba(224,64,77,.06)", borderRadius: 6, fontSize: 13.5, lineHeight: 1.5 }}>{kiText}</div>
             )}
           </div>
         </div>

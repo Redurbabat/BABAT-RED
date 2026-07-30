@@ -41,7 +41,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
             {offen > 0 && <> <strong style={{ color: "#f59f00" }}> {offen} bereit zum Einsammeln!</strong></>}
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-            <span className="wow-chip" style={{ borderColor: "#c9a76a" }}>🔥 {g.streak}-Tage-Streak</span>
+            <span className="wow-chip" style={{ borderColor: "#e0404d" }}>🔥 {g.streak}-Tage-Streak</span>
             <span className="wow-chip" style={{ borderColor: "#8fa5ae" }}>📅 {season.name}: {season.xp} XP</span>
             <span className="wow-chip" style={{ borderColor: "#37b24d" }}>🎖 {abzeichen.filter((b) => b.erreicht).length}/{abzeichen.length} Abzeichen</span>
           </div>
@@ -62,7 +62,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 26 }}>🧭</span>
           <div>
-            <p className="wow-hero-eyebrow" style={{ color: "#c9a76a", margin: 0 }}>ENTDECKUNG DES TAGES</p>
+            <p className="wow-hero-eyebrow" style={{ color: "#e0404d", margin: 0 }}>ENTDECKUNG DES TAGES</p>
             <strong style={{ fontSize: 15 }}>{entdeckungHeute()}</strong>
           </div>
         </div>

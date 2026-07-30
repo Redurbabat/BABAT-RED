@@ -8,7 +8,7 @@ import { coachPruefungen } from "./PruefungsCoachService";
 const JETZT = new Date(2026, 6, 18);
 
 function mkFach(id: string, name: string): Fach {
-  return { id, name, color: "#c9a76a", semesterId: "s1", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 };
+  return { id, name, color: "#e0404d", semesterId: "s1", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 };
 }
 
 function mkPruefung(id: string, fachId: string, titel: string, date: string, gew: number): PruefungEintrag {

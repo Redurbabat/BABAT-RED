@@ -67,7 +67,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
   const [group, setGroup] = useState<AgendaGroup>(() => readPref(GROUP_KEY, ["keine", "tag", "kategorie", "monat"] as const, "keine"));
   const [nurOffen, setNurOffen] = useState(() => { try { return localStorage.getItem("redOs.calendarAgendaNurOffen") === "1"; } catch { return false; } });
 
-  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
   const categoryName = (id: string) => db.kategorien.find((category) => category.id === id)?.name || "Verbunden";
   const isConnected = (id: string) => CONNECTED_PREFIXES.some((prefix) => id.startsWith(prefix));
 

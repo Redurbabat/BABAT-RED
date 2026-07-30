@@ -12,12 +12,12 @@ import { lernMomentum, wochentagVerteilung, besterWochentag } from "./services/L
  * ============================================================ */
 
 const AKZENT = "#8fa5ae";
-const GOLD = "#c9a76a";
-const CHAMP = "#e2c892";
+const GOLD = "#e0404d";
+const CHAMP = "#f2a7ab";
 const GRUEN = "#3fb950";
 const ZIEGEL = "#b5675f";
 const STAHL = "#8fa5ae";
-const HEAT = ["rgba(255,255,255,0.06)", "#3a3222", "#6b5836", "#a8894f", "#e2c892"];
+const HEAT = ["rgba(255,255,255,0.06)", "#3a3222", "#6b5836", "#a8894f", "#f2a7ab"];
 
 export function RedLernlabor({ onNavigate }: {
   showToast: (msg: string) => void;

@@ -18,7 +18,7 @@ import { WASSER_ZIEL_ML } from "../services/GesundheitKonstanten";
  * ============================================================ */
 
 // Gold-Graphit-Palette (RED Visual Standard) — kein Neon.
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
 const GUT = "#3fb950";
 const WARN = "#b5675f";

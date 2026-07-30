@@ -32,7 +32,7 @@
 
 /* 🏠 Glut — warmes Atmen von unten (Home) */
 .red-domatmo-szene.ist-glut {
-  background: radial-gradient(70% 55% at 50% 108%, rgba(201, 167, 106, 0.16), transparent 70%);
+  background: radial-gradient(70% 55% at 50% 108%, rgba(224, 64, 77, 0.16), transparent 70%);
   animation: domatmo-glut 9s ease-in-out infinite alternate;
 }
 @keyframes domatmo-glut { from { opacity: 0.55; } to { opacity: 1; } }

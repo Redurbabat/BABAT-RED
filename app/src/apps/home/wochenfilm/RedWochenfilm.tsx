@@ -23,7 +23,7 @@ export function RedWochenfilm() {
     // Graphit-Hintergrund mit warmem Glow
     g.fillStyle = "#0b0c0e"; g.fillRect(0, 0, W, H);
     const glow = g.createRadialGradient(W / 2, 330, 40, W / 2, 330, 720);
-    glow.addColorStop(0, "rgba(201,167,106,0.16)"); glow.addColorStop(1, "rgba(11,12,14,0)");
+    glow.addColorStop(0, "rgba(224,64,77,0.16)"); glow.addColorStop(1, "rgba(11,12,14,0)");
     g.fillStyle = glow; g.fillRect(0, 0, W, H);
     g.textAlign = "center";
     // Kopf
@@ -31,7 +31,7 @@ export function RedWochenfilm() {
     g.fillText("RED · WOCHENRÜCKBLICK", W / 2, 150);
     g.fillStyle = "#f4f1ea"; g.font = "900 92px system-ui, sans-serif";
     g.fillText("Deine Woche", W / 2, 260);
-    g.fillStyle = "#c9a76a"; g.font = "600 34px system-ui, sans-serif";
+    g.fillStyle = "#e0404d"; g.font = "600 34px system-ui, sans-serif";
     g.fillText(zeitraum, W / 2, 320);
     // Stat-Kacheln (die inhaltlichen Slides ohne Intro/Outro)
     const stats = slides.filter((s) => s.wert && s.eyebrow !== "RED WOCHENRÜCKBLICK");

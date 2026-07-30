@@ -67,7 +67,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       eyebrow="RED SETTINGS"
       title="System Control"
       subtitle="Profil, Darstellung, Datenschutz und Leistung an einem nachvollziehbaren Ort steuern."
-      accent={t.accent || "#c9a76a"}
+      accent={t.accent || "#e0404d"}
       domainId="settings"
       statusText={`${freigabenAktiv} von ${FREIGABEN.length} Freigaben aktiv`}
       onNavigate={(tab) => onNavigate?.(tab as TabId)}
@@ -77,17 +77,17 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
         { label: "Daten & Schutz", tab: "schutz", icon: ShieldCheck },
       ]}
       stats={[
-        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#c9a76a", icon: Palette, tab: "look" },
+        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#e0404d", icon: Palette, tab: "look" },
         { label: "Freigaben", value: `${freigabenAktiv}/${FREIGABEN.length}`, detail: "KI und Automationen", accent: "#34d399", icon: LockKeyhole, tab: "kontrolle" },
         { label: "Backup", value: backupLabel, detail: s.lastBackup ? "lokales Backup vorhanden" : "Backup jetzt einrichten", accent: s.lastBackup ? "#8fa5ae" : "#fbbf24", icon: DatabaseBackup, tab: "schutz" },
       ]}
       modules={[
-        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#c9a76a", icon: Palette },
+        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#e0404d", icon: Palette },
         { label: "System", detail: "Diagnose, Module und Leistung", tab: "system", accent: "#8fa5ae", icon: Gauge },
         { label: "Kontrolle", detail: "Profil und Geräteeinstellungen", tab: "kontrolle", accent: "#fbbf24", icon: SlidersHorizontal },
         { label: "Daten & Schutz", detail: "Freigaben und lokale Sicherheit", tab: "schutz", accent: "#34d399", icon: ShieldCheck },
-        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#8d6c3c", icon: LockKeyhole },
-        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#e2c892", icon: Settings2 },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#8f2d38", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#f2a7ab", icon: Settings2 },
       ]}
     >
 

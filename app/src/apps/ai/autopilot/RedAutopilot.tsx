@@ -100,11 +100,11 @@ function ladeDismiss(): Set<string> {
 }
 
 const VORSCHLAG_AKZENT: Record<RedVorschlag["typ"], string> = {
-  tag: "#c9a76a", // Gold — Übernehmen
+  tag: "#e0404d", // Gold — Übernehmen
   termin: "#8fa5ae", // Stahlblau — Übernehmen
-  todo: "#c9a76a", // Gold — Übernehmen (Aufgabe)
-  verknuepfen: "#e2c892", // Champagner — Übernehmen (Verknüpfung)
-  ausbauen: "#8d6c3c", // Brass — nur Hinweis/Sprung
+  todo: "#e0404d", // Gold — Übernehmen (Aufgabe)
+  verknuepfen: "#f2a7ab", // Champagner — Übernehmen (Verknüpfung)
+  ausbauen: "#8f2d38", // Brass — nur Hinweis/Sprung
 };
 
 function DenktMitSektion({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {

@@ -43,7 +43,7 @@ export function VorlagenLeiste({ categories, today, onAdd, showToast }: Vorlagen
   const [showForm, setShowForm] = useState(false);
   const [entwurf, setEntwurf] = useState<Entwurf>(() => leererEntwurf(fallbackCat));
 
-  const categoryColor = (id: string) => categories.find((category) => category.id === id)?.color || "#c9a76a";
+  const categoryColor = (id: string) => categories.find((category) => category.id === id)?.color || "#e0404d";
   const categoryName = (id: string) => categories.find((category) => category.id === id)?.name || "Ohne Kategorie";
 
   function persist(next: KalenderVorlage[]) {

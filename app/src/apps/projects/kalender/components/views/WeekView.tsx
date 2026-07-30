@@ -15,7 +15,7 @@ interface WeekViewProps {
 export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventClick }: WeekViewProps) {
   const days = weekDays(dateIso, events, holidays);
   const weekdays = wochentagLabels();
-  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
     <div className="calendar-week-scroll">

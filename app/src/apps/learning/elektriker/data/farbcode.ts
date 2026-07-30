@@ -37,7 +37,7 @@ export const FARBEN: FarbMeta[] = [
   { id: "violett", name: "Violett", hex: "#8a5fa8" },
   { id: "grau", name: "Grau", hex: "#8fa5ae" },
   { id: "weiss", name: "Weiss", hex: "#d8dbdf", hell: true },
-  { id: "gold", name: "Gold", hex: "#c9a76a", hell: true },
+  { id: "gold", name: "Gold", hex: "#e0404d", hell: true },
   { id: "silber", name: "Silber", hex: "#b3b8bd", hell: true },
 ];
 

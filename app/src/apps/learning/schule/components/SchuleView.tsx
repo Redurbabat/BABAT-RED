@@ -334,7 +334,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
           </label>
           <label style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 4, flex: "1 1 220px", minWidth: 200 }}>
             Gewicht der nächsten Note: <strong>×{parseFloat(nextWeight) || 1}</strong>
-            <input type="range" min="0.5" max="3" step="0.5" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} aria-label="Gewichtung der nächsten Note" style={{ width: "100%", accentColor: "#c9a76a" }} />
+            <input type="range" min="0.5" max="3" step="0.5" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} aria-label="Gewichtung der nächsten Note" style={{ width: "100%", accentColor: "#e0404d" }} />
           </label>
         </div>
         {wunsch.trim() !== "" && (() => {
@@ -345,7 +345,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
           if (n === null) return null;
           const erreicht = n < 1;
           const unmoeglich = n > 6;
-          const farbe = erreicht ? "#3fb950" : unmoeglich ? "#b5675f" : "#c9a76a";
+          const farbe = erreicht ? "#3fb950" : unmoeglich ? "#b5675f" : "#e0404d";
           return (
             <div data-e2e="ziel-rechner" style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderRadius: 12, background: "var(--panel-2)", borderLeft: `4px solid ${farbe}` }}>
               <div style={{ fontSize: 32, fontWeight: 800, color: farbe, lineHeight: 1, minWidth: 52, textAlign: "center" }} data-e2e="ziel-rechner-note">

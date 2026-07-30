@@ -68,7 +68,7 @@ export function BuecherTabelle({ buecher, onStatusChange, onDelete }: {
   const z: CSSProperties = { padding: "7px 10px", fontSize: 13 };
   const k: CSSProperties = { ...z, cursor: "pointer", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", fontWeight: 700, userSelect: "none" };
 
-  const sterne = (b: Buch) => (b.bew > 0 ? <span style={{ color: "#c9a76a" }}>{"⭐".repeat(b.bew)}</span> : <span style={{ opacity: 0.4 }}>—</span>);
+  const sterne = (b: Buch) => (b.bew > 0 ? <span style={{ color: "#e0404d" }}>{"⭐".repeat(b.bew)}</span> : <span style={{ opacity: 0.4 }}>—</span>);
 
   const zeile = (b: Buch, imGruppe: boolean) => (
     <tr key={b.id} style={{ borderBottom: "1px solid var(--border-c)" }}>
@@ -127,7 +127,7 @@ export function BuecherTabelle({ buecher, onStatusChange, onDelete }: {
             {gruppiert && gruppen
               ? gruppen.map((g) => (
                 <Fragment key={g.status}>
-                  <tr style={{ background: "rgba(201,167,106,0.08)" }}>
+                  <tr style={{ background: "rgba(224,64,77,0.08)" }}>
                     <td colSpan={spalten} style={{ ...z, fontWeight: 700 }}>
                       {STATUS_LABEL[g.status]} <span style={{ opacity: 0.6, fontWeight: 400 }}>· {g.items.length} {g.items.length === 1 ? "Buch" : "Bücher"}</span>
                     </td>

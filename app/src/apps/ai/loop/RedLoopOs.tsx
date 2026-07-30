@@ -24,7 +24,7 @@ import { LoopTracePanel, LoopGovernancePanel, LoopWiederkehrendPanel } from "./c
  * innerhalb von BABAT RED — keine unbeaufsichtigte Autonomie.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 const STATUS_LABEL: Record<LoopAufgabe["status"], string> = {
   offen: "🕓 offen", laufend: "🔄 läuft", warte_gate: "✋ wartet auf dich",

@@ -17,7 +17,7 @@ import { fuehreToolAktionAus, type ToolAktion } from "./services/ToolExecutor";
  * RED-Trust-Verify-Gate angewendet. Nichts passiert automatisch. Gold/Graphit.
  * ============================================================ */
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 type AktionStatus = "offen" | "ok" | "blockiert";
 
@@ -107,7 +107,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
             disabled={!aktiv || laeuft}
             aria-label="Anfrage an die Werkzeug-KI"
             rows={2}
-            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(201,167,106,0.3)", background: "rgba(0,0,0,0.25)", color: "inherit", resize: "vertical", fontSize: 14 }}
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(224,64,77,0.3)", background: "rgba(0,0,0,0.25)", color: "inherit", resize: "vertical", fontSize: 14 }}
           />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button type="button" onClick={vorschlagen} disabled={!aktiv || laeuft || !frage.trim()} style={{ ...knopf, opacity: !aktiv || laeuft || !frage.trim() ? 0.5 : 1 }}>
@@ -203,17 +203,17 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
 }
 
 const karte: React.CSSProperties = {
-  background: "rgba(20,20,22,0.55)", border: "1px solid rgba(201,167,106,0.18)",
+  background: "rgba(20,20,22,0.55)", border: "1px solid rgba(224,64,77,0.18)",
   borderRadius: 14, padding: "16px 18px", marginBottom: 14, backdropFilter: "blur(6px)",
 };
 const unterKarte: React.CSSProperties = {
-  background: "rgba(0,0,0,0.22)", border: "1px solid rgba(201,167,106,0.22)",
+  background: "rgba(0,0,0,0.22)", border: "1px solid rgba(224,64,77,0.22)",
   borderRadius: 10, padding: "10px 12px", marginTop: 8,
 };
 const ueberschrift: React.CSSProperties = { margin: "0 0 12px", fontSize: 15 };
 const knopf: React.CSSProperties = {
   padding: "8px 14px", borderRadius: 9, border: `1px solid ${AKZENT}`,
-  background: "rgba(201,167,106,0.16)", color: "inherit", cursor: "pointer", fontSize: 13.5, fontWeight: 600,
+  background: "rgba(224,64,77,0.16)", color: "inherit", cursor: "pointer", fontSize: 13.5, fontWeight: 600,
 };
 const linkKnopf: React.CSSProperties = {
   background: "none", border: "none", color: AKZENT, cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit",

@@ -32,7 +32,7 @@ export function toggleChecklistItem(eventId: string, itemId: string) {
 export const EVENT_PRIOS: { id: NonNullable<KalenderEvent["prio"]>; label: string; farbe: string }[] = [
   { id: "", label: "—", farbe: "transparent" },
   { id: "hoch", label: "Hoch", farbe: "#b5675f" },
-  { id: "mittel", label: "Mittel", farbe: "#c9a76a" },
+  { id: "mittel", label: "Mittel", farbe: "#e0404d" },
   { id: "niedrig", label: "Niedrig", farbe: "#8fa5ae" },
 ];
 

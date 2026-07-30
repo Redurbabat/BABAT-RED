@@ -14,7 +14,7 @@ import {
   type WatchStatus,
 } from "./services/WatchlistService";
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 type StatusFilter = "alle" | WatchStatus;
 type TypFilter = "alle" | WatchTyp;

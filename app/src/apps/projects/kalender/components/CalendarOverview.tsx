@@ -38,7 +38,7 @@ function addDays(date: string, offset: number): string {
 }
 
 function categoryColor(db: DB, id: string): string {
-  return db.kategorien.find((category) => category.id === id)?.color ?? "#c9a76a";
+  return db.kategorien.find((category) => category.id === id)?.color ?? "#e0404d";
 }
 
 function isUpcoming(event: KalenderEvent, now: Date): boolean {

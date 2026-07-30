@@ -115,13 +115,13 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       stats={[
         { label: "Dokumente", value: `${docs.length}`, detail: "gespeicherte Dateien", accent: "#a3a3a3", icon: FileText, tab: "dokumente" },
         { label: "Getaggt", value: `${tagged}`, detail: "mit Tags organisiert", accent: "#c6c1b7", icon: Tag, tab: "dokumente" },
-        { label: "Speicher", value: `${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`, detail: "lokal erfasst", accent: "#c9a76a", icon: LockKeyhole },
+        { label: "Speicher", value: `${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`, detail: "lokal erfasst", accent: "#e0404d", icon: LockKeyhole },
       ]}
       modules={[
         { label: "Bibliothek", detail: "Dateien ansehen und organisieren", tab: "dokumente", accent: "#a3a3a3", icon: FileText },
         { label: "PDF Lab", detail: "Konvertieren, teilen und prüfen", tab: "pdftools", accent: "#c6c1b7", icon: ScanLine },
         { label: "Datenschutz", detail: "Freigaben und lokale Kontrolle", tab: "datenschutz", accent: "#34d399", icon: ShieldCheck },
-        { label: "Brain Notes", detail: "Dokumentwissen weiterdenken", tab: "wissen", accent: "#c9a76a", icon: BrainCircuit },
+        { label: "Brain Notes", detail: "Dokumentwissen weiterdenken", tab: "wissen", accent: "#e0404d", icon: BrainCircuit },
       ]}
     >
       <WowListe title="Letzte Dokumente" icon={NotebookText} onNavigate={(t) => onNavigate(t as TabId)}
@@ -151,15 +151,15 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       stats={[
         { label: "Aktive Ziele", value: `${activeGoals.length}`, detail: "offene Vorhaben", accent: "#a88b5b", icon: Target, tab: "ziele" },
         { label: "Erledigt", value: `${doneGoals.length}`, detail: "abgeschlossene Ziele", accent: "#34d399", icon: CheckCircle2, tab: "ziele" },
-        { label: "Termine", value: `${upcoming.length}`, detail: "nächste Einträge", accent: "#e2c892", icon: CalendarDays, tab: "kalender" },
+        { label: "Termine", value: `${upcoming.length}`, detail: "nächste Einträge", accent: "#f2a7ab", icon: CalendarDays, tab: "kalender" },
       ]}
       modules={[
         { label: "Ziele", detail: "Fortschritt und Meilensteine", tab: "ziele", accent: "#a88b5b", icon: Goal },
-        { label: "Projektboard", detail: "Vorhaben visuell steuern", tab: "board", accent: "#c9a76a", icon: FolderKanban },
-        { label: "Kalender", detail: "Termine und freie Zeit", tab: "kalender", accent: "#e2c892", icon: CalendarDays },
+        { label: "Projektboard", detail: "Vorhaben visuell steuern", tab: "board", accent: "#e0404d", icon: FolderKanban },
+        { label: "Kalender", detail: "Termine und freie Zeit", tab: "kalender", accent: "#f2a7ab", icon: CalendarDays },
         { label: "Baustelle", detail: "Material und Ausführung", tab: "baustelle", accent: "#fbbf24", icon: BriefcaseBusiness },
         { label: "Fokus", detail: "Deep Work und Pomodoro", tab: "fokus", accent: "#34d399", icon: Target },
-        { label: "Business", detail: "Ideen und nächste Schritte", tab: "business", accent: "#c9a76a", icon: BriefcaseBusiness },
+        { label: "Business", detail: "Ideen und nächste Schritte", tab: "business", accent: "#e0404d", icon: BriefcaseBusiness },
       ]}
     >
       <div className="space-data-grid">
@@ -193,19 +193,19 @@ export function UniverseSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         { label: "Earth", tab: "earth", icon: Map },
       ]}
       stats={[
-        { label: "Knowledge Nodes", value: `${notes}`, detail: "Brain-Notizen im System", accent: "#c9a76a", icon: BrainCircuit, tab: "knowledge" },
+        { label: "Knowledge Nodes", value: `${notes}`, detail: "Brain-Notizen im System", accent: "#e0404d", icon: BrainCircuit, tab: "knowledge" },
         { label: "Aktive Missionen", value: `${goals}`, detail: "offene Ziele", accent: "#fbbf24", icon: Target, tab: "ziele" },
         { label: "Verbundene Daten", value: `${connectedRecords}`, detail: "lokale Datensätze", accent: "#8fa5ae", icon: Network, tab: "verbunden" },
       ]}
       modules={[
-        { label: "Universe", detail: "Interaktive Space-Navigation", tab: "universe", accent: "#c9a76a", icon: Orbit },
+        { label: "Universe", detail: "Interaktive Space-Navigation", tab: "universe", accent: "#e0404d", icon: Orbit },
         { label: "Connected", detail: "Zusammenhänge zwischen Spaces", tab: "verbunden", accent: "#8fa5ae", icon: Network },
-        { label: "Digital Twin", detail: "Persönliches Systemmodell", tab: "digitaltwin", accent: "#e2c892", icon: BrainCircuit },
-        { label: "Space", detail: "Sonnensystem und Missionen", tab: "space", accent: "#c9a76a", icon: Orbit },
+        { label: "Digital Twin", detail: "Persönliches Systemmodell", tab: "digitaltwin", accent: "#f2a7ab", icon: BrainCircuit },
+        { label: "Space", detail: "Sonnensystem und Missionen", tab: "space", accent: "#e0404d", icon: Orbit },
         { label: "Earth", detail: "Globus und reale Orte", tab: "earth", accent: "#34d399", icon: Map },
         { label: "Ocean", detail: "Tiefe, Daten und Entdeckung", tab: "ocean", accent: "#8fa5ae", icon: Waves },
         { label: "Realm", detail: "Eigene Welten strukturieren", tab: "realm", accent: "#fbbf24", icon: Building2 },
-        { label: "RED City", detail: "Systeme als Stadt verstehen", tab: "city", accent: "#c9a76a", icon: Building2 },
+        { label: "RED City", detail: "Systeme als Stadt verstehen", tab: "city", accent: "#e0404d", icon: Building2 },
       ]}
     />
   );
@@ -238,10 +238,10 @@ export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         { label: "RED Code", detail: "Repository und Code-Analyse", tab: "redcode", accent: "#8fa5ae", icon: Code2 },
         { label: "Engineer", detail: "Mechanik und Konstruktion", tab: "engineer", accent: "#fbbf24", icon: Cpu },
         { label: "Electric", detail: "Elektrotechnik-Werkzeuge", tab: "electric", accent: "#34d399", icon: PlugZap },
-        { label: "Robotics", detail: "Robotik und Steuerung", tab: "robotics", accent: "#e2c892", icon: CircuitBoard },
-        { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#c9a76a", icon: House },
+        { label: "Robotics", detail: "Robotik und Steuerung", tab: "robotics", accent: "#f2a7ab", icon: CircuitBoard },
+        { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#e0404d", icon: House },
         { label: "Sidecars", detail: "Lokale Dienste verwalten", tab: "sidecars", accent: "#8fa5ae", icon: RadioTower },
-        { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#c9a76a", icon: Network },
+        { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#e0404d", icon: Network },
       ]}
     />
   );
@@ -259,7 +259,7 @@ export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       eyebrow="RED SETTINGS"
       title="System Control"
       subtitle="Profil, Darstellung, Datenschutz und Leistung als klar getrennte Arbeitsbereiche."
-      accent={db.theme.accent || "#c9a76a"}
+      accent={db.theme.accent || "#e0404d"}
       domainId="settings"
       statusText={backupReady ? "Backup vorhanden" : "Backup prüfen"}
       onNavigate={(tab) => onNavigate(tab as TabId)}
@@ -269,14 +269,14 @@ export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         { label: "Kontrolle", tab: "kontrolle", icon: Settings2 },
       ]}
       stats={[
-        { label: "Profil", value: profileName, detail: db.profil.rolle || "Personal OS", accent: "#c9a76a", icon: UserRound, tab: "kontrolle" },
-        { label: "Darstellung", value: themeMode, detail: `Schrift ${db.settings.fontSize || "mittel"}`, accent: db.theme.accent || "#c9a76a", icon: Palette, tab: "look" },
-        { label: "Backup", value: backupReady ? "Bereit" : "Offen", detail: backupReady ? "lokaler Stand vorhanden" : "noch nicht eingerichtet", accent: backupReady ? "#8fa5ae" : "#c9a76a", icon: DatabaseBackup, tab: "schutz" },
+        { label: "Profil", value: profileName, detail: db.profil.rolle || "Personal OS", accent: "#e0404d", icon: UserRound, tab: "kontrolle" },
+        { label: "Darstellung", value: themeMode, detail: `Schrift ${db.settings.fontSize || "mittel"}`, accent: db.theme.accent || "#e0404d", icon: Palette, tab: "look" },
+        { label: "Backup", value: backupReady ? "Bereit" : "Offen", detail: backupReady ? "lokaler Stand vorhanden" : "noch nicht eingerichtet", accent: backupReady ? "#8fa5ae" : "#e0404d", icon: DatabaseBackup, tab: "schutz" },
       ]}
       modules={[
-        { label: "Look", detail: "Theme, Motion und 3D", tab: "look", accent: db.theme.accent || "#c9a76a", icon: Palette },
+        { label: "Look", detail: "Theme, Motion und 3D", tab: "look", accent: db.theme.accent || "#e0404d", icon: Palette },
         { label: "System", detail: "Status, Leistung und Diagnose", tab: "system", accent: "#8fa5ae", icon: Gauge },
-        { label: "Kontrolle", detail: "Profil, Sprache und Bedienung", tab: "kontrolle", accent: "#c9a76a", icon: Settings2 },
+        { label: "Kontrolle", detail: "Profil, Sprache und Bedienung", tab: "kontrolle", accent: "#e0404d", icon: Settings2 },
         { label: "Daten & Schutz", detail: "Backup, Freigaben und Export", tab: "schutz", accent: "#7fb99b", icon: ShieldCheck },
         { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#9b845d", icon: LockKeyhole },
         { label: "Ecosystem", detail: "Verbundene lokale RED-Dienste", tab: "ecosystem", accent: "#9aa5ad", icon: ScanLine },
@@ -343,7 +343,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
         stats={[
           { label: "Today's Score", value: `${todayScore}`, detail: `Recovery: ${recoveryMode}`, accent: "#a87b72", icon: HeartPulse, tab: "gesundheit" },
           { label: "Hydration", value: `${waterScore}%`, detail: `${waterToday} ml heute`, accent: "#8fa5ae", icon: Droplets, tab: "gesundheit" },
-          { label: "Sleep", value: `${sleepScore}%`, detail: "aktuelles Schlafsignal", accent: "#c9a76a", icon: Moon, tab: "gesundheit" },
+          { label: "Sleep", value: `${sleepScore}%`, detail: "aktuelles Schlafsignal", accent: "#e0404d", icon: Moon, tab: "gesundheit" },
           { label: "Habits", value: `${habitScore}%`, detail: `${offeneHabits.length} heute offen`, accent: "#34d399", icon: Target, tab: "gewohnheiten" },
         ]}
         modules={[
@@ -351,9 +351,9 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
           { label: "Gym", detail: "Training, Übungen und Verlauf", tab: "gym", accent: "#a87b72", icon: Dumbbell },
           { label: "Körperdaten", detail: "Gewicht, Wasser und Blutdruck", tab: "gesundheit", accent: "#8fa5ae", icon: HeartPulse },
           { label: "Anatomie", detail: "Körper und Muskelgruppen erkunden", tab: "anatomy", accent: "#fbbf24", icon: Activity },
-          { label: "Recovery", detail: "Schlaf, Stimmung und Belastung", tab: "tagebuch", accent: "#c9a76a", icon: Moon },
+          { label: "Recovery", detail: "Schlaf, Stimmung und Belastung", tab: "tagebuch", accent: "#e0404d", icon: Moon },
           { label: "Gewohnheiten", detail: "Challenges und tägliche Ziele", tab: "gewohnheiten", accent: "#34d399", icon: Target },
-          { label: "Wohl", detail: "Regeneration und Balance", tab: "wohl", accent: "#e2c892", icon: HeartPulse },
+          { label: "Wohl", detail: "Regeneration und Balance", tab: "wohl", accent: "#f2a7ab", icon: HeartPulse },
         ]}
       >
         <div className="health-os-grid">
@@ -447,8 +447,8 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       ]}
       stats={[
         { label: "Einkaufsliste", value: `${offeneEinkaeufe}`, detail: "offene Artikel", accent: "#fbbf24", icon: ShoppingCart, tab: "einkaufsliste" },
-        { label: "Erinnerungen", value: `${anstehend}`, detail: "anstehend", accent: "#e2c892", icon: Bell, tab: "erinnerungen" },
-        { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#c9a76a", icon: Contact, tab: "kontakte" },
+        { label: "Erinnerungen", value: `${anstehend}`, detail: "anstehend", accent: "#f2a7ab", icon: Bell, tab: "erinnerungen" },
+        { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#e0404d", icon: Contact, tab: "kontakte" },
       ]}
       modules={module.map((item) => ({
         ...item,

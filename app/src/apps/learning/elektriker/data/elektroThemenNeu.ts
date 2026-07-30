@@ -11,7 +11,7 @@ import type { ElThema, ElUebung } from "./elektrikerData";
 
 export const EL_THEMEN_NEU: ElThema[] = [
   {
-    id: "motoren", ico: "🔄", titel: "Motoren & Antriebe", farbe: "#c9a76a",
+    id: "motoren", ico: "🔄", titel: "Motoren & Antriebe", farbe: "#e0404d",
     erkl: "Der Drehstrom-Asynchronmotor ist das Arbeitspferd der Industrie: Drei um 120° versetzte Statorwicklungen erzeugen ein Drehfeld, das den Kurzschlussläufer mitzieht. Der Rotor läuft dabei immer etwas langsamer als das Feld — dieser Unterschied heisst Schlupf.",
     formeln: ["n = (f × 60) / p  [U/min]", "s = (ns − n) / ns", "Stern-Dreieck: I-Anlauf ≈ 1/3"],
     bsp: "Ein Motor mit 2 Polpaaren am 50-Hz-Netz: ns = (50 × 60) / 2 = 1500 U/min. Auf dem Typenschild stehen z. B. 1440 U/min — die Differenz ist der Schlupf.",
@@ -39,7 +39,7 @@ export const EL_THEMEN_NEU: ElThema[] = [
     uebung: { frage: "Welcher Leiter darf NIEMALS unterbrochen (geschaltet/gesichert) werden?", antworten: ["Der Aussenleiter L1", "Der Neutralleiter N", "Der PEN-Leiter", "Die Steuerleitung"], richtig: 2, erkl: "Eine PEN-Unterbrechung verschiebt das Potenzial der Gehäuse — Lebensgefahr. PEN ist immer durchgehend." },
   },
   {
-    id: "messen", ico: "📏", titel: "Messen & Prüfen (NIN)", farbe: "#e2c892",
+    id: "messen", ico: "📏", titel: "Messen & Prüfen (NIN)", farbe: "#f2a7ab",
     erkl: "Vor der Inbetriebnahme verlangt die NIN: Besichtigen, Erproben, Messen. Die Messungen beweisen, dass der Schutz funktioniert: Der Schutzleiter ist durchgängig, die Isolation intakt, die Abschaltung schnell genug und der RCD löst korrekt aus.",
     formeln: ["Isolationsmessung: 500 V DC, ≥ 1 MΩ (NIN-Tabelle prüfen)", "PE-Durchgang: Messstrom ≥ 200 mA (Richtwert)"],
     bsp: "Bei der Schlusskontrolle einer Wohnung misst du an jeder Steckdose PE-Durchgang und Schleifenimpedanz und prüfst den RCD mit Auslösestrom und -zeit. Alle Werte kommen ins Messprotokoll des SiNa.",

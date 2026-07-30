@@ -15,7 +15,7 @@ describe("database store loading", () => {
     legacy.faecher = [{
       id: "fach-1",
       name: "Elektro",
-      color: "#c9a76a",
+      color: "#e0404d",
       semesterId: "semester-1",
       summary: "",
       wunschnote: "6",

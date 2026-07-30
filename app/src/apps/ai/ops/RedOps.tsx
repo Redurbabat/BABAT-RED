@@ -74,13 +74,13 @@ export function RedOps({ showToast, onNavigate }: {
             <Stat label="Diesen Monat" wert={usd(a.monatKosten)} />
             <Stat label="Tokens (Monat)" wert={a.monatTokens.toLocaleString("de-DE")} />
             <Stat label="Aufrufe" wert={String(a.gesamt)} />
-            <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#c9a76a" : "#4ade80"} />
+            <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#e0404d" : "#4ade80"} />
           </div>
           {a.fehlerNachArt.length > 0 && (
             <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="status">
               <span style={{ opacity: 0.55 }}>Fehler nach Art:</span>
               {a.fehlerNachArt.map((f) => (
-                <span key={f.art} style={{ padding: "1px 7px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>
+                <span key={f.art} style={{ padding: "1px 7px", borderRadius: 6, background: "rgba(224,64,77,0.12)", border: "1px solid rgba(224,64,77,0.28)", whiteSpace: "nowrap" }}>
                   {FEHLER_LABEL[f.art] ?? f.art}: {f.anzahl}
                 </span>
               ))}

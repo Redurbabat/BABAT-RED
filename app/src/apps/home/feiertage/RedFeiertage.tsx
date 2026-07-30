@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { feiertage } from "./services/FeiertageService";
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const MONATE = [

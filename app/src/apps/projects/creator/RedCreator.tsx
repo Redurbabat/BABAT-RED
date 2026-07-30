@@ -6,7 +6,7 @@ import {
   fuegeIdeeHinzu, schiebeIdee, setzeIdeeDatum, loescheIdee,
 } from "./services/CreatorService";
 
-const AKZENT = "#c9a76a";
+const AKZENT = "#e0404d";
 
 export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();

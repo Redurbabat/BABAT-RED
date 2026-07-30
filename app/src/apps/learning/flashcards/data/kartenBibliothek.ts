@@ -856,7 +856,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "finanz-abc",
     fach: "Finanz-ABC",
     ico: "💰",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Grundbegriffe rund um Geld, Budget, Zinsen, Sparen und Vorsorge (CH)",
     karten: [
       { f: "Was ist ein Budget?", b: "Ein Plan, der Einnahmen und Ausgaben eines Zeitraums gegenüberstellt." },
@@ -903,7 +903,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "elektro-nin-basics",
     fach: "Elektro NIN",
     ico: "⚡",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Schweizer NIN-Grundlagen: FI/RCD, Querschnitte, Spannungen, Schutzklassen, Aderfarben, Steckdosen, IP",
     karten: [
       { f: "Welcher Bemessungsfehlerstrom des FI/RCD schützt Personen?", b: "30 mA (0,03 A) — Standard für Steckdosen bis 32 A und Feuchträume." },
@@ -952,7 +952,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "deutsch-grammatik",
     fach: "Deutsch",
     ico: "📖",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Deutsche Grammatik und Rechtschreibung: Fälle, das/dass, Zeitformen, Kommaregeln, Rede, Aktiv/Passiv",
     karten: [
       { f: "Wie heissen die vier Fälle?", b: "Nominativ (wer?), Genitiv (wessen?), Dativ (wem?), Akkusativ (wen/was?)." },
@@ -1047,7 +1047,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "physik-grundlagen",
     fach: "Physik",
     ico: "🔬",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Elektrik, Kräfte, Energie, Dichte, Bewegung — physikalische Grundlagen",
     karten: [
       { f: "Wie lautet das Ohmsche Gesetz?", b: "U = R · I (Spannung = Widerstand mal Strom)" },
@@ -1094,7 +1094,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "englisch-a1",
     fach: "Englisch",
     ico: "🇬🇧",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Einstieg A1: Begrüssungen, Zahlen, Wochentage, Grundverben, Farben, Familie",
     karten: [
       { f: "Hallo / Guten Tag", b: "Hello" },
@@ -1119,7 +1119,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "wug-wirtschaft",
     fach: "W&G",
     ico: "📊",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Wirtschaft & Gesellschaft: Markt, BIP, Inflation, Steuern, Lohn, Budget",
     karten: [
       { f: "Was besagt das Gesetz von Angebot und Nachfrage?", b: "Ist das Angebot knapp und die Nachfrage hoch, steigt der Preis; bei Überangebot sinkt er." },
@@ -1167,7 +1167,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "biologie-grundlagen",
     fach: "Biologie",
     ico: "🧬",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Grundlagen: Zelle, Organe, Photosynthese, Blutkreislauf, DNA, Ökosystem",
     karten: [
       { f: "Was ist eine Zelle?", b: "Die kleinste lebende Grundeinheit aller Lebewesen." },
@@ -1237,7 +1237,7 @@ const BASIS_PAKETE: KartenPaket[] = [
     id: "ernaehrung-basics",
     fach: "Ernährung",
     ico: "🥗",
-    farbe: "#c9a76a",
+    farbe: "#e0404d",
     beschreibung: "Gesunde Ernährung — Nährstoffe, Energie und Alltagswissen",
     karten: [
       { f: "Welche drei Hauptnährstoffe (Makronährstoffe) gibt es?", b: "Kohlenhydrate, Fette und Proteine (Eiweiss)." },

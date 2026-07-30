@@ -184,7 +184,7 @@ function ZielCard({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700 }}>
-            {z.kat && <span style={{ background: "#c9a76a", color: "#fff", borderRadius: 6, padding: "1px 6px", fontSize: 11, marginRight: 4 }}>{z.kat}</span>}
+            {z.kat && <span style={{ background: "#e0404d", color: "#fff", borderRadius: 6, padding: "1px 6px", fontSize: 11, marginRight: 4 }}>{z.kat}</span>}
             {z.txt}
           </div>
           {z.frist && (
@@ -215,7 +215,7 @@ function ZielCard({
         <span style={{ fontWeight: 700 }}>{pctVal}%</span>
       </div>
       <div role="progressbar" aria-valuenow={pctVal} aria-valuemin={0} aria-valuemax={100} aria-label="Ziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
-        <div style={{ background: pctVal >= 100 ? "#22c55e" : "#c9a76a", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
+        <div style={{ background: pctVal >= 100 ? "#22c55e" : "#e0404d", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
       </div>
       {(z.milestones ?? []).length > 0 && (
         <div style={{ marginTop: 10 }}>

@@ -4,7 +4,7 @@ import { passphrase, staerke } from "./services/PasswortPrueferService";
 
 const AKZENT = "#7686a2";
 
-const STUFEN_FARBEN = ["#b5675f", "#c0885a", "#c9a76a", "#8fa5ae", "#7fae86"];
+const STUFEN_FARBEN = ["#b5675f", "#c0885a", "#e0404d", "#8fa5ae", "#7fae86"];
 
 export function RedPasswortPruefer() {
   const [pw, setPw] = useState<string>("");

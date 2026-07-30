@@ -20,7 +20,7 @@ const PUNKTE_BASIS = 10;    // Grundpunkte für „richtig"
 const TEMPO_MAX = 15;       // maximaler Tempo-Bonus (bei sofortiger Antwort)
 const START_LEBEN = 3;
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const ZIEGEL = "#b5675f";
 const GRUEN = "#3fb950"; // etabliertes „richtig"-Grün (wie im ganzen OS)
 
@@ -160,7 +160,7 @@ export function Reaktion({ onZurueck, showToast }: { onZurueck: () => void; show
         <button onClick={onZurueck}>← Volt Arena</button>
         <h2 style={{ margin: "10px 0 8px" }}>🎯 Reaktion</h2>
         {phase === "aus" && (
-          <div style={{ padding: 14, borderRadius: 10, background: "rgba(201,167,106,.16)", marginBottom: 10 }} data-e2e="reaktion-ergebnis">
+          <div style={{ padding: 14, borderRadius: 10, background: "rgba(224,64,77,.16)", marginBottom: 10 }} data-e2e="reaktion-ergebnis">
             🏁 Aus! <strong>{punkte} Punkte</strong> · {richtigAnz} richtig / {falschAnz} daneben
           </div>
         )}

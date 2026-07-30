@@ -99,14 +99,14 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
       label: "Knowledge Updates",
       value: `${db.redOs?.notizen?.length ?? 0}`,
       detail: "Notizen im Brain",
-      accent: "#c9a76a",
+      accent: "#e0404d",
       tab: "knowledge" as TabId,
     },
     {
       label: "RED Council Status",
       value: `${AGENTS.length}`,
       detail: "Agenten bereit",
-      accent: "#c9a76a",
+      accent: "#e0404d",
       tab: "council" as TabId,
     },
   ];
@@ -382,8 +382,8 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
         { label: "Heute", detail: "Fällige Karten und Tagesplan", tab: "lernheute", accent: "#8fa5ae", icon: Target },
         { label: "Schule", detail: "Fächer, Noten und Prüfungen", tab: "schule", accent: "#f59f00", icon: GraduationCap },
         { label: "Elektrotechnik", detail: "Formeln, Normen und Simulation", tab: "elektriker", accent: "#3fb950", icon: Zap },
-        { label: "RED Recall", detail: "Wiederholen mit FSRS", tab: "recall", accent: "#c9a76a", icon: RefreshCw },
-        { label: "Lernpfad", detail: "Nächster sinnvoller Schritt", tab: "path", accent: "#e2c892", icon: Route },
+        { label: "RED Recall", detail: "Wiederholen mit FSRS", tab: "recall", accent: "#e0404d", icon: RefreshCw },
+        { label: "Lernpfad", detail: "Nächster sinnvoller Schritt", tab: "path", accent: "#f2a7ab", icon: Route },
         { label: "KI-Tutor", detail: "Erklären, prüfen, verbessern", tab: "tutor", accent: "#8fa5ae", icon: BrainCircuit },
       ]}
     >
@@ -420,7 +420,7 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
         { label: "Finanzen", detail: "Konten, Cashflow und Buchungen", tab: "finanzen", accent: "#34d399", icon: WalletCards },
         { label: "Budget", detail: "Limits und Monatsplanung", tab: "budget", accent: "#fbbf24", icon: CircleDollarSign },
         { label: "Invest AI", detail: "Portfolio und Szenarien", tab: "investai", accent: "#8fa5ae", icon: ChartNoAxesCombined },
-        { label: "Trading Journal", detail: "Entscheidungen nachvollziehen", tab: "tradingjournal", accent: "#e2c892", icon: NotebookTabs },
+        { label: "Trading Journal", detail: "Entscheidungen nachvollziehen", tab: "tradingjournal", accent: "#f2a7ab", icon: NotebookTabs },
       ]}
     >
       <SchnellAusgabe />
@@ -456,8 +456,8 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
       ]}
       modules={[
         { label: "RED AI", detail: "Mit spezialisierten Agenten arbeiten", tab: "redai", accent: "#8fa5ae", icon: MessageSquare },
-        { label: "RED Rat", detail: "Mehrere Perspektiven abgleichen", tab: "rat", accent: "#c9a76a", icon: Network },
-        { label: "RED MAX", detail: "Forschung und autonome Arbeit", tab: "redmax", accent: "#c9a76a", icon: BrainCircuit },
+        { label: "RED Rat", detail: "Mehrere Perspektiven abgleichen", tab: "rat", accent: "#e0404d", icon: Network },
+        { label: "RED MAX", detail: "Forschung und autonome Arbeit", tab: "redmax", accent: "#e0404d", icon: BrainCircuit },
         { label: "Conductor", detail: "Agenten und Aufgaben koordinieren", tab: "conductor", accent: "#fbbf24", icon: Bot },
         { label: "Trust", detail: "Freigaben und Nachvollziehbarkeit", tab: "trust", accent: "#34d399", icon: ShieldCheck },
       ]}

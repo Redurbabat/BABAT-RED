@@ -217,9 +217,9 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       const tw = Math.min(196, ctx.measureText(text).width);
       const bw = tw + 16, bh = 20;
       const bx = cx - bw / 2, by = spitzeY - bh - 6;
-      // Panel: Graphit-Grund + Gold-Kontur (#c9a76a)
+      // Panel: Graphit-Grund + Gold-Kontur (#e0404d)
       ctx.fillStyle = "rgba(9,11,14,0.92)";
-      ctx.strokeStyle = "rgba(201,167,106,0.55)";
+      ctx.strokeStyle = "rgba(224,64,77,0.55)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(bx, by, bw, bh, 7);
@@ -232,8 +232,8 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       ctx.lineTo(cx, by + bh + 6);
       ctx.closePath();
       ctx.fill();
-      // Text: Champagner-Gold (#e2c892)
-      ctx.fillStyle = "#e2c892";
+      // Text: Champagner-Gold (#f2a7ab)
+      ctx.fillStyle = "#f2a7ab";
       ctx.fillText(text, cx, by + 14, tw);
       ctx.restore();
     };
@@ -378,7 +378,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         // Panel: Graphit-Grund + Gold-Kontur
         ctx.globalAlpha = 0.85;
         ctx.fillStyle = "rgba(9,11,14,0.9)";
-        ctx.strokeStyle = "rgba(201,167,106,0.5)"; // Gold #c9a76a
+        ctx.strokeStyle = "rgba(224,64,77,0.5)"; // Gold #e0404d
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(ox, oy, mmW, mmH, 8);
@@ -408,7 +408,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         ctx.stroke();
         // Label
         ctx.globalAlpha = 0.6;
-        ctx.fillStyle = "#c9a76a";
+        ctx.fillStyle = "#e0404d";
         ctx.font = "8px ui-monospace, monospace";
         ctx.textAlign = "left";
         ctx.fillText("MINIKARTE", ox + 6, oy + 11);

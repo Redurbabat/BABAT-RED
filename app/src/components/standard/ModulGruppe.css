@@ -8,7 +8,7 @@
   min-height: 48px;
   align-items: center;
   gap: 11px;
-  border-bottom: 1px solid rgba(218, 202, 169, 0.1);
+  border-bottom: 1px solid rgba(224, 110, 112, 0.1);
 }
 
 .red-module-group-domain-icon {
@@ -51,7 +51,7 @@
   min-width: 0;
   overflow-x: auto;
   padding-bottom: 1px;
-  border-bottom: 1px solid rgba(218, 202, 169, 0.08);
+  border-bottom: 1px solid rgba(224, 110, 112, 0.08);
   scrollbar-width: none;
 }
 
@@ -100,7 +100,7 @@
 
 .red-module-group-tab small {
   padding: 1px 5px;
-  border: 1px solid rgba(218, 202, 169, 0.1);
+  border: 1px solid rgba(224, 110, 112, 0.1);
   border-radius: 5px;
   color: #747b77;
   font-size: 9px;

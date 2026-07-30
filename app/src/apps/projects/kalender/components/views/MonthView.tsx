@@ -16,7 +16,7 @@ interface MonthViewProps {
 export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick }: MonthViewProps) {
   const weeks = monthMatrix(year, month, events, holidays);
   const weekdays = wochentagLabels();
-  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
     <div className="calendar-month-scroll">

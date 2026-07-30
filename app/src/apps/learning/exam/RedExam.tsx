@@ -192,7 +192,7 @@ export function RedExam({
               return (
                 <div key={q.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "5px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
                   <span style={{ opacity: 0.75 }}>{fmtDate(q.datum)}</span>
-                  <span style={{ fontWeight: 700, color: pct >= 70 ? "#3fb950" : pct >= 50 ? "#c9a76a" : "#b5675f" }}>{pct}%</span>
+                  <span style={{ fontWeight: 700, color: pct >= 70 ? "#3fb950" : pct >= 50 ? "#e0404d" : "#b5675f" }}>{pct}%</span>
                 </div>
               );
             })}
@@ -265,7 +265,7 @@ export function RedExam({
               <strong style={{ fontSize: 13.5 }}>🧠 Skill-Bilanz</strong>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
                 {skills.map((s) => {
-                  const farbe = s.schnitt >= 70 ? "#3fb950" : s.schnitt >= 50 ? "#c9a76a" : "#b5675f";
+                  const farbe = s.schnitt >= 70 ? "#3fb950" : s.schnitt >= 50 ? "#e0404d" : "#b5675f";
                   return (
                     <div key={s.skill}>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 3 }}>

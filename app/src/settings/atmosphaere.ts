@@ -26,7 +26,7 @@ export interface Atmosphaere {
 export const ATMOSPHAEREN: Atmosphaere[] = [
   // 🎭 Nutzer-Auftrag 2026-07-20: jeder Bereich fühlt sich wie eine eigene App an —
   // eigene Farbwelt, eigener Hintergrund, eigene Stimmung (Standard).
-  { id: "bereiche", name: "Je Bereich", emoji: "🎭", sub: "Jeder Bereich seine eigene Welt (Standard)", vorschau: "linear-gradient(135deg,#62b6cb,#8b79c9,#c9a76a,#6fa999)" },
+  { id: "bereiche", name: "Je Bereich", emoji: "🎭", sub: "Jeder Bereich seine eigene Welt (Standard)", vorschau: "linear-gradient(135deg,#62b6cb,#8b79c9,#e0404d,#6fa999)" },
   { id: "graphit", name: "Graphit", emoji: "⬛", sub: "Klassisch ruhig — eine Welt für alles", vorschau: "linear-gradient(135deg,#0b0c0c,#141616)" },
   { id: "orchid", name: "Orchid", emoji: "🌸", sub: "Rosa Blütenfeld", vorschau: "linear-gradient(135deg,#2a1622,#a55d86,#e5bddf)" },
   { id: "wine", name: "Wine Ash", emoji: "🍇", sub: "Dunkle Trauben", vorschau: "linear-gradient(135deg,#171114,#4a3340,#7b4a5a)" },
@@ -34,7 +34,7 @@ export const ATMOSPHAEREN: Atmosphaere[] = [
   { id: "cosmic", name: "Cosmic", emoji: "🌌", sub: "Sternenfeld & Nebel", vorschau: "linear-gradient(135deg,#0a0a14,#23212c,#3a3350)" },
   { id: "wald", name: "Wald", emoji: "🌿", sub: "Tiefes Grün", vorschau: "linear-gradient(135deg,#0d1410,#23402c,#5c8a52)" },
   { id: "ozean", name: "Ozean", emoji: "🌊", sub: "Nachtblau", vorschau: "linear-gradient(135deg,#0a1018,#1c3350,#3d6a8a)" },
-  { id: "gold", name: "Wolfram", emoji: "✨", sub: "Graphit mit Gold-Glut", vorschau: "linear-gradient(135deg,#0b0c0c,#2a2318,#c9a76a)" },
+  { id: "gold", name: "Wolfram", emoji: "✨", sub: "Graphit mit Gold-Glut", vorschau: "linear-gradient(135deg,#0b0c0c,#2a2318,#e0404d)" },
 ];
 
 const KEY = "redOs.atmosphaere";

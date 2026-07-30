@@ -45,10 +45,10 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
     { ico: "🎬", eyebrow: "RED WOCHENRÜCKBLICK", titel: "Deine Woche", wert: zeitraum, detail: "Los geht dein Film …", farbe: "#8fa5ae" },
     { ico: "🏆", eyebrow: "LIFE SCORE", titel: "Dein Wochenschnitt", wert: lsAvg !== null ? `${lsAvg}/100` : "—", detail: best ? `Bester Tag: ${best.score} am ${fmtDate(best.datum)}` : "Erfasse Daten, dann füllt sich der Score", farbe: "#37b24d" },
     { ico: "⭐", eyebrow: "MISSIONEN", titel: "Diese Woche gesammelt", wert: `${xpWoche} XP`, detail: `${missionenWoche} Mission${missionenWoche === 1 ? "" : "en"} erledigt`, farbe: "#f59f00" },
-    { ico: "🔥", eyebrow: "STREAK", titel: "Deine Serie", wert: `${g.streak} Tage`, detail: g.streak > 0 ? "Nicht abreißen lassen!" : "Starte heute deine Serie", farbe: "#c9a76a" },
+    { ico: "🔥", eyebrow: "STREAK", titel: "Deine Serie", wert: `${g.streak} Tage`, detail: g.streak > 0 ? "Nicht abreißen lassen!" : "Starte heute deine Serie", farbe: "#e0404d" },
     { ico: "🧠", eyebrow: "SECOND BRAIN", titel: "Am Wissen gearbeitet", wert: `${notizenWoche}`, detail: `${notizenWoche === 1 ? "Notiz" : "Notizen"} bearbeitet · ${notizen.length} im Brain`, farbe: "#aa9ab8" },
     { ico: "🏅", eyebrow: "GEWOHNHEITEN", titel: "Heute erledigt", wert: h.habitsTotal ? `${h.habitsDone}/${h.habitsTotal}` : "—", detail: h.habitsTotal ? "Kleine Schritte, große Wirkung" : "Leg dir eine Gewohnheit an", farbe: "#8fa5ae" },
-    { ico: "🚀", eyebrow: "AUSBLICK", titel: `Weiter so, ${name}`, wert: "", detail: "Nächste Woche wird stark. RED ist dabei.", farbe: "#e2c892" },
+    { ico: "🚀", eyebrow: "AUSBLICK", titel: `Weiter so, ${name}`, wert: "", detail: "Nächste Woche wird stark. RED ist dabei.", farbe: "#f2a7ab" },
   ];
 
   return { zeitraum, slides };

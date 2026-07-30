@@ -19,9 +19,9 @@ import { leseLexis } from "../services/LexisService";
  * aus den srs*-Feldern ABGELEITET). Muster: KartenTabelle/NotenTabelle.
  * ============================================================ */
 
-const GOLD = "#c9a76a";
+const GOLD = "#e0404d";
 const STAHL = "#8fa5ae";
-const BRASS = "#8d6c3c";
+const BRASS = "#8f2d38";
 const GRUEN = "#3fb950";
 
 type Reife = "neu" | "faellig" | "lernend" | "gefestigt";
@@ -181,7 +181,7 @@ export function VokabelTabelle({ sprache, onWortOeffnen }: {
   };
 
   const niveauBadge = (n: string) => (
-    <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: "1px solid var(--border-c)", background: "rgba(201,167,106,0.12)", color: "var(--muted-c)", whiteSpace: "nowrap" }}>{n}</span>
+    <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: "1px solid var(--border-c)", background: "rgba(224,64,77,0.12)", color: "var(--muted-c)", whiteSpace: "nowrap" }}>{n}</span>
   );
 
   const datenZeile = (z: Zeile, gruppe = "") => {
