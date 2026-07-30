@@ -127,7 +127,7 @@
     transition: border-color 0.12s ease, box-shadow 0.12s ease;
   }
   select { cursor: pointer; }
-  input::placeholder, textarea::placeholder { color: #5b606a; }
+  input::placeholder, textarea::placeholder { color: #8a8f94; }
   input:focus, select:focus, textarea:focus {
     border-color: var(--accent-c);
     box-shadow: 0 0 0 3px rgba(224, 64, 77, 0.16);
@@ -3719,7 +3719,7 @@ html {
 .brain-os-command p { max-width: 620px; margin: 0; color: #7e899b; font-size: 12px; line-height: 1.6; }
 .brain-capture { display: grid; grid-template-columns: minmax(0,1fr) 36px; gap: 7px; align-items: center; padding: 6px; border: 1px solid rgba(159,144,244,.22); border-radius: 8px; background: rgba(7,10,19,.8); box-shadow: 0 12px 40px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.03); }
 .brain-capture input { min-width: 0; height: 36px; padding: 0 9px; border: 0; outline: 0; background: transparent; color: #e8e5f4; font-size: 11px; }
-.brain-capture input::placeholder { color: #586376; }
+.brain-capture input::placeholder { color: #838da0; }
 .brain-capture button { width: 34px; height: 34px; border: 1px solid rgba(168,148,255,.36); border-radius: 6px; background: rgba(133,110,242,.16); color: #dcd4ff; font-size: 18px; cursor: pointer; }
 .brain-capture button:disabled { opacity: .35; cursor: default; }
 .brain-os-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border: 1px solid rgba(148,163,184,.11); background: rgba(148,163,184,.08); gap: 1px; }
