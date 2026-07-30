@@ -18,13 +18,13 @@ für neue Deps / große / irreversible Änderungen / echtes Löschen. (4) **Loca
 keine Deps auf Vorrat. (5) Klein & nachvollziehbar committen.
 
 ### 🔴 JETZT (in dieser Reihenfolge)
-- **R1 — Sicherheits-Filter `dompurify`** an allen HTML-Anzeige-Pfaden (`dangerouslySetInnerHTML`, KI-/Import-/Crawler-Inhalt). Echter Security-Gewinn, in den Team-Reports empfohlen. *Entscheidung: freigegeben* — diese eine Dependency ist die Ausnahme wert. **[S]**
+- ✅ **R1 — Sicherheits-Filter `dompurify`** *(erledigt 2026-07-30: war bereits umgesetzt — `app/src/utils/sanitize.ts` + alle `dangerouslySetInnerHTML`-Pfade geprüft; externe/KI-Inhalte laufen durch `sanitizeHtml`, die 2 Aussetzer sind bewusst sicher = selbstgezeichnetes SVG bzw. vorher HTML-escaped).*
 - **R2 — PR #497 mergen** (Hygiene, RED-Akzent, strict TS, Classic entfernt, 1. UI-Test). Fertig & grün, bringt −57 MB Repo + RED-Branding live. **[S]**
 - **R3 — Toten Hell/Dunkel-Schalter entfernen** (er tut nichts; echtes Light-Theme ist R4). Ehrlichkeit vor Schein. **[S]**
 
 ### 🟡 ALS NÄCHSTES
 - **R4 — Echtes Light-Theme** (eigenes Design-Projekt, mit Screenshot-Iteration). Token-Ebene flippt schon korrekt; ~15 hartkodierte Dunkelflächen + Glas-Karten müssen fürs Helle neu gedacht werden. Diagnose liegt vor. **[L]**
-- **R5 — Render-Tests ausbauen** (vitest-`include` um `.test.tsx` erweitern + Tests für die 3–4 größten Views). Erster UI-Test ist gelegt. **[M]**
+- 🟩 **R5 — Render-Tests ausbauen** *(begonnen 2026-07-30: vitest-`include` matcht jetzt `.tsx`; Render-Tests für `RedDomainIcon` + `RedModuleIcon`. Offen: Tests für die 3–4 größten Views mit Store-Mock.)* **[M]**
 - **R6 — Atlas-Lernwelle** (Länder-Statistik, Zeit-Quiz, Ländergrenzen, Hauptstadt-Wetter, Sonnenstand). Braucht 5 `WeltService`-Funktionen → eigene, sorgfältige Welle (Regressionsrisiko). **[M]**
 
 ### 🟢 SPÄTER

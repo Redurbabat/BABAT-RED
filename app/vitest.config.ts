@@ -6,7 +6,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "happy-dom",
-    /* Beide Konventionen: scout legt Tests in __tests__/, welle38 neben den Service. */
-    include: ["src/**/__tests__/**/*.test.ts", "src/**/*.test.ts"],
+    /* Beide Konventionen: scout legt Tests in __tests__/, welle38 neben den Service.
+     * .tsx zusätzlich, damit JSX-Render-Tests für Komponenten möglich sind. */
+    include: ["src/**/__tests__/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
   },
 });
