@@ -24,6 +24,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const [tagsInput, setTagsInput] = useState("");
   const [notizInput, setNotizInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ladeId, setLadeId] = useState<string | null>(null);
   const [sortierung, setSortierung] = useState<"datum" | "name" | "groesse">("datum");
   const [vorschau, setVorschau] = useState<{ name: string; art: "pdf" | "bild" | "text"; url?: string; text?: string } | null>(null);
   const vorschauUrl = useRef<string | null>(null);
@@ -64,13 +65,20 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const oeffnen = async (id: string, name: string, mime: string) => {
     const art = vorschauArt(mime);
     if (art === "download") { herunterladen(id, name); return; }
-    const blob = await getFile(id);
-    if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
-    if (art === "text") {
-      setVorschau({ name, art, text: await blob.text() });
-    } else {
-      vorschauUrl.current = URL.createObjectURL(blob);
-      setVorschau({ name, art, url: vorschauUrl.current });
+    setLadeId(id);
+    try {
+      const blob = await getFile(id);
+      if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
+      if (art === "text") {
+        setVorschau({ name, art, text: await blob.text() });
+      } else {
+        vorschauUrl.current = URL.createObjectURL(blob);
+        setVorschau({ name, art, url: vorschauUrl.current });
+      }
+    } catch {
+      showToast("❌ Öffnen fehlgeschlagen — nochmal versuchen.");
+    } finally {
+      setLadeId(null);
     }
   };
 
@@ -94,14 +102,21 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   }, []);
 
   const herunterladen = async (id: string, name: string) => {
-    const blob = await getFile(id);
-    if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setLadeId(id);
+    try {
+      const blob = await getFile(id);
+      if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      showToast("❌ Download fehlgeschlagen — nochmal versuchen.");
+    } finally {
+      setLadeId(null);
+    }
   };
 
   const loeschen = async (id: string, name: string) => {
@@ -208,8 +223,8 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
                   {d.notiz && <> · {d.notiz}</>}
                 </div>
               </div>
-              <button onClick={() => oeffnen(d.id, d.name, d.mime)}>Öffnen</button>
-              <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen" title="Herunterladen">⬇</button>
+              <button onClick={() => oeffnen(d.id, d.name, d.mime)} disabled={ladeId === d.id} aria-busy={ladeId === d.id}>{ladeId === d.id ? "lädt…" : "Öffnen"}</button>
+              <button onClick={() => herunterladen(d.id, d.name)} disabled={ladeId === d.id} aria-label="Herunterladen" title="Herunterladen">⬇</button>
               <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
