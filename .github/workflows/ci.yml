@@ -40,7 +40,6 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/react/index.html
-          test -f dist/classic.html
           test -f dist/CHANGELOG.md
           test -f dist/_headers
           test -f dist/_redirects

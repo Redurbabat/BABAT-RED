@@ -49,6 +49,12 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   Dateien: `DokumenteService.ts`, `DokumenteView.tsx`, neue Testdatei.
   Verifiziert: tsc/oxlint 0, vitest **2870/2870** (+12), Build, E2E 143/0.
 
+## CI-Fix (2026-07-31, beim Merge-Versuch entdeckt)
+`.github/workflows/ci.yml` prüfte noch `test -f dist/classic.html` — die Classic-App wurde
+aber in PR #497 entfernt. Dadurch war **`main`-CI seit PR #497 rot** (der PR wurde damals rot
+gemergt, `main` ist ungeschützt). Tote Assertion entfernt → CI wieder aussagekräftig. Lokal
+nachgestellt: Build + alle `test -f` grün, `classic.html` korrekt nicht vorhanden.
+
 ## Sichtbare Tabs je Bereich (Stand jetzt)
 home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
 documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
