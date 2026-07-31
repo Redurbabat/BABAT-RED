@@ -380,6 +380,13 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   offerte: () => <RedOfferte />,
   jass: () => <RedJass />,
   kraftrechner: () => <RedKraftrechner />,
+  healthrechner: (c) => (
+    <LernGruppe titel="Rechner & Werte" icon="🧮" ctx={c} merkKey="healthrechner" tabs={[
+      { tab: "kraftrechner", label: "Kraft-Rechner", icon: "🏋️" },
+      { tab: "schlafrechner", label: "Schlafrechner", icon: "🌙" },
+      { tab: "promille", label: "Promille-Rechner", icon: "🍺" },
+    ]} />
+  ),
   geschenke: () => <RedGeschenke />,
   watchlist: () => <RedWatchlist />,
   kino: () => <RedKino />,

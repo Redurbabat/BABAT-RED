@@ -37,14 +37,20 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   Dateien: `redOsSpaces.ts` (TabId + Space), `redOsRouter.ts`, `navigationRegistry.ts`,
   `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E 143/0.
 
+- **W5 Health-Rechner** — `ModulGruppe` „Rechner & Werte" (Kraft-/Schlaf-/Promille-Rechner);
+  die 3 Leaves versteckt. **Health sichtbar 10 → 8.** `intima` unberührt (privat/versteckt).
+  Neuer Tab `healthrechner` → Space `health`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E 143/0.
+
 ## Sichtbare Tabs je Bereich (Stand jetzt)
-home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health **10** ·
-documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → Nur **Health (10)** noch über Ziel.
+home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
+documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
+Konsolidierung (Entrümpeln) ist damit durch. Nächster Hebel = **Tiefe** statt Fokus.
 
 ## Als Nächstes
-W5 — **Health** sichtbar 10 → ~7: die 3 Rechner (Kraft-, Schlaf-, Promille-Rechner) in eine
-`ModulGruppe` „Rechner" bündeln. ⚠️ `intima` NICHT anfassen (privat, ist bereits versteckt).
-Danach W6 — **Documents Tiefe** (dünnster Bereich, echter Ausbau: Volltextsuche/Tags/Leerzustände).
+W6 — **Documents Tiefe**: dünnster Bereich (1k LOC). Echter Ausbau Richtung „beste Datei-App"
+(Volltextsuche über Inhalte/Tags, saubere Leer-/Ladezustände nach REGEL 36.3/4). Additiv,
+nichts entfernen. Erst Modul-Struktur lesen (`apps/documents/`), dann klein & getestet bauen.
 
 ## Wo ich genau stand
 W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
