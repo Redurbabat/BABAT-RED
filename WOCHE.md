@@ -64,11 +64,12 @@ documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Ra
 - **PR #499 GEMERGT** (Nutzer-Freigabe „Merge", Merge-Commit `c222919`) → **`main`-CI wieder GRÜN**
   (war seit PR #497 rot). Enthielt: CI-Fix (`classic.html`), KB-Bug (Speicheranzeige), Universe 7→4,
   Documents-Vorschau, Tag-Wolke, Finance-Tests (+10), Finance-Jahresvergleich-Chart. Cloudflare-Deploy.
-- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`) — 4 additive Wellen:
+- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`) — 5 additive Wellen:
   · Finance **Kategorien-Donut** (Recharts über der interaktiven Liste)
   · **a11y Wissens-Graph** — Knoten per Tastatur/Screenreader
   · Finance **Trading-Journal Equity-Kurve** (Recharts) + `equityKurve()` + erste Journal-Tests
   · **a11y Szene3D** — Hotspot-Chip-Leiste (wirkt auf alle Explorer-Welten)
+  · Documents **Lade-/Fehlerzustände** (pro-Zeile „lädt…" + Retry-Hinweis, REGEL 36.4/5)
   Grün: vitest **2886/2886**, tsc/oxlint 0, Build, E2E 143/0, **sw v84**. Merge nach `main` bleibt beim Nutzer.
 
 ## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
@@ -83,14 +84,15 @@ Bewertungs-Leiste) sind **gestrichen**.
 - ✅ **a11y Wissens-Graph** (GraphView-Knoten per Tastatur — PR #500).
 - ✅ **Trading-Journal Equity-Kurve** (Recharts + Tests — PR #500).
 - ✅ **a11y Szene3D-Hotspots** (Chip-Leiste, alle Explorer-Welten — PR #500).
-1. **Documents-Lade-/Retry-Zustände** für async Datei-Ops (REGEL 36.4/5). **[S]**
-2. **Finance Budget-Prognose** (Run-Rate je Kategorie × Monatstage → Überzugs-Ampel), reine Fn + Test. **[M]**
+- ✅ **Documents Lade-/Fehlerzustände** (pro-Zeile „lädt…" + Retry — PR #500).
+1. **Finance Budget-Prognose** (Run-Rate je Kategorie × Monatstage → Überzugs-Ampel), reine Fn + Test. **[M]**
+2. Weitere Analyse-Funde (14 Punkte): `/tmp/.../tasks/wrzaien23.output`.
 Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-`main`-CI grün. Branch auf `main` (`c222919`) + 4 Wellen (Donut/Graph-a11y/Equity/Szene3D-a11y) →
-**PR #500 offen** (`ac299e1`). Arbeitsbaum sauber, keine halbe Welle offen.
-Nächster Start: nach PR-#500-Merge frisch von `origin/main` branchen, dann Documents-Ladezustände.
+`main`-CI grün. Branch auf `main` (`c222919`) + 5 Wellen (Donut/Graph-a11y/Equity/Szene3D-a11y/Docs-Ladezustände) →
+**PR #500 offen** (`635542f`). Arbeitsbaum sauber, keine halbe Welle offen.
+Nächster Start: nach PR-#500-Merge frisch von `origin/main` branchen, dann Finance-Budget-Prognose.
 
 ---
 # Historie (frühere Läufe)
