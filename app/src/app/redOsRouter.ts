@@ -260,6 +260,7 @@ const VALID_TABS: TabId[] = [
   "toolspiele",
   "projarbeit",
   "healthrechner",
+  "welten3d",
   "planung",
   "vorhaben",
   "arbeitszeit",
