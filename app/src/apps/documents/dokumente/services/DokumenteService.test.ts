@@ -8,6 +8,7 @@ import {
   dokumenteStatistik,
   neueDokumentMeta,
   vorschauArt,
+  tagHaeufigkeit,
 } from "./DokumenteService";
 
 /* Erste Testabdeckung für den DokumenteService (war ungetestet). Deckt die
@@ -75,6 +76,16 @@ describe("DokumenteService", () => {
       expect(s.tagAnzahl).toBe(2);
       expect(s.groesste?.id).toBe("2");
     });
+  });
+
+  it("tagHaeufigkeit: zählt und sortiert (Anzahl desc, dann Name)", () => {
+    const docs = [doc({ tags: ["a", "b"] }), doc({ tags: ["a"] }), doc({ tags: ["c", "a"] })];
+    expect(tagHaeufigkeit(docs)).toEqual([
+      { tag: "a", anzahl: 3 },
+      { tag: "b", anzahl: 1 },
+      { tag: "c", anzahl: 1 },
+    ]);
+    expect(tagHaeufigkeit([])).toEqual([]);
   });
 
   it("vorschauArt: pdf/bild/text/download nach MIME", () => {

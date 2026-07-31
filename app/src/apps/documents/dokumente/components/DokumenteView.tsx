@@ -10,7 +10,7 @@ import {
   addDokument,
   deleteDokument,
   filterDokumente,
-  alleTags,
+  tagHaeufigkeit,
   formatSize,
   parseTags,
   dokumenteStatistik,
@@ -29,8 +29,9 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const vorschauUrl = useRef<string | null>(null);
 
   const docs = db.dokumente || [];
-  const tags = alleTags(docs);
   const stat = dokumenteStatistik(docs);
+  const tagWolke = tagHaeufigkeit(docs);
+  const maxTag = Math.max(1, ...tagWolke.map((t) => t.anzahl));
   const gefiltert = filterDokumente(docs, suche, tagFilter).sort((a, b) =>
     sortierung === "name" ? a.name.localeCompare(b.name)
       : sortierung === "groesse" ? b.size - a.size
@@ -171,15 +172,26 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
           <option value="name">🔤 Name (A–Z)</option>
           <option value="groesse">⬍ Größe (groß zuerst)</option>
         </select>
-        {tags.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTagFilter(tagFilter === t ? null : t)}
-            style={tagFilter === t ? { background: "var(--accent-c)", color: "#fff", borderColor: "transparent" } : undefined}
-          >
-            #{t}
-          </button>
-        ))}
+        {tagWolke.map(({ tag, anzahl }) => {
+          const aktiv = tagFilter === tag;
+          const gewicht = anzahl / maxTag;
+          return (
+            <button
+              key={tag}
+              onClick={() => setTagFilter(aktiv ? null : tag)}
+              aria-pressed={aktiv}
+              title={`${anzahl} Dokument${anzahl === 1 ? "" : "e"}`}
+              style={{
+                fontSize: `${(0.85 + 0.5 * gewicht).toFixed(2)}em`,
+                ...(aktiv
+                  ? { background: "var(--accent-c)", color: "#fff", borderColor: "transparent" }
+                  : { opacity: 0.6 + 0.4 * gewicht }),
+              }}
+            >
+              #{tag} <span style={{ opacity: 0.6, fontSize: "0.8em" }}>{anzahl}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Liste */}

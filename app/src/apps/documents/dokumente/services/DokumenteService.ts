@@ -97,6 +97,15 @@ export function alleTags(docs: DokumentMeta[]): string[] {
   return [...s].sort();
 }
 
+/** Tags mit Häufigkeit, sortiert (Anzahl absteigend, dann Name) — für die Tag-Wolke. */
+export function tagHaeufigkeit(docs: DokumentMeta[]): { tag: string; anzahl: number }[] {
+  const m = new Map<string, number>();
+  docs.forEach((d) => d.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1)));
+  return [...m.entries()]
+    .map(([tag, anzahl]) => ({ tag, anzahl }))
+    .sort((a, b) => b.anzahl - a.anzahl || a.tag.localeCompare(b.tag));
+}
+
 export interface DokumenteStatistik {
   anzahl: number;
   gesamtGroesse: number;
