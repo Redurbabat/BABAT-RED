@@ -70,6 +70,7 @@ documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Ra
   · **Documents-Vorschau**: In-App PDF/Bild/Text-Overlay statt `window.open`; `vorschauArt()` + Test.
   · **Documents Tag-Wolke**: gewichtet nach Häufigkeit + `aria-pressed`; `tagHaeufigkeit()` + Test.
   · **Finance-Tests**: erste Abdeckung fürs Analytik-Herz (FinanzenService + FinanzStatistikService, +10 Tests).
+  · **Finance-Chart**: Jahresvergleich (`FinanzStatistik`) von div-Balken → Recharts-BarChart (REGEL 35).
   Stand: vitest **2882/2882**, tsc/oxlint 0, Build, E2E 143/0, sw v83.
 - **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer → „merge #499".
 
@@ -79,16 +80,16 @@ und übernimmt ihn dort. Alle Learning-Sprachen-Punkte aus dem Plan (Tastatur-Re
 Bewertungs-Leiste) sind **gestrichen**.
 
 ## Als Nächstes — Rest des gerankten Plans (ohne Learning)
-- ✅ **Finance — Tests für Analytik-Kern** (erledigt: FinanzenService + FinanzStatistikService, +10).
-1. **Finance — Charts auf Recharts** (Monatstrend, Jahresvergleich, Kategorien-Donut). Die
-   Datenfunktionen sind jetzt **getestet**; v. a. Render-Arbeit, `chartTheme` existiert, REGEL 35.
-   Ansatzpunkte: `finanzen/components/FinanzMonatsChart.tsx`, `FinanzStatistik.tsx`, `FinanzAnalyse.tsx`. **[M]** ← NÄCHSTES, sichtbar
+- ✅ **Finance — Tests fürs Analytik-Herz** (FinanzenService + FinanzStatistikService, +10).
+- ✅ **Finance — Jahresvergleich auf Recharts** (Monats-Chart war schon Recharts).
+1. **Finance — Kategorien-Donut** (optional, sichtbar): `FinanzAnalyse.tsx` zeigt Kategorien noch als
+   div-Balken (~Zeile 122) → Recharts-PieChart/Donut über die getestete `kategorienAnalyse`. **[M]**
 2. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
 Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-Alle o. g. Wellen + Finance-Tests committet + gepusht (`52964bc`) auf `red-30.07.2026-verbesserung`,
-Arbeitsbaum sauber. Keine halbe Welle offen. Branch enthält den ci.yml-Fix → PR-CI grün.
+Alle o. g. Wellen inkl. Finance-Tests + Jahresvergleich-Chart committet + gepusht (`8ec7818`) auf
+`red-30.07.2026-verbesserung`, Arbeitsbaum sauber. Keine halbe Welle offen. Branch enthält den ci.yml-Fix → PR-CI grün.
 
 ---
 # Historie (frühere Läufe)
