@@ -21,10 +21,17 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   (Dashboard · RED Mitarbeiter · Rückblick · Kompass · Countdowns · Unterhaltung · Unterwegs · Mehr).
   Dateien: `navigationRegistry.ts`, `moduleRegistry.tsx`. Kein neuer Tab → E2E bleibt 143.
   Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E-Smoke 143/0 Exceptions.
+- **W3 Tools-Gruppen** — 3 neue `ModulGruppen`: **🧮 Rechner** (11), **🔤 Text & Code** (8),
+  **🎲 Helfer & Spiele** (8). Die ~27 losen Leaf-Tools auf `versteckt`; bestehende Hubs
+  (Werkstätten · Tech-Labs · Werkzeugkasten · Vernetzt) bleiben. **Tools sichtbar 31 → 7.**
+  Neue Tabs `toolrechner/tooltext/toolspiele` → Space `workshop` (Atmosphäre stimmt).
+  Dateien: `redOsSpaces.ts` (3 TabId + 3 Space-Map), `redOsRouter.ts` (VALID_TABS),
+  `navigationRegistry.ts`, `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E-Smoke grün/0 Exceptions, Screenshot (Rechner-Gruppe) ok.
 
 ## Als Nächstes
-W3 — **Tools** gruppieren: ~30 flache Mini-Rechner/Gadgets in wenige `ModulGruppen` bündeln
-(Rechner · Spiele-Zähler · Elektro/Technik · Code). Tools sichtbar ~32 → ~6.
+W4 — **AI** entdoppeln: Chat/Council/Rat, MAX/RedMAX, Auto/Autopilot/Automationen/Ops/
+Conductor/Loop in wenige echte Gruppen bündeln (Sub-Nav aktuell 6 sichtbar + 16 versteckt).
 
 ## Wo ich genau stand
 W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
