@@ -2,8 +2,10 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { chartAchse, chartGitter, chartTooltip } from "../../../components/standard/chartTheme";
 import {
-  leseTrades, tradePnl, baueJournalStatistik,
+  leseTrades, tradePnl, equityKurve, baueJournalStatistik,
   fuegeTradeHinzu, schliesseTrade, loescheTrade,
 } from "./services/TradingJournalService";
 
@@ -16,6 +18,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
   const [schliessen, setSchliessen] = useState<{ id: string; preis: string; lektion: string } | null>(null);
   const stats = useMemo(() => baueJournalStatistik(db), [db]);
   const trades = leseTrades(db);
+  const equity = equityKurve(trades);
   const chf = (n: number) => n.toLocaleString("de-CH", { maximumFractionDigits: 2 });
 
   return (
@@ -49,6 +52,23 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                 showToast("Trade eröffnet 📓"); setForm(null);
               }}>💾 Eröffnen</button>
               <button className="wow-btn" onClick={() => setForm(null)}>Abbrechen</button>
+            </div>
+          </div>
+        )}
+
+        {equity.length >= 2 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 8 }} data-e2e="equity-curve">
+            <strong style={{ fontSize: 13 }}>📈 Equity-Kurve (kumulierte P&amp;L)</strong>
+            <div style={{ width: "100%", height: 190, marginTop: 10 }}>
+              <ResponsiveContainer>
+                <LineChart data={equity} margin={{ top: 6, right: 8, bottom: 0, left: -6 }}>
+                  <CartesianGrid {...chartGitter} />
+                  <XAxis dataKey="i" {...chartAchse} />
+                  <YAxis {...chartAchse} />
+                  <Tooltip {...chartTooltip} />
+                  <Line type="monotone" dataKey="kumuliert" name="Kumuliert" stroke={AKZENT} strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           </div>
         )}

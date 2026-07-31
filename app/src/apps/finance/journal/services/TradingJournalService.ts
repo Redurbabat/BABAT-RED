@@ -29,6 +29,20 @@ export function tradePnl(t: TradeEintrag): number | null {
   return diff * t.menge;
 }
 
+/** Kumulierte P&L über die geschlossenen Trades (in Einstiegs-Reihenfolge) —
+ * die Equity-Kurve. Offene Trades werden übersprungen. */
+export function equityKurve(trades: TradeEintrag[]): { i: number; kumuliert: number }[] {
+  let summe = 0;
+  const punkte: { i: number; kumuliert: number }[] = [];
+  for (const t of trades) {
+    const pnl = tradePnl(t);
+    if (pnl === null) continue;
+    summe += pnl;
+    punkte.push({ i: punkte.length + 1, kumuliert: Math.round(summe * 100) / 100 });
+  }
+  return punkte;
+}
+
 export interface JournalStatistik {
   gesamt: number;
   offen: number;
