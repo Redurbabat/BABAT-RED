@@ -16,13 +16,18 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   `redOsRouter.ts` (VALID_TABS — der Round-Trip-Test brauchte den neuen Tab), `sw.js` v82.
   Verifiziert: tsc/oxlint 0, vitest **2858/2858**, Build, Struktur-Validator,
   E2E-Smoke **143 Tabs**/0 Exceptions, Screenshot ok.
+- **W2 Home-„Mehr"** — Lesezeichen · Geschenke · Feiertage in die `homemehr`-Gruppe („Mehr")
+  aufgenommen und in der Sub-Nav auf `versteckt`. **Home sichtbar 11 → 8**
+  (Dashboard · RED Mitarbeiter · Rückblick · Kompass · Countdowns · Unterhaltung · Unterwegs · Mehr).
+  Dateien: `navigationRegistry.ts`, `moduleRegistry.tsx`. Kein neuer Tab → E2E bleibt 143.
+  Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E-Smoke 143/0 Exceptions.
 
 ## Als Nächstes
-W2 — Home „Mehr" (`homemehr`-Gruppe) um Lesezeichen · Geschenke · Feiertage erweitern und diese
-in der Sub-Nav verstecken → Home sichtbar 11 → ~8.
+W3 — **Tools** gruppieren: ~30 flache Mini-Rechner/Gadgets in wenige `ModulGruppen` bündeln
+(Rechner · Spiele-Zähler · Elektro/Technik · Code). Tools sichtbar ~32 → ~6.
 
 ## Wo ich genau stand
-W1 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
 
 ---
 # Historie (frühere Läufe)

@@ -621,6 +621,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
   homemehr: (c) => (
     <LernGruppe titel="Mehr" icon="📌" ctx={c} merkKey="homemehr" tabs={[
+      { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
+      { tab: "geschenke", label: "Geschenke", icon: "🎁" },
+      { tab: "feiertage", label: "Feiertage", icon: "📅" },
       { tab: "home", label: "Home klassisch", icon: "🏡" },
       { tab: "pings", label: "Erinnerungen", icon: "🔔" },
       { tab: "neu", label: "Neu", icon: "🆕" },
