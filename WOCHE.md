@@ -1,5 +1,74 @@
 # Dauerlauf — Stand
 
+Zuletzt: 2026-07-31 ~01:00 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v82**
+
+## Auftrag (Nutzer, 2026-07-31)
+„Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
+Bereiche entrümpeln nach **REGEL 36** (max ~4 sichtbare Module + App-Home, Rest als `ModulGruppe`
+gruppiert, **NICHTS gelöscht** — alte Tabs bleiben per Direktlink/Suche/⌘K/Favorit gültig).
+Analyse liegt im Chat (2026-07-31): zu viele/doppelte Tabs, Vorbild = Calendar.
+Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 AI · W5 Brain · W6 Documents-Tiefe.
+
+## Fertig in diesem Lauf
+- **W1 Home-Unterhaltung** — neue `ModulGruppe` „Unterhaltung" (Watchlist · RED Kino · RED Radio ·
+  Musik); die 4 losen Tabs auf `versteckt` gesetzt. Home sichtbar 14 → 11.
+  Dateien: `redOsSpaces.ts` (TabId), `navigationRegistry.ts` (Home), `moduleRegistry.tsx` (Gruppe),
+  `redOsRouter.ts` (VALID_TABS — der Round-Trip-Test brauchte den neuen Tab), `sw.js` v82.
+  Verifiziert: tsc/oxlint 0, vitest **2858/2858**, Build, Struktur-Validator,
+  E2E-Smoke **143 Tabs**/0 Exceptions, Screenshot ok.
+- **W2 Home-„Mehr"** — Lesezeichen · Geschenke · Feiertage in die `homemehr`-Gruppe („Mehr")
+  aufgenommen und in der Sub-Nav auf `versteckt`. **Home sichtbar 11 → 8**
+  (Dashboard · RED Mitarbeiter · Rückblick · Kompass · Countdowns · Unterhaltung · Unterwegs · Mehr).
+  Dateien: `navigationRegistry.ts`, `moduleRegistry.tsx`. Kein neuer Tab → E2E bleibt 143.
+  Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E-Smoke 143/0 Exceptions.
+- **W3 Tools-Gruppen** — 3 neue `ModulGruppen`: **🧮 Rechner** (11), **🔤 Text & Code** (8),
+  **🎲 Helfer & Spiele** (8). Die ~27 losen Leaf-Tools auf `versteckt`; bestehende Hubs
+  (Werkstätten · Tech-Labs · Werkzeugkasten · Vernetzt) bleiben. **Tools sichtbar 31 → 7.**
+  Neue Tabs `toolrechner/tooltext/toolspiele` → Space `workshop` (Atmosphäre stimmt).
+  Dateien: `redOsSpaces.ts` (3 TabId + 3 Space-Map), `redOsRouter.ts` (VALID_TABS),
+  `navigationRegistry.ts`, `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E-Smoke grün/0 Exceptions, Screenshot (Rechner-Gruppe) ok.
+
+- **AI schon konsolidiert** — 4 der 6 sichtbaren AI-Tabs (aichat/aimax/aiauto/aiwerkzeuge) sind
+  bereits `ModulGruppen`; kein Handlungsbedarf. (Ur­sprüngliches „W4 AI" damit erledigt/entfallen.)
+- **W4 Projects-„Arbeit"** — neue `ModulGruppe` „Arbeit" (Arbeitszeit · Checklisten · Offerte ·
+  Datenbank); diese 4 Leaves versteckt. **Projects sichtbar 10 → 7** (Übersicht · Planung ·
+  Vorhaben · Haushalt · Routinen · Arbeit · Board). Neuer Tab `projarbeit` → Space `projects`.
+  Dateien: `redOsSpaces.ts` (TabId + Space), `redOsRouter.ts`, `navigationRegistry.ts`,
+  `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E 143/0.
+
+- **W5 Health-Rechner** — `ModulGruppe` „Rechner & Werte" (Kraft-/Schlaf-/Promille-Rechner);
+  die 3 Leaves versteckt. **Health sichtbar 10 → 8.** `intima` unberührt (privat/versteckt).
+  Neuer Tab `healthrechner` → Space `health`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E 143/0.
+
+- **W6 Documents-Tiefe** — `dokumenteStatistik()` (reine Kennzahlen) + sichtbarer Kennzahlen-
+  Streifen in `DokumenteView` (Dokumente · Speicher · Tags, nur wenn Dateien da → Leerzustand
+  bleibt sauber, REGEL 36.2/3). **Erste Testabdeckung** für den bisher ungetesteten
+  `DokumenteService` (`DokumenteService.test.ts`, 12 Tests: Suche/Filter/Tags/Format/Statistik).
+  Dateien: `DokumenteService.ts`, `DokumenteView.tsx`, neue Testdatei.
+  Verifiziert: tsc/oxlint 0, vitest **2870/2870** (+12), Build, E2E 143/0.
+
+## Sichtbare Tabs je Bereich (Stand jetzt)
+home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
+documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
+
+## Als Nächstes (Ideen-Puffer für die nächste Session)
+- **Documents weiter vertiefen**: echte Volltextsuche über Notiz/Tags im Übersichts-Dashboard,
+  PDF-Vorschau, Tag-Wolke; `papers`/`litmap` sind noch 18-LOC-Stubs → ausbauen oder in
+  `dokumente` zusammenführen.
+- **Finance** (5k LOC, dünn): mehr echte Auswertung (Monats-/Kategorie-Trends via Recharts).
+- **Universe** (7 sichtbar, viel 3D-Deko): 3D-Welten in eine Gruppe „3D-Welten" bündeln
+  (Blackhole/Weltkarte/Satelliten/OpenSea) → sichtbar 7 → ~4.
+- **Menschlich entschieden lassen**: R2 (PR/Merge nach `main`) und R3 (toten Hell/Dunkel-Schalter
+  entfernen = Löschen) bleiben Human-Gate.
+
+## Wo ich genau stand
+W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+
+---
+# Historie (frühere Läufe)
+
 Zuletzt: 2026-07-27 ~01:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v79** — main bis 44cc31114 (L1–L3 live); NUR auf dem Branch: LEXIS-AUFTRAG P0 komplett (5 Bereiche, Heute-Start, Session-Resume, Wortschatz-Check, Foto-Validator). Auftrag: docs/lexis/LEXIS-AUFTRAG.md, Warteschlange LX-P1–P5 in BACKLOG-500. REGEL: keine neuen isolierten Sprachmodule!
 
 ## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)

@@ -380,6 +380,13 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   offerte: () => <RedOfferte />,
   jass: () => <RedJass />,
   kraftrechner: () => <RedKraftrechner />,
+  healthrechner: (c) => (
+    <LernGruppe titel="Rechner & Werte" icon="🧮" ctx={c} merkKey="healthrechner" tabs={[
+      { tab: "kraftrechner", label: "Kraft-Rechner", icon: "🏋️" },
+      { tab: "schlafrechner", label: "Schlafrechner", icon: "🌙" },
+      { tab: "promille", label: "Promille-Rechner", icon: "🍺" },
+    ]} />
+  ),
   geschenke: () => <RedGeschenke />,
   watchlist: () => <RedWatchlist />,
   kino: () => <RedKino />,
@@ -391,6 +398,45 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   litmap: () => <RedLitMap />,
   blackhole: () => <RedBlackhole />,
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
+  toolrechner: (c) => (
+    <LernGruppe titel="Rechner" icon="🧮" ctx={c} merkKey="toolrechner" tabs={[
+      { tab: "rechner", label: "Rechner", icon: "🧮" },
+      { tab: "kopfrechnen", label: "Kopfrechnen", icon: "🧮" },
+      { tab: "bruch", label: "Bruchrechner", icon: "➗" },
+      { tab: "geometrie", label: "Geometrie", icon: "📐" },
+      { tab: "statrechner", label: "Statistik", icon: "📊" },
+      { tab: "umrechner", label: "Umrechner", icon: "📐" },
+      { tab: "zahlen", label: "Zahlen", icon: "🔢" },
+      { tab: "datum", label: "Datum", icon: "📆" },
+      { tab: "koordinaten", label: "Koordinaten", icon: "🗺" },
+      { tab: "massstab", label: "Maßstab & Gefälle", icon: "📏" },
+      { tab: "iban", label: "IBAN-Prüfer", icon: "🔢" },
+    ]} />
+  ),
+  tooltext: (c) => (
+    <LernGruppe titel="Text & Code" icon="🔤" ctx={c} merkKey="tooltext" tabs={[
+      { tab: "texttools", label: "Text-Werkzeuge", icon: "🔤" },
+      { tab: "textbausteine", label: "Textbausteine", icon: "📝" },
+      { tab: "buchstabieren", label: "Buchstabieren", icon: "🔤" },
+      { tab: "codierer", label: "Codierer", icon: "🔡" },
+      { tab: "passwortpruefer", label: "Passwort-Prüfer", icon: "🔐" },
+      { tab: "farben", label: "Farben", icon: "🎨" },
+      { tab: "redcode", label: "RED Code", icon: "🧰" },
+      { tab: "codestudio", label: "Code Studio", icon: "💻" },
+    ]} />
+  ),
+  toolspiele: (c) => (
+    <LernGruppe titel="Helfer & Spiele" icon="🎲" ctx={c} merkKey="toolspiele" tabs={[
+      { tab: "timer", label: "Timer", icon: "⏱" },
+      { tab: "teiler", label: "Kosten-Teiler", icon: "🧾" },
+      { tab: "zufall", label: "Zufall", icon: "🎲" },
+      { tab: "zeitzonen", label: "Zeitzonen", icon: "🌐" },
+      { tab: "metronom", label: "Metronom", icon: "🎼" },
+      { tab: "noten", label: "Noten & Frequenz", icon: "🎵" },
+      { tab: "jass", label: "Jass-Zähler", icon: "🃏" },
+      { tab: "dart", label: "Dart-Zähler", icon: "🎯" },
+    ]} />
+  ),
   iban: () => <RedIban />,
   dart: () => <RedDart />,
   promille: () => <RedPromille />,
@@ -611,8 +657,19 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "atlas", label: "Atlas", icon: "🗺" },
     ]} />
   ),
+  unterhaltung: (c) => (
+    <LernGruppe titel="Unterhaltung" icon="🎬" ctx={c} merkKey="unterhaltung" tabs={[
+      { tab: "watchlist", label: "Watchlist", icon: "🎬" },
+      { tab: "kino", label: "RED Kino", icon: "🎞" },
+      { tab: "radio", label: "RED Radio", icon: "📻" },
+      { tab: "music", label: "Musik", icon: "🎵" },
+    ]} />
+  ),
   homemehr: (c) => (
     <LernGruppe titel="Mehr" icon="📌" ctx={c} merkKey="homemehr" tabs={[
+      { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
+      { tab: "geschenke", label: "Geschenke", icon: "🎁" },
+      { tab: "feiertage", label: "Feiertage", icon: "📅" },
       { tab: "home", label: "Home klassisch", icon: "🏡" },
       { tab: "pings", label: "Erinnerungen", icon: "🔔" },
       { tab: "neu", label: "Neu", icon: "🆕" },
@@ -620,6 +677,14 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 📌 Projects-Gruppen (Phase 2): Übersicht + 4 Gruppen
+  projarbeit: (c) => (
+    <LernGruppe titel="Arbeit" icon="💼" ctx={c} merkKey="projarbeit" tabs={[
+      { tab: "arbeitszeit", label: "Arbeitszeit", icon: "🗓" },
+      { tab: "checklisten", label: "Checklisten", icon: "📋" },
+      { tab: "offerte", label: "Offerte", icon: "🧾" },
+      { tab: "datenbank", label: "Datenbank", icon: "🗃" },
+    ]} />
+  ),
   planung: (c) => (
     <LernGruppe titel="Planung" icon="📅" ctx={c} merkKey="planung" tabs={[
       { tab: "kalender", label: "Kalender", icon: "📅" },
