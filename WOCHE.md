@@ -59,18 +59,32 @@ nachgestellt: Build + alle `test -f` grün, `classic.html` korrekt nicht vorhand
 home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
 documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
 
-## Als Nächstes (Ideen-Puffer für die nächste Session)
-- **Documents weiter vertiefen**: echte Volltextsuche über Notiz/Tags im Übersichts-Dashboard,
-  PDF-Vorschau, Tag-Wolke; `papers`/`litmap` sind noch 18-LOC-Stubs → ausbauen oder in
-  `dokumente` zusammenführen.
-- **Finance** (5k LOC, dünn): mehr echte Auswertung (Monats-/Kategorie-Trends via Recharts).
-- **Universe** (7 sichtbar, viel 3D-Deko): 3D-Welten in eine Gruppe „3D-Welten" bündeln
-  (Blackhole/Weltkarte/Satelliten/OpenSea) → sichtbar 7 → ~4.
-- **Menschlich entschieden lassen**: R2 (PR/Merge nach `main`) und R3 (toten Hell/Dunkel-Schalter
-  entfernen = Löschen) bleiben Human-Gate.
+## Merge-Stand (2026-07-31)
+- **W1–W6 sind auf `main`** — Nutzer hat PR #498 selbst gemergt (Head `e75db0f` → `main` `a36f6d2`),
+  wird über Cloudflare deployt. Nach Deploy: hart neu laden (sw v82).
+- **PR #499** (Branch `red-30.07.2026-verbesserung`) offen, grün, **wartet auf Merge (Human-Gate)**:
+  (a) CI-Fix `dist/classic.html`-Assertion entfernt → macht `main`-CI wieder grün;
+  (b) Documents-Dashboard Speicher-Bug (`51200 KB` → `formatSize`, B/KB/MB). tsc/vitest 2870/2870/Build/E2E 143/0.
+- **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer.
+
+## Als Nächstes — gerankter Plan (Mehr-Agenten-Analyse 2026-07-31, „Tiefe statt Fokus")
+Volltext: `/tmp/.../tasks/wrzaien23.output`. Reihenfolge nach Wert × klein × sicher, alle additiv:
+1. **Learning — Tastatur-Review** (Space/Enter = umdrehen, 1–4 = bewerten). Reiner Helfer
+   `tasteZuBewertung(key)` + Test (REGEL 14), Views hängen nur keydown-Listener an. Anki-Feeling. **[M]**
+2. **Finance — Tests für Analytik-Kern** (parseBetrag CH/DE/US, kategorienAnalyse, monatsTrend,
+   jahresvergleich, budgetUebersicht). Nur 2 Tests im Bereich → Fundament VOR Chart-Wellen. **[M]**
+3. **Finance — Charts auf Recharts** (Monatstrend, Jahresvergleich, Kategorien-Donut; chartTheme
+   existiert, Datenfunktionen existieren → v. a. Render, REGEL 35). **[M]**
+4. **Documents — In-App PDF/Bild-Vorschau** statt `window.open`; Helfer `vorschauArt(mime)` testbar,
+   Blob-URL beim Schließen revoken, keine neue Dep. **[M]**
+5. **Universe — ModulGruppe „3D-Welten"** (welten/naturwelten/… bündeln, sichtbar 7 → ~4). Muster
+   wie Home/Tools, rein additiv. **[M]**
+   Kleine sichere Extras: Learning-Import Dupe-Key (`trim/toLowerCase`) **[S-Bug]**; Documents
+   Tag-Wolke `tagHaeufigkeit()` **[S]**; a11y für GraphView/Szene3D-Hotspots **[S]**.
 
 ## Wo ich genau stand
-W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+CI-Fix + KB-Bug-Fix committet (`4c96ada`) auf `red-30.07.2026-verbesserung`, Arbeitsbaum sauber.
+Push steht noch aus (siehe unten). Keine halbe Welle offen. Branch enthält den ci.yml-Fix → CI grün.
 
 ---
 # Historie (frühere Läufe)
