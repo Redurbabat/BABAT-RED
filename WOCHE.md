@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-31 ~02:50 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v83**
+Zuletzt: 2026-07-31 ~14:20 UTC | Branch: `red-30.07.2026-verbesserung` (frisch auf `main` `c222919`) | sw: app/public/sw.js **v84** | **main-CI ✅ grün**
 
 ## Auftrag (Nutzer, 2026-07-31)
 „Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
@@ -60,19 +60,13 @@ home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · heal
 documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
 
 ## Merge-Stand (2026-07-31)
-- **W1–W6 sind auf `main`** — Nutzer hat PR #498 selbst gemergt (`e75db0f` → `main` `a36f6d2`),
-  Cloudflare-Deploy. Nach Deploy: hart neu laden (sw v83).
-- **PR #499** (Branch `red-30.07.2026-verbesserung`) offen, grün, **wartet auf Merge (Human-Gate)** —
-  inzwischen mehrere Wellen drin:
-  · **CI-Fix**: tote `dist/classic.html`-Assertion entfernt → `main`-CI wieder grün.
-  · **KB-Bug**: Documents-Dashboard Speicher `51200 KB` → `formatSize` (B/KB/MB).
-  · **Universe**: 3D-Szenen als `ModulGruppe` „3D-Welten" (sichtbar **7 → 4**), Tab `welten3d`.
-  · **Documents-Vorschau**: In-App PDF/Bild/Text-Overlay statt `window.open`; `vorschauArt()` + Test.
-  · **Documents Tag-Wolke**: gewichtet nach Häufigkeit + `aria-pressed`; `tagHaeufigkeit()` + Test.
-  · **Finance-Tests**: erste Abdeckung fürs Analytik-Herz (FinanzenService + FinanzStatistikService, +10 Tests).
-  · **Finance-Chart**: Jahresvergleich (`FinanzStatistik`) von div-Balken → Recharts-BarChart (REGEL 35).
-  Stand: vitest **2882/2882**, tsc/oxlint 0, Build, E2E 143/0, sw v83.
-- **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer → „merge #499".
+- **W1–W6** auf `main` via **PR #498** (Nutzer-Merge).
+- **PR #499 GEMERGT** (Nutzer-Freigabe „Merge", Merge-Commit `c222919`) → **`main`-CI wieder GRÜN**
+  (war seit PR #497 rot). Enthielt: CI-Fix (`classic.html`), KB-Bug (Speicheranzeige), Universe 7→4,
+  Documents-Vorschau, Tag-Wolke, Finance-Tests (+10), Finance-Jahresvergleich-Chart. Cloudflare-Deploy.
+- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`): **Finance Kategorien-Donut** (Recharts,
+  additiv über der interaktiven Liste). Grün: vitest **2882/2882**, tsc/oxlint 0, Build, E2E 143/0, **sw v84**.
+  Merge nach `main` bleibt beim Nutzer.
 
 ## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
 **Learning / Sprachen NICHT anfassen** — der Nutzer macht den Sprach-Teil auf einer anderen Webseite
@@ -82,14 +76,15 @@ Bewertungs-Leiste) sind **gestrichen**.
 ## Als Nächstes — Rest des gerankten Plans (ohne Learning)
 - ✅ **Finance — Tests fürs Analytik-Herz** (FinanzenService + FinanzStatistikService, +10).
 - ✅ **Finance — Jahresvergleich auf Recharts** (Monats-Chart war schon Recharts).
-1. **Finance — Kategorien-Donut** (optional, sichtbar): `FinanzAnalyse.tsx` zeigt Kategorien noch als
-   div-Balken (~Zeile 122) → Recharts-PieChart/Donut über die getestete `kategorienAnalyse`. **[M]**
-2. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
+- ✅ **Finance — Kategorien-Donut** (Recharts, additiv über der Liste — PR #500).
+1. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
+2. Weitere Tiefe: Trading-Journal-Equity-Curve (Recharts) · Documents-Lade-/Retry-Zustände (REGEL 36.4). **[S/M]**
 Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-Alle o. g. Wellen inkl. Finance-Tests + Jahresvergleich-Chart committet + gepusht (`8ec7818`) auf
-`red-30.07.2026-verbesserung`, Arbeitsbaum sauber. Keine halbe Welle offen. Branch enthält den ci.yml-Fix → PR-CI grün.
+PR #499 gemergt → `main`-CI grün. Branch frisch von `main` (`c222919`), Donut-Welle committet +
+gepusht (`4c9e34d`) → **PR #500 offen**. Arbeitsbaum sauber, keine halbe Welle offen.
+Nächster Start: frisch von `origin/main` branchen (PR #499 ist abgeschlossen), dann a11y-Welle.
 
 ---
 # Historie (frühere Läufe)
