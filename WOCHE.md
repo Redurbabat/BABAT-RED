@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-31 ~01:00 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v82**
+Zuletzt: 2026-07-31 ~02:50 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v83**
 
 ## Auftrag (Nutzer, 2026-07-31)
 „Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
@@ -57,34 +57,37 @@ nachgestellt: Build + alle `test -f` grün, `classic.html` korrekt nicht vorhand
 
 ## Sichtbare Tabs je Bereich (Stand jetzt)
 home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
-documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
+documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
 
 ## Merge-Stand (2026-07-31)
-- **W1–W6 sind auf `main`** — Nutzer hat PR #498 selbst gemergt (Head `e75db0f` → `main` `a36f6d2`),
-  wird über Cloudflare deployt. Nach Deploy: hart neu laden (sw v82).
-- **PR #499** (Branch `red-30.07.2026-verbesserung`) offen, grün, **wartet auf Merge (Human-Gate)**:
-  (a) CI-Fix `dist/classic.html`-Assertion entfernt → macht `main`-CI wieder grün;
-  (b) Documents-Dashboard Speicher-Bug (`51200 KB` → `formatSize`, B/KB/MB). tsc/vitest 2870/2870/Build/E2E 143/0.
-- **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer.
+- **W1–W6 sind auf `main`** — Nutzer hat PR #498 selbst gemergt (`e75db0f` → `main` `a36f6d2`),
+  Cloudflare-Deploy. Nach Deploy: hart neu laden (sw v83).
+- **PR #499** (Branch `red-30.07.2026-verbesserung`) offen, grün, **wartet auf Merge (Human-Gate)** —
+  inzwischen mehrere Wellen drin:
+  · **CI-Fix**: tote `dist/classic.html`-Assertion entfernt → `main`-CI wieder grün.
+  · **KB-Bug**: Documents-Dashboard Speicher `51200 KB` → `formatSize` (B/KB/MB).
+  · **Universe**: 3D-Szenen als `ModulGruppe` „3D-Welten" (sichtbar **7 → 4**), Tab `welten3d`.
+  · **Documents-Vorschau**: In-App PDF/Bild/Text-Overlay statt `window.open`; `vorschauArt()` + Test.
+  · **Documents Tag-Wolke**: gewichtet nach Häufigkeit + `aria-pressed`; `tagHaeufigkeit()` + Test.
+  Stand: vitest **2872/2872**, tsc/oxlint 0, Build, E2E 143/0, sw v83.
+- **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer → „merge #499".
 
-## Als Nächstes — gerankter Plan (Mehr-Agenten-Analyse 2026-07-31, „Tiefe statt Fokus")
-Volltext: `/tmp/.../tasks/wrzaien23.output`. Reihenfolge nach Wert × klein × sicher, alle additiv:
-1. **Learning — Tastatur-Review** (Space/Enter = umdrehen, 1–4 = bewerten). Reiner Helfer
-   `tasteZuBewertung(key)` + Test (REGEL 14), Views hängen nur keydown-Listener an. Anki-Feeling. **[M]**
-2. **Finance — Tests für Analytik-Kern** (parseBetrag CH/DE/US, kategorienAnalyse, monatsTrend,
+## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
+**Learning / Sprachen NICHT anfassen** — der Nutzer macht den Sprach-Teil auf einer anderen Webseite
+und übernimmt ihn dort. Alle Learning-Sprachen-Punkte aus dem Plan (Tastatur-Review, Import-Dupe-Key,
+Bewertungs-Leiste) sind **gestrichen**.
+
+## Als Nächstes — Rest des gerankten Plans (ohne Learning)
+1. **Finance — Tests für Analytik-Kern** (parseBetrag CH/DE/US, kategorienAnalyse, monatsTrend,
    jahresvergleich, budgetUebersicht). Nur 2 Tests im Bereich → Fundament VOR Chart-Wellen. **[M]**
-3. **Finance — Charts auf Recharts** (Monatstrend, Jahresvergleich, Kategorien-Donut; chartTheme
-   existiert, Datenfunktionen existieren → v. a. Render, REGEL 35). **[M]**
-4. **Documents — In-App PDF/Bild-Vorschau** statt `window.open`; Helfer `vorschauArt(mime)` testbar,
-   Blob-URL beim Schließen revoken, keine neue Dep. **[M]**
-5. **Universe — ModulGruppe „3D-Welten"** (welten/naturwelten/… bündeln, sichtbar 7 → ~4). Muster
-   wie Home/Tools, rein additiv. **[M]**
-   Kleine sichere Extras: Learning-Import Dupe-Key (`trim/toLowerCase`) **[S-Bug]**; Documents
-   Tag-Wolke `tagHaeufigkeit()` **[S]**; a11y für GraphView/Szene3D-Hotspots **[S]**.
+2. **Finance — Charts auf Recharts** (Monatstrend, Jahresvergleich, Kategorien-Donut; chartTheme +
+   Datenfunktionen existieren → v. a. Render, REGEL 35). **[M]**
+3. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
+Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-CI-Fix + KB-Bug-Fix committet (`4c96ada`) auf `red-30.07.2026-verbesserung`, Arbeitsbaum sauber.
-Push steht noch aus (siehe unten). Keine halbe Welle offen. Branch enthält den ci.yml-Fix → CI grün.
+Alle o. g. Wellen committet + gepusht (`f96ea64`) auf `red-30.07.2026-verbesserung`, Arbeitsbaum sauber.
+Keine halbe Welle offen. Branch enthält den ci.yml-Fix → PR-CI grün.
 
 ---
 # Historie (frühere Läufe)
