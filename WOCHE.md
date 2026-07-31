@@ -1,5 +1,32 @@
 # Dauerlauf — Stand
 
+Zuletzt: 2026-07-31 ~01:00 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v82**
+
+## Auftrag (Nutzer, 2026-07-31)
+„Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
+Bereiche entrümpeln nach **REGEL 36** (max ~4 sichtbare Module + App-Home, Rest als `ModulGruppe`
+gruppiert, **NICHTS gelöscht** — alte Tabs bleiben per Direktlink/Suche/⌘K/Favorit gültig).
+Analyse liegt im Chat (2026-07-31): zu viele/doppelte Tabs, Vorbild = Calendar.
+Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 AI · W5 Brain · W6 Documents-Tiefe.
+
+## Fertig in diesem Lauf
+- **W1 Home-Unterhaltung** — neue `ModulGruppe` „Unterhaltung" (Watchlist · RED Kino · RED Radio ·
+  Musik); die 4 losen Tabs auf `versteckt` gesetzt. Home sichtbar 14 → 11.
+  Dateien: `redOsSpaces.ts` (TabId), `navigationRegistry.ts` (Home), `moduleRegistry.tsx` (Gruppe),
+  `redOsRouter.ts` (VALID_TABS — der Round-Trip-Test brauchte den neuen Tab), `sw.js` v82.
+  Verifiziert: tsc/oxlint 0, vitest **2858/2858**, Build, Struktur-Validator,
+  E2E-Smoke **143 Tabs**/0 Exceptions, Screenshot ok.
+
+## Als Nächstes
+W2 — Home „Mehr" (`homemehr`-Gruppe) um Lesezeichen · Geschenke · Feiertage erweitern und diese
+in der Sub-Nav verstecken → Home sichtbar 11 → ~8.
+
+## Wo ich genau stand
+W1 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+
+---
+# Historie (frühere Läufe)
+
 Zuletzt: 2026-07-27 ~01:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v79** — main bis 44cc31114 (L1–L3 live); NUR auf dem Branch: LEXIS-AUFTRAG P0 komplett (5 Bereiche, Heute-Start, Session-Resume, Wortschatz-Check, Foto-Validator). Auftrag: docs/lexis/LEXIS-AUFTRAG.md, Warteschlange LX-P1–P5 in BACKLOG-500. REGEL: keine neuen isolierten Sprachmodule!
 
 ## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)

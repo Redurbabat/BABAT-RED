@@ -611,6 +611,14 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "atlas", label: "Atlas", icon: "🗺" },
     ]} />
   ),
+  unterhaltung: (c) => (
+    <LernGruppe titel="Unterhaltung" icon="🎬" ctx={c} merkKey="unterhaltung" tabs={[
+      { tab: "watchlist", label: "Watchlist", icon: "🎬" },
+      { tab: "kino", label: "RED Kino", icon: "🎞" },
+      { tab: "radio", label: "RED Radio", icon: "📻" },
+      { tab: "music", label: "Musik", icon: "🎵" },
+    ]} />
+  ),
   homemehr: (c) => (
     <LernGruppe titel="Mehr" icon="📌" ctx={c} merkKey="homemehr" tabs={[
       { tab: "home", label: "Home klassisch", icon: "🏡" },

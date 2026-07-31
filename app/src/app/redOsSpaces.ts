@@ -224,6 +224,7 @@ export type TabId =
   | "watchlist"
   | "kino"
   | "radio"
+  | "unterhaltung"
   | "papers"
   | "codestudio"
   | "opensea"
