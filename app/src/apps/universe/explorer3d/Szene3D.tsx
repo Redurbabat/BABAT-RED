@@ -283,6 +283,18 @@ export function Szene3D({ modell, onNavigate, onModus }: {
         <div style={{ position: "absolute", top: 8, left: 10, fontSize: 11, opacity: 0.5 }}>ziehen zum Drehen · Rad zum Zoomen · Punkt antippen</div>
       </div>
 
+      {/* Tastatur-/Screenreader-Zugang zu den Hotspots (Canvas allein ist nur mit Maus bedienbar) */}
+      {sichtbar.length > 0 && (
+        <div role="group" aria-label="Hotspots" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+          {sichtbar.map((t) => (
+            <button key={t.id} className={pickId === t.id ? "wow-btn" : "wow-chip"} aria-pressed={pickId === t.id}
+              style={{ fontSize: 11.5 }} onClick={() => setPickId(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {pick && <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />}
       {modell.hinweis && <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 10 }}>{modell.hinweis}</div>}
     </div>
