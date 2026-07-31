@@ -29,9 +29,22 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   `navigationRegistry.ts`, `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
   Build, E2E-Smoke grün/0 Exceptions, Screenshot (Rechner-Gruppe) ok.
 
+- **AI schon konsolidiert** — 4 der 6 sichtbaren AI-Tabs (aichat/aimax/aiauto/aiwerkzeuge) sind
+  bereits `ModulGruppen`; kein Handlungsbedarf. (Ur­sprüngliches „W4 AI" damit erledigt/entfallen.)
+- **W4 Projects-„Arbeit"** — neue `ModulGruppe` „Arbeit" (Arbeitszeit · Checklisten · Offerte ·
+  Datenbank); diese 4 Leaves versteckt. **Projects sichtbar 10 → 7** (Übersicht · Planung ·
+  Vorhaben · Haushalt · Routinen · Arbeit · Board). Neuer Tab `projarbeit` → Space `projects`.
+  Dateien: `redOsSpaces.ts` (TabId + Space), `redOsRouter.ts`, `navigationRegistry.ts`,
+  `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E 143/0.
+
+## Sichtbare Tabs je Bereich (Stand jetzt)
+home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health **10** ·
+documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → Nur **Health (10)** noch über Ziel.
+
 ## Als Nächstes
-W4 — **AI** entdoppeln: Chat/Council/Rat, MAX/RedMAX, Auto/Autopilot/Automationen/Ops/
-Conductor/Loop in wenige echte Gruppen bündeln (Sub-Nav aktuell 6 sichtbar + 16 versteckt).
+W5 — **Health** sichtbar 10 → ~7: die 3 Rechner (Kraft-, Schlaf-, Promille-Rechner) in eine
+`ModulGruppe` „Rechner" bündeln. ⚠️ `intima` NICHT anfassen (privat, ist bereits versteckt).
+Danach W6 — **Documents Tiefe** (dünnster Bereich, echter Ausbau: Volltextsuche/Tags/Leerzustände).
 
 ## Wo ich genau stand
 W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.

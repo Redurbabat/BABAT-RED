@@ -670,6 +670,14 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 📌 Projects-Gruppen (Phase 2): Übersicht + 4 Gruppen
+  projarbeit: (c) => (
+    <LernGruppe titel="Arbeit" icon="💼" ctx={c} merkKey="projarbeit" tabs={[
+      { tab: "arbeitszeit", label: "Arbeitszeit", icon: "🗓" },
+      { tab: "checklisten", label: "Checklisten", icon: "📋" },
+      { tab: "offerte", label: "Offerte", icon: "🧾" },
+      { tab: "datenbank", label: "Datenbank", icon: "🗃" },
+    ]} />
+  ),
   planung: (c) => (
     <LernGruppe titel="Planung" icon="📅" ctx={c} merkKey="planung" tabs={[
       { tab: "kalender", label: "Kalender", icon: "📅" },
