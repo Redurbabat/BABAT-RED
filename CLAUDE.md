@@ -22,7 +22,7 @@ optionalem Supabase-Cloud-Sync. Daten in `localStorage` (Key `meinOrganizer_v4`)
 | **Vanilla** (Backup/Classic) | `/index.html` bzw. `/classic` | `index.html`, `js/*.js`, `sw.js` | eingefroren, nie kaputt machen |
 
 **Zwei Service-Worker:** React-UI-Änderung → `app/public/sw.js` `CACHE_VERSION`
-bumpen (Stand: **v81**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
+bumpen (Stand: **v82**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
 babat-red-v308). Nach Deploy: Nutzer muss **hart neu laden**.
 
 ## 3. Deployment (Cloudflare Pages)

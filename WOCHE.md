@@ -42,15 +42,26 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   Neuer Tab `healthrechner` → Space `health`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
   Build, E2E 143/0.
 
+- **W6 Documents-Tiefe** — `dokumenteStatistik()` (reine Kennzahlen) + sichtbarer Kennzahlen-
+  Streifen in `DokumenteView` (Dokumente · Speicher · Tags, nur wenn Dateien da → Leerzustand
+  bleibt sauber, REGEL 36.2/3). **Erste Testabdeckung** für den bisher ungetesteten
+  `DokumenteService` (`DokumenteService.test.ts`, 12 Tests: Suche/Filter/Tags/Format/Statistik).
+  Dateien: `DokumenteService.ts`, `DokumenteView.tsx`, neue Testdatei.
+  Verifiziert: tsc/oxlint 0, vitest **2870/2870** (+12), Build, E2E 143/0.
+
 ## Sichtbare Tabs je Bereich (Stand jetzt)
 home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
 documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
-Konsolidierung (Entrümpeln) ist damit durch. Nächster Hebel = **Tiefe** statt Fokus.
 
-## Als Nächstes
-W6 — **Documents Tiefe**: dünnster Bereich (1k LOC). Echter Ausbau Richtung „beste Datei-App"
-(Volltextsuche über Inhalte/Tags, saubere Leer-/Ladezustände nach REGEL 36.3/4). Additiv,
-nichts entfernen. Erst Modul-Struktur lesen (`apps/documents/`), dann klein & getestet bauen.
+## Als Nächstes (Ideen-Puffer für die nächste Session)
+- **Documents weiter vertiefen**: echte Volltextsuche über Notiz/Tags im Übersichts-Dashboard,
+  PDF-Vorschau, Tag-Wolke; `papers`/`litmap` sind noch 18-LOC-Stubs → ausbauen oder in
+  `dokumente` zusammenführen.
+- **Finance** (5k LOC, dünn): mehr echte Auswertung (Monats-/Kategorie-Trends via Recharts).
+- **Universe** (7 sichtbar, viel 3D-Deko): 3D-Welten in eine Gruppe „3D-Welten" bündeln
+  (Blackhole/Weltkarte/Satelliten/OpenSea) → sichtbar 7 → ~4.
+- **Menschlich entschieden lassen**: R2 (PR/Merge nach `main`) und R3 (toten Hell/Dunkel-Schalter
+  entfernen = Löschen) bleiben Human-Gate.
 
 ## Wo ich genau stand
 W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.

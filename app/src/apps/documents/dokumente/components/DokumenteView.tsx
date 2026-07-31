@@ -13,6 +13,7 @@ import {
   alleTags,
   formatSize,
   parseTags,
+  dokumenteStatistik,
 } from "../services/DokumenteService";
 
 export function DokumenteView({ showToast }: { showToast: (msg: string) => void }) {
@@ -26,6 +27,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
 
   const docs = db.dokumente || [];
   const tags = alleTags(docs);
+  const stat = dokumenteStatistik(docs);
   const gefiltert = filterDokumente(docs, suche, tagFilter).sort((a, b) =>
     sortierung === "name" ? a.name.localeCompare(b.name)
       : sortierung === "groesse" ? b.size - a.size
@@ -99,6 +101,22 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
           <h1 style={{ margin: 0 }}>▧ Dokumente</h1>
         </div>
       </section>
+
+      {/* Kennzahlen-Streifen (App-Home, REGEL 36.2) */}
+      {docs.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+          {[
+            { k: "Dokumente", v: String(stat.anzahl) },
+            { k: "Speicher", v: formatSize(stat.gesamtGroesse) },
+            { k: "Tags", v: String(stat.tagAnzahl) },
+          ].map((z) => (
+            <div key={z.k} className="panel" style={{ flex: "1 1 120px", padding: "10px 14px" }}>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{z.v}</div>
+              <div style={{ fontSize: 11, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{z.k}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Upload */}
       <div className="panel" style={{ marginBottom: 14 }}>

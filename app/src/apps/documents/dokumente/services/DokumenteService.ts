@@ -97,6 +97,27 @@ export function alleTags(docs: DokumentMeta[]): string[] {
   return [...s].sort();
 }
 
+export interface DokumenteStatistik {
+  anzahl: number;
+  gesamtGroesse: number;
+  tagAnzahl: number;
+  groesste: DokumentMeta | null;
+}
+
+/** Reine Kennzahlen für den Übersichts-Streifen der Dokumente-App. */
+export function dokumenteStatistik(docs: DokumentMeta[]): DokumenteStatistik {
+  const groesste = docs.reduce<DokumentMeta | null>(
+    (max, d) => (!max || d.size > max.size ? d : max),
+    null,
+  );
+  return {
+    anzahl: docs.length,
+    gesamtGroesse: docs.reduce((sum, d) => sum + d.size, 0),
+    tagAnzahl: alleTags(docs).length,
+    groesste,
+  };
+}
+
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
