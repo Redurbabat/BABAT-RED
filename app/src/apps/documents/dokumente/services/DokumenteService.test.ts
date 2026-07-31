@@ -7,6 +7,7 @@ import {
   parseTags,
   dokumenteStatistik,
   neueDokumentMeta,
+  vorschauArt,
 } from "./DokumenteService";
 
 /* Erste Testabdeckung für den DokumenteService (war ungetestet). Deckt die
@@ -74,6 +75,16 @@ describe("DokumenteService", () => {
       expect(s.tagAnzahl).toBe(2);
       expect(s.groesste?.id).toBe("2");
     });
+  });
+
+  it("vorschauArt: pdf/bild/text/download nach MIME", () => {
+    expect(vorschauArt("application/pdf")).toBe("pdf");
+    expect(vorschauArt("image/png")).toBe("bild");
+    expect(vorschauArt("image/jpeg")).toBe("bild");
+    expect(vorschauArt("text/plain")).toBe("text");
+    expect(vorschauArt("application/json")).toBe("text");
+    expect(vorschauArt("application/octet-stream")).toBe("download");
+    expect(vorschauArt("application/zip")).toBe("download");
   });
 
   it("neueDokumentMeta: Felder gesetzt, id eindeutig", () => {

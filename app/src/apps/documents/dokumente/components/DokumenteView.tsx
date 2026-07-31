@@ -1,5 +1,5 @@
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate } from "../../../../utils/date";
 import {
@@ -14,6 +14,7 @@ import {
   formatSize,
   parseTags,
   dokumenteStatistik,
+  vorschauArt,
 } from "../services/DokumenteService";
 
 export function DokumenteView({ showToast }: { showToast: (msg: string) => void }) {
@@ -24,6 +25,8 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const [notizInput, setNotizInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sortierung, setSortierung] = useState<"datum" | "name" | "groesse">("datum");
+  const [vorschau, setVorschau] = useState<{ name: string; art: "pdf" | "bild" | "text"; url?: string; text?: string } | null>(null);
+  const vorschauUrl = useRef<string | null>(null);
 
   const docs = db.dokumente || [];
   const tags = alleTags(docs);
@@ -57,20 +60,37 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
     }
   };
 
-  const oeffnen = async (id: string, name: string) => {
+  const oeffnen = async (id: string, name: string, mime: string) => {
+    const art = vorschauArt(mime);
+    if (art === "download") { herunterladen(id, name); return; }
     const blob = await getFile(id);
     if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
-    const url = URL.createObjectURL(blob);
-    const w = window.open(url, "_blank");
-    if (!w) {
-      // Popup blockiert → als Download anbieten
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      a.click();
+    if (art === "text") {
+      setVorschau({ name, art, text: await blob.text() });
+    } else {
+      vorschauUrl.current = URL.createObjectURL(blob);
+      setVorschau({ name, art, url: vorschauUrl.current });
     }
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
+
+  const schliesseVorschau = () => {
+    if (vorschauUrl.current) { URL.revokeObjectURL(vorschauUrl.current); vorschauUrl.current = null; }
+    setVorschau(null);
+  };
+
+  // Escape schließt die Vorschau; Blob-URL beim Unmount freigeben (kein Leak).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (vorschauUrl.current) { URL.revokeObjectURL(vorschauUrl.current); vorschauUrl.current = null; }
+      setVorschau(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (vorschauUrl.current) URL.revokeObjectURL(vorschauUrl.current);
+    };
+  }, []);
 
   const herunterladen = async (id: string, name: string) => {
     const blob = await getFile(id);
@@ -176,7 +196,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
                   {d.notiz && <> · {d.notiz}</>}
                 </div>
               </div>
-              <button onClick={() => oeffnen(d.id, d.name)}>Öffnen</button>
+              <button onClick={() => oeffnen(d.id, d.name, d.mime)}>Öffnen</button>
               <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen" title="Herunterladen">⬇</button>
               <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen" title="Löschen">✕</button>
             </div>
@@ -185,6 +205,25 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
       ) : (
         <div style={{ color: "var(--muted-c)", fontSize: 13, padding: "24px 0", textAlign: "center" }}>
           {docs.length ? "Keine Treffer für diese Suche." : "Noch keine Dokumente. Lade oben deine erste Datei hoch."}
+        </div>
+      )}
+
+      {/* In-App-Vorschau (PDF/Bild/Text) — sonst Download. Escape/Klick außerhalb schließt. */}
+      {vorschau && (
+        <div
+          role="dialog" aria-modal="true" aria-label={`Vorschau: ${vorschau.name}`}
+          onClick={schliesseVorschau}
+          style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.72)", display: "flex", flexDirection: "column", padding: 16 }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10, color: "#fff" }}>
+            <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{vorschau.name}</span>
+            <button onClick={schliesseVorschau} aria-label="Vorschau schließen">✕ Schließen</button>
+          </div>
+          <div onClick={(e) => e.stopPropagation()} style={{ flex: 1, minHeight: 0, background: "#fff", borderRadius: 10, overflow: "auto" }}>
+            {vorschau.art === "pdf" && <iframe title={vorschau.name} src={vorschau.url} style={{ width: "100%", height: "100%", border: 0 }} />}
+            {vorschau.art === "bild" && <img src={vorschau.url} alt={vorschau.name} style={{ display: "block", maxWidth: "100%", margin: "0 auto" }} />}
+            {vorschau.art === "text" && <pre style={{ margin: 0, padding: 16, whiteSpace: "pre-wrap", wordBreak: "break-word", color: "#111", fontSize: 13 }}>{vorschau.text}</pre>}
+          </div>
         </div>
       )}
     </div>

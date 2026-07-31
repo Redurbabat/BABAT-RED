@@ -118,6 +118,14 @@ export function dokumenteStatistik(docs: DokumentMeta[]): DokumenteStatistik {
   };
 }
 
+/** Wie eine Datei in-App vorgeschaut werden kann (sonst Download). */
+export function vorschauArt(mime: string): "pdf" | "bild" | "text" | "download" {
+  if (mime === "application/pdf") return "pdf";
+  if (mime.startsWith("image/")) return "bild";
+  if (mime.startsWith("text/") || mime === "application/json") return "text";
+  return "download";
+}
+
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
