@@ -5,6 +5,7 @@ import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { WowOverview } from "../components/wow/WowOverview";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
+import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
 import type { TabId } from "./redOsSpaces";
 import {
   Activity,
@@ -97,6 +98,7 @@ function WowListe({ title, icon, rows, onNavigate }: {
 export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
   const docs = db.dokumente ?? [];
+  const stat = dokumenteStatistik(docs);
   const tagged = docs.filter((doc) => doc.tags.length > 0).length;
   const latest = [...docs].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4);
 
@@ -115,7 +117,7 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       stats={[
         { label: "Dokumente", value: `${docs.length}`, detail: "gespeicherte Dateien", accent: "#a3a3a3", icon: FileText, tab: "dokumente" },
         { label: "Getaggt", value: `${tagged}`, detail: "mit Tags organisiert", accent: "#c6c1b7", icon: Tag, tab: "dokumente" },
-        { label: "Speicher", value: `${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`, detail: "lokal erfasst", accent: "#e0404d", icon: LockKeyhole },
+        { label: "Speicher", value: formatSize(stat.gesamtGroesse), detail: "lokal erfasst", accent: "#e0404d", icon: LockKeyhole },
       ]}
       modules={[
         { label: "Bibliothek", detail: "Dateien ansehen und organisieren", tab: "dokumente", accent: "#a3a3a3", icon: FileText },

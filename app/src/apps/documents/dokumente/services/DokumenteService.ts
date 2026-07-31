@@ -97,6 +97,15 @@ export function alleTags(docs: DokumentMeta[]): string[] {
   return [...s].sort();
 }
 
+/** Tags mit Häufigkeit, sortiert (Anzahl absteigend, dann Name) — für die Tag-Wolke. */
+export function tagHaeufigkeit(docs: DokumentMeta[]): { tag: string; anzahl: number }[] {
+  const m = new Map<string, number>();
+  docs.forEach((d) => d.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1)));
+  return [...m.entries()]
+    .map(([tag, anzahl]) => ({ tag, anzahl }))
+    .sort((a, b) => b.anzahl - a.anzahl || a.tag.localeCompare(b.tag));
+}
+
 export interface DokumenteStatistik {
   anzahl: number;
   gesamtGroesse: number;
@@ -116,6 +125,14 @@ export function dokumenteStatistik(docs: DokumentMeta[]): DokumenteStatistik {
     tagAnzahl: alleTags(docs).length,
     groesste,
   };
+}
+
+/** Wie eine Datei in-App vorgeschaut werden kann (sonst Download). */
+export function vorschauArt(mime: string): "pdf" | "bild" | "text" | "download" {
+  if (mime === "application/pdf") return "pdf";
+  if (mime.startsWith("image/")) return "bild";
+  if (mime.startsWith("text/") || mime === "application/json") return "text";
+  return "download";
 }
 
 export function formatSize(bytes: number): string {

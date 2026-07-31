@@ -397,6 +397,14 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   satelliten: () => <RedSatelliten />,
   litmap: () => <RedLitMap />,
   blackhole: () => <RedBlackhole />,
+  welten3d: (c) => (
+    <LernGruppe titel="3D-Welten" icon="🪐" ctx={c} merkKey="welten3d" tabs={[
+      { tab: "blackhole", label: "Gargantua 3D", icon: "🕳" },
+      { tab: "weltkarte", label: "Welt-Karte 3D", icon: "🗺" },
+      { tab: "satelliten", label: "Satelliten", icon: "🛰" },
+      { tab: "opensea", label: "Open Sea", icon: "🌊" },
+    ]} />
+  ),
   werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
   toolrechner: (c) => (
     <LernGruppe titel="Rechner" icon="🧮" ctx={c} merkKey="toolrechner" tabs={[

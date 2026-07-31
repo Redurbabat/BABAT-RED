@@ -1,6 +1,6 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-07-31 ~01:00 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v82**
+Zuletzt: 2026-07-31 ~02:50 UTC | Branch: `red-30.07.2026-verbesserung` | sw: app/public/sw.js **v83**
 
 ## Auftrag (Nutzer, 2026-07-31)
 „Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
@@ -49,22 +49,47 @@ Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 
   Dateien: `DokumenteService.ts`, `DokumenteView.tsx`, neue Testdatei.
   Verifiziert: tsc/oxlint 0, vitest **2870/2870** (+12), Build, E2E 143/0.
 
+## CI-Fix (2026-07-31, beim Merge-Versuch entdeckt)
+`.github/workflows/ci.yml` prüfte noch `test -f dist/classic.html` — die Classic-App wurde
+aber in PR #497 entfernt. Dadurch war **`main`-CI seit PR #497 rot** (der PR wurde damals rot
+gemergt, `main` ist ungeschützt). Tote Assertion entfernt → CI wieder aussagekräftig. Lokal
+nachgestellt: Build + alle `test -f` grün, `classic.html` korrekt nicht vorhanden.
+
 ## Sichtbare Tabs je Bereich (Stand jetzt)
 home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
-documents 6 · universe 7 · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
+documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
 
-## Als Nächstes (Ideen-Puffer für die nächste Session)
-- **Documents weiter vertiefen**: echte Volltextsuche über Notiz/Tags im Übersichts-Dashboard,
-  PDF-Vorschau, Tag-Wolke; `papers`/`litmap` sind noch 18-LOC-Stubs → ausbauen oder in
-  `dokumente` zusammenführen.
-- **Finance** (5k LOC, dünn): mehr echte Auswertung (Monats-/Kategorie-Trends via Recharts).
-- **Universe** (7 sichtbar, viel 3D-Deko): 3D-Welten in eine Gruppe „3D-Welten" bündeln
-  (Blackhole/Weltkarte/Satelliten/OpenSea) → sichtbar 7 → ~4.
-- **Menschlich entschieden lassen**: R2 (PR/Merge nach `main`) und R3 (toten Hell/Dunkel-Schalter
-  entfernen = Löschen) bleiben Human-Gate.
+## Merge-Stand (2026-07-31)
+- **W1–W6 sind auf `main`** — Nutzer hat PR #498 selbst gemergt (`e75db0f` → `main` `a36f6d2`),
+  Cloudflare-Deploy. Nach Deploy: hart neu laden (sw v83).
+- **PR #499** (Branch `red-30.07.2026-verbesserung`) offen, grün, **wartet auf Merge (Human-Gate)** —
+  inzwischen mehrere Wellen drin:
+  · **CI-Fix**: tote `dist/classic.html`-Assertion entfernt → `main`-CI wieder grün.
+  · **KB-Bug**: Documents-Dashboard Speicher `51200 KB` → `formatSize` (B/KB/MB).
+  · **Universe**: 3D-Szenen als `ModulGruppe` „3D-Welten" (sichtbar **7 → 4**), Tab `welten3d`.
+  · **Documents-Vorschau**: In-App PDF/Bild/Text-Overlay statt `window.open`; `vorschauArt()` + Test.
+  · **Documents Tag-Wolke**: gewichtet nach Häufigkeit + `aria-pressed`; `tagHaeufigkeit()` + Test.
+  · **Finance-Tests**: erste Abdeckung fürs Analytik-Herz (FinanzenService + FinanzStatistikService, +10 Tests).
+  · **Finance-Chart**: Jahresvergleich (`FinanzStatistik`) von div-Balken → Recharts-BarChart (REGEL 35).
+  Stand: vitest **2882/2882**, tsc/oxlint 0, Build, E2E 143/0, sw v83.
+- **Nicht selbst gemergt** (dauerlauf-Regel): Merge nach `main` bleibt beim Nutzer → „merge #499".
+
+## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
+**Learning / Sprachen NICHT anfassen** — der Nutzer macht den Sprach-Teil auf einer anderen Webseite
+und übernimmt ihn dort. Alle Learning-Sprachen-Punkte aus dem Plan (Tastatur-Review, Import-Dupe-Key,
+Bewertungs-Leiste) sind **gestrichen**.
+
+## Als Nächstes — Rest des gerankten Plans (ohne Learning)
+- ✅ **Finance — Tests fürs Analytik-Herz** (FinanzenService + FinanzStatistikService, +10).
+- ✅ **Finance — Jahresvergleich auf Recharts** (Monats-Chart war schon Recharts).
+1. **Finance — Kategorien-Donut** (optional, sichtbar): `FinanzAnalyse.tsx` zeigt Kategorien noch als
+   div-Balken (~Zeile 122) → Recharts-PieChart/Donut über die getestete `kategorienAnalyse`. **[M]**
+2. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
+Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-W1+W2 committet + gepusht, Arbeitsbaum sauber. Keine halbe Welle offen.
+Alle o. g. Wellen inkl. Finance-Tests + Jahresvergleich-Chart committet + gepusht (`8ec7818`) auf
+`red-30.07.2026-verbesserung`, Arbeitsbaum sauber. Keine halbe Welle offen. Branch enthält den ci.yml-Fix → PR-CI grün.
 
 ---
 # Historie (frühere Läufe)
