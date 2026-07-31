@@ -59,9 +59,15 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
               key={k.id}
               transform={`translate(${p.x * W},${p.y * H})`}
               style={{ cursor: "pointer", opacity: gedimmt ? 0.25 : 1, transition: "opacity .2s" }}
+              role="button"
+              tabIndex={0}
+              aria-label={k.titel}
               onMouseEnter={() => setHover(k.id)}
               onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(k.id)}
+              onBlur={() => setHover(null)}
               onClick={() => onOpen(k.id, k.titel)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(k.id, k.titel); } }}
             >
               <circle
                 r={r}
