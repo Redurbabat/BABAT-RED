@@ -64,10 +64,11 @@ documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Ra
 - **PR #499 GEMERGT** (Nutzer-Freigabe „Merge", Merge-Commit `c222919`) → **`main`-CI wieder GRÜN**
   (war seit PR #497 rot). Enthielt: CI-Fix (`classic.html`), KB-Bug (Speicheranzeige), Universe 7→4,
   Documents-Vorschau, Tag-Wolke, Finance-Tests (+10), Finance-Jahresvergleich-Chart. Cloudflare-Deploy.
-- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`) — 3 additive Wellen:
+- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`) — 4 additive Wellen:
   · Finance **Kategorien-Donut** (Recharts über der interaktiven Liste)
-  · **a11y**: Wissens-Graph-Knoten per Tastatur/Screenreader (role/tabIndex/aria/Enter-Space/Fokus)
+  · **a11y Wissens-Graph** — Knoten per Tastatur/Screenreader
   · Finance **Trading-Journal Equity-Kurve** (Recharts) + `equityKurve()` + erste Journal-Tests
+  · **a11y Szene3D** — Hotspot-Chip-Leiste (wirkt auf alle Explorer-Welten)
   Grün: vitest **2886/2886**, tsc/oxlint 0, Build, E2E 143/0, **sw v84**. Merge nach `main` bleibt beim Nutzer.
 
 ## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
@@ -81,15 +82,15 @@ Bewertungs-Leiste) sind **gestrichen**.
 - ✅ **Finance — Kategorien-Donut** (Recharts, additiv über der Liste — PR #500).
 - ✅ **a11y Wissens-Graph** (GraphView-Knoten per Tastatur — PR #500).
 - ✅ **Trading-Journal Equity-Kurve** (Recharts + Tests — PR #500).
-1. **a11y Szene3D-Hotspots** (universe): Muster aus `RedMetro` (Stationen-Button-Liste, `setPickId`)
-   auf die geteilte 3D-Engine übertragen → wirkt auf Earth/Ocean/Space/City/… gleichzeitig. **[M]**
-2. **Documents-Lade-/Retry-Zustände** für async Datei-Ops (REGEL 36.4/5). **[S]**
+- ✅ **a11y Szene3D-Hotspots** (Chip-Leiste, alle Explorer-Welten — PR #500).
+1. **Documents-Lade-/Retry-Zustände** für async Datei-Ops (REGEL 36.4/5). **[S]**
+2. **Finance Budget-Prognose** (Run-Rate je Kategorie × Monatstage → Überzugs-Ampel), reine Fn + Test. **[M]**
 Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
 
 ## Wo ich genau stand
-`main`-CI grün. Branch auf `main` (`c222919`) + 3 Wellen (Donut/a11y/Equity) → **PR #500 offen** (`69bc1c7`).
-Arbeitsbaum sauber, keine halbe Welle offen. Nächster Start: nach PR-#500-Merge frisch von `origin/main`
-branchen, dann Szene3D-a11y.
+`main`-CI grün. Branch auf `main` (`c222919`) + 4 Wellen (Donut/Graph-a11y/Equity/Szene3D-a11y) →
+**PR #500 offen** (`ac299e1`). Arbeitsbaum sauber, keine halbe Welle offen.
+Nächster Start: nach PR-#500-Merge frisch von `origin/main` branchen, dann Documents-Ladezustände.
 
 ---
 # Historie (frühere Läufe)
