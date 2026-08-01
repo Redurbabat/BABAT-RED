@@ -1,5 +1,17 @@
 # Dauerlauf — Stand
 
+**2026-08-01 ~23:40 UTC — Wellen A+B auf `team-codec-ultra` (NICHT auf main, keine Ansage):**
+- **Welle A (a11y):** Wissens-Graph-Knoten sind fokussierbare Buttons (Tab/Enter/Space,
+  aria-label, Fokus koppelt Hover-Dimming); Szene3D-Canvas fokussierbar (role=img),
+  Pfeiltasten blättern durch die Teile, Escape schließt, plus einklappbare Teile-Liste
+  mit aria-pressed (wirkt auf alle 9 Welten). SW **v93**. Playwright-Beleg grün
+  (Graph: Enter öffnet Notiz · Szene3D: Pfeiltaste wählt Teil).
+- **Welle B (Tiefe):** `equityVerlauf(db)` + `TradingEquityChart` (Recharts/chartTheme,
+  kumulierte P&L geschlossener Trades, self-hiding <2) im Trading-Journal; DokumenteView
+  mit Lade-/Fehlerzustand + „🔁 Nochmal versuchen" für Öffnen/Download/Vorschau,
+  Blob-Löschfehler wird gemeldet (REGEL 36.4). SW **v94**. vitest **2909/2909** (+6),
+  E2E-Smoke grün, Struktur grün, Playwright-Beleg grün (Equity-Chart · Docs-Retry).
+
 **2026-08-01 ~19:45 UTC:** `main` per FF auf **30589ddac** gebracht (Nutzer-Ansage) = PR #501
 „RED OS Redesign als isolierte Bereichs-Apps" (Codex-Branch, SW **v92**). Vorher lokal voll
 verifiziert: tsc 0, oxlint src 0 Fehler, vitest **2903/2903**, Build, E2E-Smoke grün,
