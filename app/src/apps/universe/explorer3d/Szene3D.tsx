@@ -255,6 +255,15 @@ export function Szene3D({ modell, onNavigate, onModus }: {
 
   const pick = pickId ? modell.teile.find((t) => t.id === pickId) ?? null : null;
 
+  // Welle A (a11y): Pfeiltasten blättern zyklisch durch die sichtbaren Teile —
+  // dieselbe Wirkung wie ein Klick auf den Punkt (Muster BildSzene).
+  const blaettern = (delta: number) => {
+    if (!sichtbar.length) return;
+    const idx = pickId ? sichtbar.findIndex((t) => t.id === pickId) : -1;
+    const next = sichtbar[(idx + delta + sichtbar.length) % sichtbar.length];
+    setPickId(next.id);
+  };
+
   return (
     <div>
       {/* Schichten- + Modus-Umschalter */}
@@ -279,10 +288,36 @@ export function Szene3D({ modell, onNavigate, onModus }: {
       )}
 
       <div style={{ position: "relative" }}>
-        <canvas ref={canvasRef} aria-label={`${modell.titel} Szene`}
+        {/* Welle A (a11y): fokussierbar, Pfeiltasten wählen Teile, Escape schliesst. */}
+        <canvas ref={canvasRef} role="img" tabIndex={0}
+          aria-label={`${modell.titel} — 3D-Szene mit ${sichtbar.length} Teilen. Pfeiltasten wählen ein Teil, Escape schliesst das Detail.`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); blaettern(1); }
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); blaettern(-1); }
+            else if (e.key === "Escape") setPickId(null);
+          }}
           style={{ width: "100%", height: "min(60vh, 540px)", borderRadius: 16, display: "block", touchAction: "none", background: "#0a0a12", border: `1px solid ${akzent}44`, cursor: "grab" }} />
-        <div style={{ position: "absolute", top: 8, left: 10, fontSize: 11, opacity: 0.5 }}>ziehen zum Drehen · Rad zum Zoomen · Punkt antippen</div>
+        <div style={{ position: "absolute", top: 8, left: 10, fontSize: 11, opacity: 0.5 }}>ziehen zum Drehen · Rad zum Zoomen · Punkt antippen · Pfeiltasten blättern</div>
       </div>
+
+      {/* Welle A (a11y): echte Teile-Liste — Screenreader-/Tastatur-Bedienung
+       * ganz ohne Grafik (Muster AtlasGlobus „3D + bedienbare Liste"). */}
+      {sichtbar.length > 0 && (
+        <details style={{ marginTop: 8 }}>
+          <summary className="wow-chip" style={{ cursor: "pointer", display: "inline-block", fontSize: 11.5 }}>
+            🧩 Teile als Liste ({sichtbar.length})
+          </summary>
+          <div role="group" aria-label={`Teile von ${modell.titel}`} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+            {sichtbar.map((t) => (
+              <button key={t.id} className="wow-chip" aria-pressed={pickId === t.id}
+                style={{ cursor: "pointer", fontSize: 11.5, ...(pickId === t.id ? { outline: `2px solid ${akzent}` } : {}) }}
+                onClick={() => setPickId(pickId === t.id ? null : t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
 
       {pick && <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />}
       {modell.hinweis && <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 10 }}>{modell.hinweis}</div>}
