@@ -186,10 +186,10 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 154. ☐ Modulnamen auf Überschneidungen und Duplikate prüfen.
 155. ☐ Versteckte Module über einen bewussten Manager zugänglich machen.
 156. ✅ Favoriten direkt in jeder internen Navigation bearbeitbar machen.
-157. ☐ Interne Suche auf den aktiven Bereich begrenzen.
-158. ☐ Letzte interne Seite je Bereich wiederherstellen.
+157. ✅ Interne Suche auf den aktiven Bereich begrenzen.
+158. ✅ Letzte interne Seite je Bereich wiederherstellen.
 159. ☐ Bereichsspezifische Leerezustände erstellen.
-160. ☐ Bereichsstatus in der Topbar kontextsensitiv machen.
+160. ✅ Bereichsstatus in der Topbar kontextsensitiv machen.
 
 ## 9. Mobile und responsive Qualität
 
@@ -234,5 +234,5 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 196. ☐ Bild- und Font-Strategie dokumentieren.
 197. ☐ Visuelle Regressionstests für Shell und App-Modus ergänzen.
 198. ☐ Accessibility-Smoke in CI integrieren.
-199. ☐ 200-Punkte-Tracker bei jedem Commit aktualisieren.
+199. ✅ 200-Punkte-Tracker bei jedem Commit aktualisieren.
 200. ☐ PR erst nach vollständigem Review und Nutzerfreigabe auf bereit setzen.

@@ -349,7 +349,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
           { label: "Habits", value: `${habitScore}%`, detail: `${offeneHabits.length} heute offen`, accent: "#34d399", icon: Target, tab: "gewohnheiten" },
         ]}
         modules={[
-          { label: "RED Fitness", detail: "Heute, Plan, Einkauf und Fortschritt", tab: "fitness", accent: "var(--active-accent)", icon: Dumbbell },
+          { label: "RED Fitness", detail: "Heute, Plan, Einkauf und Fortschritt", tab: "fitness", accent: "#dd7f6e", icon: Dumbbell },
           { label: "Gym", detail: "Training, Übungen und Verlauf", tab: "gym", accent: "#a87b72", icon: Dumbbell },
           { label: "Körperdaten", detail: "Gewicht, Wasser und Blutdruck", tab: "gesundheit", accent: "#8fa5ae", icon: HeartPulse },
           { label: "Anatomie", detail: "Körper und Muskelgruppen erkunden", tab: "anatomy", accent: "#fbbf24", icon: Activity },

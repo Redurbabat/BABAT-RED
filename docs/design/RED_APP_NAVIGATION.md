@@ -22,6 +22,10 @@ lokalen Datenbestand. Es gibt keine Kopien und keine zweite Datenhaltung.
   sichtbar und funktionsfähig.
 - Eine URL oder Aktion in eine fremde Domäne wird auf die aktive Bereichs-App
   zurückgeführt. Ein Bereichswechsel ist nur über das Profil möglich.
+- `Strg/⌘ K` und die Suche in der Topbar durchsuchen im Einzel-App-Modus nur
+  Module, Signale und Inhalte der aktiven Domäne.
+- Beim erneuten Öffnen einer Bereichs-App wird deren letzte interne Seite
+  wiederhergestellt. Private Einstiege wie Tresor oder Intima öffnen nie automatisch.
 - `Gesamtes RED OS anzeigen` beendet den Einzel-App-Modus und öffnet Home.
 
 ## Speicherung und Migration
@@ -32,13 +36,16 @@ lokalen Datenbestand. Es gibt keine Kopien und keine zweite Datenhaltung.
   Domänen-Startseite normalisiert und dedupliziert.
 - Interne Modul-Favoriten bleiben separat unter `redOs.favoriten` erhalten und
   werden in einer Bereichs-App ausschließlich für diese Domäne angezeigt.
+- Letzte interne Seite pro Domäne: `localStorage` unter `redOs.appLetzteSeite`.
 
 ## Quellen im Code
 
 - Katalog: `app/src/settings/appCatalog.ts`
 - Modus: `app/src/settings/appModus.ts`
+- Letzte interne Seite: `app/src/settings/appLetzteSeite.ts`
 - Bereichsfavoriten: `app/src/settings/appFavoriten.ts`
 - Route-Guard: `app/src/app/redOsRouter.ts`
+- Bereichsbegrenzte Suche: `app/src/app/RedOsCommandPalette.tsx`
 - Shell: `app/src/app/RedOsShell.tsx`
 - Profil: `app/src/components/red-os/RedProfilePopover.tsx`
 - Wechsler: `app/src/components/red-os/RedAppSwitcher.tsx`
@@ -52,4 +59,3 @@ lokalen Datenbestand. Es gibt keine Kopien und keine zweite Datenhaltung.
 - `prefers-reduced-motion` und `prefers-reduced-transparency` werden respektiert.
 - Auf Mobile ist die interne Bereichsnavigation horizontal scrollbar; sie darf
   weder den Inhalt noch den Profilzugang verdecken.
-

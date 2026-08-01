@@ -183,7 +183,7 @@
 }
 
 .red-os-shell[data-app-modus] .red-command-search {
-  display: none !important;
+  display: inline-flex;
 }
 
 /* Home and area command centres: more information, less decorative height. */

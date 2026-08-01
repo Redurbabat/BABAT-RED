@@ -23,6 +23,8 @@ import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus";
 import { merkeApp } from "../settings/appVerlauf";
+import { normalisiereBereichTab } from "../settings/appCatalog";
+import { leseLetzteBereichsSeite } from "../settings/appLetzteSeite";
 import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
@@ -78,9 +80,16 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const waehleApp = (app: AktiveApp) => {
     setSwitcherOpen(false);
     setProfileOpen(false);
-    setAktiveApp(app);
-    if (app !== "alle") merkeApp(app);
-    onNavigate(app === "alle" ? "dashboard" : app);
+    if (app === "alle") {
+      setAktiveApp("alle");
+      onNavigate("dashboard");
+      return;
+    }
+    const appHome = normalisiereBereichTab(app);
+    const ziel = app === appHome ? leseLetzteBereichsSeite(appHome) : app;
+    setAktiveApp(appHome);
+    merkeApp(appHome);
+    onNavigate(ziel);
   };
 
   // 500er #24: Go-Shortcuts — „g" und dann d/l/f/h/k/b/s springt in den Bereich
@@ -199,9 +208,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        // Im Einzel-App-Modus bleibt der Wechsel in andere Bereiche exklusiv
-        // im Profil. Die globale Palette wird deshalb dort nicht geöffnet.
-        if (!appModus) setCommandOpen((open) => !open);
+        // Im Einzel-App-Modus wird die Palette auf die aktive Domaene begrenzt.
+        // Der Wechsel in andere Bereiche bleibt exklusiv im Profil.
+        setCommandOpen((open) => !open);
       }
       if (event.key === "Escape") {
         setMobileOpen(false);
@@ -366,13 +375,17 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <small>{domain.tone} · {activeModuleLabel}</small>
             </div>
           </div>
-          <button className="red-command-search" onClick={() => setCommandOpen(true)}>
+          <button
+            className="red-command-search"
+            onClick={() => setCommandOpen(true)}
+            aria-label={appModus ? `${activeModuleLabel} und diesen Bereich durchsuchen` : "RED OS durchsuchen"}
+          >
             <span><Search size={15} /></span>
-            {t("shell.suche", "Search RED OS")}
+            {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
           <div className="red-topbar-actions">
-            <span className="red-local-status">Lokal bereit</span>
+            <span className="red-local-status">{appModus ? `${activeModuleLabel} aktiv` : "Lokal bereit"}</span>
             {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
             <button className="red-fokus-knopf" onClick={() => setFokus(true)}
               aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
@@ -559,10 +572,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         />
       )}
       <RedOsCommandPalette
-        open={!appModus && commandOpen}
+        open={commandOpen}
         onClose={() => setCommandOpen(false)}
         onNavigate={oeffne}
         onSpaceChange={onSpaceChange}
+        scopeDomainId={appModus ? domain.id : undefined}
+        scopeDomainLabel={appModus ? immersionsDomainLabel(domain.id, domain.label) : undefined}
       />
       <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <RedUndoSnackbar />

@@ -23,6 +23,8 @@ import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
 import { merkeTabBesuch } from "./zuletztTabs";
+import { leseLetzteBereichsSeite, merkeLetzteBereichsSeite } from "../settings/appLetzteSeite";
+import { istTabInBereich } from "../settings/appCatalog";
 import { markStart, messeEnde } from "./tabPerf";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
@@ -46,7 +48,11 @@ function leseStartRoute(): RedRoute {
     const savedRoute = saved ? parseRedRoute(`#/${saved}`) : null;
     route = parsed ?? savedRoute ?? routeForTab("dashboard");
   }
-  return routeImAppModus(route, getAktiveApp());
+  const aktiveApp = getAktiveApp();
+  if (aktiveApp !== "alle" && !parseRedRoute() && !istTabInBereich(route.tab, aktiveApp)) {
+    return routeForTab(leseLetzteBereichsSeite(aktiveApp));
+  }
+  return routeImAppModus(route, aktiveApp);
 }
 
 function App() {
@@ -129,6 +135,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
+    merkeLetzteBereichsSeite(tab);
     merkeTabBesuch(tab); // 🕘 „Zuletzt besucht"-Widget
     messeEnde(); // ⏱ Umschaltzeit je Bereich (Team Control #48)
   }, [tab, space]);

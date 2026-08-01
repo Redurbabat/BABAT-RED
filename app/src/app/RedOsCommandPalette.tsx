@@ -20,15 +20,18 @@ import { routeForTab, writeRoute } from "./redOsRouter";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
-function leseLetzteSuchen(): string[] {
-  try { return JSON.parse(localStorage.getItem(SUCHEN_KEY) ?? "[]"); } catch { return []; }
+function suchKey(scopeDomainId?: string): string {
+  return scopeDomainId ? `${SUCHEN_KEY}.${scopeDomainId}` : SUCHEN_KEY;
 }
-function merkeSuche(q: string): void {
+function leseLetzteSuchen(scopeDomainId?: string): string[] {
+  try { return JSON.parse(localStorage.getItem(suchKey(scopeDomainId)) ?? "[]"); } catch { return []; }
+}
+function merkeSuche(q: string, scopeDomainId?: string): void {
   const s = q.trim();
   if (s.length < 2) return;
   try {
-    const liste = [s, ...leseLetzteSuchen().filter((x) => x !== s)].slice(0, 5);
-    localStorage.setItem(SUCHEN_KEY, JSON.stringify(liste));
+    const liste = [s, ...leseLetzteSuchen(scopeDomainId).filter((x) => x !== s)].slice(0, 5);
+    localStorage.setItem(suchKey(scopeDomainId), JSON.stringify(liste));
   } catch { /* voll — egal */ }
 }
 
@@ -56,9 +59,19 @@ type CommandPaletteProps = {
   onClose: () => void;
   onNavigate: (tab: TabId) => void;
   onSpaceChange: (space: SpaceId) => void;
+  /** Im Einzel-App-Modus werden ausschliesslich Ziele dieser Domaene angeboten. */
+  scopeDomainId?: string;
+  scopeDomainLabel?: string;
 };
 
-export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }: CommandPaletteProps) {
+export function RedOsCommandPalette({
+  open,
+  onClose,
+  onNavigate,
+  onSpaceChange,
+  scopeDomainId,
+  scopeDomainLabel,
+}: CommandPaletteProps) {
   const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -85,6 +98,59 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
     if (!open) return [];
     // 500er #27: zuletzt besuchte Tabs zuerst
     const meta = alleTabsMitMeta();
+    if (scopeDomainId) {
+      const scopeDomain = DOMAINS.find((domain) => domain.id === scopeDomainId);
+      if (!scopeDomain) return [];
+      const gehoertZumScope = (tab: TabId) => domainVonTab(tab).id === scopeDomainId;
+      const letzteTabs = leseZuletztTabs().filter(gehoertZumScope).slice(0, 4);
+      const letzteIds = new Set(letzteTabs);
+      const lokaleLetzte: Command[] = letzteTabs.flatMap((tab) => {
+        const modul = meta[tab];
+        return modul ? [{
+          id: `lokal-zuletzt:${tab}`,
+          label: modul.label,
+          detail: `${scopeDomain.label} · zuletzt besucht`,
+          icon: modul.icon || "🕘",
+          keywords: `zuletzt ${modul.label}`,
+          farbe: tabFarbe(tab),
+          run: () => onNavigate(tab),
+        }] : [];
+      });
+      const lokaleModule: Command[] = scopeDomain.module
+        .filter((modul) => !modul.versteckt && !letzteIds.has(modul.tab))
+        .map((modul) => ({
+          id: `lokal-modul:${modul.tab}`,
+          label: modul.label,
+          detail: `${scopeDomain.label} · Modul`,
+          icon: modul.icon,
+          keywords: `${scopeDomain.label} ${modul.label}`,
+          farbe: scopeDomain.accent,
+          run: () => onNavigate(modul.tab),
+        }));
+      const lokaleSignale: Command[] = redSignals
+        .filter((signal) => gehoertZumScope(signal.zielTab))
+        .map((signal, index) => ({
+          id: `lokal-signal:${signal.zielTab}:${index}`,
+          label: signal.titel,
+          detail: `RED empfiehlt${signal.detail ? ` · ${signal.detail}` : ""}`,
+          icon: signal.icon,
+          keywords: `empfehlung ${signal.titel} ${signal.detail}`,
+          farbe: tabFarbe(signal.zielTab),
+          run: () => onNavigate(signal.zielTab),
+        }));
+      const lokaleInhalte: Command[] = sucheInhalte(db)
+        .filter((inhalt) => gehoertZumScope(inhalt.tab))
+        .map((inhalt, index) => ({
+          id: `lokal-inhalt:${inhalt.tab}:${index}`,
+          label: inhalt.label,
+          detail: inhalt.detail,
+          icon: inhalt.icon,
+          keywords: inhalt.keywords,
+          farbe: tabFarbe(inhalt.tab),
+          run: () => onNavigate(inhalt.tab),
+        }));
+      return [...lokaleLetzte, ...lokaleSignale, ...lokaleModule, ...lokaleInhalte];
+    }
     const zuletztCommands: Command[] = leseZuletztTabs().slice(0, 4).flatMap((tab) => {
       const m = meta[tab];
       return m ? [{
@@ -275,12 +341,14 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
 
     // 500er #27: Zuletzt-Besuchtes ganz nach vorn; RED-Empfehlungen gleich danach
     return [...zuletztCommands, ...redSignalCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
-  }, [open, db, update, onNavigate, onSpaceChange, redSignals]);
+  }, [open, db, update, onNavigate, onSpaceChange, redSignals, scopeDomainId]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
-    if (!needle) return commands.filter((c) => !c.id.startsWith("inhalt:")).slice(0, 12);
+    if (!needle) return commands
+      .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:"))
+      .slice(0, 12);
     return commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
       .slice(0, 20);
@@ -300,7 +368,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
   if (!open) return null;
 
   const runCommand = (command: Command) => {
-    merkeSuche(query); // 500er #34: erfolgreiche Suchen merken
+    merkeSuche(query, scopeDomainId); // Suchverlauf bleibt im App-Modus ebenfalls isoliert.
     command.run();
     onClose();
   };
@@ -331,7 +399,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
           className="red-command-palette"
           role="dialog"
           aria-modal="true"
-          aria-label="RED OS Command Palette"
+          aria-label={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"} durchsuchen` : "RED OS Command Palette"}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={onKeyDown}
           initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
@@ -347,8 +415,8 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
                 setQuery(event.target.value);
                 setActiveIndex(0);
               }}
-              placeholder="Space, Modul, Aktion oder Inhalt suchen…"
-              aria-label="Command Palette Suche"
+              placeholder={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"}: Modul oder Inhalt suchen…` : "Space, Modul, Aktion oder Inhalt suchen…"}
+              aria-label={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"} durchsuchen` : "Command Palette Suche"}
               role="combobox"
               aria-expanded
               aria-controls="red-command-listbox"
@@ -358,9 +426,9 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
             <RedBadge>Ctrl K</RedBadge>
           </div>
           {/* 500er #34: letzte Suchen als Chips (nur ohne aktiven Suchbegriff) */}
-          {!query.trim() && leseLetzteSuchen().length > 0 && (
+          {!query.trim() && leseLetzteSuchen(scopeDomainId).length > 0 && (
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "6px 14px 0" }} data-e2e="letzte-suchen">
-              {leseLetzteSuchen().map((s) => (
+              {leseLetzteSuchen(scopeDomainId).map((s) => (
                 <button key={s} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5 }}
                   onClick={() => { setQuery(s); setActiveIndex(0); inputRef.current?.focus(); }}>
                   🕘 {s}
