@@ -59,7 +59,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "countdowns", label: "Countdowns", icon: "📅", badge: () => badgeFns.countdownsBald?.() ?? 0 },
       { tab: "unterhaltung", label: "Unterhaltung", icon: "🎬" },
       { tab: "unterwegs", label: "Unterwegs", icon: "🗺" },
-      { tab: "homemehr", label: "Mehr", icon: "📌" },
+      { tab: "homemehr", label: "Weitere Module", icon: "📌" },
       { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" , versteckt: true },
       { tab: "geschenke", label: "Geschenke", icon: "🎁" , versteckt: true },
       { tab: "feiertage", label: "Feiertage", icon: "📅" , versteckt: true },

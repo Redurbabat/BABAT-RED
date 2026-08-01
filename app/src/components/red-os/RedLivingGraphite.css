@@ -279,6 +279,34 @@
   line-height: 1.45;
 }
 
+.red-toast {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 11px 18px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--active-accent, #e0404d) 42%, rgba(220, 201, 169, 0.22));
+  border-radius: 8px;
+  color: #f5eee3;
+  background: linear-gradient(135deg, #263134, #182022);
+  box-shadow: 0 14px 38px rgba(4, 8, 9, 0.36), inset 3px 0 var(--active-accent, #e0404d);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Operative Ansichten bleiben in Ruhe. Bereichsfarben und die kurze
+ * Eintrittsblende bleiben erhalten, dauernd driftende Deko konkurriert aber
+ * nicht mit Aufgaben, Formularen oder Zahlen. */
+.red-os-shell[data-shell-version="2"] .red-atmo-blob {
+  animation: domatmo-einblenden 700ms ease-out both !important;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-domatmo-szene, .red-background),
+.red-os-shell[data-shell-version="2"] .calendar-time-architecture i {
+  animation: none !important;
+}
+
 .red-help-term {
   text-decoration: underline dotted color-mix(in srgb, var(--active-accent) 72%, #eee8dc);
   text-underline-offset: 3px;

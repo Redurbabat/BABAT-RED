@@ -663,7 +663,7 @@ function EingabeModal({ eingabe, onSchliessen }: { eingabe: NonNullable<Eingabe>
       <input autoFocus value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok()} placeholder={eingabe.platzhalter} aria-label="Eingabe" style={{ width: "100%", marginBottom: 14 }} />
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button className="wow-chip" onClick={onSchliessen}>Abbrechen</button>
-        <button className="wow-btn" onClick={ok}>OK</button>
+        <button className="wow-btn" onClick={ok}>Bestätigen</button>
       </div>
     </Modal>
   );

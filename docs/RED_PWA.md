@@ -22,12 +22,27 @@ Registrierung: `app/src/main.tsx` (`navigator.serviceWorker.register('/react/sw.
 → `react/manifest.json` (`start_url`/`scope` `/react/`, lokale SVG-Icons, kein
 externer Host, `display: standalone`).
 
-## Bundle-Audit (Stand Roadmap 10)
+## Automatisierte Performance-Gates
 
 Schwere Abhängigkeiten sind **lazy** (nur bei Bedarf geladen):
 - `maplibre-gl` ~1 MB (gzip 273 kB) → nur im Atlas.
 - `kantone`/`schweiz` GeoJSON → nur im Atlas.
-- `vendor` ~317 kB (gzip 101 kB), Einstieg `index` ~82 kB (gzip 27 kB).
+- `vendor` ~324 kB, Einstieg `index` ~383 kB; der initiale JS-Pfad bleibt
+  zusammen unter 725 kB roh beziehungsweise 230 kB gzip.
 
 Alle Bereiche sind per `lazy()` code-gesplittet; das Start-Bundle bleibt klein.
 Bei neuen schweren Libs: immer dynamisch importieren, nie ins Start-Bundle ziehen.
+
+Das Vite-Manifest wird nach jedem Build maschinell ausgewertet:
+
+- `npm run test:bundle-budgets` prüft Shell, größten Einzelchunk und den
+  größten transitiven Lazy-Pfad jeder der elf Hauptdomänen.
+- `npm run test:lazy-boundaries` verhindert eager App-Imports und schwere
+  Bibliotheken im Shell-Startpfad.
+- `npm run test:web-vitals` misst FCP, LCP, CLS, INP, TBT und das
+  Animationsbudget aller zwölf Bereichsstarts in Chromium.
+- `npm run test:visual-regression` vergleicht Layout, Farben und Sichtbarkeit
+  der globalen Shell sowie des isolierten App-Modus mit einer Baseline und
+  schreibt Screenshots als CI-Artefakt.
+
+Alle vier Gates laufen im Pull-Request-CI direkt nach dem Produktionsbuild.

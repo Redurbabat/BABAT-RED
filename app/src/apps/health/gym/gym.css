@@ -2,15 +2,16 @@
   --gym-gold: #d6b36a;
   --gym-gold-bright: #ead29a;
   --gym-cold: #7da9a1;
-  --gym-ink: #080909;
-  --gym-panel: #111311;
+  --gym-ink: #101718;
+  --gym-panel: #19211f;
   --gym-line: rgba(221, 206, 174, 0.14);
   min-height: 72vh;
   color: #ece9e1;
   background:
     linear-gradient(rgba(214, 179, 106, 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(214, 179, 106, 0.025) 1px, transparent 1px),
-    #080909;
+    radial-gradient(circle at 82% 8%, rgba(125, 169, 161, 0.12), transparent 32%),
+    linear-gradient(145deg, #11191a, #1a211e 54%, #101617);
   background-size: 32px 32px;
 }
 
@@ -66,7 +67,7 @@
 button.gym-metric { cursor: pointer; }
 .gym-metric > svg { grid-row: 1 / 3; color: var(--gym-gold); }
 .gym-metric > span { align-self: center; color: rgba(236,233,225,.76); font-size: 11px; }
-.gym-metric > strong { grid-column: 1 / -1; font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; }
+.gym-metric > strong { grid-column: 1 / -1; font-size: 27px; font-weight: 720; }
 .gym-metric > strong small { color: rgba(236,233,225,.72); font-family: inherit; font-size: 13px; }
 .gym-metric > p { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; margin: 0; color: rgba(236,233,225,.74); font-size: 10px; }
 .gym-metric > i { grid-column: 1 / -1; overflow: hidden; height: 2px; background: rgba(255,255,255,.08); }
@@ -76,7 +77,7 @@ button.gym-metric { cursor: pointer; }
 
 .gym-plan-system { padding: 18px 0 0; }
 .gym-plan-system > header { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 10px; }
-.gym-plan-system h3 { margin: 3px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 500; }
+.gym-plan-system h3 { margin: 3px 0 0; font-size: 25px; font-weight: 700; }
 .gym-plan-system header button { display: inline-flex; align-items: center; gap: 5px; border: 0; color: var(--gym-gold); background: transparent; cursor: pointer; font-size: 11px; }
 .gym-dashboard-plan-list { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
 .gym-dashboard-plan-list button { display: grid; grid-template-columns: 27px 1fr auto; gap: 3px 7px; min-height: 78px; padding: 13px; border: 1px solid var(--gym-line); border-radius: 8px; background: rgba(17,19,17,.64); color: #ece9e1; cursor: pointer; text-align: left; transition: border-color .18s ease, transform .18s ease; }
@@ -88,7 +89,7 @@ button.gym-metric { cursor: pointer; }
 
 .gym-library { display: grid; gap: 12px; }
 .gym-library-header { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 10px 0; }
-.gym-library-header h2 { margin: 3px 0; font-family: Georgia, "Times New Roman", serif; font-size: 31px; font-weight: 500; }
+.gym-library-header h2 { margin: 3px 0; font-size: 31px; font-weight: 700; }
 .gym-library-header span { color: rgba(236,233,225,.45); font-size: 11px; }
 .gym-library-header .wow-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 6px; }
 .gym-library-header .wow-btn b { display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gym-gold); color: #111; font-size: 9px; }
@@ -110,7 +111,7 @@ button.gym-metric { cursor: pointer; }
 .gym-exercise-card .gym-biomechanics.is-compact .gym-biomechanics-data { display: none; }
 .gym-exercise-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; padding: 14px; }
 .gym-exercise-overline { color: var(--gym-gold); font-family: ui-monospace, monospace; font-size: 9px; }
-.gym-exercise-copy h3 { margin: 7px 0 1px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
+.gym-exercise-copy h3 { margin: 7px 0 1px; font-size: 20px; font-weight: 700; }
 .gym-exercise-copy > small { color: rgba(236,233,225,.32); font-size: 10px; }
 .gym-exercise-copy > p { display: -webkit-box; overflow: hidden; min-height: 55px; margin: 11px 0; color: rgba(236,233,225,.56); font-size: 11px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .gym-exercise-tags { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -133,7 +134,7 @@ button.gym-metric { cursor: pointer; }
 .gym-biomechanics-axis i { width: 18px; height: 1px; background: var(--gym-gold); transform: rotate(-22deg); opacity: .32; }
 .gym-biomechanics-data { display: flex; flex-direction: column; justify-content: center; padding: 24px; border-left: 1px solid rgba(221,206,174,.1); background: rgba(17,19,17,.86); }
 .gym-biomechanics-data .red-kicker { display: flex; align-items: center; gap: 6px; color: var(--gym-gold); }
-.gym-biomechanics-data h3 { margin: 9px 0; font-family: Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 500; }
+.gym-biomechanics-data h3 { margin: 9px 0; font-size: 28px; font-weight: 700; }
 .gym-biomechanics-data > p:not(.red-kicker) { margin: 0; color: rgba(236,233,225,.57); font-size: 12px; line-height: 1.6; }
 .gym-biomechanics-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 22px; padding-top: 12px; border-top: 1px solid rgba(221,206,174,.1); color: rgba(236,233,225,.42); font-size: 9px; }
 .gym-biomechanics-readout span { display: inline-flex; align-items: center; gap: 5px; }
@@ -152,7 +153,7 @@ button.gym-metric { cursor: pointer; }
 .gym-detail-description { max-width: 720px; margin: 0; color: rgba(236,233,225,.62); font-size: 13px; line-height: 1.7; }
 .gym-detail-instructions { display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; }
 .gym-detail-instructions > section { padding: 18px; border: 1px solid var(--gym-line); border-radius: 8px; background: rgba(17,19,17,.72); }
-.gym-detail-instructions h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 13px; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 500; }
+.gym-detail-instructions h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 13px; font-size: 19px; font-weight: 700; }
 .gym-detail-instructions ol, .gym-detail-instructions ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .gym-detail-instructions li { color: rgba(236,233,225,.6); font-size: 12px; line-height: 1.55; }
 .gym-detail-instructions ol li { display: grid; grid-template-columns: 25px 1fr; gap: 8px; }
@@ -171,7 +172,7 @@ button.gym-metric { cursor: pointer; }
 .gym-routine-actions { display: flex; gap: 7px; }
 .gym-routine-actions .wow-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 6px; }
 .gym-routine-empty { display: grid; min-height: 330px; place-items: center; align-content: center; gap: 9px; padding: 30px; border: 1px dashed rgba(214,179,106,.24); color: rgba(236,233,225,.42); text-align: center; }
-.gym-routine-empty strong { color: #ece9e1; font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 500; }
+.gym-routine-empty strong { color: #ece9e1; font-size: 22px; font-weight: 700; }
 .gym-routine-empty p { max-width: 440px; margin: 0 0 5px; font-size: 12px; line-height: 1.55; }
 .gym-routine-empty .wow-btn { border-radius: 6px; }
 .gym-routine-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

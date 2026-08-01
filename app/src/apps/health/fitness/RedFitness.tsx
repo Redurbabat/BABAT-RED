@@ -248,11 +248,13 @@ export function RedFitness({ showToast, onNavigate }: RedFitnessProps) {
           aria-haspopup="dialog"
           aria-expanded={mehrOffen}
           aria-controls="fitness-mehr-dialog"
+          aria-label="Weitere Fitness-Ansichten öffnen"
+          title="Weitere Fitness-Ansichten öffnen"
           aria-current={mehrAktiv ? "page" : undefined}
           onClick={() => setMehrOffen(true)}
         >
           <span aria-hidden="true">•••</span>
-          <small>Mehr</small>
+          <small>Ansichten</small>
         </button>
       </nav>
 

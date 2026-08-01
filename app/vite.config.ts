@@ -75,6 +75,9 @@ export default defineConfig({
   build: {
     outDir: '../react',
     emptyOutDir: true,
+    // Das Manifest ist die maschinenlesbare Grundlage fuer Bereichsbudgets
+    // und den Lazy-Boundary-Check in CI. Es wird nicht von der App geladen.
+    manifest: true,
     chunkSizeWarningLimit: LAZY_CHUNK_BUDGET_KB,
     rollupOptions: {
       output: {

@@ -6,6 +6,7 @@ import {
   MoonStar,
   Pencil,
   Settings2,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { RedDomainIcon } from "./RedDomainIcon";
@@ -24,6 +25,7 @@ type RedProfilePopoverProps = {
   onSwitchApp: () => void;
   onTheme: () => void;
   onSettings: () => void;
+  onModules: () => void;
   onVault: () => void;
   onClose: () => void;
   reduceMotion: boolean;
@@ -41,6 +43,7 @@ export function RedProfilePopover({
   onSwitchApp,
   onTheme,
   onSettings,
+  onModules,
   onVault,
   onClose,
   reduceMotion,
@@ -114,6 +117,7 @@ export function RedProfilePopover({
           <button type="button" onClick={() => setEditing(true)}><Pencil size={17} /><span><strong>Profil bearbeiten</strong><small>Name, Bild und Rolle</small></span></button>
           <button type="button" onClick={onTheme}><MoonStar size={17} /><span><strong>Darstellung wechseln</strong><small>Graphit, warmes Hell oder automatisch</small></span></button>
           <button type="button" onClick={onSettings}><Settings2 size={17} /><span><strong>Einstellungen</strong><small>Diese System-App öffnen</small></span></button>
+          <button type="button" onClick={onModules}><SlidersHorizontal size={17} /><span><strong>Module verwalten</strong><small>Verborgene Module bewusst ein- oder ausblenden</small></span></button>
           <button type="button" onClick={onVault}><LockKeyhole size={17} /><span><strong>Tresor</strong><small>Sensible Daten lokal schützen</small></span></button>
         </div>
       )}

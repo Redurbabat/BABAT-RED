@@ -290,7 +290,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         <AuroraBackground accent={domain.accent} />
       )}
       <div className="red-background" aria-hidden="true" />
-      {!reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
+      {!appModus && !reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
         <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={domain.accent} />
       )}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
@@ -553,6 +553,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
             onTheme={() => update(toggleDark())}
             onSettings={() => waehleApp("settings")}
+            onModules={() => waehleApp("module")}
             onVault={() => waehleApp("passwort")}
             reduceMotion={!!reduceMotion}
           />

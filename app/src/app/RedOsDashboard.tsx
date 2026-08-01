@@ -21,6 +21,7 @@ import { CeoBriefingCard } from "../apps/brain/nexus/components/CeoBriefingCard"
 import { teamBefund } from "../apps/ai/agenten/services/TeamAnalyse";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
+import { HelpTerm } from "../shared/ui";
 import {
   Bot,
   BrainCircuit,
@@ -361,8 +362,8 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
   const faellig = fsrsFaellige(db.flashcards || []).length;
   return (
     <WowOverview
-      eyebrow="LEARNING SPACE"
-      title="Grade 6 Trajectory"
+      eyebrow="LERNBEREICH"
+      title="Heute lernen"
       subtitle="Alle Fächer Richtung Note 6 — Schule, Elektrotechnik und dein Lernplan an einem Ort."
       accent="#62b6cb"
       domainId="learning"
@@ -382,7 +383,7 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
         { label: "Heute", detail: "Fällige Karten und Tagesplan", tab: "lernheute", accent: "#8fa5ae", icon: Target },
         { label: "Schule", detail: "Fächer, Noten und Prüfungen", tab: "schule", accent: "#f59f00", icon: GraduationCap },
         { label: "Elektrotechnik", detail: "Formeln, Normen und Simulation", tab: "elektriker", accent: "#3fb950", icon: Zap },
-        { label: "RED Recall", detail: "Wiederholen mit FSRS", tab: "recall", accent: "#e0404d", icon: RefreshCw },
+        { label: "RED Recall", detail: <>Wiederholen mit <HelpTerm term="FSRS" explanation="Ein Lernalgorithmus, der Wiederholungen zum passenden Zeitpunkt plant." /></>, tab: "recall", accent: "#e0404d", icon: RefreshCw },
         { label: "Lernpfad", detail: "Nächster sinnvoller Schritt", tab: "path", accent: "#f2a7ab", icon: Route },
         { label: "KI-Tutor", detail: "Erklären, prüfen, verbessern", tab: "tutor", accent: "#8fa5ae", icon: BrainCircuit },
       ]}
@@ -399,8 +400,8 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
   const expenses = db.finanzen.eintraege.filter((e) => e.typ === "aus").reduce((sum, e) => sum + e.betrag, 0);
   return (
     <WowOverview
-      eyebrow="FINANCE SPACE"
-      title="Cashflow Cockpit"
+      eyebrow="FINANZEN"
+      title="Finanzen steuern"
       subtitle="Monatsbilanz, Budgets und Investment-Entscheidungen in einem ruhigen, lokalen Finanzsystem."
       accent="#6fa999"
       domainId="finance"
@@ -438,7 +439,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
   return (
     <WowOverview
       eyebrow="RED COUNCIL"
-      title="Agent Command"
+      title="Agenten koordinieren"
       subtitle={`${AGENTS.length} spezialisierte RED-Agenten koordinieren Empfehlungen, Risiken und nächste Schritte über alle Spaces.`}
       accent="#df3a3a"
       domainId="ai"

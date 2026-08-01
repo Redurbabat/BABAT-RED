@@ -6,9 +6,11 @@ import {
   CircleDot,
   LockKeyhole,
   Radio,
+  Layers3,
   type LucideIcon,
 } from "lucide-react";
 import { RedDomainIcon } from "../red-os/RedDomainIcon";
+import { groupOverviewModules, uniqueOverviewModules } from "./overviewModules";
 import "./SpaceCommandCenter.css";
 
 const SpaceUniverse = lazy(() => import("../../apps/home/nexus/NexusUniverse"));
@@ -25,10 +27,11 @@ export interface WowStat {
 
 export interface WowModule {
   label: string;
-  detail: string;
+  detail: ReactNode;
   tab: string;
   accent?: string;
   icon?: LucideIcon;
+  group?: string;
 }
 
 interface WowAction {
@@ -44,7 +47,7 @@ export function WowOverview({
   subtitle,
   accent,
   domainId = "home",
-  statusText = "Local-first · Operational",
+  statusText = "Lokal verfügbar",
   stats,
   modules = [],
   onNavigate,
@@ -64,9 +67,11 @@ export function WowOverview({
   children?: ReactNode;
 }) {
   const reducedMotion = !!useReducedMotion();
+  const uniqueModules = useMemo(() => uniqueOverviewModules(modules), [modules]);
+  const moduleGroups = useMemo(() => groupOverviewModules(modules), [modules]);
   const sceneItems = useMemo(() => {
-    const candidates: WowModule[] = modules.length
-      ? modules
+    const candidates: WowModule[] = uniqueModules.length
+      ? uniqueModules
       : (actions ?? []).map((action) => ({
           label: action.label,
           detail: "Direkt öffnen",
@@ -78,9 +83,9 @@ export function WowOverview({
       label: item.label,
       accent: item.accent ?? stats[index % Math.max(stats.length, 1)]?.accent ?? accent,
     }));
-  }, [accent, actions, modules, stats]);
+  }, [accent, actions, stats, uniqueModules]);
   const [activeSceneId, setActiveSceneId] = useState(sceneItems[0]?.id ?? "");
-  const activeModule = modules.find((module) => module.tab === activeSceneId) ?? modules[0];
+  const activeModule = uniqueModules.find((module) => module.tab === activeSceneId) ?? uniqueModules[0];
   const style = { "--space-command-accent": accent } as CSSProperties;
 
   return (
@@ -141,7 +146,7 @@ export function WowOverview({
           <div className="space-command-readout" aria-hidden="true">
             <Radio size={14} />
             <span><small>Aktiver Knoten</small><strong>{activeModule.label}</strong></span>
-            <em title={activeModule.detail}>{activeModule.detail}</em>
+            <em title={typeof activeModule.detail === "string" ? activeModule.detail : undefined}>{activeModule.detail}</em>
           </div>
         )}
       </motion.section>
@@ -178,11 +183,21 @@ export function WowOverview({
         </section>
       )}
 
-      {modules.length > 0 && (
+      {stats.length === 0 && (
+        <section className="space-specific-empty" role="status">
+          <strong>Noch keine Statusdaten für {title}</strong>
+          <span>Öffne ein Modul und erfasse den ersten lokalen Eintrag.</span>
+        </section>
+      )}
+
+      {uniqueModules.length > 0 && (
         <section className="space-module-section" aria-label={`${title} Module`}>
-          <header><div><span>Space Navigation</span><h2>Module</h2></div><small>{modules.length} direkt verfügbar</small></header>
-          <div className="space-module-grid">
-            {modules.map((module, index) => {
+          <header><div><span>Aufgabenbereiche</span><h2>Module</h2></div><small>{uniqueModules.length} direkt verfügbar · {moduleGroups.length} Gruppen</small></header>
+          {moduleGroups.map((group) => <div className="space-module-group" key={group.label}>
+            <h3><Layers3 size={14} aria-hidden="true" />{group.label}</h3>
+            <div className="space-module-grid">
+            {group.modules.map((module) => {
+              const index = uniqueModules.indexOf(module);
               const ModuleIcon = module.icon;
               return (
                 <motion.button
@@ -202,7 +217,16 @@ export function WowOverview({
                 </motion.button>
               );
             })}
+            </div>
           </div>
+          )}
+        </section>
+      )}
+
+      {uniqueModules.length === 0 && (
+        <section className="space-specific-empty" role="status">
+          <strong>Keine aktiven Module in {title}</strong>
+          <span>Verborgene Module findest du bewusst über Profil → Module verwalten.</span>
         </section>
       )}
 

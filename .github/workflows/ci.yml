@@ -34,8 +34,25 @@ jobs:
       - name: Build (Vite)
         working-directory: app
         run: npm run build
+      - name: Bundlebudgets je Bereich
+        run: npm run test:bundle-budgets
+      - name: Lazy-Import-Grenzen
+        run: npm run test:lazy-boundaries
       - name: Redesign-Qualitaet (Kontrast + 320px + A11y)
         run: node tools/e2e/redesign-quality.mjs --ci
+      - name: Core Web Vitals (Lab)
+        run: npm run test:web-vitals
+      - name: Visuelle Regression (Shell + App-Modus)
+        env:
+          RED_VISUAL_ARTIFACT_DIR: ${{ runner.temp }}/red-visual
+        run: npm run test:visual-regression
+      - name: Visuelle Testbilder speichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-visual-regression
+          path: ${{ runner.temp }}/red-visual
+          if-no-files-found: ignore
       - name: Cloudflare-Artefakt erstellen
         run: node tools/build-cloudflare.mjs
       - name: Cloudflare-Artefakt prüfen

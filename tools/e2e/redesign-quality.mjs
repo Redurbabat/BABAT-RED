@@ -65,7 +65,10 @@ const BEREICHE = (ALLE_TABS ? registrierteTabs() : HAUPT_BEREICHE)
 const ANSICHTEN = [
   { id: "desktop", width: 1440, height: 960 },
   { id: "mobile-320", width: 320, height: 720 },
-  ...(!CI && !ALLE_TABS ? [{ id: "querformat", width: 844, height: 390 }] : []),
+  ...(!CI && !ALLE_TABS ? [
+    { id: "iphone-390", width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
+    { id: "querformat", width: 844, height: 390 },
+  ] : []),
 ].filter((ansicht) => !ANSICHT_FILTER || ansicht.id === ANSICHT_FILTER);
 const THEMEN = ["dunkel", "hell"].filter((thema) => !THEMA_FILTER || thema === THEMA_FILTER);
 
@@ -228,6 +231,9 @@ async function pruefeSeite(page) {
 
     const positiveTabindizes = interaktiv.filter((element) => Number(element.getAttribute("tabindex")) > 0)
       .map((element) => `${element.tagName.toLowerCase()}: ${kurz(element) || element.getAttribute("aria-label") || element.className}`).slice(0, 12);
+    const unklareButtontexte = interaktiv.filter((element) => element.tagName === "BUTTON")
+      .filter((element) => /^(ok|weiter|mehr|los|aktion)$/i.test((element.textContent ?? "").replace(/\s+/g, " ").trim()))
+      .map((element) => `${element.tagName.toLowerCase()}: ${kurz(element)}`).slice(0, 12);
 
     const root = document.getElementById("root");
     return {
@@ -235,7 +241,7 @@ async function pruefeSeite(page) {
       horizontalerOverflow: document.documentElement.scrollWidth > innerWidth + 2,
       breite: { viewport: innerWidth, dokument: document.documentElement.scrollWidth },
       kontrastFehler: kontrastFehler.slice(0, 12), kontrastWarnungen: kontrastWarnungen.slice(0, 12),
-      unbenannt, iconOhneTooltip, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8), positiveTabindizes,
+      unbenannt, iconOhneTooltip, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8), positiveTabindizes, unklareButtontexte,
     };
   });
 }
@@ -252,7 +258,14 @@ async function main() {
   try {
     for (const thema of THEMEN) {
       for (const ansicht of ANSICHTEN) {
-        const context = await browser.newContext({ viewport: { width: ansicht.width, height: ansicht.height }, colorScheme: thema === "hell" ? "light" : "dark", reducedMotion: "reduce" });
+        const context = await browser.newContext({
+          viewport: { width: ansicht.width, height: ansicht.height },
+          colorScheme: thema === "hell" ? "light" : "dark",
+          reducedMotion: "reduce",
+          isMobile: ansicht.isMobile,
+          hasTouch: ansicht.hasTouch,
+          deviceScaleFactor: ansicht.deviceScaleFactor,
+        });
         await context.addInitScript(({ mode }) => {
           const params = new URLSearchParams(location.search);
           const appRoute = params.get("auditApp");
@@ -307,6 +320,7 @@ async function main() {
           if (ergebnis.iconOhneTooltip.length) fehler.push(`${kontext}: Icon-Aktionen ohne Tooltip -> ${ergebnis.iconOhneTooltip.join(" | ")}`);
           if (ergebnis.kleineZiele.length) fehler.push(`${kontext}: Touch-Ziele unter 36px -> ${ergebnis.kleineZiele.join(" | ")}`);
           if (ergebnis.positiveTabindizes.length) fehler.push(`${kontext}: positive tabindex stoeren die Tastaturreihenfolge -> ${ergebnis.positiveTabindizes.join(" | ")}`);
+          if (ergebnis.unklareButtontexte.length) fehler.push(`${kontext}: unklare Buttontexte ohne konkrete Handlung -> ${ergebnis.unklareButtontexte.join(" | ")}`);
           if (ergebnis.abgeschnitten.length) warnungen.push(`${kontext}: abgeschnittener Text ohne Ersatz -> ${ergebnis.abgeschnitten.join(" | ")}`);
           if (ergebnis.headingSpruenge.length) warnungen.push(`${kontext}: Ueberschriften-Sprung -> ${ergebnis.headingSpruenge.join(" | ")}`);
           if (ergebnis.kontrastWarnungen.length) warnungen.push(`${kontext}: AA-Kontrastwarnung -> ${ergebnis.kontrastWarnungen.join(" | ")}`);

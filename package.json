@@ -15,6 +15,10 @@
     "graph:tree": "uvx --from graphifyy graphify tree --label BABAT-RED",
     "graph:callflow": "uvx --from graphifyy graphify export callflow-html",
     "test:e2e": "node tools/e2e/smoke.mjs",
-    "test:redesign-quality": "node tools/e2e/redesign-quality.mjs"
+    "test:redesign-quality": "node tools/e2e/redesign-quality.mjs",
+    "test:bundle-budgets": "node tools/validators/check-bundle-budgets.mjs",
+    "test:lazy-boundaries": "node tools/validators/check-lazy-boundaries.mjs",
+    "test:web-vitals": "node tools/e2e/redesign-web-vitals.mjs",
+    "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs"
   }
 }

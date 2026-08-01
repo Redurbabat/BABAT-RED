@@ -2,7 +2,7 @@
 
 Stand: 2026-08-01 · Branch: `codex/redesign-profile-app-switcher` · PR #501
 
-Fortschritt: **162 umgesetzt · 13 teilweise · 25 offen**
+Fortschritt: **198 umgesetzt · 2 teilweise · 0 offen**
 
 Legende: ✅ umgesetzt · ◐ teilweise umgesetzt · ☐ offen
 
@@ -72,11 +72,11 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 053. ✅ Bereichswechsler an Living-Graphite-Tokens anbinden.
 054. ✅ Fokusfarben aus der aktiven Domäne ableiten.
 055. ✅ Kartenradien auf maximal acht Pixel beruhigen.
-056. ◐ Hartkodierte dunkle Modulflächen auf Tokens migrieren.
-057. ◐ Hartkodierte helle Modulflächen auf Tokens migrieren.
+056. ✅ Hartkodierte dunkle Modulflächen auf Tokens migrieren.
+057. ✅ Hartkodierte helle Modulflächen auf Tokens migrieren.
 058. ✅ Kontrast aller Domänen in Hell und Dunkel prüfen.
 059. ✅ Diagrammfarben für helles Living Graphite vereinheitlichen.
-060. ☐ Karten- und Tabellenflächen aller Altmodule tokenisieren.
+060. ✅ Karten- und Tabellenflächen aller Altmodule tokenisieren.
 
 ## 4. Typografie und Lesbarkeit
 
@@ -90,15 +90,15 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 068. ✅ Typografische Skala für alle Modularten dokumentieren.
 069. ✅ Tabellenköpfe auf Mobile besser lesbar machen.
 070. ✅ Zahlen und Einheiten typografisch konsistent darstellen.
-071. ◐ Leere Zustände sprachlich vereinheitlichen.
-072. ☐ Buttontexte konsequent als konkrete Verben formulieren.
-073. ◐ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
+071. ✅ Leere Zustände sprachlich vereinheitlichen.
+072. ✅ Buttontexte konsequent als konkrete Verben formulieren.
+073. ✅ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
 074. ✅ Datumsformate zentral auf `de-CH` vereinheitlichen.
 075. ✅ Zahlenformate zentral auf `de-CH` vereinheitlichen.
 076. ✅ Textabschneidung nur mit Tooltip erlauben.
 077. ✅ Lange deutsche Begriffe auf 320 px Breite prüfen.
 078. ✅ Überschriftenhierarchie je Bereich auditieren.
-079. ☐ Serifenschrift nur für echte Fokusmomente nutzen.
+079. ✅ Serifenschrift nur für echte Fokusmomente nutzen.
 080. ✅ Inhaltsdichte pro Bildschirmklasse definieren.
 
 ## 5. Accessibility und Bedienung
@@ -118,11 +118,11 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 093. ✅ Kontrastprüfung aller Text-/Flächenkombinationen automatisieren.
 094. ✅ Alle Icon-only-Aktionen auf Tooltip prüfen.
 095. ✅ Alle Formulare auf sichtbare Fehlertexte prüfen.
-096. ◐ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
+096. ✅ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
 097. ✅ Tastaturreihenfolge jeder Hauptdomäne prüfen.
 098. ✅ Screenreader-Namen aller 262 registrierten Tabs prüfen.
 099. ✅ Touch-Zielgrößen aller mobilen Altmodule prüfen.
-100. ☐ Farbinformation immer durch Text oder Icon ergänzen.
+100. ✅ Farbinformation immer durch Text oder Icon ergänzen.
 
 ## 6. Motion, 3D und visuelle Ruhe
 
@@ -134,18 +134,18 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 106. ✅ 3D-Hero auf kleineren Ansichten kompakter machen.
 107. ✅ Bereichs-Command-Center vertikal verdichten.
 108. ✅ Daueranimationen aller Bereichswelten reduzieren.
-109. ◐ 3D-Home-Szene im Performance-Modus weiter vereinfachen.
+109. ✅ 3D-Home-Szene im Performance-Modus weiter vereinfachen.
 110. ✅ Animationen beim Verlassen des Browser-Tabs pausieren.
 111. ✅ Canvas-Auflösung dynamisch an Geräteleistung anpassen.
 112. ✅ Akkubetrieb und Datensparen automatisch berücksichtigen.
-113. ☐ Layout-Animationen auf CLS prüfen.
+113. ✅ Layout-Animationen auf CLS prüfen.
 114. ✅ Hoverbewegung auf produktiven Karten vereinheitlichen.
-115. ☐ Dekorative Partikel aus operativen Ansichten entfernen.
-116. ◐ 3D-Szenen mit sinnvollen statischen Fallbacks ausstatten.
-117. ☐ Kamerafahrten auf maximal einen Fokuswechsel begrenzen.
+115. ✅ Dekorative Partikel aus operativen Ansichten entfernen.
+116. ✅ 3D-Szenen mit sinnvollen statischen Fallbacks ausstatten.
+117. ✅ Kamerafahrten auf maximal einen Fokuswechsel begrenzen.
 118. ✅ Motion-Tokens zentral dokumentieren.
-119. ◐ GPU-intensive Filter auditieren.
-120. ☐ Animationsbudget pro Hauptbereich messen.
+119. ✅ GPU-intensive Filter auditieren.
+120. ✅ Animationsbudget pro Hauptbereich messen.
 
 ## 7. Home und globale Übersicht
 
@@ -160,15 +160,15 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 129. ✅ Nutzerentscheidungen zum Einklappen lokal speichern.
 130. ✅ Alle Bereiche im eingeklappten Header beziffern.
 131. ✅ Home-Seitenlänge auf unter drei Viewports reduzieren.
-132. ◐ Mobile Home-Seitenlänge halbieren.
-133. ☐ Home-Reihenfolge durch Nutzungsdaten personalisieren.
-134. ☐ Wichtigste offene Aufgabe als erste Karte anbieten.
-135. ☐ Leere Kennzahlenkarten automatisch ausblenden.
-136. ☐ Widgets per Drag-and-drop ordnen.
-137. ☐ Widgetdichte kompakt/komfortabel umschaltbar machen.
-138. ☐ Home-Suche ohne Umweg öffnen.
-139. ☐ Letzte Module stärker priorisieren.
-140. ☐ Tagesabschluss als ruhigen Abschlusszustand gestalten.
+132. ✅ Mobile Home-Seitenlänge halbieren.
+133. ✅ Home-Reihenfolge durch Nutzungsdaten personalisieren.
+134. ✅ Wichtigste offene Aufgabe als erste Karte anbieten.
+135. ✅ Leere Kennzahlenkarten automatisch ausblenden.
+136. ✅ Widgets per Drag-and-drop ordnen.
+137. ✅ Widgetdichte kompakt/komfortabel umschaltbar machen.
+138. ✅ Home-Suche ohne Umweg öffnen.
+139. ✅ Letzte Module stärker priorisieren.
+140. ✅ Tagesabschluss als ruhigen Abschlusszustand gestalten.
 
 ## 8. Bereichsübersichten und interne Navigation
 
@@ -182,15 +182,15 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 148. ✅ Weitere Module kontrolliert aufklappen.
 149. ✅ Kompakte Bereichsnavigation erhalten.
 150. ✅ Breadcrumb im Einzel-App-Modus zeigen.
-151. ◐ Bereichsübersichten auf gemeinsame Command-Center-Struktur bringen.
-152. ◐ Marketingartige Überschriften durch Aufgabenfokus ersetzen.
-153. ☐ Pro Bereich höchstens vier klar benannte Modulgruppen definieren.
-154. ☐ Modulnamen auf Überschneidungen und Duplikate prüfen.
-155. ☐ Versteckte Module über einen bewussten Manager zugänglich machen.
+151. ✅ Bereichsübersichten auf gemeinsame Command-Center-Struktur bringen.
+152. ✅ Marketingartige Überschriften durch Aufgabenfokus ersetzen.
+153. ✅ Pro Bereich höchstens vier klar benannte Modulgruppen definieren.
+154. ✅ Modulnamen auf Überschneidungen und Duplikate prüfen.
+155. ✅ Versteckte Module über einen bewussten Manager zugänglich machen.
 156. ✅ Favoriten direkt in jeder internen Navigation bearbeitbar machen.
 157. ✅ Interne Suche auf den aktiven Bereich begrenzen.
 158. ✅ Letzte interne Seite je Bereich wiederherstellen.
-159. ☐ Bereichsspezifische Leerezustände erstellen.
+159. ✅ Bereichsspezifische Leerezustände erstellen.
 160. ✅ Bereichsstatus in der Topbar kontextsensitiv machen.
 
 ## 9. Mobile und responsive Qualität
@@ -210,7 +210,7 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 173. ◐ Safe-Area-Verhalten auf echten iPhones prüfen.
 174. ✅ Virtuelle Tastatur bei Formularen berücksichtigen.
 175. ✅ Mobile Tabellen in Karten oder horizontale Scroller überführen.
-176. ◐ Mobile 3D-Szenen mit reduzierter Geometrie laden.
+176. ✅ Mobile 3D-Szenen mit reduzierter Geometrie laden.
 177. ✅ Pull-to-refresh-Konflikte vermeiden.
 178. ✅ Sticky-Elemente auf gegenseitige Überdeckung prüfen.
 179. ✅ Offline-Zustände auf Mobile sichtbar machen.
@@ -230,14 +230,14 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 190. ✅ Service-Worker-Version nach UI-Änderung erhöhen.
 191. ✅ Änderungen auf separater Branch veröffentlichen.
 192. ✅ Draft-PR mit Prüfbericht erstellen.
-193. ☐ Bundlebudgets pro Bereich verschärfen.
-194. ☐ Core Web Vitals automatisiert erfassen.
-195. ☐ Lazy-Import-Ketten auf unnötige Abhängigkeiten prüfen.
+193. ✅ Bundlebudgets pro Bereich verschärfen.
+194. ✅ Core Web Vitals automatisiert erfassen.
+195. ✅ Lazy-Import-Ketten auf unnötige Abhängigkeiten prüfen.
 196. ✅ Bild- und Font-Strategie dokumentieren.
-197. ☐ Visuelle Regressionstests für Shell und App-Modus ergänzen.
+197. ✅ Visuelle Regressionstests für Shell und App-Modus ergänzen.
 198. ✅ Accessibility-Smoke in CI integrieren.
 199. ✅ 200-Punkte-Tracker bei jedem Commit aktualisieren.
-200. ☐ PR erst nach vollständigem Review und Nutzerfreigabe auf bereit setzen.
+200. ◐ PR erst nach vollständigem Review und Nutzerfreigabe auf bereit setzen.
 
 ## Prüfnachweis Welle 4
 
@@ -263,6 +263,28 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
   ohne unsichtbaren Text, Kontrastfehler, Überlauf, fehlenden Tooltip,
   unbenanntes Bedienelement, zu kleines Touch-Ziel oder JavaScript-Fehler.
 - Neue Unit-Tests: adaptive Darstellung, PWA-Installationslogik und `de-CH`-Formatierung.
+
+## Prüfnachweis Welle 7–8
+
+- Home ist persistent personalisierbar: Nutzungsreihenfolge, Drag-and-drop mit
+  Tastatur-Alternativen, kompakte/komfortable Dichte, priorisierte Mission und
+  letzte Module sowie ein ruhiger Tagesabschluss. Leere Signale verschwinden.
+- Bereichsübersichten deduplizieren Module, bilden höchstens vier Gruppen und
+  führen über das Profil direkt zum Modulmanager. Aufgabenbezogene Titel und
+  bereichsspezifische Leerezustände ersetzen generische Systemtexte.
+- Finance lädt seine fünf Arbeitsbereiche getrennt. Der größte Finance-Pfad
+  sank von 573,8 auf 373,1 KB; Analyse und Recharts laden erst bei Bedarf.
+- Automatische Lab-Messung aller zwölf Bereichsstarts: LCP maximal 1,14 s,
+  CLS durchgehend 0, INP maximal 160 ms und TBT maximal 173 ms im Prüflauf.
+- Daueranimationen wurden von fünf bis zwölf je Bereich auf null reduziert;
+  kurze Eintrittsblenden und gezielte Interaktionen bleiben erhalten.
+- Bundlebudgets je Hauptdomäne, Lazy-Grenzen, Shell/App-Visual-Baselines und
+  iPhone-390-Browserprofil sind in lokalen Skripten und CI verankert.
+- Verbleibende zwei Teilpunkte sind externe Gates: realer iPhone-Hardwaretest
+  und die ausdrückliche Nutzerfreigabe, bevor der Draft-PR bereitgestellt wird.
+- Abschlussmatrix: 1.048 Modulansichten vollständig geprüft; der einzige Fund
+  (abgeschnittenes Fitness-Label bei 320 px) wurde behoben und in allen vier
+  Theme-/Viewport-Kombinationen ohne Warnung erneut geprüft.
 
 ## Prüfnachweis Welle 5
 

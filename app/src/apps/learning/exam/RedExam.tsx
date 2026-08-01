@@ -245,7 +245,7 @@ export function RedExam({
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
             <button className="wow-btn primary" onClick={evaluateCurrent} disabled={timeUp && !answer.trim()}>Antwort bewerten</button>
             <button className="wow-btn" onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0}>Zurueck</button>
-            <button className="wow-btn" onClick={() => setIndex(Math.min(blueprint.questions.length - 1, index + 1))} disabled={index + 1 >= blueprint.questions.length}>Weiter</button>
+            <button className="wow-btn" onClick={() => setIndex(Math.min(blueprint.questions.length - 1, index + 1))} disabled={index + 1 >= blueprint.questions.length}>Nächste Frage</button>
             <button className="wow-btn" onClick={saveAttempt} disabled={!isComplete}>Ergebnis speichern</button>
             <button className="wow-btn" onClick={reset}>Neu starten</button>
           </div>

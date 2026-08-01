@@ -90,7 +90,7 @@ function WowListe({ title, icon, rows, onNavigate }: {
             </button>
           ))}
         </div>
-      ) : <p style={{ color: "var(--wow-muted)" }}>Noch nichts erfasst.</p>}
+      ) : <p role="status" className="space-specific-empty">Für „{title}“ liegen noch keine lokalen Einträge vor.</p>}
     </section>
   );
 }
@@ -104,7 +104,7 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="DOCUMENTS SPACE" title="File Desk" accent="#c0b8a4"
+      eyebrow="DOKUMENTE" title="Dokumente ordnen" accent="#c0b8a4"
       subtitle="PDFs, Rechnungen, Verträge und Scans — lokal, getaggt und mit deinem Brain verknüpfbar."
       domainId="documents"
       statusText={`${docs.length} Dokumente lokal indexiert`}
@@ -140,7 +140,7 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="PROJECTS SPACE" title="Build System" accent="#c57c53"
+      eyebrow="PROJEKTE" title="Vorhaben steuern" accent="#c57c53"
       subtitle="Ziele, Kalender und Baustelle — deine Vorhaben in Meilensteinen und Terminen."
       domainId="projects"
       statusText={`${activeGoals.length} Vorhaben aktiv`}
@@ -183,7 +183,7 @@ export function UniverseSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   return (
     <WowOverview
       eyebrow="RED UNIVERSE"
-      title="World Engine"
+      title="Welten erkunden"
       subtitle="Erkundbare Welten, dein Digital Twin und verbundene Daten als räumliche RED-OS-Erfahrung."
       accent="#7d6fc9"
       domainId="universe"
@@ -218,8 +218,8 @@ export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="RED TOOLS"
-      title="Technical Workshop"
+      eyebrow="WERKZEUGE"
+      title="Werkzeuge einsetzen"
       subtitle="Code, Engineering, lokale Sidecars und experimentelle Werkzeuge in einer kontrollierten Arbeitsumgebung."
       accent="#7686a2"
       domainId="tools"
@@ -258,8 +258,8 @@ export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="RED SETTINGS"
-      title="System Control"
+      eyebrow="EINSTELLUNGEN"
+      title="System einstellen"
       subtitle="Profil, Darstellung, Datenschutz und Leistung als klar getrennte Arbeitsbereiche."
       accent={db.theme.accent || "#e0404d"}
       domainId="settings"
@@ -330,7 +330,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
       </nav>
       <WowOverview
         eyebrow="RED HEALTH OS"
-        title="Body Command"
+        title="Gesundheit im Blick"
         subtitle="Training, Schlaf, Hydration und Recovery als ein verbundenes, privates Gesundheitssystem."
         accent="#dd7f6e"
         domainId="health"
@@ -437,7 +437,7 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="ALLTAG SPACE" title="Daily Life" accent="#fbbf24"
+      eyebrow="ALLTAG" title="Alltag organisieren" accent="#fbbf24"
       subtitle="Einkauf, Erinnerungen, Kontakte, Rezepte, Bücher, Auto und Notfall — dein Alltag an einem Ort."
       domainId="projects"
       statusText={`${offeneEinkaeufe + anstehend} offene Alltagspunkte`}

@@ -21,13 +21,20 @@ import {
 } from "lucide-react";
 import type { SpaceId, TabId } from "../../../app/redOsSpaces";
 import { spaceLiveStatusAlle } from "../../../app/spaceLiveStatus";
-import { leseZuletztTabs } from "../../../app/zuletztTabs";
+import { leseZuletztTabs, tabNutzungDieseWoche } from "../../../app/zuletztTabs";
 import { RedDomainIcon } from "../../../components/red-os/RedDomainIcon";
 import { useDB } from "../../../hooks/useDB";
 import { alleTabsMitMeta, DOMAINS, domainHome } from "../../../registry/navigationRegistry";
 import { useRedLook } from "../../../settings/redLook";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { buildNexusSnapshot } from "./services/NexusDashboardService";
+import {
+  moveNexusBlock,
+  normalizeNexusOrder,
+  orderByWeeklyUsage,
+  shiftNexusBlock,
+  type NexusBlockId,
+} from "./services/NexusPersonalization";
 import { sichtbareEntdeckungen } from "../discover/services/DiscoverService";
 import {
   GeburtstageWidget, StreaksWidget, InboxWidget, BudgetAmpelWidget, SparquoteWidget,
@@ -93,6 +100,8 @@ function useMinuteClock() {
 /* 📂 Einklappbare Dashboard-Sektion (Welle 9) — Zustand geräte-lokal gemerkt,
  * damit der Nutzer selbst bestimmt, welche der vielen Sektionen er sieht. */
 const SEKTION_KEY = "redOs.nexusSektionZu";
+const ORDER_KEY = "redOs.nexusBlockOrder";
+const DENSITY_KEY = "redOs.nexusDensity";
 function leseSektionZu(): Record<string, boolean> {
   try { const r = JSON.parse(localStorage.getItem(SEKTION_KEY) ?? "{}"); return r && typeof r === "object" ? r : {}; }
   catch { return {}; }
@@ -131,6 +140,15 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const liveStatus = useMemo(() => spaceLiveStatusAlle(db), [db]);
   const hatTrends = useMemo(() => baueTrends(db).length > 0, [db]);
   const [activeDomainId, setActiveDomainId] = useState("learning");
+  const [density, setDensity] = useState<"komfort" | "kompakt">(
+    () => localStorage.getItem(DENSITY_KEY) === "kompakt" ? "kompakt" : "komfort",
+  );
+  const [layoutEdit, setLayoutEdit] = useState(false);
+  const [dragBlock, setDragBlock] = useState<NexusBlockId | null>(null);
+  const [blockOrder, setBlockOrder] = useState<NexusBlockId[]>(() => {
+    try { return normalizeNexusOrder(JSON.parse(localStorage.getItem(ORDER_KEY) ?? "null")); }
+    catch { return normalizeNexusOrder(null); }
+  });
 
   const sceneSpaces = useMemo<NexusSpaceSceneItem[]>(
     () => DOMAINS.filter((domain) => SCENE_DOMAIN_IDS.has(domain.id)).map((domain) => ({
@@ -156,6 +174,29 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const timeLabel = new Intl.DateTimeFormat("de-CH", { hour: "2-digit", minute: "2-digit" }).format(now);
   const operatorName = db.profil.name && db.profil.name !== "Ich" ? db.profil.name : "Operator";
   const showThree = look.three !== "off" && look.mode !== "lowPower" && look.mode !== "performance";
+  const dayComplete = now.getHours() >= 18 && snapshot.mission.kind === "system";
+
+  const persistOrder = (next: NexusBlockId[]) => {
+    setBlockOrder(next);
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify(next)); } catch { /* Speicher voll */ }
+  };
+  const blockStyle = (id: NexusBlockId): React.CSSProperties => ({ order: blockOrder.indexOf(id) });
+  const blockLabels: Record<NexusBlockId, string> = {
+    operations: "Mission und Termine",
+    recent: "Zuletzt verwendet",
+    signals: "Live-Signale",
+    quick: "Schnell erledigen",
+    discover: "Entdeckungen",
+    apps: "Alle Bereiche",
+    blick: "Tageshelfer",
+    trends: "Trends",
+  };
+  const signalCards = orderByWeeklyUsage([
+    { icon: <BookOpenCheck />, label: "Learning", value: snapshot.gradeAverage ? `${snapshot.gradeAverage.toFixed(2)} / 6` : `${snapshot.metrics.dueCards} fällig`, detail: `${snapshot.metrics.dueCards} Karten fällig`, accent: "#74c7d5", tab: "learning" as TabId, available: snapshot.gradeAverage !== null || snapshot.metrics.dueCards > 0 },
+    { icon: <BrainCircuit />, label: "Brain", value: String(snapshot.noteCount), detail: `${snapshot.notesChangedToday} heute bearbeitet`, accent: "#a99fd0", tab: "knowledge" as TabId, available: snapshot.noteCount > 0 },
+    { icon: <Landmark />, label: "Finance", value: `${snapshot.monthlyBalance >= 0 ? "+" : ""}${snapshot.monthlyBalance.toFixed(0)} CHF`, detail: "Monatsbilanz", accent: "#c7a96b", tab: "finance" as TabId, available: snapshot.monthlyBalance !== 0 },
+    { icon: <Network />, label: "Council", value: String(AGENTS.length), detail: "Agenten im System", accent: "#d78996", tab: "council" as TabId, available: AGENTS.length > 0 },
+  ].filter((item) => item.available), tabNutzungDieseWoche());
 
   const openDomain = (domainId: string) => {
     const domain = DOMAINS.find((item) => item.id === domainId);
@@ -248,28 +289,59 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
         <span className="nexus-scroll-cue" aria-hidden="true"><ArrowDown size={15} /> Lagebild</span>
       </section>
 
-      <div className="nexus-content">
-        <section className="nexus-signal-section" aria-labelledby="nexus-signals-title">
+      <div className={`nexus-content${density === "kompakt" ? " nexus-density-compact" : ""}`}>
+        <div className="nexus-home-controls" style={{ order: -1 }}>
+          <div><strong>Home-Ansicht</strong><span>{density === "kompakt" ? "Kompakte Dichte" : "Komfortable Dichte"}</span></div>
+          <button type="button" onClick={() => {
+            const next = density === "kompakt" ? "komfort" : "kompakt";
+            setDensity(next);
+            localStorage.setItem(DENSITY_KEY, next);
+          }}>{density === "kompakt" ? "Komfortabel anzeigen" : "Kompakter anzeigen"}</button>
+          <button type="button" aria-expanded={layoutEdit} onClick={() => setLayoutEdit((value) => !value)}>
+            {layoutEdit ? "Anordnung schließen" : "Bereiche anordnen"}
+          </button>
+        </div>
+
+        {layoutEdit && (
+          <div className="nexus-layout-editor" style={{ order: -1 }} aria-label="Home-Bereiche anordnen">
+            <p>Ziehe einen Bereich an die gewünschte Stelle oder nutze die Pfeile.</p>
+            <div>
+              {blockOrder.map((id, index) => (
+                <div key={id} draggable className={dragBlock === id ? "dragging" : undefined}
+                  onDragStart={() => setDragBlock(id)} onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    if (dragBlock) persistOrder(moveNexusBlock(blockOrder, dragBlock, id));
+                    setDragBlock(null);
+                  }} onDragEnd={() => setDragBlock(null)}>
+                  <span aria-hidden="true">⠿</span><strong>{blockLabels[id]}</strong>
+                  <button type="button" title={`${blockLabels[id]} nach oben`} aria-label={`${blockLabels[id]} nach oben`} disabled={index === 0} onClick={() => persistOrder(shiftNexusBlock(blockOrder, id, -1))}>↑</button>
+                  <button type="button" title={`${blockLabels[id]} nach unten`} aria-label={`${blockLabels[id]} nach unten`} disabled={index === blockOrder.length - 1} onClick={() => persistOrder(shiftNexusBlock(blockOrder, id, 1))}>↓</button>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={() => persistOrder(normalizeNexusOrder(null))}>Standardreihenfolge wiederherstellen</button>
+          </div>
+        )}
+
+        <section className="nexus-signal-section" aria-labelledby="nexus-signals-title" style={blockStyle("signals")}>
           <header className="nexus-section-head">
             <div><span>LIVE SIGNALS</span><h2 id="nexus-signals-title">Das System auf einen Blick</h2></div>
             <p>Echte lokale Daten, keine erfundenen Kennzahlen.</p>
           </header>
           <div className="nexus-signal-grid">
-            <SignalCard icon={<BookOpenCheck />} label="Learning" value={snapshot.gradeAverage ? `${snapshot.gradeAverage.toFixed(2)} / 6` : "Start"} detail={`${snapshot.metrics.dueCards} Karten fällig`} accent="#74c7d5" tab="learning" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
-            <SignalCard icon={<BrainCircuit />} label="Brain" value={String(snapshot.noteCount)} detail={`${snapshot.notesChangedToday} heute bearbeitet`} accent="#a99fd0" tab="knowledge" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
-            <SignalCard icon={<Landmark />} label="Finance" value={`${snapshot.monthlyBalance >= 0 ? "+" : ""}${snapshot.monthlyBalance.toFixed(0)} CHF`} detail="Monatsbilanz" accent="#c7a96b" tab="finance" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
-            <SignalCard icon={<Network />} label="Council" value={String(AGENTS.length)} detail="Agenten im System" accent="#d78996" tab="council" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
+            {signalCards.map((card) => <SignalCard key={card.tab} {...card} onNavigate={onNavigate} reduceMotion={!!reduceMotion} />)}
           </div>
         </section>
 
         {/* ⚡ 50-Funktionen Welle 6: „Schnell erledigen" — Ein-Klick-Aktionen
             (blendet sich selbst aus, wenn nichts ansteht). */}
-        <div style={{ marginTop: 4 }}>
+        <div style={{ marginTop: 4, ...blockStyle("quick") }}>
           <DashboardSchnellErledigen onNavigate={onNavigate} />
         </div>
 
         {entdeckungen.length > 0 && (
-          <section aria-labelledby="nexus-discover-title" style={{ marginTop: 4 }}>
+          <section aria-labelledby="nexus-discover-title" style={{ marginTop: 4, ...blockStyle("discover") }}>
             <header className="nexus-section-head">
               <button type="button" onClick={() => toggleSektion("discover")} aria-expanded={!sektionZu.discover}
                 style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "inherit", cursor: "pointer", textAlign: "left", padding: 0 }}>
@@ -299,16 +371,16 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
           </section>
         )}
 
-        <section className="nexus-operations" aria-label="Heutige Mission und Zeitlinie">
-          <article className="nexus-mission-board">
-            <header><span><Target size={15} /> MISSION / JETZT</span><small>{snapshot.mission.kind}</small></header>
+        <section className="nexus-operations" aria-label="Heutige Mission und Zeitlinie" style={blockStyle("operations")}>
+          <article className={`nexus-mission-board${dayComplete ? " is-day-close" : ""}`}>
+            <header><span><Target size={15} /> {dayComplete ? "TAGESABSCHLUSS" : "MISSION / JETZT"}</span><small>{dayComplete ? "ruhig" : snapshot.mission.kind}</small></header>
             <div className="nexus-mission-copy">
-              <p>{snapshot.mission.eyebrow}</p>
-              <h2>{snapshot.mission.title}</h2>
-              <span>{snapshot.mission.detail}</span>
+              <p>{dayComplete ? "Für heute ist genug" : snapshot.mission.eyebrow}</p>
+              <h2>{dayComplete ? "Dein Tag darf ruhig enden" : snapshot.mission.title}</h2>
+              <span>{dayComplete ? "Keine dringende Aufgabe ist offen. Halte einen Gedanken für morgen fest oder schließe RED bewusst für heute." : snapshot.mission.detail}</span>
             </div>
             <div className="nexus-mission-footer">
-              <button onClick={() => onNavigate(snapshot.mission.tab)}>{snapshot.mission.action}<ArrowRight size={16} /></button>
+              <button onClick={() => onNavigate(dayComplete ? "planung" : snapshot.mission.tab)}>{dayComplete ? "Morgen vorbereiten" : snapshot.mission.action}<ArrowRight size={16} /></button>
               <div><strong>{snapshot.lifeScore ?? 0}</strong><span>Life Score<br />{snapshot.activeLifeAreas}/{snapshot.totalLifeAreas} aktiv</span></div>
             </div>
           </article>
@@ -327,7 +399,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
           </aside>
         </section>
 
-        <section className="nexus-space-library" aria-labelledby="nexus-library-title">
+        <section className="nexus-space-library" aria-labelledby="nexus-library-title" style={blockStyle("apps")}>
           <KlappHeader eyebrow="RED OS APPS" titel="Alle Bereiche" id="nexus-library-title"
             sub={`${DOMAINS.length} eigenständige Apps · Wechsel dauerhaft über dein Profil.`}
             zu={istSektionZu("apps", true)} onToggle={() => toggleSektion("apps")} />
@@ -348,7 +420,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
 
         {/* 🧩 50-Funktionen Welle 1: „Dein Tag im Blick" — 10 Micro-Karten
             (reine Ableitung; die meisten blenden sich bei leerem Zustand aus). */}
-        <section aria-labelledby="nexus-blick-title" style={{ marginTop: 4 }}>
+        <section aria-labelledby="nexus-blick-title" style={{ marginTop: 4, ...blockStyle("blick") }}>
           <KlappHeader eyebrow="DEIN TAG IM BLICK" titel="Kleine Helfer, große Übersicht" id="nexus-blick-title"
             sub="Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten." zu={istSektionZu("blick", true)} onToggle={() => toggleSektion("blick")} />
           {!istSektionZu("blick", true) && (
@@ -376,14 +448,14 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
 
         {/* 📈 50-Funktionen Welle 4: „Fortschritt & Trends" — 10 rollierende Kennzahlen. */}
         {hatTrends && (
-          <section aria-labelledby="nexus-trends-title" style={{ marginTop: 4 }}>
+          <section aria-labelledby="nexus-trends-title" style={{ marginTop: 4, ...blockStyle("trends") }}>
             <KlappHeader eyebrow="FORTSCHRITT & TRENDS" titel="Wie es sich entwickelt" id="nexus-trends-title"
               sub="Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten." zu={istSektionZu("trends", true)} onToggle={() => toggleSektion("trends")} />
             {!istSektionZu("trends", true) && <DashboardTrends onNavigate={onNavigate} />}
           </section>
         )}
 
-        <footer className="nexus-resume">
+        <footer className="nexus-resume" style={blockStyle("recent")}>
           <div><Gauge size={16} /><span><strong>Weiterarbeiten</strong><small>Deine zuletzt geöffneten Module</small></span></div>
           <nav aria-label="Zuletzt besuchte Module">
             {recent.length ? recent.map(({ tab, meta }) => (
