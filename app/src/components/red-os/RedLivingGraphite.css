@@ -95,6 +95,14 @@
   background: color-mix(in srgb, var(--shell-panel) 94%, transparent) !important;
 }
 
+/* domainAtmos.css legt fuer die urspruenglich rein dunkle Bereichsatmosphaere
+ * eine schwarze Arbeitsflaeche ueber jedes Theme. Im hellen Modus braucht die
+ * Shell stattdessen eine warme, helle Ebene; die eigentlichen Cockpit-Module
+ * behalten weiter unten ihre eigenstaendigen dunklen Flaechen. */
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"][data-theme-mode="hell"] .red-workspace {
+  background: color-mix(in srgb, var(--shell-ink) 80%, transparent) !important;
+}
+
 .red-os-shell[data-shell-version="2"] .red-topbar-context strong,
 .red-os-shell[data-shell-version="2"] .red-brand-copy strong {
   color: var(--shell-text);
@@ -105,6 +113,22 @@
 .red-os-shell[data-shell-version="2"] .red-local-status {
   color: var(--shell-muted);
   font-size: 11px;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-shell-breadcrumb, .red-command-search, .red-command-search > span) {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search kbd {
+  color: var(--shell-text);
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-raised) 88%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-skip-link {
+  color: var(--shell-text);
+  border: 1px solid color-mix(in srgb, var(--active-accent) 42%, var(--shell-border));
+  background: color-mix(in srgb, var(--active-accent) 20%, var(--shell-raised));
 }
 
 .red-os-shell[data-shell-version="2"] .red-brand-mark {
@@ -191,7 +215,7 @@
   height: min(560px, calc(100svh - 68px));
   min-height: 500px;
   border-color: var(--red-border);
-  background-color: color-mix(in srgb, var(--panel) 82%, transparent);
+  background-color: #0d1416;
 }
 
 .red-os-shell[data-shell-version="2"] .space-command-stage {
@@ -199,7 +223,7 @@
   border-color: var(--red-border);
   background:
     radial-gradient(circle at 76% 20%, color-mix(in srgb, var(--space-accent, var(--active-accent)) 15%, transparent), transparent 38%),
-    linear-gradient(145deg, color-mix(in srgb, var(--panel-2) 88%, transparent), color-mix(in srgb, var(--panel) 94%, transparent));
+    linear-gradient(145deg, #151d1f, #0d1315);
 }
 
 .red-os-shell[data-shell-version="2"] .space-command-copy h1 {
@@ -215,8 +239,186 @@
 }
 
 .red-os-shell[data-shell-version="2"] .space-command-status > span {
-  color: var(--muted-c);
+  color: #b7b0a5;
   font-size: 11px;
+}
+
+/* Eigenständige, farbige App-Flächen. Diese Module wurden ursprünglich als
+ * dunkle Cockpits gestaltet; ein heller Shell-Untergrund darf ihre hellen
+ * Texte deshalb nicht auswaschen. Die Flächen bleiben Graphit statt Schwarz
+ * und tragen weiterhin den Akzent ihres Bereichs. */
+.red-os-shell[data-shell-version="2"] :is(.nexus-dashboard, .space-command-view, .calendar-app, .brain-os-app, .red-ai-view) {
+  --bg: #0f1517;
+  --panel: #171e20;
+  --panel-2: #20282a;
+  --border-c: rgba(220, 201, 169, 0.17);
+  --text-c: #eee8dc;
+  --muted-c: #b9b1a4;
+  --red-deep-space: #0f1517;
+  --red-graphite: #171e20;
+  --red-graphite-2: #20282a;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.17);
+  --wow-ink: #f2ede4;
+  --wow-muted: #b9b3aa;
+  color-scheme: dark;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-dashboard {
+  background-color: #0c1214;
+  background:
+    radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 35%),
+    #0c1214;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-view {
+  padding: 0 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--space-command-accent) 20%, rgba(220, 201, 169, 0.16));
+  border-radius: 12px;
+  color: #eee8dc;
+  background-color: #101719;
+  background:
+    radial-gradient(circle at 86% 8%, color-mix(in srgb, var(--space-command-accent) 13%, transparent), transparent 31%),
+    #101719;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-veil {
+  background: linear-gradient(90deg, #0d1315 0%, rgba(13, 19, 21, 0.98) 34%, rgba(13, 19, 21, 0.72) 58%, rgba(13, 19, 21, 0.04) 100%);
+}
+
+.red-os-shell[data-shell-version="2"] .space-signal-cell .space-signal-index {
+  color: #aaa397 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-readout :is(small, em) {
+  color: #a7b0b4;
+}
+
+.red-os-shell[data-shell-version="2"] .space-signal-copy :is(small, em),
+.red-os-shell[data-shell-version="2"] .space-module-grid small {
+  color: #aab3b7;
+}
+
+.red-os-shell[data-shell-version="2"] .space-module-section > header span,
+.red-os-shell[data-shell-version="2"] .space-module-index {
+  color: #b3bbbe;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-os-brand small,
+.red-os-shell[data-shell-version="2"] .brain-os-metrics small,
+.red-os-shell[data-shell-version="2"] .brain-os-network small,
+.red-os-shell[data-shell-version="2"] .brain-os-vault small {
+  color: #aeb6c4;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-scroll-cue {
+  color: #c6beb1;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-signal-grid p {
+  color: #8f9aa1;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.calendar-category-filter > span, .calendar-vorlagen-empty, .calendar-now span) {
+  color: #aeb5b4;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.brain-vault-identity small, .brain-pulse-map > span small, .brain-briefing-score small) {
+  color: #aeb6c4;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-briefing-signals span {
+  color: #b6a9f8;
+}
+
+.red-os-shell[data-shell-version="2"] [data-e2e="qa-fragen"] {
+  color: #fff8f1 !important;
+  background: #b62434 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .health-space-subnav {
+  border-color: rgba(103, 198, 154, 0.22);
+  background: linear-gradient(135deg, #17231f, #111a18);
+  background-color: #111a18;
+}
+
+.red-os-shell[data-shell-version="2"] .health-space-subnav strong,
+.red-os-shell[data-shell-version="2"] .health-space-subnav button {
+  color: #d7d0c4;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-corner-copy small {
+  color: var(--shell-muted);
+}
+
+/* Modulgruppen besitzen in ihrem historischen Stylesheet feste helle
+ * Schriftfarben. Eine farbige Graphitflaeche macht sie in beiden Shell-Themes
+ * verlaesslich lesbar und kennzeichnet sie zugleich als eigenstaendige App. */
+.red-os-shell[data-shell-version="2"] .red-module-group {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
+  border-radius: 12px;
+  color: #eee8dc;
+  background:
+    radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--active-accent) 14%, transparent), transparent 34%),
+    #111718;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-heading h1 {
+  color: #f2ede4 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-heading span,
+.red-os-shell[data-shell-version="2"] .red-module-group-tab {
+  color: #aaa397 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-tab:is(:hover, [aria-selected="true"]) {
+  color: #f2ede4 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .calendar-app {
+  padding: 12px;
+  border: 1px solid rgba(220, 201, 169, 0.14);
+  border-radius: 12px;
+  background-color: #101415;
+  background:
+    radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 28%),
+    #101415;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-os-app {
+  padding: 12px;
+  border: 1px solid rgba(156, 163, 255, 0.16);
+  border-radius: 12px;
+  background-color: #0d111a;
+  background:
+    radial-gradient(circle at 82% 7%, rgba(139, 121, 201, 0.14), transparent 32%),
+    #0d111a;
+}
+
+.red-os-shell[data-shell-version="2"] .red-ai-view {
+  padding: 12px;
+  border: 1px solid rgba(224, 110, 112, 0.14);
+  border-radius: 12px;
+  color: #eee8dc;
+  background-color: #121617;
+  background:
+    radial-gradient(circle at 84% 5%, rgba(224, 64, 77, 0.12), transparent 32%),
+    #121617;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-shell-breadcrumb {
+  color: #4e4b45;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --shell-muted: #5d5a54;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-badge {
+  color: #fff8ec;
+  background: #762733;
 }
 
 @media (prefers-color-scheme: light) {
@@ -286,6 +488,29 @@
 
   .red-os-shell[data-shell-version="2"] .space-command-copy h1 {
     font-size: clamp(29px, 11vw, 44px);
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(
+    button,
+    [role="button"],
+    [role="tab"],
+    select,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    textarea
+  ) {
+    min-height: 40px !important;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(button, [role="button"], [role="tab"]) {
+    min-width: 40px;
+  }
+
+  .red-os-shell[data-shell-version="2"] :is(.space-command-view, .calendar-app, .brain-os-app, .red-ai-view) {
+    padding-inline: 8px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-veil {
+    background: linear-gradient(180deg, rgba(13, 19, 21, 0.26), #0d1315 68%);
   }
 }
 

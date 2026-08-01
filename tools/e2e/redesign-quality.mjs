@@ -1,0 +1,242 @@
+#!/usr/bin/env node
+/**
+ * RED OS Redesign-Qualitaetsgate
+ *
+ * Prueft die Startseiten aller Bereiche in Hell/Dunkel auf Desktop, Mobile
+ * (320 px) und kleinem Querformat. Das Gate ist bewusst ohne weitere
+ * Abhaengigkeit gebaut und nutzt das bereits installierte playwright-core.
+ */
+import { createServer } from "node:http";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PORT = 8921;
+const BASE = `http://127.0.0.1:${PORT}/react/`;
+const CI = process.argv.includes("--ci");
+
+const BEREICHE = [
+  { id: "home", route: "dashboard" },
+  { id: "calendar", route: "kalender" },
+  { id: "learning", route: "learning" },
+  { id: "brain", route: "knowledge" },
+  { id: "projects", route: "projects" },
+  { id: "finance", route: "finance" },
+  { id: "health", route: "health" },
+  { id: "documents", route: "documents" },
+  { id: "universe", route: "universum" },
+  { id: "ai", route: "aichat" },
+  { id: "tools", route: "werkstaetten" },
+  { id: "settings", route: "settings" },
+];
+
+const ANSICHTEN = [
+  { id: "desktop", width: 1440, height: 960 },
+  { id: "mobile-320", width: 320, height: 720 },
+  ...(!CI ? [{ id: "querformat", width: 844, height: 390 }] : []),
+];
+
+function findeChromium() {
+  const kandidaten = [
+    process.env.CHROME_PATH,
+    ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"),
+    "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    ...(process.env.LOCALAPPDATA ? [
+      `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
+      ...globSync(`${process.env.LOCALAPPDATA.replace(/\\/g, "/")}/ms-playwright/chromium-*/chrome-win/chrome.exe`),
+    ] : []),
+  ].filter(Boolean);
+  return kandidaten.find((pfad) => existsSync(pfad));
+}
+
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
+  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json",
+};
+
+function starteServer() {
+  return new Promise((fertig) => {
+    const server = createServer((request, response) => {
+      let pfad = decodeURIComponent((request.url ?? "/").split("?")[0]);
+      if (pfad.endsWith("/")) pfad += "index.html";
+      const datei = join(ROOT, pfad);
+      try {
+        response.setHeader("Content-Type", MIME[extname(datei)] ?? "application/octet-stream");
+        response.end(readFileSync(datei));
+      } catch {
+        response.statusCode = 404;
+        response.end("not found");
+      }
+    });
+    server.listen(PORT, "127.0.0.1", () => fertig(server));
+  });
+}
+
+async function pruefeSeite(page) {
+  return page.evaluate(() => {
+    const sichtbar = (element) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden"
+        && Number(style.opacity) > 0.05 && rect.width > 0 && rect.height > 0
+        && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
+    };
+    const farbe = (wert) => {
+      const rgb = wert.match(/rgba?\(([^)]+)\)/i);
+      if (rgb) {
+        const teile = rgb[1].replaceAll(",", " ").split(/\s+\/\s+|\s+/).filter(Boolean).map(Number);
+        return { r: teile[0], g: teile[1], b: teile[2], a: Number.isFinite(teile[3]) ? teile[3] : 1 };
+      }
+      const srgb = wert.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/i);
+      if (srgb) return { r: Number(srgb[1]) * 255, g: Number(srgb[2]) * 255, b: Number(srgb[3]) * 255, a: srgb[4] === undefined ? 1 : Number(srgb[4]) };
+      return null;
+    };
+    const mische = (vorn, hinten) => ({ r: vorn.r * vorn.a + hinten.r * (1 - vorn.a), g: vorn.g * vorn.a + hinten.g * (1 - vorn.a), b: vorn.b * vorn.a + hinten.b * (1 - vorn.a), a: 1 });
+    const luminanz = ({ r, g, b }) => {
+      const kanal = (wert) => { const n = wert / 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * kanal(r) + 0.7152 * kanal(g) + 0.0722 * kanal(b);
+    };
+    const kontrast = (a, b) => (Math.max(luminanz(a), luminanz(b)) + 0.05) / (Math.min(luminanz(a), luminanz(b)) + 0.05);
+    const hintergrund = (element) => {
+      const shell = element.closest(".red-os-shell");
+      const shellStyle = shell ? getComputedStyle(shell) : getComputedStyle(document.documentElement);
+      let ergebnis = farbe(shellStyle.getPropertyValue("--bg").trim()) ?? (shell?.getAttribute("data-theme-mode") === "hell" ? { r: 216, g: 208, b: 195, a: 1 } : { r: 21, g: 24, b: 25, a: 1 });
+      const ebenen = [];
+      for (let aktuell = element; aktuell instanceof Element; aktuell = aktuell.parentElement) {
+        const bg = farbe(getComputedStyle(aktuell).backgroundColor);
+        if (bg && bg.a > 0.01) ebenen.push(bg);
+        if (aktuell === shell) break;
+      }
+      for (let i = ebenen.length - 1; i >= 0; i--) ergebnis = mische(ebenen[i], ergebnis);
+      return ergebnis;
+    };
+    const kurz = (element) => (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 70);
+
+    const textElemente = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.textContent?.trim()) return NodeFilter.FILTER_REJECT;
+        const el = node.parentElement;
+        if (!el || ["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "CANVAS"].includes(el.tagName)) return NodeFilter.FILTER_REJECT;
+        return sichtbar(el) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    while (walker.nextNode()) textElemente.add(walker.currentNode.parentElement);
+
+    const kontrastFehler = [];
+    const kontrastWarnungen = [];
+    for (const element of textElemente) {
+      const style = getComputedStyle(element);
+      const textfarbe = farbe(style.color);
+      const gradientText = ["text", "border-box"].includes(style.backgroundClip)
+        && style.backgroundImage !== "none";
+      if (!textfarbe || textfarbe.a <= 0.05) {
+        if (!gradientText) kontrastFehler.push(`${element.tagName.toLowerCase()}: ${kurz(element)} (Text transparent)`);
+        continue;
+      }
+      const bg = hintergrund(element);
+      const ratio = kontrast(mische(textfarbe, bg), bg);
+      const groesse = Number.parseFloat(style.fontSize);
+      const fett = Number.parseInt(style.fontWeight, 10) >= 700;
+      const minimum = groesse >= 18.66 || (groesse >= 14 && fett) ? 3 : 4.5;
+      const meldung = `${element.tagName.toLowerCase()}: ${kurz(element)} (${ratio.toFixed(2)}:1)`;
+      if (ratio < 2.5) kontrastFehler.push(meldung);
+      else if (ratio < minimum) kontrastWarnungen.push(meldung);
+    }
+
+    const unbenannt = [...document.querySelectorAll("button, a[href], input, select, textarea, [role='button'], [role='tab']")].filter(sichtbar).filter((element) => {
+      if (element instanceof HTMLInputElement && !["button", "submit", "reset", "image"].includes(element.type)) return false;
+      return !(element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title") || (element.textContent ?? "").trim() || (element instanceof HTMLInputElement ? element.value : ""));
+    }).map((element) => `${element.tagName.toLowerCase()}.${element.className || "ohne-klasse"}`).slice(0, 12);
+
+    const abgeschnitten = [...textElemente].filter((element) => {
+      const style = getComputedStyle(element);
+      const horizontalVersteckt = ["hidden", "clip"].includes(style.overflowX) || style.textOverflow === "ellipsis";
+      const vertikalVersteckt = ["hidden", "clip"].includes(style.overflowY);
+      const istBeschnitten = (horizontalVersteckt && element.scrollWidth > element.clientWidth + 3)
+        || (vertikalVersteckt && element.scrollHeight > element.clientHeight + 3);
+      const darfBeschneiden = ["auto", "scroll"].includes(style.overflowX) || ["auto", "scroll"].includes(style.overflowY);
+      const hatErsatz = element.hasAttribute("title") || element.hasAttribute("aria-label") || element.hasAttribute("aria-labelledby");
+      return istBeschnitten && !darfBeschneiden && !hatErsatz;
+    }).map((element) => `${element.tagName.toLowerCase()}: ${kurz(element)}`).slice(0, 12);
+
+    const interaktiv = [...document.querySelectorAll("button, a[href], input, select, textarea, [role='button'], [role='tab']")].filter(sichtbar);
+    const kleineZiele = innerWidth <= 480 ? interaktiv.filter((element) => {
+      const rect = element.getBoundingClientRect();
+      const inlineLink = element.tagName === "A" && getComputedStyle(element).display === "inline";
+      const kompakteEingabe = element instanceof HTMLInputElement && ["checkbox", "radio", "hidden"].includes(element.type);
+      return !inlineLink && !kompakteEingabe && (rect.width < 36 || rect.height < 36);
+    }).map((element) => `${element.tagName.toLowerCase()}: ${kurz(element) || element.getAttribute("aria-label") || element.className} (${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)})`).slice(0, 12) : [];
+
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter(sichtbar);
+    const headingSpruenge = [];
+    let vorher = 0;
+    for (const heading of headings) { const rang = Number(heading.tagName.slice(1)); if (vorher > 0 && rang > vorher + 1) headingSpruenge.push(`${heading.tagName}: ${kurz(heading)}`); vorher = rang; }
+
+    const root = document.getElementById("root");
+    return {
+      leer: !root || (root.textContent ?? "").trim().length < 50,
+      horizontalerOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+      breite: { viewport: innerWidth, dokument: document.documentElement.scrollWidth },
+      kontrastFehler: kontrastFehler.slice(0, 12), kontrastWarnungen: kontrastWarnungen.slice(0, 12),
+      unbenannt, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8),
+    };
+  });
+}
+
+async function main() {
+  if (!existsSync(join(ROOT, "react", "index.html"))) { console.error("FEHLER: react/ fehlt - zuerst die App bauen."); process.exit(2); }
+  const chrome = findeChromium();
+  if (!chrome) { console.error("FEHLER: Kein Chromium gefunden. CHROME_PATH setzen oder Chrome installieren."); process.exit(2); }
+  const playwrightPfad = join(ROOT, "app", "node_modules", "playwright-core", "index.mjs");
+  const { chromium } = existsSync(playwrightPfad) ? await import(pathToFileURL(playwrightPfad).href) : await import("playwright-core");
+  const server = await starteServer();
+  const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+  const fehler = []; const warnungen = []; let pruefungen = 0;
+  try {
+    for (const thema of ["dunkel", "hell"]) {
+      for (const ansicht of ANSICHTEN) {
+        const context = await browser.newContext({ viewport: { width: ansicht.width, height: ansicht.height }, colorScheme: thema === "hell" ? "light" : "dark", reducedMotion: "reduce" });
+        const page = await context.newPage();
+        const laufzeitfehler = [];
+        page.on("pageerror", (error) => laufzeitfehler.push(error.message.slice(0, 160)));
+        for (const bereich of BEREICHE) {
+          await page.goto(`${BASE}?audit=${thema}-${ansicht.id}-${bereich.id}#/${bereich.route}`, { waitUntil: "load" });
+          await page.evaluate(({ mode, route }) => {
+            localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode } }));
+            localStorage.setItem("redOs.appModus", route);
+            sessionStorage.setItem("redOs.booted", "1");
+          }, { mode: thema, route: bereich.route });
+          await page.reload({ waitUntil: "load" });
+          await page.waitForSelector(".red-os-shell", { timeout: 10_000 });
+          await page.waitForTimeout(280);
+          const ergebnis = await pruefeSeite(page);
+          const kontext = `${thema}/${ansicht.id}/${bereich.id}`;
+          pruefungen++;
+          if (ergebnis.leer) fehler.push(`${kontext}: Seite rendert leer`);
+          if (ergebnis.horizontalerOverflow) fehler.push(`${kontext}: horizontaler Overflow ${ergebnis.breite.dokument}px > ${ergebnis.breite.viewport}px`);
+          if (ergebnis.kontrastFehler.length) fehler.push(`${kontext}: unsichtbarer/zu schwacher Text -> ${ergebnis.kontrastFehler.join(" | ")}`);
+          if (ergebnis.unbenannt.length) fehler.push(`${kontext}: unbenannte Bedienelemente -> ${ergebnis.unbenannt.join(" | ")}`);
+          if (ergebnis.kleineZiele.length) fehler.push(`${kontext}: Touch-Ziele unter 36px -> ${ergebnis.kleineZiele.join(" | ")}`);
+          if (ergebnis.abgeschnitten.length) warnungen.push(`${kontext}: abgeschnittener Text ohne Ersatz -> ${ergebnis.abgeschnitten.join(" | ")}`);
+          if (ergebnis.headingSpruenge.length) warnungen.push(`${kontext}: Ueberschriften-Sprung -> ${ergebnis.headingSpruenge.join(" | ")}`);
+          if (ergebnis.kontrastWarnungen.length) warnungen.push(`${kontext}: AA-Kontrastwarnung -> ${ergebnis.kontrastWarnungen.join(" | ")}`);
+        }
+        if (laufzeitfehler.length) fehler.push(`${thema}/${ansicht.id}: JS-Fehler -> ${[...new Set(laufzeitfehler)].join(" | ")}`);
+        await context.close();
+      }
+    }
+  } finally { await browser.close(); server.close(); }
+  console.log(`REDESIGN-GATE: ${pruefungen} Bereichsansichten geprueft`);
+  if (warnungen.length) { console.log(`WARNUNGEN (${warnungen.length}):`); for (const warnung of warnungen.slice(0, 40)) console.log(`- ${warnung}`); }
+  if (fehler.length) { console.error(`FEHLER (${fehler.length}):`); for (const item of fehler) console.error(`- ${item}`); process.exit(1); }
+  console.log("OK: keine unsichtbaren Texte, mobilen Ueberlaeufe oder unbenannten Bedienelemente.");
+}
+
+main().catch((error) => { console.error("FEHLER:", error); process.exit(2); });

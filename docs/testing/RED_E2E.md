@@ -1,14 +1,14 @@
 # RED E2E-Smoke — versionierte Qualitätssicherung
 
-> Ergebnis des PDF-Reviews (QA): Statt einer CI-Pipeline, die in diesem Repo nicht läuft
-> (GitHub Actions → startup_failure, siehe Chronik), ist die bewährte Playwright-
-> Voll-Regression jetzt **im Repo versioniert** und lokal in <1 Minute ausführbar.
+Die Playwright-Regression ist im Repository versioniert. Der Redesign-Check
+läuft zusätzlich bei jedem Pull Request in GitHub Actions.
 
 ## Ausführen
 
 ```bash
 cd app && npx vite build          # 1) frischer Build nach react/
 node tools/e2e/smoke.mjs          # 2) Smoke gegen den Build
+node tools/e2e/redesign-quality.mjs # 3) Hell/Dunkel, Desktop/Mobile/Querformat
 ```
 
 Voraussetzungen: `app/node_modules` installiert (`cd app && npm install`) und ein
@@ -18,11 +18,18 @@ Chromium (Playwright-Chromium unter `/opt/pw-browsers/`, System-Chrome, oder
 
 ## Was geprüft wird
 
-1. **Alle Kern-Tabs rendern** (24 Routen) ohne leeres `#root`.
+1. **Alle registrierten Kern-Tabs rendern** ohne leeres `#root`.
 2. **Schnellerfassung**: Aufgabe per Enter → landet in `db.todos`.
 3. **Inventar-CRUD**: Eintrag anlegen → landet in `redOs.inventar`.
 4. **Notiz-Versionierung**: Inhalt ändern → alte Fassung in `redOs.notizVersionen`.
 5. **Null JS-Exceptions** über den gesamten Lauf.
+
+Das Redesign-Gate prüft ausserdem alle 12 Bereichs-Startseiten als isolierte
+Apps in Hell und Dunkel auf 1440 px, 320 px und kleinem Querformat. Es stoppt
+bei unsichtbarem Text, sehr schwachem Kontrast, horizontalem Seiten-Overflow,
+unbenannten Bedienelementen oder zu kleinen mobilen Touch-Zielen. AA-nahe
+Kontrastwerte, Text-Clipping und Sprünge in der Überschriftenfolge werden als
+gezielte Warnungen ausgegeben.
 
 Exit-Code 0 = grün · 1 = Prüfungen fehlgeschlagen · 2 = Umgebung fehlt (Build/Browser).
 

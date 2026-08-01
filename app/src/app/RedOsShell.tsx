@@ -372,7 +372,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             <span><RedDomainIcon domainId={domain.id} size={16} /></span>
             <div>
               <strong>{immersionsDomainLabel(domain.id, domain.label)}</strong>
-              <small>{domain.tone} · {activeModuleLabel}</small>
+              <small title={`${domain.tone} · ${activeModuleLabel}`}>{domain.tone} · {activeModuleLabel}</small>
             </div>
           </div>
           <button

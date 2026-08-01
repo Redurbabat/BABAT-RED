@@ -2,6 +2,8 @@
 
 Stand: 2026-08-01 · Branch: `codex/redesign-profile-app-switcher` · PR #501
 
+Fortschritt: **133 umgesetzt · 11 teilweise · 56 offen**
+
 Legende: ✅ umgesetzt · ◐ teilweise umgesetzt · ☐ offen
 
 Dieser Tracker übersetzt die 200 Design-Empfehlungen in überprüfbare Arbeit. Ein
@@ -72,7 +74,7 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 055. ✅ Kartenradien auf maximal acht Pixel beruhigen.
 056. ◐ Hartkodierte dunkle Modulflächen auf Tokens migrieren.
 057. ◐ Hartkodierte helle Modulflächen auf Tokens migrieren.
-058. ◐ Kontrast aller Domänen in Hell und Dunkel prüfen.
+058. ✅ Kontrast aller Domänen in Hell und Dunkel prüfen.
 059. ☐ Diagrammfarben für helles Living Graphite vereinheitlichen.
 060. ☐ Karten- und Tabellenflächen aller Altmodule tokenisieren.
 
@@ -93,9 +95,9 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 073. ☐ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
 074. ☐ Datumsformate zentral auf `de-CH` vereinheitlichen.
 075. ☐ Zahlenformate zentral auf `de-CH` vereinheitlichen.
-076. ☐ Textabschneidung nur mit Tooltip erlauben.
-077. ☐ Lange deutsche Begriffe auf 320 px Breite prüfen.
-078. ☐ Überschriftenhierarchie je Bereich auditieren.
+076. ◐ Textabschneidung nur mit Tooltip erlauben.
+077. ✅ Lange deutsche Begriffe auf 320 px Breite prüfen.
+078. ◐ Überschriftenhierarchie je Bereich auditieren.
 079. ☐ Serifenschrift nur für echte Fokusmomente nutzen.
 080. ☐ Inhaltsdichte pro Bildschirmklasse definieren.
 
@@ -113,7 +115,7 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 090. ✅ Favoritenstatus mit `aria-pressed` ausgeben.
 091. ✅ Fokus im Bereichswechsler vollständig einschließen.
 092. ✅ Fokus nach Dialogschluss zum Auslöser zurückführen.
-093. ☐ Kontrastprüfung aller Text-/Flächenkombinationen automatisieren.
+093. ✅ Kontrastprüfung aller Text-/Flächenkombinationen automatisieren.
 094. ☐ Alle Icon-only-Aktionen auf Tooltip prüfen.
 095. ☐ Alle Formulare auf sichtbare Fehlertexte prüfen.
 096. ☐ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
@@ -203,8 +205,8 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 168. ✅ Mobile Topbar vereinfachen.
 169. ✅ Desktop- und Mobile-Browser-QA durchführen.
 170. ✅ Viewportbreite von 390 px ohne Überlauf prüfen.
-171. ◐ 320-px-Ansichten aller Hauptbereiche prüfen.
-172. ☐ Landscape-Modus für kleine Geräte prüfen.
+171. ✅ 320-px-Ansichten aller Hauptbereiche prüfen.
+172. ✅ Landscape-Modus für kleine Geräte prüfen.
 173. ☐ Safe-Area-Verhalten auf echten iPhones prüfen.
 174. ☐ Virtuelle Tastatur bei Formularen berücksichtigen.
 175. ☐ Mobile Tabellen in Karten oder horizontale Scroller überführen.
@@ -233,6 +235,17 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 195. ☐ Lazy-Import-Ketten auf unnötige Abhängigkeiten prüfen.
 196. ☐ Bild- und Font-Strategie dokumentieren.
 197. ☐ Visuelle Regressionstests für Shell und App-Modus ergänzen.
-198. ☐ Accessibility-Smoke in CI integrieren.
+198. ✅ Accessibility-Smoke in CI integrieren.
 199. ✅ 200-Punkte-Tracker bei jedem Commit aktualisieren.
 200. ☐ PR erst nach vollständigem Review und Nutzerfreigabe auf bereit setzen.
+
+## Prüfnachweis Welle 4
+
+- `npm run test:redesign-quality`: 72 Ansichten (12 Hauptbereiche × Hell/Dunkel
+  × Desktop/320 px/Querformat), ohne Kontrastwarnung, horizontalen Überlauf,
+  unbenanntes Bedienelement, zu kleines mobiles Touch-Ziel oder JS-Fehler.
+- CI prüft dieselben 12 Hauptbereiche in Hell/Dunkel auf Desktop und 320 px
+  direkt nach dem Produktionsbuild (`48` Ansichten).
+- Tooltip-Nachweis und Überschriftenhierarchie sind für die Hauptbereichsseiten
+  automatisiert; die noch offenen Altmodule bleiben deshalb bei 076/078 ehrlich
+  als Teilstand markiert.

@@ -141,7 +141,7 @@ export function WowOverview({
           <div className="space-command-readout" aria-hidden="true">
             <Radio size={14} />
             <span><small>Aktiver Knoten</small><strong>{activeModule.label}</strong></span>
-            <em>{activeModule.detail}</em>
+            <em title={activeModule.detail}>{activeModule.detail}</em>
           </div>
         )}
       </motion.section>
@@ -169,7 +169,7 @@ export function WowOverview({
                   <span className="space-signal-icon">
                     {StatIcon ? <StatIcon size={17} aria-hidden="true" /> : stat.ico ? <span aria-hidden="true">{stat.ico}</span> : <RedDomainIcon domainId={domainId} size={17} />}
                   </span>
-                  <span className="space-signal-copy"><small>{stat.label}</small><strong>{stat.value}</strong><em>{stat.detail}</em></span>
+                  <span className="space-signal-copy"><small>{stat.label}</small><strong>{stat.value}</strong><em title={stat.detail}>{stat.detail}</em></span>
                   <span className="space-signal-index">0{index + 1}</span>
                 </motion.button>
               );

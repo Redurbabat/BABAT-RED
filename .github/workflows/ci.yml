@@ -34,6 +34,8 @@ jobs:
       - name: Build (Vite)
         working-directory: app
         run: npm run build
+      - name: Redesign-Qualitaet (Kontrast + 320px + A11y)
+        run: node tools/e2e/redesign-quality.mjs --ci
       - name: Cloudflare-Artefakt erstellen
         run: node tools/build-cloudflare.mjs
       - name: Cloudflare-Artefakt prüfen
