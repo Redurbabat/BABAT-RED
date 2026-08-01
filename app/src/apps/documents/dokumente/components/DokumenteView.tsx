@@ -2,6 +2,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate } from "../../../../utils/date";
+import { StatusMessage } from "../../../../shared/ui";
 import {
   putFile,
   getFile,
@@ -25,8 +26,13 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const [notizInput, setNotizInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sortierung, setSortierung] = useState<"datum" | "name" | "groesse">("datum");
-  const [vorschau, setVorschau] = useState<{ name: string; art: "pdf" | "bild" | "text"; url?: string; text?: string } | null>(null);
+  const [vorschau, setVorschau] = useState<{ id: string; mime: string; name: string; art: "pdf" | "bild" | "text"; url?: string; text?: string } | null>(null);
   const vorschauUrl = useRef<string | null>(null);
+  // Welle B (REGEL 36.4): sichtbarer Lade-/Fehlerzustand für IDB-Zugriffe —
+  // statt stillem Nichtstun gibt es Status, Fehlertext und einen Retry-Knopf.
+  const [ladeText, setLadeText] = useState<string | null>(null);
+  const [dateiFehler, setDateiFehler] = useState<{ text: string; retry: () => void } | null>(null);
+  const [vorschauStatus, setVorschauStatus] = useState<"laedt" | "ok" | "fehler">("ok");
 
   const docs = db.dokumente || [];
   const stat = dokumenteStatistik(docs);
@@ -64,13 +70,23 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const oeffnen = async (id: string, name: string, mime: string) => {
     const art = vorschauArt(mime);
     if (art === "download") { herunterladen(id, name); return; }
-    const blob = await getFile(id);
-    if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
-    if (art === "text") {
-      setVorschau({ name, art, text: await blob.text() });
-    } else {
-      vorschauUrl.current = URL.createObjectURL(blob);
-      setVorschau({ name, art, url: vorschauUrl.current });
+    setDateiFehler(null);
+    setLadeText(`Lade „${name}"…`);
+    try {
+      const blob = await getFile(id);
+      if (!blob) throw new Error("Datei nicht in IndexedDB gefunden");
+      if (art === "text") {
+        setVorschau({ id, mime, name, art, text: await blob.text() });
+      } else {
+        vorschauUrl.current = URL.createObjectURL(blob);
+        setVorschauStatus("laedt");
+        setVorschau({ id, mime, name, art, url: vorschauUrl.current });
+      }
+    } catch (e) {
+      console.error("Dokument-Vorschau fehlgeschlagen", e);
+      setDateiFehler({ text: `„${name}" konnte nicht geöffnet werden.`, retry: () => oeffnen(id, name, mime) });
+    } finally {
+      setLadeText(null);
     }
   };
 
@@ -94,19 +110,33 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   }, []);
 
   const herunterladen = async (id: string, name: string) => {
-    const blob = await getFile(id);
-    if (!blob) { showToast("❌ Datei nicht gefunden."); return; }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setDateiFehler(null);
+    setLadeText(`Lade „${name}"…`);
+    try {
+      const blob = await getFile(id);
+      if (!blob) throw new Error("Datei nicht in IndexedDB gefunden");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e) {
+      console.error("Dokument-Download fehlgeschlagen", e);
+      setDateiFehler({ text: `„${name}" konnte nicht heruntergeladen werden.`, retry: () => herunterladen(id, name) });
+    } finally {
+      setLadeText(null);
+    }
   };
 
   const loeschen = async (id: string, name: string) => {
     if (!window.confirm(`„${name}" löschen?`)) return;
-    await deleteFile(id).catch(() => {});
+    // Fehler beim Blob-Löschen NICHT verschlucken: Eintrag bleibt weg,
+    // aber der Nutzer erfährt, dass in IndexedDB etwas zurückblieb.
+    await deleteFile(id).catch((e) => {
+      console.error("Dokument-Blob-Löschen fehlgeschlagen", e);
+      showToast(`⚠️ „${name}": Datei-Inhalt konnte nicht gelöscht werden (Eintrag wurde entfernt).`);
+    });
     update(deleteDokument(id));
   };
 
@@ -149,6 +179,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
           <input placeholder="Notiz (optional)" value={notizInput} onChange={(e) => setNotizInput(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
           <label style={{ display: "inline-block" }}>
             <span
+              role="status" aria-live="polite" aria-busy={busy}
               style={{
                 display: "inline-block", padding: "7px 13px", borderRadius: 8, cursor: "pointer",
                 background: "#8f2d38", color: "#fff8f1", fontSize: 13, fontWeight: 600, opacity: busy ? 0.6 : 1,
@@ -194,6 +225,16 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
         })}
       </div>
 
+      {/* Lade-/Fehlerzustand für Öffnen/Download (Welle B, REGEL 36.4) */}
+      {ladeText && <StatusMessage busy>⏳ {ladeText}</StatusMessage>}
+      {dateiFehler && (
+        <div className="panel" role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", marginBottom: 12, borderLeft: "3px solid #e0404d" }}>
+          <span style={{ flex: 1 }}>❌ {dateiFehler.text}</span>
+          <button onClick={dateiFehler.retry}>🔁 Nochmal versuchen</button>
+          <button onClick={() => setDateiFehler(null)} aria-label="Fehlermeldung schließen" title="Schließen">✕</button>
+        </div>
+      )}
+
       {/* Liste */}
       {gefiltert.length ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -231,9 +272,32 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
             <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{vorschau.name}</span>
             <button onClick={schliesseVorschau} aria-label="Vorschau schließen">✕ Schließen</button>
           </div>
-          <div onClick={(e) => e.stopPropagation()} style={{ flex: 1, minHeight: 0, background: "#fff", borderRadius: 10, overflow: "auto" }}>
-            {vorschau.art === "pdf" && <iframe title={vorschau.name} src={vorschau.url} style={{ width: "100%", height: "100%", border: 0 }} />}
-            {vorschau.art === "bild" && <img src={vorschau.url} alt={vorschau.name} style={{ display: "block", maxWidth: "100%", margin: "0 auto" }} />}
+          <div onClick={(e) => e.stopPropagation()} style={{ flex: 1, minHeight: 0, background: "#fff", borderRadius: 10, overflow: "auto", position: "relative" }}>
+            {vorschau.art !== "text" && vorschauStatus === "laedt" && (
+              <div role="status" aria-live="polite" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#555", fontSize: 14 }}>
+                ⏳ Vorschau lädt…
+              </div>
+            )}
+            {vorschau.art !== "text" && vorschauStatus === "fehler" && (
+              <div role="alert" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#8f2d38", fontSize: 14, textAlign: "center", padding: 16 }}>
+                <div>
+                  ❌ Vorschau konnte nicht geladen werden.
+                  <div style={{ marginTop: 10 }}>
+                    <button onClick={() => { const v = vorschau; schliesseVorschau(); void oeffnen(v.id, v.name, v.mime); }}>
+                      🔁 Nochmal versuchen
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {vorschau.art === "pdf" && (
+              <iframe title={vorschau.name} src={vorschau.url} style={{ width: "100%", height: "100%", border: 0 }}
+                onLoad={() => setVorschauStatus("ok")} onError={() => setVorschauStatus("fehler")} />
+            )}
+            {vorschau.art === "bild" && (
+              <img src={vorschau.url} alt={vorschau.name} style={{ display: "block", maxWidth: "100%", margin: "0 auto" }}
+                onLoad={() => setVorschauStatus("ok")} onError={() => setVorschauStatus("fehler")} />
+            )}
             {vorschau.art === "text" && <pre style={{ margin: 0, padding: 16, whiteSpace: "pre-wrap", wordBreak: "break-word", color: "#111", fontSize: 13 }}>{vorschau.text}</pre>}
           </div>
         </div>

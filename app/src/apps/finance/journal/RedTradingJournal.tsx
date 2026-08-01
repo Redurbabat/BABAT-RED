@@ -6,6 +6,7 @@ import {
   leseTrades, tradePnl, baueJournalStatistik,
   fuegeTradeHinzu, schliesseTrade, loescheTrade,
 } from "./services/TradingJournalService";
+import { TradingEquityChart } from "./components/TradingEquityChart";
 
 const AKZENT = "#34d399";
 const LEER = { symbol: "", richtung: "long" as "long" | "short", einstieg: "", menge: "", grund: "" };
@@ -52,6 +53,8 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
             </div>
           </div>
         )}
+
+        <TradingEquityChart db={db} />
 
         {trades.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
