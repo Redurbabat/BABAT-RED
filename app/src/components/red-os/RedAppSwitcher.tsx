@@ -1,14 +1,17 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { X, Search, Star } from "lucide-react";
+import { ChevronLeft, Layers3, Search, Star, X } from "lucide-react";
 import type { AktiveApp } from "../../settings/appModus";
-import { APP_FAVORITEN } from "../../settings/appModus";
-import type { TabId } from "../../app/redOsSpaces";
-import { DOMAINS } from "../../registry/navigationRegistry";
 import { useAppFavoriten, toggleAppFavorit, istAppFavorit } from "../../settings/appFavoriten";
 import { useAppVerlauf } from "../../settings/appVerlauf";
+import {
+  BEREICH_APPS,
+  bereichAppVonTab,
+  normalisiereBereichTab,
+  type BereichApp,
+} from "../../settings/appCatalog";
 import { RedDomainIcon } from "./RedDomainIcon";
-import { RedModuleIcon } from "./RedModuleIcon";
+import "./RedAppSwitcher.css";
 
 /* ============================================================
  * 🪟 RED App-Umschalter — Instagram-artiger „Account"-Wechsel.
@@ -20,171 +23,149 @@ import { RedModuleIcon } from "./RedModuleIcon";
 
 type RedAppSwitcherProps = {
   aktiv: AktiveApp;
-  emoji: string;
-  imAppModus: boolean;
+  name: string;
   onWaehle: (app: AktiveApp) => void;
-  onProfil: () => void;
-  onSettings: () => void;
-  onTheme: () => void;
+  onBack: () => void;
   onClose: () => void;
   reduceMotion: boolean;
 };
 
-interface BereichMeta { tab: TabId; label: string; domainId: string; accent: string; }
-
-// Alle sichtbaren Bereiche (Modul↔Domäne), einzige vollständige Quelle: DOMAINS.
-const GRUPPEN = DOMAINS.map((d) => ({
-  id: d.id,
-  label: d.shortLabel,
-  accent: d.accent,
-  module: d.module.filter((m) => !m.versteckt).map((m): BereichMeta => ({ tab: m.tab, label: m.label, domainId: d.id, accent: d.accent })),
-})).filter((g) => g.module.length > 0);
-
-// Voll-Lookup für die Favoriten-Auflösung — inkl. versteckter Tabs (z. B.
-// gym/learning sind in ihrer Domäne versteckt, sollen aber als App-Favorit gehen).
-const META = new Map<TabId, BereichMeta>();
-for (const d of DOMAINS) for (const m of d.module) if (!META.has(m.tab)) META.set(m.tab, { tab: m.tab, label: m.label, domainId: d.id, accent: d.accent });
-// Freundlichere Labels für die 4 Standard-Apps (Kalender statt „Cockpit", Lernen statt „Übersicht").
-const FAV_LABEL = new Map<TabId, string>(APP_FAVORITEN.map((i) => [i.tab, i.label]));
-
 export function RedAppSwitcher({
-  aktiv, emoji, imAppModus, onWaehle, onProfil, onSettings, onTheme, onClose, reduceMotion,
+  aktiv,
+  name,
+  onWaehle,
+  onBack,
+  onClose,
+  reduceMotion,
 }: RedAppSwitcherProps) {
   const [query, setQuery] = useState("");
   const favoriten = useAppFavoriten();
   const verlauf = useAppVerlauf();
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim().toLocaleLowerCase("de");
+  const aktiveDomainId = aktiv === "alle" ? null : bereichAppVonTab(aktiv).id;
 
   const treffer = useMemo(() => {
     if (!needle) return [];
-    const out: BereichMeta[] = [];
-    for (const g of GRUPPEN) for (const m of g.module) if (m.label.toLowerCase().includes(needle)) out.push(m);
-    return out.slice(0, 60);
+    return BEREICH_APPS.filter((app) => (
+      `${app.label} ${app.shortLabel} ${app.tone}`.toLocaleLowerCase("de").includes(needle)
+    ));
   }, [needle]);
 
   const favMeta = favoriten
-    .map((t) => { const m = META.get(t); return m ? { ...m, label: FAV_LABEL.get(t) ?? m.label } : undefined; })
-    .filter((m): m is BereichMeta => !!m);
-
-  // 🕘 Zuletzt genutzt — was NICHT schon in „Deine Apps" ist (kein Doppel), max 6.
+    .map(bereichAppVonTab)
+    .filter((app, index, apps) => apps.findIndex((item) => item.id === app.id) === index);
+  const favoritenIds = new Set(favMeta.map((app) => app.id));
   const verlaufMeta = verlauf
-    .filter((t) => !favoriten.includes(t))
-    .map((t) => META.get(t))
-    .filter((m): m is BereichMeta => !!m)
-    .slice(0, 6);
+    .map((tab) => bereichAppVonTab(normalisiereBereichTab(tab)))
+    .filter((app, index, apps) => (
+      !favoritenIds.has(app.id) && apps.findIndex((item) => item.id === app.id) === index
+    ))
+    .slice(0, 4);
 
-  const kachel = (m: BereichMeta) => {
-    const fav = istAppFavorit(m.tab);
+  const kachel = (app: BereichApp) => {
+    const favorit = istAppFavorit(app.homeTab);
+    const aktivJetzt = aktiveDomainId === app.id;
     return (
-      <div className="red-app-tile-wrap" key={`${m.domainId}-${m.tab}`}>
+      <div className="red-app-tile-wrap" key={app.id}>
         <button
           type="button"
-          className={`red-app-tile${aktiv === m.tab ? " active" : ""}`}
-          style={{ "--space-accent": m.accent } as React.CSSProperties}
-          onClick={() => onWaehle(m.tab as AktiveApp)}
-          aria-label={`${m.label} als App öffnen`}
-          title={m.label}
+          className={`red-app-tile${aktivJetzt ? " active" : ""}`}
+          style={{ "--space-accent": app.accent } as React.CSSProperties}
+          onClick={() => onWaehle(app.homeTab as AktiveApp)}
+          aria-label={`${app.label} als eigene App öffnen`}
+          aria-current={aktivJetzt ? "page" : undefined}
         >
-          <span className="red-app-tile-ico"><RedModuleIcon tab={m.tab} domainId={m.domainId} size={22} /></span>
-          <strong>{m.label}</strong>
+          <span className="red-app-tile-ico"><RedDomainIcon domainId={app.id} size={22} /></span>
+          <span className="red-app-tile-copy">
+            <strong>{app.shortLabel}</strong>
+            <small>{app.tone}</small>
+          </span>
         </button>
         <button
           type="button"
-          className={`red-app-star${fav ? " on" : ""}`}
-          onClick={(e) => { e.stopPropagation(); toggleAppFavorit(m.tab); }}
-          aria-label={fav ? `${m.label} aus „Deine Apps" lösen` : `${m.label} an „Deine Apps" anheften`}
-          aria-pressed={fav}
-          title={fav ? 'Aus „Deine Apps" lösen' : 'An „Deine Apps" anheften'}
+          className={`red-app-star${favorit ? " on" : ""}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleAppFavorit(app.homeTab);
+          }}
+          aria-label={favorit ? `${app.label} aus Favoriten entfernen` : `${app.label} zu Favoriten hinzufügen`}
+          aria-pressed={favorit}
         >
-          <Star size={13} fill={fav ? "currentColor" : "none"} />
+          <Star size={15} fill={favorit ? "currentColor" : "none"} />
         </button>
       </div>
     );
   };
 
   return (
-    <div className="red-app-switcher-overlay" role="dialog" aria-label="App wählen" onClick={onClose}>
-      <motion.div
+    <div className="red-app-switcher-overlay" role="presentation" onClick={onClose}>
+      <motion.section
         className="red-app-switcher"
-        onClick={(e) => e.stopPropagation()}
-        initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bereich wechseln"
+        onClick={(event) => event.stopPropagation()}
+        initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
         animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="red-app-switcher-head">
-          <span className="red-app-switcher-avatar" aria-hidden>{imAppModus ? "🪟" : (emoji || "🙂")}</span>
+        <header className="red-app-switcher-head">
+          <button type="button" onClick={onBack} aria-label="Zurück zum Profil"><ChevronLeft size={18} /></button>
           <div>
-            <strong>App wechseln</strong>
-            <small>Jeder Bereich als eigene App</small>
+            <strong>Bereich wechseln</strong>
+            <small>{name || "Dein Profil"} · jede App bleibt für sich</small>
           </div>
-          <button type="button" onClick={onClose} aria-label="Schließen"><X size={17} /></button>
-        </div>
+          <button type="button" onClick={onClose} aria-label="Schließen"><X size={18} /></button>
+        </header>
 
-        <div className="red-app-switcher-search">
-          <Search size={15} aria-hidden />
+        <label className="red-app-switcher-search">
+          <Search size={16} aria-hidden="true" />
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Bereich suchen … (z. B. Kino, Rechner, Timer)"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Bereich suchen"
             aria-label="Bereich suchen"
+            autoFocus
           />
-        </div>
+        </label>
 
         <div className="red-app-switcher-scroll">
           {needle ? (
-            treffer.length ? (
+            treffer.length > 0 ? (
               <>
-                <div className="red-app-switcher-label">{treffer.length} Treffer</div>
+                <div className="red-app-switcher-label">Suchergebnisse</div>
                 <div className="red-app-switcher-grid">{treffer.map(kachel)}</div>
               </>
-            ) : (
-              <div className="red-app-switcher-leer" role="status">Kein Bereich gefunden.</div>
-            )
+            ) : <div className="red-app-switcher-leer" role="status">Kein Bereich gefunden.</div>
           ) : (
             <>
-              <div className="red-app-switcher-label">Deine Apps</div>
-              <div className="red-app-switcher-grid">
-                {favMeta.map(kachel)}
-                <button
-                  type="button"
-                  className={`red-app-tile red-app-tile-alle${aktiv === "alle" ? " active" : ""}`}
-                  onClick={() => onWaehle("alle")}
-                  aria-label="Alle Bereiche (Vollmodus)"
-                >
-                  <span className="red-app-tile-ico" aria-hidden>🔲</span>
-                  <strong>Alle Bereiche</strong>
-                </button>
-              </div>
-              {favMeta.length === 0 && (
-                <div className="red-app-switcher-leer" role="status">Tippe unten den ⭐ an einem Bereich, um ihn hier anzuheften.</div>
+              <div className="red-app-switcher-label"><Star size={13} /> Favoriten</div>
+              {favMeta.length > 0 ? (
+                <div className="red-app-switcher-grid red-app-switcher-favorites">{favMeta.map(kachel)}</div>
+              ) : (
+                <div className="red-app-switcher-leer" role="status">Markiere unten einen Bereich mit dem Stern.</div>
               )}
 
               {verlaufMeta.length > 0 && (
                 <>
-                  <div className="red-app-switcher-label">Zuletzt genutzt</div>
+                  <div className="red-app-switcher-label">Zuletzt verwendet</div>
                   <div className="red-app-switcher-grid">{verlaufMeta.map(kachel)}</div>
                 </>
               )}
 
-              {GRUPPEN.map((g) => (
-                <div key={g.id}>
-                  <div className="red-app-switcher-label red-app-switcher-group">
-                    <RedDomainIcon domainId={g.id} size={14} /> {g.label}
-                  </div>
-                  <div className="red-app-switcher-grid">{g.module.map(kachel)}</div>
-                </div>
-              ))}
+              <div className="red-app-switcher-label"><Layers3 size={13} /> Alle Bereiche</div>
+              <div className="red-app-switcher-grid">{BEREICH_APPS.map(kachel)}</div>
             </>
           )}
         </div>
 
-        <div className="red-app-switcher-foot">
-          <button type="button" onClick={onProfil}>✏ Profil</button>
-          <button type="button" onClick={onTheme}>🎨 Theme</button>
-          {!imAppModus && <button type="button" onClick={onSettings}>⚙ Einstellungen</button>}
-        </div>
-      </motion.div>
+        <footer className="red-app-switcher-foot">
+          <button type="button" className={aktiv === "alle" ? "active" : ""} onClick={() => onWaehle("alle")}>
+            <Layers3 size={16} /> Gesamtes RED OS anzeigen
+          </button>
+        </footer>
+      </motion.section>
     </div>
   );
 }

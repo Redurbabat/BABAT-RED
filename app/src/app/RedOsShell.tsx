@@ -39,6 +39,7 @@ import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation"
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import "../components/red-os/RedOsShellV2.css";
 import "../components/red-os/RedOsShellMobile.css";
+import "../components/red-os/RedLivingGraphite.css";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -69,6 +70,18 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
+  const aktiveApp = useAktiveApp();
+  const appModus = aktiveApp !== "alle";
+  const aktiveAppDomain = aktiveApp === "alle" ? null : domainVonTab(aktiveApp);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const waehleApp = (app: AktiveApp) => {
+    setSwitcherOpen(false);
+    setProfileOpen(false);
+    setAktiveApp(app);
+    if (app !== "alle") merkeApp(app);
+    onNavigate(app === "alle" ? "dashboard" : app);
+  };
 
   // 500er #24: Go-Shortcuts — „g" und dann d/l/f/h/k/b/s springt in den Bereich
   // (nur außerhalb von Eingabefeldern, ohne Modifier). Welle 7 ergänzt bare-key
@@ -132,17 +145,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
-  // 🪟 App-Modus (Instagram-artig): jeder Bereich als eigene App. Das Profil
-  // öffnet den App-Umschalter; eine gewählte App zeigt NUR ihren Bereich.
-  const aktiveApp = useAktiveApp();
-  const appModus = aktiveApp !== "alle";
-  const [switcherOpen, setSwitcherOpen] = useState(false);
-  const waehleApp = (app: AktiveApp) => {
-    setSwitcherOpen(false);
-    setAktiveApp(app);
-    if (app !== "alle") merkeApp(app); // 🕘 „Zuletzt genutzt" im Umschalter
-    onNavigate(app === "alle" ? "dashboard" : app);
-  };
   // 🪟 „g a" → App-Umschalter. Eigener, EINMALIG registrierter Listener (deps []),
   // damit das g-Timing nicht wie der Nav-g-Akkord bei jedem Render zurückgesetzt wird.
   useEffect(() => {
@@ -152,12 +154,15 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "g") { gTime = Date.now(); return; }
-      if (e.key === "a" && gTime && Date.now() - gTime < 1200) { e.preventDefault(); setSwitcherOpen(true); }
+      if (e.key === "a" && gTime && Date.now() - gTime < 1200 && !appModus) {
+        e.preventDefault();
+        setSwitcherOpen(true);
+      }
       gTime = 0; // jede andere Taste beendet den g-Akkord
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [appModus]);
   // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
   const [atmo, setAtmo] = useState(() => leseAtmosphaere());
   useEffect(() => {
@@ -194,11 +199,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setCommandOpen((open) => !open);
+        // Im Einzel-App-Modus bleibt der Wechsel in andere Bereiche exklusiv
+        // im Profil. Die globale Palette wird deshalb dort nicht geöffnet.
+        if (!appModus) setCommandOpen((open) => !open);
       }
       if (event.key === "Escape") {
         setMobileOpen(false);
         setProfileOpen(false);
+        setSwitcherOpen(false);
         setGridOpen(false);
         setFokus(false);
         setShortcutsOpen(false);
@@ -215,7 +223,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [appModus]);
 
   const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
@@ -228,7 +236,17 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-app-modus={appModus ? "1" : undefined} data-atmo={atmo !== "graphit" ? atmo : undefined} data-domain={domain.id} data-shell-version="2">
+    <div
+      className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`}
+      style={shellStyle}
+      data-fokus={fokus ? "1" : undefined}
+      data-app-modus={appModus ? "1" : undefined}
+      data-active-app={aktiveAppDomain?.id}
+      data-theme-mode={db.theme.mode || "dunkel"}
+      data-atmo={atmo !== "graphit" ? atmo : undefined}
+      data-domain={domain.id}
+      data-shell-version="2"
+    >
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <motion.div
@@ -320,60 +338,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           ))}
         </div>
 
-        <div className="red-sidebar-footer">
-          <div className="red-profile-controls">
-            <button
-              className="red-profile-button"
-              onClick={() => {
-                setSwitcherOpen(false);
-                setProfileOpen((open) => !open);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={profileOpen}
-              title="Profil direkt bearbeiten"
-            >
-              <span className="red-avatar">{db.profil.emoji || initials}</span>
-              <span>
-                <strong>{db.profil.name || "Profil"}</strong>
-                <small>{db.settings.workspace || "privat"}</small>
-              </span>
-            </button>
-            <button
-              className="red-switcher-shortcut"
-              onClick={() => {
-                setProfileOpen(false);
-                setSwitcherOpen(true);
-              }}
-              aria-haspopup="dialog"
-              aria-label="App wechseln"
-              title="App wechseln"
-            >
-              <Grid3X3 size={16} />
-            </button>
-          </div>
-          <AnimatePresence>
-            {profileOpen && (
-              <RedProfilePopover
-                name={db.profil.name}
-                emoji={db.profil.emoji}
-                email={db.profil.email}
-                role={db.profil.rolle || ""}
-                onClose={() => setProfileOpen(false)}
-                onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
-                onTheme={() => update(toggleDark())}
-                onSettings={() => {
-                  onNavigate("settings");
-                  setProfileOpen(false);
-                }}
-                onVault={() => {
-                  onNavigate("passwort");
-                  setProfileOpen(false);
-                }}
-                reduceMotion={!!reduceMotion}
-              />
-            )}
-          </AnimatePresence>
-        </div>
       </aside>
 
       <section className="red-main-frame" data-active-tab={activeTab}
@@ -421,7 +385,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             activeTab={activeTab}
             db={db}
             compact={sectionCompact}
-            onNavigate={onNavigate}
+            onNavigate={oeffne}
             onToggleCompact={() => {
               const next = { ...sektionZu, [domain.id]: !sectionCompact };
               setSektionZu(next);
@@ -538,30 +502,66 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           );
         })}
       </nav>
-      {/* 🪟 App-Modus: nur ein fester Profil-Punkt zum Umschalten (sonst kein Chrome) */}
-      {appModus && (
-        <button className="red-app-dot" onClick={() => setSwitcherOpen(true)}
-          aria-haspopup="dialog" aria-label="App wechseln" title="App wechseln">
-          {db.profil.emoji || initials}
+      {/* Fester Profil-Anker: Profil, Einstellungen und Bereichswechsel. */}
+      <div className="red-profile-corner">
+        <button
+          className="red-profile-corner-button"
+          onClick={() => {
+            setSwitcherOpen(false);
+            setProfileOpen((open) => !open);
+          }}
+          aria-haspopup="dialog"
+          aria-expanded={profileOpen}
+          aria-label="Profil und Bereichswechsel öffnen"
+          title="Profil und Bereichswechsel"
+        >
+          <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
+          <span className="red-profile-corner-copy">
+            <strong>{db.profil.name || "Profil"}</strong>
+            <small>{appModus && aktiveAppDomain ? immersionsDomainLabel(aktiveAppDomain.id, aktiveAppDomain.shortLabel) : "RED OS"}</small>
+          </span>
         </button>
-      )}
+      </div>
+      <AnimatePresence>
+        {profileOpen && (
+          <RedProfilePopover
+            name={db.profil.name}
+            emoji={db.profil.emoji}
+            email={db.profil.email}
+            role={db.profil.rolle || ""}
+            activeDomainId={domain.id}
+            activeDomainLabel={immersionsDomainLabel(domain.id, domain.label)}
+            appMode={appModus}
+            onSwitchApp={() => {
+              setProfileOpen(false);
+              setSwitcherOpen(true);
+            }}
+            onClose={() => setProfileOpen(false)}
+            onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
+            onTheme={() => update(toggleDark())}
+            onSettings={() => waehleApp("settings")}
+            onVault={() => waehleApp("passwort")}
+            reduceMotion={!!reduceMotion}
+          />
+        )}
+      </AnimatePresence>
       {switcherOpen && (
         <RedAppSwitcher
           aktiv={aktiveApp}
-          emoji={db.profil.emoji || initials}
-          imAppModus={appModus}
+          name={db.profil.name || "Profil"}
           onWaehle={waehleApp}
-          onProfil={() => { setSwitcherOpen(false); setProfileOpen(true); }}
-          onSettings={() => { setSwitcherOpen(false); onNavigate("settings"); }}
-          onTheme={() => update(toggleDark())}
+          onBack={() => {
+            setSwitcherOpen(false);
+            setProfileOpen(true);
+          }}
           onClose={() => setSwitcherOpen(false)}
           reduceMotion={!!reduceMotion}
         />
       )}
       <RedOsCommandPalette
-        open={commandOpen}
+        open={!appModus && commandOpen}
         onClose={() => setCommandOpen(false)}
-        onNavigate={onNavigate}
+        onNavigate={oeffne}
         onSpaceChange={onSpaceChange}
       />
       <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />

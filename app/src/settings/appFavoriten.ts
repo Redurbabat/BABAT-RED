@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { TabId } from "../app/redOsSpaces";
 import { APP_FAVORITEN } from "./appModus";
+import { normalisiereBereichTab } from "./appCatalog";
 
 /* ============================================================
  * ⭐ RED App-Favoriten — die „Deine Apps"-Schnellwahl im App-Umschalter,
@@ -18,7 +19,11 @@ function lese(): TabId[] {
     const raw = localStorage.getItem(KEY);
     if (raw === null) return [...STANDARD];
     const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr.filter((x): x is TabId => typeof x === "string").slice(0, MAX) : [...STANDARD];
+    if (!Array.isArray(arr)) return [...STANDARD];
+    const normalisiert = arr
+      .filter((x): x is TabId => typeof x === "string")
+      .map(normalisiereBereichTab);
+    return [...new Set(normalisiert)].slice(0, MAX);
   } catch {
     return [...STANDARD];
   }
@@ -32,14 +37,15 @@ export function getAppFavoriten(): TabId[] {
 }
 
 export function istAppFavorit(tab: TabId): boolean {
-  return aktuell.includes(tab);
+  return aktuell.includes(normalisiereBereichTab(tab));
 }
 
 /** Anheften/lösen. Gibt zurück, ob der Bereich DANACH angeheftet ist. */
 export function toggleAppFavorit(tab: TabId): boolean {
-  const drin = aktuell.includes(tab);
-  if (drin) aktuell = aktuell.filter((t) => t !== tab);
-  else if (aktuell.length < MAX) aktuell = [...aktuell, tab];
+  const bereichTab = normalisiereBereichTab(tab);
+  const drin = aktuell.includes(bereichTab);
+  if (drin) aktuell = aktuell.filter((t) => t !== bereichTab);
+  else if (aktuell.length < MAX) aktuell = [...aktuell, bereichTab];
   else return false; // Cap erreicht → nicht angeheftet
   try { localStorage.setItem(KEY, JSON.stringify(aktuell)); } catch { /* Session-only */ }
   listeners.forEach((l) => l());

@@ -13,12 +13,12 @@ import type { TabId } from "../app/redOsSpaces";
 
 export interface AppItem { tab: TabId; label: string; icon: string; }
 
-/** Schnellwahl-Apps im Umschalter (Nutzer-Wahl: „Lernen" = Übersicht). */
+/** Standard-Favoriten im Bereichswechsler. Jeder Eintrag ist eine Bereichs-Startseite. */
 export const APP_FAVORITEN: AppItem[] = [
   { tab: "kalender", label: "Kalender", icon: "📅" },
-  { tab: "notizen", label: "Notizen", icon: "📝" },
-  { tab: "learning", label: "Lernen", icon: "🎓" },
-  { tab: "gym", label: "Gym", icon: "🏋️" },
+  { tab: "knowledge", label: "Brain", icon: "🧠" },
+  { tab: "learning", label: "Learning", icon: "🎓" },
+  { tab: "health", label: "Health", icon: "❤️" },
 ];
 
 /** Aktive App: "alle" = Vollmodus, sonst der Ziel-Tab der Einzel-App. */

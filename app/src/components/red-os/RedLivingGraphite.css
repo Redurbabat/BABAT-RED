@@ -1,0 +1,308 @@
+/* RED Living Graphite
+ * A warm, readable shell layer that keeps each domain's own accent without
+ * falling back to a flat black/white interface. Loaded after the V2 shell. */
+.red-os-shell[data-shell-version="2"] {
+  --bg: #151819;
+  --panel: #1c2021;
+  --panel-2: #252a2b;
+  --border-c: rgba(220, 201, 169, 0.14);
+  --text-c: #eee8dc;
+  --muted-c: #aaa397;
+  --red-deep-space: #131617;
+  --red-graphite: #1c2021;
+  --red-graphite-2: #252a2b;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.14);
+  --red-glass: rgba(238, 232, 220, 0.045);
+  --shell-ink: #151819;
+  --shell-panel: #1c2021;
+  --shell-raised: #252a2b;
+  --shell-text: #eee8dc;
+  --shell-muted: #aaa397;
+  --shell-border: rgba(220, 201, 169, 0.14);
+  background:
+    radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--active-accent) 11%, transparent), transparent 32%),
+    linear-gradient(145deg, #171a1b 0%, #202526 48%, #151819 100%);
+  color: var(--text-c);
+  color-scheme: dark;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --bg: #d8d0c3;
+  --panel: #eee8dc;
+  --panel-2: #e3dacb;
+  --border-c: rgba(59, 57, 52, 0.18);
+  --text-c: #292b29;
+  --muted-c: #6c6962;
+  --red-deep-space: #d8d0c3;
+  --red-graphite: #eee8dc;
+  --red-graphite-2: #e3dacb;
+  --red-off-white: #292b29;
+  --red-border: rgba(59, 57, 52, 0.18);
+  --red-glass: rgba(55, 51, 45, 0.045);
+  --shell-ink: #d8d0c3;
+  --shell-panel: #eee8dc;
+  --shell-raised: #e3dacb;
+  --shell-text: #292b29;
+  --shell-muted: #6c6962;
+  --shell-border: rgba(59, 57, 52, 0.18);
+  background:
+    radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 35%),
+    linear-gradient(145deg, #d7cfc1 0%, #eee7dc 48%, #dcd3c6 100%);
+  color-scheme: light;
+}
+
+.red-os-shell[data-shell-version="2"] .red-background {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(var(--red-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--red-border) 1px, transparent 1px);
+}
+
+.red-os-shell[data-shell-version="2"] .red-sidebar,
+.red-os-shell[data-shell-version="2"] .red-section-sidebar {
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-panel) 94%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-title strong {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item,
+.red-os-shell[data-shell-version="2"] .red-section-favorite,
+.red-os-shell[data-shell-version="2"] .red-section-more {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item:is(:hover, .active),
+.red-os-shell[data-shell-version="2"] .red-section-favorite:is(:hover, :focus-visible),
+.red-os-shell[data-shell-version="2"] .red-section-more:is(:hover, :focus-visible) {
+  color: var(--shell-text);
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar {
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent);
+}
+
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-topbar {
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent) !important;
+}
+
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-sidebar,
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-section-sidebar {
+  background: color-mix(in srgb, var(--shell-panel) 94%, transparent) !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context strong,
+.red-os-shell[data-shell-version="2"] .red-brand-copy strong {
+  color: var(--shell-text);
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context small,
+.red-os-shell[data-shell-version="2"] .red-brand-copy span,
+.red-os-shell[data-shell-version="2"] .red-local-status {
+  color: var(--shell-muted);
+  font-size: 11px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-mark {
+  color: var(--shell-text);
+  background: color-mix(in srgb, var(--active-accent) 9%, var(--shell-raised));
+  border-color: color-mix(in srgb, var(--active-accent) 28%, var(--shell-border));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.13);
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-brand-search, .red-collapse, .red-mobile-trigger, .red-fokus-knopf) {
+  color: var(--shell-muted);
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-raised) 74%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content {
+  color: var(--text-c);
+  font-size: 14px;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.wow-card, .wow-hero, .wow-section-body, .red-ui-panel, .panel) {
+  border-color: var(--red-border);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+
+/* Einzel-App: globale Navigation verschwindet, die Navigation der aktiven App
+ * bleibt vollständig erhalten. Der Profilknopf ist der einzige Wechselweg. */
+.red-os-shell[data-app-modus] .red-sidebar,
+.red-os-shell[data-app-modus] .red-dock,
+.red-os-shell[data-app-modus] .red-grid-knopf,
+.red-os-shell[data-app-modus] .red-mobile-nav {
+  display: none !important;
+}
+
+.red-os-shell[data-app-modus] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.red-os-shell[data-app-modus] .red-main-frame {
+  margin: 0 !important;
+}
+
+.red-os-shell[data-app-modus] .red-topbar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-section-sidebar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-workspace,
+.red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] {
+  grid-template-columns: 216px minmax(0, 1fr) !important;
+  min-height: calc(100vh - 58px);
+}
+
+.red-os-shell[data-app-modus] .red-main-content,
+.red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 24px clamp(18px, 2.5vw, 38px) 94px !important;
+}
+
+.red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] .red-section-sidebar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-main-frame[data-active-tab="dashboard"] .red-topbar {
+  position: sticky;
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent);
+}
+
+.red-os-shell[data-app-modus] .red-shell-breadcrumb {
+  display: flex;
+}
+
+.red-os-shell[data-app-modus] .red-command-search {
+  display: none !important;
+}
+
+/* Home and area command centres: more information, less decorative height. */
+.red-os-shell[data-shell-version="2"] .nexus-stage {
+  height: min(560px, calc(100svh - 68px));
+  min-height: 500px;
+  border-color: var(--red-border);
+  background-color: color-mix(in srgb, var(--panel) 82%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-stage {
+  min-height: 330px;
+  border-color: var(--red-border);
+  background:
+    radial-gradient(circle at 76% 20%, color-mix(in srgb, var(--space-accent, var(--active-accent)) 15%, transparent), transparent 38%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-2) 88%, transparent), color-mix(in srgb, var(--panel) 94%, transparent));
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-copy h1 {
+  max-width: 13ch;
+  color: var(--text-c);
+  font-size: clamp(30px, 4vw, 58px);
+  line-height: 0.98;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-copy > p {
+  color: var(--muted-c);
+  font-size: clamp(13px, 1.2vw, 16px);
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-status > span {
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
+    --bg: #d8d0c3;
+    --panel: #eee8dc;
+    --panel-2: #e3dacb;
+    --border-c: rgba(59, 57, 52, 0.18);
+    --text-c: #292b29;
+    --muted-c: #6c6962;
+    --red-deep-space: #d8d0c3;
+    --red-graphite: #eee8dc;
+    --red-graphite-2: #e3dacb;
+    --red-off-white: #292b29;
+    --red-border: rgba(59, 57, 52, 0.18);
+    --red-glass: rgba(55, 51, 45, 0.045);
+    --shell-ink: #d8d0c3;
+    --shell-panel: #eee8dc;
+    --shell-raised: #e3dacb;
+    --shell-text: #292b29;
+    --shell-muted: #6c6962;
+    --shell-border: rgba(59, 57, 52, 0.18);
+    background: linear-gradient(145deg, #d7cfc1, #eee7dc 48%, #dcd3c6);
+    color-scheme: light;
+  }
+}
+
+@media (max-width: 840px) {
+  .red-os-shell[data-app-modus] .red-workspace,
+  .red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] {
+    display: block;
+    min-height: auto;
+  }
+
+  .red-os-shell[data-app-modus] .red-section-sidebar {
+    position: sticky;
+    top: 58px;
+    z-index: 18;
+    display: flex !important;
+    width: 100%;
+    height: auto;
+  }
+
+  .red-os-shell[data-app-modus] .red-main-content,
+  .red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+    padding: 14px 12px 86px !important;
+  }
+
+  .red-os-shell[data-shell-version="2"] .nexus-stage {
+    height: min(535px, calc(100svh - 58px));
+    min-height: 480px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-stage {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 480px) {
+  .red-os-shell[data-shell-version="2"] .red-topbar {
+    padding-inline: 12px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-topbar-actions {
+    display: none;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-copy h1 {
+    font-size: clamp(29px, 11vw, 44px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .red-os-shell[data-shell-version="2"] :is(.red-sidebar, .red-topbar, .red-section-sidebar) {
+    backdrop-filter: none;
+    background: var(--panel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-shell-version="2"] *,
+  .red-os-shell[data-shell-version="2"] *::before,
+  .red-os-shell[data-shell-version="2"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

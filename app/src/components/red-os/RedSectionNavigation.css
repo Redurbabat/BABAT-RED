@@ -51,26 +51,44 @@
 }
 
 .red-os-shell[data-shell-version="2"] .red-section-favorites {
-  display: flex;
+  display: grid;
   gap: 4px;
-  padding: 2px 4px 9px;
-  flex-wrap: wrap;
+  padding: 2px 0 9px;
   border-bottom: 1px solid rgba(224, 110, 112, 0.06);
   margin-bottom: 6px;
 }
 
+.red-os-shell[data-shell-version="2"] .red-section-favorites-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 4px;
+  color: var(--active-accent);
+  font-size: 11px;
+  font-weight: 680;
+}
+
 .red-os-shell[data-shell-version="2"] .red-section-favorite {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  place-items: center;
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
   border: 1px solid rgba(224, 110, 112, 0.1);
   border-radius: 6px;
   color: #989a95;
   background: rgba(226, 216, 194, 0.025);
   cursor: grab;
   transition: border-color 160ms ease, color 160ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-favorite small {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .red-os-shell[data-shell-version="2"] .red-section-favorite:hover,
@@ -120,6 +138,18 @@
   display: grid;
   justify-content: center;
   padding-inline: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-favorites-label,
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-favorite small {
+  display: none;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-favorite {
+  width: 42px;
+  min-width: 42px;
+  justify-content: center;
+  padding-inline: 6px;
 }
 
 .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-items {
@@ -178,7 +208,31 @@
 
 @media (max-width: 840px) {
   .red-os-shell[data-shell-version="2"] .red-section-favorites {
-    display: none;
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px 0 0;
+    border-right: 1px solid var(--red-border);
+    border-bottom: 0;
+    margin: 0 4px 0 0;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-favorites-label {
+    padding: 0 4px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-favorite,
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-favorite {
+    width: auto;
+    min-width: max-content;
+    min-height: 36px;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-favorite small {
+    display: block;
   }
 
   .red-os-shell[data-shell-version="2"] .red-section-items,

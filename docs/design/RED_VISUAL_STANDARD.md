@@ -211,3 +211,23 @@ Damit gilt als Weiterentwicklung dieses Standards:
   KEINE hartkodierten Gold-Werte, damit sie in ihrer Bereichs-Welt richtig wirken.
 - Szenen-Ebenen sind CSS-only, langsam (>= 5 s Zyklen), leise (Opacity <= 0.5)
   und respektieren `prefers-reduced-motion` vollstaendig.
+
+## 14. Living Graphite und Bereichs-Apps (Nutzerauftrag 2026-08-01, verbindlich)
+
+Der neue Shell-Standard heißt **RED Living Graphite**. Er ersetzt reines Schwarz
+oder Weiß durch warmes Graphit, Elfenbein, zurückhaltende Metalltöne und den festen
+Akzent der aktiven Domäne.
+
+- Dunkle Flächen verwenden warmes Graphit statt `#000`; helle Flächen warmes
+  Elfenbein statt `#fff`.
+- Die Domänenfarbe dient als Orientierung, nicht als großflächiger Neon-Effekt.
+- Shell, Profil, Bereichswechsler und Navigation verwenden gemeinsam definierte
+  Oberflächen-, Text-, Kontur- und Fokusfarben.
+- Große dekorative Einstiegsflächen werden zugunsten von Aufgaben, Status und
+  echten Daten kompakter gehalten.
+- Das Profil ist ein fester Bedienanker unten rechts. Bereichswechsel liegen nur dort.
+- Im Einzel-App-Modus bleibt die interne Navigation der aktiven Domäne vollständig
+  sichtbar; globale Bereiche werden ausgeblendet und durch den Route-Guard gesperrt.
+- Favorisierte Bereichs-Apps stehen im Wechsler immer vor Verlauf und Gesamtkatalog.
+- Die genaue Interaktions- und Speicherlogik steht in
+  `docs/design/RED_APP_NAVIGATION.md`.

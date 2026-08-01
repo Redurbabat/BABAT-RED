@@ -1,0 +1,290 @@
+.red-profile-corner {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 330;
+}
+
+.red-profile-corner-button {
+  display: grid;
+  min-width: 54px;
+  min-height: 54px;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px 7px 7px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 34%, var(--red-border));
+  border-radius: 10px;
+  color: var(--text-c);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(14px);
+}
+
+.red-profile-corner-button:hover,
+.red-profile-corner-button[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--active-accent) 58%, var(--red-border));
+  background: color-mix(in srgb, var(--active-accent) 8%, var(--panel));
+}
+
+.red-profile-corner-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 38%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--active-accent) 9%, var(--panel-2));
+  font-size: 18px;
+}
+
+.red-profile-corner-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  text-align: left;
+}
+
+.red-profile-corner-copy strong,
+.red-profile-corner-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.red-profile-corner-copy strong {
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.red-profile-corner-copy small {
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+.red-profile-popover {
+  position: fixed;
+  left: auto !important;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 410;
+  display: grid;
+  width: min(370px, calc(100vw - 24px));
+  max-height: calc(100dvh - 110px);
+  gap: 0;
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 28%, var(--red-border));
+  border-radius: 12px;
+  color: var(--text-c);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--active-accent) 5%, var(--panel-2)), var(--panel));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(18px);
+}
+
+.red-profile-switch-app {
+  display: grid;
+  min-height: 66px;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--red-border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--active-accent) 8%, transparent);
+  text-align: left;
+}
+
+.red-profile-switch-app > span:first-child {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 35%, transparent);
+  border-radius: 8px;
+  color: var(--active-accent);
+}
+
+.red-profile-switch-app > span:nth-child(2) {
+  display: grid;
+}
+
+.red-profile-switch-app > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-c);
+}
+
+.red-profile-switch-app small {
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+.red-profile-switch-app strong {
+  font-size: 13px;
+}
+
+.red-profile-head {
+  display: grid;
+  min-height: 76px;
+  grid-template-columns: 46px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-bottom: 1px solid var(--red-border);
+}
+
+.red-profile-head > span {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 38%, transparent);
+  border-radius: 50%;
+  background: var(--panel-2);
+  font-size: 22px;
+}
+
+.red-profile-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.red-profile-head small {
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+.red-profile-head > button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  place-items: center;
+  border-color: transparent;
+  background: transparent;
+}
+
+.red-profile-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px;
+}
+
+.red-profile-actions > button {
+  display: grid;
+  min-height: 58px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+
+.red-profile-actions > button:hover {
+  border-color: var(--red-border);
+  background: color-mix(in srgb, var(--active-accent) 6%, transparent);
+}
+
+.red-profile-actions > button > svg {
+  color: var(--active-accent);
+}
+
+.red-profile-actions > button > span {
+  display: grid;
+  gap: 1px;
+}
+
+.red-profile-actions strong {
+  font-size: 12px;
+}
+
+.red-profile-actions small {
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+.red-profile-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.red-profile-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted-c);
+  font-size: 11px;
+}
+
+.red-profile-form input {
+  min-height: 42px;
+}
+
+.red-profile-form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.red-profile-form-actions button {
+  min-height: 42px;
+}
+
+.red-profile-form-actions .primary {
+  border-color: var(--active-accent);
+  color: #17191a;
+  background: color-mix(in srgb, var(--active-accent) 78%, var(--red-off-white));
+}
+
+.red-profile-mode-note {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--red-border);
+  color: var(--muted-c);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 840px) {
+  .red-profile-corner {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-os-shell[data-app-modus] .red-profile-corner {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-profile-corner-copy {
+    display: none;
+  }
+
+  .red-profile-corner-button {
+    min-width: 52px;
+    grid-template-columns: 38px;
+    padding: 6px;
+  }
+
+  .red-profile-popover {
+    left: 12px !important;
+    right: 12px;
+    width: auto;
+    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .red-os-shell[data-app-modus] .red-profile-popover {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .red-profile-corner-button,
+  .red-profile-popover {
+    backdrop-filter: none;
+    background: var(--panel);
+  }
+}

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen, Star } from "lucide-react";
 import type { TabId } from "../../app/redOsSpaces";
 import { wurdeBesucht } from "../../app/zuletztTabs";
 import type { DB } from "../../database/schema";
@@ -33,7 +33,9 @@ export function RedSectionNavigation({
 }: RedSectionNavigationProps) {
   const [draggedFavorite, setDraggedFavorite] = useState<TabId | null>(null);
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
-  const favorites = leseFavoriten();
+  // Im Einzel-App-Modus und in der normalen Bereichsnavigation dürfen oben
+  // ausschließlich Favoriten dieser App erscheinen.
+  const favorites = leseFavoriten().filter((tab) => domainVonTab(tab).id === domain.id);
   const modules = domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt);
   const isExpandable = modules.length > MODULE_PREVIEW_LIMIT;
   const isExpanded = !!expandedDomains[domain.id];
@@ -69,6 +71,7 @@ export function RedSectionNavigation({
 
       {favorites.length > 0 && (
         <div className="red-section-favorites" aria-label="Favoriten">
+          <span className="red-section-favorites-label"><Star size={12} fill="currentColor" /> Favoriten</span>
           {favorites.map((tab) => {
             const meta = alleTabsMitMeta()[tab];
             return meta ? (
@@ -91,6 +94,7 @@ export function RedSectionNavigation({
                 onDragEnd={() => setDraggedFavorite(null)}
               >
                 <RedModuleIcon tab={tab} domainId={domainVonTab(tab).id} size={14} />
+                <small>{meta.label}</small>
               </button>
             ) : null;
           })}

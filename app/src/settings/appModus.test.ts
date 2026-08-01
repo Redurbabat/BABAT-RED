@@ -10,7 +10,7 @@ beforeEach(() => {
 
 describe("appModus", () => {
   it("APP_FAVORITEN = die 4 Schnellwahl-Apps", () => {
-    expect(APP_FAVORITEN.map((i) => i.tab)).toEqual(["kalender", "notizen", "learning", "gym"]);
+    expect(APP_FAVORITEN.map((i) => i.tab)).toEqual(["kalender", "knowledge", "learning", "health"]);
   });
 
   it("Default ist Vollmodus 'alle', imAppModus false", () => {

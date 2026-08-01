@@ -5,7 +5,7 @@
 
 ---
 
-## 🧭 ENTSCHEIDUNGS-QUELLE — was JETZT gebaut wird  ·  Stand 2026-07-30
+## 🧭 ENTSCHEIDUNGS-QUELLE — was JETZT gebaut wird  ·  Stand 2026-08-01
 
 **Für Menschen UND KI-Agenten:** Dieser Block ist die **eine Quelle der Wahrheit**,
 was als Nächstes drankommt und warum. Punkte sind referenzierbar (**R1, R2 …**) —
@@ -18,12 +18,20 @@ für neue Deps / große / irreversible Änderungen / echtes Löschen. (4) **Loca
 keine Deps auf Vorrat. (5) Klein & nachvollziehbar committen.
 
 ### 🔴 JETZT (in dieser Reihenfolge)
+- ✅ **R0 — Bereichs-Apps + Living Graphite** *(umgesetzt 2026-08-01:
+  Profil dauerhaft unten rechts, Instagram-artiger Bereichswechsler mit Favoriten
+  zuerst, strikte Domänen-Isolation mit vollständiger interner Navigation sowie
+  warme Graphit-/Elfenbein-Shell. Vertrag: `docs/design/RED_APP_NAVIGATION.md`.)*
 - ✅ **R1 — Sicherheits-Filter `dompurify`** *(erledigt 2026-07-30: war bereits umgesetzt — `app/src/utils/sanitize.ts` + alle `dangerouslySetInnerHTML`-Pfade geprüft; externe/KI-Inhalte laufen durch `sanitizeHtml`, die 2 Aussetzer sind bewusst sicher = selbstgezeichnetes SVG bzw. vorher HTML-escaped).*
 - **R2 — PR #497 mergen** (Hygiene, RED-Akzent, strict TS, Classic entfernt, 1. UI-Test). Fertig & grün, bringt −57 MB Repo + RED-Branding live. **[S]**
-- **R3 — Toten Hell/Dunkel-Schalter entfernen** (er tut nichts; echtes Light-Theme ist R4). Ehrlichkeit vor Schein. **[S]**
+- ✅ **R3 — Darstellungs-Schalter an die Shell binden** *(erledigt 2026-08-01:
+  Living-Graphite-Tokens reagieren auf hell, dunkel und automatisch; R4 vertieft
+  weiterhin die noch hartkodierten Modulflächen.)* **[S]**
 
 ### 🟡 ALS NÄCHSTES
-- **R4 — Echtes Light-Theme** (eigenes Design-Projekt, mit Screenshot-Iteration). Token-Ebene flippt schon korrekt; ~15 hartkodierte Dunkelflächen + Glas-Karten müssen fürs Helle neu gedacht werden. Diagnose liegt vor. **[L]**
+- **R4 — Echtes Light-Theme in allen Modulen vollenden** (Shell und neue Dialoge
+  sind umgesetzt; hartkodierte Altflächen einzelner Module werden schrittweise
+  auf die Living-Graphite-Tokens migriert und per Screenshot geprüft). **[L]**
 - 🟩 **R5 — Render-Tests ausbauen** *(begonnen 2026-07-30: vitest-`include` matcht jetzt `.tsx`; Render-Tests für `RedDomainIcon` + `RedModuleIcon`. Offen: Tests für die 3–4 größten Views mit Store-Mock.)* **[M]**
 - **R6 — Atlas-Lernwelle** (Länder-Statistik, Zeit-Quiz, Ländergrenzen, Hauptstadt-Wetter, Sonnenstand). Braucht 5 `WeltService`-Funktionen → eigene, sorgfältige Welle (Regressionsrisiko). **[M]**
 
