@@ -1,5 +1,13 @@
 # Dauerlauf — Stand
 
+**2026-08-01 ~19:45 UTC:** `main` per FF auf **30589ddac** gebracht (Nutzer-Ansage) = PR #501
+„RED OS Redesign als isolierte Bereichs-Apps" (Codex-Branch, SW **v92**). Vorher lokal voll
+verifiziert: tsc 0, oxlint src 0 Fehler, vitest **2903/2903**, Build, E2E-Smoke grün,
+Struktur-Validator grün. `team-codec-ultra` auf denselben Stand nachgezogen.
+⚠️ Vercel-Deploy des Commits stand im PR auf **Error** (Cloudflare Pages deployt denselben
+Commit erfolgreich → babat-red.pages.dev). Falls vercel.app nicht aktualisiert: Vercel-Logs
+prüfen. Nach Deploy überall hart neu laden (SW v92).
+
 Zuletzt: 2026-07-31 ~14:20 UTC | Branch: `red-30.07.2026-verbesserung` (frisch auf `main` `c222919`) | sw: app/public/sw.js **v84** | **main-CI ✅ grün**
 
 ## Auftrag (Nutzer, 2026-07-31)
