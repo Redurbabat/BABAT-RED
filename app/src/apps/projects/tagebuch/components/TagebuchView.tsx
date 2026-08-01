@@ -46,7 +46,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Heutiger Eintrag — {fmtDate(today)}</h3>
+        <h2 style={{ marginTop: 0 }}>Heutiger Eintrag — {fmtDate(today)}</h2>
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           {MOODS.map((m) => (
             <button
@@ -60,7 +60,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>Was war heute besonders?</label>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 60, width: "100%" }} />
+          <textarea aria-label="Was war heute besonders?" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 60, width: "100%" }} />
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>Dankbar für...</label>

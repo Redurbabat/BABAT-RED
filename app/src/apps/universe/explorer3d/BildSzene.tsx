@@ -224,7 +224,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
                 style={{
                   position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: `translate(-50%,-50%) scale(${treffer ? 1.25 : 1})`, zIndex: treffer ? 3 : 2,
                   width: gepickt ? 26 : 20, height: gepickt ? 26 : 20, borderRadius: 999, padding: 0,
-                  background: t.farbe, border: `2px solid ${gepickt ? "#fff" : istHeute ? "#fde047" : "rgba(255,255,255,0.85)"}`,
+                  background: "#eee8dc", border: `2px solid ${gepickt ? "#fff" : istHeute ? "#fde047" : t.farbe}`,
                   boxShadow: istHeute && !gepickt ? "0 0 0 4px rgba(253,224,71,0.45), 0 2px 8px rgba(0,0,0,0.5)" : `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#0b0f1a", fontWeight: 800,
                 }}>

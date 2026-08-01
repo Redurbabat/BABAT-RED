@@ -15,8 +15,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PORT = 8921;
 const BASE = `http://127.0.0.1:${PORT}/react/`;
 const CI = process.argv.includes("--ci");
+const ALLE_TABS = process.argv.includes("--all-tabs");
+const THEMA_FILTER = process.argv.find((arg) => arg.startsWith("--theme="))?.split("=")[1];
+const ANSICHT_FILTER = process.argv.find((arg) => arg.startsWith("--viewport="))?.split("=")[1];
+const ROUTE_FILTER = process.argv.find((arg) => arg.startsWith("--route="))?.split("=")[1];
+const ROUTE_FILTER_LISTE = ROUTE_FILTER?.split(",").filter(Boolean);
 
-const BEREICHE = [
+const HAUPT_BEREICHE = [
   { id: "home", route: "dashboard" },
   { id: "calendar", route: "kalender" },
   { id: "learning", route: "learning" },
@@ -31,11 +36,41 @@ const BEREICHE = [
   { id: "settings", route: "settings" },
 ];
 
+function registrierteTabs() {
+  const quelle = readFileSync(join(ROOT, "app", "src", "registry", "navigationRegistry.ts"), "utf8");
+  const domainStart = [...quelle.matchAll(/^  \{\r?\n    id: "([^"]+)"/gm)];
+  const homeJeDomain = new Map(HAUPT_BEREICHE.map((bereich) => [bereich.id, bereich.route]));
+  const tabs = [];
+  const gesehen = new Set();
+  for (let index = 0; index < domainStart.length; index++) {
+    const domain = domainStart[index][1];
+    const home = homeJeDomain.get(domain);
+    if (!home) continue;
+    const start = domainStart[index].index ?? 0;
+    const ende = domainStart[index + 1]?.index ?? quelle.length;
+    for (const treffer of quelle.slice(start, ende).matchAll(/\btab:\s*"([^"]+)"/g)) {
+      const route = treffer[1];
+      if (gesehen.has(route)) continue;
+      gesehen.add(route);
+      tabs.push({ id: `${domain}/${route}`, route, appRoute: home });
+    }
+  }
+  if (tabs.length < 200) throw new Error(`Navigation-Registry unvollstaendig gelesen: nur ${tabs.length} Tabs.`);
+  return tabs;
+}
+
+const BEREICHE = (ALLE_TABS ? registrierteTabs() : HAUPT_BEREICHE)
+  .filter((bereich) => !ROUTE_FILTER_LISTE?.length || ROUTE_FILTER_LISTE.includes(bereich.route) || ROUTE_FILTER_LISTE.includes(bereich.id));
+
 const ANSICHTEN = [
   { id: "desktop", width: 1440, height: 960 },
   { id: "mobile-320", width: 320, height: 720 },
-  ...(!CI ? [{ id: "querformat", width: 844, height: 390 }] : []),
-];
+  ...(!CI && !ALLE_TABS ? [{ id: "querformat", width: 844, height: 390 }] : []),
+].filter((ansicht) => !ANSICHT_FILTER || ansicht.id === ANSICHT_FILTER);
+const THEMEN = ["dunkel", "hell"].filter((thema) => !THEMA_FILTER || thema === THEMA_FILTER);
+
+if (!ANSICHTEN.length) throw new Error(`Unbekannter Viewport-Filter: ${ANSICHT_FILTER}`);
+if (!THEMEN.length) throw new Error(`Unbekannter Theme-Filter: ${THEMA_FILTER}`);
 
 function findeChromium() {
   const kandidaten = [
@@ -83,8 +118,10 @@ async function pruefeSeite(page) {
     const sichtbar = (element) => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
+      const nurFuerScreenreader = rect.width <= 1 && rect.height <= 1
+        && (style.clip !== "auto" || style.clipPath !== "none");
       return style.display !== "none" && style.visibility !== "hidden"
-        && Number(style.opacity) > 0.05 && rect.width > 0 && rect.height > 0
+        && !nurFuerScreenreader && Number(style.opacity) > 0.05 && rect.width > 0 && rect.height > 0
         && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
     };
     const farbe = (wert) => {
@@ -145,14 +182,18 @@ async function pruefeSeite(page) {
       const groesse = Number.parseFloat(style.fontSize);
       const fett = Number.parseInt(style.fontWeight, 10) >= 700;
       const minimum = groesse >= 18.66 || (groesse >= 14 && fett) ? 3 : 4.5;
-      const meldung = `${element.tagName.toLowerCase()}: ${kurz(element)} (${ratio.toFixed(2)}:1)`;
+      const klasse = typeof element.className === "string" && element.className.trim()
+        ? `.${element.className.trim().split(/\s+/).slice(0, 2).join(".")}` : "";
+      const meldung = `${element.tagName.toLowerCase()}${klasse}: ${kurz(element)} (${ratio.toFixed(2)}:1)`;
       if (ratio < 2.5) kontrastFehler.push(meldung);
       else if (ratio < minimum) kontrastWarnungen.push(meldung);
     }
 
     const unbenannt = [...document.querySelectorAll("button, a[href], input, select, textarea, [role='button'], [role='tab']")].filter(sichtbar).filter((element) => {
       if (element instanceof HTMLInputElement && !["button", "submit", "reset", "image"].includes(element.type)) return false;
-      return !(element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title") || (element.textContent ?? "").trim() || (element instanceof HTMLInputElement ? element.value : ""));
+      const labels = element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
+        ? element.labels?.length : 0;
+      return !(labels || element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title") || (element.textContent ?? "").trim() || (element instanceof HTMLInputElement ? element.value : ""));
     }).map((element) => `${element.tagName.toLowerCase()}.${element.className || "ohne-klasse"}`).slice(0, 12);
 
     const abgeschnitten = [...textElemente].filter((element) => {
@@ -179,13 +220,16 @@ async function pruefeSeite(page) {
     let vorher = 0;
     for (const heading of headings) { const rang = Number(heading.tagName.slice(1)); if (vorher > 0 && rang > vorher + 1) headingSpruenge.push(`${heading.tagName}: ${kurz(heading)}`); vorher = rang; }
 
+    const positiveTabindizes = interaktiv.filter((element) => Number(element.getAttribute("tabindex")) > 0)
+      .map((element) => `${element.tagName.toLowerCase()}: ${kurz(element) || element.getAttribute("aria-label") || element.className}`).slice(0, 12);
+
     const root = document.getElementById("root");
     return {
       leer: !root || (root.textContent ?? "").trim().length < 50,
       horizontalerOverflow: document.documentElement.scrollWidth > innerWidth + 2,
       breite: { viewport: innerWidth, dokument: document.documentElement.scrollWidth },
       kontrastFehler: kontrastFehler.slice(0, 12), kontrastWarnungen: kontrastWarnungen.slice(0, 12),
-      unbenannt, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8),
+      unbenannt, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8), positiveTabindizes,
     };
   });
 }
@@ -200,30 +244,62 @@ async function main() {
   const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
   const fehler = []; const warnungen = []; let pruefungen = 0;
   try {
-    for (const thema of ["dunkel", "hell"]) {
+    for (const thema of THEMEN) {
       for (const ansicht of ANSICHTEN) {
         const context = await browser.newContext({ viewport: { width: ansicht.width, height: ansicht.height }, colorScheme: thema === "hell" ? "light" : "dark", reducedMotion: "reduce" });
-        const page = await context.newPage();
+        await context.addInitScript(({ mode }) => {
+          const params = new URLSearchParams(location.search);
+          const appRoute = params.get("auditApp");
+          localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode } }));
+          if (appRoute) localStorage.setItem("redOs.appModus", appRoute);
+          else localStorage.removeItem("redOs.appModus");
+          sessionStorage.setItem("redOs.booted", "1");
+        }, { mode: thema });
         const laufzeitfehler = [];
-        page.on("pageerror", (error) => laufzeitfehler.push(error.message.slice(0, 160)));
-        for (const bereich of BEREICHE) {
-          await page.goto(`${BASE}?audit=${thema}-${ansicht.id}-${bereich.id}#/${bereich.route}`, { waitUntil: "load" });
-          await page.evaluate(({ mode, route }) => {
-            localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode } }));
-            localStorage.setItem("redOs.appModus", route);
-            sessionStorage.setItem("redOs.booted", "1");
-          }, { mode: thema, route: bereich.route });
-          await page.reload({ waitUntil: "load" });
-          await page.waitForSelector(".red-os-shell", { timeout: 10_000 });
+        const neueSeite = async () => {
+          const neue = await context.newPage();
+          neue.on("pageerror", (error) => laufzeitfehler.push(error.message.slice(0, 160)));
+          return neue;
+        };
+        let page = await neueSeite();
+        for (const [bereichIndex, bereich] of BEREICHE.entries()) {
+          // Umfangreiche Karten-/WebGL-Module geben Speicher nach vielen SPA-Wechseln
+          // nicht immer sofort frei. Eine frische Seite pro Segment hält den Volltest
+          // reproduzierbar, ohne den Browserkontext oder die Audit-Daten zu verlieren.
+          if (bereichIndex > 0 && bereichIndex % 24 === 0) {
+            await page.close().catch(() => undefined);
+            page = await neueSeite();
+          }
+          const appRoute = bereich.appRoute ?? bereich.route;
+          const kontext = `${thema}/${ansicht.id}/${bereich.id}`;
+          const ziel = `${BASE}?audit=${encodeURIComponent(`${thema}-${ansicht.id}-${bereich.id}`)}&auditApp=${encodeURIComponent(appRoute)}#/${bereich.route}`;
+          let geladen = false;
+          let letzterLadefehler;
+          for (let versuch = 0; versuch < 2 && !geladen; versuch++) {
+            try {
+              await page.goto(ziel, { waitUntil: "domcontentloaded", timeout: 15_000 });
+              await page.waitForSelector(".red-os-shell", { timeout: 10_000 });
+              geladen = true;
+            } catch (error) {
+              letzterLadefehler = error;
+              await page.close().catch(() => undefined);
+              page = await neueSeite();
+            }
+          }
+          if (!geladen) {
+            fehler.push(`${kontext}: Navigation/Rendering-Zeitlimit nach Wiederholung -> ${letzterLadefehler instanceof Error ? letzterLadefehler.message.split("\n")[0] : String(letzterLadefehler)}`);
+            pruefungen++;
+            continue;
+          }
           await page.waitForTimeout(280);
           const ergebnis = await pruefeSeite(page);
-          const kontext = `${thema}/${ansicht.id}/${bereich.id}`;
           pruefungen++;
           if (ergebnis.leer) fehler.push(`${kontext}: Seite rendert leer`);
           if (ergebnis.horizontalerOverflow) fehler.push(`${kontext}: horizontaler Overflow ${ergebnis.breite.dokument}px > ${ergebnis.breite.viewport}px`);
           if (ergebnis.kontrastFehler.length) fehler.push(`${kontext}: unsichtbarer/zu schwacher Text -> ${ergebnis.kontrastFehler.join(" | ")}`);
           if (ergebnis.unbenannt.length) fehler.push(`${kontext}: unbenannte Bedienelemente -> ${ergebnis.unbenannt.join(" | ")}`);
           if (ergebnis.kleineZiele.length) fehler.push(`${kontext}: Touch-Ziele unter 36px -> ${ergebnis.kleineZiele.join(" | ")}`);
+          if (ergebnis.positiveTabindizes.length) fehler.push(`${kontext}: positive tabindex stoeren die Tastaturreihenfolge -> ${ergebnis.positiveTabindizes.join(" | ")}`);
           if (ergebnis.abgeschnitten.length) warnungen.push(`${kontext}: abgeschnittener Text ohne Ersatz -> ${ergebnis.abgeschnitten.join(" | ")}`);
           if (ergebnis.headingSpruenge.length) warnungen.push(`${kontext}: Ueberschriften-Sprung -> ${ergebnis.headingSpruenge.join(" | ")}`);
           if (ergebnis.kontrastWarnungen.length) warnungen.push(`${kontext}: AA-Kontrastwarnung -> ${ergebnis.kontrastWarnungen.join(" | ")}`);
@@ -233,7 +309,7 @@ async function main() {
       }
     }
   } finally { await browser.close(); server.close(); }
-  console.log(`REDESIGN-GATE: ${pruefungen} Bereichsansichten geprueft`);
+  console.log(`REDESIGN-GATE: ${pruefungen} ${ALLE_TABS ? "Modulansichten" : "Bereichsansichten"} geprueft (${BEREICHE.length} Routen)`);
   if (warnungen.length) { console.log(`WARNUNGEN (${warnungen.length}):`); for (const warnung of warnungen.slice(0, 40)) console.log(`- ${warnung}`); }
   if (fehler.length) { console.error(`FEHLER (${fehler.length}):`); for (const item of fehler) console.error(`- ${item}`); process.exit(1); }
   console.log("OK: keine unsichtbaren Texte, mobilen Ueberlaeufe oder unbenannten Bedienelemente.");

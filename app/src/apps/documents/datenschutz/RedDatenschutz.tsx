@@ -16,7 +16,7 @@ import { DatenKontrolle } from "../datenkontrolle/DatenKontrolle";
 const AKZENT = "#34d399";
 
 const KLASSE_LABEL: Record<Schutzklasse, string> = { privat: "privat · KI-tabu", optin: "Opt-in nötig", lokal: "lokal" };
-const KLASSE_FARBE: Record<Schutzklasse, string> = { privat: "#e5534b", optin: "#e8b339", lokal: "#3fb950" };
+const KLASSE_FARBE: Record<Schutzklasse, string> = { privat: "#ff9b92", optin: "#f2c866", lokal: "#74d58b" };
 
 export function RedDatenschutz({ showToast }: {
   showToast: (msg: string) => void;
@@ -63,7 +63,7 @@ export function RedDatenschutz({ showToast }: {
                   <div style={{ fontSize: 14, fontWeight: 600 }}>{s.label}</div>
                   <div style={{ fontSize: 11.5, opacity: 0.6 }}>{s.hinweis}</div>
                 </div>
-                <Toggle on={c[s.key]} onChange={(v) => { update(setzeConsent(s.key, v)); showToast(v ? "Erlaubt" : "Deaktiviert"); }} />
+                <Toggle label={s.label} on={c[s.key]} onChange={(v) => { update(setzeConsent(s.key, v)); showToast(v ? "Erlaubt" : "Deaktiviert"); }} />
               </div>
             ))}
           </div>

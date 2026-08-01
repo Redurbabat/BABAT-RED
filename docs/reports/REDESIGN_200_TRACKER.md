@@ -2,7 +2,7 @@
 
 Stand: 2026-08-01 · Branch: `codex/redesign-profile-app-switcher` · PR #501
 
-Fortschritt: **133 umgesetzt · 11 teilweise · 56 offen**
+Fortschritt: **138 umgesetzt · 9 teilweise · 53 offen**
 
 Legende: ✅ umgesetzt · ◐ teilweise umgesetzt · ☐ offen
 
@@ -95,9 +95,9 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 073. ☐ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
 074. ☐ Datumsformate zentral auf `de-CH` vereinheitlichen.
 075. ☐ Zahlenformate zentral auf `de-CH` vereinheitlichen.
-076. ◐ Textabschneidung nur mit Tooltip erlauben.
+076. ✅ Textabschneidung nur mit Tooltip erlauben.
 077. ✅ Lange deutsche Begriffe auf 320 px Breite prüfen.
-078. ◐ Überschriftenhierarchie je Bereich auditieren.
+078. ✅ Überschriftenhierarchie je Bereich auditieren.
 079. ☐ Serifenschrift nur für echte Fokusmomente nutzen.
 080. ☐ Inhaltsdichte pro Bildschirmklasse definieren.
 
@@ -119,9 +119,9 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 094. ☐ Alle Icon-only-Aktionen auf Tooltip prüfen.
 095. ☐ Alle Formulare auf sichtbare Fehlertexte prüfen.
 096. ☐ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
-097. ☐ Tastaturreihenfolge jeder Hauptdomäne prüfen.
-098. ☐ Screenreader-Namen aller 262 registrierten Tabs prüfen.
-099. ☐ Touch-Zielgrößen aller mobilen Altmodule prüfen.
+097. ✅ Tastaturreihenfolge jeder Hauptdomäne prüfen.
+098. ✅ Screenreader-Namen aller 262 registrierten Tabs prüfen.
+099. ✅ Touch-Zielgrößen aller mobilen Altmodule prüfen.
 100. ☐ Farbinformation immer durch Text oder Icon ergänzen.
 
 ## 6. Motion, 3D und visuelle Ruhe
@@ -247,5 +247,17 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 - CI prüft dieselben 12 Hauptbereiche in Hell/Dunkel auf Desktop und 320 px
   direkt nach dem Produktionsbuild (`48` Ansichten).
 - Tooltip-Nachweis und Überschriftenhierarchie sind für die Hauptbereichsseiten
-  automatisiert; die noch offenen Altmodule bleiben deshalb bei 076/078 ehrlich
-  als Teilstand markiert.
+  automatisiert.
+
+## Prüfnachweis Welle 5
+
+- Das Qualitätsgate liest jetzt alle `262` registrierten Routen direkt aus der
+  Navigation Registry und unterstützt Theme-, Viewport- und Routenfilter.
+- Vollmatrix: `262 Routen × 2 Themes × 2 Viewports = 1.048 Modulansichten`.
+  Alle vier vollständigen Läufe enden ohne Warnung oder Fehler.
+- Geprüft werden effektiver Textkontrast, unsichtbare Texte, Textabschneidung
+  ohne Ersatz, Überschriftenhierarchie, unbenannte Bedienelemente, positive
+  `tabindex`-Werte, Touch-Ziele und horizontaler Overflow.
+- Umfangreiche SPA-/WebGL-Läufe erneuern die Browserseite segmentweise und
+  wiederholen einen fehlgeschlagenen Ladevorgang genau einmal. Dadurch bleiben
+  Langläufe reproduzierbar, ohne echte Rendering-Fehler zu verschlucken.

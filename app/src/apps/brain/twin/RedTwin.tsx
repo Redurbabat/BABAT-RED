@@ -11,7 +11,7 @@ import { sanitizeHtml } from "../../../utils/sanitize";
  * wo Risiken liegen. Alles lokal aus deinen Daten abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#e0404d";
+const AKZENT = "#f08b95";
 
 export function RedTwin({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

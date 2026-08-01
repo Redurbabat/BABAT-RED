@@ -185,7 +185,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           >
             ⬇️ Obsidian
           </button>
-          <button onClick={neu} style={{ background: "var(--accent-c)", color: "#fff" }}>＋ Notiz</button>
+          <button onClick={neu} style={{ background: "#8f2d38", color: "#fff" }}>＋ Notiz</button>
         </div>
       </div>
 
@@ -319,7 +319,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 <div style={{ color: "var(--muted-c)", fontSize: 12.5, margin: "6px 0 10px" }}>
                   {suche ? `Kein Treffer für „${suche}"` : "Hier ist noch nichts."}
                 </div>
-                <button onClick={neu} style={{ fontSize: 12.5, background: "var(--accent-c)", color: "#fff" }}>＋ Notiz anlegen</button>
+                <button onClick={neu} style={{ fontSize: 12.5, background: "#8f2d38", color: "#fff" }}>＋ Notiz anlegen</button>
               </div>
             )}
           </div>

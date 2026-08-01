@@ -177,7 +177,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
       )}
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Neue Gewohnheit</h3>
+        <h2 style={{ marginTop: 0 }}>Neue Gewohnheit</h2>
         <div style={{ display: "flex", gap: 8 }}>
           <input
             placeholder="z.B. Sport, Wasser trinken"

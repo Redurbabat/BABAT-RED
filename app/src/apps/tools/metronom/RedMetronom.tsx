@@ -176,7 +176,8 @@ export function RedMetronom() {
                   style={{
                     padding: "8px 14px",
                     fontWeight: 700,
-                    background: takt === tk ? AKZENT : undefined,
+                    background: takt === tk ? "#8f2d38" : undefined,
+                    color: takt === tk ? "#fff" : undefined,
                   }}
                 >
                   {tk}/4
@@ -193,7 +194,7 @@ export function RedMetronom() {
               aria-label={laeuft ? "Metronom stoppen" : "Metronom starten"}
               onClick={() => setLaeuft((v) => !v)}
               className="wow-btn"
-              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#b5675f" : "#4a7a52" }}
+              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: "#fff" }}
             >
               {laeuft ? "⏹ Stop" : "▶ Start"}
             </button>

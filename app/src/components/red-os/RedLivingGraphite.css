@@ -188,9 +188,39 @@
 
 .red-os-shell[data-app-modus] .red-main-content,
 .red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+  --bg: #0f1517;
+  --panel: #171e20;
+  --panel-2: #20282a;
+  --border-c: rgba(220, 201, 169, 0.18);
+  --text-c: #eee8dc;
+  --muted-c: #b9b1a4;
+  --red-deep-space: #0f1517;
+  --red-graphite: #171e20;
+  --red-graphite-2: #20282a;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.18);
+  --red-glass: rgba(238, 232, 220, 0.055);
+  --wow-glass: rgba(238, 232, 220, 0.055);
+  --wow-glass-strong: rgba(238, 232, 220, 0.09);
+  --wow-stroke: rgba(220, 201, 169, 0.18);
+  --wow-ink: #f2ede4;
+  --wow-muted: #b9b3aa;
   max-width: 1480px !important;
   margin: 0 auto !important;
   padding: 24px clamp(18px, 2.5vw, 38px) 94px !important;
+  color: #eee8dc;
+  color-scheme: dark;
+  background-color: #101719;
+  background-image:
+    radial-gradient(circle at 88% 2%, color-mix(in srgb, var(--active-accent) 13%, transparent), transparent 31%),
+    linear-gradient(145deg, rgba(28, 37, 39, 0.9), rgba(12, 18, 20, 0.97));
+}
+
+/* Primaeraktionen nutzen oft einen Verlauf. Die explizite Grundfarbe ist ein
+ * robuster Fallback bei deaktivierten Verlaeufen/Forced Rendering und macht
+ * den tatsaechlichen Kontrast fuer Browser-Audits eindeutig. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(.wow-btn.primary, .wow-chip.active) {
+  background-color: #dd6570 !important;
 }
 
 .red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] .red-section-sidebar {
@@ -315,6 +345,22 @@
   color: #c6beb1;
 }
 
+.red-os-shell[data-shell-version="2"] .uni-core {
+  background-color: #e5d8c8;
+}
+
+.red-os-shell[data-shell-version="2"] .wow-hero-eyebrow {
+  color: #ded6ca !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-chip:not(.active) {
+  color: #f3eee5;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-stat-label {
+  color: #e4ddd2 !important;
+}
+
 .red-os-shell[data-shell-version="2"] .nexus-signal-grid p {
   color: #8f9aa1;
 }
@@ -410,6 +456,10 @@
 
 .red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-shell-breadcrumb {
   color: #4e4b45;
+}
+
+.red-os-shell[data-shell-version="2"][data-app-modus][data-theme-mode="hell"] .red-shell-breadcrumb {
+  color: #c5bdb0;
 }
 
 .red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {

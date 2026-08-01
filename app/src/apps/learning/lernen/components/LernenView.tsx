@@ -523,7 +523,7 @@ function GamiLeiste({ db }: { db: DB }) {
         </div>
       </TiltCard>
       <TiltCard intensity={6} glow={false}>
-        <h3 className="wow-section-title" style={{ margin: "0 0 4px" }}>🏅 Lern-Level</h3>
+        <h2 className="wow-section-title" style={{ margin: "0 0 4px" }}>🏅 Lern-Level</h2>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
           <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>Lv {g.level}</span>
           <span style={{ color: "var(--wow-muted, var(--muted-c))", fontWeight: 600 }}>{g.titel}</span>

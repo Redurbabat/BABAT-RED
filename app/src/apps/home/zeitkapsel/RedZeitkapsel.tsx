@@ -46,7 +46,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
       {/* Neue Kapsel */}
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
-        <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✍️ Neue Zeitkapsel</h3>
+        <h2 className="wow-section-title" style={{ margin: "0 0 12px" }}>✍️ Neue Zeitkapsel</h2>
         <div style={{ display: "grid", gap: 12 }}>
           <label className="wow-field"><span>Titel (optional)</span>
             <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Nach der Prüfung" />

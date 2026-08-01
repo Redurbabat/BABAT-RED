@@ -151,7 +151,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
             <span
               style={{
                 display: "inline-block", padding: "7px 13px", borderRadius: 8, cursor: "pointer",
-                background: "var(--accent-c)", color: "#fff", fontSize: 13, fontWeight: 500, opacity: busy ? 0.6 : 1,
+                background: "#8f2d38", color: "#fff8f1", fontSize: 13, fontWeight: 600, opacity: busy ? 0.6 : 1,
               }}
             >
               {busy ? "Speichert…" : "＋ Dateien wählen"}

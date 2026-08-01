@@ -13,7 +13,7 @@ import {
 import { lese as leseCountdowns, tageBis, type Countdown } from "../countdowns/services/CountdownService";
 import { iso } from "../../../utils/date";
 
-const AKZENT = "#e0404d";
+const AKZENT = "#f08b95";
 
 /** Kollegen-Denken im Bereich selbst: nächster anstehender Countdown (≤30 T),
  * dessen Titel den Personennamen enthält — verbindet Geschenke ↔ Countdowns. */

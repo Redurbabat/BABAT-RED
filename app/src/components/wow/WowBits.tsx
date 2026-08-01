@@ -22,7 +22,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function WowSection({ title, icon, children }: { title: string; icon?: string; children: ReactNode }) {
   return (
     <section className="wow-section">
-      {title && <h3 className="wow-section-title">{icon && <span>{icon}</span>}{title}</h3>}
+      {title && <h2 className="wow-section-title">{icon && <span>{icon}</span>}{title}</h2>}
       <div className="wow-section-body">{children}</div>
     </section>
   );

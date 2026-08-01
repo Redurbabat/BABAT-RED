@@ -154,7 +154,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       <div style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: 16 }}>
         <button onClick={() => setBibOffen((v) => !v)} aria-expanded={bibOffen}
           style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 0, textAlign: "left" }}>
-          <h3 style={{ margin: 0, flex: 1 }}>📚 Karten-Bibliothek ({bibliothekGesamt()} Karten, {KARTEN_PAKETE.length} Fächer)</h3>
+          <h2 style={{ margin: 0, flex: 1 }}>📚 Karten-Bibliothek ({bibliothekGesamt()} Karten, {KARTEN_PAKETE.length} Fächer)</h2>
           <span>{bibOffen ? "▲" : "▼"}</span>
         </button>
         {bibOffen && (

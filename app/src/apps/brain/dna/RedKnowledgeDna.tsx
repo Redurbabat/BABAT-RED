@@ -11,7 +11,7 @@ import { sanitizeHtml } from "../../../utils/sanitize";
  * Grundstein für den Digital Twin. Alles lokal aus deinen Notizen abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#e0404d";
+const AKZENT = "#f08b95";
 const TREND_ICON: Record<Trend, string> = { wachsend: "📈", stabil: "▬", abklingend: "📉" };
 const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#e0404d" };
 

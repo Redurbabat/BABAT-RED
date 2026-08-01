@@ -65,7 +65,7 @@ export function ExternFrame({ slug, titel, beschreibung, hinweis, klickStart, br
         )}
         <a
           className="wow-btn"
-          style={{ fontSize: 12, padding: "3px 10px", textDecoration: "none" }}
+          style={{ minHeight: 36, fontSize: 12, padding: "5px 10px", textDecoration: "none" }}
           href={url}
           target="_blank"
           rel="noopener noreferrer"

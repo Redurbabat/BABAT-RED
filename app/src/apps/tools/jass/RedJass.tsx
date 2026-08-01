@@ -166,7 +166,7 @@ export function RedJass() {
                 style={eingabeStil}
               />
             </label>
-            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: AKZENT }}>
+            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: "#fff" }}>
               Runde eintragen
             </button>
           </div>

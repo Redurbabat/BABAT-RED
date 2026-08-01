@@ -87,7 +87,7 @@ export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => vo
         </>
       )}
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🗓 Anstehende Prüfungen · {pruefungen.length}</h3>
+      <h2 className="wow-section-title" style={{ marginTop: 24 }}>🗓 Anstehende Prüfungen · {pruefungen.length}</h2>
       {!pruefungen.length && <p style={{ color: "var(--wow-muted)" }}>Keine Prüfungen eingetragen. Leg sie im Schule-Bereich an.</p>}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {pruefungen.map((p) => {

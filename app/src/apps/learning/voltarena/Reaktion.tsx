@@ -20,7 +20,7 @@ const PUNKTE_BASIS = 10;    // Grundpunkte für „richtig"
 const TEMPO_MAX = 15;       // maximaler Tempo-Bonus (bei sofortiger Antwort)
 const START_LEBEN = 3;
 
-const GOLD = "#e0404d";
+const GOLD = "#f08b95";
 const ZIEGEL = "#b5675f";
 const GRUEN = "#3fb950"; // etabliertes „richtig"-Grün (wie im ganzen OS)
 

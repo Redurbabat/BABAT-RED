@@ -88,7 +88,7 @@ export function AutoView({ showToast }: AutoViewProps) {
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>＋ Eintrag hinzufügen</h3>
+        <h2 style={{ marginTop: 0 }}>＋ Eintrag hinzufügen</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <select value={typ} onChange={(e) => setTyp(e.target.value as AutoEintrag["typ"])} aria-label="Art">
             <option value="tanken">⛽ Tanken</option>

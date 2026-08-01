@@ -14,7 +14,7 @@ import { baueLueckenAufgabe, pruefeKonjugation, verbHinweis } from "./services/k
  * Richtige Antwort gibt LEXIS-XP. Rein aus dem kuratierten Verb-Set.
  * ============================================================ */
 
-const AKZENT = "#e0404d";     // Gold
+const AKZENT = "#f08b95";     // gut lesbarer RED-Akzent auf dunklen Flächen
 const GRUEN = "#3fb950";      // richtig
 const ZIEGEL = "#b5675f";     // falsch
 

@@ -42,7 +42,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>＋ Neue Erinnerung</h3>
+        <h2 style={{ marginTop: 0 }}>＋ Neue Erinnerung</h2>
         <input
           placeholder="z.B. Arzttermin anrufen"
           aria-label="Erinnerung"

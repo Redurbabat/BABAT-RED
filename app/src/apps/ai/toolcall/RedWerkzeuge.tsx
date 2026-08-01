@@ -17,7 +17,7 @@ import { fuehreToolAktionAus, type ToolAktion } from "./services/ToolExecutor";
  * RED-Trust-Verify-Gate angewendet. Nichts passiert automatisch. Gold/Graphit.
  * ============================================================ */
 
-const AKZENT = "#e0404d";
+const AKZENT = "#f08b95";
 
 type AktionStatus = "offen" | "ok" | "blockiert";
 
@@ -82,7 +82,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
         {/* Leerzustand + Sicherheits-Boden (wenn aus) */}
         {!aktiv && (
           <div style={{ ...karte, borderColor: "rgba(143,165,174,0.3)" }}>
-            <h3 style={ueberschrift}>Was Tool-Calling macht</h3>
+            <h2 style={ueberschrift}>Was Tool-Calling macht</h2>
             <p style={{ fontSize: 13.5, opacity: 0.85, marginTop: 0 }}>
               Die KI kann Aktionen <em>vorschlagen</em> — Notiz, Aufgabe, Erinnerung, Termin oder
               Buchung anlegen. Du bestätigst jede einzeln, dann läuft sie durch den Verify-Wächter.

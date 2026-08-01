@@ -69,7 +69,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
       </TiltCard>
 
       {/* Missionen */}
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎯 Heutige Missionen · {missionen.length}</h3>
+      <h2 className="wow-section-title" style={{ marginTop: 24 }}>🎯 Heutige Missionen · {missionen.length}</h2>
       <div className="wow-grid cols-2 wow-scene">
         {missionen.map((m) => {
           const eingesammelt = istEingesammelt(db, heute, m.id);

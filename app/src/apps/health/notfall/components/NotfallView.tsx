@@ -44,7 +44,7 @@ export function NotfallView({ showToast }: NotfallViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Kontakt hinzufügen</h3>
+        <h2 style={{ marginTop: 0 }}>Kontakt hinzufügen</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="Name" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <input placeholder="Telefon" aria-label="Telefon" value={tel} onChange={(e) => setTel(e.target.value)} />

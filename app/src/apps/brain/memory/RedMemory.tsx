@@ -65,7 +65,7 @@ export function RedMemory({ onNavigate }: {
                 <span style={{ fontSize: 20 }}>{m.icon}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontWeight: 600, fontSize: 14, display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.titel}</span>
-                  {m.snippet && <span style={{ fontSize: 12, opacity: 0.6, display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.snippet}</span>}
+                  {m.snippet && <span title={m.snippet} style={{ fontSize: 12, opacity: 0.6, display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.snippet}</span>}
                 </span>
                 <span className="wow-chip" style={{ fontSize: 10.5 }}>{MEM_LABEL[m.typ]}</span>
               </button>

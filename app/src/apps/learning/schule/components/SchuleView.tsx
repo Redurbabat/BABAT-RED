@@ -142,7 +142,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Semester</h3>
+        <h2 style={{ marginTop: 0 }}>Semester</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Semestername" aria-label="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
           <input placeholder="Klasse" aria-label="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />

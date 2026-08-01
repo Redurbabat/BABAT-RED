@@ -125,7 +125,7 @@ export function RedTextbausteine() {
             <button
               type="submit"
               className="wow-btn"
-              style={{ background: AKZENT, color: "#fff" }}
+              style={{ background: AKZENT, color: "#101719" }}
             >
               {bearbeiteId ? "Speichern" : "Hinzufügen"}
             </button>

@@ -84,7 +84,7 @@ export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string)
 
       {/* Neue Entscheidung */}
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
-        <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>➕ Neue Entscheidung</h3>
+        <h2 className="wow-section-title" style={{ margin: "0 0 12px" }}>➕ Neue Entscheidung</h2>
         <label className="wow-field" style={{ marginBottom: 14 }}>
           <span>Deine Frage</span>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

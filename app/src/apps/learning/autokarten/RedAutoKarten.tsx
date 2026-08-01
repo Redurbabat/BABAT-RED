@@ -50,7 +50,7 @@ export function RedAutoKarten({ showToast, onNavigate }: {
           </p>
           {uebersicht.karten > 0 && (
             <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-              <span className="wow-chip" style={{ cursor: "default", borderColor: "#e0404d", color: "#e0404d" }}>
+              <span className="wow-chip" style={{ cursor: "default", borderColor: "#f08b95", color: "#f08b95" }}>
                 {uebersicht.notizen} Notiz(en)
               </span>
               <span className="wow-chip" style={{ cursor: "default", borderColor: "#f2a7ab", color: "#f2a7ab" }}>
@@ -129,7 +129,7 @@ export function RedAutoKarten({ showToast, onNavigate }: {
         </p>
       )}
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>📝 Notizen mit Lernstoff · {gruppen.length}</h3>
+      <h2 className="wow-section-title" style={{ marginTop: 24 }}>📝 Notizen mit Lernstoff · {gruppen.length}</h2>
       {!gruppen.length && (
         <p style={{ color: "var(--wow-muted)" }}>
           {gesamtRoh > 0 && gefiltert

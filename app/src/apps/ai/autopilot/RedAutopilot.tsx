@@ -52,7 +52,7 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
         </div>
       </section>
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🔍 Befunde · {befunde.length}</h3>
+      <h2 className="wow-section-title" style={{ marginTop: 24 }}>🔍 Befunde · {befunde.length}</h2>
       {!befunde.length && <p style={{ color: "var(--wow-muted)" }}>Nichts zu tun — sauber! 🎉</p>}
       <div className="wow-grid cols-2 wow-scene">
         {befunde.map((b) => (

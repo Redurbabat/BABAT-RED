@@ -95,7 +95,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>＋ Buch hinzufügen</h3>
+        <h2 style={{ marginTop: 0 }}>＋ Buch hinzufügen</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
           <input placeholder="Autor" aria-label="Autor" value={autor} onChange={(e) => setAutor(e.target.value)} />

@@ -153,7 +153,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>＋ Arbeitstag erfassen</h3>
+        <h2 style={{ marginTop: 0 }}>＋ Arbeitstag erfassen</h2>
         <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
           <button onClick={handleStempelStart}>▶️ Start stempeln</button>
           <button onClick={handleStempelEnde}>⏹️ Ende stempeln</button>

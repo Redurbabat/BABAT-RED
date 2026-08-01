@@ -30,7 +30,7 @@ export function LifeScorePanel() {
 
   return (
     <section style={{ marginBottom: 20 }}>
-      <h3>🏆 RED Life Score</h3>
+      <h2>🏆 RED Life Score</h2>
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "stretch" }}>
         {/* Score-Ring */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 150 }}>

@@ -77,7 +77,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
       {/* ===== Wartungs-Agent ===== */}
       <div className="wow-card" style={{ marginBottom: 16, padding: "14px 16px" }} data-e2e="pflege-agent">
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-          <h3 style={{ margin: 0 }}>🤖 Graph-Pflege-Vorschläge</h3>
+          <h2 style={{ margin: 0 }}>🤖 Graph-Pflege-Vorschläge</h2>
           <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={() => neuScan()} data-e2e="pflege-scan">🔄 Neu prüfen</button>
         </div>
         <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginBottom: 10 }}>

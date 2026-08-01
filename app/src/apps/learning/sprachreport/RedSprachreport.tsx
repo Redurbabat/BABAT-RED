@@ -103,7 +103,7 @@ export function RedSprachreport({ onNavigate }: {
           {kachel("⏰", stats.faellig, "fällig", "#e8b339")}
           {kachel("⭐", stats.favoriten, "Favoriten", "#f2a7ab")}
           {kachel("🔥", stats.streak, "Streak", "#e0404d")}
-          {kachel("✨", stats.xp, "LEXIS-XP", "#8f2d38")}
+          {kachel("✨", stats.xp, "LEXIS-XP", "#d78996")}
         </div>
 
         <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>

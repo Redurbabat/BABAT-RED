@@ -60,7 +60,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Neues Rezept</h3>
+        <h2 style={{ marginTop: 0 }}>Neues Rezept</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="z.B. Pasta Bolognese" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 140 }} />

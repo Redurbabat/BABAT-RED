@@ -137,9 +137,9 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       {ansicht === "erfassen" && (
       <>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>
+        <h2 style={{ marginTop: 0 }}>
           💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL_ML} ml ({Math.round(wpct)}%)
-        </h3>
+        </h2>
         <div role="progressbar" aria-valuenow={Math.round(wpct)} aria-valuemin={0} aria-valuemax={100} aria-label="Wasserziel heute" style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
           <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "#22c55e" : "#06b6d4" }} />
         </div>

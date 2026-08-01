@@ -26,7 +26,7 @@ const MODUS_ICO: Record<string, string> = { runner: "⚡", boss: "👾", blitz: 
 const MODUS_LABEL: Record<string, string> = { runner: "Volt Runner", boss: "Boss-Rush", blitz: "Blitz-Modus", reaktion: "Reaktion" };
 
 /* Gold-Graphit-Palette (RED Visual Standard) — konsistent mit Reaktion.tsx im selben Modul. */
-const GOLD = "#e0404d";
+const GOLD = "#f08b95";
 const CHAMPAGNER = "#f2a7ab";
 const GRUEN = "#3fb950";
 
@@ -121,7 +121,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Überlebens-Blitz: jede Frage hat ihre eigene 5-Sekunden-Uhr. Je schneller die richtige
             Antwort, desto mehr Punkte. Timeout oder Fehler kostet ein Leben — 3 Leben.
           </div>
-          <div style={{ fontSize: 12, color: "#e0404d", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "#f08b95", marginTop: 6 }}>
             🏆 Bestwert: {leseReaktionBest() || "—"}
           </div>
         </button>

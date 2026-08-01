@@ -129,7 +129,7 @@ export function VaultOrdnerSync({ notizen, showToast }: { notizen: WissenNotiz[]
             {zuletzt && <span className="red-muted" style={{ fontSize: 12 }}>zuletzt {zuletzt}</span>}
           </>
         ) : (
-          <button onClick={waehlen} data-e2e="vault-verbinden" style={{ background: "var(--accent-c)", color: "#fff" }}>
+          <button onClick={waehlen} data-e2e="vault-verbinden" style={{ background: "#8f2d38", color: "#fff" }}>
             🔗 Mit Obsidian-Ordner verbinden
           </button>
         )

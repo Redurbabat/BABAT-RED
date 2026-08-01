@@ -127,7 +127,7 @@ export function RedPalette({ showToast, onNavigate }: {
                   <label key={d.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 10, border: "1px solid var(--panel-2)" }}>
                     <input type="color" value={p.accent} aria-label={`Farbe für ${d.label}`}
                       onChange={(e) => setzeBereich(d.id, e.target.value)}
-                      style={{ width: 30, height: 26, border: "none", background: "none", cursor: "pointer", flex: "0 0 auto" }} />
+                      style={{ width: 40, height: 40, border: "none", background: "none", cursor: "pointer", flex: "0 0 40px" }} />
                     <span style={{ fontSize: 12.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.label}</span>
                     <button className="wow-chip" onClick={(e) => { e.preventDefault(); setzeBereich(d.id, null); }}
                       title="Auf Vorgabe zurück" aria-label={`${d.label} auf Vorgabe zurücksetzen`}

@@ -19,7 +19,7 @@ import {
  * (redOs → KI-tabu). Alters-Gate wie der Tresor-Guard.
  * ============================================================ */
 
-const AKZENT = "#a87b72";
+const AKZENT = "#d9a89e";
 const GATE_KEY = "redOs.intima.unlocked"; // pro Session
 
 /* 🕘 #291: Zugriffs-Log NUR lokal (localStorage, nie DB/Export) — wann dieser

@@ -28,7 +28,7 @@ import {
  * ============================================================ */
 
 const AKZENT = "#8faab5";
-const GOLD = "#e0404d";
+const GOLD = "#f08b95";
 const GRUEN = "#3fb950";
 
 const STATUS_LABEL: Record<LektionStatus | "alle", string> = {

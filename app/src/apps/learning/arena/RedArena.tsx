@@ -351,7 +351,7 @@ export function RedArena({ showToast, onNavigate }: {
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🎮 RED Arena</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#e0404d", fontWeight: 600 }}>
+              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#f08b95", fontWeight: 600 }}>
                 {rang.emoji} {rang.titel}
               </span>
               {" · "}Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
