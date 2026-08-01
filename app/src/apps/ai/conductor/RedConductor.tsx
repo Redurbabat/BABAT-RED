@@ -62,7 +62,7 @@ export function RedConductor({ showToast, onNavigate }: {
           <div>
             <div style={{ fontWeight: 700 }}>Letzter Tick</div>
             <div style={{ fontSize: 12.5, opacity: 0.7 }}>
-              {letzter ? new Date(letzter.zeit).toLocaleString("de-DE") : "noch nie — starte den ersten Tick"}
+              {letzter ? new Date(letzter.zeit).toLocaleString("de-CH") : "noch nie — starte den ersten Tick"}
             </div>
             {/* ⏭ 500er #418: nächster geplanter Tick — ehrlich: RED läuft nur bei offener App */}
             <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 2 }} data-e2e="naechster-tick">
@@ -163,7 +163,7 @@ export function RedConductor({ showToast, onNavigate }: {
                 const ok = t.aufgaben.filter((a) => a.ok).length;
                 return (
                   <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.03)" }}>
-                    <span>{new Date(t.zeit).toLocaleString("de-DE")}</span>
+                    <span>{new Date(t.zeit).toLocaleString("de-CH")}</span>
                     <span style={{ opacity: 0.6 }}>{ok}/{t.aufgaben.length} ok</span>
                   </div>
                 );

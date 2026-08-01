@@ -72,7 +72,7 @@ export function RedOps({ showToast, onNavigate }: {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <Stat label="Heute" wert={usd(a.heuteKosten)} />
             <Stat label="Diesen Monat" wert={usd(a.monatKosten)} />
-            <Stat label="Tokens (Monat)" wert={a.monatTokens.toLocaleString("de-DE")} />
+            <Stat label="Tokens (Monat)" wert={a.monatTokens.toLocaleString("de-CH")} />
             <Stat label="Aufrufe" wert={String(a.gesamt)} />
             <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#e0404d" : "#4ade80"} />
           </div>

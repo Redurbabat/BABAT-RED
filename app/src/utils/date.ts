@@ -30,7 +30,7 @@ export function findeDatumInZeile(zeile: string): string | null {
 }
 
 export function weekday(d: string): string {
-  return new Date(d).toLocaleDateString("de-DE", { weekday: "long" });
+  return new Date(d).toLocaleDateString("de-CH", { weekday: "long" });
 }
 
 const KU_MONATE = ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"];

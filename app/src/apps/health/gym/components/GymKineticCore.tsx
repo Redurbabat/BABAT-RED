@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import {
+  adaptiveCanvasDprForBrowser,
+  browserAdaptiveSignals,
+  isConstrainedExperience,
+} from "../../../../settings/adaptiveExperience";
+import {
   AdditiveBlending,
   BufferGeometry,
   Float32BufferAttribute,
@@ -69,10 +74,15 @@ export function GymKineticCore() {
   const hostRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [webGlReady, setWebGlReady] = useState(true);
+  const constrained = isConstrainedExperience(browserAdaptiveSignals());
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    if (constrained) {
+      setWebGlReady(false);
+      return;
+    }
 
     let renderer: WebGLRenderer;
     try {
@@ -83,7 +93,7 @@ export function GymKineticCore() {
     }
 
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(adaptiveCanvasDprForBrowser(1.75));
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.prepend(renderer.domElement);
 
@@ -163,7 +173,7 @@ export function GymKineticCore() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reducedMotion]);
+  }, [constrained, reducedMotion]);
 
   return (
     <div className="gym-kinetic-core" ref={hostRef} data-webgl={webGlReady ? "ready" : "fallback"}>

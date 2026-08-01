@@ -5,6 +5,7 @@ import { useDB } from "../../../hooks/useDB";
 import { baueUniversum } from "./UniversumGraph";
 import type { UniKnoten } from "./UniversumGraph";
 import type { TabId } from "../../../app/redOsSpaces";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* ============================================================
  * 🕳 GARGANTUA — der Ereignishorizont deiner Daten (Kino-Ansicht).
@@ -83,7 +84,7 @@ export function RedGargantua({ showToast, onNavigate }: {
 
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = wrap.clientWidth;
       h = Math.max(460, Math.min(680, window.innerHeight - 280));
       canvas.style.height = `${h}px`;

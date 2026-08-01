@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { UniKante, UniKnoten } from "../wissensgraph/UniversumGraph";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 export function BrainPulseMap({ nodes, edges, onOpen }: { nodes: UniKnoten[]; edges: UniKante[]; onOpen: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,7 +26,7 @@ export function BrainPulseMap({ nodes, edges, onOpen }: { nodes: UniKnoten[]; ed
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const ratio = adaptiveCanvasDprForBrowser(2);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * ratio);

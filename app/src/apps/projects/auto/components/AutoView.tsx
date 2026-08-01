@@ -76,7 +76,7 @@ export function AutoView({ showToast }: AutoViewProps) {
         {fz.kennzeichen && <div style={{ opacity: 0.8 }}>{fz.kennzeichen}</div>}
         <div style={{ display: "flex", gap: 16, marginTop: 10 }}>
           <div>
-            <div style={{ fontSize: 20, fontWeight: 800 }}>{fz.km.toLocaleString("de-DE")} km</div>
+            <div style={{ fontSize: 20, fontWeight: 800 }}>{fz.km.toLocaleString("de-CH")} km</div>
             <div style={{ opacity: 0.8, fontSize: 12 }}>Aktueller Stand</div>
           </div>
           <div>
@@ -122,7 +122,7 @@ export function AutoView({ showToast }: AutoViewProps) {
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>
                   {fmtDate(e.datum)}
-                  {e.kmStand ? ` · ${e.kmStand.toLocaleString("de-DE")} km` : ""}
+                  {e.kmStand ? ` · ${e.kmStand.toLocaleString("de-CH")} km` : ""}
                   {e.liter ? ` · ${e.liter}L` : ""}
                 </div>
               </div>

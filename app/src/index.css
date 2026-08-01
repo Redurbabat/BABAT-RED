@@ -82,7 +82,7 @@
 /* ---------- Basis (gilt für alle 22 Module) ---------- */
 @layer base {
   html { scroll-behavior: smooth; }
-  body {
+body {
     background: var(--red-deep-space);
     color: var(--text-c);
     font-family: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -148,6 +148,28 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: rgba(224, 64, 77, 0.22); border-radius: 99px; }
   ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Adaptive Experience: Hintergrund-Tabs und echte Sparsignale stoppen teure
+ * Dauerbewegung global. Inhalte, Fokus und Bedienung bleiben vollständig da. */
+:root[data-red-page-hidden="true"] *,
+:root[data-red-page-hidden="true"] *::before,
+:root[data-red-page-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+:root[data-red-low-power="true"] *,
+:root[data-red-low-power="true"] *::before,
+:root[data-red-low-power="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-red-low-power="true"] :is(.wow-card, .red-topbar, .red-profile-popover, .red-app-switcher) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* ============================================================

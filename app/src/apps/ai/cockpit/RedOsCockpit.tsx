@@ -41,7 +41,7 @@ export function RedOsCockpit({ showToast, onNavigate }: {
         <div className="wow-card" style={{ padding: 16, marginBottom: 12, borderLeft: `3px solid ${AKZENT}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.6 }}>🔁 CONDUCTOR</div>
-            <div style={{ fontWeight: 700 }}>{letzter ? `Letzter Tick: ${new Date(letzter.zeit).toLocaleString("de-DE")}` : "Noch kein Tick gelaufen"}</div>
+            <div style={{ fontWeight: 700 }}>{letzter ? `Letzter Tick: ${new Date(letzter.zeit).toLocaleString("de-CH")}` : "Noch kein Tick gelaufen"}</div>
             {letzter && <div style={{ fontSize: 12, opacity: 0.7 }}>{letzter.aufgaben.filter((a) => a.ok).length}/{letzter.aufgaben.length} Workflows ok</div>}
           </div>
           <button className="wow-btn" style={{ fontWeight: 600 }} onClick={() => { update(tick({ erzwinge: true })); showToast("🔁 Conductor-Tick ausgeführt."); }}>⚡ Jetzt ticken →</button>

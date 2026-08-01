@@ -2,7 +2,7 @@
 
 Stand: 2026-08-01 · Branch: `codex/redesign-profile-app-switcher` · PR #501
 
-Fortschritt: **138 umgesetzt · 9 teilweise · 53 offen**
+Fortschritt: **162 umgesetzt · 13 teilweise · 25 offen**
 
 Legende: ✅ umgesetzt · ◐ teilweise umgesetzt · ☐ offen
 
@@ -75,7 +75,7 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 056. ◐ Hartkodierte dunkle Modulflächen auf Tokens migrieren.
 057. ◐ Hartkodierte helle Modulflächen auf Tokens migrieren.
 058. ✅ Kontrast aller Domänen in Hell und Dunkel prüfen.
-059. ☐ Diagrammfarben für helles Living Graphite vereinheitlichen.
+059. ✅ Diagrammfarben für helles Living Graphite vereinheitlichen.
 060. ☐ Karten- und Tabellenflächen aller Altmodule tokenisieren.
 
 ## 4. Typografie und Lesbarkeit
@@ -85,21 +85,21 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 063. ✅ Favoriten mit lesbaren Textlabels ergänzen.
 064. ✅ Übermäßiges Letter-Spacing in der Shell entfernen.
 065. ✅ Große Bereichsüberschriften responsiv begrenzen.
-066. ◐ Sehr kleine Statuslabels in Altmodulen anheben.
-067. ◐ Zeilenlängen großer Textbereiche begrenzen.
-068. ☐ Typografische Skala für alle Modularten dokumentieren.
-069. ☐ Tabellenköpfe auf Mobile besser lesbar machen.
-070. ☐ Zahlen und Einheiten typografisch konsistent darstellen.
-071. ☐ Leere Zustände sprachlich vereinheitlichen.
+066. ✅ Sehr kleine Statuslabels in Altmodulen anheben.
+067. ✅ Zeilenlängen großer Textbereiche begrenzen.
+068. ✅ Typografische Skala für alle Modularten dokumentieren.
+069. ✅ Tabellenköpfe auf Mobile besser lesbar machen.
+070. ✅ Zahlen und Einheiten typografisch konsistent darstellen.
+071. ◐ Leere Zustände sprachlich vereinheitlichen.
 072. ☐ Buttontexte konsequent als konkrete Verben formulieren.
-073. ☐ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
-074. ☐ Datumsformate zentral auf `de-CH` vereinheitlichen.
-075. ☐ Zahlenformate zentral auf `de-CH` vereinheitlichen.
+073. ◐ Technische Begriffe mit verständlichen Hilfetexten ergänzen.
+074. ✅ Datumsformate zentral auf `de-CH` vereinheitlichen.
+075. ✅ Zahlenformate zentral auf `de-CH` vereinheitlichen.
 076. ✅ Textabschneidung nur mit Tooltip erlauben.
 077. ✅ Lange deutsche Begriffe auf 320 px Breite prüfen.
 078. ✅ Überschriftenhierarchie je Bereich auditieren.
 079. ☐ Serifenschrift nur für echte Fokusmomente nutzen.
-080. ☐ Inhaltsdichte pro Bildschirmklasse definieren.
+080. ✅ Inhaltsdichte pro Bildschirmklasse definieren.
 
 ## 5. Accessibility und Bedienung
 
@@ -116,9 +116,9 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 091. ✅ Fokus im Bereichswechsler vollständig einschließen.
 092. ✅ Fokus nach Dialogschluss zum Auslöser zurückführen.
 093. ✅ Kontrastprüfung aller Text-/Flächenkombinationen automatisieren.
-094. ☐ Alle Icon-only-Aktionen auf Tooltip prüfen.
-095. ☐ Alle Formulare auf sichtbare Fehlertexte prüfen.
-096. ☐ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
+094. ✅ Alle Icon-only-Aktionen auf Tooltip prüfen.
+095. ✅ Alle Formulare auf sichtbare Fehlertexte prüfen.
+096. ◐ Live-Regionen für asynchrone Speicherzustände vereinheitlichen.
 097. ✅ Tastaturreihenfolge jeder Hauptdomäne prüfen.
 098. ✅ Screenreader-Namen aller 262 registrierten Tabs prüfen.
 099. ✅ Touch-Zielgrößen aller mobilen Altmodule prüfen.
@@ -133,18 +133,18 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 105. ✅ Globales Glow-Niveau reduzieren.
 106. ✅ 3D-Hero auf kleineren Ansichten kompakter machen.
 107. ✅ Bereichs-Command-Center vertikal verdichten.
-108. ◐ Daueranimationen aller Bereichswelten reduzieren.
+108. ✅ Daueranimationen aller Bereichswelten reduzieren.
 109. ◐ 3D-Home-Szene im Performance-Modus weiter vereinfachen.
-110. ☐ Animationen beim Verlassen des Browser-Tabs pausieren.
-111. ☐ Canvas-Auflösung dynamisch an Geräteleistung anpassen.
-112. ☐ Akkubetrieb und Datensparen automatisch berücksichtigen.
+110. ✅ Animationen beim Verlassen des Browser-Tabs pausieren.
+111. ✅ Canvas-Auflösung dynamisch an Geräteleistung anpassen.
+112. ✅ Akkubetrieb und Datensparen automatisch berücksichtigen.
 113. ☐ Layout-Animationen auf CLS prüfen.
-114. ☐ Hoverbewegung auf produktiven Karten vereinheitlichen.
+114. ✅ Hoverbewegung auf produktiven Karten vereinheitlichen.
 115. ☐ Dekorative Partikel aus operativen Ansichten entfernen.
-116. ☐ 3D-Szenen mit sinnvollen statischen Fallbacks ausstatten.
+116. ◐ 3D-Szenen mit sinnvollen statischen Fallbacks ausstatten.
 117. ☐ Kamerafahrten auf maximal einen Fokuswechsel begrenzen.
-118. ☐ Motion-Tokens zentral dokumentieren.
-119. ☐ GPU-intensive Filter auditieren.
+118. ✅ Motion-Tokens zentral dokumentieren.
+119. ◐ GPU-intensive Filter auditieren.
 120. ☐ Animationsbudget pro Hauptbereich messen.
 
 ## 7. Home und globale Übersicht
@@ -207,14 +207,14 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 170. ✅ Viewportbreite von 390 px ohne Überlauf prüfen.
 171. ✅ 320-px-Ansichten aller Hauptbereiche prüfen.
 172. ✅ Landscape-Modus für kleine Geräte prüfen.
-173. ☐ Safe-Area-Verhalten auf echten iPhones prüfen.
-174. ☐ Virtuelle Tastatur bei Formularen berücksichtigen.
-175. ☐ Mobile Tabellen in Karten oder horizontale Scroller überführen.
-176. ☐ Mobile 3D-Szenen mit reduzierter Geometrie laden.
-177. ☐ Pull-to-refresh-Konflikte vermeiden.
-178. ☐ Sticky-Elemente auf gegenseitige Überdeckung prüfen.
-179. ☐ Offline-Zustände auf Mobile sichtbar machen.
-180. ☐ PWA-Installationshinweis zurückhaltend gestalten.
+173. ◐ Safe-Area-Verhalten auf echten iPhones prüfen.
+174. ✅ Virtuelle Tastatur bei Formularen berücksichtigen.
+175. ✅ Mobile Tabellen in Karten oder horizontale Scroller überführen.
+176. ◐ Mobile 3D-Szenen mit reduzierter Geometrie laden.
+177. ✅ Pull-to-refresh-Konflikte vermeiden.
+178. ✅ Sticky-Elemente auf gegenseitige Überdeckung prüfen.
+179. ✅ Offline-Zustände auf Mobile sichtbar machen.
+180. ✅ PWA-Installationshinweis zurückhaltend gestalten.
 
 ## 10. Performance, Qualität und Weiterentwicklung
 
@@ -233,7 +233,7 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
 193. ☐ Bundlebudgets pro Bereich verschärfen.
 194. ☐ Core Web Vitals automatisiert erfassen.
 195. ☐ Lazy-Import-Ketten auf unnötige Abhängigkeiten prüfen.
-196. ☐ Bild- und Font-Strategie dokumentieren.
+196. ✅ Bild- und Font-Strategie dokumentieren.
 197. ☐ Visuelle Regressionstests für Shell und App-Modus ergänzen.
 198. ✅ Accessibility-Smoke in CI integrieren.
 199. ✅ 200-Punkte-Tracker bei jedem Commit aktualisieren.
@@ -248,6 +248,21 @@ Punkt gilt erst als erledigt, wenn Implementierung und passende Prüfung vorhand
   direkt nach dem Produktionsbuild (`48` Ansichten).
 - Tooltip-Nachweis und Überschriftenhierarchie sind für die Hauptbereichsseiten
   automatisiert.
+
+## Prüfnachweis Welle 6
+
+- Zentrale `de-CH`-Helfer und tabellarische Ziffern vereinheitlichen Daten,
+  Uhrzeiten, Zahlen und Einheiten; unparametrisierte Locale-Ausgaben wurden entfernt.
+- Diagramm-, Tabellen-, Typografie-, Dichte-, Formular- und Statusregeln verwenden
+  Living-Graphite-Tokens mit lesbaren Hell-/Dunkel-Kontrasten.
+- Symbolaktionen erhalten Tooltips; native Formularvalidierung erzeugt sichtbare,
+  verknüpfte Fehlertexte. Das Browser-Gate prüft fehlende Tooltips automatisch.
+- Canvas-DPR, Datensparen, 2G, niedriger Akku, Tab-Sichtbarkeit und Reduced Motion
+  steuern die visuelle Last zentral. Home und Gym besitzen statische WebGL-Fallbacks.
+- Vollmatrix: 1.048 Modulansichten (262 Routen × Hell/Dunkel × Desktop/320 px)
+  ohne unsichtbaren Text, Kontrastfehler, Überlauf, fehlenden Tooltip,
+  unbenanntes Bedienelement, zu kleines Touch-Ziel oder JavaScript-Fehler.
+- Neue Unit-Tests: adaptive Darstellung, PWA-Installationslogik und `de-CH`-Formatierung.
 
 ## Prüfnachweis Welle 5
 

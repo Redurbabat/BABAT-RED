@@ -8,6 +8,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { computeHome } from "../../home/home/services/HomeService";
 import { istEingesammelt, sammleEin } from "../../home/missionen/MissionService";
 import type { Mission } from "../../home/missionen/MissionService";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 import {
   baueRealm, baueSprechblasen, leseRealmZustand, markiereBesucht, realmFortschritt, REALM_SKINS, setzeAvatar, setzeSkin,
 } from "./RealmService";
@@ -110,7 +111,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
 
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = wrap.clientWidth;
       h = Math.max(420, Math.min(680, window.innerHeight - 240));
       canvas.style.height = `${h}px`;

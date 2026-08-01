@@ -7,6 +7,7 @@ import type { SzeneModell, SzeneTeil } from "./typen";
 import { TeilPanel } from "./TeilPanel";
 import { lokaleForm } from "./formGeometrie";
 import type { Netz, V3 } from "./formGeometrie";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* #rrggbb → {r,g,b} (Fallback Grau) für die Flächen-Schattierung. */
 function hexRgb(hex: string): { r: number; g: number; b: number } {
@@ -70,7 +71,7 @@ export function Szene3D({ modell, onNavigate, onModus }: {
     const ctx = cv.getContext("2d"); if (!ctx) return;
     let raf = 0, letztesT = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       cv.width = Math.round(cv.clientWidth * dpr);
       cv.height = Math.round(cv.clientHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

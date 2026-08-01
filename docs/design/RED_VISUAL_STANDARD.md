@@ -231,3 +231,104 @@ Akzent der aktiven Domäne.
 - Favorisierte Bereichs-Apps stehen im Wechsler immer vor Verlauf und Gesamtkatalog.
 - Die genaue Interaktions- und Speicherlogik steht in
   `docs/design/RED_APP_NAVIGATION.md`.
+
+## 15. Typografische Skala und Inhaltsdichte
+
+Verbindliche Skala für Funktionsoberflächen:
+
+| Rolle | Größe | Zeilenhöhe | Einsatz |
+|---|---:|---:|---|
+| Fokus-H1 | `clamp(30px, 4vw, 58px)` | `0.98–1.08` | nur Hero, Command Center, Fokusmoment |
+| Seiten-H1 | `24–32px` | `1.1–1.2` | Modulname und primäre Aufgabe |
+| Abschnitt-H2 | `18–24px` | `1.2` | Hauptabschnitt |
+| Karten-H3 | `14–17px` | `1.3` | Objekt oder Werkzeug in einem Abschnitt |
+| Fließtext | `14–16px` | `1.55–1.7` | Erklärung und Inhalt |
+| Metadaten | `11–13px` | `1.4–1.55` | Datum, Status, Kontext |
+| Micro-Label | mindestens `10px` | `1.35` | nur kurze Status- oder Achsenlabels |
+
+- Serifenschrift bleibt auf Zeitdarstellungen, filmische Fokusüberschriften und
+  einzelne Command-Center-Momente beschränkt. Formulare, Tabellen, Navigation,
+  Karten und operative Überschriften verwenden die UI-Schrift.
+- Große Textblöcke sind auf `68ch` begrenzt.
+- Desktop nutzt `--content-gap: 18px` und `--content-pad: 18px`; bis `640px`
+  gelten `12px`. Dichte entsteht durch klare Gruppen, nicht durch kleinere Schrift.
+- Zahlen in Kennzahlen, Tabellen und Zeitangaben verwenden tabellarische Ziffern.
+  Zahl und Einheit werden durch ein geschütztes visuelles Leerzeichen getrennt.
+
+## 16. Sprache, Formate und Zustände
+
+- UI-Locale ist immer `de-CH`. Neue Zahlen, Daten und Zeiten verwenden die Helfer
+  in `app/src/utils/format.ts`; Sprachsynthese darf weiterhin passende BCP-47-
+  Sprachcodes wie `de-DE` verwenden.
+- Primärbuttons benennen eine konkrete Handlung: `Speichern`, `Termin erstellen`,
+  `Bereich öffnen`, `Export herunterladen`. Verboten sind isolierte Bezeichnungen
+  wie `OK`, `Ja`, `Weiter` oder nur ein unbekanntes Symbol.
+- Technische Begriffe erhalten beim ersten Auftreten eine kurze Erklärung über
+  Fließtext oder `HelpTerm`; Abkürzungen verwenden `<abbr title="…">`.
+- Leere Zustände bestehen aus Ursache, nächstem sinnvollen Schritt und höchstens
+  einer Primäraktion. Der gemeinsame `EmptyState` ist der Standard.
+- Formularfehler stehen sichtbar direkt am Feld und werden mit `ErrorMessage`
+  (`role="alert"`) ausgegeben. Speicher-/Ladezustände verwenden `StatusMessage`
+  (`role="status"`, `aria-live="polite"`). Farbe ist nie das einzige Signal:
+  Status braucht zusätzlich Text, Icon, Muster oder Form.
+
+## 17. Diagramme und Datenflächen
+
+- Recharts-Diagramme verwenden ausschließlich
+  `app/src/components/standard/chartTheme.ts`.
+- Serienfarben sind auf dunklem Graphit und warmem Elfenbein unterscheidbar;
+  Achsen, Raster, Labels und Tooltips lesen Werte aus den Chart-Tokens.
+- Legenden nennen jede Serie als Text. Kritische Werte erhalten zusätzlich ein
+  Icon oder eine direkte Beschriftung.
+- Tabellen nutzen Living-Graphite-Flächen. Bis `640px` werden sie horizontal
+  scrollbar; Tabellenköpfe bleiben mindestens `11px`, kontrastreich und umbrechbar.
+
+## 18. Motion-, GPU- und 3D-Budget
+
+Verbindliche Motion-Tokens:
+
+| Token/Rolle | Dauer | Regel |
+|---|---:|---|
+| direktes Feedback | `140–180ms` | Hover, Fokus, Press |
+| Karten/Panel | `180–240ms` | nur `transform` und `opacity` |
+| Dialog/Wechsel | `220–300ms` | ein Fokuswechsel, kein Kameraflug danach |
+| Ambient | mindestens `5s` | nur nicht-operative Szenen, pausierbar |
+
+- Produktive Karten bewegen sich beim Hover höchstens `3px` und skalieren
+  höchstens `1.01`.
+- `visibilitychange` pausiert Animationen, Datensparen/2G/niedriger Akku schaltet
+  Dauerbewegung, Übergänge und Backdrop-Blur ab.
+- Canvas-DPR wird über `adaptiveCanvasDprForBrowser` begrenzt: Mobile und schwache
+  Geräte maximal `1.25`, Sparmodus maximal `1.0`.
+- Operative Ansichten enthalten keine dekorativen Partikel. Jede 3D-Szene braucht
+  verständlichen statischen Inhalt oder eine beschriftete Fallback-Fläche.
+- Neue GPU-Filter (`blur`, `backdrop-filter`, große `drop-shadow`) müssen im
+  Low-Power-Modus deaktiviert werden. Pro Hauptbereich ist höchstens eine dauerhaft
+  animierte Ambient-Ebene gleichzeitig erlaubt.
+
+## 19. Mobile, Safe Area und virtuelle Tastatur
+
+- Feste Elemente berücksichtigen alle vier `safe-area-inset-*`-Werte.
+- Mobile Hauptcontainer verwenden `overscroll-behavior-y: contain`, damit kein
+  unbeabsichtigter Pull-to-refresh-Konflikt entsteht.
+- Dialoge verwenden bei verfügbarer Unterstützung `100dvh`; die virtuelle Tastatur
+  darf Fokusfeld, Fehlertext und Hauptaktion nicht verdecken.
+- Sticky Topbar, lokale Navigation und Aktionsleisten folgen der Reihenfolge
+  Topbar → Bereichsnavigation → lokaler Inhalt. Sprungziele nutzen `scroll-padding`.
+- Mobile 3D- und Canvas-Flächen verwenden reduzierte DPR/Geometrie und zeigen bei
+  deaktiviertem 3D weiterhin Titel, Status, Erklärung und Navigation.
+- Offline-Zustände werden durch `OfflineBanner` sichtbar. Ein PWA-Hinweis darf nur
+  nach wiederholter Nutzung, nie modal und höchstens einmal pro Version erscheinen.
+
+## 20. Bild-, Icon- und Font-Strategie
+
+- UI-Schriften kommen aus dem System-Stack; keine render-blockierenden externen
+  Font-CDNs. Serifenschriften verwenden installierte System-Fallbacks.
+- Rasterbilder werden in der tatsächlich benötigten Auflösung als WebP/AVIF
+  ausgeliefert; `width` und `height` oder `aspect-ratio` verhindern Layoutsprünge.
+- SVG/Lucide ist Standard für funktionale Icons. Dekorative Bilder erhalten leeren
+  Alt-Text; informative Bilder einen konkreten deutschen Alt-Text.
+- Bilder unterhalb des ersten Viewports laden lazy. Hero- oder Canvas-Fallbacks
+  dürfen eager laden, wenn sie den LCP bilden.
+- Externe Medien brauchen einen sichtbaren Offline-/Fehlerzustand und dürfen die
+  Grundnavigation nie blockieren.

@@ -143,7 +143,7 @@ export function SidecarDebugPanel({ sidecarId }: SidecarDebugPanelProps) {
               <div>
                 <p className="text-slate-600 dark:text-slate-400">Geprüft am</p>
                 <p className="font-mono text-xs">
-                  {new Date(result.timestamp).toLocaleTimeString('de-DE')}
+                  {new Date(result.timestamp).toLocaleTimeString('de-CH')}
                 </p>
               </div>
             </div>

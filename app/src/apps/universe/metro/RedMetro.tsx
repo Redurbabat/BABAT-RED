@@ -3,6 +3,7 @@ import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { LINIEN, metroAktivitaet, umsteigeStationen } from "./services/MetroService";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* ============================================================
  * Ⓜ RED Metro — deine Apps als U-Bahn-Netz.
@@ -27,7 +28,7 @@ export function RedMetro({ onNavigate }: {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let raf = 0;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = adaptiveCanvasDprForBrowser(2);
 
     const groesse = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;

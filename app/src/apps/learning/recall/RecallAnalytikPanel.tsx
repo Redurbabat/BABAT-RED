@@ -19,7 +19,7 @@ const STUFE_FARBE: Record<MasteryStufe, string> = {
 
 function kurzTag(datum: string): string {
   const d = new Date(datum + "T12:00:00");
-  return d.toLocaleDateString("de-DE", { weekday: "short" });
+  return d.toLocaleDateString("de-CH", { weekday: "short" });
 }
 
 export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[]; fachName: (id: string) => string }) {

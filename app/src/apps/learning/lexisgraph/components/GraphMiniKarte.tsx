@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { DB } from "../../../../database/schema";
 import { MEISTER_SCHWELLE, SCHWACH_SCHWELLE, getEdges, getNodes, masteryVon } from "../services/LexisGraphService";
 import { hash } from "../../../../utils/canvas";
+import { adaptiveCanvasDprForBrowser } from "../../../../settings/adaptiveExperience";
 
 /* 🗺 Graph-Mini-Karte (LX-027): Canvas 2D, KEIN three.js — Ebenen =
  * topologische Tiefe (prerequisite_of), Farbe = Mastery. Klick öffnet
@@ -36,7 +37,7 @@ export function GraphMiniKarte({ db, sichtbar, onOeffne }: {
 
     const breite = canvas.parentElement?.clientWidth ?? 600;
     const hoehe = 70 + maxTiefe * 64;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = adaptiveCanvasDprForBrowser(2);
     canvas.width = breite * dpr; canvas.height = hoehe * dpr;
     canvas.style.width = breite + "px"; canvas.style.height = hoehe + "px";
     const ctx = canvas.getContext("2d")!;

@@ -169,7 +169,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
       );
       setKonflikt(false);
       setzeCloudSchluessel(key, salt, pwRef.current);
-      setLastSync(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+      setLastSync(new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }));
       setCloudRow({ payload, updated_at });
       if (!leise) showToast("☁️ Verschlüsselt in die Cloud gesichert.");
     } catch (e) {
@@ -249,7 +249,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
                 {!cloudGeprueft
                   ? "Prüfe Cloud …"
                   : cloudRow
-                    ? <>Cloud-Backup gefunden (Stand: {new Date(cloudRow.updated_at).toLocaleString("de-DE")}). Gib dein <b>Backup-Passwort</b> ein.</>
+                    ? <>Cloud-Backup gefunden (Stand: {new Date(cloudRow.updated_at).toLocaleString("de-CH")}). Gib dein <b>Backup-Passwort</b> ein.</>
                     : <>Noch kein Cloud-Backup. Lege jetzt ein <b>Backup-Passwort</b> fest. ⚠️ Ohne dieses Passwort ist das Backup <b>unlesbar</b> — es kann nicht zurückgesetzt werden.</>}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -302,7 +302,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
               </div>
               <div style={hint}>
                 {lastSync ? `Zuletzt gesichert: ${lastSync} Uhr · ` : ""}
-                {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-DE")}` : "Noch nichts hochgeladen."}
+                {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-CH")}` : "Noch nichts hochgeladen."}
               </div>
             </>
           )}

@@ -10,6 +10,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
 import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
 import { BrainGraphCockpit } from "./BrainGraphCockpit";
 import { analyzeGraph } from "./GraphInsights";
@@ -749,7 +750,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = wrap.clientWidth; h = vollbildRef.current ? Math.max(420, window.innerHeight - 96) : Math.max(420, Math.min(640, window.innerHeight - 320));
       canvas.style.height = `${h}px`;
       canvas.width = Math.round(w * dpr);

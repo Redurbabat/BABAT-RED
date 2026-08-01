@@ -1,5 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
+import {
+  adaptiveCanvasDprForBrowser,
+  browserAdaptiveSignals,
+  isConstrainedExperience,
+} from "../../../settings/adaptiveExperience";
 import {
   AmbientLight,
   BufferGeometry,
@@ -144,6 +150,7 @@ export default function NexusUniverse({
   const onSelectRef = useRef(onSelect);
   const drawRef = useRef<() => void>(() => undefined);
   const reducedMotion = !!useReducedMotion();
+  const [staticMode, setStaticMode] = useState(() => isConstrainedExperience(browserAdaptiveSignals()));
 
   useEffect(() => {
     activeIdRef.current = activeId;
@@ -159,18 +166,25 @@ export default function NexusUniverse({
   }, [onSelect]);
 
   useEffect(() => {
+    if (staticMode) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const renderer = new WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: WebGLRenderer;
+    try {
+      renderer = new WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      setStaticMode(true);
+      return;
+    }
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(adaptiveCanvasDprForBrowser(1.25));
 
     const scene = new Scene();
     scene.fog = new Fog("#05070b", 9.5, 15);
@@ -317,7 +331,33 @@ export default function NexusUniverse({
       disposeScene(scene);
       renderer.dispose();
     };
-  }, [reducedMotion, spaces]);
+  }, [reducedMotion, spaces, staticMode]);
+
+  if (staticMode) {
+    return (
+      <div className="nexus-universe-fallback" role="group" aria-label="Bereichsuniversum in reduzierter Ansicht">
+        <div className="nexus-universe-fallback-core" aria-hidden="true">RED</div>
+        <div className="nexus-universe-fallback-grid">
+          {spaces.map((space) => (
+            <button
+              key={space.id}
+              type="button"
+              className={space.id === activeId ? "active" : undefined}
+              style={{ "--nexus-node-accent": space.accent } as CSSProperties}
+              onFocus={() => onActivate(space.id)}
+              onBlur={() => onActivate(null)}
+              onPointerEnter={() => onActivate(space.id)}
+              onPointerLeave={() => onActivate(null)}
+              onClick={() => onSelect(space.id)}
+            >
+              <i aria-hidden="true" />
+              <span>{space.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return <canvas ref={canvasRef} aria-hidden="true" />;
 }

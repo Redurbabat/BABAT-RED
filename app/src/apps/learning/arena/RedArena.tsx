@@ -7,6 +7,7 @@ import { GlowRing } from "../../../components/wow/WowBits";
 import { dbStore } from "../../../database/store";
 import { leseArena, spielKarten, beendeSpiel, type ArenaFrage } from "./services/ArenaService";
 import { arenaRang, spielFazit, erfolge, RANG_STUFEN } from "./services/ArenaAuswertung";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* ============================================================
  * 🎮 RED Arena — echtes Wissens-Roguelike auf Canvas 2D.
@@ -174,7 +175,7 @@ export function RedArena({ showToast, onNavigate }: {
     let raf = 0, letztesT = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       cv.width = cv.clientWidth * dpr;
       cv.height = cv.clientHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

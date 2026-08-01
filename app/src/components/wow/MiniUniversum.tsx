@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { baueUniversum } from "../../apps/brain/wissensgraph/UniversumGraph";
+import { adaptiveCanvasDprForBrowser } from "../../settings/adaptiveExperience";
 
 /* ============================================================
  * 🌌 Mini-Universum — kleines Dashboard-Widget: dein Daten-Universum
@@ -36,7 +37,7 @@ export function MiniUniversum({ onOeffnen }: { onOeffnen: () => void }) {
 
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);

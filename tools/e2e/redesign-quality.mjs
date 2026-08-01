@@ -208,6 +208,12 @@ async function pruefeSeite(page) {
     }).map((element) => `${element.tagName.toLowerCase()}: ${kurz(element)}`).slice(0, 12);
 
     const interaktiv = [...document.querySelectorAll("button, a[href], input, select, textarea, [role='button'], [role='tab']")].filter(sichtbar);
+    const iconOhneTooltip = interaktiv.filter((element) => {
+      if (!["BUTTON", "A"].includes(element.tagName) && element.getAttribute("role") !== "button") return false;
+      const text = (element.textContent ?? "").replace(/\s+/g, " ").trim();
+      const iconOnly = text.length === 0 || (!/[\p{L}\p{N}]/u.test(text) && text.length <= 8);
+      return iconOnly && !element.hasAttribute("title");
+    }).map((element) => `${element.tagName.toLowerCase()}: ${element.getAttribute("aria-label") || kurz(element) || element.className}`).slice(0, 12);
     const kleineZiele = innerWidth <= 480 ? interaktiv.filter((element) => {
       const rect = element.getBoundingClientRect();
       const inlineLink = element.tagName === "A" && getComputedStyle(element).display === "inline";
@@ -229,7 +235,7 @@ async function pruefeSeite(page) {
       horizontalerOverflow: document.documentElement.scrollWidth > innerWidth + 2,
       breite: { viewport: innerWidth, dokument: document.documentElement.scrollWidth },
       kontrastFehler: kontrastFehler.slice(0, 12), kontrastWarnungen: kontrastWarnungen.slice(0, 12),
-      unbenannt, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8), positiveTabindizes,
+      unbenannt, iconOhneTooltip, abgeschnitten, kleineZiele, headingSpruenge: headingSpruenge.slice(0, 8), positiveTabindizes,
     };
   });
 }
@@ -298,6 +304,7 @@ async function main() {
           if (ergebnis.horizontalerOverflow) fehler.push(`${kontext}: horizontaler Overflow ${ergebnis.breite.dokument}px > ${ergebnis.breite.viewport}px`);
           if (ergebnis.kontrastFehler.length) fehler.push(`${kontext}: unsichtbarer/zu schwacher Text -> ${ergebnis.kontrastFehler.join(" | ")}`);
           if (ergebnis.unbenannt.length) fehler.push(`${kontext}: unbenannte Bedienelemente -> ${ergebnis.unbenannt.join(" | ")}`);
+          if (ergebnis.iconOhneTooltip.length) fehler.push(`${kontext}: Icon-Aktionen ohne Tooltip -> ${ergebnis.iconOhneTooltip.join(" | ")}`);
           if (ergebnis.kleineZiele.length) fehler.push(`${kontext}: Touch-Ziele unter 36px -> ${ergebnis.kleineZiele.join(" | ")}`);
           if (ergebnis.positiveTabindizes.length) fehler.push(`${kontext}: positive tabindex stoeren die Tastaturreihenfolge -> ${ergebnis.positiveTabindizes.join(" | ")}`);
           if (ergebnis.abgeschnitten.length) warnungen.push(`${kontext}: abgeschnittener Text ohne Ersatz -> ${ergebnis.abgeschnitten.join(" | ")}`);

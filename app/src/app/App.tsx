@@ -29,6 +29,9 @@ import { markStart, messeEnde } from "./tabPerf";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 import { ViewLoader } from "../components/ViewLoader";
+import { AdaptiveExperience } from "../components/AdaptiveExperience";
+import { UiAccessibilityGuardrails } from "../components/UiAccessibilityGuardrails";
+import { PwaInstallHint } from "../components/PwaInstallHint";
 import {
   fitnessViewAusPfad,
   fitnessViewMeta,
@@ -202,6 +205,9 @@ function App() {
       </MotionPage>
       <Toast message={message} />
       <OfflineBanner />
+      <AdaptiveExperience />
+      <UiAccessibilityGuardrails />
+      <PwaInstallHint />
       <GlobalShortcuts onNavigate={navigate} />
     </RedOsShell>
     </>

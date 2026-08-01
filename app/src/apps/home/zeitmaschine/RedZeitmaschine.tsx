@@ -70,7 +70,7 @@ export function RedZeitmaschine({ showToast, onNavigate }: {
             {tage.map((tag) => (
               <div key={tag} className="wow-card" style={{ padding: 14 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, color: AKZENT, marginBottom: 8 }}>
-                  {new Date(tag + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
+                  {new Date(tag + "T12:00:00").toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" })}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   {replay.proTag.get(tag)!.map((e, i) => (

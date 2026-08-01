@@ -5,6 +5,7 @@ import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../../database/schema";
 import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
 import type { LexikonEintrag } from "../services/LexikonService";
+import { adaptiveCanvasDprForBrowser } from "../../../../settings/adaptiveExperience";
 
 /* 🗺 Wissenskarte (Vision 2.0, Säule 14 — „Google Maps für Sprache").
  *
@@ -144,7 +145,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
     }
 
     /* ---------- Canvas + Kamera ---------- */
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = adaptiveCanvasDprForBrowser(2);
     const w = canvas.clientWidth, h = 440;
     canvas.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr);

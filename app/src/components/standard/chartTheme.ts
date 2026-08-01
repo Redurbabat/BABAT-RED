@@ -6,38 +6,38 @@
  * ============================================================ */
 
 export const CHART_AKZENTE = {
-  home: "#8B9DFF",
-  learning: "#FFB84D",
-  brain: "#FF8AE2",
-  finance: "#7CFC9A",
-  health: "#FF5C7A",
-  ai: "#5CD9FF",
-  elektro: "#FFD400",
+  home: "#c9a76a",
+  learning: "#67a9a1",
+  brain: "#a995d2",
+  finance: "#67b88a",
+  health: "#d98286",
+  ai: "#df7180",
+  elektro: "#d4a657",
 } as const;
 
 /** Serienfarben in fester Reihenfolge (kategorisch, kontrastreich auf dunklem Grund). */
 export const CHART_SERIEN = [CHART_AKZENTE.health, CHART_AKZENTE.ai, CHART_AKZENTE.learning, CHART_AKZENTE.finance, CHART_AKZENTE.brain, CHART_AKZENTE.home];
 
 export const chartAchse = {
-  stroke: "rgba(148, 163, 184, 0.35)",
-  tick: { fill: "rgba(226, 232, 240, 0.65)", fontSize: 11 },
+  stroke: "var(--chart-axis, #858e91)",
+  tick: { fill: "var(--chart-label, #c5c0b7)", fontSize: 11 },
   tickLine: false as const,
   axisLine: false as const,
 };
 
 export const chartGitter = {
-  stroke: "rgba(148, 163, 184, 0.12)",
+  stroke: "var(--chart-grid, rgba(220, 201, 169, 0.14))",
   vertical: false as const,
 };
 
 export const chartTooltip = {
   contentStyle: {
-    background: "rgba(12, 14, 24, 0.95)",
-    border: "1px solid rgba(148, 163, 184, 0.25)",
-    borderRadius: 10,
+    background: "var(--chart-tooltip-bg, #171e20)",
+    border: "1px solid var(--chart-grid, rgba(220, 201, 169, 0.2))",
+    borderRadius: 8,
     fontSize: 12,
-    color: "#e2e8f0",
+    color: "var(--chart-label, #eee8dc)",
   },
-  labelStyle: { color: "rgba(226, 232, 240, 0.6)", fontSize: 11 },
-  cursor: { stroke: "rgba(148, 163, 184, 0.3)" },
+  labelStyle: { color: "var(--chart-label, #c5c0b7)", fontSize: 11 },
+  cursor: { stroke: "var(--chart-axis, #858e91)" },
 };
