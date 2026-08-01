@@ -6,7 +6,7 @@ import type { DB } from "../../database/schema";
 import { modulSichtbar } from "../../apps/settings/module/services/ModulFlagService";
 import { preloadTab } from "../../registry/moduleRegistry";
 import { alleTabsMitMeta, domainVonTab, type NavDomain } from "../../registry/navigationRegistry";
-import { leseFavoriten, ordneFavorit } from "../../settings/favoriten";
+import { istFavorit, leseFavoriten, ordneFavorit, toggleFavorit } from "../../settings/favoriten";
 import { immersionsTabLabel, immersionsDomainLabel } from "../../settings/immersion";
 import { RedDomainIcon } from "./RedDomainIcon";
 import { RedModuleIcon } from "./RedModuleIcon";
@@ -112,27 +112,39 @@ export function RedSectionNavigation({
               ? `${label} - noch nie geöffnet`
               : label;
 
+          const favorit = istFavorit(item.tab);
           return (
-            <button
-              key={item.tab}
-              type="button"
-              className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-              style={{ "--module-accent": domain.accent } as CSSProperties}
-              aria-current={item.tab === activeTab ? "page" : undefined}
-              aria-label={accessibleLabel}
-              onClick={() => onNavigate(item.tab)}
-              onMouseEnter={() => preloadTab(item.tab)}
-              onFocus={() => preloadTab(item.tab)}
-              title={accessibleLabel}
-            >
-              <span><RedModuleIcon tab={item.tab} domainId={domain.id} size={15} /></span>
-              <strong>{label}</strong>
-              {badge > 0 ? (
-                <span className="red-section-badge" data-e2e="nav-badge">{badge}</span>
-              ) : isNew ? (
-                <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
-              ) : null}
-            </button>
+            <div className="red-section-row" key={item.tab}>
+              <button
+                type="button"
+                className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
+                style={{ "--module-accent": domain.accent } as CSSProperties}
+                aria-current={item.tab === activeTab ? "page" : undefined}
+                aria-label={accessibleLabel}
+                onClick={() => onNavigate(item.tab)}
+                onMouseEnter={() => preloadTab(item.tab)}
+                onFocus={() => preloadTab(item.tab)}
+                title={accessibleLabel}
+              >
+                <span><RedModuleIcon tab={item.tab} domainId={domain.id} size={15} /></span>
+                <strong>{label}</strong>
+                {badge > 0 ? (
+                  <span className="red-section-badge" data-e2e="nav-badge">{badge}</span>
+                ) : isNew ? (
+                  <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
+                ) : null}
+              </button>
+              <button
+                type="button"
+                className={`red-section-item-star${favorit ? " active" : ""}`}
+                aria-label={favorit ? `${label} aus Favoriten entfernen` : `${label} zu Favoriten hinzufügen`}
+                aria-pressed={favorit}
+                title={favorit ? "Favorit entfernen" : "Als Favorit anheften"}
+                onClick={() => toggleFavorit(item.tab)}
+              >
+                <Star size={12} fill={favorit ? "currentColor" : "none"} />
+              </button>
+            </div>
           );
         })}
         {isExpandable && (

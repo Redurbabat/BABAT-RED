@@ -17,6 +17,43 @@
   gap: 2px;
 }
 
+.red-os-shell[data-shell-version="2"] .red-section-row {
+  position: relative;
+  min-width: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-row .red-section-item {
+  width: 100%;
+  padding-right: 34px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item-star {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  z-index: 2;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border-color: transparent;
+  color: var(--shell-muted, var(--muted-c));
+  background: transparent;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-row:is(:hover, :focus-within) .red-section-item-star,
+.red-os-shell[data-shell-version="2"] .red-section-item-star.active {
+  opacity: 1;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item-star:is(:hover, :focus-visible, .active) {
+  color: var(--active-accent);
+  background: color-mix(in srgb, var(--active-accent) 8%, transparent);
+}
+
 .red-os-shell[data-shell-version="2"] .red-section-more {
   display: flex;
   width: 100%;
@@ -164,6 +201,14 @@
   padding-inline: 6px;
 }
 
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-row .red-section-item {
+  padding-right: 6px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-item-star {
+  display: none;
+}
+
 .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-item > span:first-child {
   display: grid;
   width: 28px;
@@ -240,6 +285,19 @@
     display: flex;
     width: max-content;
     gap: 4px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-row {
+    width: max-content;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-row .red-section-item,
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-row .red-section-item {
+    padding-right: 34px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact .red-section-item-star {
+    display: grid;
   }
 
   .red-os-shell[data-shell-version="2"] .red-section-sidebar.is-compact {

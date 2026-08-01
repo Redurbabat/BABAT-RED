@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { RedDomainIcon } from "./RedDomainIcon";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./RedProfilePopover.css";
 
 type RedProfilePopoverProps = {
@@ -44,6 +45,7 @@ export function RedProfilePopover({
   onClose,
   reduceMotion,
 }: RedProfilePopoverProps) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const [draftName, setDraftName] = useState(name || "");
   const [draftEmoji, setDraftEmoji] = useState(emoji || "🙂");
   const [draftEmail, setDraftEmail] = useState(email || "");
@@ -57,6 +59,7 @@ export function RedProfilePopover({
 
   return (
     <motion.div
+      ref={dialogRef}
       className="red-profile-popover"
       role="dialog"
       aria-label="Profil und Bereichswechsel"

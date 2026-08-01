@@ -119,6 +119,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const now = useMinuteClock();
   const look = useRedLook();
   const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
+  const istSektionZu = (id: string, standard = false) => sektionZu[id] ?? standard;
   const toggleSektion = (id: string) => setSektionZu((prev) => {
     const next = { ...prev, [id]: !prev[id] };
     try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* Speicher voll */ }
@@ -327,11 +328,10 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
         </section>
 
         <section className="nexus-space-library" aria-labelledby="nexus-library-title">
-          <header className="nexus-section-head">
-            <div><span>RED OS APPS</span><h2 id="nexus-library-title">Jeder Space ist eine eigene App</h2></div>
-            <p>Ein System, klare Zuständigkeiten.</p>
-          </header>
-          <div className="nexus-domain-grid">
+          <KlappHeader eyebrow="RED OS APPS" titel="Alle Bereiche" id="nexus-library-title"
+            sub={`${DOMAINS.length} eigenständige Apps · Wechsel dauerhaft über dein Profil.`}
+            zu={istSektionZu("apps", true)} onToggle={() => toggleSektion("apps")} />
+          {!istSektionZu("apps", true) && <div className="nexus-domain-grid">
             {DOMAINS.map((domain) => {
               const statusId = STATUS_SPACE[domain.id];
               const status = statusId ? liveStatus[statusId] : domain.tone;
@@ -343,15 +343,15 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
                 </button>
               );
             })}
-          </div>
+          </div>}
         </section>
 
         {/* 🧩 50-Funktionen Welle 1: „Dein Tag im Blick" — 10 Micro-Karten
             (reine Ableitung; die meisten blenden sich bei leerem Zustand aus). */}
         <section aria-labelledby="nexus-blick-title" style={{ marginTop: 4 }}>
           <KlappHeader eyebrow="DEIN TAG IM BLICK" titel="Kleine Helfer, große Übersicht" id="nexus-blick-title"
-            sub="Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten." zu={!!sektionZu.blick} onToggle={() => toggleSektion("blick")} />
-          {!sektionZu.blick && (
+            sub="Geburtstage, Serien, Budget, Aufgaben — aus deinen echten Daten." zu={istSektionZu("blick", true)} onToggle={() => toggleSektion("blick")} />
+          {!istSektionZu("blick", true) && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
               <HeuteGeschafftWidget onNavigate={onNavigate} />
               <NaechsterTerminWidget onNavigate={onNavigate} />
@@ -378,8 +378,8 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
         {hatTrends && (
           <section aria-labelledby="nexus-trends-title" style={{ marginTop: 4 }}>
             <KlappHeader eyebrow="FORTSCHRITT & TRENDS" titel="Wie es sich entwickelt" id="nexus-trends-title"
-              sub="Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten." zu={!!sektionZu.trends} onToggle={() => toggleSektion("trends")} />
-            {!sektionZu.trends && <DashboardTrends onNavigate={onNavigate} />}
+              sub="Rollierende 7- und 30-Tage-Kennzahlen aus deinen echten Daten." zu={istSektionZu("trends", true)} onToggle={() => toggleSektion("trends")} />
+            {!istSektionZu("trends", true) && <DashboardTrends onNavigate={onNavigate} />}
           </section>
         )}
 

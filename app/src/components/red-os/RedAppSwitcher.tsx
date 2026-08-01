@@ -11,6 +11,7 @@ import {
   type BereichApp,
 } from "../../settings/appCatalog";
 import { RedDomainIcon } from "./RedDomainIcon";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./RedAppSwitcher.css";
 
 /* ============================================================
@@ -38,6 +39,7 @@ export function RedAppSwitcher({
   onClose,
   reduceMotion,
 }: RedAppSwitcherProps) {
+  const dialogRef = useFocusTrap<HTMLElement>(true);
   const [query, setQuery] = useState("");
   const favoriten = useAppFavoriten();
   const verlauf = useAppVerlauf();
@@ -100,6 +102,7 @@ export function RedAppSwitcher({
   return (
     <div className="red-app-switcher-overlay" role="presentation" onClick={onClose}>
       <motion.section
+        ref={dialogRef}
         className="red-app-switcher"
         role="dialog"
         aria-modal="true"
