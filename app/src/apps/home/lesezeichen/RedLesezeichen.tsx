@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { EmptyState } from "../../../shared/ui";
 import {
   lese,
   speichere,
@@ -131,11 +132,15 @@ export function RedLesezeichen() {
         </div>
 
         {gefiltert.length === 0 ? (
-          <div className="wow-card" style={{ padding: 18, textAlign: "center", opacity: 0.7, fontSize: 14 }}>
-            {list.length === 0
-              ? "Noch keine Lesezeichen. Füge oben deinen ersten Link hinzu."
-              : "Keine Treffer für deine Suche."}
-          </div>
+          list.length === 0 ? (
+            <EmptyState
+              icon="🔖"
+              titel="Noch keine Lesezeichen"
+              text="Füge oben Titel und Link ein — deine Sammlung bleibt lokal auf diesem Gerät und ist durchsuchbar."
+            />
+          ) : (
+            <EmptyState icon="🔍" titel="Keine Treffer" text="Für diese Suche gibt es kein Lesezeichen. Kürze den Suchbegriff oder leere das Suchfeld." />
+          )
         ) : (
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
             {gefiltert.map((l) => (

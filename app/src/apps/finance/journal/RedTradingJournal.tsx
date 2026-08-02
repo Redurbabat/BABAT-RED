@@ -6,6 +6,8 @@ import {
   leseTrades, tradePnl, baueJournalStatistik,
   fuegeTradeHinzu, schliesseTrade, loescheTrade,
 } from "./services/TradingJournalService";
+import { TradingEquityChart } from "./components/TradingEquityChart";
+import { EmptyState } from "../../../shared/ui";
 
 const AKZENT = "#34d399";
 const LEER = { symbol: "", richtung: "long" as "long" | "short", einstieg: "", menge: "", grund: "" };
@@ -53,10 +55,15 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
           </div>
         )}
 
+        <TradingEquityChart db={db} />
+
         {trades.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch kein Trade — jedes Journal beginnt mit dem ersten ehrlichen Eintrag.
-          </div>
+          <EmptyState
+            icon="📓"
+            titel="Noch kein Trade"
+            text="Halte Einstieg, Ausstieg, Grund und Lektion fest. Ab dem zweiten geschlossenen Trade zeichnet RED deine Equity-Kurve."
+            aktion={{ label: "＋ Ersten Trade eröffnen", onClick: () => setForm({ ...LEER }) }}
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {trades.map((t) => {

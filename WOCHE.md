@@ -1,5 +1,48 @@
 # Dauerlauf — Stand
 
+**2026-08-02 ~00:40 UTC — Design-Welle C1–C4 auf `team-codec-ultra` (NICHT auf main):**
+Auftrag „weiter an die webseite design". Grundlage: Screenshot-Audit über 11 Bereiche
+(Desktop 1440 + Handy 390). Vier echte Defekte gefunden und behoben:
+- **C1** `3b81426a7` — Handy-Startseite: `NexusUniverse` fiel auf schmalen Geräten in eine
+  interaktive Bereichsliste, die im dekorativen Szenen-Slot die Hero-Überschrift überlagerte
+  und rechts abgeschnitten war. Dort jetzt die ruhige Deko-Kugel (spart auch den three-Chunk).
+- **C2** `d75fbf11a` — die gemeinsame `EmptyState`-Komponente war von **keinem** Modul
+  benutzt; 12 Haupt-Module hatten handgebaute Leerzustands-Textzeilen. Jetzt einheitlich
+  nach Standard §16 (Ursache + nächster Schritt + genau eine Primäraktion, `role="status"`):
+  Trading-Journal · Business · Reisen · Gym-Log · Recall · Kino · Countdowns · Lesezeichen ·
+  Challenges · Prompts · Zeitkapsel · Mealplan.
+- **C3** `0c19ded61` — „Deine Galaxie": das Bahn-Layout stammte aus der Zeit weniger
+  Bereiche und legte 55 Planeten auf **einen** Ring → Namen unlesbar übereinander. Ringe
+  füllen sich jetzt nach Umfang (Slot ~82 px), die Galaxie skaliert auf die Fläche, und ein
+  altes `top:50%` (Mittelpunkt lag auf 75 % der Höhe) ist raus. Gemessen: 59 Namen,
+  0 Überlappungen, 0 außerhalb.
+- **C4** `bfed39026` — auf dem Handy war die Galaxie auf ~0.34 geschrumpft und damit
+  unlesbar. Unter lesbarer Zoomstufe (<0.62) jetzt Kern-Knopf + alle Bereiche als Kacheln
+  mit vollem Namen (44 px Touch-Ziel, safe-area-Abstand zur Handy-Navigation); Kopf läuft
+  dort im normalen Fluss. Desktop unverändert (im Test als Regression mitgeprüft).
+SW **v95** (C1) → **v96** (C4). Kadenz je Welle grün: tsc 0, oxlint src 0,
+vitest **2909/2909**, Build, E2E-Smoke, Struktur-Validator, Playwright-Belege + Screenshots.
+
+**2026-08-01 ~23:40 UTC — Wellen A+B auf `team-codec-ultra` (NICHT auf main, keine Ansage):**
+- **Welle A (a11y):** Wissens-Graph-Knoten sind fokussierbare Buttons (Tab/Enter/Space,
+  aria-label, Fokus koppelt Hover-Dimming); Szene3D-Canvas fokussierbar (role=img),
+  Pfeiltasten blättern durch die Teile, Escape schließt, plus einklappbare Teile-Liste
+  mit aria-pressed (wirkt auf alle 9 Welten). SW **v93**. Playwright-Beleg grün
+  (Graph: Enter öffnet Notiz · Szene3D: Pfeiltaste wählt Teil).
+- **Welle B (Tiefe):** `equityVerlauf(db)` + `TradingEquityChart` (Recharts/chartTheme,
+  kumulierte P&L geschlossener Trades, self-hiding <2) im Trading-Journal; DokumenteView
+  mit Lade-/Fehlerzustand + „🔁 Nochmal versuchen" für Öffnen/Download/Vorschau,
+  Blob-Löschfehler wird gemeldet (REGEL 36.4). SW **v94**. vitest **2909/2909** (+6),
+  E2E-Smoke grün, Struktur grün, Playwright-Beleg grün (Equity-Chart · Docs-Retry).
+
+**2026-08-01 ~19:45 UTC:** `main` per FF auf **30589ddac** gebracht (Nutzer-Ansage) = PR #501
+„RED OS Redesign als isolierte Bereichs-Apps" (Codex-Branch, SW **v92**). Vorher lokal voll
+verifiziert: tsc 0, oxlint src 0 Fehler, vitest **2903/2903**, Build, E2E-Smoke grün,
+Struktur-Validator grün. `team-codec-ultra` auf denselben Stand nachgezogen.
+⚠️ Vercel-Deploy des Commits stand im PR auf **Error** (Cloudflare Pages deployt denselben
+Commit erfolgreich → babat-red.pages.dev). Falls vercel.app nicht aktualisiert: Vercel-Logs
+prüfen. Nach Deploy überall hart neu laden (SW v92).
+
 Zuletzt: 2026-07-31 ~14:20 UTC | Branch: `red-30.07.2026-verbesserung` (frisch auf `main` `c222919`) | sw: app/public/sw.js **v84** | **main-CI ✅ grün**
 
 ## Auftrag (Nutzer, 2026-07-31)

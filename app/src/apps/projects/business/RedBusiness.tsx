@@ -10,6 +10,7 @@ import {
   importiereKundenJson, leseKunden,
 } from "./services/BusinessService";
 import { SammlungAnsicht } from "../datenbank/SammlungAnsicht";
+import { EmptyState } from "../../../shared/ui";
 import { findeSammlung } from "../datenbank/services/collections";
 
 const AKZENT = "#fbbf24";
@@ -111,9 +112,12 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
         {ansicht === "liste" && <input placeholder="🔎 Suchen …" aria-label="Kunden durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />}
 
         {ansicht === "liste" && (kunden.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Kunden — lege deinen ersten Lead an.
-          </div>
+          <EmptyState
+            icon="🤝"
+            titel="Noch keine Kunden"
+            text="Hier sammelst du Leads und Kunden mit Kontakt, Status und Notizen — Grundlage für Offerten und Nachfassen."
+            aktion={{ label: "＋ Ersten Kunden anlegen", onClick: () => { setForm({ ...LEER }); setEditId(null); } }}
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {kunden.map((k) => (

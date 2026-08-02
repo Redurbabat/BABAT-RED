@@ -5,6 +5,7 @@ import {
   alleReiseStatus, neueReise, toggleCheck, fuegeCheckHinzu, fuegePackVorlageHinzu,
   fuegeAusgabeHinzu, fuegeJournalHinzu, loescheReise, PACKLISTEN_VORLAGEN, type ReiseStatus,
 } from "./services/ReisenService";
+import { EmptyState } from "../../../shared/ui";
 
 const AKZENT = "#8fa5ae";
 const LEER = { titel: "", ziel: "", von: "", bis: "", budget: 0 };
@@ -142,9 +143,12 @@ export function RedReisen({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         {status.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Reise geplant. Lege eine an — mit fertiger Packliste zum Abhaken.
-          </div>
+          <EmptyState
+            icon="✈️"
+            titel="Noch keine Reise geplant"
+            text="Jede Reise bringt eine fertige Packliste zum Abhaken, ein Reisebudget und ein Journal mit — alles lokal."
+            aktion={{ label: "＋ Erste Reise anlegen", onClick: () => setForm({ ...LEER }) }}
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {status.map((s) => <ReiseKarte key={s.r.id} s={s} update={update} showToast={showToast} />)}

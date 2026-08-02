@@ -14,6 +14,7 @@ import { GymRoutineBuilder } from "./components/GymRoutineBuilder";
 import { GymStatistik } from "./components/GymStatistik";
 import { loadSession } from "../../settings/cloud/services/CloudService";
 import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
+import { EmptyState } from "../../../shared/ui";
 import "./gym.css";
 
 /**
@@ -357,11 +358,11 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
       )}
       {verlaufFilter !== "alle" && <GymVerlaufChart db={db} uebungId={verlaufFilter} />}
       {logs.length === 0 ? (
-        <div className="wow-card" style={{ padding: 20, textAlign: "center", display: "grid", gap: 8, justifyItems: "center" }}>
-          <span style={{ fontSize: 30 }} aria-hidden="true">📓</span>
-          <strong>Noch kein Training geloggt</strong>
-          <span style={{ fontSize: 13, opacity: 0.7 }}>Wähle oben eine Übung und logge deinen ersten Satz — der Verlauf wächst mit.</span>
-        </div>
+        <EmptyState
+          icon="📓"
+          titel="Noch kein Training geloggt"
+          text="Wähle oben eine Übung und logge deinen ersten Satz — ab der zweiten Einheit zeichnet RED deine Progression als Kurve."
+        />
       ) : (
         <div style={{ display: "grid", gap: 6 }}>
           {logs.map((l) => (

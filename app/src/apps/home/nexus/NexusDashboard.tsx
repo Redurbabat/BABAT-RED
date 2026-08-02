@@ -26,6 +26,7 @@ import { RedDomainIcon } from "../../../components/red-os/RedDomainIcon";
 import { useDB } from "../../../hooks/useDB";
 import { alleTabsMitMeta, DOMAINS, domainHome } from "../../../registry/navigationRegistry";
 import { useRedLook } from "../../../settings/redLook";
+import { browserAdaptiveSignals, isConstrainedExperience } from "../../../settings/adaptiveExperience";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { buildNexusSnapshot } from "./services/NexusDashboardService";
 import {
@@ -174,6 +175,17 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const timeLabel = new Intl.DateTimeFormat("de-CH", { hour: "2-digit", minute: "2-digit" }).format(now);
   const operatorName = db.profil.name && db.profil.name !== "Ich" ? db.profil.name : "Operator";
   const showThree = look.three !== "off" && look.mode !== "lowPower" && look.mode !== "performance";
+  // Auf schmalen/schwachen Geräten (iPhone) fällt das Universum sonst in eine
+  // interaktive Liste, die im dekorativen Hintergrund-Slot die Intro überlappt
+  // und abgeschnitten wird. Dort zeigen wir stattdessen die ruhige Deko-Kugel —
+  // Bereiche sind über Dock, Domain-Grid und globale Navigation erreichbar.
+  const [sceneStatic, setSceneStatic] = useState(() => isConstrainedExperience(browserAdaptiveSignals()));
+  useEffect(() => {
+    const pruefe = () => setSceneStatic(isConstrainedExperience(browserAdaptiveSignals()));
+    window.addEventListener("resize", pruefe);
+    return () => window.removeEventListener("resize", pruefe);
+  }, []);
+  const zeigeUniversum = showThree && !sceneStatic;
   const dayComplete = now.getHours() >= 18 && snapshot.mission.kind === "system";
 
   const persistOrder = (next: NexusBlockId[]) => {
@@ -206,8 +218,8 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   return (
     <div className="nexus-dashboard">
       <section className="nexus-stage" aria-labelledby="nexus-title">
-        <div className="nexus-scene" aria-hidden={!showThree}>
-          {showThree ? (
+        <div className="nexus-scene" aria-hidden={!zeigeUniversum}>
+          {zeigeUniversum ? (
             <Suspense fallback={<div className="nexus-scene-loader"><span />3D-System wird initialisiert</div>}>
               <NexusUniverse
                 spaces={sceneSpaces}

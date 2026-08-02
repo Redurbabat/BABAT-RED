@@ -5,6 +5,7 @@ import {
   type Countdown,
 } from "./services/CountdownService";
 import { lese as leseGeschenke, type Geschenk } from "../geschenke/services/GeschenkService";
+import { EmptyState } from "../../../shared/ui";
 
 /* ============================================================
  * 📅 RED Countdowns (neuer Bereich, home-Domäne).
@@ -72,7 +73,11 @@ export function RedCountdowns() {
         </div>
 
         {sortiert.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.75 }}>Noch keine Countdowns — füge oben dein erstes Ereignis hinzu.</div>
+          <EmptyState
+            icon="⏳"
+            titel="Noch keine Countdowns"
+            text="Trag oben ein Ereignis mit Datum ein — RED zählt die Tage bis dahin und zeigt sie auch auf dem Dashboard."
+          />
         ) : (
           <div style={{ display: "grid", gap: 10 }}>
             {sortiert.map((c) => {

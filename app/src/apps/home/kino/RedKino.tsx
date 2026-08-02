@@ -8,6 +8,7 @@ import {
 } from "./services/KinoService";
 import { FILM_KATALOG, katalogNachRegisseur } from "./data/filmKatalog";
 import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
+import { EmptyState } from "../../../shared/ui";
 
 /* ============================================================
  * 🎬 RED Kino — Film- & Serien-Sammlung (home-Domäne).
@@ -191,7 +192,12 @@ export function RedKino() {
             )}
 
             {list.length === 0 ? (
-              <div className="wow-card" style={{ padding: 22, textAlign: "center", opacity: 0.8 }}>Noch keine Filme — trag oben etwas ein oder hol dir Ideen aus der 🏆 Bestenliste.</div>
+              <EmptyState
+                icon="🎬"
+                titel="Noch keine Filme"
+                text="Trag oben einen Film oder eine Serie ein — oder hol dir Ideen aus der kuratierten Bestenliste."
+                aktion={{ label: "🏆 Bestenliste öffnen", onClick: () => setAnsicht("bestenliste") }}
+              />
             ) : (
               <div style={{ display: "grid", gap: 8 }}>
                 {sichtbar.map((f) => (
