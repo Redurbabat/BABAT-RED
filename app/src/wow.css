@@ -450,9 +450,12 @@
 }
 .uni-sub { color: var(--wow-muted); margin: 0; font-size: 13px; }
 
+/* inset:0 + margin:auto zentriert den 1px-Ankerpunkt exakt in der Szene.
+ * (Ein früheres top:50% verschob den Mittelpunkt auf 75 % der Höhe — bei
+ * mehreren Umlaufbahnen hingen die äußeren Planeten unten heraus.) */
 .uni-galaxy {
   position: absolute; inset: 0; margin: auto;
-  width: 1px; height: 1px; top: 50%;
+  width: 1px; height: 1px;
   transform-style: preserve-3d;
   transform: rotateX(16deg);
 }
