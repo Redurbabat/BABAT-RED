@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeJsonHerunter } from "../../../utils/portabel";
+import { EmptyState } from "../../../shared/ui";
 import {
   lesePrompts, suchePrompts, fuegePromptHinzu, importiereStarter,
   aktualisierePrompt, loeschePrompt, zaehlePromptNutzung,
@@ -67,9 +68,16 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
         <input placeholder="🔎 Suchen …" aria-label="Prompts durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
 
         {liste.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            {alle.length === 0 ? "Noch keine Prompts — lade die Starter oder lege eigene an." : "Nichts gefunden."}
-          </div>
+          alle.length === 0 ? (
+            <EmptyState
+              icon="💬"
+              titel="Noch keine Prompts"
+              text="Prompts sind wiederverwendbare Anweisungen für deine KI-Bereiche. Starte mit der mitgelieferten Sammlung oder lege eigene an."
+              aktion={{ label: "✨ Starter-Prompts laden", onClick: () => { update(importiereStarter()); showToast("Starter-Prompts importiert"); } }}
+            />
+          ) : (
+            <EmptyState icon="🔍" titel="Nichts gefunden" text="Für diese Suche gibt es keinen Prompt. Kürze den Suchbegriff oder leere das Suchfeld." />
+          )
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {liste.map((p) => (

@@ -9,6 +9,7 @@ import { zaehleKartenLernung } from "../lernen/services/LernAktivitaetService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
 import { iso } from "../../../utils/date";
 import { setzeFrageAktiv } from "../../home/music/services/SoundEngine";
+import { EmptyState } from "../../../shared/ui";
 import {
   fsrsBewerte,
   fsrsFaellige,
@@ -205,14 +206,12 @@ export function RedRecall({ showToast, onNavigate }: {
         </div>
 
         {leer ? (
-          <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
-            <div style={{ fontSize: 40 }}>📇</div>
-            <h2 style={{ marginTop: 8 }}>Noch keine Karten</h2>
-            <p style={{ opacity: 0.7, fontSize: 14 }}>
-              RED Recall wiederholt deine Karteikarten aus allen Fächern. Lege oder importiere zuerst Karten an.
-            </p>
-            <button onClick={() => onNavigate("flashcards")} style={{ fontWeight: 600 }}>📇 Zu den Karteikarten</button>
-          </div>
+          <EmptyState
+            icon="📇"
+            titel="Noch keine Karten"
+            text="RED Recall wiederholt deine Karteikarten aus allen Fächern zum optimalen Zeitpunkt. Lege oder importiere zuerst Karten an."
+            aktion={{ label: "📇 Zu den Karteikarten", onClick: () => onNavigate("flashcards") }}
+          />
         ) : (
           <>
             {/* Fach-Filter */}

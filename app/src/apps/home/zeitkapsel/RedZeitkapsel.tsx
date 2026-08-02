@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
+import { EmptyState } from "../../../shared/ui";
 import {
   addKapsel, entferneKapsel, istReif, leseKapseln, oeffneKapsel, tageBis,
 } from "./ZeitkapselService";
@@ -113,7 +114,13 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
       {/* Versiegelt */}
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🔒 Versiegelt · {versiegelt.length}</h3>
-      {!versiegelt.length && !bereit.length && <p style={{ color: "var(--wow-muted)" }}>Noch keine Zeitkapsel — schreib deine erste Botschaft.</p>}
+      {!versiegelt.length && !bereit.length && (
+        <EmptyState
+          icon="⏳"
+          titel="Noch keine Zeitkapsel"
+          text="Schreib oben eine Botschaft an dein späteres Ich und versiegle sie mit einem Datum — bis dahin bleibt sie verschlossen."
+        />
+      )}
       <div className="wow-grid cols-3 wow-scene">
         {versiegelt.map((k) => {
           const tage = tageBis(k);

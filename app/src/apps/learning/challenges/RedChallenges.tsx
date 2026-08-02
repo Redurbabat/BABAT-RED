@@ -7,6 +7,7 @@ import {
   beendeChallenge, loescheChallenge, type ChallengeStatus,
 } from "./services/ChallengeService";
 import { iso } from "../../../utils/date";
+import { EmptyState } from "../../../shared/ui";
 import {
   challengeStatistik, challengeAnalyse, type ChallengeGesamt,
 } from "./services/ChallengeStatistik";
@@ -169,9 +170,12 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
         {(aktiv.length > 0 || vorbei.length > 0) && <StatsLeiste g={gesamt} />}
 
         {aktiv.length === 0 && vorbei.length === 0 && (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Challenge. Starte mit einer Vorlage — z. B. „30 Tage Vokabeln".
-          </div>
+          <EmptyState
+            icon="🏁"
+            titel="Noch keine Challenge"
+            text="Eine Challenge gibt dir ein Ziel mit Frist und zählt deine Serie mit. Starte mit einer Vorlage."
+            aktion={{ label: "▶ 30 Tage Vokabeln starten", onClick: () => starten("30 Tage Vokabeln", "🏁", 30) }}
+          />
         )}
 
         {aktiv.length > 0 && (
