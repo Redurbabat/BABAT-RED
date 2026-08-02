@@ -58,13 +58,20 @@ export function RedUniverse({ onNavigate, onClose }: {
    * die Galaxie skaliert deshalb auf die tatsächlich verfügbare Fläche. */
   const aussenRadius = ringRadien.length ? Math.max(...ringRadien) + 46 : 200;
   const [zoom, setZoom] = useState(0.92);
+  /* Unter dieser Zoomstufe wären die Planetennamen nicht mehr lesbar —
+   * schmale Screens bekommen statt der Umlaufbahn eine bedienbare Kachel-
+   * Liste mit vollen Namen (Standard §19: Mobile zeigt Titel, Status und
+   * Navigation weiterhin vollständig). */
+  const [alsListe, setAlsListe] = useState(false);
   useEffect(() => {
     const messen = () => {
       const box = scene.current?.getBoundingClientRect();
       if (!box) return;
       // oben liegt der Titel-Header über der Szene → vertikal mehr Rand lassen
       const platz = Math.min(box.width / 2 - 16, box.height / 2 - 72);
-      setZoom(Math.max(0.34, Math.min(0.92, platz / aussenRadius)));
+      const passend = platz / aussenRadius;
+      setAlsListe(passend < 0.62);
+      setZoom(Math.max(0.34, Math.min(0.92, passend)));
     };
     messen();
     window.addEventListener("resize", messen);
@@ -82,7 +89,7 @@ export function RedUniverse({ onNavigate, onClose }: {
   }
 
   return (
-    <div className="uni-scene" ref={scene} onMouseMove={onMove}>
+    <div className={`uni-scene${alsListe ? " is-liste" : ""}`} ref={scene} onMouseMove={onMove}>
       <div className="uni-stars" aria-hidden="true" />
       <div className="uni-stars uni-stars-2" aria-hidden="true" />
       <div className="uni-vignette" aria-hidden="true" />
@@ -99,6 +106,28 @@ export function RedUniverse({ onNavigate, onClose }: {
         <button className="wow-btn" onClick={onClose}>✕ Schließen</button>
       </header>
 
+      {alsListe ? (
+        <div className="uni-liste">
+          <button className="uni-liste-kern" onClick={() => onNavigate("dashboard")}
+            style={{ ["--core" as string]: life.stufe.farbe }}>
+            <strong>{life.score ?? "RED"}</strong>
+            <small>{life.score !== null ? life.stufe.label : "Kern"} · zum Dashboard</small>
+          </button>
+          <div className="uni-liste-grid" role="group" aria-label="Alle Bereiche">
+            {planeten.map((space) => (
+              <button
+                key={space.id}
+                className="uni-liste-item"
+                style={{ ["--accent" as string]: space.accent }}
+                onClick={() => onNavigate(space.tab)}
+              >
+                <span aria-hidden="true">{space.icon}</span>
+                {space.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
       <motion.div
         className="uni-galaxy"
         style={reduce ? { scale: zoom } : { rotateX: rx, rotateY: ry, scale: zoom }}
@@ -154,6 +183,7 @@ export function RedUniverse({ onNavigate, onClose }: {
           </div>
         ))}
       </motion.div>
+      )}
 
       {/* Info-Panel des gehoverten Planeten */}
       <div className={`uni-info${hover ? " show" : ""}`}>

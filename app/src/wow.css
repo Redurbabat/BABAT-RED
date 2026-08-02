@@ -534,9 +534,64 @@
 .uni-info small { color: var(--wow-muted); font-size: 12.5px; }
 .uni-info-go { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--wow-accent); white-space: nowrap; }
 
+/* Kachel-Liste statt Umlaufbahn: auf schmalen Screens wäre die Galaxie so weit
+ * heruntergerechnet, dass die Planetennamen nicht mehr lesbar sind. Dieselben
+ * Flächen/Kanten wie .uni-info und .uni-core — nur ohne 3D-Bahnen. */
+/* Im Listen-Modus läuft der Kopf im normalen Fluss (statt absolut über der
+ * Szene) — so kann die Liste nie unter dem Titel liegen, egal wie viele
+ * Zeilen er auf schmalen Screens braucht. */
+.uni-scene.is-liste { display: flex; flex-direction: column; gap: 12px; padding: 18px 14px; }
+.uni-scene.is-liste .uni-head { position: static; }
+.uni-scene.is-liste .uni-head h1 { font-size: clamp(26px, 7vw, 40px); }
+/* Kein innerer Scroll-Container: die Szene wächst mit, gescrollt wird die
+ * Seite — so wie man es auf dem Handy erwartet. */
+.uni-liste {
+  position: relative; z-index: 4;
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+  padding-bottom: 6px;
+}
+.uni-liste-kern {
+  flex: none; width: 96px; height: 96px; border-radius: 50%; border: none; cursor: pointer;
+  display: grid; place-items: center; align-content: center; gap: 2px; text-align: center;
+  color: #06101f; text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+  background: radial-gradient(circle at 38% 34%, #fff, var(--core, #e0404d) 42%, #191a1d 100%);
+  box-shadow: 0 0 44px -8px var(--core, #e0404d), inset 0 0 24px rgba(255,255,255,0.35);
+}
+.uni-liste-kern strong { font-size: 26px; font-weight: 900; line-height: 1; }
+.uni-liste-kern small { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+.uni-liste-grid {
+  width: 100%;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+}
+.uni-liste-item {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 9px 11px; border-radius: 12px;
+  font-size: 13px; font-weight: 600; text-align: left; line-height: 1.25; cursor: pointer;
+  color: #dfe6f5;
+  background: linear-gradient(160deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04)), rgba(8,10,18,0.7);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--wow-stroke));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.uni-liste-item > span {
+  /* min-width statt fester Breite: mehrstellige Symbole (z. B. „CHF“)
+   * dürfen das Feld verbreitern, statt herauszuragen. */
+  flex: none; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 17px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.uni-liste-item:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, transparent), rgba(255,255,255,0.04)), rgba(8,10,18,0.7);
+}
+
 @media (max-width: 720px) {
   .uni-galaxy { transform: rotateX(10deg) scale(0.62); }
   .uni-planet-name { font-size: 10px; }
+  .uni-scene.is-liste { padding: 14px 12px; }
+  /* letzte Kachelreihe nicht unter der festen Handy-Navigation verstecken */
+  .uni-liste { padding-bottom: max(18px, calc(64px + env(safe-area-inset-bottom, 0px))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .uni-stars, .uni-stars-2, .uni-core, .uni-planet-body { animation: none !important; }
