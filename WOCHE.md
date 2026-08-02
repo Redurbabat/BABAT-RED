@@ -1,5 +1,28 @@
 # Dauerlauf — Stand
 
+**2026-08-02 ~00:40 UTC — Design-Welle C1–C4 auf `team-codec-ultra` (NICHT auf main):**
+Auftrag „weiter an die webseite design". Grundlage: Screenshot-Audit über 11 Bereiche
+(Desktop 1440 + Handy 390). Vier echte Defekte gefunden und behoben:
+- **C1** `3b81426a7` — Handy-Startseite: `NexusUniverse` fiel auf schmalen Geräten in eine
+  interaktive Bereichsliste, die im dekorativen Szenen-Slot die Hero-Überschrift überlagerte
+  und rechts abgeschnitten war. Dort jetzt die ruhige Deko-Kugel (spart auch den three-Chunk).
+- **C2** `d75fbf11a` — die gemeinsame `EmptyState`-Komponente war von **keinem** Modul
+  benutzt; 12 Haupt-Module hatten handgebaute Leerzustands-Textzeilen. Jetzt einheitlich
+  nach Standard §16 (Ursache + nächster Schritt + genau eine Primäraktion, `role="status"`):
+  Trading-Journal · Business · Reisen · Gym-Log · Recall · Kino · Countdowns · Lesezeichen ·
+  Challenges · Prompts · Zeitkapsel · Mealplan.
+- **C3** `0c19ded61` — „Deine Galaxie": das Bahn-Layout stammte aus der Zeit weniger
+  Bereiche und legte 55 Planeten auf **einen** Ring → Namen unlesbar übereinander. Ringe
+  füllen sich jetzt nach Umfang (Slot ~82 px), die Galaxie skaliert auf die Fläche, und ein
+  altes `top:50%` (Mittelpunkt lag auf 75 % der Höhe) ist raus. Gemessen: 59 Namen,
+  0 Überlappungen, 0 außerhalb.
+- **C4** `bfed39026` — auf dem Handy war die Galaxie auf ~0.34 geschrumpft und damit
+  unlesbar. Unter lesbarer Zoomstufe (<0.62) jetzt Kern-Knopf + alle Bereiche als Kacheln
+  mit vollem Namen (44 px Touch-Ziel, safe-area-Abstand zur Handy-Navigation); Kopf läuft
+  dort im normalen Fluss. Desktop unverändert (im Test als Regression mitgeprüft).
+SW **v95** (C1) → **v96** (C4). Kadenz je Welle grün: tsc 0, oxlint src 0,
+vitest **2909/2909**, Build, E2E-Smoke, Struktur-Validator, Playwright-Belege + Screenshots.
+
 **2026-08-01 ~23:40 UTC — Wellen A+B auf `team-codec-ultra` (NICHT auf main, keine Ansage):**
 - **Welle A (a11y):** Wissens-Graph-Knoten sind fokussierbare Buttons (Tab/Enter/Space,
   aria-label, Fokus koppelt Hover-Dimming); Szene3D-Canvas fokussierbar (role=img),
