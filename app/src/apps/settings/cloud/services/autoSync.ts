@@ -1,4 +1,5 @@
 import { dbStore } from "../../../../database/store";
+import { istDemoModus } from "../../../../database/demoModus";
 import {
   istCloudSyncKonflikt,
   loadSession,
@@ -88,6 +89,9 @@ export function letzterCloudSync(): number | null {
 
 /** Boot-Hook (main.tsx): 1× starten, danach selbstlaufend. */
 export function starteCloudAutoSync(): void {
+  // Im Demo-Modus niemals synchronisieren: Beispieldaten duerfen nie in die
+  // Cloud eines echten Kontos gelangen.
+  if (istDemoModus()) return;
   if (gestartet) return;
   gestartet = true;
   dbStore.subscribe(() => {

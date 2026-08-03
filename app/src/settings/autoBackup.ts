@@ -1,3 +1,4 @@
+import { istDemoModus } from "../database/demoModus";
 import {
   STORAGE_KEY,
   meldeExternenRestore,
@@ -119,6 +120,8 @@ export async function listeSnapshots(): Promise<Omit<AutoSnapshot, "daten">[]> {
 
 /** Boot-Hook: 1 Snapshot pro Tag, rollierend MAX_TAGES_STAENDE. Idempotent, wirft nie. */
 export async function sichereHeuteAutomatisch(): Promise<void> {
+  // Im Demo-Modus nichts sichern: Beispieldaten gehoeren in kein Backup.
+  if (istDemoModus()) return;
   let db: IDBDatabase | undefined;
   try {
     const roh = localStorage.getItem(STORAGE_KEY);
