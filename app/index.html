@@ -17,8 +17,26 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript style="display:block;padding:24px;font-family:system-ui,sans-serif;color:#ece9e1;background:#080909;text-align:center;">
-      BABAT RED OS braucht JavaScript. Bitte aktiviere JavaScript in deinem Browser — deine Daten bleiben lokal auf diesem Gerät.
+    <!-- Ohne JavaScript (und für Suchmaschinen/Lesedienste) gab es hier bisher nur
+         einen Hinweissatz. Jetzt steht echter Inhalt drin, damit die Seite auch
+         ohne ausgeführte App verständlich ist. Bewusst nur allgemeine
+         Beschreibung — persönliche Daten liegen ausschließlich lokal im Browser. -->
+    <noscript style="display:block;padding:24px 20px;max-width:70ch;margin:0 auto;font-family:system-ui,sans-serif;color:#ece9e1;background:#080909;line-height:1.6;">
+      <h1 style="font-size:24px;margin:0 0 8px;">BABAT RED OS</h1>
+      <p style="margin:0 0 16px;color:#b9b4a9;">Ein persönliches, lokal-first Betriebssystem für den Alltag — alles in einer App statt in zehn.</p>
+      <h2 style="font-size:17px;margin:20px 0 6px;">Was drinsteckt</h2>
+      <ul style="margin:0;padding-left:20px;">
+        <li>Kalender, Aufgaben und Tagesplanung</li>
+        <li>Schule &amp; Lernen: Karteikarten, Noten, Prüfungsvorbereitung, Elektrotechnik</li>
+        <li>Wissen &amp; Notizen mit Verlinkung und Wissens-Graph</li>
+        <li>Projekte, Baustelle, Haushalt und Routinen</li>
+        <li>Finanzen: Budget, Sparziele, Investitionen, Trading-Journal</li>
+        <li>Gesundheit &amp; Fitness: Training, Ernährungsplan, Schlaf und Werte</li>
+        <li>Dokumente, Universum-Ansichten und KI-Werkzeuge</li>
+      </ul>
+      <h2 style="font-size:17px;margin:20px 0 6px;">Datenschutz</h2>
+      <p style="margin:0 0 16px;">Alle persönlichen Daten bleiben auf dem Gerät (lokaler Browser-Speicher). Der Passwort-Tresor ist Ende-zu-Ende-verschlüsselt; ein Cloud-Abgleich ist optional und standardmäßig aus. Die Seite selbst überträgt keine Inhalte.</p>
+      <p style="margin:0;color:#b9b4a9;">Für die Bedienoberfläche wird JavaScript benötigt — bitte im Browser aktivieren.</p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
