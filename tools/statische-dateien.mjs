@@ -8,6 +8,7 @@ export const STATISCHE_TEXTDATEIEN = [
   { datei: "robots.txt", typ: "text/plain", muss: "User-agent:" },
   { datei: "sitemap.xml", typ: "application/xml", muss: "<urlset" },
   { datei: "ai.txt", typ: "text/plain", muss: "User-agent:" },
+  { datei: "llms.txt", typ: "text/plain", muss: "# BABAT RED OS" },
 ];
 
 export const STATISCHE_DATEINAMEN = STATISCHE_TEXTDATEIEN.map((e) => e.datei);

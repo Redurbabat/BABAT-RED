@@ -25,3 +25,6 @@ Allow: /
 Contact: https://babat-red.pages.dev/
 Sitemap: https://babat-red.pages.dev/sitemap.xml
 Demo: https://babat-red.pages.dev/demo
+
+# Strukturierte Kurzbeschreibung der Seite (llmstxt.org-Konvention):
+Overview: https://babat-red.pages.dev/llms.txt
