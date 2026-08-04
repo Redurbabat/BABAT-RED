@@ -1,6 +1,7 @@
 import { cp, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { STATISCHE_DATEINAMEN } from "./statische-dateien.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outputDir = resolve(repoRoot, "dist");
@@ -36,10 +37,11 @@ await copyFile("sw.js");
 await copyFile("CHANGELOG.md");
 await copyFile("_headers");
 await copyFile("_redirects");
-// Ohne diese beiden Dateien greift die SPA-Auffangregel und liefert HTML unter
-// /robots.txt aus - manche Crawler brechen daran hart ab.
-await copyFile("robots.txt");
-await copyFile("sitemap.xml");
+// Diese Dateien MUESSEN als echte Dateien im Artefakt liegen. Fehlen sie,
+// greift die SPA-Auffangregel und liefert HTML unter /robots.txt aus -
+// manche Crawler brechen daran hart ab. `copyFile` bricht den Build ab,
+// wenn eine Quelldatei fehlt; `check-static-files.mjs` prueft das Ergebnis.
+for (const datei of STATISCHE_DATEINAMEN) await copyFile(datei);
 
 await writeFile(
   resolve(outputDir, "index.html"),

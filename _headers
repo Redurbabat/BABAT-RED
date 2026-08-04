@@ -8,6 +8,21 @@
   Permissions-Policy: camera=(), microphone=(self), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# Crawler-/KI-Dateien: als echte Datei ausliefern, nie als HTML. Der Typ wird
+# hier explizit gesetzt, weil X-Content-Type-Options: nosniff jede Korrektur
+# durch den Browser verbietet - ein falscher Typ waere sofort ein harter Fehler.
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/ai.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 /react/assets/*
   Cache-Control: public, max-age=31536000, immutable
 

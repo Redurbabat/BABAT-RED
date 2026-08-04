@@ -19,6 +19,7 @@
     "test:bundle-budgets": "node tools/validators/check-bundle-budgets.mjs",
     "test:lazy-boundaries": "node tools/validators/check-lazy-boundaries.mjs",
     "test:web-vitals": "node tools/e2e/redesign-web-vitals.mjs",
-    "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs"
+    "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs",
+    "test:static-files": "node tools/validators/check-static-files.mjs"
   }
 }

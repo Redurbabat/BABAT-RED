@@ -62,6 +62,8 @@ jobs:
           test -f dist/CHANGELOG.md
           test -f dist/_headers
           test -f dist/_redirects
+      - name: Crawler-Dateien direkt ausgeliefert (robots/sitemap/ai)
+        run: npm run test:static-files
 
   vanilla-syntax:
     name: node --check (js/)

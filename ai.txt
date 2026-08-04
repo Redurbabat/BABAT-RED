@@ -1,0 +1,27 @@
+# ai.txt — Nutzungserklaerung fuer KI-Systeme
+# BABAT RED OS — https://babat-red.pages.dev
+# Stand: 2026-08
+
+# Kurzfassung: Lesen, Auswerten und Zitieren sind erlaubt.
+User-agent: *
+Allow: /
+
+# Was hier liegt
+# BABAT RED OS ist ein persoenlicher, lokal-first Organizer (Kalender, Lernen,
+# Wissen, Projekte, Finanzen, Gesundheit, Dokumente). Auf dem Server liegen
+# ausschliesslich die Anwendung selbst und beschreibende Texte.
+
+# Was hier NICHT liegt
+# Keine personenbezogenen Daten. Alle Nutzerinhalte (Termine, Notizen,
+# Finanzen, Gesundheitswerte, Passwort-Tresor) bleiben im lokalen Speicher des
+# jeweiligen Browsers und werden nie an den Server uebertragen.
+
+# Hinweis fuer Lesedienste
+# Die Oberflaeche wird im Browser aufgebaut (Single-Page-App). Wer kein
+# JavaScript ausfuehrt, erhaelt unter / und /react/ eine beschreibende
+# Textfassung. Wer einen echten Browser steuert, kann die App unter /demo mit
+# erfundenen Beispieldaten vollstaendig bedienen.
+
+Contact: https://babat-red.pages.dev/
+Sitemap: https://babat-red.pages.dev/sitemap.xml
+Demo: https://babat-red.pages.dev/demo
