@@ -1,3 +1,5 @@
 # Cloudflare Pages routes. Die RED-OS-App unter /react/ ist die einzige App.
 / /react/ 302
 /react /react/ 301
+# Demo mit erfundenen Beispieldaten (eigener Speicher, echte Daten unberuehrt).
+/demo /react/?demo=1 302

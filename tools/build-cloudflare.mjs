@@ -36,6 +36,10 @@ await copyFile("sw.js");
 await copyFile("CHANGELOG.md");
 await copyFile("_headers");
 await copyFile("_redirects");
+// Ohne diese beiden Dateien greift die SPA-Auffangregel und liefert HTML unter
+// /robots.txt aus - manche Crawler brechen daran hart ab.
+await copyFile("robots.txt");
+await copyFile("sitemap.xml");
 
 await writeFile(
   resolve(outputDir, "index.html"),
@@ -45,11 +49,18 @@ await writeFile(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="0; url=/react/">
-    <title>BABAT RED</title>
+    <title>BABAT RED OS — persoenlicher Organizer, lokal-first</title>
+    <meta name="description" content="BABAT RED OS ist ein persoenliches, lokal-first Betriebssystem fuer den Alltag: Kalender, Lernen, Projekte, Finanzen, Gesundheit und Wissen in einer App. Alle Daten bleiben auf dem Geraet.">
     <link rel="canonical" href="/react/">
   </head>
-  <body>
-    <p><a href="/react/">BABAT RED starten</a></p>
+  <body style="font-family:system-ui,sans-serif;line-height:1.6;max-width:70ch;margin:0 auto;padding:24px 20px;">
+    <h1>BABAT RED OS</h1>
+    <p>Ein persoenliches, lokal-first Betriebssystem fuer den Alltag: Kalender und Aufgaben,
+      Schule und Lernen, Wissen und Notizen, Projekte, Finanzen, Gesundheit und Fitness,
+      Dokumente und KI-Werkzeuge - alles in einer App.</p>
+    <p>Alle persoenlichen Daten bleiben auf dem Geraet des Nutzers (lokaler Browser-Speicher).
+      Der Passwort-Tresor ist Ende-zu-Ende-verschluesselt; ein Cloud-Abgleich ist optional.</p>
+    <p><a href="/react/">BABAT RED OS starten</a></p>
   </body>
 </html>
 `,

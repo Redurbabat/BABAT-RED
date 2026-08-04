@@ -8,6 +8,7 @@ import {
   FITNESS_STATE_VERSION,
   sanitizeFitnessState,
 } from "../apps/health/fitness/persistence/sanitizeFitnessState";
+import { aktiverStorageKey, istDemoModus } from "./demoModus";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 export const LAST_LOCAL_WRITE_KEY = "babatred_db_last_write_v1";
@@ -44,15 +45,18 @@ function schreibePayload(
 ): boolean {
   let alterZeitstempel: string | null = null;
   try {
+    // Im Demo-Modus zeigt der Schluessel auf den Demo-Speicher; der echte
+    // Datensatz wird dann weder gelesen noch ueberschrieben.
+    const schluessel = aktiverStorageKey(STORAGE_KEY);
     if (
       erwarteteRevision
-      && localStorage.getItem(STORAGE_KEY) !== erwarteteRevision.payload
+      && localStorage.getItem(schluessel) !== erwarteteRevision.payload
     ) {
       return false;
     }
     alterZeitstempel = localStorage.getItem(LAST_LOCAL_WRITE_KEY);
     localStorage.setItem(LAST_LOCAL_WRITE_KEY, String(Date.now()));
-    localStorage.setItem(STORAGE_KEY, payload);
+    localStorage.setItem(schluessel, payload);
     return true;
   } catch (e) {
     try {
@@ -181,7 +185,7 @@ class DBStore {
 
   /** Anderer Tab hat gespeichert → Zustand frisch aus localStorage aufbauen. */
   private ladeVonAnderemTab() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
     if (!raw) return;
     try {
       this.state = readStoredDb(raw);
@@ -192,12 +196,29 @@ class DBStore {
   }
 
   private load() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+    const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
+    if (!raw) {
+      // Demo-Modus ohne vorhandene Beispieldaten: einmalig befüllen. Der
+      // Import laeuft bewusst nachgelagert (dynamisch), damit die
+      // Beispieldaten nicht im Start-Chunk landen.
+      if (istDemoModus()) void this.ladeDemoDaten();
+      return;
+    }
     try {
       this.state = readStoredDb(raw);
     } catch (e) {
       console.error("Daten beschädigt beim Laden:", e);
+    }
+  }
+
+  /** Beispieldaten nachladen und anzeigen (nur im Demo-Modus). */
+  private async ladeDemoDaten() {
+    try {
+      const { baueDemoDb } = await import("./demoDaten");
+      this.state = baueDemoDb();
+      this.save();
+    } catch (e) {
+      console.error("Demo-Daten konnten nicht geladen werden:", e);
     }
   }
 

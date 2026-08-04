@@ -3,6 +3,7 @@ import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { OfflineBanner } from "../components/OfflineBanner";
+import { DemoBanner } from "../components/DemoBanner";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { emit } from "../core/kernel";
@@ -205,6 +206,7 @@ function App() {
       </MotionPage>
       <Toast message={message} />
       <OfflineBanner />
+      <DemoBanner />
       <AdaptiveExperience />
       <UiAccessibilityGuardrails />
       <PwaInstallHint />
