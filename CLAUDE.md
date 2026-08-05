@@ -989,6 +989,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `verarbeitet/`; `--selftest` prüft die reine Logik) + Config-**Export/Import**
   (Prompts + eigene Workflows als JSON, duplikatsicherer Merge; `importiereConfig`
   zählt eager gegen den Stand). 18 Vitest + E2E 40/40; sw v163.
+  **Welle 7** (Inpaint-Maskeneditor): 🖌 `StudioMaskeneditor.tsx` — Maske direkt
+  im Browser malen (Canvas, Pinselgröße/Leeren) → Composite setzt gemalte Region
+  auf Alpha 0 → Upload; ComfyUIs LoadImage leitet daraus die MASK ab. Kein
+  Alpha-Bild mehr nötig. Maske in Originalauflösung (offscreen), Anzeige skaliert.
+  E2E 44/44 (echtes Pointer-Malen → VAEEncodeForInpaint-Job + RGBA-Upload); sw v164.
 
 ## graphify
 

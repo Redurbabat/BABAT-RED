@@ -218,6 +218,34 @@ async function main() {
   check(empfangen.prompts.length === vorBatch + 3, `Multi-Batch reihte 3 Jobs ein (${empfangen.prompts.length - vorBatch})`);
   check(empfangen.uploads === vorUp + 3, "3 Quellbilder hochgeladen");
 
+  // 4d2) Inpaint-Maskeneditor (Welle 7): Bild → Maske malen → Inpaint-Job
+  await pg.locator("button", { hasText: "🎨 Generator" }).click();
+  await pg.waitForTimeout(400);
+  await pg.locator("button", { hasText: "🩹 Inpainting" }).first().click();
+  await pg.waitForTimeout(200);
+  // Ein 8x8-PNG als Quellbild, damit der Editor eine echte Fläche hat.
+  const png8 = "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAEklEQVR42mNk+M9Qz0BkYBxVSFwFAKO5A/9lJ4W6AAAAAElFTkSuQmCC";
+  await pg.locator('[data-quellbild="1"]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(png8, "base64") });
+  await pg.waitForTimeout(600);
+  check(await pg.locator('[data-maskeneditor="1"]').isVisible(), "Maskeneditor erscheint bei Inpaint");
+  // Maske programmatisch malen (Pointer-Events auf den Canvas).
+  const cv = pg.locator('[data-maskeneditor="1"] canvas');
+  const box = await cv.boundingBox();
+  await pg.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4);
+  await pg.mouse.down();
+  await pg.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, { steps: 4 });
+  await pg.mouse.up();
+  await pg.waitForTimeout(300);
+  await pg.locator("textarea").first().fill("a golden crown");
+  const vorInp = empfangen.prompts.length;
+  const vorInpUp = empfangen.uploads;
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(1000);
+  check(empfangen.prompts.length === vorInp + 1, "Inpaint-Job eingereiht");
+  check(empfangen.uploads === vorInpUp + 1, "Maske (RGBA) hochgeladen");
+  const inpTypes = Object.values(empfangen.prompts[vorInp]?.prompt ?? {}).map((n) => n.class_type);
+  check(inpTypes.includes("VAEEncodeForInpaint"), "Inpaint-Graph nutzt VAEEncodeForInpaint");
+
   // 4d) Retry: fehlgeschlagenen Job seeden → Wiederholen reiht neu ein
   await pg.evaluate(() => {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");

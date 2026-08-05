@@ -7,6 +7,7 @@ import { starteGenerierung, starteVariationen, zufallsSeed, leseStudio, setzeStu
 import { direktorVorschlag, verbesserePrompt } from "../services/StudioDirector";
 import { WORKFLOWS, workflowInfo } from "../data/comfyWorkflows";
 import { STIL_PRESETS, stilPreset, presetPrompt } from "../data/stilPresets";
+import { StudioMaskeneditor } from "./StudioMaskeneditor";
 
 /* 🎨 Generator — Herzstück des Media Studios: Workflow + Preset + Prompt +
  * Parameter → Job in die Engine-Queue. Der AI Director füllt das Formular
@@ -43,6 +44,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const [batch, setBatch] = useState(1);
   const [variationen, setVariationen] = useState(1);
   const [quellDateien, setQuellDateien] = useState<File[]>([]);
+  const [maskeDatei, setMaskeDatei] = useState<File | null>(null);
   const dateiRef = useRef<HTMLInputElement>(null);
 
   const [ziel, setZiel] = useState("");
@@ -123,6 +125,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const brauchtBild = !!workflowInfo(workflow)?.brauchtBild;
   const istUpscale = workflow === "upscale";
   const istControlnet = workflow === "controlnet";
+  const istInpaint = workflow === "inpaint";
 
   // ControlNet-Modell vorbelegen, sobald die Liste da ist.
   useEffect(() => {
@@ -157,7 +160,9 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
         }
         showToast(`📦 ${ok} Bilder eingereiht`);
       } else {
-        const quellBild = brauchtBild ? await aktiveEngine().ladeBildHoch(dbStore.getSnapshot(), quellDateien[0]) : undefined;
+        // Bei Inpaint: die im Editor gemalte Maske (transparente Region) hochladen, sonst das Rohbild.
+        const hochDatei = istInpaint && maskeDatei ? maskeDatei : quellDateien[0];
+        const quellBild = brauchtBild ? await aktiveEngine().ladeBildHoch(dbStore.getSnapshot(), hochDatei) : undefined;
         const benutzterSeed = seedFest ? seed : zufallsSeed();
         setSeed(benutzterSeed);
         const auftrag = { ...basis, seed: benutzterSeed, quellBild };
@@ -222,8 +227,11 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
         )}
         {brauchtBild && (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
-            <input ref={dateiRef} type="file" accept="image/*" multiple data-quellbild="1" onChange={(e) => setQuellDateien(Array.from(e.target.files ?? []))} />
+            <input ref={dateiRef} type="file" accept="image/*" multiple data-quellbild="1" onChange={(e) => { setQuellDateien(Array.from(e.target.files ?? [])); setMaskeDatei(null); }} />
             {quellDateien.length > 1 && <span style={{ fontSize: 11.5, opacity: 0.75 }}>📦 Batch: {quellDateien.length} Bilder → {quellDateien.length} Jobs</span>}
+            {istInpaint && quellDateien.length === 1 && (
+              <StudioMaskeneditor datei={quellDateien[0]} onMaske={setMaskeDatei} />
+            )}
             {!istUpscale && !istControlnet && (
               <label>Denoise {denoise.toFixed(2)} <input type="range" min={0.1} max={1} step={0.05} value={denoise} onChange={(e) => setDenoise(Number(e.target.value))} /></label>
             )}
