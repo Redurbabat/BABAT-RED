@@ -58,3 +58,10 @@ export async function loescheStudioBilder(keys: string[]): Promise<void> {
 export function studioBildBlob(key: string): Promise<Blob | undefined> {
   return tx<Blob | undefined>("readonly", (s) => s.get(key) as IDBRequest<Blob | undefined>).catch(() => undefined);
 }
+
+/** Gespeichertes Bild als File (zum erneuten Hochladen an die Engine). */
+export async function studioBildAlsFile(key: string): Promise<File | undefined> {
+  const blob = await studioBildBlob(key);
+  if (!blob) return undefined;
+  return new File([blob], `${key.replace(/\//g, "_")}.png`, { type: blob.type || "image/png" });
+}

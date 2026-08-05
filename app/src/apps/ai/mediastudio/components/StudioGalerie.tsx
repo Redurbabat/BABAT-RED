@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { StudioFavorit } from "../../../../database/schema";
-import { leseStudio, toggleFavorit, loescheFavorit, istFavorit } from "../services/StudioService";
+import { leseStudio, toggleFavorit, loescheFavorit, istFavorit, upscaleAusBild, variiereAusBild } from "../services/StudioService";
+import { dbStore } from "../../../../database/store";
 import { studioBildUrl, studioBildBlob } from "../services/studioMedia";
 
 /* 🖼 Galerie — alle erzeugten Bilder als Raster (neueste zuerst), mit
@@ -15,8 +16,8 @@ interface Kachel {
   job: string;
 }
 
-function GalerieBild({ eintrag, favorit, onToggle, onDownload }: {
-  eintrag: Kachel; favorit: boolean; onToggle: () => void; onDownload: () => void;
+function GalerieBild({ eintrag, favorit, onToggle, onDownload, onUpscale, onVariieren }: {
+  eintrag: Kachel; favorit: boolean; onToggle: () => void; onDownload: () => void; onUpscale: () => void; onVariieren: () => void;
 }) {
   const [url, setUrl] = useState<string | undefined>();
   useEffect(() => {
@@ -35,7 +36,11 @@ function GalerieBild({ eintrag, favorit, onToggle, onDownload }: {
           style={{ position: "absolute", top: 6, right: 6, padding: "2px 6px", fontSize: 13 }}>{favorit ? "⭐" : "☆"}</button>
       </div>
       <div style={{ fontSize: 10.5, opacity: 0.7, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={eintrag.prompt}>{eintrag.prompt || "(Bild)"}</div>
-      <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={onDownload}>⬇ PNG</button>
+      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+        <button className="wow-chip" style={{ fontSize: 10 }} onClick={onDownload}>⬇</button>
+        <button className="wow-chip" style={{ fontSize: 10 }} title="Mit Upscale-Modell vergrößern" onClick={onUpscale}>🔍</button>
+        <button className="wow-chip" style={{ fontSize: 10 }} title="Als img2img-Ausgangsbild weiterentwickeln" onClick={onVariieren}>🎨</button>
+      </div>
     </div>
   );
 }
@@ -85,7 +90,9 @@ export function StudioGalerie({ showToast }: { showToast: (m: string) => void })
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8 }}>
         {sichtbar.map((k) => (
           <GalerieBild key={k.key} eintrag={k} favorit={favSet.has(k.key)} onToggle={() => umschalten(k)}
-            onDownload={() => void ladeHerunter(k.key, `red-${k.job.slice(0, 8)}-${k.seed}.png`)} />
+            onDownload={() => void ladeHerunter(k.key, `red-${k.job.slice(0, 8)}-${k.seed}.png`)}
+            onUpscale={() => void upscaleAusBild(dbStore.getSnapshot(), k.key).then(() => showToast("🔍 Upscale-Job eingereiht")).catch((e) => showToast(e instanceof Error ? e.message : "Fehler"))}
+            onVariieren={() => void variiereAusBild(dbStore.getSnapshot(), k.key, k.prompt).then(() => showToast("🎨 img2img-Job eingereiht")).catch((e) => showToast(e instanceof Error ? e.message : "Fehler"))} />
         ))}
       </div>
       {nurFav && favVerwaist.length > 0 && (

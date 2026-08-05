@@ -998,6 +998,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ComfyUIs eingebettete tEXt-Chunks „prompt"/„workflow" → Workflow aus einem
   geteilten Bild reproduzieren, CRC wird übersprungen) + 🛑 **Alle offenen Jobs
   abbrechen** (`brichAlleAb`). 21 Vitest + E2E 46/46; sw v165.
+  **Welle 9** (Iterations-Schleife): jedes fertige Galerie-Bild direkt
+  weiterverarbeiten — 🔍 `upscaleAusBild` + 🎨 `variiereAusBild` (img2img) laden
+  den IndexedDB-Blob als File erneut zur Engine hoch (`studioBildAlsFile`).
+  Schließt den „auf einem Bild aufbauen"-Kreislauf. E2E 49/49; sw v166.
 
 ## graphify
 

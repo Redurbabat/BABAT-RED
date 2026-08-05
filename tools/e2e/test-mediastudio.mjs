@@ -163,6 +163,18 @@ async function main() {
   await pg.locator('[data-favfilter="1"]').click();
   await pg.waitForTimeout(300);
   check(await pg.locator("[data-galerie] img").count() >= 1, "Favoriten-Filter zeigt gemerktes Bild");
+  // zurück auf „alle", dann Iteration (Welle 9): upscalen + weiterentwickeln
+  await pg.locator('[data-favfilter="1"]').click();
+  await pg.waitForTimeout(200);
+  const vorIter = empfangen.prompts.length, vorIterUp = empfangen.uploads;
+  await pg.locator('[data-galerie] button[title*="vergrößern"]').first().click();
+  await pg.waitForTimeout(700);
+  await pg.locator('[data-galerie] button[title*="weiterentwickeln"]').first().click();
+  await pg.waitForTimeout(700);
+  check(empfangen.prompts.length === vorIter + 2, `Galerie-Iteration reihte 2 Jobs ein (${empfangen.prompts.length - vorIter})`);
+  check(empfangen.uploads === vorIterUp + 2, "Iteration lädt das Bild erneut hoch");
+  const iterTypes = empfangen.prompts.slice(vorIter).flatMap((p) => Object.values(p.prompt).map((n) => n.class_type));
+  check(iterTypes.includes("ImageUpscaleWithModel") && iterTypes.includes("VAEEncode"), "Upscale- + img2img-Graph erzeugt");
 
   // 4c) Variationen (Welle 2): 2 Seeds → 2 zusätzliche /prompt
   await pg.locator("button", { hasText: "🎨 Generator" }).click();

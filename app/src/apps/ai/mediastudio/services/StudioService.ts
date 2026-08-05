@@ -2,7 +2,7 @@ import type { DB, MediaStudioState, StudioJob, StudioPrompt, StudioFavorit } fro
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { dbStore } from "../../../../database/store";
 import { aktiveEngine, type MedienAuftrag } from "./MediaEngine";
-import { speichereStudioBild, loescheStudioBilder } from "./studioMedia";
+import { speichereStudioBild, loescheStudioBilder, studioBildAlsFile } from "./studioMedia";
 import { expandiereWildcards } from "../data/comfyWorkflows";
 
 /* ============================================================
@@ -294,6 +294,34 @@ export function setzeVerfolgungFort(db: DB) {
 
 export function zufallsSeed(): number {
   return Math.floor(Math.random() * 2 ** 48);
+}
+
+/* ---------- 🔁 Iteration: ein erzeugtes Bild weiterverarbeiten ---------- */
+
+/** Ein gespeichertes Bild erneut zur Engine laden und einreihen (img2img/upscale). */
+async function ausBildEinreihen(db: DB, key: string, auftrag: Omit<MedienAuftrag, "quellBild" | "seed">): Promise<string> {
+  const datei = await studioBildAlsFile(key);
+  if (!datei) throw new Error("Bild nicht mehr im Speicher.");
+  const quellBild = await aktiveEngine().ladeBildHoch(db, datei);
+  return starteGenerierung({ ...auftrag, seed: zufallsSeed(), quellBild });
+}
+
+/** 🔍 Ein erzeugtes Bild mit dem ersten verfügbaren Upscale-Modell vergrößern. */
+export async function upscaleAusBild(db: DB, key: string): Promise<string> {
+  const modelle = await aktiveEngine().modelle(db);
+  if (!modelle.upscaler.length) throw new Error("Kein Upscale-Modell in ComfyUI (models/upscale_models).");
+  return ausBildEinreihen(db, key, { workflow: "upscale", prompt: "upscale", steps: 0, cfg: 0, breite: 0, hoehe: 0, modell: modelle.upscaler[0] });
+}
+
+/** 🎨 Ein erzeugtes Bild als img2img-Ausgangsbild weiterentwickeln (mit Prompt). */
+export async function variiereAusBild(db: DB, key: string, prompt: string): Promise<string> {
+  const modelle = await aktiveEngine().modelle(db);
+  const d = leseStudio(db).defaults ?? {};
+  return ausBildEinreihen(db, key, {
+    workflow: "img2img", prompt: prompt || "high quality, detailed",
+    steps: d.steps ?? 24, cfg: d.cfg ?? 6, breite: d.breite ?? 1024, hoehe: d.hoehe ?? 1024,
+    modell: d.modell ?? modelle.checkpoints[0], sampler: d.sampler ?? "euler", denoise: 0.55,
+  });
 }
 
 /* ---------- Config-Portabilität (Prompts + eigene Workflows) ---------- */
