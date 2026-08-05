@@ -288,6 +288,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "aimax", label: "RED MAX", icon: "🟥" },
       { tab: "aiauto", label: "Autonomie", icon: "⚙️" },
       { tab: "aiwerkzeuge", label: "Denk-Werkzeuge", icon: "🎲" },
+      { tab: "mediastudio", label: "Media Studio", icon: "🎬" },
       { tab: "toolcall", label: "RED Werkzeuge", icon: "🎛" },
       { tab: "redmax", label: "RED MAX", icon: "🟥" , versteckt: true },
       { tab: "council", label: "Übersicht", icon: "🤖" },
