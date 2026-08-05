@@ -3,7 +3,6 @@ import { monthMatrix, wochentagLabels } from "../../services/KalenderGridService
 import type { Feiertag } from "../../services/KalenderService";
 import { EventChip } from "../EventChip";
 
-
 interface MonthViewProps {
   db: DB;
   year: number;
@@ -16,56 +15,44 @@ interface MonthViewProps {
 
 export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick }: MonthViewProps) {
   const weeks = monthMatrix(year, month, events, holidays);
-  // 500er #322: Spalten folgen der Wochenstart-Einstellung (im Render lesen, nicht beim Import)
-  const WOCHENTAGE = wochentagLabels();
-
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
+  const weekdays = wochentagLabels();
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
-    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", background: "var(--panel-2)" }}>
-        {WOCHENTAGE.map((w) => (
-          <div key={w} style={{ padding: 6, textAlign: "center", fontSize: 12, fontWeight: 700, opacity: 0.7 }}>
-            {w}
+    <div className="calendar-month-scroll">
+      <div className="calendar-month-grid" role="grid" aria-label="Monatskalender">
+        <div className="calendar-month-weekdays" role="row">
+          {weekdays.map((weekday) => <span key={weekday} role="columnheader">{weekday}</span>)}
+        </div>
+        {weeks.map((week, weekIndex) => (
+          <div className="calendar-month-week" role="row" key={weekIndex}>
+            {week.map((cell) => (
+              <div
+                key={cell.date}
+                role="gridcell"
+                className={[
+                  "calendar-month-cell",
+                  !cell.inMonth ? "is-outside" : "",
+                  cell.isToday ? "is-today" : "",
+                  cell.isWeekend ? "is-weekend" : "",
+                ].filter(Boolean).join(" ")}
+              >
+                <button className="calendar-day-number" onClick={() => onDayClick(cell.date)} aria-label={`Termin am ${cell.date} erstellen`}>
+                  <span>{Number(cell.date.slice(8, 10))}</span>
+                  {cell.events.length > 0 && <em>{cell.events.length}</em>}
+                </button>
+                {cell.holidays.map((holiday) => <div className="calendar-holiday" key={holiday.id} title={holiday.title}>{holiday.title}</div>)}
+                <div className="calendar-cell-events">
+                  {cell.events.slice(0, 4).map((event) => (
+                    <EventChip key={`${event.id}-${event.date}`} event={event} color={categoryColor(event.catId)} compact onClick={() => onEventClick(event)} />
+                  ))}
+                  {cell.events.length > 4 && <button className="calendar-more-events" onClick={() => onDayClick(cell.date)}>+{cell.events.length - 4} weitere</button>}
+                </div>
+              </div>
+            ))}
           </div>
         ))}
       </div>
-      {weeks.map((week, wi) => (
-        <div key={wi} style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderTop: "1px solid #e5e4e7" }}>
-          {week.map((zelle) => (
-            <div
-              key={zelle.date}
-              onClick={() => onDayClick(zelle.date)}
-              style={{
-                minHeight: 84,
-                padding: 4,
-                cursor: "pointer",
-                opacity: zelle.inMonth ? 1 : 0.35,
-                background: zelle.isToday ? "var(--accent-a-10, rgba(56,189,248,0.12))" : zelle.isWeekend ? "var(--panel-2)" : "transparent",
-                borderRight: "1px solid #e5e4e7",
-                overflow: "hidden",
-              }}
-            >
-              <div style={{ fontSize: 12, fontWeight: zelle.isToday ? 800 : 500, marginBottom: 2 }}>
-                {+zelle.date.slice(8, 10)}
-              </div>
-              {zelle.holidays.map((h) => (
-                <div key={h.id} style={{ fontSize: 10, color: "#ef4444", marginBottom: 2 }} title={h.title}>
-                  🎌 {h.title}
-                </div>
-              ))}
-              {zelle.events.slice(0, 3).map((e) => (
-                <EventChip key={e.id} event={e} color={catColor(e.catId)} compact onClick={() => onEventClick(e)} />
-              ))}
-              {zelle.events.length > 3 && (
-                <div style={{ fontSize: 10, opacity: 0.6 }}>+{zelle.events.length - 3} weitere</div>
-              )}
-            </div>
-          ))}
-        </div>
-      ))}
     </div>
   );
 }

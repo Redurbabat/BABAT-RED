@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -25,6 +25,17 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
   const [quelle, setQuelle] = useState("");
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  // Unmount-Wächter: laufende Aufnahme stoppen, sonst bleibt das Mikrofon heiß.
+  useEffect(() => () => {
+    const r = recRef.current;
+    if (r && r.state !== "inactive") {
+      r.ondataavailable = null;
+      r.onstop = null; // kein verarbeite()/setState nach Unmount
+      r.stream.getTracks().forEach((t) => t.stop());
+      try { r.stop(); } catch { /* schon gestoppt */ }
+    }
+  }, []);
   const verbunden = !!sidecarConfig(db, "whisper").url;
   // 🌍 500er #413: Sprachwahl (auto/ku/de/tr), geräte-lokal gemerkt.
   const [sprache, setSprache] = useState(() => localStorage.getItem("redOs.whisperSprache") ?? "auto");
@@ -71,7 +82,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
-      <AuroraBackground accent="#f472b6" />
+      <AuroraBackground accent="#e0404d" />
       <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🎙 RED Audio-Notiz"
           untertitel="Sprechen oder Audio laden → Text → Notiz. Audio geht NUR an deinen eigenen Whisper-Server."
@@ -126,7 +137,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
               <div className="wow-card" style={{ padding: 14 }}>
                 <b style={{ fontSize: 12.5 }}>📝 Transkript ({quelle})</b>
                 <textarea rows={8} value={transkript} onChange={(e) => setTranskript(e.target.value)}
-                  style={{ width: "100%", marginTop: 8 }} />
+                  aria-label="Transkript" style={{ width: "100%", marginTop: 8 }} />
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <button className="wow-btn" onClick={speichern}>🧠 Als Notiz speichern</button>
                   <button className="wow-btn" onClick={() => { setTranskript(""); setQuelle(""); }}>Verwerfen</button>

@@ -17,6 +17,10 @@ export function Theorie({ onZurueck, onOpen }: { onZurueck: () => void; onOpen: 
             <div
               key={t.id}
               onClick={() => onOpen(t.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(t.id); } }}
+              aria-label={`Thema ${t.titel} öffnen`}
               style={{ cursor: "pointer", padding: 10, border: `1px solid ${done ? "#22c55e" : "var(--border-c)"}`, borderRadius: 8 }}
             >
               <strong>{t.ico} {t.titel}</strong> {done ? "✅" : "→"}

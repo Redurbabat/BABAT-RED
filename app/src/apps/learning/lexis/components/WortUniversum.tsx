@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { hash } from "../../../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../../database/schema";
+import { adaptiveCanvasDprForBrowser } from "../../../../settings/adaptiveExperience";
 
 /* 🪐 Wortuniversum (Vision 2.0, Säule 11): Beim Öffnen eines Wortes
  * steht es als Sonne im Zentrum; verwandte Wörter (Synonyme, Thema,
@@ -30,7 +31,7 @@ export function WortUniversum({ zentrum, orbit, onWaehle }: {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = adaptiveCanvasDprForBrowser(2);
     const w = canvas.clientWidth, h = 240;
     canvas.style.height = `${h}px`;
     canvas.width = Math.round(w * dpr);
@@ -134,7 +135,7 @@ export function WortUniversum({ zentrum, orbit, onWaehle }: {
         <span style={{ color: "#f59e0b" }}>Thema</span> ·{" "}
         <span style={{ color: "#94a3b8" }}>Wortart</span> — Klick fliegt zum Wort
       </div>
-      <canvas ref={canvasRef} style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 12, background: "rgba(8,12,24,0.45)" }} />
+      <canvas ref={canvasRef} role="img" aria-label="Wort-Universum: deine Wörter als Sterne" style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 12, background: "rgba(8,12,24,0.45)" }} />
     </div>
   );
 }

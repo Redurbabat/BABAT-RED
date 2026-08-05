@@ -1,3 +1,10 @@
+import { EL_THEMEN_NEU } from "./elektroThemenNeu";
+import { EL_THEMEN_W8 } from "./elektroThemenWelle8";
+import { EL_THEMEN_PRUEFUNG } from "./elektroThemenPruefung";
+import { EL_THEMEN_PRUEFUNG2 } from "./elektroThemenPruefung2";
+import { EL_THEMEN_PRUEFUNG3 } from "./elektroThemenPruefung3";
+import { EL_THEMEN_PRUEFUNG4 } from "./elektroThemenPruefung4";
+
 export interface ElUebung {
   frage: string;
   antworten: string[];
@@ -40,7 +47,7 @@ export interface ElSimComp {
   color: string;
 }
 
-export const EL_THEMEN: ElThema[] =
+const EL_THEMEN_BASIS: ElThema[] =
 [
   {
     id:"strom", ico:"⚡", titel:"Elektrischer Strom", farbe:"#f59e0b",
@@ -102,7 +109,7 @@ export const EL_THEMEN: ElThema[] =
     id:"drehstrom", ico:"🔄", titel:"Drehstrom (3-Phasen)", farbe:"#d946ef",
     erkl:"Drehstrom besteht aus drei Wechselspannungen, die um je 120° phasenverschoben sind. In der Schweiz: 3 × 230 V (Strangspannung), 400 V zwischen den Phasen (verkettete Spannung).",
     formeln:["U_verkettet = U_strang × √3", "U_verkettet = 230 × 1.732 ≈ 400 V", "P_3ph = √3 × U_L × I_L × cosφ"],
-    bsp:"Drehstrommotor 400 V, 10 A, cosφ=0.8: P = 1.732 × 400 × 10 × 0.8 = 5545 W ≈ 5.5 kW.",
+    bsp:"Drehstrommotor 400 V, 10 A, cosφ=0.8: P = 1.732 × 400 × 10 × 0.8 ≈ 5542 W ≈ 5.5 kW.",
     fakten:["L1, L2, L3: die drei Phasen (früher R, S, T)","N: Neutralleiter, PE: Schutzleiter","Schaltungen: Stern (Y) und Dreieck (Δ)","Grosse Motoren, Herde, Durchlauferhitzer"],
     uebung:{frage:"Welche verkettete Spannung ergibt sich aus 3 × 230 V Drehstrom?", antworten:["230 V","460 V","400 V","690 V"], richtig:2, erkl:"U_L = U_str × √3 = 230 × 1.732 ≈ 400 V"}
   },
@@ -111,14 +118,14 @@ export const EL_THEMEN: ElThema[] =
     erkl:"Der Fehlerstrom-Schutzschalter (FI/RCD) schützt Personen vor gefährlichem Stromschlag. Er misst die Differenz zwischen hin- und rückfliessendem Strom und schaltet bei Abweichung sofort ab.",
     formeln:["I_Diff = I_hin - I_rück", "Auslösung bei: I_Diff ≥ I_Nenn (z.B. 30 mA)", "Abschaltzeit: < 0.2 s bei 30 mA"],
     bsp:"Im Fehlerstrom-Schutzschalter 30 mA: Fliesst 30 mA oder mehr durch einen Fehler zur Erde, löst er in < 0.2 Sekunden aus.",
-    fakten:["Typ A: für Wechsel- und pulsierende Gleichfehlerströme","Typ B: auch für glatte Gleichfehlerströme (Frequenzumrichter)","30 mA: Personenschutz (Badezimmer, Aussenbereich)","100/300/500 mA: Brandschutz","Monatlich Prüftaste betätigen!"],
+    fakten:["Typ A: für Wechsel- und pulsierende Gleichfehlerströme","Typ B: auch für glatte Gleichfehlerströme (Frequenzumrichter)","30 mA: Personenschutz (Badezimmer, Aussenbereich)","100/300 mA: Brandschutz (erfordert I∆n ≤ 300 mA) · 500 mA: Anlagenschutz","Monatlich Prüftaste betätigen!"],
     uebung:{frage:"Bei welchem Fehlerstrom löst ein 30-mA-FI-Schutzschalter aus?", antworten:["300 mA","3 A","30 mA","100 mA"], richtig:2, erkl:"Der 30 mA FI löst aus, wenn die Stromdifferenz ≥ 30 mA ist."}
   },
   {
     id:"ls_schalter", ico:"⚡", titel:"Leitungsschutzschalter (LS)", farbe:"#dc2626",
     erkl:"Der Leitungsschutzschalter (LS/MCB) schützt Leitungen vor Überlast und Kurzschluss. Bei Überlast löst der Bimetalstreifen (thermisch) aus, bei Kurzschluss der Elektromagnet (magnetisch).",
     formeln:["Nennstrom: In (z.B. 16 A)","Auslösecharakteristik: B, C, D","B16: löst bei 3-5 × In sofort aus"],
-    bsp:"LS C16 schützt eine 2.5 mm² Leitung. Bei 80 A Kurzschluss (5 × 16 A) löst er sofort aus.",
+    bsp:"LS C16 schützt eine 2.5 mm² Leitung. Bei 160 A Kurzschluss (10 × 16 A) löst er sicher unverzögert aus — der C-Bereich liegt bei 5–10 × In.",
     fakten:["Typ B: Haushaltsgeräte, Beleuchtung","Typ C: Motoren, Transformatoren (höhere Anlaufströme)","Typ D: starke Motorlasten, Schweissgeräte","Nennspannung: 230/400 V, bis 63 A üblich","Kurzschlussschaltvermögen: mind. 6 kA nach NIN"],
     uebung:{frage:"Welcher LS-Typ eignet sich für normale Haushaltsgeräte?", antworten:["Typ D","Typ C","Typ B","Typ K"], richtig:2, erkl:"Typ B eignet sich für ohmsche Lasten wie Haushaltsgeräte und Beleuchtung."}
   },
@@ -126,13 +133,13 @@ export const EL_THEMEN: ElThema[] =
     id:"leitungen", ico:"🔌", titel:"Leitungen & Kabelquerschnitte", farbe:"#0891b2",
     erkl:"Der Kabelquerschnitt bestimmt, wie viel Strom eine Leitung führen darf. Ein zu kleiner Querschnitt führt zu Überhitzung und Brandgefahr.",
     formeln:["A = (2 × ρ × L × I) / ΔU_max", "Belastbarkeit: tabelliert nach NIN","Spannungsfall: ΔU = (2 × L × I × ρ) / A"],
-    bsp:"Für 2500 W Herd (230 V, ~11 A) braucht man min. 2.5 mm². Küchengeräte oft 2.5 mm², Herd 6 mm².",
-    fakten:["1.5 mm²: Beleuchtung (bis 16 A)","2.5 mm²: Steckdosen (bis 20 A)","4 mm²: Waschmaschine, Trockner","6 mm²: Herd, Durchlauferhitzer","10-16 mm²: Wärmepumpe, E-Auto-Ladung","Farben CH: braun/schwarz/grau = Phase, blau = Null, grün-gelb = PE"],
+    bsp:"Für 2500 W Herd (230 V, ~11 A) braucht man min. 2.5 mm². Küchengeräte oft 2.5 mm²; der CH-übliche Drehstrom-Herd (3×16 A) läuft ebenfalls mit 2.5 mm².",
+    fakten:["1.5 mm²: Beleuchtung (bis 16 A)","2.5 mm²: Steckdosen (bis 20 A)","4 mm²: Waschmaschine, Trockner","6 mm²: Durchlauferhitzer, hohe einphasige Lasten (Richtwert)","10-16 mm²: Wärmepumpe, E-Auto-Ladung","Farben CH: braun/schwarz/grau = Phase, blau = Null, grün-gelb = PE"],
     uebung:{frage:"Welcher Kabelquerschnitt ist für normale Steckdosen (16 A) in CH vorgeschrieben?", antworten:["1.5 mm²","4 mm²","2.5 mm²","6 mm²"], richtig:2, erkl:"Für Steckdosenkreise mit LS 16 A werden 2.5 mm² Querschnitt verwendet."}
   },
   {
     id:"spannungsfall", ico:"📉", titel:"Spannungsfall", farbe:"#7c3aed",
-    erkl:"Beim Transport von Strom über Leitungen entsteht ein Spannungsfall. Gemäss NIN darf dieser maximal 3% (Hausinstallation) bzw. 5% (Zuleitungen) betragen.",
+    erkl:"Beim Transport von Strom über Leitungen entsteht ein Spannungsfall. Als NIN-Empfehlung gelten maximal 3 % für Beleuchtung und 5 % für übrige Verbraucher (genaue Werte NIN prüfen).",
     formeln:["ΔU = (2 × L × I × ρ) / A", "ΔU% = ΔU / U_Nenn × 100", "ρ_Cu = 0.0172 Ω·mm²/m"],
     bsp:"50 m Kupferleitung, 2.5 mm², 16 A: ΔU = (2 × 50 × 16 × 0.0172) / 2.5 = 11 V (4.8% → zu viel!)",
     fakten:["3% max. für Haushaltsinstallation (NIN)","Bei LED-Beleuchtung besonders wichtig","Längere Leitungen = grösserer Spannungsfall","Lösung: grösserer Querschnitt oder kürzere Leitung","Einphasig: Faktor 2 (Hin- und Rückleiter)"],
@@ -151,7 +158,7 @@ export const EL_THEMEN: ElThema[] =
     erkl:"Die Niederspannungsinstallationsnorm (NIN) ist die Schweizer Norm für elektrische Installationen (entspricht IEC 60364). Sie regelt alle Anforderungen für sichere Elektroinstallationen.",
     formeln:["NIN = Niederspannungsinstallationsnorm","Basis: IEC 60364 + CH-Ergänzungen","Herausgeber: Electrosuisse"],
     bsp:"Vor Inbetriebnahme muss eine Installation geprüft werden: Sichtprüfung, Messungen (Isolationswiderstand, Schleifenimpedanz, RCD-Test) und Dokumentation.",
-    fakten:["Gültig für alle Installationen bis 1000 V AC","Ausgabe alle 4 Jahre aktualisiert","Aktuell: NIN 2020","NIV: Niederspannungs-Installationsverordnung (Gesetz)","Alle Installationsarbeiten: durch konzessionierte Betriebe","Abnahmeprüfung: Pflicht nach NIN!"],
+    fakten:["Gültig für alle Installationen bis 1000 V AC","Ausgabe alle 5 Jahre aktualisiert","Aktuelle Ausgabe: NIN 2025","NIV: Niederspannungs-Installationsverordnung (Gesetz)","Alle Installationsarbeiten: durch konzessionierte Betriebe","Abnahmeprüfung: Pflicht nach NIN!"],
     uebung:{frage:"Was ist die NIN?", antworten:["Nationale Installationsvorschrift","Niederspannungsinstallationsnorm","Netzinstallationsnorm","Niederspannungs-Inspektion Netz"], richtig:1, erkl:"NIN = Niederspannungsinstallationsnorm, die Schweizer Norm für Elektroinstallationen nach IEC 60364."}
   },
   {
@@ -175,6 +182,10 @@ export const EL_THEMEN: ElThema[] =
     uebung:{frage:"Mit welchem Schema führst du die Verdrahtung einer Steuerung aus?", antworten:["Prinzipschema","Stromlaufschema","Wirkschaltschema","Flussdiagramm"], richtig:2, erkl:"Das Wirkschaltschema zeigt jedes Betriebsmittel zusammenhängend mit allen Verbindungen — ideal fürs Verdrahten. Die Funktion liest man dagegen im Stromlaufschema."}
   },
 ];
+
+/* Inhalts-Welle L4: neue Themen (Motoren/Erdung/Messen) aus eigener Datei
+ * (REGEL 33) — elektroThemenNeu importiert von hier NUR Typen, kein Zyklus. */
+export const EL_THEMEN: ElThema[] = [...EL_THEMEN_BASIS, ...EL_THEMEN_NEU, ...EL_THEMEN_W8, ...EL_THEMEN_PRUEFUNG, ...EL_THEMEN_PRUEFUNG2, ...EL_THEMEN_PRUEFUNG3, ...EL_THEMEN_PRUEFUNG4];
 
 export const EL_WERKZEUGE: ElWerkzeug[] =
 [
@@ -210,6 +221,31 @@ export const EL_WERKZEUGE: ElWerkzeug[] =
    beschr:"Erkennt elektrische Leitungen, Wasserleitungen und Armierungseisen in Wänden und Decken vor dem Bohren.",
    anwendung:"Vor Bohr- und Stemmarbeiten zur Leitungsortung",
    sicherheit:["Immer vor Wanddurchbrüchen verwenden","Mehrere Richtungen scannen","Kein 100% sicheres Gerät — zusätzlich Vorsicht","Metallarmierungen können Signal verfälschen"]},
+  /* ===== Inhalts-Welle L10 (2026-07-19): 6 weitere Werkzeuge ===== */
+  {id:"duspol",ico:"⚡",name:"Zweipoliger Spannungsprüfer (Duspol)",typ:"Messgerät",
+   beschr:"DAS Gerät zum normgerechten Feststellen der Spannungsfreiheit: misst zwischen zwei Punkten mit Lastzuschaltung — im Gegensatz zum berührungslosen Prüfstift zuverlässig.",
+   anwendung:"Spannungsfreiheit feststellen (Sicherheitsregel 3), Spannungsart/Höhe prüfen, Drehfeld-Anzeige",
+   sicherheit:["Vor UND nach der Prüfung an bekannter Quelle testen","An allen Polen/Leitern prüfen","Nur Geräte mit passender Messkategorie (CAT III/IV)","Der berührungslose Stift ist KEIN Ersatz"]},
+  {id:"stromzange",ico:"🗜",name:"Stromzange (Zangenamperemeter)",typ:"Messgerät",
+   beschr:"Misst den Strom über das Magnetfeld um den Leiter — ohne den Stromkreis aufzutrennen. TRMS-Geräte messen auch verzerrte Ströme (Dimmer, FU) korrekt.",
+   anwendung:"Betriebsströme messen, Motoraufnahme prüfen, unsymmetrische Belastung finden",
+   sicherheit:["Immer nur EINEN Leiter umschliessen (L und N zusammen = 0 A)","Messbereich vor dem Ansetzen wählen","Auf Messkategorie achten","Bei DC-Zangen Nullabgleich durchführen"]},
+  {id:"installationstester",ico:"🧪",name:"Installationstester (NIN-Messgerät)",typ:"Messgerät",
+   beschr:"Kombigerät für die Abnahmeprüfung: Isolationsmessung (500 V DC), Niederohmmessung PE, Schleifen-/Netzimpedanz, RCD-Auslösestrom und -zeit — mit Protokollspeicher für den SiNa.",
+   anwendung:"Erstprüfung und periodische Kontrolle, Messprotokoll für den Sicherheitsnachweis",
+   sicherheit:["Vor Isolationsmessung Verbraucher/Elektronik trennen","Messungen nur durch instruierte Personen","Prüfablauf der NIN einhalten (Besichtigen→Erproben→Messen)","Messwerte immer protokollieren"]},
+  {id:"einziehband",ico:"🪱",name:"Einziehband & Zugfeder",typ:"Handwerkzeug",
+   beschr:"Glasfaser- oder Stahlband zum Einziehen von Drähten und Kabeln in Rohre — mit Führungskopf und Ösen für die Zugschlaufe.",
+   anwendung:"Drähte in Leerrohre einziehen, verstopfte Rohre sondieren",
+   sicherheit:["Gleitmittel statt Gewalt — Isolation nicht beschädigen","Zugschlaufe sauber wickeln (keine dicken Knoten)","Beim Rückzug Finger vom Rohrende fernhalten","Beschädigte Bänder (Splitter!) ersetzen"]},
+  {id:"seitenschneider",ico:"✂",name:"Seitenschneider & Kombizange (VDE)",typ:"Handwerkzeug",
+   beschr:"Isolierte Grundzangen des Elektrikers: Seitenschneider zum Kürzen von Drähten, Kombizange zum Greifen, Biegen und Schneiden — beide VDE-geprüft bis 1000 V.",
+   anwendung:"Drähte ablängen, Ösen biegen, Drahtenden fassen",
+   sicherheit:["Nur VDE-isolierte Zangen an elektrischen Anlagen","Nicht für harten Stahldraht (Schneiden leiden)","Abgeschnittene Enden fliegen — Schutzbrille","Beschädigte Isolation = Zange ersetzen"]},
+  {id:"drehmoment",ico:"🎯",name:"Drehmomentschraubendreher",typ:"Handwerkzeug",
+   beschr:"Zieht Klemmen mit definiertem Moment an — zu locker heisst Übergangswiderstand und Brandgefahr, zu fest beschädigt Klemme und Leiter.",
+   anwendung:"Verteiler-Klemmen, Reihenklemmen, Geräteanschlüsse nach Herstellerangabe anziehen",
+   sicherheit:["Moment nach Herstellerangabe einstellen","Regelmässig kalibrieren lassen","Nach dem Klicken NICHT weiterziehen","Lose Klemmen sind eine Hauptbrandursache"]},
 ];
 
 export const EL_VORSCHRIFTEN: ElVorschrift[] =
@@ -217,13 +253,13 @@ export const EL_VORSCHRIFTEN: ElVorschrift[] =
   {id:"nin_pruefung",kat:"NIN",titel:"Abnahmeprüfung nach NIN",
    inhalt:"Nach Fertigstellung einer Installation muss eine vollständige Abnahmeprüfung durchgeführt werden. Diese umfasst: Sichtprüfung (Vollständigkeit, Kennzeichnung), Messung des Isolationswiderstands (≥1 MΩ), Erdungsmessung, Schleifenimpedanzmessung, FI-Test (Auslösestrom, Auslösezeit), Prüfung der Schutzleiterverbindungen und Dokumentation."},
   {id:"nin_fi",kat:"NIN",titel:"FI-Schutzschalter Pflicht",
-   inhalt:"Gemäss NIN 4.4.1 (NIV Art. 6) sind FI-Schutzschalter 30 mA Pflicht in: Badezimmer, Aussenbereich, Garagen, Baustellen, temporären Installationen, Steckdosenstromkreisen in Wohn- und Schlafräumen (seit NIN 2020). Empfehlung: 30 mA für alle Steckdosenstromkreise."},
+   inhalt:"Gemäss NIN Kapitel 4.1 (Zusatzschutz) sind FI-Schutzschalter 30 mA Pflicht in: Badezimmer, Aussenbereich, Garagen, Baustellen, temporären Installationen und für Steckdosenstromkreise bis 32 A (generell seit NIN 2010). Empfehlung: 30 mA für alle Steckdosenstromkreise."},
   {id:"nin_querschnitt",kat:"NIN",titel:"Mindestquerschnitte",
-   inhalt:"NIN 5.2.4 legt Mindestquerschnitte fest: Beleuchtung min. 1.5 mm², Steckdosen min. 2.5 mm² (bei LS 16 A), Herd/Backofen min. 4-6 mm², Boiler min. 2.5-4 mm² je nach Leistung. Zuleitungen zum Unterverteiler: nach berechnetem Strom."},
+   inhalt:"NIN 5.2.4 legt Mindestquerschnitte fest: Beleuchtung min. 1.5 mm², Steckdosen min. 2.5 mm² (bei LS 16 A), Herd CH-üblich dreiphasig (3×400 V, 16 A) mit 2.5 mm² — grössere Querschnitte nur bei höherem Bemessungsstrom; Boiler 1.5–2.5 mm² je nach Leistung (Richtwerte, Verlegeart beachten). Zuleitungen zum Unterverteiler: nach berechnetem Strom."},
   {id:"nin_beschriftung",kat:"NIN",titel:"Beschriftung & Dokumentation",
-   inhalt:"NIN 5.1.3: Stromkreise in Verteilungen müssen eindeutig beschriftet sein. Bestehende Schemas müssen aktuell gehalten werden. Prüfberichte aufbewahren (mind. Lebensdauer der Anlage). Revisionsschema muss bei der Anlage vorhanden sein."},
-  {id:"niv_konzession",kat:"NIV",titel:"Konzessionspflicht (NIV Art. 14)",
-   inhalt:"Elektrische Installationen dürfen nur von konzessionierten Betrieben oder Personen (Installationskontroleur) ausgeführt werden. Privatpersonen dürfen: Leuchtmittel wechseln, Sicherungen ersetzen, Geräte anschliessen (mit Schutzkontaktstecker). Alles andere benötigt eine Konzession."},
+   inhalt:"NIN 5.1.4 (Kennzeichnung): Stromkreise in Verteilungen müssen eindeutig beschriftet sein. Bestehende Schemas müssen aktuell gehalten werden. Prüfberichte aufbewahren (mind. Lebensdauer der Anlage). Revisionsschema muss bei der Anlage vorhanden sein."},
+  {id:"niv_konzession",kat:"NIV",titel:"Bewilligungspflicht (NIV Art. 6)",
+   inhalt:"Elektrische Installationen dürfen nur von Betrieben oder Personen mit Installationsbewilligung ausgeführt werden. Privatpersonen dürfen: Leuchtmittel wechseln, Sicherungen ersetzen, Geräte anschliessen (mit Schutzkontaktstecker). Alles andere benötigt eine Konzession."},
   {id:"niv_meldepflicht",kat:"NIV",titel:"Meldepflicht neuer Installationen",
    inhalt:"Neue oder wesentlich veränderte Installationen müssen dem zuständigen Netzbetreiber gemeldet und von einem Sicherheitsinspektorat geprüft werden. Nach bestandener Prüfung: Sicherheitsnachweis ausstellen."},
   {id:"ipschutz",kat:"IP-Schutz",titel:"IP-Schutzgrade nach IEC 60529",
@@ -232,6 +268,21 @@ export const EL_VORSCHRIFTEN: ElVorschrift[] =
    inhalt:"Einphasig: Phase=braun, Null=blau, PE=grün-gelb. Dreiphasig: L1=braun, L2=schwarz, L3=grau, N=blau, PE=grün-gelb. Alte Installation (vor ~2003): Phase=rot oder schwarz, Null=blau oder grau, Schutzleiter=grün-gelb. Achtung: Bei Umbauarbeiten immer Phasenprüfer verwenden!"},
   {id:"sicherheitsabstand",kat:"Sicherheit",titel:"5 Sicherheitsregeln",
    inhalt:"1. Freischalten: Spannungsversorgung abschalten. 2. Gegen Wiedereinschalten sichern: Schloss/Schild 'Nicht einschalten'. 3. Spannungsfreiheit feststellen: mit Spannungsprüfer an allen Polen. 4. Erden und kurzschliessen (bei Mittelspannung). 5. Benachbarte, unter Spannung stehende Teile abdecken oder absperren. Diese Regeln retten Leben!"},
+  /* ===== Inhalts-Welle L10 (2026-07-19): 7 weitere Vorschriften ===== */
+  {id:"nin_bad_zonen",kat:"NIN",titel:"Badezimmer-Zonen 0/1/2",
+   inhalt:"Räume mit Badewanne/Dusche sind in Zonen geteilt: Zone 0 = Innenraum der Wanne/Dusche (nur SELV 12 V AC, min. IPX7). Zone 1 = über der Wanne bis 2.25 m (fest angeschlossene Verbraucher, min. IPX4). Zone 2 = 60 cm um Zone 1 (min. IPX4, Steckdosen nur mit besonderen Bedingungen). Alle Stromkreise im Bad: RCD 30 mA. Details und Ausnahmen: NIN 7.01 prüfen."},
+  {id:"arbeiten_unter_spannung",kat:"Sicherheit",titel:"Arbeiten unter Spannung (AuS)",
+   inhalt:"Arbeiten an unter Spannung stehenden Teilen ist grundsätzlich VERBOTEN. Ausnahmen nur mit spezieller AuS-Ausbildung, geeigneter PSA (isolierende Handschuhe, Gesichtsschutz, isoliertes Werkzeug), zweiter Person und dokumentiertem Auftrag. Für Lernende gilt: NIE unter Spannung arbeiten — immer die 5 Sicherheitsregeln anwenden."},
+  {id:"baustellen_rcd",kat:"Sicherheit",titel:"Baustellen-Installationen",
+   inhalt:"Baustellen sind rau und feucht — deshalb: Speisung über Baustromverteiler mit RCD 30 mA für Steckdosenstromkreise, robuste Gummischlauchleitungen (z. B. H07RN-F), Steckvorrichtungen min. IP44, Leitungen gegen mechanische Beschädigung schützen (aufhängen statt am Boden), regelmässige Sichtkontrolle der Betriebsmittel."},
+  {id:"nin_spannungsfall",kat:"NIN",titel:"Spannungsfall in der Installation",
+   inhalt:"Zwischen Hausanschluss und Verbraucher soll der Spannungsfall klein bleiben — als Richtwert gelten wenige Prozent (Beleuchtung strenger als übrige Verbraucher; genaue Grenzen NIN prüfen). Zu langer/zu dünner Draht bedeutet: Lampen dunkler, Motoren schwächer, Leitung wird warm. Abhilfe: grösserer Querschnitt oder kürzerer Leitungsweg — vor grossen Distanzen immer rechnen (u = 2·L·I·ρ/A bei Einphasen-Wechselstrom)."},
+  {id:"spd_pflicht",kat:"NIN",titel:"Überspannungsschutz (SPD)",
+   inhalt:"Überspannungsableiter schützen Installation und Geräte vor Blitz- und Schalt-Überspannungen. Gestaffeltes Konzept: Typ 1 (Blitzstrom) am Gebäudeeintritt, Typ 2 in der Verteilung, Typ 3 als Feinschutz an empfindlichen Geräten. Bei Neubauten und relevanten Umbauten ist SPD nach NIN in vielen Fällen gefordert (Ausführung/Beurteilung: NIN und Blitzschutz-Vorgaben prüfen). Wichtig: kurze Anschlusslängen, korrekte Erdung."},
+  {id:"selektivitaet",kat:"Normen",titel:"Selektivität & Staffelung",
+   inhalt:"Bei einem Fehler soll NUR die nächstgelegene Schutzeinrichtung auslösen — nicht die Hauptsicherung des Hauses. Dafür werden Sicherungen/LS gestaffelt (Nennströme und Charakteristiken aufeinander abgestimmt). Fehlende Selektivität bedeutet: Ein Fehler in einer Steckdose legt das ganze Gebäude still. Bei RCDs: vorgeschaltete selektive Typen (S) verzögern, damit der nachgeschaltete 30-mA-RCD zuerst fällt."},
+  {id:"niv_periodisch",kat:"NIV",titel:"Periodische Kontrolle",
+   inhalt:"Elektrische Installationen müssen periodisch kontrolliert werden — die Frist hängt von der Nutzung ab (Wohnbauten deutlich länger als Gewerbe, Baustellen und Spezialräume kürzer; Fristen gemäss NIV/Netzbetreiber, Aufforderung kommt vom Netzbetreiber). Nach der Kontrolle: Mängel fristgerecht beheben und Sicherheitsnachweis (SiNa) einreichen. Eigentümer sind für den sicheren Zustand ihrer Installation verantwortlich."},
 ];
 
 /* ===== Zusätzliche Übungsfragen pro Thema (R3) =====
@@ -284,7 +335,7 @@ export const EL_EXTRA_UEBUNGEN: Record<string, ElUebung[]> =
     {frage:"Welcher Querschnitt ist für Beleuchtungsstromkreise üblich?", antworten:["1.5 mm²","2.5 mm²","6 mm²","10 mm²"], richtig:0, erkl:"Beleuchtung: min. 1.5 mm². Steckdosen: 2.5 mm² (bei LS 16 A)."},
   ],
   spannungsfall: [
-    {frage:"Wie gross darf der Spannungsfall in der Hausinstallation nach NIN maximal sein?", antworten:["3 %","5 %","10 %","1 %"], richtig:0, erkl:"Max. 3 % in der Hausinstallation, 5 % für Zuleitungen."},
+    {frage:"Wie gross darf der Spannungsfall in der Hausinstallation nach NIN maximal sein?", antworten:["3 %","5 %","10 %","1 %"], richtig:0, erkl:"Empfehlung der NIN: max. 3 % für Beleuchtung, 5 % für übrige Verbraucher."},
     {frage:"Wie lässt sich ein zu grosser Spannungsfall beheben?", antworten:["Grösserer Leiterquerschnitt","Längere Leitung","Kleinere Spannung","Dünnerer Draht"], richtig:0, erkl:"ΔU = (2×L×I×ρ)/A — grösserer Querschnitt A senkt den Spannungsfall."},
   ],
   schutzklassen: [
@@ -293,7 +344,7 @@ export const EL_EXTRA_UEBUNGEN: Record<string, ElUebung[]> =
   ],
   nin_normen: [
     {frage:"Wofür steht NIV?", antworten:["Niederspannungs-Installationsverordnung","Nationale Installationsvorschrift","Netz-Inspektionsverfahren","Norm für Industrieverteilungen"], richtig:0, erkl:"Die NIV ist die Verordnung (Gesetz); die NIN ist die technische Norm dazu."},
-    {frage:"In welchem Rhythmus wird die NIN aktualisiert?", antworten:["Jährlich","Alle 4 Jahre","Alle 10 Jahre","Gar nicht"], richtig:1, erkl:"Die NIN erscheint alle 4 Jahre neu (z. B. NIN 2020)."},
+    {frage:"In welchem Rhythmus wird die NIN aktualisiert?", antworten:["Jährlich","Alle 5 Jahre","Alle 10 Jahre","Gar nicht"], richtig:1, erkl:"Die NIN erscheint alle 5 Jahre neu (z. B. NIN 2020, NIN 2025)."},
   ],
 };
 

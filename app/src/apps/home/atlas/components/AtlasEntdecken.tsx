@@ -82,7 +82,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
           {pfad.kontinente.map((k) => (
             <div key={k.kontinent} className="atlas-lernpfad-zeile">
               <span className="atlas-lernpfad-name" title={diplomTitel(k.prozent)}>{diplomMedaille(k.prozent)} {k.kontinent}</span>
-              <span className="atlas-lernpfad-bar"><i style={{ width: `${k.prozent}%` }} /></span>
+              <span className="atlas-lernpfad-bar" role="progressbar" aria-valuenow={Math.round(k.prozent)} aria-valuemin={0} aria-valuemax={100} aria-label="Lernpfad-Fortschritt"><i style={{ width: `${k.prozent}%` }} /></span>
               <span className="atlas-lernpfad-wert">{k.gelernt}/{k.gesamt}</span>
             </div>
           ))}
@@ -118,7 +118,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
             {favLaender.map((l) => l && (
               <span key={l.iso3} className="atlas-wunsch-chip">
                 <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
-                <button className="atlas-wunsch-x" onClick={() => { update(toggleWeltFavorit(l.iso3)); showToast(`${l.name} aus Favoriten entfernt`); }} aria-label="Aus Favoriten entfernen">✕</button>
+                <button className="atlas-wunsch-x" onClick={() => { update(toggleWeltFavorit(l.iso3)); showToast(`${l.name} aus Favoriten entfernt`); }} aria-label="Aus Favoriten entfernen" title="Aus Favoriten entfernen">✕</button>
               </span>
             ))}
           </div>
@@ -134,7 +134,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
             {wunschLaender.map((l) => l && (
               <span key={l.iso3} className="atlas-wunsch-chip">
                 <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
-                <button className="atlas-wunsch-x" onClick={() => { update(toggleWunsch(l.iso3)); showToast(`${l.name} von der Wunschliste entfernt`); }} aria-label="Entfernen">✕</button>
+                <button className="atlas-wunsch-x" onClick={() => { update(toggleWunsch(l.iso3)); showToast(`${l.name} von der Wunschliste entfernt`); }} aria-label="Entfernen" title="Entfernen">✕</button>
               </span>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SignaturArt } from "../../app/redOsSpaces";
+import { adaptiveCanvasDprForBrowser } from "../../settings/adaptiveExperience";
 
 /* ============================================================
  * ✨ Space-Signatur — jeder Space bekommt seine eigene visuelle
@@ -61,7 +62,7 @@ export function SpaceSignatur({ art, akzent }: { art: SignaturArt; akzent: strin
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);

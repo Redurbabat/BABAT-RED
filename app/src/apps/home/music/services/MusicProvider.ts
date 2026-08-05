@@ -38,7 +38,7 @@ export interface MusicProvider {
   nowPlaying(db: DB): Promise<NowPlaying>;
 }
 
-/* ---- Konfiguration aus Vercel-Env-Vars (VITE_-Präfix), NIE aus der DB ----
+/* ---- Konfiguration aus Cloudflare-Build-Variablen (VITE_-Präfix), NIE aus der DB ----
  * API-Keys/Client-IDs kommen ausschließlich aus der Build-/Deploy-Umgebung.
  * Fehlen sie, meldet der Provider ehrlich „nicht konfiguriert". */
 export const musicEnv = {

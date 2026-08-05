@@ -56,6 +56,29 @@ export function baueJournalStatistik(db: DB): JournalStatistik {
   };
 }
 
+/* — Equity-Kurve — */
+
+export interface EquityPunkt {
+  datum: string;   // Ausstiegsdatum des Trades
+  symbol: string;
+  pnl: number;     // P&L dieses Trades
+  equity: number;  // kumulierte P&L-Summe bis hierhin
+}
+
+/** Kumulierte P&L geschlossener Trades, nach Ausstiegsdatum aufsteigend.
+ * Achtung: die Trade-Liste ist unshift-neueste-zuerst — hier wird bewusst
+ * neu sortiert; offene Trades (ausstieg === null) zählen nicht. */
+export function equityVerlauf(db: DB): EquityPunkt[] {
+  const geschlossen = leseTrades(db)
+    .filter((t) => t.ausstieg !== null)
+    .sort((a, b) => (a.datumAusstieg || a.datum).localeCompare(b.datumAusstieg || b.datum));
+  let summe = 0;
+  return geschlossen.map((t) => {
+    summe += tradePnl(t) ?? 0;
+    return { datum: t.datumAusstieg || t.datum, symbol: t.symbol, pnl: tradePnl(t) ?? 0, equity: summe };
+  });
+}
+
 /* — Mutatoren — */
 
 export function fuegeTradeHinzu(t: Omit<TradeEintrag, "id">) {

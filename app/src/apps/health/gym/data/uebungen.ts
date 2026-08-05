@@ -1,6 +1,6 @@
 /* ============================================================
  * 🏋️ RED Gym — Übungskatalog (Nachtschicht Block 5).
- * 30 Übungen (14 Grundübungen + 16 Ausbau Phase 3), je: Muskelgruppen, 4 Technik-Schritte, 3 typische
+ * 107 Übungen (100 AuraGym + 7 Core) (14 Grundübungen + 16 Ausbau Phase 3), je: Muskelgruppen, 4 Technik-Schritte, 3 typische
  * Fehler, 1 Profi-Tipp. Inhalte vor Show — bewusst ohne 3D (Annahme:
  * eisen-3d-gym.jsx existiert nicht im Repo; R3F = Tag-Session-Entscheid).
  * ============================================================ */
@@ -10,13 +10,26 @@ export interface GymUebung {
   name: string;
   emoji: string;
   muskeln: string[];
-  equipment: "Langhantel" | "Kurzhantel" | "Körpergewicht" | "Maschine/Kabel";
-  schritte: [string, string, string, string];
-  fehler: [string, string, string];
+  equipment: GymEquipment;
+  schritte: string[];
+  fehler: string[];
   tipp: string;
+  beschreibung?: string;
+  englischerName?: string;
+  gruppe?: MuscleGroup;
+  level?: GymLevel;
+  kalorien10Min?: number;
+  sekundarMuskeln?: string[];
+  hinweise?: string[];
+  animationType?: GymAnimation;
+  quelle?: "red-core" | "auragym";
 }
 
-export const GYM_UEBUNGEN: GymUebung[] = [
+export type GymEquipment = "Langhantel" | "Kurzhantel" | "Körpergewicht" | "Maschine/Kabel" | "Kettlebell" | "Bänder";
+export type GymLevel = "Anfänger" | "Mittel" | "Fortgeschritten";
+export type GymAnimation = Exercise["animationType"];
+
+const CORE_UEBUNGEN: GymUebung[] = [
   {
     id: "kniebeuge", name: "Kniebeuge (Squat)", emoji: "🦵", equipment: "Langhantel",
     muskeln: ["Quadrizeps", "Gesäß", "Rumpf"],
@@ -461,6 +474,164 @@ export const GYM_UEBUNGEN: GymUebung[] = [
     fehler: ["Zu tief ohne Kontrolle", "Knie fallen nach innen", "Schmerz ignorieren"],
     tipp: "Nur schmerzfreie Bewegungsweite nutzen und zunächst an einer Stütze lernen.",
   },
+  /* ===== Welle G2 (2026-07-26): Übungen für Redurs 5-Tage-Rotation.
+   * butterfly/beinstrecker kommen NICHT hierhin — Aura hat sie schon (ch5/le3),
+   * sie bekommen stabile IDs über AURA_ID_ALIASES (kein gespaltener Verlauf). */
+  {
+    id: "ueberkopf_trizeps", name: "Überkopf-Trizepsstrecken", emoji: "💪", equipment: "Maschine/Kabel",
+    englischerName: "Overhead Triceps Extension", level: "Mittel", gruppe: "arms", animationType: "press",
+    muskeln: ["Trizeps"],
+    schritte: [
+      "Mit dem Rücken zum Kabelturm stehen, Seil über Kopf greifen.",
+      "Ellbogen neben den Ohren fixieren, Rumpf fest, leichte Schrittstellung.",
+      "Unterarme nach vorn-oben strecken, nur der Ellbogen bewegt sich.",
+      "Langsam hinter den Kopf zurückführen, Dehnung im Trizeps spüren.",
+    ],
+    fehler: ["Ellbogen wandern nach außen", "Hohlkreuz beim Strecken", "Zu viel Gewicht — Schultern übernehmen"],
+    tipp: "Die Überkopf-Position trainiert den langen Trizepskopf — leichter als beim Pushdown starten.",
+  },
+  {
+    id: "brustgest_rudern", name: "Brustgestütztes Rudern", emoji: "🚣", equipment: "Maschine/Kabel",
+    englischerName: "Chest Supported Row", level: "Anfänger", gruppe: "back", animationType: "pull",
+    muskeln: ["mittlerer Rücken", "Latissimus", "hintere Schulter", "Bizeps"],
+    schritte: [
+      "Brust fest aufs Polster der Schrägbank oder Maschine legen.",
+      "Griffe fassen, Schulterblätter aktiv nach hinten-unten setzen.",
+      "Ellbogen nah am Körper Richtung Hüfte ziehen, Brust bleibt am Polster.",
+      "Arme kontrolliert strecken, ohne die Schultern nach vorn fallen zu lassen.",
+    ],
+    fehler: ["Brust hebt beim Ziehen vom Polster ab", "Schwung aus dem Oberkörper", "Nur Arme statt Rücken ziehen"],
+    tipp: "Das Polster nimmt den unteren Rücken raus — ideal nach schwerem Kreuzheben oder bei langer Baustellen-Woche.",
+  },
+];
+
+export const AURA_ID_ALIASES: Record<string, string> = {
+  // Welle G2: stabile IDs für Redurs Rotations-Pläne
+  ch5: "butterfly",
+  le3: "beinstrecker",
+  ch1: "bankdruecken",
+  ch2: "schraegbank",
+  ch6: "liegestuetz",
+  ch11: "dips",
+  ba1: "kreuzheben",
+  ba2: "klimmzug",
+  ba3: "latzug",
+  ba4: "rudern_lh",
+  ba7: "kabelrudern",
+  ba8: "facepull",
+  ba9: "hyperextension",
+  ba12: "shrugs",
+  le1: "kniebeuge",
+  le2: "beinpresse",
+  le4: "beincurl",
+  le5: "rdl",
+  le6: "ausfallschritt",
+  le7: "bulgarian",
+  le8: "goblet",
+  le9: "wadenheben",
+  le15: "huftheben",
+  sh1: "schulterdruecken",
+  sh3: "seitheben",
+  sh4: "frontheben",
+  sh5: "reverse_fly",
+  ar2: "bizepscurl",
+  ar3: "hammercurl",
+  ar4: "preacher_curl",
+  ar5: "concentration_curl",
+  ar8: "trizepsdruecken",
+  co3: "plank",
+  co6: "ab_rollout",
+  co8: "seitplank",
+  fu2: "kbswing",
+  fu3: "burpees",
+};
+
+const GRUPPEN_MUSKEL: Record<MuscleGroup, string> = {
+  chest: "Brust",
+  back: "Rücken",
+  legs: "Beine",
+  shoulders: "Schultern",
+  arms: "Arme",
+  core: "Core",
+  fullbody: "Ganzkörper",
+};
+
+const GRUPPEN_EMOJI: Record<MuscleGroup, string> = {
+  chest: "◆",
+  back: "◇",
+  legs: "△",
+  shoulders: "◈",
+  arms: "○",
+  core: "◎",
+  fullbody: "✦",
+};
+
+const EQUIPMENT_LABELS: Record<Equipment, GymEquipment> = {
+  barbell: "Langhantel",
+  dumbbell: "Kurzhantel",
+  machine: "Maschine/Kabel",
+  cable: "Maschine/Kabel",
+  bodyweight: "Körpergewicht",
+  kettlebell: "Kettlebell",
+  bands: "Bänder",
+};
+
+const LEVEL_LABELS: Record<Exercise["difficulty"], GymLevel> = {
+  beginner: "Anfänger",
+  intermediate: "Mittel",
+  advanced: "Fortgeschritten",
+};
+
+const MUSKEL_UEBERSETZUNG: Record<string, string> = {
+  Triceps: "Trizeps",
+  Biceps: "Bizeps",
+  Shoulders: "Schultern",
+  "Front Delts": "vordere Schulter",
+  "Rear Delts": "hintere Schulter",
+  Glutes: "Gesäß",
+  Hamstrings: "Beinbeuger",
+  Quads: "Quadrizeps",
+  Calves: "Waden",
+  Forearms: "Unterarme",
+  Core: "Core",
+  Lats: "Latissimus",
+  Traps: "Trapez",
+  Chest: "Brust",
+  Abs: "Bauch",
+};
+
+function auraZuGym(exercise: Exercise): GymUebung {
+  const sekundaer = (exercise.secondaryMuscles ?? []).map((muscle) => MUSKEL_UEBERSETZUNG[muscle] ?? muscle);
+  return {
+    id: AURA_ID_ALIASES[exercise.id] ?? `aura-${exercise.id}`,
+    name: exercise.germanName,
+    englischerName: exercise.name,
+    emoji: GRUPPEN_EMOJI[exercise.muscleGroup],
+    gruppe: exercise.muscleGroup,
+    muskeln: Array.from(new Set([GRUPPEN_MUSKEL[exercise.muscleGroup], ...sekundaer])),
+    sekundarMuskeln: sekundaer,
+    equipment: EQUIPMENT_LABELS[exercise.equipment],
+    level: LEVEL_LABELS[exercise.difficulty],
+    kalorien10Min: exercise.caloriesBurned,
+    beschreibung: exercise.germanDescription,
+    schritte: exercise.germanSteps,
+    fehler: [],
+    hinweise: exercise.germanTips,
+    tipp: exercise.germanTips[0] ?? "Kontrolliert trainieren und die Technik vor dem Gewicht priorisieren.",
+    animationType: exercise.animationType,
+    quelle: "auragym",
+  };
+}
+
+const AURA_GYM_UEBUNGEN = AURA_EXERCISES.map(auraZuGym);
+const AURA_IDS = new Set(AURA_GYM_UEBUNGEN.map((exercise) => exercise.id));
+
+export const GYM_UEBUNGEN: GymUebung[] = [
+  ...AURA_GYM_UEBUNGEN,
+  ...CORE_UEBUNGEN.filter((exercise) => !AURA_IDS.has(exercise.id)).map((exercise) => ({
+    ...exercise,
+    quelle: "red-core" as const,
+  })),
 ];
 
 /** 1RM nach Epley: geschätztes Maximalgewicht für 1 Wiederholung. */
@@ -469,3 +640,5 @@ export function epley1RM(gewicht: number, wdh: number): number {
   if (wdh === 1) return gewicht;
   return Math.round(gewicht * (1 + wdh / 30) * 10) / 10;
 }
+import { EXERCISES as AURA_EXERCISES } from "./auraExercises";
+import type { Equipment, Exercise, MuscleGroup } from "./auraTypes";

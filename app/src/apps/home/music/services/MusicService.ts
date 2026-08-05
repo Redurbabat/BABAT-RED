@@ -1,5 +1,5 @@
 import type { DB, MusicState, MusicProviderId } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../../database/redOsState";
 import type { MusicProvider } from "./MusicProvider";
 import { spotifyProvider } from "./SpotifyProvider";
 import { youtubeProvider } from "./YouTubeProvider";

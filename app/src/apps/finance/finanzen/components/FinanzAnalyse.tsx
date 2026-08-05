@@ -3,6 +3,8 @@ import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate, iso } from "../../../../utils/date";
 import { kategorienAnalyse, monatsBericht, monatsTrend, verfuegbareMonate, toggleKategorieFix, fixVariabelSplit } from "../services/FinanzenService";
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { CHART_SERIEN, chartTooltip } from "../../../../components/standard/chartTheme";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
@@ -19,6 +21,9 @@ export function FinanzAnalyse() {
   const [monat, setMonat] = useState(monate.includes(aktuellerMonat) ? aktuellerMonat : monate[0] || aktuellerMonat);
 
   const analyse = kategorienAnalyse(eintraege, monat);
+  const donutTop = analyse.slice(0, 6).map((k) => ({ kat: k.kat, summe: k.summe }));
+  const donutRest = analyse.slice(6).reduce((s, k) => s + k.summe, 0);
+  const donutDaten = donutRest > 0 ? [...donutTop, { kat: "Rest", summe: Math.round(donutRest) }] : donutTop;
   const bericht = monatsBericht(eintraege, monat, analyse);
   const budget = db.finanzen.budget || 0;
   const fixKats = db.finanzen.kategorienFix || {};
@@ -39,13 +44,13 @@ export function FinanzAnalyse() {
             // verfuegbareMonate ist absteigend sortiert → „älter" = Index+1, „neuer" = Index−1
             return (
               <>
-                <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" data-e2e="monat-zurueck">←</button>
-                <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
+                <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" title="Vormonat" data-e2e="monat-zurueck">←</button>
+                <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }} aria-label="Monat">
                   {liste.map((m) => (
                     <option key={m} value={m}>{monatLabel(m)}</option>
                   ))}
                 </select>
-                <button onClick={() => geh(-1)} disabled={i <= 0} aria-label="Folgemonat" data-e2e="monat-vor">→</button>
+                <button onClick={() => geh(-1)} disabled={i <= 0} aria-label="Folgemonat" title="Folgemonat" data-e2e="monat-vor">→</button>
               </>
             );
           })()}
@@ -106,13 +111,24 @@ export function FinanzAnalyse() {
       {/* Kategorien-Balken */}
       {analyse.length ? (
         <div>
+          <div style={{ width: "100%", height: 210, marginBottom: 6 }} data-e2e="kategorien-donut">
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie data={donutDaten} dataKey="summe" nameKey="kat" cx="50%" cy="50%" innerRadius="55%" outerRadius="82%" paddingAngle={2} stroke="none">
+                  {donutDaten.map((d, i) => <Cell key={d.kat} fill={CHART_SERIEN[i % CHART_SERIEN.length]} />)}
+                </Pie>
+                <Tooltip {...chartTooltip} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
           {analyse.map((k) => (
             <div key={k.kat} style={{ marginBottom: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
                 <span>
                   <button
                     onClick={() => update(toggleKategorieFix(k.kat))}
-                    title={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"}
+                    title={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"} aria-label={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"}
                     style={{ border: "none", background: "none", cursor: "pointer", padding: 0, marginRight: 4, opacity: fixKats[k.kat] ? 1 : 0.3 }}
                   >📌</button>
                   {k.kat}

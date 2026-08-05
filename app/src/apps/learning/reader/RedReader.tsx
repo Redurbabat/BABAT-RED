@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
 import { ladeHerunter, liesDateiAlsArrayBuffer, liesDateiAlsText } from "../../../utils/portabel";
-import { epubZuText } from "../../../utils/epub";
+import { epubZuText, epubKapitel } from "../../../utils/epub";
 import { LESE_BIBLIOTHEK } from "./data/leseBibliothek";
 import { sprichAbsaetze, stummSchalten, ttsVerfuegbar } from "../lexis/services/AudioService";
 import {
@@ -12,7 +12,11 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
-import { verbucheGelesen, gelesenDieseWoche } from "./services/LeseStatService";
+import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche, leseVerlauf } from "./services/LeseStatService";
+import { textStatistik, leseStreakWochen } from "./services/LeseAnalyse";
+import { verbucheTagesWoerter, gelesenHeute } from "./services/LeseZiel";
+import { LeseTagesziel } from "./components/LeseTagesziel";
+import { leseZeit } from "../../brain/zweitgehirn/services/HybridSucheService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -33,6 +37,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
   const [markiereNeue, setMarkiereNeue] = useState(false); // 500er #134
   const [liest, setLiest] = useState(false); // 500er #133
   const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1">(""); // 500er #142
+  // 📚 500er #136: EPUB mit >5 Kapiteln → Kapitel-Auswahl statt Ganztext
+  const [kapitelListe, setKapitelListe] = useState<{ titel: string; text: string }[] | null>(null);
 
   useEffect(() => () => stummSchalten(), []); // Vorlesen beim Verlassen stoppen
 
@@ -82,6 +88,16 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
     return { gesamt: tokens.length, drin, prozent: Math.round((drin / tokens.length) * 100) };
   }, [text, bekanntSet]);
 
+  // 📝 Struktur-Kennzahlen (Länge/Satzbau) — unabhängig von der Vokabelkenntnis.
+  // Lesezeit kommt aus dem geteilten Brain-Helfer leseZeit() (keine eigene Formel).
+  const stat = useMemo(() => {
+    if (!text) return null;
+    return { ...textStatistik(text), lesezeitMin: leseZeit(text) };
+  }, [text]);
+
+  // 🔥 Lese-Streak in aufeinanderfolgenden Wochen (rein aus dem Verlauf abgeleitet).
+  const streakWochen = useMemo(() => leseStreakWochen(leseVerlauf()), [db]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // 500er #133: absatzweise vorlesen (Browser-TTS, Sprache folgt der Richtung)
   const vorlesen = () => {
     if (liest) { stummSchalten(); setLiest(false); return; }
@@ -97,7 +113,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="📖 RED Reader"
           untertitel={`Lesen + Klick-Wörterbuch (${richtung === "ku" ? "Kurdisch→Deutsch" : "Deutsch→Kurdisch"}) — ${lexikonBereit ? "Lexikon bereit" : "Lexikon lädt …"}`}
-          hilfe="Füge einen Text ein (oder lade eine .txt/.md-Datei), klicke ein Wort an und RED schlägt es im Basis-Lexikon nach. Mit einem Klick übernimmst du es als Vokabel in RED Lexis. Der Text bleibt nur auf diesem Gerät. EPUB ist bewusst nicht dabei (bräuchte eine Fremd-Bibliothek).">
+          hilfe="Füge einen Text ein (oder lade eine .txt/.md-Datei), klicke ein Wort an und RED schlägt es im Basis-Lexikon nach. Mit einem Klick übernimmst du es als Vokabel in RED Lexis. Der Text bleibt nur auf diesem Gerät. EPUB geht auch (nur Text, ohne Bilder/DRM) — bei mehr als 5 Kapiteln wählst du ein Kapitel.">
           <select value={richtung} onChange={(e) => setRichtung(e.target.value as LexikonRichtung)} aria-label="Richtung">
             <option value="ku">KU→DE</option>
             <option value="de">DE→KU</option>
@@ -112,8 +128,16 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 try {
                   if (/\.epub$/i.test(f.name)) {
                     // 📕 LX-074: EPUB ohne Fremdpaket (ZIP + DecompressionStream)
-                    speichereText(await epubZuText(await liesDateiAlsArrayBuffer(f)));
-                    showToast(`📕 „${f.name}" als Text geladen (ohne Bilder/Layout)`);
+                    const buf = await liesDateiAlsArrayBuffer(f);
+                    const kapitel = await epubKapitel(buf);
+                    if (kapitel.length > 5) {
+                      // 500er #136: Kapitel-Auswahl statt 200k-Ganztext
+                      setKapitelListe(kapitel);
+                      showToast(`📕 „${f.name}": ${kapitel.length} Kapitel — wähle eins.`);
+                    } else {
+                      speichereText(await epubZuText(buf));
+                      showToast(`📕 „${f.name}" als Text geladen (ohne Bilder/Layout)`);
+                    }
                   } else {
                     speichereText(await liesDateiAlsText(f));
                     showToast(`„${f.name}" geladen 📖`);
@@ -166,7 +190,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
                 update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
                 verbucheGelesen(text); // 500er #137: Wörter dieser Woche mitzählen (geräte-lokal)
-                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche`);
+                verbucheTagesWoerter(text); // 🎯 Tagesziel: Wörter auch dem heutigen Tag zubuchen
+                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche · 🎯 ${gelesenHeute()} heute`);
               }}>🕸 Gelesen</button>
           )}
           {/* 500er #133: absatzweise vorlesen (Sprache folgt der Richtung) */}
@@ -195,6 +220,51 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
 
+        {/* 📚 500er #136: Kapitel-Auswahl für größere EPUBs */}
+        {kapitelListe && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="epub-kapitel">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <b style={{ fontSize: 13 }}>📚 {kapitelListe.length} Kapitel — eins wählen</b>
+              <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setKapitelListe(null)} aria-label="Kapitel-Auswahl schließen">✕</button>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, maxHeight: 160, overflowY: "auto" }}>
+              {kapitelListe.map((k, i) => (
+                <button key={i} className="wow-chip" style={{ fontSize: 11.5 }}
+                  title={`${k.text.length.toLocaleString("de-CH")} Zeichen`}
+                  onClick={() => { speichereText(k.text); setKapitelListe(null); showToast(`📖 Kapitel geladen: ${k.titel}`); }}>
+                  {i + 1}. {k.titel}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 🎯 Lese-Tagesziel: heutiger Fortschritt gegen ein geräte-lokales Ziel */}
+        {(text || gelesenHeute() > 0) && <LeseTagesziel />}
+
+        {leseGesamt() > 0 && (() => {
+          const beste = besteLeseWoche();
+          return (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="lese-statistik">
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
+              {beste && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }}>🏅 Beste Woche: {beste.anzahl}</span>}
+              {streakWochen >= 2 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }} data-e2e="lese-streak">🔥 Lese-Streak: {streakWochen} Wochen</span>}
+            </div>
+          );
+        })()}
+
+        {/* 📝 Struktur-Kennzahlen des aktuellen Textes (Länge & Satzbau) */}
+        {stat && stat.woerter > 0 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="text-statistik">
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>📝 {stat.woerter.toLocaleString("de-CH")} Wörter</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>❑ {stat.saetze} {stat.saetze === 1 ? "Satz" : "Sätze"}</span>
+            {stat.absaetze > 1 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }}>¶ {stat.absaetze} Absätze</span>}
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(224,64,77,0.10)", border: "1px solid var(--border-c)" }} title="Durchschnittliche Wörter pro Satz — je höher, desto komplexer der Satzbau">Ø {stat.oeWpS} Wörter/Satz</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(143,165,174,0.12)", border: "1px solid var(--border-c)" }}>⏱ ~{stat.lesezeitMin} Min Lesezeit</span>
+          </div>
+        )}
+
         {quote && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">
             <span>📊 <b>{quote.prozent} %</b> bekannt ({quote.drin} von {quote.gesamt} Wörtern{lexikonBereit ? "" : " — Lexikon lädt noch, Quote steigt gleich"})</span>
@@ -213,7 +283,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         {!text ? (
-          <textarea rows={10} placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
+          <textarea rows={10} aria-label="Text zum Lesen einfügen" placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
             style={{ width: "100%" }}
             onChange={(e) => speichereText(e.target.value)} />
         ) : (

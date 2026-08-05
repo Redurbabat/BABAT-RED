@@ -4,6 +4,9 @@ import { computeHome } from "../home/services/HomeService";
 import { berechneLifeScore } from "../lifescore/services/LifeScoreService";
 import { ros } from "../../brain/wissen/services/WissenService";
 import { leseWelt } from "../atlas/services/WeltService";
+import { calcStreak } from "../../projects/gewohnheiten/services/GewohnheitenService";
+import { wasserStreak } from "../../health/gesundheit/services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../../health/gesundheit/services/GesundheitKonstanten";
 
 /* ============================================================
  * 🏆 RED Missionen — Gamification aus echten Daten.
@@ -91,12 +94,13 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
-  // Wasser-Ziel (2 l)
+  // Wasser-Ziel aus der gemeinsamen Health-Konstante.
   const wasserMl = (db.gesundheit?.wasser || []).filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
+  const wasserZielLiter = WASSER_ZIEL_ML / 1000;
   out.push({
-    id: "wasser", ico: "💧", titel: "2 Liter Wasser trinken",
-    detail: `${(wasserMl / 1000).toFixed(1)} l von 2 l`,
-    fortschritt: Math.min(2000, wasserMl), ziel: 2000, erfuellt: wasserMl >= 2000, xp: 20,
+    id: "wasser", ico: "💧", titel: `${wasserZielLiter} Liter Wasser trinken`,
+    detail: `${(wasserMl / 1000).toFixed(1)} l von ${wasserZielLiter} l`,
+    fortschritt: Math.min(WASSER_ZIEL_ML, wasserMl), ziel: WASSER_ZIEL_ML, erfuellt: wasserMl >= WASSER_ZIEL_ML, xp: 20,
   });
 
   // Heute eine Notiz schreiben
@@ -117,7 +121,75 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
-  return out.filter((m): m is Mission => m !== null).slice(0, 6);
+  // ===== 50-Features Welle 2: 10 neue bedingte Missionen (nur bei relevanten Daten) =====
+  const gsd = db.gesundheit;
+  const heuteHat = (arr: { date: string }[] | undefined) => (arr || []).some((x) => x.date === heute);
+
+  // 📓 Tagebuch-Eintrag heute (nur wer Tagebuch nutzt)
+  if ((db.tagebuch || []).length > 0) {
+    const heuteTb = heuteHat(db.tagebuch);
+    out.push({ id: "tagebuch", ico: "📓", titel: "Heute ins Tagebuch schreiben", detail: heuteTb ? "erledigt ✓" : "noch kein Eintrag heute", fortschritt: heuteTb ? 1 : 0, ziel: 1, erfuellt: heuteTb, xp: 25 });
+  }
+  // 🛒 Einkaufsliste abarbeiten
+  const einkaufOffen = (db.einkaufsliste || []).filter((e) => !e.done).length;
+  if ((db.einkaufsliste || []).length > 0) {
+    out.push({ id: "einkauf", ico: "🛒", titel: "Einkaufsliste abarbeiten", detail: einkaufOffen ? `${einkaufOffen} offen` : "alles erledigt", fortschritt: einkaufOffen === 0 ? 1 : 0, ziel: 1, erfuellt: einkaufOffen === 0, xp: 20 });
+  }
+  // 💊 Medikamente-Vorrat prüfen (kein Medikament unter 7 Tagen)
+  const medsKnapp = (gsd?.medikamente || []).filter((m) => m.proTag > 0 && Math.floor(m.vorrat / m.proTag) <= 7).length;
+  if ((gsd?.medikamente || []).length > 0) {
+    out.push({ id: "medikamente", ico: "💊", titel: "Medikamenten-Vorrat sichern", detail: medsKnapp ? `${medsKnapp} bald leer` : "Vorrat reicht", fortschritt: medsKnapp === 0 ? 1 : 0, ziel: 1, erfuellt: medsKnapp === 0, xp: 20 });
+  }
+  // 🩸 Blutdruck heute messen (nur wer schon misst)
+  if ((gsd?.blutdruck || []).length > 0) {
+    const bdHeute = heuteHat(gsd?.blutdruck);
+    out.push({ id: "blutdruck", ico: "🩸", titel: "Blutdruck heute messen", detail: bdHeute ? "gemessen ✓" : "noch nicht heute", fortschritt: bdHeute ? 1 : 0, ziel: 1, erfuellt: bdHeute, xp: 20 });
+  }
+  // ⚖️ Gewicht heute wiegen (nur wer schon wiegt)
+  if ((gsd?.gewicht || []).length > 0) {
+    const gwHeute = heuteHat(gsd?.gewicht);
+    out.push({ id: "gewicht", ico: "⚖️", titel: "Heute wiegen", detail: gwHeute ? "erfasst ✓" : "noch nicht heute", fortschritt: gwHeute ? 1 : 0, ziel: 1, erfuellt: gwHeute, xp: 15 });
+  }
+  // 😴 Schlaf erfassen (nur wer schon trackt)
+  if ((gsd?.schlaf || []).length > 0) {
+    const slHeute = heuteHat(gsd?.schlaf);
+    out.push({ id: "schlaf", ico: "😴", titel: "Schlaf erfassen", detail: slHeute ? "erfasst ✓" : "letzte Nacht eintragen", fortschritt: slHeute ? 1 : 0, ziel: 1, erfuellt: slHeute, xp: 15 });
+  }
+  // 📥 Brain-Inbox leeren (nur wenn Inbox-Notizen da)
+  const inboxOffen = ros(db).notizen.filter((n) => !n.vorlage && n.ordner === "inbox").length;
+  if (inboxOffen > 0) {
+    out.push({ id: "inbox", ico: "📥", titel: "Brain-Inbox sortieren", detail: `${inboxOffen} in der Inbox`, fortschritt: 0, ziel: 1, erfuellt: false, xp: 25 });
+  }
+  // 🚶 5000 Schritte heute (nur wer Schritte trackt)
+  if ((gsd?.schritte || []).length > 0) {
+    const schritteHeute = (gsd?.schritte || []).find((s) => s.date === heute)?.n ?? 0;
+    out.push({ id: "schritte", ico: "🚶", titel: "5000 Schritte gehen", detail: `${schritteHeute.toLocaleString("de-CH")} / 5000`, fortschritt: Math.min(5000, schritteHeute), ziel: 5000, erfuellt: schritteHeute >= 5000, xp: 25 });
+  }
+  // 🔔 Fällige Erinnerung heute erledigen
+  const erinnerungenHeute = (db.erinnerungen || []).filter((r) => !r.erledigt && iso(new Date(r.zeit)) === heute).length;
+  if (erinnerungenHeute > 0) {
+    out.push({ id: "erinnerung", ico: "🔔", titel: "Heutige Erinnerung erledigen", detail: `${erinnerungenHeute} fällig`, fortschritt: 0, ziel: 1, erfuellt: false, xp: 20 });
+  }
+  // 🎯 Ziele mit Frist heute: an einem offenen Ziel dran sein
+  const offeneZiele = (db.ziele || []).filter((z) => !z.done).length;
+  if (offeneZiele > 0) {
+    const fastFertig = (db.ziele || []).some((z) => !z.done && z.pct >= 80);
+    out.push({ id: "ziel", ico: "🎯", titel: "An einem Ziel arbeiten", detail: fastFertig ? "ein Ziel ist fast fertig!" : `${offeneZiele} offene Ziele`, fortschritt: fastFertig ? 1 : 0, ziel: 1, erfuellt: false, xp: 25 });
+  }
+
+  // Tages-Rotation (deterministisch nach Tag-des-Jahres): surft über den größeren
+  // Missions-Pool, statt immer nur die ersten 6 zu zeigen. Bis zu 7 pro Tag.
+  const alle = out.filter((m): m is Mission => m !== null);
+  if (alle.length <= 7) return alle;
+  const doy = tagDesJahres(heute);
+  const start = doy % alle.length;
+  return [...alle.slice(start), ...alle.slice(0, start)].slice(0, 7);
+}
+
+/** Tag-des-Jahres (0-basiert) aus ISO-Datum — für deterministische Rotation. */
+function tagDesJahres(isoDatum: string): number {
+  const [y, m, d] = isoDatum.split("-").map(Number);
+  return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86_400_000);
 }
 
 export function tagesMissionen(db: DB, jetzt = new Date()): Mission[] {
@@ -199,6 +271,28 @@ export function badges(db: DB): Badge[] {
     { id: "xp100", ico: "💯", titel: "100 XP", detail: "Sammle insgesamt 100 XP", ist: g.xp, ziel: 100 },
     { id: "level5", ico: "🌟", titel: "Level 5", detail: "Erreiche Level 5", ist: level, ziel: 5 },
     { id: "missionen25", ico: "🏆", titel: "25 Missionen", detail: "Sammle 25 Missionen ein", ist: gesammelt, ziel: 25 },
+    // 🏅 50-Funktionen Welle 5: 10 neue Badges aus breiteren Daten (rein abgeleitet).
+    { id: "leseratte", ico: "📚", titel: "Leseratte", detail: "Lies 5 Bücher zu Ende", ist: (db.buecher ?? []).filter((b) => b.status === "gelesen").length, ziel: 5 },
+    { id: "chronist", ico: "✍️", titel: "Chronist", detail: "Schreibe 10 Tagebuch-Einträge", ist: (db.tagebuch ?? []).length, ziel: 10 },
+    { id: "netzwerker", ico: "🧠", titel: "Netzwerker", detail: "Halte 25 Notizen im Brain", ist: (db.redOs?.notizen ?? []).filter((n) => !n.vorlage).length, ziel: 25 },
+    { id: "hydriert", ico: "💧", titel: "Hydriert", detail: "7 Tage Wasser-Ziel am Stück", ist: wasserStreak(db), ziel: 7 },
+    { id: "sparer", ico: "💰", titel: "Sparer", detail: "Positive Monatsbilanz erreichen", ist: computeHome(db).monat.bilanz > 0 ? 1 : 0, ziel: 1 },
+    { id: "zielstrebig", ico: "🎯", titel: "Zielstrebig", detail: "Schließe 3 Ziele ab", ist: (db.ziele ?? []).filter((z) => z.done).length, ziel: 3 },
+    { id: "gewohnheitstier", ico: "✅", titel: "Gewohnheitstier", detail: "Eine Gewohnheit 30 Tage am Stück", ist: Math.max(0, ...(db.gewohnheiten ?? []).map((h) => calcStreak(h))), ziel: 30 },
+    { id: "kartensammler", ico: "🃏", titel: "Kartensammler", detail: "Lege 100 Lernkarten an", ist: (db.flashcards ?? []).length, ziel: 100 },
+    { id: "vernetzt", ico: "📇", titel: "Vernetzt", detail: "Pflege 10 Kontakte", ist: (db.kontakte ?? []).length, ziel: 10 },
+    { id: "archivar", ico: "📄", titel: "Archivar", detail: "Lege 10 Dokumente ab", ist: (db.dokumente ?? []).length, ziel: 10 },
+    // 🏅 50-Features R2 Welle 4: 10 weitere Badges aus breiteren Bereichen.
+    { id: "wassermeister", ico: "🌊", titel: "Wasser-Meister", detail: "30 Tage Wasser-Ziel am Stück", ist: wasserStreak(db), ziel: 30 },
+    { id: "schlafprofi", ico: "😴", titel: "Schlaf-Profi", detail: "10 Nächte mit ≥ 7 h", ist: (db.gesundheit?.schlaf ?? []).filter((s) => s.einH >= 7).length, ziel: 10 },
+    { id: "wanderer", ico: "🚶", titel: "Wanderer", detail: "10 000 Schritte an einem Tag", ist: Math.max(0, ...(db.gesundheit?.schritte ?? []).map((s) => s.n)), ziel: 10000 },
+    { id: "waage", ico: "⚖️", titel: "Konstant", detail: "10-mal gewogen", ist: (db.gesundheit?.gewicht ?? []).length, ziel: 10 },
+    { id: "herzwacht", ico: "🩺", titel: "Herz-Wacht", detail: "10 Blutdruck-Messungen", ist: (db.gesundheit?.blutdruck ?? []).length, ziel: 10 },
+    { id: "planer", ico: "📅", titel: "Planer", detail: "20 Kalender-Termine", ist: (db.kalender ?? []).length, ziel: 20 },
+    { id: "feinschmecker", ico: "🍳", titel: "Feinschmecker", detail: "10 Rezepte gesammelt", ist: (db.rezepte ?? []).length, ziel: 10 },
+    { id: "weltenbummler", ico: "✈️", titel: "Weltenbummler", detail: "Erste Reise geplant", ist: (db.redOs?.reisen ?? []).length, ziel: 1 },
+    { id: "unternehmer", ico: "💼", titel: "Unternehmer", detail: "5 Kunden im CRM", ist: (db.redOs?.kunden ?? []).length, ziel: 5 },
+    { id: "creator", ico: "🎬", titel: "Creator", detail: "10 Content-Ideen", ist: (db.redOs?.contentIdeen ?? []).length, ziel: 10 },
   ];
   return def.map((b) => ({ ...b, erreicht: b.ist >= b.ziel }));
 }

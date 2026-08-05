@@ -4,6 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueFrage, passeNiveauAn, NIVEAU_LABEL, type QuizFrage, type QuizNiveau } from "../lernen/services/LernenService";
 import { parseBulk, parseCloze, importiereKarten, stelleWerkstattFach } from "./services/WerkstattService";
+import { parseQA, parsePfeil, parseWerkstattAuto, waehleFormat, entwurfWarnungen, type WerkstattFormat } from "./services/KartenFormate";
 
 /* ============================================================
  * 🛠 RED Kartenwerkstatt — Karten bauen (Bulk/Cloze) + Prüfungs-Trainer.
@@ -45,9 +46,21 @@ export function RedKartenwerkstatt({ showToast, onNavigate }: {
 
 type PanelProps = { db: ReturnType<typeof useDB>[0]; update?: ReturnType<typeof useDB>[1]; showToast: (m: string) => void; onNavigate?: (t: TabId) => void };
 
+type BulkFormat = "auto" | "qa" | "pfeil" | "bulk";
+const FORMAT_LABEL: Record<BulkFormat, string> = { auto: "Auto", qa: "Q & A", pfeil: "→ Pfeil", bulk: "Klassisch" };
+const ERKANNT_LABEL: Record<WerkstattFormat, string> = { qa: "Q & A", pfeil: "Pfeil", bulk: "Klassisch", leer: "—" };
+
 function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
   const [text, setText] = useState("");
-  const entwuerfe = useMemo(() => parseBulk(text), [text]);
+  const [format, setFormat] = useState<BulkFormat>("auto");
+  const entwuerfe = useMemo(() => {
+    if (format === "qa") return parseQA(text);
+    if (format === "pfeil") return parsePfeil(text);
+    if (format === "bulk") return parseBulk(text);
+    return parseWerkstattAuto(text);
+  }, [text, format]);
+  const erkannt = useMemo(() => waehleFormat(text), [text]);
+  const warnungen = useMemo(() => entwurfWarnungen(entwuerfe), [entwuerfe]);
   const importieren = () => {
     if (!entwuerfe.length) return;
     update?.((d) => { const f = stelleWerkstattFach(d); importiereKarten(entwuerfe, f)(d); });
@@ -57,10 +70,23 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
   return (
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 8 }}>
-        Eine Karte pro Zeile — Trenner <b>|</b>, <b>–</b> oder <b>:</b>. Beispiel: <code>Ohm | Einheit des Widerstands</code>
+        Eine Karte pro Zeile — Trenner <b>|</b> <b>–</b> <b>:</b>, Pfeile <b>→</b> <b>{"=>"}</b> oder <b>Q:/A:</b>-Blöcke.
+      </div>
+      <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 11.5, opacity: 0.6 }}>Format:</span>
+        {(Object.keys(FORMAT_LABEL) as BulkFormat[]).map((k) => (
+          <button key={k} className="wow-chip" onClick={() => setFormat(k)} aria-pressed={format === k}
+            aria-label={`Format ${FORMAT_LABEL[k]}`}
+            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "#f2a7ab", fontWeight: 700 } : undefined) }}>
+            {FORMAT_LABEL[k]}
+          </button>
+        ))}
+        {format === "auto" && !!text.trim() && (
+          <span style={{ fontSize: 11, color: "#e0404d" }} aria-live="polite">erkannt: {ERKANNT_LABEL[erkannt]}</span>
+        )}
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Bulk-Eingabe"
-        placeholder={"Ohm | Einheit des Widerstands\nAmpere: Einheit der Stromstärke\n- Volt: Einheit der Spannung"}
+        placeholder={"Ohm | Einheit des Widerstands\nKatze → cat\nQ: Hauptstadt der Schweiz?\nA: Bern"}
         style={{ width: "100%", minHeight: 150, fontFamily: "ui-monospace, monospace", fontSize: 13 }} />
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
         <button className="wow-btn" style={{ fontWeight: 600 }} onClick={importieren} disabled={!entwuerfe.length}>
@@ -68,8 +94,13 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         </button>
         {onNavigate && <button className="wow-chip" onClick={() => onNavigate("flashcards")}>Zu den Karten →</button>}
       </div>
+      {warnungen.length > 0 && (
+        <div style={{ marginTop: 10, fontSize: 12, color: "#b5675f" }} role="status">
+          ⚠ {warnungen.join(" · ")}
+        </div>
+      )}
       {entwuerfe.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 12, opacity: 0.7 }}>
+        <div style={{ marginTop: 8, fontSize: 12, opacity: 0.7 }}>
           Vorschau: {entwuerfe.slice(0, 3).map((e) => `„${e.front}" → „${e.back}"`).join(" · ")}{entwuerfe.length > 3 ? " …" : ""}
         </div>
       )}
@@ -117,7 +148,7 @@ function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
   const [niveau, setNiveau] = useState<QuizNiveau>(2); // startet mittel, passt sich an
   const [serie, setSerie] = useState(0);
 
-  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db.flashcards, fachId]);
+  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db, fachId]);
 
   const starten = () => {
     const erste = baueFrage(pool, 2);

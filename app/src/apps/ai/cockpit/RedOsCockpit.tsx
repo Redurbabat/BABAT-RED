@@ -12,7 +12,7 @@ import { leseConductor, tick } from "../conductor/services/ConductorService";
  * AI-Domäne. Rein lokal, verlinkt in die Detail-Bereiche.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOsCockpit({ showToast, onNavigate }: {
@@ -41,7 +41,7 @@ export function RedOsCockpit({ showToast, onNavigate }: {
         <div className="wow-card" style={{ padding: 16, marginBottom: 12, borderLeft: `3px solid ${AKZENT}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.6 }}>🔁 CONDUCTOR</div>
-            <div style={{ fontWeight: 700 }}>{letzter ? `Letzter Tick: ${new Date(letzter.zeit).toLocaleString("de-DE")}` : "Noch kein Tick gelaufen"}</div>
+            <div style={{ fontWeight: 700 }}>{letzter ? `Letzter Tick: ${new Date(letzter.zeit).toLocaleString("de-CH")}` : "Noch kein Tick gelaufen"}</div>
             {letzter && <div style={{ fontSize: 12, opacity: 0.7 }}>{letzter.aufgaben.filter((a) => a.ok).length}/{letzter.aufgaben.length} Workflows ok</div>}
           </div>
           <button className="wow-btn" style={{ fontWeight: 600 }} onClick={() => { update(tick({ erzwinge: true })); showToast("🔁 Conductor-Tick ausgeführt."); }}>⚡ Jetzt ticken →</button>
@@ -54,7 +54,7 @@ export function RedOsCockpit({ showToast, onNavigate }: {
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
               <Stat label="Monat" wert={usd(ops.monatKosten)} />
               <Stat label="Aufrufe" wert={String(ops.gesamt)} />
-              <Stat label="Fehler" wert={String(ops.fehler)} farbe={ops.fehler ? "#f472b6" : "#4ade80"} />
+              <Stat label="Fehler" wert={String(ops.fehler)} farbe={ops.fehler ? "#e0404d" : "#4ade80"} />
             </div>
             <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 8 }}>Budget-Tier: {tier.label} ({usd(tier.monat)}/Monat) →</div>
           </button>

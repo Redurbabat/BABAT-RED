@@ -92,7 +92,7 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
 
   return (
     <div className="wow-view" style={{ maxWidth: 820, margin: "0 auto" }}>
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
 
       <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>
         <div className="wow-hero-copy">
@@ -165,7 +165,7 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
           <div style={{ marginTop: 10 }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <input
-                placeholder="Frag deine Notizen … (z. B. Was weiß ich über X?)"
+                placeholder="Frag deine Notizen … (z. B. Was weiß ich über X?)" aria-label="Notizen fragen"
                 value={frageWissen}
                 onChange={(e) => setFrageWissen(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fragen()}
@@ -227,7 +227,7 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
 
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <input
-          placeholder="Denk laut mit ECHO…"
+          placeholder="Denk laut mit ECHO…" aria-label="Denk laut mit ECHO"
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden(frage)}

@@ -63,11 +63,16 @@ const TABS = [
   "knowledge/wissen", "knowledge/wissensgraph", "knowledge/pflege", "knowledge/versionen", "council/prompts", "settings/module",
   "settings/fehlerlog", "settings/papierkorb", "settings/leistung", "settings/palette",
   "atlas/reisen", "alltag/mealplan", "projects/contentplan", "finance/tradingjournal",
-  "workshop/audionotiz", "health/gesundheit", "projects/kalender", "learning/lexis",
+  "workshop/audionotiz", "health/gesundheit",
+  "projects/kalender", "projects/kalenderheute", "projects/kalenderwoche", "projects/kalendermonat",
+  "projects/kalenderagenda", "projects/kalenderjahr", "projects/kalenderanalyse", "learning/lexis",
   "finance/finanzen", "finance/budget",
   "learning/lernheute", "learning/schuleelektro", "learning/sprachen", "learning/lernwerkstatt", "health/gym",
-  "learning/schaltsim", "learning/voltarena", "dashboard/music",
+  "learning/schaltsim", "learning/voltarena", "dashboard/music", "council/loop",
   "council/mediastudio",
+  "weltkarte/weltkarte", "knowledge/zweitgehirn", "learning/sprachpakete", "learning/fotovokabeln",
+  // Nachzug Website-Audit 2026-07-18: alle sichtbaren Nav-Tabs abdecken
+  "council/aiauto", "council/aichat", "council/aimax", "council/aiwerkzeuge", "council/council", "council/toolcall", "dashboard/countdowns", "dashboard/lesezeichen", "dashboard/geschenke", "dashboard/watchlist", "dashboard/kino", "dashboard/radio", "documents/papers", "workshop/codestudio", "space/opensea", "space/satelliten", "space/blackhole", "documents/litmap", "dashboard/feiertage", "dashboard/mitarbeiter", "dashboard/homemehr", "dashboard/kompass", "dashboard/rueckblick", "dashboard/universum", "dashboard/unterwegs", "dashboard/welten", "datenschutz/datenschutz", "documents/documents", "documents/dokumente", "documents/pdftools", "finance/finance", "finance/investai", "finance/sparziel", "health/health", "health/fitness", "health/ernaehrung", "health/koerper", "health/atem", "health/kraftrechner", "health/promille", "health/schlafrechner", "health/sicherheit", "health/wohlprivat", "knowledge/brainanalyse", "knowledge/braincoach", "knowledge/denknetz", "knowledge/knowledge", "knowledge/notizen", "knowledge/zwilling", "learning/learning", "projects/arbeitszeit", "projects/checklisten", "projects/offerte", "projects/datenbank", "projects/haushalt", "projects/planung", "projects/projects", "projects/routinen", "projects/vorhaben", "settings/kontrolle", "settings/look", "settings/schutz", "settings/system", "space/naturwelten", "workshop/rechner", "workshop/zufall", "workshop/texttools", "workshop/farben", "workshop/timer", "workshop/teiler", "workshop/zahlen", "workshop/umrechner", "workshop/kopfrechnen", "workshop/zeitzonen", "workshop/geometrie", "workshop/statrechner", "workshop/bruch", "workshop/datum", "workshop/codierer", "workshop/massstab", "workshop/metronom", "workshop/buchstabieren", "workshop/koordinaten", "workshop/passwortpruefer", "workshop/noten", "workshop/textbausteine", "workshop/jass", "workshop/werkzeugkasten", "workshop/iban", "workshop/dart", "workshop/redcode", "workshop/techlabs", "workshop/vernetzt", "workshop/werkstaetten",
 ];
 
 async function main() {
@@ -105,14 +110,14 @@ async function main() {
   }
   check(true, `${TABS.length} Tabs geprüft`);
 
-  /* — 2) Kern-Flow: Schnellerfassung → Aufgabe existiert — */
-  await pg.goto(`http://localhost:${PORT}/react/#/dashboard`, { waitUntil: "load" });
+  /* — 2) Kern-Flow: Brain Quick Capture → lokale Notiz existiert — */
+  await pg.goto(`http://localhost:${PORT}/react/#/knowledge`, { waitUntil: "load" });
   await pg.waitForTimeout(2500);
-  await pg.fill('input[aria-label="Schnelle Aufgabe"]', "E2E-Aufgabe");
-  await pg.press('input[aria-label="Schnelle Aufgabe"]', "Enter");
+  await pg.fill('input[aria-label="Schnelle Notiz erfassen"]', "E2E-Brain-Capture");
+  await pg.press('input[aria-label="Schnelle Notiz erfassen"]', "Enter");
   await pg.waitForTimeout(500);
-  const todoDa = await pg.evaluate(() => (JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}").todos ?? []).some((t) => t.text === "E2E-Aufgabe"));
-  check(todoDa, "Schnellerfassung → Aufgabe gespeichert");
+  const brainCaptureDa = await pg.evaluate(() => (JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}").redOs?.notizen ?? []).some((note) => note.titel === "E2E-Brain-Capture"));
+  check(brainCaptureDa, "Brain Quick Capture → Notiz lokal gespeichert");
 
   /* — 3) Kern-Flow: Inventar-CRUD — */
   await pg.goto(`http://localhost:${PORT}/react/#/projects/inventar`, { waitUntil: "load" });

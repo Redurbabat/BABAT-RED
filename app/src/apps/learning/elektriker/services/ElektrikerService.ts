@@ -3,6 +3,7 @@ import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { EL_EXTRA_UEBUNGEN, EL_SIM_COMPS, EL_THEMEN } from "../data/elektrikerData";
 import { ELEKTRO_QUIZ } from "../data/elektroQuiz";
+import { FORMEL_GENERATOREN_PLUS } from "../data/formelGeneratoren";
 
 export function elDB(db: DB): Elektriker {
   if (!db.elektriker) {
@@ -179,6 +180,91 @@ export function calcLeistung(U: number, I: number, P: number, R: number): string
   return res || "Bitte mindestens 2 Werte eingeben.";
 }
 
+/* ⚡ Drehstrom / Dreiphasen-Leistung (NIN-relevant): P = √3 · U · I · cos φ.
+ * Liefert Wirk-, Schein- und Blindleistung. */
+export function calcDrehstrom(U: number, I: number, cosphi: number): string {
+  if (isNaN(U) || isNaN(I)) return "Bitte Spannung und Strom eingeben.";
+  const cp = isNaN(cosphi) ? 1 : cosphi;
+  const wurzel3 = Math.sqrt(3);
+  const S = wurzel3 * U * I;                 // Scheinleistung (VA)
+  const P = S * cp;                          // Wirkleistung (W)
+  const Q = S * Math.sqrt(Math.max(0, 1 - cp * cp)); // Blindleistung (var)
+  return `Wirkleistung  P = √3 · U · I · cos φ = ${P.toFixed(1)} W\n` +
+    `Scheinleistung S = √3 · U · I = ${S.toFixed(1)} VA\n` +
+    `Blindleistung Q = ${Q.toFixed(1)} var  (cos φ = ${cp})`;
+}
+
+/* 💶 Energiekosten: aus Leistung, Betriebsstunden/Tag und Preis pro kWh. */
+export function calcEnergiekosten(P_W: number, hProTag: number, preis: number): string {
+  if (isNaN(P_W) || isNaN(hProTag) || isNaN(preis)) return "Bitte Leistung, Stunden/Tag und Preis eingeben.";
+  const kwhTag = (P_W / 1000) * hProTag;
+  const kwhMonat = kwhTag * 30;
+  const kwhJahr = kwhTag * 365;
+  return `Verbrauch: ${kwhTag.toFixed(2)} kWh/Tag · ${kwhMonat.toFixed(1)} kWh/Monat · ${kwhJahr.toFixed(0)} kWh/Jahr\n` +
+    `Kosten: ${(kwhTag * preis).toFixed(2)}/Tag · ${(kwhMonat * preis).toFixed(2)}/Monat · ${(kwhJahr * preis).toFixed(2)}/Jahr`;
+}
+
+/* 🔁 Transformator: U1/U2 = N1/N2. Genau EINEN Wert leer lassen — er wird berechnet. */
+export function calcTrafo(U1: number, U2: number, N1: number, N2: number): string {
+  const bekannt = [U1, U2, N1, N2].filter((x) => !isNaN(x)).length;
+  if (bekannt !== 3) return "Bitte genau 3 Werte eingeben, einen leer lassen.";
+  if (isNaN(N2)) return `Windungen sekundär N2 = N1 · U2 / U1 = ${(N1 * U2 / U1).toFixed(0)}`;
+  if (isNaN(N1)) return `Windungen primär N1 = N2 · U1 / U2 = ${(N2 * U1 / U2).toFixed(0)}`;
+  if (isNaN(U2)) return `Sekundärspannung U2 = U1 · N2 / N1 = ${(U1 * N2 / N1).toFixed(2)} V`;
+  return `Primärspannung U1 = U2 · N1 / N2 = ${(U2 * N1 / N2).toFixed(2)} V`;
+}
+
+/* 📊 Wirkungsgrad: η = P_ab / P_zu. */
+export function calcWirkungsgrad(Pzu: number, Pab: number): string {
+  if (isNaN(Pzu) || isNaN(Pab) || Pzu <= 0) return "Bitte zugeführte und abgegebene Leistung eingeben (P_zu > 0).";
+  const eta = (Pab / Pzu) * 100;
+  const verlust = Pzu - Pab;
+  return `Wirkungsgrad η = P_ab / P_zu = ${eta.toFixed(1)} %\nVerlustleistung = ${verlust.toFixed(1)} W`;
+}
+
+/* 🔩 Leiterwiderstand: R = ρ · L / A. (ρ Cu 0.0172, Al 0.028 Ω·mm²/m) */
+export function calcLeiterwiderstand(rho: number, L: number, A: number): string {
+  if (isNaN(L) || isNaN(A) || A <= 0) return "Bitte Länge und Querschnitt (A > 0) eingeben.";
+  const r = isNaN(rho) ? 0.0172 : rho;
+  const R = (r * L) / A;
+  return `Leiterwiderstand R = ρ · L / A = ${r} · ${L} / ${A} = ${R.toFixed(4)} Ω`;
+}
+
+/* 🧲 Blindleistungs-Kompensation: Kondensator für cos-φ-Korrektur.
+ * Qc = P · (tan φ1 − tan φ2),  C = Qc / (2π · f · U²). */
+export function calcKompensation(P: number, cosAlt: number, cosNeu: number, U: number, f: number): string {
+  if (isNaN(P) || isNaN(cosAlt) || isNaN(cosNeu)) return "Bitte Leistung und beide cos φ eingeben.";
+  if (cosAlt <= 0 || cosAlt > 1 || cosNeu <= 0 || cosNeu > 1) return "cos φ muss zwischen 0 und 1 liegen.";
+  const u = isNaN(U) ? 400 : U;
+  const freq = isNaN(f) ? 50 : f;
+  const tan = (c: number) => Math.tan(Math.acos(c));
+  const Qc = P * (tan(cosAlt) - tan(cosNeu));    // var
+  const C = Qc / (2 * Math.PI * freq * u * u);   // Farad
+  return `Benötigte Kompensation Qc = P · (tan φ1 − tan φ2) = ${Qc.toFixed(0)} var\n` +
+    `Kondensator C = Qc / (2π · f · U²) = ${(C * 1e6).toFixed(1)} µF  (bei ${u} V, ${freq} Hz)`;
+}
+
+/* 🌀 Motor-Nennstrom (Dreiphasen-Asynchronmotor): I = P / (√3 · U · cos φ · η). */
+export function calcMotorstrom(P: number, U: number, cosphi: number, eta: number): string {
+  if (isNaN(P)) return "Bitte Motor-Wellenleistung P eingeben.";
+  const u = isNaN(U) ? 400 : U;
+  const cp = isNaN(cosphi) ? 0.85 : cosphi;
+  const e = isNaN(eta) ? 0.9 : eta;
+  const I = P / (Math.sqrt(3) * u * cp * e);
+  return `Nennstrom I = P / (√3 · U · cos φ · η) = ${I.toFixed(2)} A\n` +
+    `(P=${P} W, U=${u} V, cos φ=${cp}, η=${e}) · Anlaufstrom Stern-Dreieck ≈ ${(I * 2).toFixed(1)} A`;
+}
+
+/* 🔆 Beleuchtung: Anzahl Leuchten n = (E · A) / (Φ · η_B · MF). */
+export function calcBeleuchtung(E: number, A: number, phi: number, mf: number): string {
+  if (isNaN(E) || isNaN(A) || isNaN(phi) || phi <= 0) return "Bitte Lux, Fläche und Lichtstrom (Φ > 0) eingeben.";
+  const wf = isNaN(mf) ? 0.8 : mf;   // Wartungsfaktor
+  const nB = 0.6;                     // Beleuchtungswirkungsgrad (Annahme, dokumentiert)
+  const n = (E * A) / (phi * nB * wf);
+  return `Benötigte Leuchten n = (E · A) / (Φ · η_B · MF) = ${Math.ceil(n)} Stück\n` +
+    `(E=${E} lx, A=${A} m², Φ=${phi} lm, η_B≈${nB}, MF=${wf}) · exakt ${n.toFixed(1)}`;
+}
+
 export interface SpfallResult {
   ok: boolean;
   dU: number;
@@ -315,7 +401,9 @@ const FORMEL_GENERATOREN: (() => FormelAufgabe)[] = [
 ];
 
 export function neueFormelAufgabe(): FormelAufgabe {
-  return FORMEL_GENERATOREN[Math.floor(Math.random() * FORMEL_GENERATOREN.length)]();
+  // Team Lernwerk: bestehender Pool + 10 vertiefende Themen (formelGeneratoren.ts).
+  const pool = [...FORMEL_GENERATOREN, ...FORMEL_GENERATOREN_PLUS];
+  return pool[Math.floor(Math.random() * pool.length)]();
 }
 
 /** Antwort prüfen: 1 % relative Toleranz (Rundungen beim Kopfrechnen). */

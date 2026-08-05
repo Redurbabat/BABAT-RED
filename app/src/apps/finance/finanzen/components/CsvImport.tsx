@@ -53,7 +53,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           📥 CSV-Import
         </div>
-        <button onClick={() => { setOffen(!offen); setVorschau([]); }}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => { setOffen(!offen); setVorschau([]); }} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -74,7 +74,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
               style={{ maxWidth: 260 }}
             />
             <label style={{ fontSize: 12, color: "var(--muted-c)" }}>Fallback-Kategorie:</label>
-            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }}>
+            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }} aria-label="Fallback-Kategorie">
               {(db.finanzen.kategorien || []).map((k) => <option key={k}>{k}</option>)}
             </select>
           </div>
@@ -101,7 +101,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
               <div style={{ maxHeight: 260, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8 }}>
                 <table>
                   <thead>
-                    <tr><th>Datum</th><th>Typ</th><th>Betrag</th><th>Notiz</th><th>Kategorie</th></tr>
+                    <tr><th scope="col">Datum</th><th scope="col">Typ</th><th scope="col">Betrag</th><th scope="col">Notiz</th><th scope="col">Kategorie</th></tr>
                   </thead>
                   <tbody>
                     {vorschau.slice(0, 200).map((z, i) => (

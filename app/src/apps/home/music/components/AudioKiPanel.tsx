@@ -33,11 +33,13 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const bpmTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => subscribe((s) => setMikro(s.mikro)), []);
   // Mikro + Aufnahme beim Modul-Verlassen sicher beenden.
   useEffect(() => () => {
     if (recRef.current?.state === "recording") recRef.current.stop();
+    if (bpmTimerRef.current) clearInterval(bpmTimerRef.current); // BPM-Messung nicht weiterlaufen lassen
     mikrofonAus();
   }, []);
 
@@ -125,11 +127,13 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
       huelle.push(s / 16 / 255);
       if (huelle.length >= fps * 8) {
         clearInterval(timer);
+        bpmTimerRef.current = null;
         setBpmLaeuft(false);
         const e = schaetzeBpm(huelle, fps);
         setBpm(e ? `≈ ${e.bpm} BPM` : "kein gleichmäßiger Beat erkennbar");
       }
     }, 1000 / fps);
+    bpmTimerRef.current = timer;
   };
 
   const vogelAktiv = erg && erg.typ === "vogel" && erg.konfidenz * 100 >= schwelle;
@@ -170,7 +174,7 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
           </div>
         )}
 
-        {mikro && <canvas ref={canvasRef} width={640} height={120} data-e2e="audioki-spektro"
+        {mikro && <canvas ref={canvasRef} width={640} height={120} data-e2e="audioki-spektro" aria-hidden="true"
           style={{ width: "100%", height: 100, display: "block", borderRadius: 8, background: "#0a0c14" }} />}
 
         {vogelAktiv && (
@@ -217,7 +221,7 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
               <div key={f.zeit} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, padding: "4px 6px", borderRadius: 6, background: "rgba(255,255,255,.03)" }}>
                 <span style={{ opacity: 0.55, minWidth: 108 }}>{new Date(f.zeit).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                 <span style={{ flex: 1 }}>{f.typ}{f.tipp ? ` — Tipp: ${f.tipp}` : ""} · {Math.round(f.konfidenz * 100)} %</span>
-                <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} onClick={() => update(loescheVogelFund(f.zeit))}>✕</button>
+                <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} aria-label="Entfernen" title="Entfernen" onClick={() => update(loescheVogelFund(f.zeit))}>✕</button>
               </div>
             ))}
           </div>

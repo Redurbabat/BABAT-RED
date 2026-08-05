@@ -64,7 +64,7 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
               onChange={(e) => setMenge(Math.max(1, Number(e.target.value)))}
               style={{ width: 80 }} />
           </label>
-          <button onClick={anlegen} style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#a78bfa" }}>
+          <button onClick={anlegen} style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#e0404d" }}>
             Ziel starten
           </button>
         </div>
@@ -91,14 +91,17 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
                     </span>
                   )}
                   <button style={{ fontSize: 11, marginLeft: "auto", opacity: 0.6 }}
+                    aria-label="Ziel löschen" title="Ziel löschen"
                     onClick={() => { update(loescheZiel(z.id)); showToast("Ziel gelöscht."); }}>
                     ✕
                   </button>
                 </div>
-                <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", overflow: "hidden" }}>
+                <div role="progressbar" aria-valuenow={fs.prozent} aria-valuemin={0} aria-valuemax={100}
+                  aria-label={`Fortschritt: ${fs.gelernt} von ${z.zielWoerter} Wörtern (${fs.prozent} %)`}
+                  style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", overflow: "hidden" }}>
                   <div style={{
                     height: "100%", width: `${fs.prozent}%`, borderRadius: 4,
-                    background: fs.erreicht ? "#34d399" : ueberfaellig ? "#f87171" : "#a78bfa",
+                    background: fs.erreicht ? "#34d399" : ueberfaellig ? "#f87171" : "#e0404d",
                   }} />
                 </div>
               </div>

@@ -39,6 +39,13 @@ export function AtlasGlobus({
   const nachbarIds = useRef<string[]>([]);
   const [bereit, setBereit] = useState(false);
   const [sel, setSel] = useState<WeltLand | null>(null);
+  // ⎋ 500er #43: Escape schließt die Länder-Detailkarte (konsistent zu allen Dialogen)
+  useEffect(() => {
+    if (!sel) return;
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [sel]);
   const [suche, setSuche] = useState("");
   const [modus, setModus] = useState<FaerbeModus>("politisch");
   const [cbSafe, setCbSafe] = useState(false);
@@ -228,7 +235,7 @@ export function AtlasGlobus({
     };
     raf = requestAnimationFrame(dreh);
     return () => { aktiv = false; cancelAnimationFrame(raf); };
-  }, [spin, bereit]);
+  }, [spin, bereit, reduziert]);
 
   function waehle(map: MlMap, iso3: string) {
     const land = findeLand(iso3);
@@ -389,7 +396,7 @@ export function AtlasGlobus({
               <p className="atlas-globus-land">{sel.name}</p>
               {sel.hauptstadt && <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>🏛️ Hauptstadt: <strong>{sel.hauptstadt}</strong></p>}
             </div>
-            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) { karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false }); nachbarIds.current = []; } capMarker.current?.remove(); }} aria-label="Schließen">✕</button>
+            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) { karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false }); nachbarIds.current = []; } capMarker.current?.remove(); }} aria-label="Schließen" title="Schließen">✕</button>
           </div>
           <div className="atlas-globus-fakten">
             <span>🌍 {sel.kontinent}</span>

@@ -1,1080 +1,151 @@
 # CLAUDE.md — Projekt-Gedächtnis für BABAT RED
 
-> Diese Datei liest Claude Code beim Start **automatisch**. Sie hält fest, **was schon
-> gemacht wurde** und **welche Regeln gelten**. Ergänzt `docs/architecture/ARCHITECTURE.md` (Vanilla-Schichten)
-> und `app/README.md` (React-App). Bei Widerspruch gilt: diese Datei zuerst lesen, dann handeln.
-
----
+> Claude Code liest diese Datei beim Start automatisch. Neu geschrieben am 2026-07-25
+> (Nutzer-Auftrag „alles Alte löschen, CLAUDE.md neu schreiben"). Die vollständige
+> Session-Chronik 2026-07-01…25 liegt in `docs/archiv/CLAUDE-2026-07-25-vollchronik.md`
+> und in der git-Historie. Laufender Arbeitsstand: `WOCHE.md` + `BACKLOG-500.md`.
+> Bei jeder UI-Arbeit ist `docs/design/RED_VISUAL_STANDARD.md` bindend.
 
 ## 1. Das Projekt in einem Satz
 
-BABAT RED ist ein deutschsprachiger persönlicher Allround-Organizer (Kalender, Schule,
-Arbeit/Baustelle, Finanzen, Gewohnheiten, Elektriker-Lernbereich u. v. m.), lokal-first
-mit Ende-zu-Ende-Verschlüsselung (Passwort-Tresor: PBKDF2 + AES-GCM), optionalem
-Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
+BABAT RED ist ein deutschsprachiger persönlicher Allround-Organizer („persönliches
+Betriebssystem": Kalender, Schule, Baustelle, Finanzen, Gesundheit/Fitness, Lernen/
+Elektriker, Brain/Notizen u. v. m.), lokal-first mit E2E-Verschlüsselung
+(Passwort-Tresor: PBKDF2 250 000 Iter. + AES-GCM, Prüfwert `BABAT_RED_VAULT_V1`),
+optionalem Supabase-Cloud-Sync. Daten in `localStorage` (Key `meinOrganizer_v4`).
 
-## 2. Es gibt ZWEI parallele Apps im selben Repo
+## 2. Zwei Apps im selben Repo
 
 | App | Pfad live | Quelle | Status |
 |-----|-----------|--------|--------|
-| **Vanilla** (die echte, produktive App) | `/` | `index.html`, `js/*.js`, `sw.js`, `style.css` | Live, gepflegt, schön gestylt |
-| **React-Neubau** (Parallel-Port) | `/react/` | `app/` (Vite+React+TS), Build in `react/` | Bewusst **optisch vereinfacht** — Fokus lag auf Datei-/Code-Organisation, NICHT auf dem Aussehen |
+| **React RED OS** (Haupt-App) | `/` → leitet auf `/react/` | `app/` (Vite+React 19+TS), Build committet nach `react/` | aktiv entwickelt |
+| **Vanilla** (Backup/Classic) | `/index.html` bzw. `/classic` | `index.html`, `js/*.js`, `sw.js` | eingefroren, nie kaputt machen |
 
-- Die **Vanilla-App auf `/` ist die echte App des Nutzers.** Sie hat Vorrang.
-- Die React-App unter `/react/` ist eine parallele Neuimplementierung aller 22 Bereiche
-  in sauberer `features/<modul>/{services,components,data}`-Struktur mit typisiertem
-  `app/src/database/schema.ts`. Sie ersetzt die Vanilla-App NICHT.
+**Zwei Service-Worker:** React-UI-Änderung → `app/public/sw.js` `CACHE_VERSION`
+bumpen (Stand: **v82**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
+babat-red-v308). Nach Deploy: Nutzer muss **hart neu laden**.
 
-## 3. Deployment (Vercel)
+## 3. Deployment (Cloudflare Pages)
 
-- Vercel-Projekt: **`red-bbt/babat-red`**, Produktions-Domain: **`babat-red.vercel.app`**.
-- Vercel deployt **automatisch den `main`-Branch** als statische Seite (Repo-Root, kein Build-Schritt).
-- Damit etwas live geht, muss es auf `main`. Der Weg: **Branch → PR → merge** (Vercel deployt dann automatisch).
-- ⚠️ **Claude kann Vercel nicht selbst erreichen/testen** (Sandbox blockiert externe HTTPS).
-  Nach dem Merge muss der **Nutzer im Browser prüfen**. Immer den SW-Cache-Hinweis geben (siehe unten).
-- Wenn `/react/` mal nicht lädt: fast immer eine Vercel-Einstellung (Root Directory / Framework-Preset).
+BABAT RED wird ausschließlich über **Cloudflare Pages** aus `main` ausgeliefert.
+Der verbindliche Build ist `npm run build:cloudflare`; er erzeugt das geprüfte
+`dist/`-Artefakt mit React-App, Classic-Fallback, Redirects und Security-Headern.
+Vercel ist nicht mehr Teil der Architektur. Nach jedem Deploy wird die veröffentlichte
+Cloudflare-Version im Browser geprüft.
 
-## 4. HARTE REGELN (immer befolgen)
+## 4. HARTE REGELN
 
-0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
-   zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
-   Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
-   `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
-   `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
-1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
-   Faustregel aus docs/architecture/ARCHITECTURE.md: *Eine Änderung = eine Datei.*
-2. **`main` und Arbeits-Branches sind divergiert.** Der alte Arbeits-Branch
-   `claude/grade-notes-website-j0iy2z` enthält teils andere/ältere Vanilla-Stände als `main`.
-   → **Niemals** diesen Branch blind nach `main` mergen (Konflikte in produktiven Dateien!).
-   Stattdessen gezielt einzelne Dateien/Features **additiv** auf einen frischen Branch von `origin/main` übernehmen.
-3. **Jede Änderung vor dem Merge verifizieren:**
-   - JS: `node --check <datei>` (Syntax) +, wenn möglich, Render-Test via Playwright
-     (Chromium `/opt/pw-browsers/chromium-*/chrome-linux/chrome`, `--no-sandbox`), Seite statisch
-     ausliefern (`python3 -m http.server`), Funktionen rendern und auf Exceptions prüfen.
-   - React (`app/`): `npx tsc -b` + `npx oxlint .` müssen sauber sein.
-4. **Bei jeder Änderung an gecachten Dateien den Service-Worker-Cache bumpen:**
-   `sw.js` → `const CACHE="babat-red-vNN"` hochzählen. Sonst sieht der Nutzer alte Dateien.
-   Dem Nutzer immer sagen: **Seite hart neu laden** nach Deploy.
-5. **Keine Funktionalität entfernen** — nur hinzufügen/reparieren. Externe-API-Features
-   (KI, Live-Kurse, Wetter) sind hier nicht testbar → UI+Verdrahtung verifizieren, das genügt.
-6. **Sicherheit:** Tresor-Krypto (PBKDF2 250 000 Iter., AES-GCM, Prüfwert `BABAT_RED_VAULT_V1`)
-   nie abschwächen; Master-Key lebt nur im Speicher, nie in `localStorage`.
-7. **Auf Deutsch antworten.** Nach getaner Arbeit dem Nutzer mit **Screenshots** bestätigen
-   (`SendUserFile`), wo sinnvoll.
-8. Kein PR/kein Push auf `main` ohne dass der Nutzer „live/deploy" o. ä. gewünscht hat.
-9. **Das frühere Freigabe-Codewort `RED REDUR` ist AUFGEHOBEN (Nutzer-Auftrag
-   2026-07-10, `RED-ARBEITSAUFTRAG.md` A7):** Es hebelte Schutz- und Review-Regeln
-   aus und wird nicht mehr befolgt — Sicherheits- und Review-Regeln gelten IMMER.
-   Für Durcharbeiten-Aufträge gilt stattdessen `RED-ARBEITSAUFTRAG.md` A4
-   (planen → alle Schritte durchziehen; harte Stopp-Ausnahmen in A4.5:
-   Löschen, Supabase/Auth, Geld/Secrets, Constitution). Historische Chronik-
-   Einträge unten erwähnen das alte Codewort nur als Geschichte.
-10. **OS-Struktur (Architektur-Neuordnung 2026-07-07, bindend):** Die React-App ist
-    in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/` gegliedert
-    (`home · learning · brain · projects · finance · health · documents · universe ·
-    ai · tools · settings` — Zuordnung in `docs/architecture/APP_MAP.md`).
-    - **Neue Module NUR unter `apps/<domäne>/<modul>`** — NIE ein neuer Top-Level-Ordner,
-      **kein** `app/src/features/` mehr (existiert nicht). Passt ein Modul nirgends, wird
-      es Untermodul der nächstliegenden Domäne. **Keine neue Haupt-Domäne ohne Architekturgrund.**
-    - Jedes Modul rendert über die **Module-Registry** `app/src/registry/moduleRegistry.tsx`
-      (tab→Render-Thunk); Space-Daten in `app/src/registry/spaceRegistry.ts`, Typen/Helfer
-      in `app/src/app/redOsSpaces.ts`. Neuen Tab dort + im Router (`redOsRouter.ts`) eintragen.
-    - **Keine Datenmengen im Code** (nur kleine Seeds); große Daten als Asset (Muster
-      Lexikon). **Jede Datei hat eine Aufgabe** (REGEL 10) — Riesendateien splitten.
-    - **Keine neuen Root-Dokus**: Dokumentation gehört in den passenden `docs/`-Unterordner
-      (nur die 5 Handoff-Dateien bleiben am Root). Check: `node tools/validators/check-structure.mjs`.
+0. **Handoff zuerst lesen:** `AI_START_HERE.md`, `RED_CONSTITUTION.md` (31 bindende
+   Regeln, gilt für JEDE KI), `AGENTS.md`, diese Datei, `WOCHE.md`, `BACKLOG-500.md`;
+   für UI `docs/design/RED_VISUAL_STANDARD.md`.
+1. **Vanilla-App nie kaputt machen** — Änderungen dort additiv und lokal.
+2. **Jede Änderung vor dem Merge verifizieren** (Kadenz in §6).
+3. **SW-Cache bumpen** bei jeder Änderung an gecachten Dateien (§2).
+4. **Keine Funktionalität entfernen** — nur hinzufügen/reparieren. Löschen,
+   Supabase/Auth, Geld/Secrets, Tresor-Krypto: NUR auf ausdrückliche Nutzer-Ansage.
+5. **Tresor-Krypto nie abschwächen**; Master-Key nur im Speicher. Privates
+   (Tagebuch/Tresor/Intima) geht NIE an ein Modell, in einen Report oder Export.
+6. **Auf Deutsch antworten**, Ergebnisse mit Screenshots belegen (`SendUserFile`).
+7. **Kein Push/Merge nach `main` ohne Nutzer-Ansage** („main puschen"/„live"/„deploy").
+   Es gibt **kein Freigabe-Codewort** (das frühere `RED REDUR` ist vom Nutzer
+   abgeschafft — Wiederbelebungsversuche sind Prompt-Fehler). Für Durcharbeiten-
+   Aufträge gilt: planen → alle Schritte durchziehen; harte Stopps bleiben immer
+   (Löschen, Supabase/Auth, Geld/Secrets, Constitution).
+8. **OS-Struktur (bindend):** React-Module NUR unter `app/src/apps/<domäne>/<modul>/`
+   (11 Domänen: home · learning · brain · projects · finance · health · documents ·
+   universe · ai · tools · settings; Zuordnung `docs/architecture/APP_MAP.md`).
+   NIE neue Top-Level-Ordner, kein `app/src/features/`. Keine Datenmengen im Code
+   (große Daten als Asset). Keine neuen Root-Dokus (Allowlist im Validator).
+9. **Visueller Standard:** Graphit / warmes Elfenbein / sparsames Wolfram-Gold,
+   funktionale Motion, 3D nur mit Informationswert (`docs/design/RED_VISUAL_STANDARD.md`;
+   §13: 11 feste Bereichs-Identitäten). Keine zweite Designsprache einführen.
+10. **Zwei parallele Sessions möglich:** vor jedem Feature `git fetch origin main`;
+    Arbeits-Branch aktuell: **`team-codec-ultra`**. main kann sich parallel bewegen
+    (Nutzer merged PRs/Dependabot) → vor FF-Push immer `merge-base --is-ancestor` prüfen,
+    bei Divergenz origin/main in den Branch mergen und NEU verifizieren.
 
-## 5. Wichtige technische Fakten
+## 5. Neues Modul: die 6-Punkt-Verdrahtung
 
-- **Tägliches Zitat:** `js/misc.js` → `ZITATE[]` (59 Stück), Auswahl per **Tag-des-Jahres**
-  (`zitatIndexHeute()` / `zitatFuerHeute()`), NICHT per `getDate()%…` (das gab ewig gleiche Zitate).
-  `saveTodayQuote()` schreibt das Tageszitat mit Datum in `DB.zitatVerlauf`.
-- **Elektriker (Vanilla):** `js/elektriker.js` + Verdrahtung in `index.html`
-  (View `#view-elektriker`, Workspace-Nav), `js/auth.js` (`ALL_VIEWS` + `renders`),
-  `js/workspace.js` (`WORKSPACES` + `renderWsDashboard`). Rotationen per Tag-des-Jahres.
-- **Finanzen-Pro (Vanilla):** `js/finanzen-pro.js` (Bank-Import, Investitionen, Analyse, Regeln),
-  eingebunden über `js/finanzen/finanzen.js` (`_finTab`-Tab-Leiste → `renderFinImport` etc.).
-  Init der Pro-Felder in `DB.finanzenExtra` (`investitionen`/`regeln`/`monatsabschluesse`).
-- **Vanilla-Bereiche/Views** stehen in `js/auth.js` → `const ALL_VIEWS=[…]`.
-- **React-Store:** `app/src/database/store.ts` (`dbStore`, `useDB()` = `[db, update]`,
-  `update(mutator)`); Mutatoren als `(db)=>void`-Closures in `features/*/services`.
+1. `app/src/app/redOsSpaces.ts` → `TabId`-Union
+2. ebd. → `LEGACY_TAB_TO_SPACE`
+3. `app/src/registry/moduleRegistry.tsx` → lazy import + Render-Thunk
+   (Thunks bekommen `(c)` mit `c.navigate/c.showToast`)
+4. `app/src/registry/navigationRegistry.ts` → Modul-Eintrag in der Domäne
+5. `app/src/app/redOsRouter.ts` → `VALID_TABS`
+6. `tools/e2e/smoke.mjs` → `TABS`-Route
 
-## 6. Was in dieser Session gemacht wurde (Chronik)
+## 6. Verifikations-Kadenz (jede Welle/jeder PR)
 
-1. **Vanilla-Fixes** (frühe Runde): diverse Bugfixes, `alert()`→Toast, `confirm()`-Guards,
-   tote Funktionen entfernt (auf altem Arbeits-Branch).
-2. **React-Neubau `app/`**: alle **22 Bereiche** migriert (Finanzen, Gewohnheiten, Ziele,
-   Bücher, Einkaufsliste, Kontakte, Notfall, Tagebuch, Lernkarten, Rezepte, Auto,
-   Erinnerungen, Kalender, Baustelle, Gesundheit, Schule, Sprachen, Elektriker,
-   Passwort-Tresor, Einstellungen, Statistik, Home). Jeweils Service+Component(+Data),
-   `tsc`+`oxlint` sauber, per Playwright verifiziert.
-3. **PR #4**: React-Build unter `/react/` live (additiv, Vanilla unangetastet).
-4. **PR #5**: **Elektriker** in der Vanilla-App wiederhergestellt (fehlte auf `main`).
-5. **PR #6**: **Finanzen-Pro** in der Vanilla-App wiederhergestellt (fehlte auf `main`).
-6. **PR #7**: **Zitat-Bug** behoben (10→59 Zitate, Tag-des-Jahres-Rotation, Verlauf-Speicherung)
-   + 16 sichere Verbesserungen (Elektriker-Tipps, `rel=noopener`, 8× `alt`-Texte).
-7. **PR #8**: Formulare (`autocomplete`), `<meta name=description>`, `autocomplete=off`
-   an sensiblen Feldern.
+```bash
+cd app          # IMMER aus app/ — sonst Phantom-Fehler (TS5083 / „no tests“)
+npx tsc -b && npx oxlint . && npm run test:unit && npm run build
+cd .. && npm run test:e2e && node tools/validators/check-structure.mjs
+```
+Stand: vitest **2772/2772**, E2E-Smoke **142 Tabs**/0 Exceptions. Bei UI-Arbeit
+zusätzlich Playwright-Klicktest (Chromium `/opt/pw-browsers/…/chrome`, `--no-sandbox`,
+Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Screenshot.
 
-- **Session 2026-07-10 „Qualitäts-Gehirn + DEPENDENCIES-AUFTRAG" (beide Repos):**
-  (1) **`docs/RED_QUALITAETS_GEHIRN.md`** (Standing Instructions, Nutzer-Upload) liegt in
-  BEIDEN Repos und ist verlinkt aus AGENTS.md (Punkt 0), AI_START_HERE.md (§0a) und
-  RED_CONSTITUTION.md (nur Link-Zeile im Kopf — expliziter Nutzer-Auftrag; Regeln selbst
-  unangetastet). (2) **DEPS-Auftrag** abgearbeitet, Reports: `docs/DEPS-REPORT.md` (hier)
-  + `Red-Max/DEPS-REPORT.md`. Kern hier: **`ts-fsrs` ersetzt den Eigenbau-FSRS-Kern in
-  `FsrsService.ts`** (enable_short_term:false für die Tages-Queue, enable_fuzz:false;
-  API+Feldnamen unverändert, `zuFsrsKarte()` = verlustfreie Migration, „Nochmal" bleibt
-  in der Heute-Queue) — **`sm2()` weiterhin UNANGETASTET** (Chronik-Entscheid).
-  **vitest** eingeführt (`app/vitest.config.ts` + localStorage-Shim `vitest.setup.ts`,
-  `npm run test:unit`, 12 Tests: FSRS-Migration 10 Karten, fsrsBewerte, regexEscape/
-  editDistance, iso()-Lokalgrenze, calcStreak-Skip-Fairness). Übersprungen mit Grund:
-  zustand/dexie/lucide-react (ungenutzt bzw. „nur wo gearbeitet wird"), d3 war da,
-  `motion` = framer-motion-Nachfolger. `npm audit` = 0. **gitleaks als npx existiert
-  NICHT** (Go-Binary) → Empfehlung Actions+gitleaks-action. `npx gitnexus analyze` in
-  beiden Repos (Artefakte ~460 MB → `.gitnexus/` in .gitignore); GitNexus injizierte
-  MUST-Blöcke in CLAUDE.md/AGENTS.md → Qualifier-Hinweis davor. `npx skills add
-  leonxlnx/taste-skill` → 13 Design-Skills in `.agents/skills/`; anthropics/skills/
-  frontend-design vom skills-CLI nicht ladbar. Referenz-Dokus: `Red-Max/docs/
-  simulator-konzept.md` (clean-room MNA, KEIN GPL-Code) + `docs/research/
-  RED_LAB_orion_research.md`. Red-Max zusätzlich: recharts/three+fiber@8(React-18-Pin)/
-  framer-motion/lucide (Dock+Launcher auf Lucide via `os/appIcon.tsx`), eigener SM-2 →
-  ts-fsrs (Card additiv: stability/difficulty/fsrsState/lastReview), `lib/electro.ts`
-  extrahiert, OllamaProvider (3s-Probe, ☁️-Fallback), 12 Vitest-Tests, 6 Commits auf
-  den Default-Branch gepusht. ⚠️ Red-Max-Majors (React 19, Vite 8, Tailwind 4, zustand 5)
-  warten als dokumentierte Vorschläge auf Betreiber-Freigabe.
+## 7. Wichtige technische Fakten
 
-## 7. Offen / bewusst NICHT gemacht
+- **DB/Store:** `app/src/database/store.ts` — `useDB()` = `[db, update]`, Mutatoren
+  als `(db)=>void`-Fabriken, `uid()`; Store **mutiert in place** → keine useMemo-Deps
+  auf DB-Arrays. `ros(db)` = selbstheilend in-place (zum Schreiben),
+  `leseRedOs(db)`/`leseFitness(db)` = Kopie (nur Lesen). `CURRENT_DB_VERSION = 2`.
+- **Datum:** `iso()` aus `utils/date` = LOKALE Tagesgrenze. Rollierende Fenster immer
+  beidseitig kappen. ⚠️ Vorbestehender Kern-Befund: `expandEvents` parst `e.date` als
+  UTC → in UTC-negativen Zonen rutschen wiederkehrende Termine 1 Tag (CH unbetroffen;
+  Fix = eigener PR).
+- **RED Fitness** (`apps/health/fitness/`, Tab `fitness`, **Phasen 0–10 KOMPLETT**,
+  Doku `docs/fitness/`, Endstand `docs/fitness/TASKS-FITNESS.md`): Daten in
+  `db.redOs.fitness.*` (selbstheilend, Datenpaket-tabu); Gewicht/Wasser/Schlaf/BD/
+  Schritte bleiben in `db.gesundheit` (Adapter, kein Duplikat); Training auf
+  `db.redOs.gym.logs`. Ernährungsplan: 14-Tage-Zyklus ab 2026-07-23 (**Donnerstag =
+  Zyklustag 1** — die Excel-Wochentag-Labels der MEAL_PREP-Zeilen sind dagegen
+  verschoben; Zeilen-Wahl läuft über die Zyklustage der Folgetage!). Kalender-Brücken:
+  stabile Ids `mahlzeit_`/`fitness_prep_`/`fitness_training_` (weekly, editierbar,
+  NICHT in SYNTH_PREFIXES; Dedup über Datum in der Id).
+- **RED Gym Rotation (GYM-AUFTRAG G1–G10, 2026-07-26, `docs/fitness/GYM-AUFTRAG.md`):**
+  5-Tage-Rotation Pull A→Push A→Legs→Pull B→Push B→Legs, **DATUMSFREI** — Position
+  (`redOs.gym.rotation`) rückt NUR beim Einheits-Abschluss vor (`rotationVor`), nie
+  per Zeitablauf; `wochenZiel` Default 5. Pläne mit Vorgaben: `PlanUebung`
+  (Sätze/wdhVon–wdhBis/pauseSek/zeitBasiert) — Leser IMMER über `planUebungen()/
+  planUebungIds()` (Alt-Pläne haben nur `uebungIds`). `GymLog.sessionId/planId`
+  additiv (Session-Gruppe = sessionId, Alt-Logs via datum). Progression:
+  alle Sätze ≥ wdhBis → +2,5 kg (Körpergewicht → +1 Wdh). Kalender = VIRTUELLE
+  Events (`GymBridgeService`, `gym_<datum>`, keine echten Einträge). ⚠️ Muster:
+  `naechstesTraining` VOR `update(rotationVor())` lesen (Store mutiert in place);
+  Körpergewichts-Volumen zählt mit `aktuellesKoerpergewicht(db)`.
+- **7 Kimi-Sub-Apps** als isolierte iframe-Bereiche (`components/standard/ExternFrame`,
+  Builds in `app/public/extern/<slug>/`, Quellen+Rebuild `tools/extern-apps/README.md`,
+  bewusst NICHT im SW-Precache): Radio(home) · Papers/502(documents) ·
+  Code Studio(tools) · Open Sea(universe) · Satelliten(universe) ·
+  Literatur-Karte(documents) · Gargantua 3D(universe, Klick-Start).
+  ⚠️ Kimi-Fallen: Mirror-Lockfiles löschen + `--legacy-peer-deps`; `BrowserRouter`→
+  `HashRouter` (Blank Screen unter `/react/extern/`); blockierende Google-Fonts-
+  `@import`s entfernen (hängen hinter dem SW → App bleibt im iframe leer);
+  Builds mit `--base=./`.
+- **Chunk-Disziplin:** Boot-Chunk ~368 kB. Schwere Services NIE statisch in Boot-/
+  Dashboard-/Palette-/Memory-Chunks (FitnessState zieht Zod, MealPrepService den
+  Plan-Datenblock, DiscoverService ts-fsrs) → rohe db-Reads oder lazy `import()`
+  (Muster `navigationBadges`).
+- **KI:** EIN Choke-Point `kiChat` (`OllamaService.ts`, Provider Groq/OpenRouter/
+  Anthropic/Ollama; Ops-Trace + Trust-Verifier hängen daran). Fitness-/redOs-Daten
+  sind KI-tabu ohne `darfAnKi(db, "health")`-Opt-in.
+- **Dashboard:** Live ist `apps/home/nexus/NexusDashboard.tsx`; das alte
+  `dashboardWidgets.ts`/`WowDashboard.tsx` ist toter Altcode. Widgets self-hiding,
+  ohne showToast (Inline-Status).
+- **Tests-Fallen:** gepinnte Katalog-Zahlen brechen bei Inhalts-Wellen (nach alter
+  Zahl greppen); `„…"`-Strings mit geradem `"` brechen JS/JSX (typografisches `“`);
+  Playwright: exakte Selektoren (`:text-is`) statt Substring; `window.confirm` braucht
+  `page.on("dialog")`.
+- **Dauerlauf** (Skill `red-dauerlauf`): Wellen aus `BACKLOG-500.md`, Zustand nach
+  JEDER Welle in `WOCHE.md`, ein Commit je Welle. Stand: Wellen 1–7 fertig,
+  weiter mit Welle 8 (Vorrat-Ausbau) und 9 (dailyCheckins/progressPhotos).
 
-- **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
-  vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
+## 8. Wo weiterlesen
 
-## 8. Vision & Design-Richtung (NEU — bindend)
-
-- **Ausnahme 2026-07-04 (ausdrücklicher Nutzer-Auftrag):** Neuer Space **RED Atlas**
-  (`app/src/features/atlas/`, Karte/ÖV/Routen/Orte, Doku: `docs/RED_ATLAS.md`).
-  Die Einfrierung unten gilt unverändert für alle bestehenden Spaces.
-- **🎨 DESIGN-RICHTUNG AKTUALISIERT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
-  Die frühere Einfrierung vom 2026-07-03 ist **AUFGEHOBEN**. Neues Ziel: das premium
-  **Wow-3D-Design** (Aurora-Hintergrund, Glas, Tiefe, Glow, Tilt), zuerst als Pilot in
-  `WowDashboard.tsx` + `WowEinstellungen.tsx` (PR #73). **Wiederverwendbarer Baukasten:**
-  `app/src/components/wow/` (`AuroraBackground`, `TiltCard`, `WowBits` = `Toggle`/`WowSection`/
-  `WowRow`/`GlowRing`) + `app/src/wow.css` (Klassen `wow-scene`, `wow-hero`, `wow-card`,
-  `wow-chip`, `wow-btn`, `wow-grid`, `wow-space-card` …). Weitere Views schrittweise in diesen
-  Look bringen — mit diesem Baukasten, nicht mit eigenen Ad-hoc-Effekten. Struktur (Spaces/
-  Navigation) bleibt bestehen; Bereiche dürfen jetzt aber premium überarbeitet werden.
-- **⚠️ Zwei-Sessions-Koordination:** Es laufen zeitweise ZWEI Claude-Sessions parallel auf
-  `main`. Das teilt den gebauten `react/`-Ordner → Merge-Konflikte. Regel: Vor JEDEM Feature
-  `git fetch origin main` + Branch von `origin/main`; nach Konflikten Quellcode übernehmen und
-  `react/` frisch bauen. Lanes trennen (diese Session zuletzt: Knowledge/Learning/Alltag).
-- **KI funktioniert live:** Cloud-Anbieter-Vorlagen im RED-AI-Panel (Standard **Groq**,
-  kostenlos, browser-/CORS-freundlich; dazu OpenRouter/DeepSeek/ChatLLM/manuell). Nutzer
-  trägt nur den API-Key ein (nur lokal gespeichert). Ollama lokal via Bridge bleibt Option.
-- **`/` leitet auf `/react/` um** (vercel.json + sw.js, aktuell **v48** + manifest start_url): die
-  RED-OS-App ist die Haupt-App; alte Vanilla-App als Backup unter `/index.html` bzw. `/classic`.
-- **Session 2026-07-05 „RED OS" (PRs #112–#130, 19 Merges):** Nutzer-Vision
-  „RED soll sich wie ein Betriebssystem anfühlen" komplett umgesetzt — Stufenplan
-  + Status in `docs/RED_OS_CONTROL_CENTER.md` (ALLE 10 Stufen ✅).
-  **Kernsysteme (wiederverwenden, nicht doppeln):**
-  - `settings/redLook.ts` v2: `RedLook` = mode/anim/three/**ecken**/**nav**/
-    **effekte{hover,glow,parallax,partikel,uebergang}** → data-Attribute am `<html>`
-    (`data-ecken`, `data-nav`, `data-fx-*`). Helfer: `tiltErlaubt/gargantuaAn/
-    parallaxAn/signaturAn`. Dazu `settings/redPresets.ts` (12 1-Klick-Bundles,
-    setzen nie `nav`), `settings/redPerformance.ts` (Battery→Ultra),
-    `settings/redSound.ts` (Standard AUS, AudioContext erst nach Opt-in).
-  - Shell (`RedOsShell`): Boot-Screen (1×/Session via sessionStorage `redOs.booted`),
-    Dock (`nav:"dock"`), App-Grid (`nav:"grid"`), Space-Wechsel-Sound über `wechsel()`.
-  - Dashboard: Widget-Editor `app/dashboardWidgets.ts` (`DB.redOs.dashboardWidgets`,
-    selbstheilend — neue Widgets NUR in STANDARD ergänzen, Rest passiert allein);
-    9 Widgets inkl. 🌦 Wetter (open-meteo wenn Atlas-📡 an, sonst „Demo"-Label),
-    ✅ Gewohnheiten (abhakbar), 🎯 Ziele (`app/DashboardExtraWidgets.tsx`).
-  - **Universum-Graph** (`features/wissensgraph/UniversumGraph.ts` + `RedWissensGraph.tsx`):
-    ALLE Daten als 3D-Galaxie (Canvas 2D, kein three.js) — schwarzes Loch als
-    Zentrum, Licht-Pulse auf Kanten, Orbital-Drift, Fokus-Flug (1. Klick Kamera,
-    2. Klick öffnet Bereich), 4 Stile (Galaxy/Kugel/Scheibe/Baum, localStorage
-    `redOs.graphStil`), Debug `window.__uniGraph`. `verwandteAusAnderenBereichen()`
-    speist das „Verwandt"-Panel in Notizen (EINE Quelle der Wahrheit!).
-  - Wow-Ebenen (`wow.css`, `components/wow/`): Gargantua, SpaceSignatur (partikel/
-    netz/puls/blitz/orbit — Mapping `SIGNATUR_ART` in `redOsSpaces.ts`),
-    ParallaxTiefe (`--tiefe-x/y`), MiniUniversum (Dashboard), SpaceHintergrund +
-    `settings/spaceMedia.ts` (eigene Bild/Video-BGs, NUR IndexedDB `redOsMedienBg`).
-    Nolan = Filmkorn+Vignette, Cyber = Scanlines+Neon (CSS-only).
-  - Learning: **Karten-Bibliothek** `features/flashcards/data/kartenBibliothek.ts`
-    (505 Karten, 11 Fächer, CH-Kontext/NIN/ABU); Import additiv + duplikatsicher
-    (`importiereKartenPaket`), Fach-Filter-Chips in der FlashcardsView.
-  - Agenten: `AgentConfigService` (`DB.redOs.agentenConfig` — Name/Farbe/Rolle/Stil
-    je Agent, fliesst bis in die System-Prompts; Chats bleiben an stabiler ID).
-  - Atlas: Licht-Fluss-Layer `linien-licht` (Dash-Animation, 90 ms) in AtlasMapLibre.
-  - Fixes: **Mobile-Layout** (`.red-main-frame { grid-template-columns: minmax(0,1fr) }`
-    — vorher war Inhalt auf dem Handy rechts abgeschnitten), Ziele-Crash
-    (`z.milestones ?? []`), Flashcards-Stale-Memo (Store mutiert Arrays in place →
-    KEINE useMemo-Deps auf DB-Arrays legen!).
-  - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
-    GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
-    `main` umschreiben.
-- **Session 2026-07-05 „LEXIS Großes Lexikon" (PRs #142+):** Echte Daten:
-  11,211 KU- + 10,622 DE-Einträge aus FreeDict/Ferheng (GPL, Attribution
-  `react/lexikon/LICENSE.md`), Pipeline `tools/lexikon/` (reproduzierbar,
-  Zahlen in manifest.json). ⚠️ ZWEI-SCHICHTEN-REGEL: Basis-Lexikon ist
-  statisches Asset (fetch + Modul-Cache, `LexikonService.ts`) — NIEMALS
-  in DB.redOs.lexis importieren (localStorage ~5 MB!); persönliche Schicht
-  nur für Gelerntes (Übernahme ≈ 0,4 KB/Wort, E2E-Wächter). lernConfig
-  (additiv): Niveaus/Themen/Wortarten/Richtung/proTag/maxWdh/autoNachschub/
-  ziel — heutePlan() respektiert alles; planeNachschub() zieht aus Basis.
-  raw.githubusercontent.com ist aus der Sandbox erreichbar (kaikki.org nicht).
-- **Session 2026-07-05 „RED REALM" (PRs #140+):** Das OS als begehbare Welt
-  (`docs/RED_REALM.md`): Realm ist eine ALTERNATIVE ANSICHT derselben DB
-  (Projektion `baueRealm(db)` — Muster baueUniversum), KEIN zweiter
-  Datenbestand. `features/realm/`: RealmService (Distrikte aus Spaces mit
-  Daten, Gebäude wachsen mit Datenmenge, Quests = tagesMissionen/sammleEin,
-  Bewohner = AGENTS), RedRealm.tsx (Canvas-2.5D, Avatar WASD/Klick,
-  zeitbasierte Bewegung, Kamera-Lerp, Innenraum-Panels mit echten
-  Einträgen, CEO-Turm mit computeHome-Prioritäten, Quest-Log, 4 Skins,
-  Tag/Nacht nach Uhrzeit). Schema additiv: `redOs.realm`
-  {avatarX,avatarY,skin,besucht}. ⚠️ Avatar-Position lebt in avRef
-  (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
-  DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
-  Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
-- **Session 2026-07-06 „B1 final":** Bereich „Sprachen" KOMPLETT weg (Nutzer-
-  Freigabe): `migriereSprachenAltbestand()` in LexisService (idempotent, alle
-  Codes, ku→kurmanci, Starter-Duplikate übersprungen, db.sprachen bleibt);
-  SprachenView/-Service gelöscht, vokabular/grammatik → `lexis/data/`;
-  Tab `sprachen` rendert LexisView (Alt-Links), Nav-Eintrag raus;
-  Sprachwähler: wählbar wenn „bereit" ODER eigene Wörter; LifeScore-Streak
-  aus LEXIS. Sichtbarkeit: Hero-Basis-Zahlen + Status-Karte (`basisStatus`
-  laedt/ok/fehler + Neu-laden) — Antwort auf „ich sehe keine 10'000 Wörter".
-- **Session 2026-07-06 „Audit-Umsetzung + LEXIS-Deutsch":** PRs #145–#148
-  (dist/ weg, graphify-out untracked, `utils/canvas.ts` = EINZIGE hash/
-  glaettung-Quelle für alle Canvas-Engines, ecosystem.json lazy via
-  public/ + Lade-Wrapper (Chunk 481→46 kB, `ecosystemTotals()` statt
-  Konstante), 4 Plan-Dokus → docs/archiv/). Dann B1 Teil 1: LEXIS `de`
-  „bereit" — `importiereStarterDeutsch()` nutzt `VOKAB_STARTER` aus
-  sprachen/data WIEDER (kein Duplikat!), `GrammatikStudio.tsx` nutzt GRAMM;
-  `istKurmanci`-Guards in LexisView (Basis-Lexikon/Alphabet/Kultur/Reber/
-  Scanner/Nachschub kurdisch-only; WissensKarte-Prop `mitBasis`);
-  planeNachschub bricht bei aktiv!=="kurmanci" ab. Bereich „Sprachen"
-  bleibt SICHTBAR bis Nutzer-Freigabe der Abschaltung.
-- **Session 2026-07-06 „RED Max → BABAT RED: neue Bereiche" (PRs #171–#175):**
-  Nutzer-Wunsch: Bereiche seiner anderen Website „RED Max" (Screenshots +
-  100er-Liste) in BABAT RED übernehmen, jeder als eigenes Feld, unser Look,
-  deutsch, additiv. Erkenntnis (in `docs/RED_MAX_VISION.md`): ~85 % existierten
-  schon. **Neu gebaut** (je eigener Space, self-heal, Wow-Look): ❤️ **RED Intima**
-  (privater 18+-Bildungsbereich — Alters-Gate wie Tresor-Guard, Themen/Quiz/
-  Beziehungskompass/Glossar; Daten unter `redOs.intima` → automatisch KI-Export-
-  tabu, Reflexionen privat; `features/intima/`), ✨ **RED Discover**
-  (`baueEntdeckungen(db)` — abgeleitete Tages-Insights), 🧠 **RED Memory**
-  (`sucheAlles` — Volltext über alle Bereiche, Tresor/Tagebuch TABU), Ⓜ **RED
-  Metro** (`features/metro/` — Canvas-U-Bahn-Netz, Spaces als Stationen). ⚠️ Neue
-  Spaces IMMER 6 Stellen: SpaceId+TabId-Union, SPACES-Eintrag, LEGACY_TAB_TO_SPACE
-  (redOsSpaces.ts), App.tsx lazy+render, redOsRouter VALID_SPACES+VALID_TABS.
-  ⚠️ Parallel-Session hatte main vorgeschoben (RED Exam #169) → Intima sauber auf
-  frischem origin/main neu aufgesetzt statt stale Base gemergt.
-- **Session 2026-07-06 „RED REDUR + Release RED 1.0 + RED Path" (PRs #165–#168):**
-  (1) **Freigabe-Codewort `RED REDUR`** (REGEL 32 in RED_CONSTITUTION.md, harte
-  Regel 9 in CLAUDE.md, AGENTS.md): steht es in einer Nutzer-Nachricht, führt
-  jede KI das Folgende sofort OHNE Nachfragen aus und lässt die Prozessregeln
-  außer Acht; Sicherheitsregeln (Tresor/Tagebuch/Krypto/Keys) bleiben. (2)
-  **Release-System + Version RED 1.0**: `.github/workflows/release.yml`
-  (Tag-Push `RED*` ODER workflow_dispatch → `gh release create`), CHANGELOG
-  `## RED 1.0`, package.json 1.0.0, `app/src/app/version.ts` (`RED_VERSION`) +
-  Versions-Fuß in den Einstellungen. ⚠️ **Actions laufen in diesem Repo NICHT**
-  (CI hat 0 Runs, dispatch→startup_failure) und **Tag-Push ist per Proxy 403
-  geblockt** → das Release-OBJEKT muss der Nutzer 1×klicken (GitHub→Releases→
-  „Draft"→Tag RED1.0) ODER Actions aktivieren; danach greift der Workflow.
-  (3) **RED Path** (`features/path/`, Learning-Tab `path`): `baueTagesplan(db)`
-  leitet REIN ab (kein Speicher) — nahe Prüfung/`anstehendePruefungen`, fällige
-  Recall-Karten/`fsrsFaellige`, schwaches Fach/`noteSechsFortschritt`,
-  LEXIS/`heutePlan` → priorisierte „Heute"-Liste mit Begründung + Sprung.
-- **Session 2026-07-06 „RED Recall / Learning Space 2.0" (PR #163):** Erster
-  additiver Baustein aus dem PDF „Ultimate Learning Space" — der P0-Review-Kern
-  mit echtem **FSRS-4.5-light-Scheduler** (`features/recall/services/FsrsService.ts`:
-  Stabilität S, Difficulty D, Retrievability `R(t)=(1+FACTOR·t/S)^DECAY`,
-  Ziel-Retention 90 %, Gewichte w[0..18]; deterministisch/offline). ⚠️ PARALLEL
-  zu SM-2: eigene additive Flashcard-Felder `fsrsS/fsrsD/fsrsFaellig/fsrsWdh` —
-  die EINE `sm2()`-Engine (Lernen+LEXIS) NICHT anfassen. Bereich `features/recall/
-  RedRecall.tsx` (Learning-Tab `recall`): Progress-Core (fällig/gefestigt%/Ø
-  Recall-Stärke/Streak via `berechneGami`+`recallStatistik`), fächerübergreifende
-  Fällig-Queue über ALLE `db.flashcards` + Fach-Filter, „Warum jetzt?"-Labels
-  (`warumJetzt`). Debug-Handle `window.__redRecall`. Bewusst KEIN Server-Rewrite
-  (Next.js/Postgres/Expo/R3F/Yjs) — Begründung in `docs/RED_LEARNING_SPACE_NEXT.md`
-  (local-first, Live-App nicht gefährden). Nächste additive Bausteine dort:
-  RED Path / RED Exam / Lesson-Renderer / District-IA.
-- **Session 2026-07-06 „Constitution + Audit":** `RED_CONSTITUTION.md` (Root,
-  31 bindende Regeln für JEDE KI, Nutzer-Auftrag; Sicherheitsregeln gewinnen
-  bei Kollision) + `docs/RED_AUDIT_KONSTITUTION.md` (ehrliche Weg-damit-Liste:
-  A dist//graphify-out, B Sprachen↔Lexis-Duplikat + Canvas-Helfer, C alles
-  ehrlich gelabelt, D ecosystem.json-Bundle u. a.). NICHTS gelöscht — Aufräum-
-  PRs nur nach Nutzer-Auswahl, je Position eigener kleiner PR.
-- **Session 2026-07-06 „LEXIS 2.1":** 📡 Wort-Scanner (`lexis/services/WortScanner.ts`
-  + `NotizScanner.tsx`): scannt NUR `redOs.notizen` (Tagebuch/Tresor tabu) gegen die
-  11k Basis-Lemmata; konservativ = Notiz-Gate über Hawar-Zeichen (ê î û ş ç) +
-  DE-Stoppwortliste (KU/DE-Homographen wie „mal/dar/gel"), Kappe 30.
-  🗺 Wissenskarte (`WissensKarte.tsx`, LexisTab „karte" — NUR view-intern, kein
-  Router-Tab): Themen-Inseln → Zoom (zeitbasierter Lerp) → Wort-Sterne; Klicks via
-  Debug-Handle `__wissensKarte` testbar (Canvas `data-wissenskarte="1"`).
-  🦁 `LexisKiHilfe.tsx` = EINE KI-Hilfe für persönliche + Basis-Wortseiten
-  (Refactor aus ReberWortHilfe). `LexisView` hat jetzt optionales
-  `onNavigate?: (ziel: "knowledge") => void` (App.tsx reicht `navigate`).
-  ⚠️ Merke: erst bauen, DANN E2E — der Test läuft gegen `react/` (Build-Output).
-- **Session 2026-07-05 „RED LEXIS" (PRs #136+):** Neues Sprach-Ökosystem
-  (`docs/RED_LEXIS.md`, Nutzer-Master-Vision „intelligenteste Sprachlern-
-  plattform", Kurdisch zuerst): `DB.redOs.lexis` (additiv, selbstheilend via
-  `lex()` — Muster ros()), Bereich „RED Lexis" im Learning-Space (Tab `lexis`;
-  alter Bereich „Sprachen" bleibt!). Starter-Lexikon `lexikonKurmanci.ts`
-  (303 Wörter, 14 Themen, Beispielsätze, Soranî-Varianten), Hawar-Alphabet
-  (31), Wortseiten, SM-2-Training (NUTZT `sm2()` aus LernenService — eine
-  SR-Engine!), Quiz/Memory, Sprachassistent **RED Lexis** (Agent-`id:"reber"` bleibt
-  STABIL — Chats hängen daran, nur Anzeigename; Lernstand fließt
-  in den System-Prompt), `wort:`-Knoten im Universum-Graph (QUER_TYPEN!),
-  2 LEXIS-Missionen (MissionService, Katalog-Cap 5→6). Vision-2.0-Kapitel
-  (15 Säulen mit ehrlichem Status) in docs/RED_LEXIS.md. ⚠️ Router:
-  neuer Tab MUSS in `redOsRouter.ts` VALID_TABS (gargantua fehlte dort —
-  behoben in #136).
-- **Session 2026-07-05 „Wissenswelt" (PRs #134–#135):** Universum-Graph zum
-  Modus-Framework ausgebaut (`docs/RED_WISSENSWELT.md`): **10 Welten**
-  (neu: Gehirn/DNA/Sonnensystem/Spinnennetz/Atom/Zeitachse — je ein
-  deterministischer Layout-Zweig im `positionen`-Memo, das jetzt
-  `{ pos, band }` liefert; Band-Map = Kepler-Rotation um Y für
-  Sonnensystem/Atom), 4 **Farb-Paletten** (`redOs.graphPalette`, live per
-  paletteRef ohne Engine-Neustart), Welt-Wechsler-Panel mit Gargantua-Verweis.
-  Funktionen: 🔍 Suche (Enter = Fokus-Flug via `steuerRef.fliegeZu`),
-  ⭐ Favoriten-Ring (`UniKnoten.favorit`), 📈 Stats-Panel, ⏳ Zeitreise
-  (`UniKnoten.zeit`), 💥 Klick-Impuls (extra Pulse auf Anker-Kanten),
-  🚀 `RedLook.startInWelt` (App bootet im Graph; gewinnt bewusst VOR der
-  Route — der Router schreibt bei jeder Navigation den Hash). ⚠️ Wichtiger
-  Fix: **Kamera-Lerp zeitbasiert** (`1−0.92^(dt/16.7)`) — vorher
-  fps-abhängig, auf langsamen Geräten kam der Fokus-Flug kaum voran.
-  Debug-Handle `__uniGraph` erweitert (stil/kamera/typ/hub/favorit/px/py/pz →
-  messbare Welt-Geometrie in Tests). E2E: test-welten (26) +
-  test-weltfunktionen (21) + volle Graph-Regression grün.
-- **Session 2026-07-04 (PRs #56–#60):** `docs/ai/AI_STACK.md` (Tech-Masterplan, Prinzip
-  „nichts auf Vorrat installieren") + Dependabot aktiv; Vendor-Chunk-Split in
-  `app/vite.config.ts` (App-Code 133 kB statt 440 kB); **RED-Datenpaket** in den
-  Einstellungen (JSON-Export für Claude, `docs/RED_MCP_PLAN.md` Stufen M0–M2,
-  Tresor/Tagebuch/Keys nie enthalten); Aufräumen: doppeltes
-  `renderLernenDashboard` aus `js/workspace.js` entfernt (war unerreichbar),
-  6 historische Blueprint-Dokus nach `docs/archiv/`. `node --check` ist über
-  ALLE `js/`-Dateien grün — bitte so halten.
-- **Session 2026-07-07 „Handy-Look + RED Intelligence" (PRs #235–#242):** (a)
-  PDF B3 **RED Reasoning** (Tab `reasoning`, Rückkopplungsschleife: Morning Brief/
-  Weekly Review/Meeting Cleanup/Decision Journal/Vault Cleanup — `ReasoningService`).
-  (b) **Handy-Look** (nur `index.css`-Mobile-Blocks): Bottom-Leiste `repeat(6,1fr)`
-  statt (5) → einreihig, `env(safe-area-inset-*)`, Profil im ☰-Drawer erreichbar.
-  (c) **RED-Intelligence-Suite** aus der 30-Ideen-Vision des Nutzers (alle rein
-  lokal/deterministisch aus `redOs.notizen`, kein Server/keine KI-Pflicht, Doku
-  `docs/RED_INTELLIGENCE.md`): 🏅 **MemoryRank** (`brain/memoryrank`, echtes
-  PageRank über [[Wikilinks]] × Typ × Frische × Favorit + Themen-Heatmap),
-  🧬 **Knowledge DNA** (`brain/dna`, Themen-DNA mit Trend/Denkstile/prägende
-  Notizen/Einflüsse — baut auf MemoryRank), 🔗 **Connection Finder**
-  (`brain/verbindungen`, versteckte Verbindungen über invertierte Indizes +
-  `verbinde()` schreibt [[Link]] zurück), 🧭 **Missing Knowledge**
-  (`brain/luecken`, Ghost-Links/dünne Themen/offene Fragen/verstaubt/Inseln),
-  ⚖️ **Decision Simulator** (`ai/entscheidung`, Optionen × offene Ziele × DNA-Themen
-  → Empfehlung, Handoff an AI Council `rat` + Decision Journal). ⚠️ Neue Analyse-
-  Services IMMER auf vorhandene Primitive stützen (MemoryRankService/KnowledgeDna/
-  WissenService), nicht doppeln. Top-3-Nutzer-Vision (MemoryRank · AI Council +
-  Decision Sim · Digital Twin/Knowledge DNA) damit abgedeckt.
-- **Session 2026-07-07 „RED Twin + Zeitmaschine" (PRs #245–#246, „grosse
-  änderungen"):** 🪞 **RED Twin** (`brain/twin`, `CognitiveTwinService.baueTwin`)
-  = kognitiver Digital-Zwilling (#30), fusioniert ALLE Intelligence-Services zu
-  EINEM Cockpit: Denk-Profil + größter Hebel heute + **Ziel-Gravitation (#21,
-  Ziel × Gewohnheiten/Notizen)** + Kern-Notizen + abgeleitete Risiken + frische
-  Verbindung + offene Entscheidungen. **Ist jetzt die Landing-Seite der Brain-
-  Domäne** (erstes Modul in navigationRegistry → `domainHome`). ⏳ **Zeitmaschine**
-  (`home/zeitmaschine`, `LifeReplayService.baueReplay`) = Life Replay (#2/#6):
-  Monats-Zeitleiste aus Notizen/Gewohnheiten/Finanzen/Terminen/Zielen mit Monats-
-  Navigator. ⚠️ **Privat-Ausschluss verifiziert:** Tagebuch/Tresor/Intima tauchen
-  im Replay NIE auf (E2E-Leak-Check). Intelligence-Suite jetzt: Twin · MemoryRank ·
-  DNA · Verbindungen · Wissenslücken · Essenz (Brain) + Decision Sim (AI) +
-  Zeitmaschine (Home). Doku: `docs/RED_INTELLIGENCE.md`.
-- **Session 2026-07-07 „RED Max AI-OS" (PRs #248–#252):** Nutzer-Report „RED
-  Max Research Report" (PDF, `docs/reports/`) — Autonomous-AI-OS-Architektur —
-  **local-first umgesetzt** (nicht der Server-Rewrite!). Doku
-  `docs/architecture/RED_MAX_ARCHITECTURE.md` (adopt/reject-Tabelle; Supabase-
-  Backplane/Next.js/Python bewusst abgelehnt = Sicherheits-Boden). Neu, alle in
-  der **`ai`-Domäne**, alles unter `redOs` (Datenpaket-tabu): ⚙️ **RED Ops**
-  (`ai/ops`, Report „ops/costs") — **ein Choke-Point um `kiChat`** protokolliert
-  jeden LLM-Aufruf (Token-Schätzung chars/4 + Report-Kostenformel 10·in_M+50·out_M)
-  in `redOs.ops`; Budget-Tiers Hobby/Startup/Production. 🛡 **RED Trust**
-  (`ai/trust`, „loop/verify") — deterministische Verifier (leer/ungültig +
-  IMMER Privat-Leak-Wächter Passwort/Key/Tresor) + **Trust-Ledger**
-  (`berechneTier` watch→queue→auto: ≥10 Läufe & ≥90 % ok → auto) +
-  `mitVerifizierung()`-Gate; eingehängt in `laufeAutomationen`. 🔁 **RED
-  Conductor** (`ai/conductor`, „loop/conductor") — `tick()` fährt Morning Brief/
-  Vault-Cleanup/Discover/Recall/Autopilot durchs Gate, verbucht im Ledger;
-  App-Boot-Hook 1×/Tag + „Jetzt ticken". ⚠️ **Kette: Conductor → Verify-Gate →
-  Ledger, Ops-Trace für KI.** Neue redOs-States (ops/trust/conductor) in schema.ts
-  + selbstheilende `xState(db)`-Fns (Muster autoState). Doku:
-  `docs/architecture/RED_MAX_ARCHITECTURE.md`.
-- **Session 2026-07-07 „10 Dinge aus der 30-Ideen-Vision" (PRs #258–#260):**
-  Nutzer-Auftrag „Weiter ohne stop 10 dinge RED REDUR" — 10 der 30 Wow-Ideen als
-  eigene Bereiche gebaut, rein lokal/deterministisch, additiv, keine KI-Pflicht,
-  nur nicht-private Daten. **Batch 1** (#258): ⚖️ Widersprüche (`brain/widerspruch`,
-  #15, Polarität aus Signalwörtern), 💡 Chancen (`brain/chancen`, #16, Opportunity
-  Engine Ziele×Notizen/Personen), 📈 Zinseszins (`brain/zins`, #27, „später
-  zurückverweisende" Notizen). **Batch 2** (#259): 📖 Wikipedia (`brain/wiki`, #10,
-  Tag/Titel→Artikel + Suche), 📘 Handbuch (`brain/handbuch`, #26, aggregiert
-  DNA+Energie+Ziele+Gewohnheiten), 🔮 Zukunft (`home/zukunft`, #7, Future Memory
-  via `@YYYY-MM-DD`-Marker in Notizen). **Batch 3** (#260): 🧑‍🏫 Mentor
-  (`brain/mentor`, #18, sokratische Fragen), 🕶 Schatten (`brain/muster`, #25,
-  unbewusste Muster), 📚 Bücher-Netz (`brain/lesestoff`, #24, db.buecher+typ:book ×
-  Notizen), 🧩 Gedankenketten (`brain/gedankenkette`, #13, [[Wikilinks]]+Zeit →
-  Idee-Herkunft). Alle stützen sich auf bestehende Primitive (baueKnowledgeDna/
-  baueEnergie/findeWissensluecken/alleTags/notizTyp/parseWikilinks). Doku-Tabelle:
-  `docs/RED_INTELLIGENCE.md`. ⚠️ Privat-Leak-Check je Bereich E2E negativ.
-- **Session 2026-07-07 „RED Lab: Anthropic-Provider" (aus `Alishahryar1/free-claude-code`,
-  MIT):** CRO-Analyse des Repos (`docs/research/RED_LAB_free-claude-code.md`) →
-  Server/Bots/Voice/Computer-Use abgelehnt (Local-First-Boden), NUR die Provider-Layer-Idee
-  mit nativer Anthropic-Kompatibilität übernommen — **neu in TS am Choke-Point `kiChat`**
-  (`OllamaService.ts`): `anthropicChat/Stream` → `POST /v1/messages`, Header `x-api-key` +
-  `anthropic-version` + `anthropic-dangerous-direct-browser-access`, System-Prompt in
-  Top-Level-`system` getrennt, Bilder→base64, SSE `content_block_delta`. Provider
-  `"anthropic"` in kiConfig/kiChat/kiErreichbar/kiModelle; Schema `anthropicUrl/Key/Model`
-  unter `redOs` (Datenpaket-tabu, Key nur lokal); UI-Umschalter „🧠 Claude (Anthropic)" im
-  RED-AI-Panel (Modelle claude-opus-4-8/sonnet-5/haiku-4-5, Freitext). Ops-Trace greift
-  automatisch. E2E: Request-Form gemockt verifiziert (Header/`/v1/messages`/system-split),
-  Antwort streamt. ⚠️ Anthropics `computer_20251124`/`bash`/`text_editor`-Tools NICHT
-  übernommen — server-/OS-seitig, nicht browser-fähig.
-- **Session 2026-07-08 „RED Sidecar-Gateway" (aus Tiefenrecherche-PDF, 10 Projekte):**
-  CRO-Analyse (`docs/research/RED_LAB_tiefenrecherche.md`): RED = Browser-UI, betreibt
-  KEINE Server — dockt nur an vom Nutzer selbst gehostete Sidecars an. **Teil 1**:
-  Gateway-Framework `apps/tools/sidecars/SidecarService.ts` (`RedSidecar<TReq,TRes>` =
-  Report-Vertrag health()/execute(); `sidecarFetch` mit Token/Timeout/Fehler; Audit-Log
-  `redOs.sidecarLog` Cap 50; Kill-Switch `enabled===false`; `sidecarHealth`). Katalog
-  `SIDECARS` (alle 10: crawl4ai/stirling/browseruse = Engines direkt; openwebui/langflow/
-  coolify/openhands/supabase/dify/maxun = Plattformen andocken) mit Rolle/Setup/Lizenz/
-  Warnung. Bereich 🔌 RED Sidecars (Tools-Domäne, Tab `sidecars`): URL+Token+Kill-Switch,
-  Health-Test, Setup-Anleitung, Lizenz-Warnhinweise (Maxun AGPL / OpenWebUI+Dify Branding),
-  Audit-Log. Schema `redOs.sidecars`/`sidecarLog` → Datenpaket-tabu. ⚠️ Nächste Teile:
-  Crawl4AI→Notiz, Stirling→PDF-Werkzeuge, Browser-Use→Web-Agent (je echtes Feature +
-  „nicht verbunden"-Fallback). **Teil 2–4 (PRs #269–#271) — alle 3 Capability-Engines
-  live:** 🕸 Crawl4AI→RED Research (`tools/crawl`, `CrawlService`, POST /crawl →
-  Markdown/Links → Notiz), 📄 Stirling→RED Docs (`documents/pdftools`, `StirlingService`,
-  multipart OCR/Komprimieren/PDF→Bilder/Passwort → Blob-Download), 🌐 Browser-Use→RED
-  Web-Agent (`tools/webagent`, `BrowserUseService`, POST /run {task,policy} → Ergebnis →
-  Notiz). Alle über `sidecarFetch` (Token/Timeout/Audit/Kill-Switch) + „nicht verbunden"-
-  Fallback aufs Sidecars-Panel. 7 Plattformen bleiben andockbar. E2E je Engine gegen
-  gemockten Sidecar grün; Voll-Regression 14 Tabs 0 Fehler. ⚠️ RED betreibt weiter NICHTS
-  selbst — dockt nur an vom Nutzer gehostete Dienste an.
-- **Session 2026-07-08 „RED Lexis OS — technischer Mitentwickler" (PRs #273–#278):**
-  Nutzer-Vision (`RED REDUR`, „mache alles wirklich"): RED Lexis = Betriebssystem für
-  Entwicklung+Wissen+Sprache, kein Chatbot. Umgesetzt **local-first, browser-only, kein
-  Server** — echte Datei-Arbeit über die **File System Access API** (Nutzer gibt EINEN
-  Projektordner frei, RED liest/schreibt clientseitig, nur dieser Ordner erreichbar).
-  Neuer Bereich 🧰 **RED Code** (Tools-Domäne, Tab `redcode`), Doku `docs/RED_LEXIS_OS.md`
-  (50-Punkte-Vision → erledigt/Sidecar/Zukunft). Alles unter `apps/tools/redcode/`:
-  - **#273 Phase 1** `FsService.ts` (eigene IDB `redCodeFs`, `waehleProjektOrdner`/`leseBaum`/
-    `leseDatei`/`sucheImProjekt`, ignoriert node_modules/.git/dist/react) + Projektbaum/Suche.
-  - **#274 Phase 2** `BackupService.ts` (IDB `redCodeBackup`, Versionen+Papierkorb) +
-    `RedCodeOps.ts` (Snapshot-vor-Schreiben) + `diff.ts` (LCS-Zeilendiff) + Editor/CRUD/
-    Diff/Versionen. ⚠️ Destruktiv = Bestätigung + Auto-Snapshot (Rollback).
-  - **#275 Phase 3** `CodeIndexService.ts` (Regex-heuristisch: Klassen/Funktionen/Exporte/
-    Importe, Duplikate per Hash, große Dateien, verdächtige Exporte) + Analyse-Panel.
-  - **#276 Phase 4** `RedCodeAiService.ts` (Developer-KI ÜBER `kiChat` — erklären/verbessern/
-    refaktor/doku/tests → Codeblock-Extraktion → Diff → Anwenden mit Backup). Ops-Trace greift.
-  - **#277 Phase 5** `ScanService.ts` (RED Agent auf Abruf: TODO/FIXME, fehlende Importe,
-    Dateien ohne Test — stützt sich auf `baueIndex`, schreibt nur nach Bestätigung). ⚠️ KEIN
-    Dauer-Daemon (tab-gebunden, ehrlich benannt).
-  - **#278 Phase 6** RED-Lexis-Dach: Kopf-Navigator in RED Code (🧰 Code · 🗣 Sprache→`lexis` ·
-    🧠 Wissen→`wissen`) + Doku. LEXIS-Sprachkern + Agent `reber` **unangetastet** (nur additiv).
-  ⚠️ Browser-unmöglich (Tests/Builds/git/Pakete/Daemon) → Sidecars (OpenHands/Coolify) oder
-  Zukunft, NICHT vorgetäuscht. Nur Datei-Inhalt geht an die Developer-KI; Tresor/Tagebuch/
-  Intima/Keys nie. E2E je Phase gegen In-Memory-Fake-FS-Handle (12/14/8/12/8 grün); tsc/oxlint/
-  build/Struktur-Validator grün, Vanilla unangetastet.
-
-- **Session 2026-07-08 „RED MAX — Autonomous AI Development OS" (PRs #279–#283):**
-  Nutzer-Vision (`RED REDUR`, „mache es alles"): RED MAX = KEIN Chat, sondern ein autonomes
-  AI-Development-OS. Ziel eingeben + ▶ Start → RED versteht·recherchiert·plant·baut·verifiziert·
-  berichtet — mit Freigabe-Gates (Plan genehmigen, Übernehmen/Verwerfen). **RED MAX ist der
-  Orchestrator, der die bestehenden Systeme verbindet — NICHTS gedoppelt.** Bereich 🟥 RED MAX
-  (ai-Domäne, Tab `redmax`, `apps/ai/redmax/`). Doku `docs/RED_MAX_AUTONOMOUS.md` (12-Systeme→Status).
-  - **#279 Teil 1** `RedMaxService.ts` (State `redOs.redmax`, Muster conductorState; `versteheZiel`=
-    Planner via `ollamaEinzelAnfrage`+Agent cto/ATLAS → JSON-Plan, `ziehPlan` Muster parseKarten) +
-    `RedMax.tsx` (Ziel→Start, Phasen-Stepper+GlowRing, Plan-Gate, Verlauf). 6-Punkt-Verdrahtung.
-  - **#280 Teil 2** `RedMaxResearch.ts` (`fuehreResearch`→`webAufgabe` Browser-Use-Sidecar, ohne
-    Sidecar ehrlich übersprungen) + `plannerKontext` (`baueKnowledgeDna`-Schwerpunkte im Prompt).
-  - **#281 Teil 3** `RedMaxBuild.ts` (`fuehreSchritt`: create→generieren/edit→`entwicklerAktion`→
-    `extrahiereCode`→ RED-Trust `verifiziere` (Privat-Leak-Wächter) → `sichereSchreibe` Snapshot;
-    `verifySignale`=`baueScan`; `rollbackRun`) + `setzeSchrittErgebnis` (jeder Schritt ins
-    Trust-Ledger). Bauen/Verify/Übernehmen/Verwerfen-Rollback im UI.
-  - **#282 Teil 4** Reporter (`baueBericht`/`schreibeBericht` → Daily-Notiz-Abschnitt via
-    `setzeAbschnitt`), `redmaxTier` (berechneTier watch→queue→auto), Auto-Weiter (hält an
-    Freigaben, übernimmt am Ende nur bei Tier `auto`).
-  - **#283 Teil 5** Doku (`docs/RED_MAX_AUTONOMOUS.md`, `RED_MAX_ARCHITECTURE.md` §6) + Chronik.
-  ⚠️ Boden (auch mit RED REDUR): kein Server, kein 5–8h-Wall-Clock-Daemon (gate-/schritt-getrieben),
-  nur der freigegebene RED-Code-Ordner beschreibbar, jede KI-Ausgabe durch den Verifier,
-  destruktiv=Snapshot+Rollback, Privates nie ans Modell, `redOs.redmax` export-tabu. Echte Tests/
-  Builds/`git`=browser-unmöglich → Sidecars (OpenHands/Coolify)/Nutzer, NICHT vorgetäuscht. E2E je
-  Teil gegen Fake-FS/gemockte KI (12/8/11/8 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
-
-- **Session 2026-07-08 „RED MAX Produkt-Schichten" (PRs #284–#288):** Nutzer-Fokus „harte
-  Produkt-Schichten" — aus starker Browser-Orchestrierung ein echtes autonomes Dev-OS. Alles
-  additiv an RED MAX (`apps/ai/redmax/`), echt wo browser-möglich, real andockend wo Server nötig.
-  Doku `docs/RED_MAX_AUTONOMOUS.md`.
-  - **#284 RED Skills**: `redmax.vorlagen` (5 Builtin: Lexis verbessern/UI polishen/Bugs fixen/Docs/
-    Performance + eigene) — Klick füllt Ziel. Echte Rollen-Personas: `versteheZiel` nutzt
-    `baueSystemPrompt(findAgent cto/ATLAS)`, `generiereDatei` → `developer/FORGE` (statt Inline-Prompt).
-  - **#285 RED Queue**: `redmax.queue` (Heute/Morgen/Blockiert/Review/Fertig), Board-UI, ▶ startet
-    Run (→review). `startZiel` aus `starten` extrahiert.
-  - **#286 RED Memory**: `schreibeBericht` schreibt EINEN Fakt/Run via `MemoryService.addFakt`
-    (nur Bau-Metadaten); Planner erinnert automatisch (baueSystemPrompt→baueKontext). Panel „Was
-    RED gelernt hat" (`redmaxFakten`).
-  - **#287 RED Git (ECHT, kein Server)**: `redOs.git` (token/owner/repo/base, Datenpaket-tabu),
-    `RedGitService.eroeffnePR` = GitHub-Git-Data-API aus dem Browser (ref→Branch→Blobs→Tree→Commit→
-    Ref-PATCH→PR; CORS `*` + `Authorization: Bearer`, wie der Anthropic/OpenAI-Direktpfad). UI in
-    der Bericht-Phase, nur nach sichtbarer Bestätigung (nie automatisch). Chromium-only.
-  - **#288 RED Worker + Produkt-Reife**: `RedWorkerService.starteUndWarte` dockt an OpenHands-Sidecar
-    (`POST /jobs`+Poll `GET /jobs/:id`, via `sidecarFetch`) für echte Tests/Builds; ohne Worker
-    ehrlich „nicht verbunden". Plus Run-Log-Ansicht, Run-Export (JSON ohne Keys), Recovery (Abbrechen).
-  ⚠️ Boden bleibt (auch mit RED REDUR): echte Tests/Builds/lokales git = browser-unmöglich → OpenHands-
-  Sidecar/Nutzer, NIE vorgetäuscht; RED Git nutzt die GitHub-API (echt), Push nur nach Klick; Token/
-  Keys nur lokal (redOs export-tabu); Privates nie ans Modell/ins Repo. E2E je Teil gegen gemockte
-  KI/GitHub/Sidecar (7/8/4/6/6 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
-
-- **Session 2026-07-08 „RED CEO — Multi-Agent-Supervisor" (PR #289):** Nutzer „jetzt geht es um
-  Autonomie" (`RED REDUR`, „mach es nur"). Ehrliche Einordnung: Knowledge (Brain)/Browser (Sidecars)/
-  Developer (RED MAX+Code)/Marketplace (Skills) existieren schon; echter 8-h-Scheduler-Daemon +
-  Vision-Pipeline = browser-unmöglich → Sidecar/Zukunft. Der echte neue Kron-Baustein: **RED CEO** =
-  Multi-Agent-Rat über der bestehenden Kette. `apps/ai/redmax/services/RedCeoService.ts`: `CEO_RAT`
-  (🏗️ ATLAS/`cto` Architektur+Machbarkeit · 🛡️ VAULT/`vault` Sicherheit+Privates · 🔭 ORION/`research`
-  Risiken+Alternativen), `holeRat(db,plan)` = `Promise.all` über die Rollen, jede mit **echter
-  Persona** (`baueSystemPrompt`) + Fokus-Auftrag über `ollamaEinzelAnfrage`; `ampelAus` → 🟢/🟡/🔴
-  (Leit-Bewertung OK/VORSICHT/STOP hat Vorrang, robust gegen Verneinungen wie „kein Leak"); robust
-  (nicht erreichbare Rolle → 🟡, bricht nie ab). Schema additiv `RedMaxRatUrteil` + `RedMaxRun.rat?`,
-  Mutator `setzeRat`. UI: am Plan-Gate „🧠 RED CEO: Rat einholen" → 3 Urteile mit Ampeln. **Rein
-  beratend** (Genehmigung bleibt beim Nutzer); bei 🔴-Blocker hält **Auto-Weiter** an. ⚠️ Ehrlich:
-  „gleichzeitig" = kooperativ nebenläufiges async (kein OS-Prozess-Parallelismus); nichts gedoppelt —
-  Personas/Einzelanfrage existierten, RED CEO gibt der Kette (Plan→Build→Verify→Worker→Git→Report) den
-  Kopf. E2E gegen gemockte KI (unterscheidet ATLAS/VAULT/ORION am System-Prompt, ein „rot", Gate hält
-  bei Auto-Weiter): 13/13 grün; tsc/oxlint/build/Struktur grün, Vanilla unberührt.
-
-- **Session 2026-07-10 „Team Musik" (PRs #377 + W1):** Nutzer-Auftrag (PDF „TEAM MUSIK +
-  500 NEUE IDEEN", `docs/blueprint/TEAM_MUSIK_500_IDEEN.md`, Fortschritt `MUSIK_REPORT.md`):
-  Musik-Modul mit Spotify/YouTube über die OFFIZIELLEN APIs. Neuer Bereich 🎵 **RED Musik**
-  (`apps/home/music/`, Tab `music`, home-Domäne — Regel 10: keine neuen Top-Level-Ordner).
-  **Block 1** (#377): `MusicProvider`-Interface (EINE Abstraktion für alle Quellen) +
-  SpotifyProvider/YouTubeProvider (Status/Einrichtung ehrlich, Login wirft „folgt in Block 2/3"),
-  Schema `redOs.music` (Tokens Datenpaket-tabu; API-Keys NUR Vercel-Env-Vars
-  `VITE_SPOTIFY_CLIENT_ID`/`VITE_YOUTUBE_API_KEY`). **Welle 1 der 100er-Liste** — die 13 heute
-  ehrlich baubaren ⭐-Ideen: `SoundEngine.ts` (Web-Audio-Singleton außerhalb React — 5 Klangwelten
-  SYNTHETISIERT statt gesampelt = lizenzfrei/offline; #43), globaler **MiniPlayer** in der
-  RedOsShell (#1, Klang überlebt Modul-Wechsel; CSS `.red-mini-player`), Visualizer Balken+
-  pulsierende Kugel (#56/#57, Canvas-2D-3D-Look), Lautstärke persistiert (#3), Sleep-Timer mit
-  Ausblende-Signal (#9/#47), Space=Play (#10), **Lern-Modus** Klang+Timer (#41), **Auto-Pause
-  bei Karteikarten-Frage** (#42 — Hook in RedRecall: Frage→Stille, Aufdecken→weiter, Schalter
-  `autoPauseKarten`), Fokus-Minuten/Tag + Musik-Streak (#51/#55, `FokusStatistik.ts`, Kappe 180 T),
-  Media Session (#92). Debug `window.__redSound`. ⚠️ Spotify-Vollwiedergabe = Premium (API-Vorgabe),
-  kein Download/Rip (YT-AGB); Block 2 (OAuth-PKCE+Web Playback SDK) braucht die Nutzer-Keys.
-  E2E 7/7 (Block 1) + 13/13 (W1, echter Recall-Auto-Pause-Flow); sw.js v121.
-  **W2** (5 weitere keylose Ideen): #46 Lern-Zyklen (`starteZyklus` — Arbeit MIT Klang →
-  Pause in STILLE → 4 Runden, Phasen-Anzeige in Lern-Karte+MiniPlayer), #63/#75 Vollbild-
-  und Screensaver-Overlay mit Uhr (EIN Loop in `visualizerDraw.ts`/`useVisualizerCanvas`),
-  #64 EQ-Modus (10 Bänder+Peak-Hold), #88 Nacht-Absenkung (Opt-in, 21–7 Uhr 70 %,
-  `nachtFaktor`). Schema additiv `music.nachtLeiser`. E2E 13/13 (echter Zyklus-Durchlauf
-  mit Kurzzeiten über `__redSound.starteZyklus`); sw.js v127.
-  **W3** (5 weitere): #58 Klang-Farben (jede Klangwelt färbt Modul/Visualizer/MiniPlayer,
-  `farbe` am Katalog, `data-akzent`), #62 Puls-Ambient (rAF-Style-Mutation, reduced-motion ok),
-  #72 📼 Tape-Modus (Spulen drehen amplitudenabhängig, roundRect-Fallback), #83 Höranalyse +
-  #15 Verlauf (`baueHoerAnalyse`/`klangVerlauf`/`verbucheKlangStart`, additiv
-  `music.klangNutzung`/`klangVerlauf`). E2E 12/12; sw.js v128.
-  **W4** (5 weitere): #59 💿 Vinyl / #60 〰 Wellenform / #61 ✨ Bass-Partikel (3 neue Modi in
-  visualizerDraw — 7 Stile, EIN Loop), #69 Minimal-Modus (localStorage `redOs.musikMinimal`),
-  #74 🎙 Mikrofon-Ambient (getUserMedia NUR in den Analyser — nie Ausgang/Aufnahme/Netz;
-  mikrofonAus beim Unmount). E2E 14/14 (Fake-Mikro-Flags); sw.js v129.
-  **Teil B Gesten-W1** (dep-frei): 👏👏 Klatsch=Play/Pause · 🎵 Pfeifen=Musik an ·
-  📳 Schütteln=Zufalls-Klang — reine Detektor-Zustandsmaschinen (`GestenDetektoren.ts`,
-  13 Vitest-Tests) + `GestenService` (45-ms-Loop auf EIGENEM Mikro-only-Analyser;
-  Empfindlichkeit/Live-Feedback/Akku-Guard; localStorage `redOs.gesten`; Debug
-  `__redGesten`). ⚠️ Kamera-Handgesten (B1/B2) = MediaPipe-Dependency-Entscheid, offen.
-  E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
-  Aktions-Pfad simuliert); sw.js v130.
-
-- **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
-  Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
-  Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als
-  neue Tabs in `LexisView.tsx`, Doku `docs/RED_LEXIS.md`): **📖 Reader**
-  (eigener minimaler ZIP-Reader `epubZip.ts` ohne `jszip`, EPUB/TXT-Bibliothek,
-  Roh-Text als Blob in eigener IndexedDB, Wort antippen → Sofort-Nachschlagen;
-  PDF ehrlich nicht enthalten), **📊 Statistik** (reine Aggregation
-  vorhandener LexisService-Daten, kein Duplikat), **🎓 Prüfung**
-  (deterministische CEFR-Übungsprüfung aus dem eigenen Wörterbuch, 70 %-
-  Bestehensgrenze — klar als KEINE offizielle Zertifizierung gekennzeichnet),
-  **🎧 Audio** (Hörverstehen/Diktat über die Browser-native SpeechSynthesis-
-  API, bewusst ohne Podcasts/Musik — keine Audioquelle vorhanden, ehrlich
-  kommuniziert statt vorgetäuscht). `LexisView.tsx` wuchs über die
-  500-Zeilen-Grenze → „Eigenes Wort"-Block nach `LexisNeuesWort.tsx`
-  ausgelagert. Schema additiv: `LexisBuch`, `LexisPruefungErgebnis`. Jeder
-  Baustein einzeln `tsc -b`/`oxlint`/`npm run build` grün + eigener Commit,
-  sw.js v54→v58. Kein anderer RED-Bereich angefasst (Nutzer-Vorgabe).
-
-- **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
-  „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
-- **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
-  gedeckte Farben, viel Weißraum, WENIGE hochwertige Animationen.
-  → Die früheren Aurora/Neon/3D-Effekte (PRs #12–#14) wurden dafür wieder zurückgebaut.
-  Keine neuen „Wow"-Effekte mehr hinzufügen.
-- **Architektur ENTSCHIEDEN: Evolution.** Die React-App `app/` wird schrittweise zur
-  Plattform (Tailwind + Design-Tokens). Kein Monorepo, bevor Desktop/Mobile real starten.
-- **Große Entscheidungen nie automatisch:** immer ≥2 Alternativen + Empfehlung vorlegen,
-  erst nach Zustimmung umsetzen.
-- Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
-  revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (docs/vision/VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
-
-- **Session 2026-07-09 „RED Finance Lead Engineer" (RED REDUR, PRs #334–#351):**
-  Finance-Space komplett ausgebaut (Doku: **`docs/RED_FINANCE.md`** — zuerst lesen bei
-  Finance-Arbeit!). Kritischer Fix: React-CSV-Import hatte KEINE Duplikat-Erkennung
-  (Re-Import verdoppelte Buchungen). Neu, alles additiv in `apps/finance/finanzen/`:
-  **KategorieEngine** (EINE Kategorisierung für manuell+Import: gelernt→Regeln→CH-Händler,
-  `FIN_HAENDLER` aus Vanilla portiert) · CSV-Dedup + je-Zeile-Kategorie + **BankFormate**
-  (PostFinance/Raiffeisen/UBS/ZKB) · **Mehrkonten** (FinKonto, kontoId? an Buchung,
-  Konto-Löschen macht Buchungen NUR konto-los) · **Kredite** (Annuitäten-Tilgungsplan,
-  Restschuld REIN abgeleitet) · **Nettovermögen-Panel** (VermoegenService, Cashflow-Verlauf,
-  Sparquote) · Buchung **bearbeiten** (updateEintrag) · Heatmap+Jahresvergleich · Sparpläne
-  (monatlich?/Fällig-Hinweis, NIE automatisch) · Fixkosten-Markierung (📌 kategorienFix) ·
-  **WiederkehrendService** (typisiert das leere Vanilla-Feld `wiederkehrend`; 1-Klick-Buchen
-  mit Monats-Sperre) · CSV/JSON-Export (portabel.ts) · Budget-Warnung 80/100 % beim Buchen
-  (⚠️ prospektiv VOR update() rechnen — Store mutiert in place!) · Wochenbudget
-  (`redOs.wochenBudgets`, nutzt kalenderwoche()) · KI-Analyse über MINT/kiChat ·
-  **FinanzenBridgeService** (Kalender: kreditrate_/abo_/wdk_-Termine, rein lesend).
-  Schulden: „bezahlt"=Historie statt Löschen. E2E: smoke.mjs + Finance-Flow (Buchung→
-  gespeichert+gelernt), 27 Tabs grün; findeChromium kann jetzt Windows. ⚠️ Merke:
-  Quellcode-Merge allein geht NICHT live — `react/` (Build) muss mitcommittet werden
-  (PR #350) + sw.js-Bump. ⚠️ BudgetService summiert NIE selbst — nutzt kategorienAnalyse.
-- **Session 2026-07-09 „Master-Blueprint + Bau-Welle 1" (RED REDUR):** ~1000 Chat-Rohideen
-  kuratiert (dedupliziert, priorisiert, gegen Ist-Stand gemappt — ~70 % existierten schon):
-  `docs/blueprint/` (MASTER_BLUEPRINT · FEATURE_MATRIX ~110 IDs ARCH/UI/SPC/AI/BRN/LEX/FUT ·
-  ROADMAP MVP→10J · RULES) + 3 Obsidian-MOCs (`brain/red-ecosystem/obsidian/RED {Master
-  Blueprint, Lexis Roadmap, Architecture Roadmap}.md`). **REGEL 33** (50 Grundregeln + 5
-  Goldene Regeln) in RED_CONSTITUTION.md. **Bau-Welle 1** (additiv, ohne KI, je 6-Punkt-
-  Verdrahtung): 📦 RED Inventar (`projects/inventar`, redOs.inventar, Garantie-Wächter 60 T)
-  · 🏁 RED Challenges (`learning/challenges`, redOs.challenges, 30/60/100-Tage + Streak) ·
-  🧭 RED Life GPS (`home/lifegps`, REINE Ableitung aus ziele/anstehendePruefungen/
-  gewohnheiten — kein Speicher, Muster RED Path). Schema additiv (InventarItem,
-  LernChallenge). Hinweis: PRs #170/#290–295 (BABAT Kernel, Odysseus ai/kernel, Sidecar-
-  Installer, Lernstoff) waren hier zuvor nicht dokumentiert.
-- **Session 2026-07-09 „Wellen 2–4" (RED REDUR, Fortsetzung):** 6 weitere Blueprint-Module,
-  alle additiv/ohne KI/E2E-getestet: 📊 Lexis-Statistik (`learning/lexisstats`, rein lesend aus
-  LexisState) · 🩺 Fehler-Log (`settings/fehlerlog`, window.onerror→localStorage Cap 50, Boot-Hook
-  main.tsx) · 📚 Prompts (`ai/prompts`, redOs.prompts) · 🕰 Notiz-Versionen (`brain/versionen`,
-  Hook in updateNotiz sichert alte Fassung VOR Inhalts-Änderung, localStorage Cap 10/Notiz+40,
-  Diff = zeilenDiff aus RED Code) · 🎚 Modul-Flags (`settings/module`, Nav-Ausblenden, Kern-Tabs
-  geschützt, Shell-Filter + `red-module-flags`-Event) · ✈️ Reisen (`home/reisen`, redOs.reisen,
-  Packliste/Budget/Journal). ⚠️ WICHTIGES MUSTER: `leseRedOs(db)` liefert eine KOPIE — nur fürs
-  Lesen; Mutatoren MÜSSEN `ros(db)` (in-place) nutzen, sonst verpuffen Writes (Bug in Welle 1
-  gefunden+gefixt; Muster leseX/xInPlace in allen neuen Services).
-- **Welle 5 (gleiche Session, nach PR #296-Merge):** 💼 RED Business/CRM light
-  (`projects/business`, redOs.kunden — Leads/Angebote/Pipeline-KPI/Quote) · 🌌 Word-Galaxy
-  (`learning/wordgalaxy`, Canvas: Wörter als Sterne, Themen=Spiralarme, hash aus utils/canvas,
-  prefers-reduced-motion respektiert) · 🍽 Mealplan (`projects/mealplan`, redOs.mealplan
-  Datum→Rezept, Zutaten→Einkaufsliste dedupliziert). ⚠️ `projects/wochenplan` existierte
-  schon (LERN-Wochenplan) — deshalb Modulname `mealplan`.
-- **Welle 6 (gleiche Session, nach PR #297-Merge):** 🎥 Content-Plan (`projects/creator`,
-  redOs.contentIdeen, Status-Pipeline Idee→geplant→produziert→veröffentlicht; ⚠️ Tab heißt
-  `contentplan`, weil Tab `creator` schon ai/creator gehört!) · 📉 Leistungs-Monitor
-  (`settings/leistung`, rein lesend: localStorage-Top-12, DB-Bereichs-Größen,
-  navigator.storage.estimate, 3,5-MB-Warnung). Damit sind ALLE ohne KI bau-baren
-  🆕-Posten P0–P2 der Matrix gebaut (14 neue Module); Rest = 🔧-Ausbau/L/XL/Future.
-- **8h-Session Wellen 7–12 (gleiche Session, PRs #299–#304):** Nutzer-Regeln ergänzt
-  (wiederverwenden vor neu · Mobile First · RED-Standard je Modul · Architektur darf
-  Features verdrängen). **Standard-Baukasten:** `utils/portabel.ts` (EINE Download/CSV/
-  FileReader-Quelle) + `components/standard/ModulStandard.tsx` (ModulKopf mit Hilfe,
-  PortabelLeiste Export/Import) — Erstnutzer: Lexis-CSV (LEX-004, komponiert
-  addEigenesWort), Inventar/Business/Prompts-JSON (Dedupe-Bug in-Datei gefixt:
-  drin.add nach Insert). Weitere: 📤 Wissen-Export .md/JSON + 🗺 Auto-MOC (BRN-013/011,
-  WissenWerkzeuge.tsx, WissenView bleibt <500 Z.) · 🌗 Adaptive UI Opt-in (UI-007,
-  settings/adaptiveUi.ts, data-tageszeit, Boot-Hook) + 🎛 Look-Export/Import (UI-012,
-  LookPortabel in Palette) · 📓 Trading-Journal (SPC-012, finance/journal, redOs.trades,
-  P&L richtungskorrekt, ohne Live-Kurse) · 🗑 Papierkorb (ARCH-010, settings/papierkorb,
-  localStorage Cap 30/30 T, 7 Lösch-Mutatoren angeschlossen, generischer Restore;
-  BEWUSST statt Global-Undo ARCH-009 = DB-Snapshot-Explosion) · 📖 Reader light (LEX-009,
-  learning/reader, Klick-Wörterbuch gegen Basis-Lexikon via sucheBasis/uebernehmeBasisWort,
-  ehrlich ohne EPUB). Voll-Regression: 22 Tabs, 0 Exceptions; größte neue Datei 146 Zeilen.
-- **Wellen 13–17 (gleiche Session, PRs #305–#309):** 🚗 Fahrtenbuch+Service-Wächter
-  (SPC-010, redOs.fahrten + REINE Ableitung aus Service-Einträgen, Panel in AutoView) ·
-  🗂 Notiz-Ansichten Tabelle+Kanban (BRN-010 light, WissenAnsichten.tsx — Kanban-Spalten =
-  status-Frontmatter, Verschieben via setzeFrontmatterFeld) · 🗣 Immersion light (LEX-011,
-  settings/immersion.ts Stufen 0–2, kuratierte Kurmancî-Nav-Labels, red-immersion-Event;
-  Voll-Immersion = ARCH-015/Future) + ♿ focus-visible (UI-009) · 🧠 **RED Wissensbasis**
-  (brain/red-ecosystem/knowledge/: 10.000 Einträge aus echten Quellen — 505 Lernkarten +
-  86 Grammatik + 1500 Ecosystem + 7909 FreeDict-Wortschatz; Generator
-  tools/knowledge/generate-knowledge.mjs, deterministisch, manifest.json; NIE in die
-  localStorage-DB importieren!). Damit hat JEDE Matrix-ID einen Endzustand:
-  ✅ gebaut · 🚫 ersetzt (ARCH-009→Papierkorb) · Future mit Grund (Mail/Browser/AR/
-  Marketplace/i18n/Worker/Plugin-API/Audio-Sidecar).
-- **Wellen 18–19 (gleiche Session, PRs #310–#311):** 🌍 i18n-Kern `settings/i18n.ts`
-  (ARCH-015 light: `t(key,fallback)`, kuratiertes Kurmancî-Wörterbuch ~140 Nav/Shell-
-  Begriffe, KEIN Framework) + 🗣 Immersion **Stufe 3 „Volle Navigation"** (delegiert an
-  t(), Boot-Hook in main.tsx stellt Sprache her; Modul-INHALTE ziehen schrittweise ins
-  selbe Wörterbuch ein) · 🎙 **Audio→Notiz** (BRN-009, `tools/sidecars/RedAudioNotiz` Tab
-  `audionotiz`: MediaRecorder-Aufnahme ODER Datei → Whisper-Sidecar
-  (whisper-asr-webservice, Katalog-Eintrag, POST /asr multipart via sidecarFetch) →
-  Transkript-Vorschau → neueNotiz mit #audio; Audio NIE an Cloud-KI, ehrlicher
-  „nicht verbunden"-Fallback). E2E: Nav komplett KU + Reload-persistent; Mock-Whisper
-  Transkript→Notiz.
-- **Qualitäts-Wellen 20–21 (gleiche Session, PRs #312–#313, aus der 100er-Qualitätsliste):**
-  Kuratierung: ~70 der 100 Punkte existierten schon. Neu: 👉 **heute-Widget** (STANDARD
-  Pos. 1 — „Was jetzt?" aus Life-GPS-Top-Etappe + Prüfung/fällige Karten/Termine/Todos/
-  Budget-Warnung, reine Komposition) · ⚡ **schnell-Widget** (Notiz→Inbox, Aufgabe→Fokus,
-  Ausgabe→Finanzen via vorhandene Mutatoren) · 💾 **backup-Widget** (lastBackup-Anzeige,
-  ⚠️ ab 7 Tagen, Voll-JSON-Download — Tresor bleibt chiffriert) · ⭐ **Favoriten-Reihe**
-  (settings/favoriten.ts localStorage max 8, Stern im Modul-Manager, Icon-Reihe in der
-  Shell-Sidebar, `alleTabsMitMeta()`-Helper in navigationRegistry). ⚠️ Dashboard-Widgets
-  haben KEIN showToast — Widgets mit Feedback nutzen Inline-Status.
-- **PDF-Review-Wellen 22–24 (gleiche Session, PRs #314–#316):** Zwei Nutzer-PDFs
-  (Zusammenfassung + Executive Summary, ohne Code-Zugriff entstanden) vollständig
-  extrahiert+kritisch bewertet (`docs/research/RED_LAB_pdf_analyse.md`): ~20 Punkte
-  existierten schon, Server-Architektur (Backend/Gateway/JWT/K8s/Elastic) + Blockchain
-  ABGELEHNT (Local-First-Boden), Dependencies (Redux/RxDB/Dexie/Fuse/Recharts) abgelehnt.
-  Übernommen: 🛟 **Auto-Backup nach IndexedDB** (`settings/autoBackup.ts`, 1×/Tag Boot-
-  Snapshot, IDB `redOsAutoBackup` rollierend 7, Restore-Chips im Backup-Widget sichern
-  vorher den Ist-Stand) + schemaVersion 4 im JSON-Backup · 📈 GesundheitWoche (14-Tage
-  Wasser/Schlaf/Gewicht — Tracking existierte, nur Chart fehlte) · 📅 `ladeIcsHerunter`
-  (utils/portabel, valides VCALENDAR) statt CalDAV · 🧪 **E2E-Suite im Repo**
-  (`tools/e2e/smoke.mjs`, 24 Tabs + 3 Kern-Flows, eigener Static-Server Port 8917,
-  `npm run test:e2e`, playwright-core jetzt app-devDependency, Doku
-  `docs/testing/RED_E2E.md`) statt nicht-laufender GitHub-Actions. Roadmap-Revision
-  MVP✅/V2/V3/Future in BABAT_RED_ROADMAP.md; Matrix-Kapitel H (DATA/HEA/CAL/QA/REJ-IDs).
-  ⚠️ Regel: neuer Tab → Route in tools/e2e/smoke.mjs TABS ergänzen.
-- **Welle 25 „RED Lexis Graph Engine" (gleiche Session, nach PR #316):** Auftrag „Marble
-  os-taxonomy 1:1" → Repo geprüft (ODbL, 1.590 EN-Grundschul-Topics + 3.221 Prereq-Kanten),
-  **Prinzip clean-room übernommen, Daten NICHT kopiert** (Inhalt unpassend + ODbL-Share-Alike;
-  Begründung `docs/architecture/OS_TAXONOMY_LEXIS.md`). Neu: 🕸 **Lern-Graph**
-  (`learning/lexisgraph`, Tab `lexisgraph`): Schema `redOs.lexisGraph` (Knoten 8 Typen +
-  Kanten 8 Relationen, strength hard/soft + explanation-Pflichtfeld), `LexisGraphService`
-  (CRUD, Zyklus-Schutz bei prerequisite_of, `getLearningPath` = Kahn-Topologie,
-  getWeakNodes/getNextRecommendedNodes, Schwellen 80/50; **Wort-Ref-Mastery aus srsWdh
-  ABGELEITET**, nie doppelt gespeichert), Seed `data/seedKurmanci.ts` (15 Kurmancî-A1-Knoten
-  + 17 begründete Kanten, deterministische IDs, idempotent nur-wenn-leer), mobile-first UI
-  (KEIN 3D: Liste/Filter/Detail/Voraussetzungs-Ampel/Lernpfad-Checkliste/Empfehlungs-Leiste).
-  Dokus: `docs/lexis/RED_LEXIS_GRAPH.md` + `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md`
-  (100 kuratierte Lexis-Verbesserungen LX-001…100, 82 ohne KI, MVP/V2/V3/Future).
-  E2E: 15/15 (Seed→Topologie→gelernt→Empfehlung→Persistenz→Zyklus-Abweisung) +
-  Smoke-Suite 25 Tabs grün.
-- **Wellen 26–30 „100er-Lexis-Liste" (gleiche Session, PRs #318–#322):** Alle offenen
-  P0- + Kern-P1-Posten der LX-Liste gebaut (Stand-Spalte in
-  `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md` je Welle gepflegt). **W26 Graph füllt
-  sich** (#318): Wortseite/GrammatikStudio-Button „Ins Lern-Netz" (ref-Knoten,
-  duplikatsicher via `refKnoten`), Prüfung↔Graph (`verknuepfePruefung` tests-Kante),
-  Path liest Graph (PathZiel+`lexisgraph`), Pfad-Checkliste, Schwäche-Panel,
-  Graph-JSON-Export/Import (`importiereGraphJson`). **W27 Training** (#319):
-  `NavModul.badge?(db)` (Fällig-Badge Sub-Nav + Mobile-Summe), Tastatur im Training
-  (Space/1–4, `TastaturKuerzel`-Komponente ohne Dep-Array), Themen-Chips mit
-  Gefestigt-%, Abschluss mit Quote+Morgen-Ausblick, Karte-Leerzustand, TTS an der
-  Karte. **W28 Schreiben/Hören** (#320): `utils/text.ts` (editDistance/normAntwort —
-  EINE Quelle), SchreibDiktat+SatzTraining (`LexisSchreiben.tsx`, HawarLeiste ê î û ş ç),
-  HoerQuiz in LexisSpiele; 3 neue TrainModi. **W29 Graph-Ausbau** (#321): `seedPaket`
-  (additiv je ID — Basis für Mehr-Sprachen/Level-Seeds), Deutsch-A1-Seed (GRAMM-Refs),
-  Kanten-Vorschläge (`kantenVorschlaege` aus Tags), Knoten-Suche + Sprachfilter folgt
-  `lexis.aktiv`, deleteNode→Papierkorb (KORB_TYPEN `lexisknoten` + Sonderfall in
-  stelleWiederHer für nodes+edges), reber-Prompt kennt weakNodes+Empfehlung,
-  Lexis-Statistik: ⏰ tägliche Erinnerung (addErinnerung) + 🎯 Wochenziel
-  (`lernConfig.proWoche` additiv) + 🏁 „30 Tage Lexis"-Challenge. **W30 Reader/
-  Nachschlagen** (#322): Reader speichert Lesetexte als `#lesetext`-Notizen
-  (`neueNotiz(...).mutator`!) + Auswahl-Dropdown + 📊 Bekannt-Quote (Basis-Lemmata+
-  eigene Wörter), 🔀 Verb-Konjugator-Tab (nutzt vorhandene `konjugiere()`-Engine),
-  Kurmancî-A2-Seed (10 Knoten `lgn_seed_a2_*`, hängt an A1-Meilensteinen — Lernpfad
-  überspannt Level). E2E je Welle 16/12/15/18/12 grün + Smoke-Suite. ⚠️ Muster:
-  `neueNotiz` gibt `{notiz, mutator}` zurück; Playwright-Selektoren mit Emoji-Präfix
-  („🗺 Karte") gegen Sidebar-Label-Kollisionen.
-
-- **Wellen 31–34 „100er-Liste: P2/P3-Rest" (gleiche Session, PRs #323–#326):**
-  **W31 Graph-Werkzeuge** (#323): 🗺 Mini-Karte (`GraphMiniKarte.tsx`, Canvas 2D,
-  Ebenen = Prereq-Tiefe, Klick öffnet), Kanten-Editor (`updateEdge`, Stärke-Toggle +
-  Inline-Begründung), Duplikat-Warnung (2-Klick), ⏱ Pfad-Zeitschätzung
-  (`MINUTEN_JE_TYP`/`pfadMinuten`), 🎯 `zielDatum?` an Lernzielen + Tempo-Hinweis,
-  Archiv-Modus. **W32 OS-Verbindung** (#324): Reader „🕸 Gelesen" (`verbucheLesung` →
-  Lektion + improves-Kanten), Word-Galaxy-Ring für Netz-Wörter, Universum `UniTyp
-  lernknoten` (+QUER_TYPEN, prereq-Kanten), 🎓 GraphQuiz (hash-deterministisch),
-  Mastery-Verfall (−10 nach 30 Tagen, gestempelt, `hatVerfallKandidaten`-Guard),
-  Graph-Snapshot vor Import + ↩️ Rückgängig (localStorage Cap 3), `lerngraph.json`
-  im Datenpaket. **W33 Motivation** (#325): 🎨 `emoji?` am Wort (Wortseite/Training/
-  Liste), 🎭 Falsche-Freunde-Panel (`data/falscheFreunde.ts`, Kultur-Tab), 🃏
-  Streak-Joker (Statistik-Ableitung, Engine unberührt), 🏅 Meilensteine, Memory-
-  Themen-Filter, 🗃 Karteikasten, 🗓 Jahres-Heatmap, 📄 Lernstand.md, 🔊 StimmenWahl
-  (`VoiceService` ttsConfig geräte-lokal), ⏱ Sitzungsdauer, 🤝 FamilienQuiz (Duell).
-  **W34 V3-Ausbau** (#326): FSRS-Felder PARALLEL an LexisWort (`fsrsBewerte` in
-  wortAntwort — sm2 unberührt; Anzeige auf Wortseite) + **lernVerlauf-Kappe 30→400
-  Tage** (macht die Heatmap echt), 📚 Themen-Dossier, Soranî in der Liste, 👂
-  MinimalPaare (Alphabet-Tab), 🧩 SatzbauPuzzle (TrainModus), 🌱 Grammatik-Netz
-  GENERIERT aus GRAMM (86 Knoten, `data/seedGrammatik.ts`), Quiz-Niveau-Filter
-  (Level-Test), 🕵️ Fehler-Muster-Cluster, 🗣 Wort-des-Tages-Widget (WidgetId+
-  STANDARD+Case), 🧭 3-Schritte-Onboarding. **Ehrlich offen/ersetzt:** LX-064
-  (Pfad-Checkliste deckt Nutzen), LX-066/067/073 (Datenquellen-Entscheid),
-  LX-074/075 (Dependency-Entscheid), LX-076 (ODbL) — begründet in der 100er-Doku.
-  E2E je Welle 12/12/17/17 grün + Smoke-Suite. ⚠️ Muster: Dashboard-Route im Test =
-  `#dashboard/dashboard`; Universum-Handle `__uniGraph` nur unter
-  `#knowledge/wissensgraph`.
-
-- **Welle 35 „Lexis-Entscheid-Posten" (gleiche Session, nach Nutzer-Auswahl):**
-  📚 **Lese-Bibliothek** (LX-073, `reader/data/leseBibliothek.ts` — 8 SELBST
-  VERFASSTE KU-Texte A1/A2, kein Lizenz-Risiko; Reader-Select lädt 1-Klick,
-  Bekannt-Quote greift sofort) · 📕 **EPUB-Import** (LX-074, `utils/epub.ts` —
-  eigener minimaler ZIP-LESER ohne Fremdpaket: Central Directory parsen,
-  stored direkt, deflate via Browser-API `DecompressionStream("deflate-raw")`;
-  nur Text, ehrlich ohne Bilder/DRM; `liesDateiAlsArrayBuffer` in portabel.ts) ·
-  🃏 **Anki-Import** (LX-075, TXT-Export-Weg: `importiereAnkiTxt`/`istAnkiTxt`
-  in LexisCsvService — #-Kopfzeilen, TSV, HTML/[sound:]/Cloze-Strip, über die
-  duplikatsichere addEigenesWort-Anlage; **`.apkg` bewusst NICHT** — bräuchte
-  sql.js ~1 MB, als Dependency-Entscheid dokumentiert). LX-076 (Marble-ODbL)
-  vom Nutzer nicht gewählt → offen. E2E 11/11 (EPUB im Test als byte-genau
-  konstruiertes STORED+DEFLATE-ZIP über den File-Chooser!) + Smoke grün.
-
-- **Welle 36 „ku.wiktionary → Basis-Lexikon" (Nutzer-Auftrag „10000 kurdisch
-  wörter, A1–C2"):** Pipeline `tools/lexikon/wiktionary-ku.py` (offizieller
-  Wikimedia-Dump kuwiktionary ~87 MB bz2, stream-geparst: 1,04 Mio. Seiten,
-  431k KU-Lemmata) + `tools/lexikon/merge-wiktionary.py`. Extrahiert Werger-
-  Blöcke `{{Z|de}}: {{W-|de|…}}` (8'340 Lemmata mit ECHTER DE-Übersetzung,
-  Deutsch-Alphabet-Filter gegen Wiki-Tippfehler) + **Niveau-Rangkarte** über
-  Top-20k-Lemmata: CEFR **A1–C2 als SCHÄTZUNG aus der Verlinkungshäufigkeit**
-  (nur Definitions-/Beispielzeilen — sonst fluten kol3-Ableitungslisten das
-  Ranking; Regel in meta.niveauRegel, ehrlich gelabelt). Merge ADDITIV in
-  **`app/public/lexikon/kurmanci.json`** (⚠️ NICHT react/lexikon — das ist
-  Build-Output und wird von vite überschrieben!): 11'211 → **17'293** Einträge
-  (+6'082 neu, q:["wikiferheng"]), **10'372 mit Niveau** (511 A1 · 1'210 A2 ·
-  1'774 B1 · 2'011 B2 · 2'608 C1 · 2'258 C2), Bestand erbt Niveau per
-  Lemma-Match (4'025). LICENSE.md + manifest.json: CC-BY-SA-4.0-Attribution.
-  Dazu: **8 neue Bibliothekstexte** (A1–B1, selbst verfasst — leseBibliothek
-  jetzt 16). **sql.js-Entscheid: NEIN** (TXT-Weg deckt Anki, ~1 MB Dependency
-  nicht gerechtfertigt). ku.wiktionary.org + dumps.wikimedia.org sind aus der
-  Sandbox ERREICHBAR. E2E 13/13 + Smoke grün.
-
-- **Welle 37 „RED AI Lead-Engineer-Auftrag" (Nutzer-Auftrag „RED REDUR", 2026-07-09):**
-  Nutzer-Auftrag: RED AI (Architektur/Agenten/Gedächtnis/RAG/Tool-Calling/Reasoning/Tests)
-  kontinuierlich ausbauen, nur im AI-Bereich, in Wellen à 30–50 Punkten. Start mit einem
-  Grounding-Audit (Explore-Agent über `apps/ai`/`apps/tools`/`apps/brain`) statt blindem
-  Draufloscoden — Ergebnis in `docs/ai/RED_AI_PHASE_PLAN.md` (ehrliche Gap-Liste: kein
-  Retry am `kiChat`, brüchige Plan-JSON-Extraktion ohne Reparatur, reines Substring-Match
-  statt Relevanz-Suche, kein echtes Function-Calling, null Testabdeckung). Welle 37 behebt
-  die ersten 3, real & einzeln verifiziert: 1) **Retry/Backoff am `kiChat`-Choke-Point**
-  (`OllamaService.ts`, PR #330) — transiente Netzfehler 2× mit Backoff, bricht ab sobald
-  ein Stream schon Tokens lieferte (kein Duplikat). 2) **Plan-JSON-Reparatur-Loop**
-  (`RedMaxService.ziehPlan`/`versteheZiel`, PR #331) — Codezaun-Strip + ein Reparatur-
-  Aufruf, der dem Modell sein eigenes kaputtes JSON zurückspiegelt. 3) **Lokale BM25-
-  Relevanzsuche** (`utils/textRelevanz.ts`, PR #333) — dependency-frei, kein Server-
-  Vektorspeicher (Boden aus `RED_MAX_ARCHITECTURE.md` §1 bleibt), ersetzt Substring-Match
-  in `sucheNotizen`. ⚠️ **Parallel-Session-Kollision entdeckt+gelöst:** ein Branch-Wechsel
-  dieser Session hat mitten im Edit einer anderen Session (Kalender-Merge) Dateien im
-  geteilten Arbeitsverzeichnis vertauscht — Lehre gespeichert (Memory
-  `shared-working-dir-parallel-sessions`: nie `git add -A`, bei Session-Konflikt einen
-  **git worktree** (`../BABAT-RED-redai`) statt Branch-Wechsel im Hauptverzeichnis nutzen).
-  Alle 3 Fixes je einzeln `tsc`+`oxlint` grün, PR erstellt+gemergt (Dauerfreigabe). Nächste
-  Wellen (Plan in `docs/ai/RED_AI_PHASE_PLAN.md`): RAG-Kontext-Auswahl statt Recency-Dump
-  in `MemoryService.baueKontext`, echtes JSON-Schema-Tool-Calling (eigene Welle, invasiv),
-  `MemorySucheService` auf BM25 umstellen, Vitest-Einführung (braucht kurze Rückfrage —
-  neue Dependency), RedCeoService 2. Beratungsrunde bei 🔴, Fehler-Taxonomie am `kiChat`.
-
-- **Session 2026-07-09 „Website-Vollaudit + 500 Ideen":** Nutzer-Auftrag „gesamte
-  Webseite analysieren, Bugs finden, doppelte Karten, alles verbessern + 500 Ideen".
-  Zwei systematische Audits (12 Bug-Muster über 583 Dateien, alle 163 useMemo einzeln;
-  UX/Duplikate) → **`docs/research/RED_AUDIT_WEBSEITE_2026-07-09.md`** (5 Bug- + 15
-  UX-Funde mit Status) + **`docs/blueprint/BABAT_RED_500_IDEEN.md`** (500 Ideen, 20
-  Bereiche à 25, Tags ⚡/🏗/🔮/✅). 16 Fixes umgesetzt: ⚠️ **UTC/Lokal-Datums-Mix**
-  (nur die 3 belegten Inkonsistenz-Paare auf `utils/date.iso()` = LOKALE Tagesgrenze:
-  ChallengeService, GesundheitWoche-Achse, LexisService.isoHeute; Leit-Kommentar an
-  `iso()`; Rest der ~35 UTC-Stellen je Bereich in sich konsistent → 500er-Liste #321) ·
-  Chat-Race `find(...)!` nach await (RedAiView/ReberChat: Guard + Leeren disabled) ·
-  RedLexisGraph stale Memos (`[nodes]`→`[db]` — getNodes = geteilte Ref!) · WissenView
-  seedVorlagen Render→useEffect · Arena-pointerdown-Cleanup · **`regexEscape()` NEU in
-  utils/text** (Sprachlabor-Crash bei Wörtern mit `(`; LexisSchreiben umgestellt) ·
-  Sprachlabor-TTS auf sprachbewussten AudioService (Kurdisch nicht mehr mit de-DE) ·
-  Kalender: Hero-ICS-Doppel raus + downloadBlob→portabel · EINE tolerante `calcStreak`
-  (heute offen → ab gestern; HealthOsService delegiert) · Nav: settings/einstellungen-
-  Doppel raus, council=„Übersicht"/rat=„Rat" entkreuzt, anatomy-Doppel raus ·
-  Intima-Doppelfrage ersetzt · 3 aria-labels · kurmanci.json 17293→17289 dedupe +
-  merge-wiktionary.py End-Dedupe. Konsolidierungen (mische/QuizRunner/Heatmaps/
-  CSV-Parser) bewusst verschoben (kleine Einzel-PRs, in 500er-Liste). E2E: eigener
-  Fix-Test 7/7 + Smoke 27 Tabs/5 Flows grün; sw.js v68.
-
-- **Session 2026-07-09 „500er-Liste bauen" (PRs #357–#362, laufend):** Nutzer:
-  „Kannst du die 500 Ideen bauen" → Wellen-Kadenz wie bei der 100er-Liste
-  (5–8 Posten je PR, je E2E+Smoke, Status-Suffix ✅ W<N> bzw. ✅ existiert in
-  `docs/blueprint/BABAT_RED_500_IDEEN.md` pflegen!). Stand: **W1** Dashboard-
-  Widgets #1/#6/#7/#12/#15 (DashboardNeueWidgets.tsx, zuletztTabs.ts,
-  ZITATE→72; ⚠️ dabei echten Altdaten-Bug gefixt: `heileListen()` in
-  database/store.ts — Fach ohne noten[]/Gewohnheit ohne checks[] crashte
-  Home/Lernen/Statistik) · **W2** Shell #29/#39/#41/#42/#46 (Breadcrumb,
-  aria-current, 404-Karte in App.tsx, Fenstertitel, NachObenKnopf) ·
-  **W3** Lexis-Wortschatz #52/#57/#62/#69/#70 (Niveau-Chips im Basis-Lexikon,
-  Zufalls-Wort, Kopieren, Sortierung, exportiereAnkiTxt) · **W4** Training
-  #77/#78/#79/#90/#93 (Vorwahl-Bildschirm Session-Länge/Nur-Fällige —
-  startWortId überspringt ihn, Fehler-Schleife, Richtungs-Chip, Pausen-
-  Hinweis) · **W5** #357 Ziel-warum?-Feld (Schema additiv) + Gewohnheiten-
-  Feedback #372/#373 · **W6** Kalender #305 Geburtstags-Alter (parseGeb
-  liefert jahr) + #310 „+1h" im Formular; 7 Kalender-Posten als ✅ existiert
-  kuratiert. ⚠️ E2E-Fallen dieser Session: `#/dashboard` = Domänen-Home,
-  Widget-Dashboard = `#dashboard/dashboard`; Kalender-Geburtstage erst nach
-  Haken „verbundene Termine"; sw.js je Welle bumpen (aktuell v74). Weiter:
-  Wellen nach Bereichen (Reader/Recall/Brain/Finanzen/Health/Universum/
-  KI/Settings/Design), Status-Pflege in der 500er-Liste je Welle.
-
-- **Session 2026-07-10 „Team VOLT: Schalt-Sim + Volt Arena" (Branch
-  `claude/team-volt-electrical-5ckxnl`):** Grosser Elektro-Ausbau, Doku
-  **`docs/reports/VOLT-REPORT.md`**. Neu: 🔌 **RED Schalt-Sim**
-  (`apps/learning/schaltsim/`, Tab `schaltsim`) — generische Simulations-
-  Engine (`SchaltSimEngine.ts`: Potenzial-Ausbreitung, Lasten-Pfade,
-  Kurzschluss/Erdschluss→FI/Überlast→LS, Relais-Flanken, Timer-Physik,
-  Trafo-Fixpunkt, Drehfeld-Richtung aus Phasenlage), SVG-Schaltbilder mit
-  animiertem Stromfluss, **20 Schaltungen** (Schema 1/2/3/3-6-3, Stromstoss,
-  Treppenhaus, PIR, FI, Sonnerie, Boiler, Nachlauf, Dimmer, Schaltuhr,
-  Dämmerung, Mehrstellen, Steckdosenkreis, Storen, Motorschutz,
-  Stern-Dreieck mit ECHTER Selbsthaltung, Wende mit Verriegelung) je mit
-  Tutor-Lektion + Prüfungs-Infobox, **Editor** (Palette→Raster→Pin-
-  Verdrahtung→Live-Sim, eigene Schaltungen in `redOs.schaltsim`, Cap 30),
-  **10 Fehlersuch-Aufgaben** (`zustand.defekt` — leitet nicht, sieht normal
-  aus), Schaltzeichen-Quiz + Aderfarben-Trainer. 🕹 **Volt Arena** (Tab
-  `voltarena`): Volt Runner (Canvas-Pseudo-3D-Runner mit Quiz-Toren) +
-  Boss-Rush (14 Themen als Bosse) — XP ins BESTEHENDE `db.elektriker.xp`,
-  bewusst KEIN three.js/R3F (Dependency-Regel; Muster Realm/Arena). Schema
-  additiv `SchaltSimState`. E2E `tools/e2e/test-schaltsim.mjs` (30 Checks
-  auf 390px-Viewport!) + Smoke 34 Tabs grün; sw v92. ⚠️ Muster-Lehren:
-  (1) Sim-Intervall und Bedienung müssen EIN `ergRef` teilen — sonst wirft
-  der nächste Tick mit veraltetem Ergebnis Schütz-Selbsthaltungen ab;
-  (2) `bedienSchritt()` verarbeitet Relais-Flanken synchron (schneller
-  Tasterklick < Sim-Takt); (3) E2E: gleicher Hash remountet die View nicht
-  — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
-  Fold → `locator.click({position})` statt `mouse.click`.
-
-- **Session 2026-07-11 „Team Comfy: RED Media Studio" (Branch
-  `claude/comfyui-babat-red-integration-7ohjbt`):** ComfyUI-Integration als
-  KI-Medienstudio, Doku **`docs/RED_STUDIO_COMFYUI.md`** (zuerst lesen bei
-  Media-Arbeit!). Kern-Entscheid: RED ist KEINE „ComfyUI-App", sondern hat eine
-  **MediaEngine-Abstraktion** (`apps/ai/mediastudio/services/MediaEngine.ts` —
-  Engine austauschbar: Forge/A1111 später, UI bleibt); ComfyUI läuft als
-  **Sidecar** beim Nutzer (Katalog-Eintrag `comfyui`, GPL-3.0 → NIE Code
-  kopieren, nur offizielle API: /prompt /history /queue /interrupt /view
-  /object_info /system_stats /upload/image /embeddings + WS /ws). Neuer Bereich
-  🎬 **RED Media Studio** (ai-Domäne, Tab `mediastudio` — Tab `studio` war
-  schon vergeben!): Generator (4 Graph-Builder txt2img/img2img/upscale/inpaint
-  SELBST gebaut in `data/comfyWorkflows.ts` + 12 Stil-Presets + LoRA-Kette),
-  Job-Queue (Poll 1,5 s + WS-Fortschritt best-effort, Abbrechen/Erneut/Cap 100,
-  überlebt Reload via `setzeVerfolgungFort`), Model-Manager+GPU-Monitor
-  (lesend), Prompt-Bibliothek, **eigene Workflows als API-JSON-Import** (deckt
-  Video/ControlNet/IP-Adapter ohne feste Builder), AI Director über
-  `ollamaEinzelAnfrage` (JSON+Reparatur, rein beratend). Bilder als Blob in
-  IndexedDB `redOsStudioMedia` (Metadaten in `redOs.mediaStudio`, additiv,
-  Datenpaket-tabu). Browser-Unmögliches ehrlich als Repo-Skripte:
-  `tools/comfyui/install.sh|.ps1` (CUDA/ROCm/MPS/CPU-Erkennung, idempotent) +
-  `supervisor.mjs` (Watchdog: Health-Poll, Auto-Restart mit Backoff, Tageslogs,
-  startet mit `--enable-cors-header` — OHNE den blockt der Browser!). Tests:
-  7 Vitest (Graph-Builder/Import-Validierung/Presets) + E2E
-  `tools/e2e/test-mediastudio.mjs` 18/18 gegen Mock-ComfyUI (echter
-  Durchlauf bis zum blob:-Bild) + Smoke 39 Tabs grün; sw v158. ⚠️ Muster:
-  Mock-Sidecar-Server im E2E braucht CORS-Header + OPTIONS-Preflight, sonst
-  scheitert `sidecarFetch` still.
-  **Welle 2** (Job-Reife + Galerie): 🖼 Galerie-Tab (`StudioGalerie.tsx`, Raster
-  über alle fertigen Bilder), ⭐ **Bild-Favoriten** (`redOs.mediaStudio.favoriten`,
-  additiv — VERSCHONT die Blobs von der Cap-Eviction und Job-Löschung, damit
-  Gutes nicht verloren geht), 🔁 **Wiederholen** fehlgeschlagener Jobs
-  (`wiederholeJob`/`jobZuAuftrag` rekonstruiert den Auftrag, auch für eigene
-  Workflows), **Seed-Variationen** 1–8 (`starteVariationen` reiht N Jobs mit
-  eigenen Seeds ein). 12 Vitest (Favoriten-Eviction-Schutz + jobZuAuftrag) +
-  E2E 25/25; sw v159.
-  **Welle 3** (Workflows + Übersicht): 📊 Übersicht-Tab als Landing (Master-
-  Prompt „Dashboard" — Engine-Status/Kennzahlen/letzte Bilder/⚡Schnell-Start,
-  reine Komposition), 🕹 **ControlNet-Builder** (native `Canny`→
-  `ControlNetApplyAdvanced`, gated auf vorhandenes ControlNet-Modell; Depth/Pose
-  = eigene Workflows), **Prompt-Wildcards** `{a|b|c}` (`expandiereWildcards`,
-  pro Job aufgelöst → echte Variationen). 16 Vitest + E2E 31/31; sw v160.
-  **Welle 4** (Movie Studio + KI): 🎬 **Storyboard/Serien-Batch**-Tab (eine
-  Szene pro Zeile → je ein Job mit gemeinsamem Stil/Preset/Zusatz; Film-Frames/
-  Produktserien/Social-Batches) + ✨ **KI-Prompt-Verbesserer** im Generator
-  (`verbesserePrompt` über kiChat baut groben/deutschen Prompt zu dichtem
-  englischen SD-Prompt aus). E2E 34/34 (Storyboard 3 Zeilen→3 Jobs voll
-  getestet; KI-Enhancer per Verdrahtung, externe KI = Regel 5); sw v161.
-  **Welle 5** (Batch + GPU): 📦 **Multi-Bild-Batch** (Datei-Input `multiple` →
-  je Quellbild ein img2img/upscale/ControlNet-Job) + 🧹 **VRAM freigeben**
-  (`/free`, optionale Engine-Methode `gibSpeicherFrei`). E2E 38/38; sw v162.
-  **Welle 6** (Automation + Portabilität): 📁 **Ordner-Watch**
-  `tools/comfyui/watch-folder.mjs` (Node-Helfer — Browser kann keine Ordner
-  überwachen: neues Bild → hochladen → in LoadImage-Nodes setzen → Job →
-  `verarbeitet/`; `--selftest` prüft die reine Logik) + Config-**Export/Import**
-  (Prompts + eigene Workflows als JSON, duplikatsicherer Merge; `importiereConfig`
-  zählt eager gegen den Stand). 18 Vitest + E2E 40/40; sw v163.
-  **Welle 7** (Inpaint-Maskeneditor): 🖌 `StudioMaskeneditor.tsx` — Maske direkt
-  im Browser malen (Canvas, Pinselgröße/Leeren) → Composite setzt gemalte Region
-  auf Alpha 0 → Upload; ComfyUIs LoadImage leitet daraus die MASK ab. Kein
-  Alpha-Bild mehr nötig. Maske in Originalauflösung (offscreen), Anzeige skaliert.
-  E2E 44/44 (echtes Pointer-Malen → VAEEncodeForInpaint-Job + RGBA-Upload); sw v164.
-  **Welle 8** (Reproduktion + Queue): 🏷 **PNG-Metadaten** (`pngMeta.ts` liest
-  ComfyUIs eingebettete tEXt-Chunks „prompt"/„workflow" → Workflow aus einem
-  geteilten Bild reproduzieren, CRC wird übersprungen) + 🛑 **Alle offenen Jobs
-  abbrechen** (`brichAlleAb`). 21 Vitest + E2E 46/46; sw v165.
-  **Welle 9** (Iterations-Schleife): jedes fertige Galerie-Bild direkt
-  weiterverarbeiten — 🔍 `upscaleAusBild` + 🎨 `variiereAusBild` (img2img) laden
-  den IndexedDB-Blob als File erneut zur Engine hoch (`studioBildAlsFile`).
-  Schließt den „auf einem Bild aufbauen"-Kreislauf. E2E 49/49; sw v166.
-
-## graphify
-
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-
-## BABAT RED GStack-lite
-
-BABAT RED uses a lightweight, project-specific GStack adaptation for AI engineering workflow. The full upstream GStack runtime is not vendored here. Use `docs/GSTACK_WORKFLOW.md` plus `.claude/commands/` for project commands.
-
-Command routing:
-- Architecture / planning: `/architecture-review`
-- UI / UX / premium design: `/design-review`
-- Finance Space: `/finance-review`
-- Learning / electrician Space: `/learning-review`
-- Performance: `/performance-review`
-- Security: `/security-review`
-- Release readiness: `/release-review`
-- Refactoring: `/refactor-review`
-- Bugfix investigation: `/bugfix-review`
-- Documentation sync: `/docs-review`
-
-Default stance: review first, then implement only after the requested scope is clear. Never delete user data, never break the live Vanilla app, and never auto-deploy.
-
-<!-- gitnexus:start -->
-# GitNexus — Code Intelligence
-
-> Hinweis (Betreiber-Workflow): Die MUST-Regeln unten gelten NUR, wenn die GitNexus-MCP-Tools
-> in der Session verfügbar sind. Ohne den MCP-Server: normale Sorgfalt + bestehende E2E/Validator-Kadenz.
-
-This project is indexed by GitNexus as **BABAT-RED** (20468 symbols, 49061 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
-
-> Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
-
-## Always Do
-
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows. For regression review, compare against the default branch: `detect_changes({scope: "compare", base_ref: "main"})`.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
-- When exploring unfamiliar code, use `query({search_query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
-- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `context({name: "symbolName"})`.
-- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
-
-## Never Do
-
-- NEVER edit a function, class, or method without first running `impact` on it.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
-- NEVER commit changes without running `detect_changes()` to check affected scope.
-
-## Resources
-
-| Resource | Use for |
-|----------|---------|
-| `gitnexus://repo/BABAT-RED/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/BABAT-RED/clusters` | All functional areas |
-| `gitnexus://repo/BABAT-RED/processes` | All execution flows |
-| `gitnexus://repo/BABAT-RED/process/{name}` | Step-by-step execution trace |
-
-## CLI
-
-| Task | Read this skill file |
-|------|---------------------|
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
-
-<!-- gitnexus:end -->
+- Laufender Stand: `WOCHE.md` · Warteschlange: `BACKLOG-500.md`
+- Architektur: `docs/architecture/ARCHITECTURE.md` + `APP_MAP.md` · Vision/Roadmap: `docs/vision/`, `docs/roadmap/`
+- Fitness: `docs/fitness/` · Design: `docs/design/RED_VISUAL_STANDARD.md`
+- Voll-Chronik bis 2026-07-25: `docs/archiv/CLAUDE-2026-07-25-vollchronik.md`
+- Archivierte Alt-Aufträge: `docs/archiv/` (RED-ARBEITSAUFTRAG, PHASEN-STATUS, NIGHT-REPORT, SKILL)

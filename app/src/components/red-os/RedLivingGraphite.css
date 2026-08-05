@@ -1,0 +1,887 @@
+/* RED Living Graphite
+ * A warm, readable shell layer that keeps each domain's own accent without
+ * falling back to a flat black/white interface. Loaded after the V2 shell. */
+.red-os-shell[data-shell-version="2"] {
+  --bg: #151819;
+  --panel: #1c2021;
+  --panel-2: #252a2b;
+  --border-c: rgba(220, 201, 169, 0.14);
+  --text-c: #eee8dc;
+  --muted-c: #aaa397;
+  --red-deep-space: #131617;
+  --red-graphite: #1c2021;
+  --red-graphite-2: #252a2b;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.14);
+  --red-glass: rgba(238, 232, 220, 0.045);
+  --shell-ink: #151819;
+  --shell-panel: #1c2021;
+  --shell-raised: #252a2b;
+  --shell-text: #eee8dc;
+  --shell-muted: #aaa397;
+  --shell-border: rgba(220, 201, 169, 0.14);
+  background:
+    radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--active-accent) 11%, transparent), transparent 32%),
+    linear-gradient(145deg, #171a1b 0%, #202526 48%, #151819 100%);
+  color: var(--text-c);
+  color-scheme: dark;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --bg: #d8d0c3;
+  --panel: #eee8dc;
+  --panel-2: #e3dacb;
+  --border-c: rgba(59, 57, 52, 0.18);
+  --text-c: #292b29;
+  --muted-c: #6c6962;
+  --red-deep-space: #d8d0c3;
+  --red-graphite: #eee8dc;
+  --red-graphite-2: #e3dacb;
+  --red-off-white: #292b29;
+  --red-border: rgba(59, 57, 52, 0.18);
+  --red-glass: rgba(55, 51, 45, 0.045);
+  --shell-ink: #d8d0c3;
+  --shell-panel: #eee8dc;
+  --shell-raised: #e3dacb;
+  --shell-text: #292b29;
+  --shell-muted: #6c6962;
+  --shell-border: rgba(59, 57, 52, 0.18);
+  background:
+    radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 35%),
+    linear-gradient(145deg, #d7cfc1 0%, #eee7dc 48%, #dcd3c6 100%);
+  color-scheme: light;
+}
+
+.red-os-shell[data-shell-version="2"] .red-background {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(var(--red-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--red-border) 1px, transparent 1px);
+}
+
+.red-os-shell[data-shell-version="2"] .red-sidebar,
+.red-os-shell[data-shell-version="2"] .red-section-sidebar {
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-panel) 94%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-title strong {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item,
+.red-os-shell[data-shell-version="2"] .red-section-favorite,
+.red-os-shell[data-shell-version="2"] .red-section-more {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item:is(:hover, .active),
+.red-os-shell[data-shell-version="2"] .red-section-favorite:is(:hover, :focus-visible),
+.red-os-shell[data-shell-version="2"] .red-section-more:is(:hover, :focus-visible) {
+  color: var(--shell-text);
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar {
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent);
+}
+
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-topbar {
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent) !important;
+}
+
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-sidebar,
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"] .red-section-sidebar {
+  background: color-mix(in srgb, var(--shell-panel) 94%, transparent) !important;
+}
+
+/* domainAtmos.css legt fuer die urspruenglich rein dunkle Bereichsatmosphaere
+ * eine schwarze Arbeitsflaeche ueber jedes Theme. Im hellen Modus braucht die
+ * Shell stattdessen eine warme, helle Ebene; die eigentlichen Cockpit-Module
+ * behalten weiter unten ihre eigenstaendigen dunklen Flaechen. */
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"][data-theme-mode="hell"] .red-workspace {
+  background: color-mix(in srgb, var(--shell-ink) 80%, transparent) !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context strong,
+.red-os-shell[data-shell-version="2"] .red-brand-copy strong {
+  color: var(--shell-text);
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context small,
+.red-os-shell[data-shell-version="2"] .red-brand-copy span,
+.red-os-shell[data-shell-version="2"] .red-local-status {
+  color: var(--shell-muted);
+  font-size: 11px;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-shell-breadcrumb, .red-command-search, .red-command-search > span) {
+  color: var(--shell-muted);
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search kbd {
+  color: var(--shell-text);
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-raised) 88%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-skip-link {
+  color: var(--shell-text);
+  border: 1px solid color-mix(in srgb, var(--active-accent) 42%, var(--shell-border));
+  background: color-mix(in srgb, var(--active-accent) 20%, var(--shell-raised));
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-mark {
+  color: var(--shell-text);
+  background: color-mix(in srgb, var(--active-accent) 9%, var(--shell-raised));
+  border-color: color-mix(in srgb, var(--active-accent) 28%, var(--shell-border));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.13);
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-brand-search, .red-collapse, .red-mobile-trigger, .red-fokus-knopf) {
+  color: var(--shell-muted);
+  border-color: var(--shell-border);
+  background: color-mix(in srgb, var(--shell-raised) 74%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content {
+  color: var(--text-c);
+  font-size: 14px;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.wow-card, .wow-hero, .wow-section-body, .red-ui-panel, .panel) {
+  border-color: var(--red-border);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+
+/* Einzel-App: globale Navigation verschwindet, die Navigation der aktiven App
+ * bleibt vollständig erhalten. Der Profilknopf ist der einzige Wechselweg. */
+.red-os-shell[data-app-modus] .red-sidebar,
+.red-os-shell[data-app-modus] .red-dock,
+.red-os-shell[data-app-modus] .red-grid-knopf,
+.red-os-shell[data-app-modus] .red-mobile-nav {
+  display: none !important;
+}
+
+.red-os-shell[data-app-modus] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.red-os-shell[data-app-modus] .red-main-frame {
+  margin: 0 !important;
+}
+
+.red-os-shell[data-app-modus] .red-topbar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-section-sidebar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-workspace,
+.red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] {
+  grid-template-columns: 216px minmax(0, 1fr) !important;
+  min-height: calc(100vh - 58px);
+}
+
+.red-os-shell[data-app-modus] .red-main-content,
+.red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+  --bg: #0f1517;
+  --panel: #171e20;
+  --panel-2: #20282a;
+  --border-c: rgba(220, 201, 169, 0.18);
+  --text-c: #eee8dc;
+  --muted-c: #b9b1a4;
+  --red-deep-space: #0f1517;
+  --red-graphite: #171e20;
+  --red-graphite-2: #20282a;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.18);
+  --red-glass: rgba(238, 232, 220, 0.055);
+  --wow-glass: rgba(238, 232, 220, 0.055);
+  --wow-glass-strong: rgba(238, 232, 220, 0.09);
+  --wow-stroke: rgba(220, 201, 169, 0.18);
+  --wow-ink: #f2ede4;
+  --wow-muted: #b9b3aa;
+  --chart-axis: #929c9f;
+  --chart-label: #d7d1c7;
+  --chart-grid: rgba(220, 201, 169, 0.16);
+  --chart-tooltip-bg: #171e20;
+  --content-gap: 18px;
+  --content-pad: 18px;
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 24px clamp(18px, 2.5vw, 38px) 94px !important;
+  color: #eee8dc;
+  color-scheme: dark;
+  background-color: #101719;
+  background-image:
+    radial-gradient(circle at 88% 2%, color-mix(in srgb, var(--active-accent) 13%, transparent), transparent 31%),
+    linear-gradient(145deg, rgba(28, 37, 39, 0.9), rgba(12, 18, 20, 0.97));
+}
+
+/* Verbindliche Lesbarkeits- und Dichtetokens für alte und neue Module. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-stat-label,
+  .red-kicker,
+  [class$="-kicker"],
+  [class$="-status"],
+  [class$="-eyebrow"]
+) {
+  font-size: max(10px, 0.714rem);
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-hero-copy > p,
+  .space-command-copy > p,
+  .red-empty-state p,
+  .red-ui-prose
+) {
+  max-inline-size: 68ch;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-stat-value,
+  .wow-ring-center strong,
+  [class$="-metric"] strong,
+  [class$="-amount"],
+  time,
+  td
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content table {
+  border-color: var(--red-border);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content :is(th, thead td) {
+  color: #e5ded3;
+  background: color-mix(in srgb, var(--panel-2) 92%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.red-form-error {
+  margin: 6px 0 0;
+  color: #ffaaa4;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.red-status-message {
+  margin: 6px 0 0;
+  color: #c8d1cf;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.red-toast {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 11px 18px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--active-accent, #e0404d) 42%, rgba(220, 201, 169, 0.22));
+  border-radius: 8px;
+  color: #f5eee3;
+  background: linear-gradient(135deg, #263134, #182022);
+  box-shadow: 0 14px 38px rgba(4, 8, 9, 0.36), inset 3px 0 var(--active-accent, #e0404d);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Operative Ansichten bleiben in Ruhe. Bereichsfarben und die kurze
+ * Eintrittsblende bleiben erhalten, dauernd driftende Deko konkurriert aber
+ * nicht mit Aufgaben, Formularen oder Zahlen. */
+.red-os-shell[data-shell-version="2"] .red-atmo-blob {
+  animation: domatmo-einblenden 700ms ease-out both !important;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-domatmo-szene, .red-background),
+.red-os-shell[data-shell-version="2"] .calendar-time-architecture i {
+  animation: none !important;
+}
+
+.red-help-term {
+  text-decoration: underline dotted color-mix(in srgb, var(--active-accent) 72%, #eee8dc);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+@media (max-width: 640px) {
+  .red-os-shell[data-app-modus] .red-main-content,
+  .red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+    --content-gap: 12px;
+    --content-pad: 12px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(th, thead td) {
+    min-width: 92px;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .red-os-shell[data-shell-version="2"] :is(.red-main-frame, .red-main-content) {
+    overscroll-behavior-y: contain;
+    scroll-padding-block: calc(72px + env(safe-area-inset-top, 0px)) calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @supports (height: 100dvh) {
+    .red-os-shell[data-shell-version="2"] [role="dialog"] > :is(.wow-card, .panel, .red-ui-panel) {
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+  }
+}
+
+/* Primaeraktionen nutzen oft einen Verlauf. Die explizite Grundfarbe ist ein
+ * robuster Fallback bei deaktivierten Verlaeufen/Forced Rendering und macht
+ * den tatsaechlichen Kontrast fuer Browser-Audits eindeutig. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(.wow-btn.primary, .wow-chip.active) {
+  background-color: #dd6570 !important;
+}
+
+.red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] .red-section-sidebar {
+  display: flex !important;
+}
+
+.red-os-shell[data-app-modus] .red-main-frame[data-active-tab="dashboard"] .red-topbar {
+  position: sticky;
+  background: color-mix(in srgb, var(--shell-panel) 91%, transparent);
+}
+
+.red-os-shell[data-app-modus] .red-shell-breadcrumb {
+  display: flex;
+}
+
+.red-os-shell[data-app-modus] .red-command-search {
+  display: inline-flex;
+}
+
+/* Home and area command centres: more information, less decorative height. */
+.red-os-shell[data-shell-version="2"] .nexus-stage {
+  height: min(560px, calc(100svh - 68px));
+  min-height: 500px;
+  border-color: var(--red-border);
+  background-color: #0d1416;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-stage {
+  min-height: 330px;
+  border-color: var(--red-border);
+  background:
+    radial-gradient(circle at 76% 20%, color-mix(in srgb, var(--space-accent, var(--active-accent)) 15%, transparent), transparent 38%),
+    linear-gradient(145deg, #151d1f, #0d1315);
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-copy h1 {
+  max-width: 13ch;
+  color: var(--text-c);
+  font-size: clamp(30px, 4vw, 58px);
+  line-height: 0.98;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-copy > p {
+  color: var(--muted-c);
+  font-size: clamp(13px, 1.2vw, 16px);
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-status > span {
+  color: #b7b0a5;
+  font-size: 11px;
+}
+
+/* Eigenständige, farbige App-Flächen. Diese Module wurden ursprünglich als
+ * dunkle Cockpits gestaltet; ein heller Shell-Untergrund darf ihre hellen
+ * Texte deshalb nicht auswaschen. Die Flächen bleiben Graphit statt Schwarz
+ * und tragen weiterhin den Akzent ihres Bereichs. */
+.red-os-shell[data-shell-version="2"] :is(.nexus-dashboard, .space-command-view, .calendar-app, .brain-os-app, .red-ai-view) {
+  --bg: #0f1517;
+  --panel: #171e20;
+  --panel-2: #20282a;
+  --border-c: rgba(220, 201, 169, 0.17);
+  --text-c: #eee8dc;
+  --muted-c: #b9b1a4;
+  --red-deep-space: #0f1517;
+  --red-graphite: #171e20;
+  --red-graphite-2: #20282a;
+  --red-off-white: #eee8dc;
+  --red-border: rgba(220, 201, 169, 0.17);
+  --wow-ink: #f2ede4;
+  --wow-muted: #b9b3aa;
+  color-scheme: dark;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-dashboard {
+  background-color: #0c1214;
+  background:
+    radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 35%),
+    #0c1214;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-view {
+  padding: 0 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--space-command-accent) 20%, rgba(220, 201, 169, 0.16));
+  border-radius: 12px;
+  color: #eee8dc;
+  background-color: #101719;
+  background:
+    radial-gradient(circle at 86% 8%, color-mix(in srgb, var(--space-command-accent) 13%, transparent), transparent 31%),
+    #101719;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-veil {
+  background: linear-gradient(90deg, #0d1315 0%, rgba(13, 19, 21, 0.98) 34%, rgba(13, 19, 21, 0.72) 58%, rgba(13, 19, 21, 0.04) 100%);
+}
+
+.red-os-shell[data-shell-version="2"] .space-signal-cell .space-signal-index {
+  color: #aaa397 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .space-command-readout :is(small, em) {
+  color: #a7b0b4;
+}
+
+.red-os-shell[data-shell-version="2"] .space-signal-copy :is(small, em),
+.red-os-shell[data-shell-version="2"] .space-module-grid small {
+  color: #aab3b7;
+}
+
+.red-os-shell[data-shell-version="2"] .space-module-section > header span,
+.red-os-shell[data-shell-version="2"] .space-module-index {
+  color: #b3bbbe;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-os-brand small,
+.red-os-shell[data-shell-version="2"] .brain-os-metrics small,
+.red-os-shell[data-shell-version="2"] .brain-os-network small,
+.red-os-shell[data-shell-version="2"] .brain-os-vault small {
+  color: #aeb6c4;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-scroll-cue {
+  color: #c6beb1;
+}
+
+.red-os-shell[data-shell-version="2"] .uni-core {
+  background-color: #e5d8c8;
+}
+
+.red-os-shell[data-shell-version="2"] .wow-hero-eyebrow {
+  color: #ded6ca !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-chip:not(.active) {
+  color: #f3eee5;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-stat-label {
+  color: #e4ddd2 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .nexus-signal-grid p {
+  color: #8f9aa1;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.calendar-category-filter > span, .calendar-vorlagen-empty, .calendar-now span) {
+  color: #aeb5b4;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.brain-vault-identity small, .brain-pulse-map > span small, .brain-briefing-score small) {
+  color: #aeb6c4;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-briefing-signals span {
+  color: #b6a9f8;
+}
+
+.red-os-shell[data-shell-version="2"] [data-e2e="qa-fragen"] {
+  color: #fff8f1 !important;
+  background: #b62434 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .health-space-subnav {
+  border-color: rgba(103, 198, 154, 0.22);
+  background: linear-gradient(135deg, #17231f, #111a18);
+  background-color: #111a18;
+}
+
+.red-os-shell[data-shell-version="2"] .health-space-subnav strong,
+.red-os-shell[data-shell-version="2"] .health-space-subnav button {
+  color: #d7d0c4;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-corner-copy small {
+  color: var(--shell-muted);
+}
+
+/* Modulgruppen besitzen in ihrem historischen Stylesheet feste helle
+ * Schriftfarben. Eine farbige Graphitflaeche macht sie in beiden Shell-Themes
+ * verlaesslich lesbar und kennzeichnet sie zugleich als eigenstaendige App. */
+.red-os-shell[data-shell-version="2"] .red-module-group {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
+  border-radius: 12px;
+  color: #eee8dc;
+  background:
+    radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--active-accent) 14%, transparent), transparent 34%),
+    #111718;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-heading h1 {
+  color: #f2ede4 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-heading span,
+.red-os-shell[data-shell-version="2"] .red-module-group-tab {
+  color: #aaa397 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-module-group-tab:is(:hover, [aria-selected="true"]) {
+  color: #f2ede4 !important;
+}
+
+.red-os-shell[data-shell-version="2"] .calendar-app {
+  padding: 12px;
+  border: 1px solid rgba(220, 201, 169, 0.14);
+  border-radius: 12px;
+  background-color: #101415;
+  background:
+    radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 28%),
+    #101415;
+}
+
+.red-os-shell[data-shell-version="2"] .brain-os-app {
+  padding: 12px;
+  border: 1px solid rgba(156, 163, 255, 0.16);
+  border-radius: 12px;
+  background-color: #0d111a;
+  background:
+    radial-gradient(circle at 82% 7%, rgba(139, 121, 201, 0.14), transparent 32%),
+    #0d111a;
+}
+
+.red-os-shell[data-shell-version="2"] .red-ai-view {
+  padding: 12px;
+  border: 1px solid rgba(224, 110, 112, 0.14);
+  border-radius: 12px;
+  color: #eee8dc;
+  background-color: #121617;
+  background:
+    radial-gradient(circle at 84% 5%, rgba(224, 64, 77, 0.12), transparent 32%),
+    #121617;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-shell-breadcrumb {
+  color: #4e4b45;
+}
+
+.red-os-shell[data-shell-version="2"][data-app-modus][data-theme-mode="hell"] .red-shell-breadcrumb {
+  color: #c5bdb0;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --shell-muted: #5d5a54;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-badge {
+  color: #fff8ec;
+  background: #762733;
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
+    --bg: #d8d0c3;
+    --panel: #eee8dc;
+    --panel-2: #e3dacb;
+    --border-c: rgba(59, 57, 52, 0.18);
+    --text-c: #292b29;
+    --muted-c: #6c6962;
+    --red-deep-space: #d8d0c3;
+    --red-graphite: #eee8dc;
+    --red-graphite-2: #e3dacb;
+    --red-off-white: #292b29;
+    --red-border: rgba(59, 57, 52, 0.18);
+    --red-glass: rgba(55, 51, 45, 0.045);
+    --shell-ink: #d8d0c3;
+    --shell-panel: #eee8dc;
+    --shell-raised: #e3dacb;
+    --shell-text: #292b29;
+    --shell-muted: #6c6962;
+    --shell-border: rgba(59, 57, 52, 0.18);
+    background: linear-gradient(145deg, #d7cfc1, #eee7dc 48%, #dcd3c6);
+    color-scheme: light;
+  }
+}
+
+@media (max-width: 840px) {
+  .red-os-shell[data-app-modus] .red-workspace,
+  .red-os-shell[data-app-modus] .red-workspace[data-active-tab="dashboard"] {
+    display: block;
+    min-height: auto;
+  }
+
+  .red-os-shell[data-app-modus] .red-section-sidebar {
+    position: sticky;
+    top: 58px;
+    z-index: 18;
+    display: flex !important;
+    width: 100%;
+    height: auto;
+  }
+
+  .red-os-shell[data-app-modus] .red-main-content,
+  .red-os-shell[data-app-modus] .red-main-content[data-active-tab="dashboard"] {
+    padding: 14px 12px 86px !important;
+  }
+
+  .red-os-shell[data-shell-version="2"] .nexus-stage {
+    height: min(535px, calc(100svh - 58px));
+    min-height: 480px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-stage {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 480px) {
+  .red-os-shell[data-shell-version="2"] .red-topbar {
+    padding-inline: 12px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-topbar-actions {
+    display: none;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-copy h1 {
+    font-size: clamp(29px, 11vw, 44px);
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(
+    button,
+    [role="button"],
+    [role="tab"],
+    select,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    textarea
+  ) {
+    min-height: 40px !important;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(button, [role="button"], [role="tab"]) {
+    min-width: 40px;
+  }
+
+  .red-os-shell[data-shell-version="2"] :is(.space-command-view, .calendar-app, .brain-os-app, .red-ai-view) {
+    padding-inline: 8px;
+  }
+
+  .red-os-shell[data-shell-version="2"] .space-command-veil {
+    background: linear-gradient(180deg, rgba(13, 19, 21, 0.26), #0d1315 68%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .red-os-shell[data-shell-version="2"] :is(.red-sidebar, .red-topbar, .red-section-sidebar) {
+    backdrop-filter: none;
+    background: var(--panel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-shell-version="2"] *,
+  .red-os-shell[data-shell-version="2"] *::before,
+  .red-os-shell[data-shell-version="2"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Produktive Karten reagieren überall gleich: eine kurze, ruhige Anhebung,
+ * die weder Layout noch Scrollposition verändert. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  button.wow-card,
+  a.wow-card,
+  .wow-card[role="button"],
+  .red-ui-panel[role="button"]
+) {
+  transition: transform var(--red-motion-fast, 180ms) ease,
+    border-color var(--red-motion-fast, 180ms) ease,
+    box-shadow var(--red-motion-fast, 180ms) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(
+    button.wow-card,
+    a.wow-card,
+    .wow-card[role="button"],
+    .red-ui-panel[role="button"]
+  ):hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--active-accent) 38%, var(--shell-border));
+    box-shadow: 0 10px 24px rgba(20, 18, 15, 0.13);
+  }
+}
+
+.red-pwa-install {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: max(82px, calc(66px + env(safe-area-inset-bottom, 0px)));
+  z-index: 1080;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 34px;
+  gap: 10px;
+  align-items: center;
+  width: min(560px, calc(100vw - 32px));
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 38%, var(--shell-border));
+  border-radius: 10px;
+  color: var(--shell-text);
+  background: color-mix(in srgb, var(--shell-panel) 96%, var(--active-accent) 4%);
+  box-shadow: 0 18px 44px rgba(20, 18, 15, 0.28);
+}
+
+.red-pwa-install-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: #fff8ec;
+  background: #8c2f3d;
+  font-weight: 800;
+}
+
+.red-pwa-install > div { display: grid; gap: 2px; }
+.red-pwa-install strong { color: var(--shell-text); font-size: 13px; }
+.red-pwa-install > div > span { color: var(--shell-muted); font-size: 11.5px; line-height: 1.35; }
+.red-pwa-install button { min-height: 34px; border-radius: 7px; cursor: pointer; }
+.red-pwa-install-primary {
+  padding: 6px 10px;
+  border: 1px solid #a44350;
+  color: #fff8ec;
+  background: #8c2f3d;
+  font-weight: 700;
+}
+.red-pwa-install-dismiss {
+  width: 34px;
+  border: 1px solid var(--shell-border);
+  color: var(--shell-text);
+  background: var(--shell-raised);
+  font-size: 20px;
+}
+
+.nexus-universe-fallback {
+  display: grid;
+  grid-template-columns: minmax(92px, 0.42fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-height: 280px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, var(--shell-border));
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--active-accent) 18%, transparent), transparent 28%),
+    color-mix(in srgb, var(--shell-panel) 94%, #203039 6%);
+}
+
+.nexus-universe-fallback-core {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 55%, var(--shell-border));
+  border-radius: 50%;
+  color: var(--shell-text);
+  background: color-mix(in srgb, var(--active-accent) 22%, var(--shell-raised));
+  box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--active-accent) 8%, transparent);
+  font-size: clamp(18px, 5vw, 32px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.nexus-universe-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nexus-universe-fallback-grid button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--shell-border);
+  border-radius: 8px;
+  color: var(--shell-text);
+  background: var(--shell-raised);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nexus-universe-fallback-grid button:is(:hover, :focus-visible, .active) {
+  border-color: var(--nexus-node-accent, var(--active-accent));
+  background: color-mix(in srgb, var(--nexus-node-accent, var(--active-accent)) 14%, var(--shell-raised));
+}
+
+.nexus-universe-fallback-grid i {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--nexus-node-accent, var(--active-accent));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--nexus-node-accent, var(--active-accent)) 28%, transparent);
+}
+
+@media (max-width: 560px) {
+  .nexus-universe-fallback { grid-template-columns: 72px minmax(0, 1fr); min-height: 0; padding: 12px; }
+  .nexus-universe-fallback-grid { grid-template-columns: 1fr; max-height: 260px; overflow-y: auto; }
+}
+
+@media (max-width: 560px) {
+  .red-pwa-install {
+    right: 12px;
+    bottom: max(78px, calc(64px + env(safe-area-inset-bottom, 0px)));
+    grid-template-columns: 32px minmax(0, 1fr) 40px;
+  }
+  .red-pwa-install-primary { grid-column: 1 / -1; grid-row: 2; }
+  .red-pwa-install-dismiss { grid-column: 3; grid-row: 1; }
+}
+
+html[data-red-low-power="true"] .red-os-shell[data-shell-version="2"] .red-main-content :is(
+  button.wow-card,
+  a.wow-card,
+  .wow-card[role="button"],
+  .red-ui-panel[role="button"]
+) {
+  transform: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-shell-version="2"] .red-main-content :is(
+    button.wow-card,
+    a.wow-card,
+    .wow-card[role="button"],
+    .red-ui-panel[role="button"]
+  ) {
+    transform: none !important;
+    transition: none !important;
+  }
+}

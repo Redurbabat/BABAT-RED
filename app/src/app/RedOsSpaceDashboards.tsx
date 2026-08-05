@@ -1,65 +1,133 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
-import { AuroraBackground } from "../components/wow/AuroraBackground";
-import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
+import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
 import type { TabId } from "./redOsSpaces";
+import {
+  Activity,
+  ArrowUpRight,
+  ArrowLeft,
+  Bell,
+  BookOpen,
+  BrainCircuit,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  ChartNoAxesCombined,
+  CircuitBoard,
+  Code2,
+  Contact,
+  Cpu,
+  DatabaseBackup,
+  Droplets,
+  Dumbbell,
+  FileText,
+  FolderKanban,
+  Gauge,
+  Goal,
+  HeartPulse,
+  House,
+  LockKeyhole,
+  Map,
+  Moon,
+  Network,
+  NotebookText,
+  Orbit,
+  Palette,
+  PlugZap,
+  RadioTower,
+  Scale,
+  ScanLine,
+  Settings2,
+  ShieldCheck,
+  ShoppingCart,
+  Tag,
+  Target,
+  UserRound,
+  Utensils,
+  Waves,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 
 type SpaceDashboardProps = {
   onNavigate: (tab: TabId) => void;
   showToast?: (message: string) => void;
 };
 
-/* Kleine Wow-Liste als Karten-Kind (ersetzt die alten RedPanel-Listen). */
+const HEALTH_CARD_ICONS: Record<string, LucideIcon> = {
+  hydration: Droplets,
+  sleep: Moon,
+  biometrics: Scale,
+  recovery: HeartPulse,
+  bloodpressure: Activity,
+  challenges: Target,
+  goals: Goal,
+  analytics: ChartNoAxesCombined,
+  coach: BrainCircuit,
+  knowledge: BookOpen,
+};
+
 function WowListe({ title, icon, rows, onNavigate }: {
-  title: string; icon: string; rows: { sub: string; main: string; tab: TabId }[]; onNavigate: (t: TabId) => void;
+  title: string; icon: LucideIcon; rows: { sub: string; main: string; tab: TabId }[]; onNavigate: (t: TabId) => void;
 }) {
+  const Icon = icon;
   return (
-    <TiltCard intensity={6} glow={false}>
-      <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>{icon} {title}</h3>
+    <section className="space-data-list">
+      <header><span><Icon size={15} aria-hidden="true" />{title}</span><small>{rows.length} Einträge</small></header>
       {rows.length ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div>
           {rows.map((r, i) => (
-            <button key={i} className="wow-row tappable" style={{ borderRadius: 12, border: "1px solid var(--wow-stroke)" }} onClick={() => onNavigate(r.tab)}>
+            <button key={`${r.tab}-${i}`} type="button" onClick={() => onNavigate(r.tab)}>
+              <span className="space-data-index">{String(i + 1).padStart(2, "0")}</span>
               <span className="wow-row-text"><strong>{r.main}</strong><small>{r.sub}</small></span>
-              <span className="wow-chevron">›</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
             </button>
           ))}
         </div>
-      ) : <p style={{ color: "var(--wow-muted)" }}>Noch nichts erfasst.</p>}
-    </TiltCard>
+      ) : <p role="status" className="space-specific-empty">Für „{title}“ liegen noch keine lokalen Einträge vor.</p>}
+    </section>
   );
 }
 
 export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
   const docs = db.dokumente ?? [];
+  const stat = dokumenteStatistik(docs);
   const tagged = docs.filter((doc) => doc.tags.length > 0).length;
   const latest = [...docs].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4);
 
   return (
     <WowOverview
-      eyebrow="DOCUMENTS SPACE" title="File Desk" accent="#a3a3a3"
+      eyebrow="DOKUMENTE" title="Dokumente ordnen" accent="#c0b8a4"
       subtitle="PDFs, Rechnungen, Verträge und Scans — lokal, getaggt und mit deinem Brain verknüpfbar."
+      domainId="documents"
+      statusText={`${docs.length} Dokumente lokal indexiert`}
       onNavigate={(t) => onNavigate(t as TabId)}
       actions={[
-        { label: "Dokumente öffnen", tab: "dokumente", primary: true },
-        { label: "Mit Brain verknüpfen", tab: "wissen" },
+        { label: "Dokumente öffnen", tab: "dokumente", primary: true, icon: FileText },
+        { label: "PDF-Werkzeuge", tab: "pdftools", icon: ScanLine },
+        { label: "Datenschutz", tab: "datenschutz", icon: ShieldCheck },
       ]}
       stats={[
-        { label: "Dokumente", value: `${docs.length}`, detail: "gespeicherte Dateien", accent: "#a3a3a3", ico: "📄", tab: "dokumente" },
-        { label: "Getaggt", value: `${tagged}`, detail: "mit Tags organisiert", accent: "#7dd3fc", ico: "🏷️", tab: "dokumente" },
-        { label: "Speicher", value: `${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`, detail: "lokal erfasst", accent: "#a78bfa", ico: "💾" },
+        { label: "Dokumente", value: `${docs.length}`, detail: "gespeicherte Dateien", accent: "#a3a3a3", icon: FileText, tab: "dokumente" },
+        { label: "Getaggt", value: `${tagged}`, detail: "mit Tags organisiert", accent: "#c6c1b7", icon: Tag, tab: "dokumente" },
+        { label: "Speicher", value: formatSize(stat.gesamtGroesse), detail: "lokal erfasst", accent: "#e0404d", icon: LockKeyhole },
+      ]}
+      modules={[
+        { label: "Bibliothek", detail: "Dateien ansehen und organisieren", tab: "dokumente", accent: "#a3a3a3", icon: FileText },
+        { label: "PDF Lab", detail: "Konvertieren, teilen und prüfen", tab: "pdftools", accent: "#c6c1b7", icon: ScanLine },
+        { label: "Datenschutz", detail: "Freigaben und lokale Kontrolle", tab: "datenschutz", accent: "#34d399", icon: ShieldCheck },
+        { label: "Brain Notes", detail: "Dokumentwissen weiterdenken", tab: "wissen", accent: "#e0404d", icon: BrainCircuit },
       ]}
     >
-      <div style={{ marginTop: 20 }}>
-        <WowListe title="Letzte Dokumente" icon="🗂" onNavigate={(t) => onNavigate(t as TabId)}
-          rows={latest.map((doc) => ({ main: doc.name, sub: `${doc.mime || "Datei"} · ${fmtDate(doc.datum.slice(0, 10))}`, tab: "dokumente" as TabId }))} />
-      </div>
+      <WowListe title="Letzte Dokumente" icon={NotebookText} onNavigate={(t) => onNavigate(t as TabId)}
+        rows={latest.map((doc) => ({ main: doc.name, sub: `${doc.mime || "Datei"} · ${fmtDate(doc.datum.slice(0, 10))}`, tab: "dokumente" as TabId }))} />
     </WowOverview>
   );
 }
@@ -72,27 +140,150 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="PROJECTS SPACE" title="Build System" accent="#7dd3fc"
+      eyebrow="PROJEKTE" title="Vorhaben steuern" accent="#c57c53"
       subtitle="Ziele, Kalender und Baustelle — deine Vorhaben in Meilensteinen und Terminen."
+      domainId="projects"
+      statusText={`${activeGoals.length} Vorhaben aktiv`}
       onNavigate={(t) => onNavigate(t as TabId)}
       actions={[
-        { label: "Ziele öffnen", tab: "ziele", primary: true },
-        { label: "Kalender", tab: "kalender" },
-        { label: "Baustelle", tab: "baustelle" },
+        { label: "Ziele öffnen", tab: "ziele", primary: true, icon: Goal },
+        { label: "Projektboard", tab: "board", icon: FolderKanban },
+        { label: "Kalender", tab: "kalender", icon: CalendarDays },
       ]}
       stats={[
-        { label: "Aktive Ziele", value: `${activeGoals.length}`, detail: "offene Vorhaben", accent: "#7dd3fc", ico: "🎯", tab: "ziele" },
-        { label: "Erledigt", value: `${doneGoals.length}`, detail: "abgeschlossene Ziele", accent: "#34d399", ico: "✅", tab: "ziele" },
-        { label: "Termine", value: `${upcoming.length}`, detail: "nächste Einträge", accent: "#f0abfc", ico: "📅", tab: "kalender" },
+        { label: "Aktive Ziele", value: `${activeGoals.length}`, detail: "offene Vorhaben", accent: "#a88b5b", icon: Target, tab: "ziele" },
+        { label: "Erledigt", value: `${doneGoals.length}`, detail: "abgeschlossene Ziele", accent: "#34d399", icon: CheckCircle2, tab: "ziele" },
+        { label: "Termine", value: `${upcoming.length}`, detail: "nächste Einträge", accent: "#f2a7ab", icon: CalendarDays, tab: "kalender" },
+      ]}
+      modules={[
+        { label: "Ziele", detail: "Fortschritt und Meilensteine", tab: "ziele", accent: "#a88b5b", icon: Goal },
+        { label: "Projektboard", detail: "Vorhaben visuell steuern", tab: "board", accent: "#e0404d", icon: FolderKanban },
+        { label: "Kalender", detail: "Termine und freie Zeit", tab: "kalender", accent: "#f2a7ab", icon: CalendarDays },
+        { label: "Baustelle", detail: "Material und Ausführung", tab: "baustelle", accent: "#fbbf24", icon: BriefcaseBusiness },
+        { label: "Fokus", detail: "Deep Work und Pomodoro", tab: "fokus", accent: "#34d399", icon: Target },
+        { label: "Business", detail: "Ideen und nächste Schritte", tab: "business", accent: "#e0404d", icon: BriefcaseBusiness },
       ]}
     >
-      <div className="wow-grid cols-2 wow-scene" style={{ marginTop: 20 }}>
-        <WowListe title="Projekt-Fokus" icon="🎯" onNavigate={(t) => onNavigate(t as TabId)}
+      <div className="space-data-grid">
+        <WowListe title="Projekt-Fokus" icon={Target} onNavigate={(t) => onNavigate(t as TabId)}
           rows={activeGoals.slice(0, 4).map((g) => ({ main: g.txt, sub: `${g.kat || "Projekt"} · ${g.pct}%`, tab: "ziele" as TabId }))} />
-        <WowListe title="Nächste Termine" icon="📅" onNavigate={(t) => onNavigate(t as TabId)}
+        <WowListe title="Nächste Termine" icon={CalendarDays} onNavigate={(t) => onNavigate(t as TabId)}
           rows={upcoming.map((e) => ({ main: e.title, sub: `${fmtDate(e.date)}${e.time ? ` · ${e.time}` : ""}`, tab: "kalender" as TabId }))} />
       </div>
     </WowOverview>
+  );
+}
+
+export function UniverseSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+  const [db] = useDB();
+  const notes = db.redOs?.notizen?.filter((note) => !note.vorlage).length ?? 0;
+  const goals = db.ziele.filter((goal) => !goal.done).length;
+  const connectedRecords = notes + (db.dokumente?.length ?? 0) + db.kontakte.length;
+
+  return (
+    <WowOverview
+      eyebrow="RED UNIVERSE"
+      title="Welten erkunden"
+      subtitle="Erkundbare Welten, dein Digital Twin und verbundene Daten als räumliche RED-OS-Erfahrung."
+      accent="#7d6fc9"
+      domainId="universe"
+      statusText={`${connectedRecords} lokale Signale verbunden`}
+      onNavigate={(tab) => onNavigate(tab as TabId)}
+      actions={[
+        { label: "Universe öffnen", tab: "universe", primary: true, icon: Orbit },
+        { label: "Digital Twin", tab: "digitaltwin", icon: Network },
+        { label: "Earth", tab: "earth", icon: Map },
+      ]}
+      stats={[
+        { label: "Knowledge Nodes", value: `${notes}`, detail: "Brain-Notizen im System", accent: "#e0404d", icon: BrainCircuit, tab: "knowledge" },
+        { label: "Aktive Missionen", value: `${goals}`, detail: "offene Ziele", accent: "#fbbf24", icon: Target, tab: "ziele" },
+        { label: "Verbundene Daten", value: `${connectedRecords}`, detail: "lokale Datensätze", accent: "#8fa5ae", icon: Network, tab: "verbunden" },
+      ]}
+      modules={[
+        { label: "Universe", detail: "Interaktive Space-Navigation", tab: "universe", accent: "#e0404d", icon: Orbit },
+        { label: "Connected", detail: "Zusammenhänge zwischen Spaces", tab: "verbunden", accent: "#8fa5ae", icon: Network },
+        { label: "Digital Twin", detail: "Persönliches Systemmodell", tab: "digitaltwin", accent: "#f2a7ab", icon: BrainCircuit },
+        { label: "Space", detail: "Sonnensystem und Missionen", tab: "space", accent: "#e0404d", icon: Orbit },
+        { label: "Earth", detail: "Globus und reale Orte", tab: "earth", accent: "#34d399", icon: Map },
+        { label: "Ocean", detail: "Tiefe, Daten und Entdeckung", tab: "ocean", accent: "#8fa5ae", icon: Waves },
+        { label: "Realm", detail: "Eigene Welten strukturieren", tab: "realm", accent: "#fbbf24", icon: Building2 },
+        { label: "RED City", detail: "Systeme als Stadt verstehen", tab: "city", accent: "#e0404d", icon: Building2 },
+      ]}
+    />
+  );
+}
+
+export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+  const secureContext = window.isSecureContext || window.location.hostname === "localhost";
+
+  return (
+    <WowOverview
+      eyebrow="WERKZEUGE"
+      title="Werkzeuge einsetzen"
+      subtitle="Code, Engineering, lokale Sidecars und experimentelle Werkzeuge in einer kontrollierten Arbeitsumgebung."
+      accent="#7686a2"
+      domainId="tools"
+      statusText={secureContext ? "Lokaler Werkzeugkontext bereit" : "Eingeschränkter Browser-Kontext"}
+      onNavigate={(tab) => onNavigate(tab as TabId)}
+      actions={[
+        { label: "Workshop öffnen", tab: "workshop", primary: true, icon: Wrench },
+        { label: "RED Code", tab: "redcode", icon: Code2 },
+        { label: "Sidecars", tab: "sidecars", icon: PlugZap },
+      ]}
+      stats={[
+        { label: "Werkstätten", value: "5", detail: "Engineering-Bereiche", accent: "#b18b61", icon: Wrench, tab: "workshop" },
+        { label: "Tech Labs", value: "4", detail: "Robotics bis Home 3D", accent: "#8fa5ae", icon: CircuitBoard, tab: "techlabs" },
+        { label: "Local Bridge", value: secureContext ? "Ready" : "Check", detail: "Admin-Aktionen nur lokal", accent: secureContext ? "#34d399" : "#fbbf24", icon: RadioTower, tab: "sidecars" },
+      ]}
+      modules={[
+        { label: "Workshop", detail: "Werkzeuge und Bauprojekte", tab: "workshop", accent: "#b18b61", icon: Wrench },
+        { label: "RED Code", detail: "Repository und Code-Analyse", tab: "redcode", accent: "#8fa5ae", icon: Code2 },
+        { label: "Engineer", detail: "Mechanik und Konstruktion", tab: "engineer", accent: "#fbbf24", icon: Cpu },
+        { label: "Electric", detail: "Elektrotechnik-Werkzeuge", tab: "electric", accent: "#34d399", icon: PlugZap },
+        { label: "Robotics", detail: "Robotik und Steuerung", tab: "robotics", accent: "#f2a7ab", icon: CircuitBoard },
+        { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#e0404d", icon: House },
+        { label: "Sidecars", detail: "Lokale Dienste verwalten", tab: "sidecars", accent: "#8fa5ae", icon: RadioTower },
+        { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#e0404d", icon: Network },
+      ]}
+    />
+  );
+}
+
+export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+  const [db] = useDB();
+  const themeMode = db.theme.mode || "dunkel";
+  const profileName = db.profil.name || "RED Profil";
+  const backupDate = db.settings.lastBackup;
+  const backupReady = !!backupDate;
+
+  return (
+    <WowOverview
+      eyebrow="EINSTELLUNGEN"
+      title="System einstellen"
+      subtitle="Profil, Darstellung, Datenschutz und Leistung als klar getrennte Arbeitsbereiche."
+      accent={db.theme.accent || "#e0404d"}
+      domainId="settings"
+      statusText={backupReady ? "Backup vorhanden" : "Backup prüfen"}
+      onNavigate={(tab) => onNavigate(tab as TabId)}
+      actions={[
+        { label: "Look anpassen", tab: "look", primary: true, icon: Palette },
+        { label: "Systemstatus", tab: "system", icon: Gauge },
+        { label: "Kontrolle", tab: "kontrolle", icon: Settings2 },
+      ]}
+      stats={[
+        { label: "Profil", value: profileName, detail: db.profil.rolle || "Personal OS", accent: "#e0404d", icon: UserRound, tab: "kontrolle" },
+        { label: "Darstellung", value: themeMode, detail: `Schrift ${db.settings.fontSize || "mittel"}`, accent: db.theme.accent || "#e0404d", icon: Palette, tab: "look" },
+        { label: "Backup", value: backupReady ? "Bereit" : "Offen", detail: backupReady ? "lokaler Stand vorhanden" : "noch nicht eingerichtet", accent: backupReady ? "#8fa5ae" : "#e0404d", icon: DatabaseBackup, tab: "schutz" },
+      ]}
+      modules={[
+        { label: "Look", detail: "Theme, Motion und 3D", tab: "look", accent: db.theme.accent || "#e0404d", icon: Palette },
+        { label: "System", detail: "Status, Leistung und Diagnose", tab: "system", accent: "#8fa5ae", icon: Gauge },
+        { label: "Kontrolle", detail: "Profil, Sprache und Bedienung", tab: "kontrolle", accent: "#e0404d", icon: Settings2 },
+        { label: "Daten & Schutz", detail: "Backup, Freigaben und Export", tab: "schutz", accent: "#7fb99b", icon: ShieldCheck },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#9b845d", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene lokale RED-Dienste", tab: "ecosystem", accent: "#9aa5ad", icon: ScanLine },
+      ]}
+    />
   );
 }
 
@@ -104,13 +295,19 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
   const [healthView, setHealthView] = useState<"dashboard" | "gym">("dashboard");
   const selected = karten.find((k) => k.id === selectedId) ?? karten[0];
   const offeneHabits = (db.gewohnheiten || []).filter((habit) => !(habit.checks || []).includes(iso(new Date())));
+  const navigateHealth = (tab: string) => {
+    if (tab === "gym") {
+      setHealthView("gym");
+      return;
+    }
+    onNavigate(tab as TabId);
+  };
 
   if (healthView === "gym") {
     return (
-      <div className="wow-view health-os-space">
-        <AuroraBackground accent="#ff5c7a" />
+      <div className="health-os-space health-os-gym-view">
         <div className="health-space-subnav">
-          <button onClick={() => setHealthView("dashboard")}>← Health Dashboard</button>
+          <button onClick={() => setHealthView("dashboard")}><ArrowLeft size={15} /> Health Dashboard</button>
           <strong>RED Health OS</strong>
           <span>Gym · Training</span>
         </div>
@@ -120,98 +317,106 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
   }
 
   return (
-    <div className="wow-view health-os-space">
-      <AuroraBackground accent="#34d399" />
+    <div className="health-os-space">
       <nav className="health-space-subnav" aria-label="Health OS Bereiche">
         <strong>RED Health OS</strong>
-        <button className="active" onClick={() => setHealthView("dashboard")}>Dashboard</button>
-        <button onClick={() => setHealthView("gym")}>🏋️ Gym</button>
-        <button onClick={() => onNavigate("gesundheit")}>❤️ Körper</button>
-        <button onClick={() => onNavigate("gewohnheiten")}>🎯 Ziele</button>
-        <button onClick={() => onNavigate("tagebuch")}>🧠 Recovery</button>
-        <button onClick={() => onNavigate("redai")}>🤖 AI Coach</button>
+        <button className="active" onClick={() => setHealthView("dashboard")}><Activity size={14} /> Dashboard</button>
+        <button onClick={() => onNavigate("fitness")}><Dumbbell size={14} /> Fitness</button>
+        <button onClick={() => setHealthView("gym")}><Dumbbell size={14} /> Gym</button>
+        <button onClick={() => onNavigate("gesundheit")}><HeartPulse size={14} /> Körper</button>
+        <button onClick={() => onNavigate("gewohnheiten")}><Target size={14} /> Ziele</button>
+        <button onClick={() => onNavigate("tagebuch")}><Moon size={14} /> Recovery</button>
+        <button onClick={() => onNavigate("redai")}><BrainCircuit size={14} /> AI Coach</button>
       </nav>
-      <section className="health-os-hero">
-        <div>
-          <p className="red-kicker">RED Health OS</p>
-          <h1>Dein Körper als Betriebssystem.</h1>
-          <p>
-            Health, Schlaf, Hydration, Gewohnheiten und Recovery in einem Space — alle Werte
-            aus deinen echten Daten. RED organisiert und zeigt Trends, ohne medizinische Diagnose.
-          </p>
-          <div className="red-command-row">
-            <RedButton tone="primary" onClick={() => onNavigate("gesundheit")}>Health-Daten</RedButton>
-            <RedButton onClick={() => onNavigate("gewohnheiten")}>Challenges</RedButton>
-            <RedButton onClick={() => onNavigate("redai")}>AI Coach</RedButton>
-          </div>
-        </div>
-        <div className="health-score-card">
-          <span>Today's Score</span>
-          <strong>{todayScore}</strong>
-          <small>Recovery: {recoveryMode}</small>
-          <div className="health-ring-row">
-            <i style={{ "--ring": `${habitScore}%` } as CSSProperties}><b>{habitScore}</b><small>Gewohnheiten</small></i>
-            <i style={{ "--ring": `${waterScore}%` } as CSSProperties}><b>{waterScore}</b><small>Wasser</small></i>
-            <i style={{ "--ring": `${sleepScore}%` } as CSSProperties}><b>{sleepScore}</b><small>Schlaf</small></i>
-          </div>
-        </div>
-      </section>
-
-      <div className="health-os-grid">
-        {karten.map((karte) => (
-          <button
-            key={karte.id}
-            className={`health-module-card ${selected?.id === karte.id ? "active" : ""}`}
-            onClick={() => setSelectedId(karte.id)}
-          >
-            <span>{karte.icon}</span>
-            <strong>{karte.title}</strong>
-            <small>{karte.wert}</small>
-            <em>{karte.subtitle}</em>
-          </button>
-        ))}
-      </div>
-
-      <div className="red-grid red-grid-main health-os-main">
-        <RedPanel eyebrow={selected?.subtitle ?? "Bereich"} title={selected?.title ?? "Health"}>
-          <p className="red-muted">{selected?.detail}</p>
-          <div className="health-detail-list">
-            {(selected?.bullets ?? []).map((bullet) => <span key={bullet}>{bullet}</span>)}
-          </div>
-          <div className="red-command-row">
-            <RedButton tone="primary" onClick={() => selected && onNavigate(selected.tab)}>Bereich öffnen</RedButton>
-            <RedButton onClick={() => onNavigate("gesundheit")}>Health-Daten</RedButton>
-          </div>
-        </RedPanel>
-
-        <RedPanel eyebrow="Daily Briefing" title="Heute">
-          <div className="red-goal-list">
-            {briefing.map((zeile, i) => (
-              <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{zeile}</p></div>
-            ))}
-          </div>
-        </RedPanel>
-
-        <RedPanel eyebrow="Heute offen" title="Mission">
-          {offeneHabits.length ? (
-            offeneHabits.slice(0, 4).map((habit) => (
-              <button key={habit.id} className="red-list-row" onClick={() => onNavigate("gewohnheiten")}>
-                <span>{habit.ico || "✓"}</span>
-                <strong>{habit.name}</strong>
+      <WowOverview
+        eyebrow="RED HEALTH OS"
+        title="Gesundheit im Blick"
+        subtitle="Training, Schlaf, Hydration und Recovery als ein verbundenes, privates Gesundheitssystem."
+        accent="#dd7f6e"
+        domainId="health"
+        statusText={`Recovery · ${recoveryMode}`}
+        onNavigate={navigateHealth}
+        actions={[
+          { label: "Fitness öffnen", tab: "fitness", primary: true, icon: Dumbbell },
+          { label: "Gym öffnen", tab: "gym", icon: Dumbbell },
+          { label: "Health-Daten", tab: "gesundheit", icon: HeartPulse },
+          { label: "Recovery", tab: "tagebuch", icon: Moon },
+        ]}
+        stats={[
+          { label: "Today's Score", value: `${todayScore}`, detail: `Recovery: ${recoveryMode}`, accent: "#a87b72", icon: HeartPulse, tab: "gesundheit" },
+          { label: "Hydration", value: `${waterScore}%`, detail: `${waterToday} ml heute`, accent: "#8fa5ae", icon: Droplets, tab: "gesundheit" },
+          { label: "Sleep", value: `${sleepScore}%`, detail: "aktuelles Schlafsignal", accent: "#e0404d", icon: Moon, tab: "gesundheit" },
+          { label: "Habits", value: `${habitScore}%`, detail: `${offeneHabits.length} heute offen`, accent: "#34d399", icon: Target, tab: "gewohnheiten" },
+        ]}
+        modules={[
+          { label: "RED Fitness", detail: "Heute, Plan, Einkauf und Fortschritt", tab: "fitness", accent: "#dd7f6e", icon: Dumbbell },
+          { label: "Gym", detail: "Training, Übungen und Verlauf", tab: "gym", accent: "#a87b72", icon: Dumbbell },
+          { label: "Körperdaten", detail: "Gewicht, Wasser und Blutdruck", tab: "gesundheit", accent: "#8fa5ae", icon: HeartPulse },
+          { label: "Anatomie", detail: "Körper und Muskelgruppen erkunden", tab: "anatomy", accent: "#fbbf24", icon: Activity },
+          { label: "Recovery", detail: "Schlaf, Stimmung und Belastung", tab: "tagebuch", accent: "#e0404d", icon: Moon },
+          { label: "Gewohnheiten", detail: "Challenges und tägliche Ziele", tab: "gewohnheiten", accent: "#34d399", icon: Target },
+          { label: "Wohl", detail: "Regeneration und Balance", tab: "wohl", accent: "#f2a7ab", icon: HeartPulse },
+        ]}
+      >
+        <div className="health-os-grid">
+          {karten.map((karte) => {
+            const CardIcon = HEALTH_CARD_ICONS[karte.id] ?? Activity;
+            return (
+              <button
+                key={karte.id}
+                className={`health-module-card ${selected?.id === karte.id ? "active" : ""}`}
+                onClick={() => setSelectedId(karte.id)}
+              >
+                <span><CardIcon size={18} /></span>
+                <strong>{karte.title}</strong>
+                <small>{karte.wert}</small>
+                <em>{karte.subtitle}</em>
               </button>
-            ))
-          ) : (
-            <p className="red-muted">Alle Gewohnheiten für heute erledigt.</p>
-          )}
-          <div className="red-command-row">
-            <RedButton onClick={() => onNavigate("gewohnheiten")}>Challenges</RedButton>
-            <RedButton onClick={() => onNavigate("tagebuch")}>Mood / Stress</RedButton>
-          </div>
-        </RedPanel>
-      </div>
-      <p className="red-muted" style={{ marginTop: 14, fontSize: 13 }}>
-        Wasser heute: {waterToday} ml. Alle Werte lokal berechnet — keine Diagnose, keine Uploads ohne Zustimmung.
-      </p>
+            );
+          })}
+        </div>
+
+        <div className="red-grid red-grid-main health-os-main">
+          <RedPanel eyebrow={selected?.subtitle ?? "Bereich"} title={selected?.title ?? "Health"}>
+            <p className="red-muted">{selected?.detail}</p>
+            <div className="health-detail-list">
+              {(selected?.bullets ?? []).map((bullet) => <span key={bullet}>{bullet}</span>)}
+            </div>
+            <div className="red-command-row">
+              <RedButton tone="primary" onClick={() => selected && navigateHealth(selected.tab)}>Bereich öffnen</RedButton>
+              <RedButton onClick={() => onNavigate("gesundheit")}>Health-Daten</RedButton>
+            </div>
+          </RedPanel>
+
+          <RedPanel eyebrow="Daily Briefing" title="Heute">
+            <div className="red-goal-list">
+              {briefing.map((zeile, i) => (
+                <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{zeile}</p></div>
+              ))}
+            </div>
+          </RedPanel>
+
+          <RedPanel eyebrow="Heute offen" title="Mission">
+            {offeneHabits.length ? (
+              offeneHabits.slice(0, 4).map((habit) => (
+                <button key={habit.id} className="red-list-row" onClick={() => onNavigate("gewohnheiten")}>
+                  <span><CheckCircle2 size={15} /></span>
+                  <strong>{habit.name}</strong>
+                </button>
+              ))
+            ) : (
+              <p className="red-muted">Alle Gewohnheiten für heute erledigt.</p>
+            )}
+            <div className="red-command-row">
+              <RedButton onClick={() => onNavigate("gewohnheiten")}>Challenges</RedButton>
+              <RedButton onClick={() => onNavigate("tagebuch")}>Mood / Stress</RedButton>
+            </div>
+          </RedPanel>
+        </div>
+        <p className="red-muted health-privacy-note">
+          <LockKeyhole size={14} /> Wasser heute: {waterToday} ml. Lokal berechnet, keine Diagnose und keine Uploads ohne Zustimmung.
+        </p>
+      </WowOverview>
     </div>
   );
 }
@@ -232,29 +437,32 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
   return (
     <WowOverview
-      eyebrow="ALLTAG SPACE" title="Daily Life" accent="#fbbf24"
+      eyebrow="ALLTAG" title="Alltag organisieren" accent="#fbbf24"
       subtitle="Einkauf, Erinnerungen, Kontakte, Rezepte, Bücher, Auto und Notfall — dein Alltag an einem Ort."
+      domainId="projects"
+      statusText={`${offeneEinkaeufe + anstehend} offene Alltagspunkte`}
       onNavigate={(t) => onNavigate(t as TabId)}
       actions={[
-        { label: "Einkaufsliste", tab: "einkaufsliste", primary: true },
-        { label: "Erinnerungen", tab: "erinnerungen" },
-        { label: "Kontakte", tab: "kontakte" },
+        { label: "Einkaufsliste", tab: "einkaufsliste", primary: true, icon: ShoppingCart },
+        { label: "Erinnerungen", tab: "erinnerungen", icon: Bell },
+        { label: "Kontakte", tab: "kontakte", icon: Contact },
       ]}
       stats={[
-        { label: "Einkaufsliste", value: `${offeneEinkaeufe}`, detail: "offene Artikel", accent: "#fbbf24", ico: "🛒", tab: "einkaufsliste" },
-        { label: "Erinnerungen", value: `${anstehend}`, detail: "anstehend", accent: "#f0abfc", ico: "🔔", tab: "erinnerungen" },
-        { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#7dd3fc", ico: "👥", tab: "kontakte" },
+        { label: "Einkaufsliste", value: `${offeneEinkaeufe}`, detail: "offene Artikel", accent: "#fbbf24", icon: ShoppingCart, tab: "einkaufsliste" },
+        { label: "Erinnerungen", value: `${anstehend}`, detail: "anstehend", accent: "#f2a7ab", icon: Bell, tab: "erinnerungen" },
+        { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#e0404d", icon: Contact, tab: "kontakte" },
       ]}
-    >
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🧩 Alle Module</h3>
-      <div className="wow-grid cols-3 wow-scene">
-        {module.map((item) => (
-          <TiltCard key={item.tab} className="wow-space-card" onClick={() => onNavigate(item.tab)}>
-            <strong>{item.label}</strong>
-            <small>{item.detail}</small>
-          </TiltCard>
-        ))}
-      </div>
-    </WowOverview>
+      modules={module.map((item) => ({
+        ...item,
+        accent: item.tab === "notfall" ? "#a87b72" : "#fbbf24",
+        icon: item.tab === "einkaufsliste" ? ShoppingCart
+          : item.tab === "erinnerungen" ? Bell
+            : item.tab === "kontakte" ? Contact
+              : item.tab === "rezepte" ? Utensils
+                : item.tab === "buecher" ? BookOpen
+                  : item.tab === "notfall" ? ShieldCheck
+                    : BriefcaseBusiness,
+      }))}
+    />
   );
 }

@@ -163,7 +163,7 @@ export function SchaltungDetail({ def, onZurueck, showToast }: {
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
         <button onClick={zuruecksetzen}>🔄 Zurücksetzen</button>
-        <button onClick={() => setZeigeLektion((v) => !v)} data-e2e="sim-lektion">
+        <button onClick={() => setZeigeLektion((v) => !v)} aria-expanded={zeigeLektion} data-e2e="sim-lektion">
           {zeigeLektion ? "📖 Lektion zuklappen" : "📖 Tutor-Lektion öffnen"}
         </button>
       </div>

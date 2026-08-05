@@ -30,7 +30,7 @@ export function LifeScorePanel() {
 
   return (
     <section style={{ marginBottom: 20 }}>
-      <h3>🏆 RED Life Score</h3>
+      <h2>🏆 RED Life Score</h2>
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "stretch" }}>
         {/* Score-Ring */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 150 }}>
@@ -69,7 +69,7 @@ export function LifeScorePanel() {
                   {t.wert === null ? "—" : `${t.wert}`}<span style={{ opacity: .6 }}> · {t.detail}</span>
                 </span>
               </div>
-              <div style={{ height: 6, background: "var(--border-c)", borderRadius: 99, overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.round(t.wert ?? 0)} aria-valuemin={0} aria-valuemax={100} aria-label={t.label} style={{ height: 6, background: "var(--border-c)", borderRadius: 99, overflow: "hidden" }}>
                 <div
                   style={{
                     height: "100%",

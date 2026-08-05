@@ -1,6 +1,6 @@
 /* ============================================================
  * ▶ YouTube Data API v3 (MEGA-500 K3 #54/#52/#69) — NUR mit Nutzer-Key
- * (VITE_YOUTUBE_API_KEY, Vercel-Env-Var). Ohne Key: ehrlicher Hinweis, der
+ * (VITE_YOUTUBE_API_KEY, Cloudflare-Build-Variable). Ohne Key: ehrlicher Hinweis, der
  * Link-Player funktioniert trotzdem. Quota-Fehler (403) werden sauber
  * gemeldet statt still verschluckt.
  * ============================================================ */

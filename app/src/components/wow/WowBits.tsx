@@ -22,7 +22,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function WowSection({ title, icon, children }: { title: string; icon?: string; children: ReactNode }) {
   return (
     <section className="wow-section">
-      {title && <h3 className="wow-section-title">{icon && <span>{icon}</span>}{title}</h3>}
+      {title && <h2 className="wow-section-title">{icon && <span>{icon}</span>}{title}</h2>}
       <div className="wow-section-body">{children}</div>
     </section>
   );
@@ -47,7 +47,7 @@ export function WowRow({
 }
 
 /** Glow-Ring (SVG) für Scores — mit weichem Leuchten und Fortschritts-Bogen. */
-export function GlowRing({ value, max = 100, size = 128, color = "#7dd3fc", label, sub }: {
+export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", label, sub }: {
   value: number; max?: number; size?: number; color?: string; label?: string; sub?: string;
 }) {
   const reduce = useReducedMotion();

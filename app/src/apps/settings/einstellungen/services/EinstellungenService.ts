@@ -15,7 +15,7 @@ export const LANGS: Record<string, string> = {
 type ThemePreset = Pick<Theme, "grad1" | "grad2" | "grad3" | "grad4" | "accent" | "bg">;
 
 export const THEMES: Record<string, ThemePreset> = {
-  standard: { grad1: "#feda75", grad2: "#d62976", grad3: "#962fbf", grad4: "#4f5bd5", accent: "#d62976", bg: "#fafafa" },
+  standard: { grad1: "#f2a7ab", grad2: "#e0404d", grad3: "#8f2d38", grad4: "#2b2a2e", accent: "#e0404d", bg: "#fafafa" },
   ozean: { grad1: "#06b6d4", grad2: "#0284c7", grad3: "#1d4ed8", grad4: "#4338ca", accent: "#0284c7", bg: "#f0f9ff" },
   natur: { grad1: "#86efac", grad2: "#22c55e", grad3: "#16a34a", grad4: "#15803d", accent: "#16a34a", bg: "#f0fdf4" },
   sonnenuntergang: { grad1: "#fde68a", grad2: "#fb923c", grad3: "#ef4444", grad4: "#dc2626", accent: "#fb923c", bg: "#fff7ed" },

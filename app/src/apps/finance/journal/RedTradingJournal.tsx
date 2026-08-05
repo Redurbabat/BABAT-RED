@@ -6,6 +6,8 @@ import {
   leseTrades, tradePnl, baueJournalStatistik,
   fuegeTradeHinzu, schliesseTrade, loescheTrade,
 } from "./services/TradingJournalService";
+import { TradingEquityChart } from "./components/TradingEquityChart";
+import { EmptyState } from "../../../shared/ui";
 
 const AKZENT = "#34d399";
 const LEER = { symbol: "", richtung: "long" as "long" | "short", einstieg: "", menge: "", grund: "" };
@@ -30,13 +32,13 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
 
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
-            <input placeholder="Symbol * (z. B. BTC)" value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value.toUpperCase() })} />
-            <select value={form.richtung} onChange={(e) => setForm({ ...form, richtung: e.target.value as "long" | "short" })}>
+            <input placeholder="Symbol * (z. B. BTC)" aria-label="Symbol" value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value.toUpperCase() })} />
+            <select value={form.richtung} onChange={(e) => setForm({ ...form, richtung: e.target.value as "long" | "short" })} aria-label="Richtung (Long oder Short)">
               <option value="long">📈 Long</option><option value="short">📉 Short</option>
             </select>
-            <input type="number" placeholder="Einstieg *" value={form.einstieg} onChange={(e) => setForm({ ...form, einstieg: e.target.value })} />
-            <input type="number" placeholder="Menge *" value={form.menge} onChange={(e) => setForm({ ...form, menge: e.target.value })} />
-            <input placeholder="Grund (Warum?)" value={form.grund} onChange={(e) => setForm({ ...form, grund: e.target.value })} style={{ gridColumn: "1 / -1" }} />
+            <input type="number" placeholder="Einstieg *" aria-label="Einstieg" value={form.einstieg} onChange={(e) => setForm({ ...form, einstieg: e.target.value })} />
+            <input type="number" placeholder="Menge *" aria-label="Menge" value={form.menge} onChange={(e) => setForm({ ...form, menge: e.target.value })} />
+            <input placeholder="Grund (Warum?)" aria-label="Grund" value={form.grund} onChange={(e) => setForm({ ...form, grund: e.target.value })} style={{ gridColumn: "1 / -1" }} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={() => {
                 if (!form.symbol.trim() || !Number(form.einstieg) || !Number(form.menge)) { showToast("Symbol, Einstieg, Menge nötig"); return; }
@@ -53,10 +55,15 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
           </div>
         )}
 
+        <TradingEquityChart db={db} />
+
         {trades.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch kein Trade — jedes Journal beginnt mit dem ersten ehrlichen Eintrag.
-          </div>
+          <EmptyState
+            icon="📓"
+            titel="Noch kein Trade"
+            text="Halte Einstieg, Ausstieg, Grund und Lektion fest. Ab dem zweiten geschlossenen Trade zeichnet RED deine Equity-Kurve."
+            aktion={{ label: "＋ Ersten Trade eröffnen", onClick: () => setForm({ ...LEER }) }}
+          />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {trades.map((t) => {
@@ -76,18 +83,18 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
                       {t.ausstieg === null && <button className="wow-btn" onClick={() => setSchliessen({ id: t.id, preis: "", lektion: "" })}>✅ Schließen</button>}
-                      <button className="wow-btn" aria-label="Löschen" onClick={() => { if (confirm(`Trade ${t.symbol} löschen?`)) { update(loescheTrade(t.id)); showToast("Gelöscht"); } }}>🗑</button>
+                      <button className="wow-btn" aria-label="Löschen" title="Löschen" onClick={() => { if (confirm(`Trade ${t.symbol} löschen?`)) { update(loescheTrade(t.id)); showToast("Gelöscht"); } }}>🗑</button>
                     </div>
                   </div>
                   {schliessen?.id === t.id && (
                     <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-                      <input type="number" placeholder="Ausstiegspreis *" value={schliessen.preis} onChange={(e) => setSchliessen({ ...schliessen, preis: e.target.value })} />
-                      <input placeholder="Lektion (Was gelernt?)" value={schliessen.lektion} onChange={(e) => setSchliessen({ ...schliessen, lektion: e.target.value })} style={{ flex: 1, minWidth: 160 }} />
+                      <input type="number" placeholder="Ausstiegspreis *" aria-label="Ausstiegspreis" value={schliessen.preis} onChange={(e) => setSchliessen({ ...schliessen, preis: e.target.value })} />
+                      <input placeholder="Lektion (Was gelernt?)" aria-label="Lektion" value={schliessen.lektion} onChange={(e) => setSchliessen({ ...schliessen, lektion: e.target.value })} style={{ flex: 1, minWidth: 160 }} />
                       <button className="wow-btn" onClick={() => {
                         if (!Number(schliessen.preis)) { showToast("Preis fehlt"); return; }
                         update(schliesseTrade(t.id, Number(schliessen.preis), schliessen.lektion));
                         showToast("Trade geschlossen ✅"); setSchliessen(null);
-                      }}>💾</button>
+                      }} aria-label="Speichern" title="Speichern">💾</button>
                     </div>
                   )}
                 </div>

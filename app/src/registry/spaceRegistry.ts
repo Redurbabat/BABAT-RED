@@ -95,7 +95,8 @@ export const SPACES: SpaceDefinition[] = [
     summary: "Notizen, Daily Notes, Graph, Tags und Templates.",
     tab: "knowledge",
     nav: [
-      { id: "notes", label: "Notizen", icon: "□", tab: "knowledge" },
+      { id: "overview", label: "Übersicht", icon: "⌂", tab: "knowledge" },
+      { id: "notes", label: "Notizen", icon: "□", tab: "wissen" },
       { id: "graph3d", label: "Graph 3D", icon: "🕸", tab: "wissensgraph" },
       { id: "gargantua", label: "Gargantua", icon: "🕳", tab: "gargantua", description: "Kino-Ansicht: deine Daten kreisen um das schwarze Loch" },
       { id: "zeitkapsel", label: "Zeitkapsel", icon: "🕰", tab: "zeitkapsel" },
@@ -541,6 +542,19 @@ export const SPACES: SpaceDefinition[] = [
     tab: "earth",
     nav: [
       { id: "overview", label: "Globus", icon: "🌍", tab: "earth", description: "Erd-Explorer" },
+    ],
+  },
+  {
+    id: "weltkarte",
+    label: "Welt-Karte 3D",
+    shortLabel: "Welt-Karte",
+    icon: "🗺",
+    accent: "#38bdf8",
+    tone: "Begehbarer 3D-Globus",
+    summary: "Echter 3D-Globus: 7 Sprachen, Zeitreise-Ebenen, Spaziermodus, Wetter — offline-fähig.",
+    tab: "weltkarte",
+    nav: [
+      { id: "overview", label: "Globus", icon: "🗺", tab: "weltkarte", description: "3D-Weltkarte" },
     ],
   },
   {

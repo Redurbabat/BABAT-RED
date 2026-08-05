@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
+import { editDistance, normAntwort } from "../../../../utils/text";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 import { sprich } from "../services/AudioService";
@@ -226,6 +227,46 @@ function ThemenFilter({ themen, thema, onWechsel }: { themen: string[]; thema: s
   );
 }
 
+/* ---------- 🏆 Duell-Historie (500er #86): Sieger + Stand + Datum ----------
+ * Klein & lokal in localStorage (kein Schema-Feld nötig), gekappt auf 20. */
+
+const DUELL_KEY = "redOs.duellHistorie";
+
+type DuellEintrag = {
+  datum: string;          // ISO-Zeitstempel
+  a: number; b: number;   // Endstand Spieler A : Spieler B
+  nameA: string; nameB: string;
+  sieger: string | null;  // null = Unentschieden
+};
+
+function leseDuellHistorie(): DuellEintrag[] {
+  try {
+    const roh = localStorage.getItem(DUELL_KEY);
+    const arr = roh ? JSON.parse(roh) : [];
+    return Array.isArray(arr) ? (arr as DuellEintrag[]).slice(0, 20) : [];
+  } catch {
+    return [];
+  }
+}
+
+function DuellHistorie({ eintraege }: { eintraege: DuellEintrag[] }) {
+  if (eintraege.length === 0) return null;
+  return (
+    <div style={{ marginTop: 14, textAlign: "left" }} data-e2e="duell-historie">
+      <b style={{ fontSize: 12.5 }}>🏆 Letzte Duelle</b>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+        {eintraege.slice(0, 8).map((e, i) => (
+          <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 12, padding: "4px 8px", background: "var(--panel-2)", borderRadius: 8 }}>
+            <span style={{ color: "#e0404d", fontWeight: 600 }}>{e.sieger ? `🏆 ${e.sieger}` : "🤝 Remis"}</span>
+            <span style={{ opacity: 0.75 }}>{e.nameA} {e.a} : {e.b} {e.nameB}</span>
+            <span style={{ opacity: 0.5, whiteSpace: "nowrap" }}>{(e.datum || "").slice(0, 10)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- 🤝 Familien-Duell (LX-080): 2 Spieler, ein Gerät ---------- */
 
 export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
@@ -236,18 +277,48 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [punkte, setPunkte] = useState<[number, number]>([0, 0]);
+  // 500er #86: Namen (Standard „Spieler A/B") + Sieger-Historie (localStorage)
+  const [nameA, setNameA] = useState("Spieler A");
+  const [nameB, setNameB] = useState("Spieler B");
+  const [historie, setHistorie] = useState<DuellEintrag[]>(() => leseDuellHistorie());
+  const [gespeichert, setGespeichert] = useState(false);
+  // ✍️ 500er #97: Spielart wählbar — Auswahl (klassisch) oder Diktat (tippen).
+  const [spielart, setSpielart] = useState<"quiz" | "diktat">("quiz");
+  const [tipp, setTipp] = useState("");
+  const [tippErgebnis, setTippErgebnis] = useState<"" | "richtig" | "falsch">("");
+
+  const fertig = fragen.length >= 2 && idx >= fragen.length;
+  const nA = nameA.trim() || "Spieler A";
+  const nB = nameB.trim() || "Spieler B";
+
+  // Ergebnis genau einmal in die Historie schreiben, wenn das Duell endet
+  useEffect(() => {
+    if (!fertig || gespeichert) return;
+    setGespeichert(true);
+    const [a, b] = punkte;
+    const eintrag: DuellEintrag = {
+      datum: new Date().toISOString(), a, b, nameA: nA, nameB: nB,
+      sieger: a === b ? null : a > b ? nA : nB,
+    };
+    setHistorie((prev) => {
+      const neu = [eintrag, ...prev].slice(0, 20);
+      try { localStorage.setItem(DUELL_KEY, JSON.stringify(neu)); } catch { /* Speicher gesperrt/voll */ }
+      return neu;
+    });
+  }, [fertig, gespeichert, punkte, nA, nB]);
 
   if (fragen.length < 2) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
   }
   const spieler = idx % 2; // 0 = A, 1 = B — abwechselnd
-  if (idx >= fragen.length) {
+  if (fertig) {
     const [a, b] = punkte;
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="duell-fertig">
         <h3 style={{ margin: 0 }}>🤝 Duell vorbei: {a} : {b}</h3>
-        <p style={{ margin: "8px 0 0" }}>{a === b ? "Unentschieden — Rückspiel!" : `🏆 Spieler ${a > b ? "A" : "B"} gewinnt!`}</p>
+        <p style={{ margin: "8px 0 0" }}>{a === b ? "Unentschieden — Rückspiel!" : `🏆 ${a > b ? nA : nB} gewinnt!`}</p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+        <DuellHistorie eintraege={historie} />
       </div>
     );
   }
@@ -255,13 +326,52 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   const f = fragen[idx];
   return (
     <div style={{ display: "grid", gap: 10 }} data-e2e="duell">
+      {/* ✍️ 500er #97: Spielart — vor der ersten Frage wählbar */}
+      {idx === 0 && gewaehlt === null && tippErgebnis === "" && (
+        <div style={{ display: "flex", gap: 6, justifyContent: "center" }} data-e2e="duell-spielart">
+          {([["quiz", "🎯 Auswahl"], ["diktat", "⌨️ Diktat"]] as const).map(([id, label]) => (
+            <button key={id} className="wow-chip" aria-pressed={spielart === id}
+              onClick={() => setSpielart(id)}
+              style={spielart === id ? { background: "var(--accent-c)", color: "#111" } : undefined}>{label}</button>
+          ))}
+        </div>
+      )}
+      {/* 500er #86: Namensfelder für die beiden Spieler (Standard „Spieler A/B") */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input aria-label="Name Spieler A" value={nameA} onChange={(e) => setNameA(e.target.value)}
+          style={{ flex: 1, minWidth: 120, padding: "5px 8px", borderRadius: 8, fontSize: 12.5, color: "#8fa5ae" }} />
+        <input aria-label="Name Spieler B" value={nameB} onChange={(e) => setNameB(e.target.value)}
+          style={{ flex: 1, minWidth: 120, padding: "5px 8px", borderRadius: 8, fontSize: 12.5, color: "#e0404d" }} />
+      </div>
       <div style={{ fontSize: 12, opacity: 0.65 }}>
-        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#38bdf8" : "#f472b6" }}>Spieler {spieler === 0 ? "A" : "B"}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
+        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#8fa5ae" : "#e0404d" }}>{spieler === 0 ? nA : nB}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
       </div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>
         <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>
       </div>
+      {spielart === "diktat" ? (
+        /* ⌨️ #97: Diktat-Duell — Antwort tippen, 1 Tippfehler ist verziehen (editDistance ≤ 1). */
+        <div style={{ display: "grid", gap: 8, justifyItems: "center" }} data-e2e="duell-diktat">
+          <input aria-label="Antwort tippen" value={tipp} autoFocus
+            disabled={tippErgebnis !== ""}
+            onChange={(e) => setTipp(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || tippErgebnis !== "" || !tipp.trim()) return;
+              const ok = editDistance(normAntwort(tipp), normAntwort(f.richtig)) <= 1;
+              setTippErgebnis(ok ? "richtig" : "falsch");
+              if (ok) setPunkte((p) => (spieler === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
+              setTimeout(() => { setTipp(""); setTippErgebnis(""); setIdx((i) => i + 1); }, 1200);
+            }}
+            placeholder="Übersetzung tippen + Enter"
+            style={{ width: "min(360px, 90%)", padding: "10px 12px", fontSize: 15, textAlign: "center" }} />
+          {tippErgebnis !== "" && (
+            <div style={{ fontSize: 13, color: tippErgebnis === "richtig" ? "#34d399" : "#f87171" }}>
+              {tippErgebnis === "richtig" ? "✅ Richtig!" : `❌ Richtig wäre: ${f.richtig}`}
+            </div>
+          )}
+        </div>
+      ) : (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
         {f.optionen.map((opt) => {
           const zustand = gewaehlt ? (opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined) : undefined;
@@ -278,6 +388,7 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
           );
         })}
       </div>
+      )}
       <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>
     </div>
   );

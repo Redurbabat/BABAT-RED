@@ -1,6 +1,14 @@
-import type { DB } from "../../../../database/schema";
-import { deepMerge } from "../../../../database/store";
-import { pruefeDbStruktur } from "../../../../database/validate";
+import { createDefaultDB, type DB } from "../../../../database/schema";
+import {
+  leseBackupText,
+  mergeBackupDaten,
+  serialisiereBackup,
+  validiereBackupDaten,
+  vervollstaendigeBackupDaten,
+  type BackupEnvelope,
+  type BackupQuelle,
+} from "../../../../database/backupEnvelope";
+import { readStoredDb } from "../../../../database/store";
 import { RED_VERSION } from "../../../../app/version";
 
 /* ============================================================
@@ -10,22 +18,12 @@ import { RED_VERSION } from "../../../../app/version";
  * der Tresor bleibt als Chiffrat erhalten (Master-Key liegt nie in der DB).
  * ============================================================ */
 
-export interface ExportHuelle {
-  app: "BABAT RED";
-  version: string;
-  exportiert: string; // ISO
-  daten: DB;
-}
+/** Öffentlicher Altname bleibt für bestehende Importe kompatibel. */
+export type ExportHuelle = BackupEnvelope;
 
 /** Kompletter Export als hübsch formatiertes JSON (Backup/Umzug). */
 export function exportiereAlles(db: DB, jetztIso: string): string {
-  const huelle: ExportHuelle = {
-    app: "BABAT RED",
-    version: RED_VERSION,
-    exportiert: jetztIso,
-    daten: db,
-  };
-  return JSON.stringify(huelle, null, 2);
+  return serialisiereBackup(db, { version: RED_VERSION, exportiert: jetztIso });
 }
 
 export interface ImportBefund {
@@ -33,6 +31,7 @@ export interface ImportBefund {
   fehler?: string;
   version?: string;
   exportiert?: string;
+  quelle?: BackupQuelle;
   bereiche?: { name: string; anzahl: number }[];
   daten?: DB;
 }
@@ -51,26 +50,9 @@ const ZAEHL_FELDER: { key: keyof DB; name: string }[] = [
 
 /** JSON prüfen und eine Vorschau (Zählungen) liefern — ohne etwas zu ändern. */
 export function pruefeImport(text: string): ImportBefund {
-  let roh: unknown;
-  try {
-    roh = JSON.parse(text);
-  } catch {
-    return { ok: false, fehler: "Kein gültiges JSON." };
-  }
-  if (!roh || typeof roh !== "object") return { ok: false, fehler: "Datei enthält kein Objekt." };
-
-  // Sowohl Hülle {app,daten} als auch nackte DB akzeptieren.
-  const huelle = roh as Partial<ExportHuelle> & Partial<DB>;
-  const daten = (huelle.daten && typeof huelle.daten === "object" ? huelle.daten : roh) as DB;
-
-  if (!daten || typeof daten !== "object") return { ok: false, fehler: "Keine Daten gefunden." };
-  // Minimale Plausibilität: irgendein bekanntes Feld muss vorhanden sein.
-  const bekannt = ["profil", "flashcards", "redOs", "ziele", "settings", "theme"].some((k) => k in daten);
-  if (!bekannt) return { ok: false, fehler: "Unbekanntes Format — keine RED-Felder erkannt." };
-  // Scout TOP 5 #5: Grundtypen der Top-Level-Felder prüfen (zod) — präzise
-  // Fehlermeldung JETZT statt View-Crash SPÄTER.
-  const strukturFehler = pruefeDbStruktur(daten);
-  if (strukturFehler) return { ok: false, fehler: strukturFehler };
+  const gelesen = leseBackupText(text);
+  if (!gelesen.ok) return { ok: false, fehler: gelesen.fehler };
+  const { daten } = gelesen.backup;
 
   const bereiche = ZAEHL_FELDER
     .map((f) => ({ name: f.name, anzahl: Array.isArray(daten[f.key]) ? (daten[f.key] as unknown[]).length : 0 }))
@@ -80,8 +62,13 @@ export function pruefeImport(text: string): ImportBefund {
 
   return {
     ok: true,
-    version: huelle.version,
-    exportiert: huelle.exportiert,
+    version:
+      gelesen.backup.version
+      ?? (gelesen.backup.legacySchemaVersion !== undefined
+        ? `Schema v${gelesen.backup.legacySchemaVersion}`
+        : undefined),
+    exportiert: gelesen.backup.exportiert,
+    quelle: gelesen.backup.quelle,
     bereiche,
     daten,
   };
@@ -89,17 +76,65 @@ export function pruefeImport(text: string): ImportBefund {
 
 export type ImportModus = "zusammenfuehren" | "ersetzen";
 
+export interface ImportAnwendenOptionen {
+  /** Testbarer Beleg, dass der Aufrufer den Vor-Import-Stand gesichert hat. */
+  snapshot: (schluessel: string) => void;
+  jetztIso?: () => string;
+}
+
+function starteSnapshotVorImport(
+  modus: ImportModus,
+  optionen: ImportAnwendenOptionen,
+): void {
+  const jetztIso = optionen.jetztIso?.() ?? new Date().toISOString();
+  try {
+    optionen.snapshot(`vor-import-${modus}-${jetztIso}`);
+  } catch (ursache) {
+    throw new Error("Sicherheits-Snapshot vor dem Import fehlgeschlagen.", { cause: ursache });
+  }
+}
+
+function ersetzeDbInPlace(ziel: DB, kandidat: DB): void {
+  const zielObjekt = ziel as unknown as Record<string, unknown>;
+  const kandidatObjekt = kandidat as unknown as Record<string, unknown>;
+  for (const schluessel of Object.keys(zielObjekt)) delete zielObjekt[schluessel];
+  for (const [schluessel, wert] of Object.entries(kandidatObjekt)) {
+    Object.defineProperty(zielObjekt, schluessel, {
+      value: wert,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+  }
+}
+
 /** Mutator: wendet geprüfte Import-Daten an.
- * - zusammenfuehren: tief mergen (Bestehendes bleibt, Import ergänzt/überschreibt)
- * - ersetzen: kompletter Austausch (echte Wiederherstellung eines Backups) */
-export function wendeImportAn(daten: DB, modus: ImportModus) {
+ * - zusammenfuehren: Arrays nach stabiler ID verlustarm mergen
+ * - ersetzen: kompletter Austausch, ergänzt nur in Altdaten fehlende Defaults
+ *
+ * Kandidat und Struktur werden vollständig vorbereitet, bevor das Zielobjekt
+ * berührt wird. Auch ein synchroner Snapshot-Fehler lässt die DB unverändert.
+ */
+export function wendeImportAn(
+  daten: DB,
+  modus: ImportModus,
+  optionen: ImportAnwendenOptionen,
+) {
+  const quellFehler = validiereBackupDaten(daten);
+  if (quellFehler) throw new Error(quellFehler);
+
   return (db: DB) => {
-    if (modus === "ersetzen") {
-      for (const k of Object.keys(db)) delete (db as unknown as Record<string, unknown>)[k];
-      Object.assign(db, daten);
-    } else {
-      const gemischt = deepMerge(db, daten);
-      Object.assign(db, gemischt);
-    }
+    const rohKandidat = modus === "ersetzen"
+      ? vervollstaendigeBackupDaten(createDefaultDB(), daten)
+      : mergeBackupDaten(db, daten);
+    const kandidat = readStoredDb(JSON.stringify(rohKandidat), {
+      getItem: () => null,
+      setItem: () => undefined,
+    });
+    const kandidatFehler = validiereBackupDaten(kandidat);
+    if (kandidatFehler) throw new Error(kandidatFehler);
+
+    starteSnapshotVorImport(modus, optionen);
+    ersetzeDbInPlace(db, kandidat);
   };
 }

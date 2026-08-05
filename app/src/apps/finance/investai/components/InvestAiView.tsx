@@ -242,7 +242,7 @@ export function InvestAiView({ showToast }: { showToast: (m: string) => void }) 
                 <strong>{al.symbol}</strong> {al.richtung === "unter" ? "unter" : "über"} {al.preis} {al.waehrung}
                 {al.ausgeloest ? ` — ausgelöst am ${al.ausgeloest}` : ""}
               </p>
-              <button className="atlas-layer-chip" onClick={() => update(entferneAlarm(al.id))}>✕</button>
+              <button className="atlas-layer-chip" onClick={() => update(entferneAlarm(al.id))} aria-label="Entfernen" title="Entfernen">✕</button>
             </div>
           ))}
           {!inv.alarme.length && <p className="red-muted">Kein Alarm gesetzt. Krypto-Alarme werden beim Kurse-Laden geprüft.</p>}
@@ -274,7 +274,7 @@ export function InvestAiView({ showToast }: { showToast: (m: string) => void }) 
               <span aria-hidden="true">{po.typ === "krypto" ? "₿" : po.typ === "etf" ? "🧺" : po.typ === "gold" ? "🥇" : po.typ === "cash" ? "💵" : "📈"}</span>
               <p><strong>{po.name}</strong> ({po.symbol}{po.branche ? ` · ${brancheLabel(po.branche)}` : ""})</p>
               <span className="invest-klasse-wert">{po.wert.toLocaleString("de-CH")} {inv.profil.waehrung}</span>
-              <button className="atlas-layer-chip" onClick={() => update(entfernePosition(po.id))}>✕</button>
+              <button className="atlas-layer-chip" onClick={() => update(entfernePosition(po.id))} aria-label="Entfernen" title="Entfernen">✕</button>
             </div>
           ))}
           {!inv.positionen.length && <p className="red-muted">Trage deine Positionen ein — dann bewertet RED neue Ideen im Kontext deines Portfolios.</p>}

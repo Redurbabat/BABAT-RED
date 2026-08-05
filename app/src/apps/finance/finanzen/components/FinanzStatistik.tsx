@@ -3,6 +3,8 @@ import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate } from "../../../../utils/date";
 import { ausgabenHeatmap, jahresvergleich, verfuegbareJahre } from "../services/FinanzStatistikService";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { chartAchse, chartGitter, chartTooltip } from "../../../../components/standard/chartTheme";
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
@@ -20,7 +22,7 @@ export function FinanzStatistik() {
   const heatmap = ausgabenHeatmap(eintraege, 12);
   const maxTag = Math.max(1, ...heatmap.flat().map((z) => z.betrag));
   const vergleich = jahresvergleich(eintraege, jahr);
-  const maxMonat = Math.max(1, ...vergleich.flatMap((v) => [v.aktuell, v.vorjahr]));
+  const jvChart = vergleich.map((v) => ({ monat: MONATE_KURZ[v.monat - 1], aktuell: v.aktuell, vorjahr: v.vorjahr }));
   const hatVorjahr = vergleich.some((v) => v.vorjahr > 0);
   const summeAktuell = vergleich.reduce((s, v) => s + v.aktuell, 0);
   const summeVorjahr = vergleich.reduce((s, v) => s + v.vorjahr, 0);
@@ -67,7 +69,7 @@ export function FinanzStatistik() {
         <div style={{ marginBottom: 16, padding: 10, borderRadius: 10, background: "var(--panel-2)" }} data-e2e="heatmap-tag">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
             <b>📅 {fmtDate(tagOffen)} — {tagesBuchungen.length} Ausgabe{tagesBuchungen.length === 1 ? "" : "n"}</b>
-            <button onClick={() => setTagOffen(null)} aria-label="Tages-Detail schließen" style={{ fontSize: 11 }}>✕</button>
+            <button onClick={() => setTagOffen(null)} aria-label="Tages-Detail schließen" title="Tages-Detail schließen" style={{ fontSize: 11 }}>✕</button>
           </div>
           {tagesBuchungen.length === 0 && <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 4 }}>Keine Ausgaben an diesem Tag.</div>}
           {tagesBuchungen.map((e) => (
@@ -87,30 +89,24 @@ export function FinanzStatistik() {
           {" — "}{formatCHF(summeAktuell)}{hatVorjahr ? ` vs. ${formatCHF(summeVorjahr)}` : ""}
         </div>
         {jahre.length > 1 && (
-          <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }}>
+          <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }} aria-label="Jahr">
             {jahre.map((j) => <option key={j} value={j}>{j}</option>)}
           </select>
         )}
       </div>
-      <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 110, overflowX: "auto" }}>
-        {vergleich.map((v) => (
-          <div key={v.monat} style={{ flex: 1, minWidth: 34, textAlign: "center" }} title={`${MONATE_KURZ[v.monat - 1]}: ${formatCHF(v.aktuell)}${hatVorjahr ? ` (Vorjahr ${formatCHF(v.vorjahr)})` : ""}`}>
-            <div style={{ display: "flex", gap: 2, alignItems: "flex-end", justifyContent: "center", height: 80 }}>
-              {hatVorjahr && (
-                <div style={{ width: 9, height: `${Math.round((v.vorjahr / maxMonat) * 76) + (v.vorjahr ? 4 : 0)}px`, background: "var(--muted-c)", opacity: 0.45, borderRadius: "2px 2px 0 0" }} />
-              )}
-              <div style={{ width: 9, height: `${Math.round((v.aktuell / maxMonat) * 76) + (v.aktuell ? 4 : 0)}px`, background: "var(--accent-c)", borderRadius: "2px 2px 0 0" }} />
-            </div>
-            <div style={{ fontSize: 10, color: "var(--muted-c)", marginTop: 3 }}>{MONATE_KURZ[v.monat - 1]}</div>
-          </div>
-        ))}
+      <div style={{ width: "100%", height: 210, marginTop: 4 }} data-e2e="jahresvergleich-chart">
+        <ResponsiveContainer>
+          <BarChart data={jvChart} margin={{ top: 6, right: 8, bottom: 0, left: -14 }}>
+            <CartesianGrid {...chartGitter} />
+            <XAxis dataKey="monat" {...chartAchse} />
+            <YAxis {...chartAchse} />
+            <Tooltip {...chartTooltip} />
+            {hatVorjahr && <Bar dataKey="vorjahr" name={`${jahr - 1}`} fill="var(--muted-c)" fillOpacity={0.45} radius={[3, 3, 0, 0]} />}
+            <Bar dataKey="aktuell" name={`${jahr}`} fill="var(--accent-c)" radius={[3, 3, 0, 0]} />
+            {hatVorjahr && <Legend wrapperStyle={{ fontSize: 11 }} />}
+          </BarChart>
+        </ResponsiveContainer>
       </div>
-      {hatVorjahr && (
-        <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 6 }}>
-          <span style={{ color: "var(--accent-c)" }}>■</span> {jahr}&nbsp;&nbsp;
-          <span style={{ opacity: 0.45 }}>■</span> {jahr - 1}
-        </div>
-      )}
     </div>
   );
 }

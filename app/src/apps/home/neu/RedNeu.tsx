@@ -7,7 +7,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
  * mit Sprung. Rein statisch (kein Speicher). Additiv.
  * ============================================================ */
 
-const AKZENT = "#c084fc";
+const AKZENT = "#e0404d";
 
 interface Neu { icon: string; titel: string; text: string; tab: TabId }
 interface Block { titel: string; eintraege: Neu[] }

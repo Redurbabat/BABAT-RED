@@ -121,7 +121,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#38bdf8" />
+      <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Projects</p>
@@ -153,20 +153,20 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>＋ Arbeitstag erfassen</h3>
+        <h2 style={{ marginTop: 0 }}>＋ Arbeitstag erfassen</h2>
         <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
           <button onClick={handleStempelStart}>▶️ Start stempeln</button>
           <button onClick={handleStempelEnde}>⏹️ Ende stempeln</button>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <select value={typ} onChange={(e) => setTyp(e.target.value as BaustelleEintrag["typ"])}>
+          <select value={typ} onChange={(e) => setTyp(e.target.value as BaustelleEintrag["typ"])} aria-label="Art">
             <option value="arbeit">🔨 Arbeit</option>
             <option value="krank">🤒 Krank</option>
             <option value="urlaub">🏖️ Urlaub</option>
             <option value="feiertag">🎉 Feiertag</option>
           </select>
-          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
-          <select value={baustelleId} onChange={(e) => setBaustelleId(e.target.value)}>
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
+          <select value={baustelleId} onChange={(e) => setBaustelleId(e.target.value)} aria-label="Baustelle">
             {db.baustellen.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -175,16 +175,17 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
           </select>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start" />
-          <input type="time" value={ende} onChange={(e) => setEnde(e.target.value)} placeholder="Ende" />
-          <input type="number" placeholder="Pause (Min)" value={pause} onChange={(e) => setPause(e.target.value)} />
+          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start" aria-label="Startzeit" />
+          <input type="time" value={ende} onChange={(e) => setEnde(e.target.value)} placeholder="Ende" aria-label="Endzeit" />
+          <input type="number" placeholder="Pause (Min)" aria-label="Pause in Minuten" value={pause} onChange={(e) => setPause(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.1" placeholder="Kilometer" value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Spesen (€)" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
-          <input placeholder="Wetter" value={wetter} onChange={(e) => setWetter(e.target.value)} />
+          <input type="number" step="0.1" placeholder="Kilometer" aria-label="Kilometer" value={km} onChange={(e) => setKm(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Spesen (€)" aria-label="Spesen" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
+          <input placeholder="Wetter" aria-label="Wetter" value={wetter} onChange={(e) => setWetter(e.target.value)} />
         </div>
         <textarea
+          aria-label="Tätigkeit"
           placeholder="Tätigkeit"
           value={taetigkeit}
           onChange={(e) => setTaetigkeit(e.target.value)}
@@ -198,13 +199,13 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
         {db.baustellen.map((b) => (
           <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <div style={{ flex: 1 }}>{b.name}</div>
-            <button onClick={() => handleRenameSite(b.id, b.name)}>✏️</button>
-            <button onClick={() => handleDeleteSite(b.id)}>✕</button>
+            <button onClick={() => handleRenameSite(b.id, b.name)} aria-label="Umbenennen" title="Umbenennen">✏️</button>
+            <button onClick={() => handleDeleteSite(b.id)} aria-label="Baustelle löschen" title="Baustelle löschen">✕</button>
           </div>
         ))}
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <input placeholder="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} />
-          <button onClick={handleAddSite}>＋</button>
+          <input placeholder="Neue Baustelle" aria-label="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleAddSite()} />
+          <button onClick={handleAddSite} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>
 
@@ -226,7 +227,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
                   {e.taetigkeit ? `· ${e.taetigkeit}` : ""}
                 </div>
               </div>
-              <button onClick={() => update(deleteEintrag(e.id))}>✕</button>
+              <button onClick={() => update(deleteEintrag(e.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

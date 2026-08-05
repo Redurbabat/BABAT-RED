@@ -19,7 +19,9 @@ export function researchDienst(db: DB): "browseruse" | "crawl4ai" | null {
 }
 
 export function researchMoeglich(db: DB): boolean {
-  return researchDienst(db) !== null;
+  // Offene Ziel-Recherche geht NUR mit Browser-Use — crawl4ai braucht eine konkrete URL
+  // (fuehreResearch wirft dafür immer). Sonst meldete die UI „möglich", scheiterte aber stets.
+  return researchDienst(db) === "browseruse";
 }
 
 /** Führt eine kurze Ziel-Recherche über das verbundene Sidecar aus. Wirft,

@@ -107,7 +107,7 @@ function RedEcosystemInner({ onNavigate }: { onNavigate?: (tab: TabId) => void }
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 RED ÖKOSYSTEM</p>

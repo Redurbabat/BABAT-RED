@@ -8,6 +8,7 @@ import { zitatDesTages } from "../apps/home/home/services/HomeService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { leseZuletztTabs } from "./zuletztTabs";
+import { leseLoop } from "../apps/ai/loop/services/LoopLeser";
 import { iso, fmtDate } from "../utils/date";
 
 /* ============================================================
@@ -117,6 +118,42 @@ export function EntscheidungenWidget({ onNavigate }: { onNavigate: (t: TabId) =>
           {offen.length > 3 && <small style={{ color: "var(--wow-muted)" }}>… und {offen.length - 3} weitere</small>}
         </>
       ) : <p style={{ color: "var(--wow-muted)" }}>Nichts offen. Entscheidungen hältst du im Decision Journal fest.</p>}
+    </TiltCard>
+  );
+}
+
+/* 🔄 TEAM LOOP Welle 4: Loop OS auf einen Blick — offene Gates (deine
+ * Entscheidungen!), Queue-Stand, Not-Aus. Reine Ableitung aus redOs.loop. */
+export function LoopWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const l = leseLoop(db);
+  const gates = l.gate.filter((g) => g.status === "offen").length;
+  const offen = l.aufgaben.filter((a) => a.status === "offen").length;
+  const laufend = l.aufgaben.filter((a) => a.status === "laufend").length;
+  const letzte = l.aufgaben[0];
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🔄 Loop OS</h3>
+      {l.notAus && <p style={{ color: "#f87171", fontWeight: 600, margin: "0 0 8px" }}>⛔ Not-Aus aktiv — alle Loops angehalten.</p>}
+      {gates > 0 ? (
+        <button className="wow-row tappable" onClick={() => onNavigate("loop")} style={{ borderRadius: 12 }}>
+          <span className="wow-row-ico">✋</span>
+          <span className="wow-row-text"><strong>{gates} Freigabe{gates === 1 ? "" : "n"} wartet auf dich</strong><small>Human Gate — du entscheidest</small></span>
+          <span className="wow-chevron">›</span>
+        </button>
+      ) : letzte ? (
+        <button className="wow-row tappable" onClick={() => onNavigate("loop")} style={{ borderRadius: 12 }}>
+          <span className="wow-row-ico">🔄</span>
+          <span className="wow-row-text"><strong>{letzte.ziel.slice(0, 60)}</strong><small>{offen} offen · {laufend} laufend · {l.aufgaben.length} gesamt</small></span>
+          <span className="wow-chevron">›</span>
+        </button>
+      ) : (
+        <button className="wow-row tappable" onClick={() => onNavigate("loop")} style={{ borderRadius: 12 }}>
+          <span className="wow-row-ico">▶</span>
+          <span className="wow-row-text"><strong>Ersten Loop starten</strong><small>z. B. „Fasse meine Woche zusammen"</small></span>
+          <span className="wow-chevron">›</span>
+        </button>
+      )}
     </TiltCard>
   );
 }

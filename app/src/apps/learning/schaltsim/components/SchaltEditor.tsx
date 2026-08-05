@@ -225,6 +225,7 @@ export function SchaltEditor({ onZurueck, showToast }: { onZurueck: () => void; 
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Name der Schaltung"
+          aria-label="Name der Schaltung"
           style={{ flex: "1 1 160px", minWidth: 140 }}
           data-e2e="ed-name"
         />
@@ -245,7 +246,7 @@ export function SchaltEditor({ onZurueck, showToast }: { onZurueck: () => void; 
               <div key={e.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 120 }}>{e.name} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>({e.datum})</span></span>
                 <button onClick={() => ladeEigene(e.id)}>📂 Laden</button>
-                <button onClick={() => {
+                <button aria-label="Löschen" title="Löschen" onClick={() => {
                   if (window.confirm(`«${e.name}» wirklich löschen?`)) { update(loescheEigene(e.id)); showToast("Gelöscht."); }
                 }}>🗑️</button>
               </div>

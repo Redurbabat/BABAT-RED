@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../../database/redOsState";
 import type { MusicProvider } from "./MusicProvider";
 import { musicEnv } from "./MusicProvider";
 import type { MusicTrack, MusicPlaylist, NowPlaying } from "./types";
@@ -19,7 +19,7 @@ export const youtubeProvider: MusicProvider = {
   istVerbunden: (db) => !!leseRedOs(db).music?.youtube?.verbunden,
   konto: (db) => leseRedOs(db).music?.youtube?.nutzer,
   einrichtung: () =>
-    "In der Google Cloud Console die YouTube Data API v3 aktivieren und einen API-Key als VITE_YOUTUBE_API_KEY in den Vercel-Env-Vars setzen. Wiedergabe läuft über den offiziellen IFrame-Player (kein Download/Rip).",
+    "In der Google Cloud Console die YouTube Data API v3 aktivieren und einen API-Key als VITE_YOUTUBE_API_KEY in Cloudflare Pages setzen. Wiedergabe läuft über den offiziellen IFrame-Player (kein Download/Rip).",
   connect: async () => {
     // Data-API-Verbindung + IFrame-Player folgen in Block 3.
     throw new Error("YouTube-Anbindung folgt in Block 3.");

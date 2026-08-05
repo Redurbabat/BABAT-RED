@@ -1,6 +1,7 @@
 import type { DB } from "../../../database/schema";
 import { notizPaare } from "../lernen/services/LernenService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { iso } from "../../../utils/date";
 
 export type ExamSource = "card" | "note";
 
@@ -73,8 +74,10 @@ function terms(text: string): string[] {
   return [...new Set(normalize(text).split(" ").filter((term) => term.length >= 3 && !STOP_WORDS.has(term)))];
 }
 
+/* Welle L3: heute = LOKALES iso() — toISOString wäre UTC und wählte im
+ * Drift-Fenster eine vergangene Prüfung bzw. schloss die heutige aus. */
 function nearestExamTitle(db: DB, fachId: string): string | null {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = iso(new Date());
   const exam = (db.pruefungen || [])
     .filter((item) => item.fachId === fachId && item.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -82,8 +85,9 @@ function nearestExamTitle(db: DB, fachId: string): string | null {
 }
 
 function defaultFachId(db: DB): string {
+  const today = iso(new Date());
   const next = (db.pruefungen || [])
-    .filter((item) => item.date >= new Date().toISOString().slice(0, 10))
+    .filter((item) => item.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))[0]?.fachId;
   return next || (db.faecher || [])[0]?.id || "";
 }

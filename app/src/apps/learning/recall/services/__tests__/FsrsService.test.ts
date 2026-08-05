@@ -76,3 +76,23 @@ describe("fsrsBewerte über ts-fsrs", () => {
     expect(p).toBeLessThanOrEqual(1);
   });
 });
+
+describe("Same-Day-Re-Rating (Regression W34)", () => {
+  it("Gut/Einfach zweimal am selben Tag wirft nicht (kein negatives delta_t)", () => {
+    // Neue Karte am HEUTE einmal mit Gut bewerten …
+    let k: Flashcard = karte({ fsrsS: undefined, fsrsD: undefined, fsrsFaellig: undefined, fsrsWdh: 0 });
+    const p1 = fsrsBewerte(k, 2, HEUTE); // Gut
+    k = { ...k, ...p1 };
+    expect(k.fsrsFaellig).toBeTruthy();
+    // … und am selben Tag erneut bewerten — früher: FSRSValidationError.
+    expect(() => fsrsBewerte(k, 2, HEUTE)).not.toThrow();
+    expect(() => fsrsBewerte(k, 3, HEUTE)).not.toThrow(); // Einfach
+    const patch = fsrsBewerte(k, 2, HEUTE);
+    expect(patch.fsrsWdh).toBe((k.fsrsWdh ?? 0) + 1);
+  });
+  it("zuFsrsKarte hält last_review nie in der Zukunft", () => {
+    const k = karte({ fsrsS: 1, fsrsD: 5, fsrsFaellig: tagPlus(30), fsrsWdh: 3 });
+    const c = zuFsrsKarte(k, HEUTE);
+    expect(c.last_review!.getTime()).toBeLessThanOrEqual(HEUTE.getTime());
+  });
+});

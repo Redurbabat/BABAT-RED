@@ -1,3 +1,7 @@
+// Type-only Referenz auf das Fitness-Datenmodell (zur Compile-Zeit gelöscht →
+// keine Laufzeit-/Bundle-Kopplung des Kern-Schemas an das Feature-Modul).
+import type { FitnessState } from "../apps/health/fitness/models/fitness";
+
 export interface Profil {
   name: string;
   emoji: string;
@@ -314,6 +318,9 @@ export interface OpsEintrag {
   ms: number;
   ok: boolean;
   geschaetzt?: boolean; // true = Token per chars/4 geschätzt, false = echte Provider-usage
+  /** Bei ok:false die Fehler-Art (netzwerk/auth/modell/leer/ratelimit/unbekannt) —
+   * macht das Ops-Log diagnostisch: „warum" schlug der Aufruf fehl? Additiv/optional. */
+  fehlerArt?: string;
 }
 export interface OpsState {
   preisIn: number;
@@ -343,6 +350,22 @@ export interface TrustEreignis {
 export interface TrustState {
   aktionen: Record<string, TrustAktion>;
   ereignisse: TrustEreignis[];
+}
+
+/* 🎛 RED Tool-Calling — echtes JSON-Schema-Function-Calling (toolcall/). Der
+ * Schalter (`aktiv`, Standard AUS) plus ein kleiner Ausführungs-Verlauf für
+ * Transparenz. Rein lokal, Datenpaket-tabu. */
+export interface ToolCallVerlaufEintrag {
+  id: string;
+  zeit: string;
+  toolId: string;
+  label: string;
+  ok: boolean;
+  grund: string;
+}
+export interface ToolCallState {
+  aktiv?: boolean;
+  verlauf?: ToolCallVerlaufEintrag[];
 }
 
 /* 🧩 RED Skills — wiederverwendbare Vorlagen (Report „anthropics/skills"). */
@@ -391,6 +414,10 @@ export interface RedMaxSchritt {
   detail?: string;
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
   dauerMs?: number; // ⏱ 500er #401: Dauer des Schritts (Transparenz)
+  /** true = dieser Schritt hat die Datei NEU angelegt (existierte vorher nicht).
+   * Rollback nutzt es, um NUR wirklich neue Dateien zu löschen — bearbeitete
+   * (mit versionId) werden restauriert, nie gelöscht. Additiv. */
+  erstellt?: boolean;
 }
 export interface RedMaxQuelle { quelle: string; text: string }
 /** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).
@@ -419,7 +446,7 @@ export interface RedMaxRun {
 }
 /** 🔀 RED Git — Konfiguration für echtes Branch→Commit→PR über die GitHub-API
  * (Token nur lokal, Datenpaket-tabu wie anthropicKey). */
-export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string }
+export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string; letzterPr?: { url: string; zeit: string } }
 export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
 export type RedMaxAufgabeStatus = "heute" | "morgen" | "blockiert" | "review" | "fertig";
 export interface RedMaxAufgabe { id: string; ziel: string; status: RedMaxAufgabeStatus; zeit: string }
@@ -430,6 +457,86 @@ export interface RedMaxState {
   queue?: RedMaxAufgabe[];
 }
 
+/* 🔄 RED Loop OS — Orchestrierungs-Zentrale (TEAM LOOP): kontrollierte
+ * Agenten-Schleifen (Plan→Handeln→Validieren→Human Gate) mit HARTEN
+ * Stopp-Bedingungen (Iterationen/Zeit/Kosten/Fehlerfolge) und Not-Aus.
+ * Orchestriert NUR Bestehendes (Trust/Ops/Agenten/Memory), doppelt nichts.
+ * Rein lokal unter redOs (Datenpaket-tabu). Additiv/selbstheilend (loopState). */
+export type LoopAufgabeStatus = "offen" | "laufend" | "warte_gate" | "fertig" | "gestoppt" | "fehler";
+export type LoopPhase = "plan" | "handeln" | "validieren" | "gate" | "stopp";
+export type LoopModellWahl = "auto" | "lokal" | "cloud";
+export interface LoopTraceEintrag {
+  id: string;
+  zeit: string;
+  aufgabeId: string;
+  zyklus: number; // Iterations-Nr. innerhalb der Aufgabe
+  phase: LoopPhase;
+  agent?: string; // Agent-Id (Registry)
+  model?: string; // z. B. "ollama/llama3.2" oder "☁️ openai/…"
+  text: string; // was + warum + Ergebnis (Kurzform)
+  ok?: boolean;
+}
+export interface LoopGateAnfrage {
+  id: string;
+  aufgabeId: string;
+  zeit: string;
+  /** Gate-Art trägt die Steuerung (Review-Fix W7): "schritt" = kritischer
+   * Plan-Schritt VOR der Ausführung, "ergebnis" = Übernahme am Lauf-Ende.
+   * Optional nur für Altbestand — neuer Code setzt sie immer. */
+  typ?: "schritt" | "ergebnis";
+  grund: string; // warum das Gate greift (kritisch / Tier watch/queue) — NUR Anzeige
+  vorschlag: string; // was der Loop tun/übernehmen möchte
+  status: "offen" | "ja" | "nein";
+  /** 🧠 RED-CEO-Rat zum Vorschlag (ATLAS/VAULT/ORION) — rein beratend,
+   * die Entscheidung bleibt beim Nutzer. */
+  rat?: RedMaxRatUrteil[];
+}
+export interface LoopAufgabe {
+  id: string;
+  ziel: string;
+  typ: string; // Aufgabentyp = Trust-Aktions-Id ("loop:<typ>")
+  agent: string; // Agent-Id aus der bestehenden Registry
+  modellWahl?: LoopModellWahl; // manuelle Router-Übersteuerung
+  status: LoopAufgabeStatus;
+  zyklen: number; // gelaufene Iterationen
+  fehlerFolge: number; // Fehler in Folge (Stopp bei 3)
+  plan?: string[]; // Schritt-Titel aus der Plan-Phase
+  schrittIndex?: number; // nächster offener Schritt
+  gateOkIndex?: number; // dieser Schritt wurde am Human Gate freigegeben
+  ergebnis?: string; // Endergebnis (Text-Vorschlag)
+  aktionenUebernommen?: boolean; // Aktions-Zeilen wurden bereits als Aufgaben übernommen
+  erinnerungenUebernommen?: boolean; // @Datum-Zeilen wurden bereits als Erinnerungen übernommen
+  termineUebernommen?: boolean; // @Datum-Zeilen wurden bereits als Kalender-Termine übernommen
+  kosten: number; // geschätzte Kosten dieses Laufs (USD)
+  gestartet?: string; // ISO-Zeit (für das Laufzeit-Limit)
+  beendet?: string;
+  stoppGrund?: string; // warum der Loop endete (Transparenz)
+  zeit: string; // angelegt
+}
+export interface LoopRegeln {
+  maxZyklen: number; // Default 10
+  maxMinuten: number; // Default 15
+  maxKostenUsd: number; // Kosten-Budget pro Lauf (Default 0.5)
+  maxFehlerFolge: number; // Default 3
+}
+/** 🔁 Wiederkehrende Loop-Aufgabe: der Conductor-Tick legt sie fällig als
+ * „offen" in die Queue — gestartet (= KI/Kosten) wird NUR sichtbar im Loop OS. */
+export interface LoopWiederkehrend {
+  id: string;
+  ziel: string;
+  agent: string;
+  tage: number; // Rhythmus in Tagen (min. 1)
+  letzter?: string; // ISO-Datum der letzten Anlage
+}
+export interface LoopState {
+  aufgaben: LoopAufgabe[];
+  trace: LoopTraceEintrag[]; // Cap 200
+  gate: LoopGateAnfrage[]; // Human-Gate-Postfach (Cap 50)
+  regeln?: Partial<LoopRegeln>;
+  wiederkehrend?: LoopWiederkehrend[]; // Cap 12
+  notAus?: boolean; // roter Not-Aus: hält ALLE Loops sofort an
+}
+
 /** 🏋️ RED Gym: EIN geloggter Trainingssatz-Block (Übung × Gewicht × Wdh × Sätze). */
 export interface GymLog {
   id: string;
@@ -437,13 +544,30 @@ export interface GymLog {
   uebungId: string;   // Referenz auf den Code-Katalog (data/uebungen.ts)
   gewicht: number;    // kg (0 = Körpergewicht)
   wdh: number;
+  /** ⚠️ Das Live-Training loggt JEDEN Satz einzeln (saetze = 1); nur der
+   * manuelle Verlauf-Tab schreibt Blöcke > 1. Auswertungen multiplizieren
+   * gewicht × wdh × saetze — nie zusätzlich mit einer Satz-Annahme. */
   saetze: number;
+  /** Geführte Einheit (G1, additiv): gruppiert Sätze einer Session. Alt-Logs haben das Feld nicht. */
+  sessionId?: string;
+  /** Plan, aus dem die Einheit gestartet wurde (Referenz auf data/trainingsplaene.ts). */
+  planId?: string;
+}
+
+/** 🏋️ RED Gym — Zustand unter redOs.gym (additiv, selbstheilend im GymService). */
+export interface GymState {
+  logs: GymLog[];
+  /** 🔁 Datumsfreie Trainings-Rotation (G4): Position rückt NUR beim Abschluss
+   * einer Einheit vor — nie durch Zeitablauf. Pause ⇒ dieselbe Einheit wartet. */
+  rotation?: { reihenfolge: string[]; position: number };
+  /** Trainings-Einheiten-Ziel pro Woche (Default 5). */
+  wochenZiel?: number;
 }
 
 /* ============================================================
  * 🎵 Team Musik — Spotify/YouTube-Anbindung über die offiziellen APIs.
  * Tokens liegen unter `redOs` → automatisch Datenpaket-tabu (kein Export).
- * API-Keys/Client-IDs kommen aus Vercel-Env-Vars, NIE in die DB.
+ * API-Keys/Client-IDs kommen aus Cloudflare-Build-Variablen, NIE in die DB.
  * ============================================================ */
 export type MusicProviderId = "spotify" | "youtube";
 export interface MusicConn {
@@ -532,7 +656,7 @@ export interface RedOs {
   sidecars?: Record<string, { url?: string; token?: string; enabled?: boolean }>;
   sidecarLog?: { zeit: string; id: string; ms: number; ok: boolean; note?: string }[];
   /** 🎵 Team Musik — Verbindungsstatus + Tokens (Spotify/YouTube). Additiv/optional,
-   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Vercel-Env-Vars. */
+   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Cloudflare-Build-Variablen. */
   music?: MusicState;
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
@@ -577,11 +701,19 @@ export interface RedOs {
   /** 🟥 RED MAX (Autonomous AI Development OS): Planner→Build→Verify→Report-Runs.
    * Rein lokal, gate-getrieben. Additiv/selbstheilend (RedMaxService). Datenpaket-tabu. */
   redmax?: RedMaxState;
+  /** 🔄 RED Loop OS (TEAM LOOP): kontrollierte Agenten-Schleifen mit Stopp-
+   * Bedingungen, Human Gate und Not-Aus. Additiv/selbstheilend (LoopEngineService).
+   * Datenpaket-tabu. */
+  loop?: LoopState;
   /** 🔀 RED Git — GitHub-Token/Owner/Repo für echtes Branch→Commit→PR aus dem Browser.
    * Token nur lokal, Datenpaket-tabu (liegt unter redOs). */
   git?: RedGitConfig;
   /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
   skills?: { eigene: RedSkill[] };
+  /** 🎛 RED Tool-Calling (echtes JSON-Schema-Function-Calling): der Schalter
+   * (`aktiv`, Standard AUS) + ein kleiner Ausführungs-Verlauf. Additiv/selbstheilend
+   * (ToolCallSettings). Rein lokal, Datenpaket-tabu (liegt unter redOs). */
+  toolcall?: ToolCallState;
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {
@@ -614,8 +746,13 @@ export interface RedOs {
   };
   /** 🏋️ RED Gym (Nachtschicht Block 5) — lokales Trainings-Log. Additiv/
    * optional; selbstheilend im GymService. Übungs-KATALOG ist Code (data/),
-   * hier liegen nur die eigenen Trainings-Einträge. */
-  gym?: { logs: GymLog[] };
+   * hier liegen nur die eigenen Trainings-Einträge + Rotations-Zustand. */
+  gym?: GymState;
+  /** 🏋️ RED Fitness (Phase 1) — selbstheilender Teilbaum für Ernährungs-,
+   * Meal-Prep-, Vorrats-, Fortschritts- und Trainings-Instanzdaten. Additiv/
+   * optional; wird je Zugriff über fitnessState(db) angelegt. Gewicht/Wasser/
+   * Schlaf/Kraft bleiben Quelle der Wahrheit in db.gesundheit/db.redOs.gym. */
+  fitness?: FitnessState;
   /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
   studio?: RedStudioConfig;
   /** ❤️ RED Intima — privater 18+-Bildungsbereich (Aufklärung/Beziehungen/
@@ -629,6 +766,11 @@ export interface RedOs {
   /** 🎓 RED Tutor — Fortschritt je Lektion: Liste erledigter Block-IDs.
    * Additiv/optional; selbstheilend im TutorService. */
   tutor?: { fortschritt: Record<string, string[]> };
+  /** 📸 RED Foto-Vokabeln — Lernfortschritt zum Foto-Wortschatz (Welle L1).
+   * Additiv/optional; selbstheilend im FotoVokabelnService. Die Wort-DATEN
+   * (Fotos + Übersetzungen) sind statische Assets unter public/lernbilder/
+   * — hier liegt NUR der persönliche Fortschritt (localStorage-schonend). */
+  fotoVokabeln?: { gelernt: string[]; richtig: number; falsch: number };
   /** ⚙️ RED Automations — Ein/Aus + letzte Ausführung je Regel (Katalog in
    * apps/ai/automationen/data). Additiv/optional; selbstheilend. */
   automationen?: { regeln: Record<string, { aktiv: boolean; letzteAusfuehrung?: string }> };
@@ -934,6 +1076,9 @@ export interface LernChallenge {
   start: string;          // ISO-Datum des Starts
   checks: string[];       // abgehakte ISO-Tage
   beendet: boolean;
+  /** 🤝 500er #364: lokaler Team-Modus — zweiter Mitspieler auf DIESEM Gerät.
+   * checks bleibt Spieler A (kompatibel); checksB gehört Spieler B. */
+  team?: { nameA: string; nameB: string; checksB: string[] };
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */
@@ -1027,6 +1172,50 @@ export interface LexisWort {
   fsrsWdh?: number;
 }
 
+/* ============ LEXIS-AUFTRAG P1: Lernmodell V2 (additiv) ============
+ * Kernproblem V1: wortAntwort() bewertet IMMER denselben Wortdatensatz —
+ * Erkennen, aktives Abrufen, Hören und Schreiben landen im selben SRS-
+ * Zustand. V2 führt einen Lernzustand PRO Fertigkeit+Richtung ein.
+ * Die alten srs*-/fsrs*-Felder am Wort bleiben UNANGETASTET (Migration
+ * verlustfrei: sie dienen als vorsichtige Ausgangsschätzung, Auftrag §7). */
+
+/** Trainierbare Fertigkeit (Auftrag §7; speaking/usage/reading reserviert für P3). */
+export type LexisSkill = "recognition" | "recall" | "listening" | "spelling" | "speaking" | "usage" | "reading";
+
+/** Abfrage-Richtung eines Lernzustands. */
+export type LexisRichtungV2 = "ziel-basis" | "basis-ziel" | "nur-ziel";
+
+/** SRS-Zustand pro Wort × Fertigkeit × Richtung. Die Felder spiegeln SM-2
+ * (führende Engine, Auftrag §7: nie zwei Systeme über Fälligkeit entscheiden
+ * lassen); `legacyMixed` markiert aus dem alten Misch-Zustand gesäte Items. */
+export interface LexisLernItem {
+  id: string;             // `${wortId}|${skill}|${richtung}`
+  wortId: string;
+  skill: LexisSkill;
+  richtung: LexisRichtungV2;
+  srsFaellig?: string;
+  srsIntervall?: number;
+  srsEf?: number;
+  srsWdh?: number;
+  /** true = Startzustand aus den alten Misch-srs*-Feldern übernommen;
+   * wird nach der ersten echten Antwort auf false gesetzt. */
+  legacyMixed?: boolean;
+  erstellt: string;       // ISO-Datum
+}
+
+/** Gemeinsamer Versuchs-Datensatz aller Übungsformen (Auftrag §6/§23).
+ * Bewusst schlank und GEKAPPT (localStorage!) — Verdichtung im Service. */
+export interface LexisVersuch {
+  id: string;
+  ts: string;             // ISO-Datum+Zeit
+  wortId: string;
+  skill: LexisSkill;
+  richtung: LexisRichtungV2;
+  korrekt: boolean;
+  bewertung?: number;     // SrsBewertung 0-3, wo vorhanden
+  quelle: "training" | "foto" | "hoeren" | "diktat" | "quiz" | "check";
+}
+
 export interface LexisSprache {
   code: string;
   woerter: LexisWort[];
@@ -1041,6 +1230,11 @@ export interface LexisSprache {
   /** 📈 Lern-Aktivität pro Tag (ISO-Datum → Anzahl Bewertungen) für den
    * Lern-Coach; gekappt auf die letzten ~30 Tage. Additiv/optional. */
   lernVerlauf?: Record<string, number>;
+  /** P1: Lernzustände pro Fertigkeit+Richtung (LernItemService, selbstheilend).
+   * Additiv/optional — V1-Training funktioniert ohne sie unverändert. */
+  lernItems?: LexisLernItem[];
+  /** P1: gemeinsames Versuchs-Log aller Übungsformen (gekappt auf 500). */
+  versuche?: LexisVersuch[];
 }
 
 /** 🎛 Lernmodus-Konfiguration: der Nutzer steuert vollständig, WAS und
@@ -1332,6 +1526,9 @@ export interface KalenderEvent {
   recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
   recurUntil: string;
   note: string;
+  prio?: "hoch" | "mittel" | "niedrig" | ""; // Notion-Select-Eigenschaft (optional, additiv)
+  erledigt?: boolean; // Notion-Checkbox-Eigenschaft (optional, additiv)
+  checklist?: { id: string; text: string; done: boolean }[]; // Notion-Subtasks (optional, additiv)
 }
 
 export interface BaustelleEintrag {
@@ -1558,6 +1755,7 @@ export interface NoteEintrag {
   titel: string;
   datum: string;
   dispensiert?: boolean;
+  typ?: string; // Notion-Select-Eigenschaft: Prüfung/Test/mündlich/Projekt/… (optional, additiv)
 }
 
 export interface Fach {
@@ -1741,6 +1939,15 @@ export interface AtlasState {
 }
 
 export interface DB {
+  /** Version of the persisted local database. Missing in legacy data means v0. */
+  schemaVersion?: number;
+  /** Payload-freies, additives Protokoll erfolgreich angewendeter DB-Migrationen. */
+  migrationLog?: Array<{
+    id: string;
+    fromVersion: number;
+    toVersion: number;
+    status: "ok";
+  }>;
   pwHash: string | null;
   pinHash: string | null;
   profil: Profil;
@@ -1818,15 +2025,17 @@ export function createDefaultRedOs(): RedOs {
 
 export function createDefaultDB(): DB {
   return {
+    schemaVersion: 2,
+    migrationLog: [],
     pwHash: null,
     pinHash: null,
     profil: { name: "Ich", emoji: "🙂", email: "" },
     theme: {
-      grad1: "#feda75",
-      grad2: "#d62976",
-      grad3: "#962fbf",
-      grad4: "#4f5bd5",
-      accent: "#d62976",
+      grad1: "#f2a7ab",
+      grad2: "#e0404d",
+      grad3: "#8f2d38",
+      grad4: "#2b2a2e",
+      accent: "#e0404d",
       bg: "#fafafa",
       mode: "hell",
     },

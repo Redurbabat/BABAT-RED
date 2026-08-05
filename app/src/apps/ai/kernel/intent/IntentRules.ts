@@ -46,7 +46,8 @@ export const INTENT_REGELN: IntentRegel[] = [
     domain: "aufgabe",
     woerter: [
       "to-do", "todo", "aufgabe", "erledigen", "abhaken", "task", "besorgen", "kaufen",
-      "erledige", "add task", "erk", // ku: erk = Aufgabe
+      "erledige", "add task", " erk ", // ku: erk = Aufgabe — mit Wortgrenzen (der Text ist
+      // space-umrandet), sonst feuert der 3-Zeichen-Teilstring auf „Werk/merken/Verkehr/stärker".
     ],
     tab: "schule",
     aktion: "Als To-Do übernehmen",

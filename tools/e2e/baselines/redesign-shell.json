@@ -1,0 +1,86 @@
+{
+  "shell": {
+    "mode": "alle",
+    "theme": "dunkel",
+    "colors": {
+      "bg": "#151819",
+      "text": "#eee8dc",
+      "accent": "#e0404d"
+    },
+    "shell": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "width": 1440
+    },
+    "sidebar": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "width": 76,
+      "height": 960
+    },
+    "topbar": {
+      "visible": true,
+      "x": 76,
+      "y": 0,
+      "width": 1364,
+      "height": 70
+    },
+    "workspace": {
+      "visible": true,
+      "x": 76,
+      "y": 0,
+      "width": 1364
+    },
+    "dock": null,
+    "profile": {
+      "visible": true,
+      "right": 16,
+      "bottom": 16,
+      "height": 54
+    },
+    "h1": "Dein Tag.Ein System."
+  },
+  "app-learning": {
+    "mode": "learning",
+    "theme": "dunkel",
+    "colors": {
+      "bg": "#151819",
+      "text": "#eee8dc",
+      "accent": "#62b6cb"
+    },
+    "shell": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "width": 1440
+    },
+    "sidebar": {
+      "visible": false,
+      "width": 0,
+      "height": 0
+    },
+    "topbar": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 70
+    },
+    "workspace": {
+      "visible": true,
+      "x": 0,
+      "y": 70,
+      "width": 1440
+    },
+    "dock": null,
+    "profile": {
+      "visible": true,
+      "right": 16,
+      "bottom": 16,
+      "height": 54
+    },
+    "h1": "Heute lernen"
+  }
+}

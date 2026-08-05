@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { useRedLook } from "../../../../settings/redLook";
+import { KERNEL_EVENTS, letzteEvents, on, type KernelEvent } from "../../../../core/kernel";
 
 /* ============================================================
  * 🛠️ Developer-Panel (RED OS Control Center, S10) — read-only:
@@ -68,7 +69,7 @@ export function DeveloperPanel() {
 
   // DB-Inspektor: Top-Level-Bereiche read-only als gekürztes JSON.
   // Sensible Bereiche sind KOMPLETT ausgeschlossen.
-  const GESPERRT = new Set(["passwoerter", "tagebuch", "pwHash"]);
+  const GESPERRT = new Set(["passwoerter", "tagebuch", "pwHash", "pinHash"]);
   const bereiche = Object.keys(db as unknown as Record<string, unknown>)
     .filter((k) => !GESPERRT.has(k))
     .sort();
@@ -76,16 +77,32 @@ export function DeveloperPanel() {
     if (!inspektor) return "";
     try {
       const wert = (db as unknown as Record<string, unknown>)[inspektor];
-      // Geheimnisse maskieren, falls im redOs-Objekt
-      const sicher = inspektor === "redOs"
-        ? { ...(wert as Record<string, unknown>), openaiKey: "•••", ollamaSecret: "•••" }
-        : wert;
-      const text = JSON.stringify(sicher, null, 1) ?? "undefined";
+      // Rekursive Redaktion statt Einzel-Allowlist: JEDES Feld, dessen Name nach
+      // Geheimnis riecht (key/token/secret/hash/passwort), wird maskiert — auch tief
+      // verschachtelt (anthropicKey, git.token, sidecars, music). Private Bereiche
+      // (intima) werden komplett ausgeblendet. „Zeigt NIE Schlüssel" gilt damit echt.
+      const GEHEIM = /key|token|secret|hash|passwor/i;
+      const PRIVAT = new Set(["intima", "tagebuch", "passwoerter"]);
+      const redigiere = (v: unknown): unknown => {
+        if (v === null || typeof v !== "object") return v;
+        if (Array.isArray(v)) return v.map(redigiere);
+        const out: Record<string, unknown> = {};
+        for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+          if (PRIVAT.has(k)) { out[k] = "(privat — ausgeblendet)"; continue; }
+          out[k] = GEHEIM.test(k) && x != null && typeof x !== "object" ? "•••" : redigiere(x);
+        }
+        return out;
+      };
+      const text = JSON.stringify(redigiere(wert), null, 1) ?? "undefined";
       return text.length > 4000 ? text.slice(0, 4000) + "\n… (gekürzt)" : text;
     } catch {
       return "(nicht lesbar)";
     }
   }, [inspektor, db]);
+
+  // 📟 500er #419: Kernel-Event-Live-Ticker (Debug light) — Ring-Puffer + Live-Abo.
+  const [events, setEvents] = useState<KernelEvent[]>(() => letzteEvents());
+  useEffect(() => on("*", () => setEvents([...letzteEvents()])), []);
 
   const laufzeit = Math.round((performance.now() - startZeit.current) / 1000);
   const zeile = { display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 13, borderBottom: "1px solid rgba(148,163,184,0.12)" } as const;
@@ -98,6 +115,24 @@ export function DeveloperPanel() {
         <span className="wow-chip">⏱ Session {laufzeit}s</span>
         <span className="wow-chip">🖥 {window.innerWidth}×{window.innerHeight} @{Math.round((window.devicePixelRatio || 1) * 100) / 100}x</span>
         <span className="wow-chip">🎨 {look.mode} · anim {look.anim} · 3D {look.three} · {look.nav}</span>
+      </div>
+
+      {/* 📟 500er #419: Kernel-Event-Live-Ticker — was die Module gerade melden */}
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>📟 Kernel-Ereignisse (live, nur Speicher)</div>
+        {events.length === 0 ? (
+          <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Ereignisse in dieser Session — Module melden hier z. B. notiz.neu oder buchung.neu.</div>
+        ) : (
+          <div style={{ display: "grid", gap: 3, maxHeight: 180, overflowY: "auto" }} data-e2e="kernel-ticker">
+            {[...events].reverse().slice(0, 15).map((ev, i) => (
+              <div key={`${ev.zeit}-${i}`} style={{ fontSize: 11.5, display: "flex", gap: 8, alignItems: "baseline" }}>
+                <span style={{ opacity: 0.45, minWidth: 56 }}>{ev.zeit.slice(11, 19)}</span>
+                <span>{KERNEL_EVENTS[ev.name]?.ico ?? "•"} {KERNEL_EVENTS[ev.name]?.label ?? ev.name}</span>
+                {ev.detail && <span style={{ opacity: 0.55, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ev.detail}</span>}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Speicher */}

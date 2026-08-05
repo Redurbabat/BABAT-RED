@@ -45,13 +45,13 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
         {/* 500er #329: Mengen-Stepper */}
         {!i.done && (
           <>
-            <button aria-label="Menge verringern" data-e2e="menge-minus" style={{ fontSize: 12, padding: "2px 8px" }}
+            <button aria-label="Menge verringern" title="Menge verringern" data-e2e="menge-minus" style={{ fontSize: 12, padding: "2px 8px" }}
               onClick={() => update(stepMenge(i.id, -1))}>−</button>
-            <button aria-label="Menge erhöhen" data-e2e="menge-plus" style={{ fontSize: 12, padding: "2px 8px" }}
+            <button aria-label="Menge erhöhen" title="Menge erhöhen" data-e2e="menge-plus" style={{ fontSize: 12, padding: "2px 8px" }}
               onClick={() => update(stepMenge(i.id, 1))}>＋</button>
           </>
         )}
-        <button onClick={() => update(deleteEinkauf(i.id))} aria-label="Eintrag löschen">✕</button>
+        <button onClick={() => update(deleteEinkauf(i.id))} aria-label="Eintrag löschen" title="Eintrag löschen">✕</button>
       </div>
     );
   }
@@ -67,17 +67,18 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Hinzufügen</h3>
+        <h2 style={{ marginTop: 0 }}>Hinzufügen</h2>
         <div style={{ display: "flex", gap: 8 }}>
           <input
             placeholder="z.B. Milch, Brot…"
+            aria-label="Artikel"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
-          <input placeholder="Menge (optional)" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ maxWidth: 120 }} />
-          <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
-          <button onClick={handleAdd}>＋</button>
+          <input placeholder="Menge (optional)" aria-label="Menge" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ maxWidth: 120 }} />
+          <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
+          <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>
 

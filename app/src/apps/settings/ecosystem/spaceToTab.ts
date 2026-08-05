@@ -39,7 +39,7 @@ export const SPACE_TO_TAB: Record<string, TabId> = {
 
   // Gesundheit
   "red-health": "gesundheit",
-  "red-fitness": "gesundheit",
+  "red-fitness": "fitness",
   "red-nutrition": "rezepte",
   "red-sports": "gesundheit",
   "red-sleep": "gesundheit",

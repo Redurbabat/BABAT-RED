@@ -35,17 +35,21 @@ function IntroQuiz({ showToast }: { showToast: (m: string) => void }) {
   const [aufgeloest, setAufgeloest] = useState<string | null>(null); // gewählte Antwort
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const urlRef = useRef<string | null>(null); // Objekt-URL des laufenden Schnipsels
 
   useEffect(() => { void listeTitel().then(setTitel).catch(() => setTitel([])); }, []);
   // Beim Verlassen: Schnipsel-Audio sicher stoppen
-  useEffect(() => () => { audioRef.current?.pause(); if (stopTimer.current) clearTimeout(stopTimer.current); }, []);
+  useEffect(() => () => { audioRef.current?.pause(); if (stopTimer.current) clearTimeout(stopTimer.current); if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
   const spieleSchnipsel = async (t: LokalTitel) => {
     const blob = await holeBlob(t.id);
     if (!blob) return;
     audioRef.current?.pause();
     if (stopTimer.current) clearTimeout(stopTimer.current);
-    const a = new Audio(URL.createObjectURL(blob));
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current); // alten MP3-Blob freigeben (Muster PlayerEngine)
+    const url = URL.createObjectURL(blob);
+    urlRef.current = url;
+    const a = new Audio(url);
     audioRef.current = a;
     try { await a.play(); } catch { /* Autoplay-Politik — Nutzer klickt nochmal */ }
     stopTimer.current = setTimeout(() => a.pause(), 3000); // genau 3 s Intro

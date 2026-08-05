@@ -110,6 +110,7 @@ export function RedCollectionApp({
                       <button
                         onClick={() => removeRecord(spaceId, r.id)}
                         aria-label="Löschen"
+                        title="Löschen"
                         style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16, flexShrink: 0 }}
                       >✕</button>
                     </div>
@@ -124,6 +125,7 @@ export function RedCollectionApp({
                                   key={n}
                                   onClick={() => updateRecord(spaceId, r.id, { [f.key]: val === n ? 0 : n })}
                                   aria-label={`${n} Sterne`}
+                                  title={`${n} Sterne`}
                                   style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 15, color: n <= val ? farbe : "#4b5563" }}
                                 >★</button>
                               ))}

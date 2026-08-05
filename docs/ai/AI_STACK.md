@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Aktiver Stack (installiert & im Einsatz — Stand 2026-07-04)
+## 1. Aktiver Stack (installiert & im Einsatz — Stand 2026-07-28)
 
 | Technologie | Wofür | Sicherheit |
 |---|---|---|
@@ -20,7 +20,7 @@
 | Groq / OpenRouter / DeepSeek / Ollama | KI-Anbieter im RED-AI-Panel, Key nur lokal | 🟢 |
 | Obsidian (Vault-Format) | Second-Brain-Export/Sync des Wissens-Moduls | 🟢 |
 | Graphify | Code-Wissensgraph (`graphify-out/`) für die Entwicklung | 🟡 |
-| Vercel + GitHub | Hosting (`babat-red.vercel.app`) + Versionierung | 🟢 |
+| Cloudflare Pages + GitHub | Hosting aus `main` (`dist/`) + Versionierung | 🟢 |
 | **Dependabot** | automatische Dependency-Updates (`.github/dependabot.yml`) | 🟢 |
 | **GitHub CLI (`gh`)** (seit 2026-07-04) | PRs erstellen/mergen aus der Konsole — ersetzt fragile curl-API-Aufrufe; offiziell von GitHub | 🟢 |
 | **Playwright MCP** (`@playwright/mcp`, seit 2026-07-04) | Browser-Render-Tests der App durch Claude (CLAUDE.md-Regel 3); offiziell von Microsoft, per `npx` in `.mcp.json` — nichts global installiert | 🟢 |
@@ -64,7 +64,7 @@ zur Installation vorgeschlagen. Entscheidung nach CEO-Regel — Kategorie je Ein
 | Obsidian Skills | RED Knowledge Stufe 1+2 (Vault-Export + Ordner-Sync); Claude arbeitet direkt im Vault |
 | /review & /ultra-review, Code Review Skills | GStack-lite-Kommandos (`.claude/commands/`: /security-review, /release-review, …) + eingebautes `/code-review ultra` |
 | GSD / Claude Workflows / „Context Mode" | Arbeitsdoktrin in `CLAUDE.md` + `docs/GSTACK_WORKFLOW.md` + To-do-Tracking; „Context Mode" ist kein installierbares Produkt |
-| Supabase MCP / Vercel MCP / OpenRouter MCP | App spricht Supabase per `fetch`; Vercel deployt automatisch über GitHub; OpenRouter ist Vorlage im RED-AI-Panel. MCP-Zugriff auf diese Konten = unnötige Angriffsfläche auf echte Zugangsdaten |
+| Supabase MCP / Cloudflare MCP / OpenRouter MCP | App spricht Supabase per `fetch`; Cloudflare Pages baut aus GitHub; OpenRouter ist Vorlage im RED-AI-Panel. MCP-Zugriff auf diese Konten = unnötige Angriffsfläche auf echte Zugangsdaten |
 
 **🟢 Jetzt installiert (Auslöser eingetreten, offizielle Quelle):** GitHub CLI,
 Playwright MCP, Context7 MCP — siehe Tabelle 1.
@@ -79,7 +79,7 @@ Playwright MCP, Context7 MCP — siehe Tabelle 1.
 | Firecrawl MCP / Crawl4AI / Browser Use | ein Research-Agent echtes Web-Crawling braucht; Firecrawl kostet API-Guthaben |
 | Skill Creator / Superpowers / UI/UX Pro Max / Claude Stack Plugin | Community-Plugins: erst Einzelreview jeder Datei (🔴), dann gezielt übernehmen — eigene Skills können wir ohnehin selbst in `.claude/` schreiben |
 | Gmail / Google Drive / Google Calendar / Slack MCP | ein konkreter Automatisierungs-Fall ansteht; Achtung: voller Postfach-/Drive-Zugriff für einen Drittanbieter-Server = höchste Datenschutz-Stufe, nur offizielle Server, einzeln geprüft |
-| GitHub Actions MCP / Cloudflare MCP / Qdrant MCP | wir Actions-Pipelines, Cloudflare oder eine Vektor-DB tatsächlich nutzen |
+| GitHub Actions MCP / Cloudflare MCP / Qdrant MCP | die bestehenden CLI- und GitHub-Deployments nicht mehr ausreichen oder eine Vektor-DB tatsächlich gebraucht wird |
 | AutoResearch / NotebookLM Python | Research-Bedarf; NotebookLM-Python ist eine inoffizielle API (🔴) |
 
 **⛔ Verworfen (für BABAT RED):**

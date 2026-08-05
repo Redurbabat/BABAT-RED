@@ -11,7 +11,7 @@ import { baueKnowledgeDna } from "../dna/services/KnowledgeDnaService";
  * Rein abgeleitet aus MemoryRank + Knowledge DNA. Lokal, deterministisch.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#e0404d";
 
 export function RedMemoryCompression({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

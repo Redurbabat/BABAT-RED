@@ -14,11 +14,13 @@
 let key: CryptoKey | null = null;
 let salt: string | null = null;
 let passwort = ""; // fürs Neu-Ableiten, falls ein anderes Gerät den Salt erneuert hat
+export const CLOUD_KEY_EVENT = "red-cloud-key-changed";
 
 export function setzeCloudSchluessel(k: CryptoKey, s: string, pw: string): void {
   key = k;
   salt = s;
   passwort = pw;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CLOUD_KEY_EVENT));
 }
 
 export function holeCloudSchluessel(): { key: CryptoKey; salt: string; passwort: string } | null {
@@ -29,4 +31,5 @@ export function loescheCloudSchluessel(): void {
   key = null;
   salt = null;
   passwort = "";
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CLOUD_KEY_EVENT));
 }

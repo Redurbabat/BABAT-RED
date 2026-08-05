@@ -1,0 +1,3056 @@
+[
+  {
+    "id": "ho-2020-denoising-diffusion-probabilistic-models",
+    "type": "conference-paper",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Jonathan Ho",
+      "Ajay Jain",
+      "Pieter Abbeel"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "6840--6851",
+    "identifier": "arXiv:2006.11239",
+    "url": "https://arxiv.org/abs/2006.11239",
+    "abstract": "We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and on a new architecture that amounts to a weighted sum of denoising score matching objectives. The resulting model is able to generate high quality samples on several benchmark datasets, often outperforming existing state-of-the-art methods. On unconditional CIFAR-10 our model achieves an Inception score of 9.46 and a state-of-the-art FID score of 3.17. On 256x256 LSUN, we achieve sample quality similar to ProgressiveGAN.",
+    "tags": [
+      "diffusion",
+      "score-matching",
+      "image-generation",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-02T18:01:30.000Z"
+  },
+  {
+    "id": "song-2021-denoising-diffusion-implicit-models",
+    "type": "conference-paper",
+    "title": "Denoising Diffusion Implicit Models",
+    "authors": [
+      "Jiaming Song",
+      "Chenlin Meng",
+      "Stefano Ermon"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2010.02502",
+    "url": "https://arxiv.org/abs/2010.02502",
+    "abstract": "We present denoising diffusion implicit models (DDIMs), a more efficient class of iterative implicit probabilistic models with the same training procedure as DDPMs. In DDPMs, the generative process is defined as the reverse of a particular non-Markovian diffusion process that leads to the same training objective. This allows us to design a family of generative processes that can be made much faster than DDPMs through a proper choice of variational distributions and averaging coefficients. We show that DDIMs can produce high quality samples much faster than DDPMs, achieving up to a 10 to 50 times speedup. We further show that DDIMs can be used to generate samples from a semantically meaningful latent space, enabling interpolation and reconstruction of test samples.",
+    "tags": [
+      "diffusion",
+      "DDIM",
+      "fast-sampling",
+      "implicit-models",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-11-29T18:01:30.000Z"
+  },
+  {
+    "id": "song-2021-scorebased-generative-modeling-through",
+    "type": "conference-paper",
+    "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+    "authors": [
+      "Yang Song",
+      "Jascha Sohl-Dickstein",
+      "Diederik P. Kingma",
+      "Abhishek Kumar",
+      "Stefano Ermon",
+      "Ben Poole"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2011.13456",
+    "url": "https://arxiv.org/abs/2011.13456",
+    "abstract": "Creating noise from data is easy; creating data from noise is generative modeling. We present a stochastic differential equation (SDE) that smoothly transforms a complex data distribution to a known prior distribution by slowly injecting noise, and a corresponding reverse-time SDE that transforms the prior distribution back into the data distribution by slowly removing the noise. Crucially, the reverse-time SDE depends only on the time-dependent gradient field (\\aka, score) of the perturbed data distribution. By leveraging advances in score-based generative modeling, we can accurately estimate these scores with neural networks, and use numerical SDE solvers to generate samples. We show that this framework encapsulates previous approaches in score-based generative modeling and diffusion probabilistic modeling, allowing for new sampling procedures and new modeling capabilities. In particular, we introduce a predictor-corrector framework to correct errors in the evolution of the discretized reverse-time SDE. We also derive an equivalent neural ODE that samples from the same distribution as the SDE, but additionally enables exact likelihood computation, and improved sampling efficiency. In addition, we provide a new way to solve inverse problems with score-based models, as demonstrated with experiments on class-conditional generation, image inpainting, and colorization. Combined with multiple architectural improvements, we achieve record-breaking performance for unconditional image generation on CIFAR-10 with an Inception score of 9.89 and FID of 2.20, a competitive likelihood of 2.99 bits/dim, and demonstrate high fidelity generation of 1024 x 1024 images for the first time from a score-based generative model.",
+    "tags": [
+      "score-based",
+      "SDE",
+      "diffusion",
+      "generative-modeling",
+      "inverse-problems"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-11-30T18:02:16.000Z"
+  },
+  {
+    "id": "song-2019-generative-modeling-by-estimating",
+    "type": "conference-paper",
+    "title": "Generative Modeling by Estimating Gradients of the Data Distribution",
+    "authors": [
+      "Yang Song",
+      "Stefano Ermon"
+    ],
+    "year": 2019,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "32",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1907.05600",
+    "url": "https://arxiv.org/abs/1907.05600",
+    "abstract": "We introduce a new generative model where samples are produced via Langevin dynamics using gradients of the data distribution estimated with score matching. Because gradients can be ill-defined and hard to estimate when the data resides on low-dimensional manifolds, we perturb the data with different levels of Gaussian noise and jointly estimate the corresponding scores, that is, the vector fields of gradients of the perturbed data distribution for all noise levels. For sampling, we propose an annealed Langevin dynamics where we use gradients corresponding to gradually decreasing noise levels as the sampling process gets closer to the data manifold. Our approach is able to produce high quality samples comparable to GANs on MNIST, CIFAR-10, CelebA and ImageNet 32x32 and 64x64, without requiring adversarial optimization or any sampling during training.",
+    "tags": [
+      "score-matching",
+      "Langevin-dynamics",
+      "generative-modeling",
+      "score-based"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-12-25T18:02:16.000Z"
+  },
+  {
+    "id": "song-2020-improved-techniques-for-training",
+    "type": "conference-paper",
+    "title": "Improved Techniques for Training Score-Based Generative Models",
+    "authors": [
+      "Yang Song",
+      "Stefano Ermon"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2006.09011",
+    "url": "https://arxiv.org/abs/2006.09011",
+    "abstract": "Score-based generative models (SGMs) score matching with Langevin dynamics (SMLD) denoising diffusion probabilistic modeling (DDPM) have recently emerged as effective approaches for building generative models. We identify three useful techniques for improving their training: (i) a new noise distribution that improves training efficiency; (ii) a data-dependent normalization of scores; and (iii) a weighted combination of score matching losses. We show that with these techniques, SMLD and DDPM achieve new state-of-the-art results on several image generation benchmarks. On CIFAR-10, we obtain an Inception score of 9.89 and FID of 2.20 for SMLD, and an Inception score of 9.58 and FID of 2.90 for DDPM. We also demonstrate high fidelity generation of 1024 x 1024 images for the first time from a score-based generative model.",
+    "tags": [
+      "score-based",
+      "training-techniques",
+      "SMLD",
+      "DDPM",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-15T18:02:16.000Z"
+  },
+  {
+    "id": "nichol-2021-improved-denoising-diffusion-probabilistic",
+    "type": "conference-paper",
+    "title": "Improved Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Alex Nichol",
+      "Prafulla Dhariwal"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "8162--8171",
+    "identifier": "arXiv:2102.09672",
+    "url": "https://arxiv.org/abs/2102.09672",
+    "abstract": "We present several improvements to diffusion probabilistic models. We use a learned variance parameter in the reverse process, and find that this improves both log-likelihood and sample quality. We also investigate different parameterizations of the diffusion process, showing that a cosine noise schedule improves sample quality for high-resolution image generation. We further analyze the training process and show that better optimization of the training objective leads to better results. Our best model achieves state-of-the-art FID scores on unconditional CIFAR-10 and ImageNet 64x64, and competitive results on ImageNet 128x128.",
+    "tags": [
+      "diffusion",
+      "DDPM",
+      "improved-training",
+      "cosine-schedule",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-05-09T18:02:16.000Z"
+  },
+  {
+    "id": "dhariwal-2021-diffusion-models-beat-gans",
+    "type": "conference-paper",
+    "title": "Diffusion Models Beat GANs on Image Synthesis",
+    "authors": [
+      "Prafulla Dhariwal",
+      "Alex Nichol"
+    ],
+    "year": 2021,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "34",
+    "issue": "",
+    "pages": "8780--8794",
+    "identifier": "arXiv:2105.05233",
+    "url": "https://arxiv.org/abs/2105.05233",
+    "abstract": "We show that diffusion models can achieve image sample quality superior to the current state-of-the-art generative models. We achieve this by improving the U-Net architecture used in previous diffusion models, as well as by introducing classifier guidance, a technique for trading off diversity for sample quality using gradients from a pretrained classifier. On ImageNet 128x128, we achieve a new state-of-the-art FID score of 2.97, surpassing the previous best of 4.06 achieved by BigGAN-Deep. On ImageNet 256x256, we achieve a new state-of-the-art FID score of 4.59, surpassing the previous best of 6.95 achieved by BigGAN. On ImageNet 512x512, we achieve a new state-of-the-art FID score of 7.72, surpassing the previous best of 8.34 achieved by StyleGAN2. We also show that classifier guidance allows us to trade off diversity for sample quality in a principled way, and that it can be combined with unconditional diffusion models to achieve competitive results without any labeled data.",
+    "tags": [
+      "diffusion",
+      "GAN",
+      "classifier-guidance",
+      "ImageNet",
+      "image-synthesis"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-15T18:02:16.000Z"
+  },
+  {
+    "id": "rombach-2022-highresolution-image-synthesis-with",
+    "type": "conference-paper",
+    "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+    "authors": [
+      "Robin Rombach",
+      "Andreas Blattmann",
+      "Dominik Lorenz",
+      "Patrick Esser",
+      "Björn Ommer"
+    ],
+    "year": 2022,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "10684--10695",
+    "identifier": "arXiv:2112.10752",
+    "url": "https://arxiv.org/abs/2112.10752",
+    "abstract": "By decomposing the image formation process into a sequential application of denoising autoencoders, diffusion models (DMs) achieve state-of-the-art synthesis results on image data and beyond. Additionally, their formulation allows for a guiding mechanism to control the image generation process without retraining. However, since these models typically operate directly in pixel space, optimization of powerful DMs often consumes hundreds of GPU days and inference is expensive due to sequential evaluations. To enable DM training on limited computational resources while retaining their quality and flexibility, we apply them in the latent space of powerful pretrained autoencoders. In contrast to previous work, training diffusion models on such a representation allows for the first time to reach a near-optimal point between complexity reduction and detail preservation, greatly boosting visual fidelity. By introducing cross-attention layers into the model architecture, we turn diffusion models into powerful and flexible generators for general conditioning inputs such as text or bounding boxes and high-resolution synthesis becomes possible in a convolutional manner. Our latent diffusion models (LDMs) achieve new state of the art scores for image inpainting and class-conditional image synthesis and highly competitive performance on various tasks, including unconditional image generation, text-to-image synthesis, and super-resolution, while significantly reducing computational requirements compared to pixel-based DMs.",
+    "tags": [
+      "latent-diffusion",
+      "Stable-Diffusion",
+      "text-to-image",
+      "image-inpainting",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-10-16T18:03:19.000Z"
+  },
+  {
+    "id": "ho-2021-classifierfree-diffusion-guidance",
+    "type": "conference-paper",
+    "title": "Classifier-Free Diffusion Guidance",
+    "authors": [
+      "Jonathan Ho",
+      "Tim Salimans"
+    ],
+    "year": 2021,
+    "venue": "NeurIPS Workshop on Deep Generative Models",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2207.12598",
+    "url": "https://arxiv.org/abs/2207.12598",
+    "abstract": "Classifier guidance is a recently introduced method for trading off diversity for fidelity in conditional diffusion model sampling. It requires a separate classifier model to provide gradients during sampling. We present classifier-free guidance, a method for controlling the trade-off between diversity and fidelity without a classifier. We train a conditional diffusion model with random unconditional training, and during sampling we interpolate between the conditional and unconditional score estimates. We show that this simple method can be used to trade off diversity for fidelity in a principled way, achieving results comparable to classifier guidance on ImageNet 128x128 without requiring a separate classifier model. We also show that classifier-free guidance can be used for unconditional generation by conditioning on a null label, and that it enables controllable generation in a variety of settings.",
+    "tags": [
+      "diffusion",
+      "classifier-free-guidance",
+      "conditional-generation",
+      "sampling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-03T18:03:19.000Z"
+  },
+  {
+    "id": "nichol-2022-glide-towards-photorealistic-image",
+    "type": "conference-paper",
+    "title": "GLIDE: Towards Photorealistic Image Generation and Editing with Text-Guided Diffusion Models",
+    "authors": [
+      "Alex Nichol",
+      "Prafulla Dhariwal",
+      "Aditya Ramesh",
+      "Pranav Shyam",
+      "Pamela Mishkin",
+      "Bob McGrew",
+      "Ilya Sutskever",
+      "Mark Chen"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "162",
+    "issue": "",
+    "pages": "16784--16804",
+    "identifier": "arXiv:2112.10741",
+    "url": "https://arxiv.org/abs/2112.10741",
+    "abstract": "Diffusion models have recently been shown to generate high-quality synthetic images, especially when paired with a guidance technique to trade off diversity for fidelity. We explore diffusion models for the problem of text-conditional image synthesis and compare two different guidance strategies: classifier guidance and classifier-free guidance. We find that classifier-free guidance is both more effective and simpler to implement. Using this guidance approach, we train a 3.5 billion parameter text-conditional diffusion model on a large dataset of images and their captions. The resulting system, GLIDE, is capable of generating photorealistic images from natural language descriptions. Human evaluators prefer GLIDE samples to those from DALL-E, another recent text-conditional image generation system. GLIDE can also be fine-tuned to perform image inpainting, enabling powerful text-driven image editing. We release our code and trained models at https://github.com/openai/glide-notebook.",
+    "tags": [
+      "diffusion",
+      "text-to-image",
+      "GLIDE",
+      "classifier-free-guidance",
+      "image-editing"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-12-13T18:03:19.000Z"
+  },
+  {
+    "id": "ramesh-2022-hierarchical-textconditional-image-generation",
+    "type": "preprint",
+    "title": "Hierarchical Text-Conditional Image Generation with CLIP Latents",
+    "authors": [
+      "Aditya Ramesh",
+      "Prafulla Dhariwal",
+      "Alex Nichol",
+      "Casey Chu",
+      "Mark Chen"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2204.06125",
+    "url": "https://arxiv.org/abs/2204.06125",
+    "abstract": "Contrastive models like CLIP have been shown to learn robust representations of images that capture both semantics and style. To leverage these representations for image generation, we propose a two-stage model: a prior that generates a CLIP image embedding given a text caption, and a decoder that generates an image conditioned on the image embedding. We show that explicitly generating image representations improves image diversity with minimal loss in photorealism and caption similarity. Our decoders conditioned on image representations can also produce variations of an image that preserve both its semantics and style, while varying the non-essential details absent from the image representation. Moreover, the joint embedding space of CLIP enables language-guided image manipulations in a zero-shot fashion. We use diffusion models for both the prior and decoder, and show that this approach achieves competitive results on image generation benchmarks. Our models are capable of zero-shot image-to-image translation, and can be used for a variety of image editing tasks.",
+    "tags": [
+      "text-to-image",
+      "CLIP",
+      "diffusion",
+      "DALL-E-2",
+      "multimodal"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-07-31T18:03:19.000Z"
+  },
+  {
+    "id": "betker-2023-improving-image-generation-with",
+    "type": "preprint",
+    "title": "Improving Image Generation with Better Captions",
+    "authors": [
+      "James Betker",
+      "Gabriel Goh",
+      "Li Jing",
+      "Tim Brooks",
+      "Jianfeng Wang",
+      "Linjie Li",
+      "Long Ouyang",
+      "Juntang Zhuang",
+      "Joyce Lee",
+      "Yufei Guo",
+      "Wesam Manassra",
+      "Prafulla Dhariwal",
+      "Casey Chu",
+      "Yunxin Jiao",
+      "Aditya Ramesh"
+    ],
+    "year": 2023,
+    "venue": "Technical Report, OpenAI",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2306.07629",
+    "url": "https://arxiv.org/abs/2306.07629",
+    "abstract": "We present DALL-E 3, a text-to-image generation system that improves upon DALL-E 2 in several key ways. The primary improvement comes from training the model on highly descriptive, detailed captions generated by a large language model. We find that training on these synthetic captions significantly improves the model's ability to follow complex text prompts and generate images that accurately reflect the details of the prompt. We also introduce a number of technical improvements to the model architecture and training procedure. DALL-E 3 achieves state-of-the-art results on image generation benchmarks, with human evaluators strongly preferring its outputs over those of competing systems. We discuss the safety implications of this technology and describe the mitigations we have implemented to prevent misuse.",
+    "tags": [
+      "text-to-image",
+      "DALL-E-3",
+      "captioning",
+      "diffusion",
+      "multimodal"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-12-18T18:03:19.000Z"
+  },
+  {
+    "id": "meng-2021-sdedit-guided-image-synthesis",
+    "type": "conference-paper",
+    "title": "SDEdit: Guided Image Synthesis and Editing with Stochastic Differential Equations",
+    "authors": [
+      "Chenlin Meng",
+      "Yutong He",
+      "Yang Song",
+      "Jiaming Song",
+      "Jiajun Wu",
+      "Jun-Yan Zhu",
+      "Stefano Ermon"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2108.01073",
+    "url": "https://arxiv.org/abs/2108.01073",
+    "abstract": "We present SDEdit, a novel image synthesis and editing algorithm based on stochastic differential equations (SDEs). SDEdit works by first adding noise to an input image or a rough sketch, and then denoising the result through a reverse SDE. This simple approach enables a wide range of image editing tasks, including stroke-based synthesis, image compositing, and image-to-image translation, all without requiring task-specific training data or architectures. We show that SDEdit achieves competitive results on several image editing benchmarks, and that it can be used to edit real images in a zero-shot manner. We also analyze the theoretical properties of SDEdit and show that it provides a principled framework for image editing with diffusion models.",
+    "tags": [
+      "image-editing",
+      "SDE",
+      "diffusion",
+      "stroke-based-synthesis",
+      "image-to-image"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-04T18:03:19.000Z"
+  },
+  {
+    "id": "saharia-2022-palette-imagetoimage-translation-with",
+    "type": "conference-paper",
+    "title": "Palette: Image-to-Image Translation with Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Chitwan Saharia",
+      "William Chan",
+      "Huiwen Chang",
+      "Chris A. Lee",
+      "Jonathan Ho",
+      "Tim Salimans",
+      "David J. Fleet",
+      "Mohammad Norouzi"
+    ],
+    "year": 2022,
+    "venue": "British Machine Vision Conference (BMVC)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2111.05826",
+    "url": "https://arxiv.org/abs/2111.05826",
+    "abstract": "We show that a diffusion probabilistic model can be used as a general-purpose image-to-image translation framework. We train a conditional diffusion model on a variety of image-to-image translation tasks, including colorization, inpainting, uncropping, and JPEG restoration. We show that a single model can achieve competitive results on all of these tasks, without requiring task-specific architectures or loss functions. We also show that the model can be used for diverse generation, producing multiple plausible outputs for a given input. We compare our approach to state-of-the-art methods on each task and find that it achieves comparable or better results. Our approach is simple to implement and train, and it provides a unified framework for a wide range of image editing tasks.",
+    "tags": [
+      "image-to-image",
+      "colorization",
+      "inpainting",
+      "restoration",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-09T18:03:19.000Z"
+  },
+  {
+    "id": "lugmayr-2022-repaint-inpainting-using-denoising",
+    "type": "conference-paper",
+    "title": "RePaint: Inpainting using Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Andreas Lugmayr",
+      "Martin Danelljan",
+      "Andres Romero",
+      "Fisher Yu",
+      "Radu Timofte",
+      "Luc Van Gool"
+    ],
+    "year": 2022,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "11461--11471",
+    "identifier": "arXiv:2201.09865",
+    "url": "https://arxiv.org/abs/2201.09865",
+    "abstract": "Free-form inpainting is the task of adding new content to an image in the regions specified by an arbitrary binary mask. Most existing approaches train specialized models for this task, which operate only on fixed resolutions and need to be retrained for each task when the generation rules change. In this work, we take advantage of the generalization capabilities of pretrained unconditional diffusion probabilistic models to solve the inpainting problem. We use a resampling technique that iteratively denoises the output while conditioning on the known pixels using the posterior probability. We do not need to train or modify the original model. Our method can be used with any pretrained unconditional diffusion model. We evaluate our approach on several challenging benchmarks and achieve state-of-the-art results, outperforming existing methods that were specifically trained for the inpainting task. Our method is also more flexible, as it can handle masks of any shape and size, and can be used for both image and video inpainting.",
+    "tags": [
+      "inpainting",
+      "diffusion",
+      "image-editing",
+      "resampling",
+      "unconditional-model"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-03T18:03:19.000Z"
+  },
+  {
+    "id": "lipman-2023-flow-matching-for-generative",
+    "type": "conference-paper",
+    "title": "Flow Matching for Generative Modeling",
+    "authors": [
+      "Yaron Lipman",
+      "Ricky T. Q. Chen",
+      "Heli Ben-Hamu",
+      "Maximilian Nickel",
+      "Matt Le"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2210.02747",
+    "url": "https://arxiv.org/abs/2210.02747",
+    "abstract": "We introduce a new paradigm for generative modeling built on Continuous Normalizing Flows (CNFs), allowing us to train CNFs at unprecedented scale. Specifically, we present the notion of Flow Matching (FM), a simulation-free approach for training CNFs based on regressing vector fields of fixed conditional probability paths. Flow Matching is compatible with a general family of Gaussian probability paths for transforming between noise and data samples -- which subsumes existing diffusion paths as specific instances. Interestingly, we find that employing FM with diffusion paths results in a more robust and stable alternative for training diffusion models. Furthermore, Flow Matching opens the door to training CNFs with other, non-diffusion probability paths. An instance of particular interest is using Optimal Transport (OT) displacement interpolation to define the conditional probability paths. These paths are more efficient than diffusion paths, provide faster training and sampling, and result in better generalization. Training CNFs using Flow Matching on ImageNet leads to consistently better performance than alternative diffusion-based methods in terms of both likelihood and sample quality, and allows fast and reliable sample generation using off-the-shelf numerical ODE solvers.",
+    "tags": [
+      "flow-matching",
+      "continuous-normalizing-flows",
+      "optimal-transport",
+      "generative-modeling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-02-17T18:06:54.000Z"
+  },
+  {
+    "id": "liu-2022-flow-straight-and-fast",
+    "type": "conference-paper",
+    "title": "Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow",
+    "authors": [
+      "Xingchao Liu",
+      "Chengyue Gong",
+      "Qiang Liu"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2209.03003",
+    "url": "https://arxiv.org/abs/2209.03003",
+    "abstract": "We propose Rectified Flow, a new generative model that learns to transfer data from a source distribution to a target distribution using a series of straight flow mappings. The key idea is to learn a flow that maps noise to data along a straight path, which can be done efficiently using a simple regression objective. We show that Rectified Flow can be used for both generative modeling and data transfer tasks, and that it achieves competitive results on image generation benchmarks. Our method is simple to implement and train, and it provides a fast and efficient way to generate samples from complex distributions.",
+    "tags": [
+      "rectified-flow",
+      "flow-matching",
+      "generative-modeling",
+      "optimal-transport"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-10T18:06:54.000Z"
+  },
+  {
+    "id": "esser-2024-scaling-rectified-flow-transformers",
+    "type": "conference-paper",
+    "title": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis",
+    "authors": [
+      "Patrick Esser",
+      "Sumith Kulal",
+      "Andreas Blattmann",
+      "Rahim Entezari",
+      "Jonas Müller",
+      "Harry Saini",
+      "Yariv Levi",
+      "Dominik Lorenz",
+      "Axel Sauer",
+      "Frederic Boesel",
+      "Dustin Podell",
+      "Tim Dockhorn",
+      "Zion English",
+      "Kyle Lacey",
+      "Alex Goodwin",
+      "Yannik Marek",
+      "Robin Rombach"
+    ],
+    "year": 2024,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2403.03206",
+    "url": "https://arxiv.org/abs/2403.03206",
+    "abstract": "We present Stable Diffusion 3, a latent diffusion model capable of generating high-quality images from text descriptions. Stable Diffusion 3 uses a Multimodal Diffusion Transformer (MMDiT) architecture that jointly processes text and image latents through separate sets of weights, achieving improved performance over previous text-to-image models. We train the model at multiple resolutions and aspect ratios, and introduce a new noise sampling schedule that improves performance. We also use Rectified Flow as the backbone for the diffusion process, which provides better training stability and sample quality. Our evaluation shows that Stable Diffusion 3 outperforms existing text-to-image models on several benchmarks, with human evaluators strongly preferring its outputs. We release the model weights and code to the research community.",
+    "tags": [
+      "Stable-Diffusion-3",
+      "diffusion-transformer",
+      "rectified-flow",
+      "text-to-image"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-12-19T18:06:54.000Z"
+  },
+  {
+    "id": "song-2023-consistency-models",
+    "type": "conference-paper",
+    "title": "Consistency Models",
+    "authors": [
+      "Yang Song",
+      "Prafulla Dhariwal",
+      "Mark Chen",
+      "Ilya Sutskever"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "202",
+    "issue": "",
+    "pages": "32211--32252",
+    "identifier": "arXiv:2303.01469",
+    "url": "https://arxiv.org/abs/2303.01469",
+    "abstract": "Diffusion models have recently achieved unprecedented success in generative modeling, but their iterative sampling process is slow and limits real-time applications. We present Consistency Models, a new family of generative models that enable one-step or few-step generation while maintaining high sample quality. A consistency model learns to map any point on a trajectory of a diffusion process to its origin (the data point), ensuring that the output is consistent across all points on the same trajectory. We propose two ways to train consistency models: distillation from a pretrained diffusion model, or training from scratch as a standalone generative model. Consistency models support fast one-step generation by design, and can be used for zero-shot data editing tasks like image inpainting, colorization, and super-resolution. Our experiments show that consistency models achieve competitive results with single-step generation on several image benchmarks, and that they can be used to trade off compute for sample quality by using more sampling steps.",
+    "tags": [
+      "consistency-models",
+      "one-step-generation",
+      "diffusion-distillation",
+      "fast-sampling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-09T18:06:54.000Z"
+  },
+  {
+    "id": "song-2023-improved-techniques-for-training",
+    "type": "preprint",
+    "title": "Improved Techniques for Training Consistency Models",
+    "authors": [
+      "Yang Song",
+      "Prafulla Dhariwal"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2310.14189",
+    "url": "https://arxiv.org/abs/2310.14189",
+    "abstract": "We present several improvements to consistency models that significantly boost their performance. First, we introduce a new weighting function for the consistency loss that improves training stability and sample quality. Second, we propose a new noise embedding that better captures the structure of the diffusion process. Third, we introduce a curriculum learning strategy that gradually increases the difficulty of the training objective. Combined, these techniques allow us to achieve state-of-the-art one-step generation results on CIFAR-10, ImageNet 64x64, and ImageNet 256x256. On ImageNet 256x256, our improved consistency model achieves an FID of 2.83 with one-step generation, surpassing the previous best of 3.55. We also show that our improved training techniques lead to better few-step generation, achieving competitive results with as few as two sampling steps.",
+    "tags": [
+      "consistency-models",
+      "training-techniques",
+      "one-step-generation",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-23T18:06:54.000Z"
+  },
+  {
+    "id": "goodfellow-2014-generative-adversarial-nets",
+    "type": "conference-paper",
+    "title": "Generative Adversarial Nets",
+    "authors": [
+      "Ian J. Goodfellow",
+      "Jean Pouget-Abadie",
+      "Mehdi Mirza",
+      "Bing Xu",
+      "David Warde-Farley",
+      "Sherjil Ozair",
+      "Aaron Courville",
+      "Yoshua Bengio"
+    ],
+    "year": 2014,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "27",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1406.2661",
+    "url": "https://arxiv.org/abs/1406.2661",
+    "abstract": "We propose a new framework for estimating generative models via an adversarial process, in which we simultaneously train two models: a generative model G that captures the data distribution, and a discriminative model D that estimates the probability that a sample came from the training data rather than G. The training procedure for G is to maximize the probability of D making a mistake. This framework corresponds to a minimax two-player game. In the space of arbitrary functions G and D, a unique solution exists, with G recovering the training data distribution and D equal to 1/2 everywhere. In the case where G and D are defined by multilayer perceptrons, the entire system can be trained with backpropagation. There is no need for any Markov chains or unrolled approximate inference networks during either training or generation of samples. Experiments demonstrate the potential of the framework through qualitative and quantitative evaluation of the generated samples.",
+    "tags": [
+      "GAN",
+      "generative-adversarial-networks",
+      "deep-learning",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-01T18:06:54.000Z"
+  },
+  {
+    "id": "radford-2016-unsupervised-representation-learning-with",
+    "type": "conference-paper",
+    "title": "Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks",
+    "authors": [
+      "Alec Radford",
+      "Luke Metz",
+      "Soumith Chintala"
+    ],
+    "year": 2016,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1511.06434",
+    "url": "https://arxiv.org/abs/1511.06434",
+    "abstract": "In recent years, supervised learning with convolutional networks (CNNs) has seen huge adoption in computer vision applications. Comparatively, unsupervised learning with CNNs has received less attention. In this work we hope to help bridge the gap between the success of CNNs for supervised learning and unsupervised learning. We introduce a class of CNNs called deep convolutional generative adversarial networks (DCGANs), that have certain architectural constraints, and demonstrate that they are a strong candidate for unsupervised learning. Training on various image datasets, we show convincing evidence that our deep convolutional adversarial pair learns a hierarchy of representations from object parts to scenes in both the generator and discriminator. Additionally, we use the learned features for novel tasks - demonstrating their applicability as general image representations.",
+    "tags": [
+      "DCGAN",
+      "unsupervised-learning",
+      "CNN",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-10-13T18:06:54.000Z"
+  },
+  {
+    "id": "karras-2019-a-stylebased-generator-architecture",
+    "type": "conference-paper",
+    "title": "A Style-Based Generator Architecture for Generative Adversarial Networks",
+    "authors": [
+      "Tero Karras",
+      "Samuli Laine",
+      "Timo Aila"
+    ],
+    "year": 2019,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "4401--4410",
+    "identifier": "arXiv:1812.04948",
+    "url": "https://arxiv.org/abs/1812.04948",
+    "abstract": "We propose an alternative generator architecture for generative adversarial networks, borrowing from style transfer literature. The new architecture leads to an automatically learned, unsupervised separation of high-level attributes (e.g., pose and identity when trained on human faces) and stochastic variation in the generated images (e.g., freckles, hair), and it enables intuitive, scale-specific control of the synthesis. The new generator improves the state-of-the-art in terms of traditional distribution quality metrics, leads to demonstrably better interpolation properties, and also better disentangles the latent factors of variation. To quantify interpolation quality and disentanglement, we propose two new, automated methods that are applicable to any generator architecture. Finally, we introduce a new, highly varied and high-quality dataset of human faces.",
+    "tags": [
+      "StyleGAN",
+      "style-transfer",
+      "image-generation",
+      "disentanglement"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-23T18:06:54.000Z"
+  },
+  {
+    "id": "karras-2020-analyzing-and-improving-the",
+    "type": "conference-paper",
+    "title": "Analyzing and Improving the Image Quality of StyleGAN",
+    "authors": [
+      "Tero Karras",
+      "Samuli Laine",
+      "Miika Aittala",
+      "Janne Hellsten",
+      "Jaakko Lehtinen",
+      "Timo Aila"
+    ],
+    "year": 2020,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "8107--8116",
+    "identifier": "arXiv:1912.04958",
+    "url": "https://arxiv.org/abs/1912.04958",
+    "abstract": "The style-based GAN architecture (StyleGAN) yields state-of-the-art results in data-driven unconditional generative image modeling. We expose and analyze several of its characteristic artifacts, and propose changes in both model architecture and training methods to address them. In particular, we redesign the generator normalization, revisit progressive growing, and regularize the generator to encourage good conditioning in the mapping from latent codes to images. In addition to improving image quality, this path length regularizer yields the additional benefit that the generator becomes significantly easier to invert. This makes it possible to reliably detect if an image is generated by a particular network. We furthermore visualize how well the generator confers its outputs, and find that an intermediate layer of the generator can surprisingly well capture the intermediate features of the target image, even when the target image is not a generated image. We make the source code and pretrained models available at https://github.com/NVlabs/stylegan2.",
+    "tags": [
+      "StyleGAN2",
+      "image-quality",
+      "path-length-regularization",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-10-19T18:06:54.000Z"
+  },
+  {
+    "id": "karras-2021-aliasfree-generative-adversarial-networks",
+    "type": "conference-paper",
+    "title": "Alias-Free Generative Adversarial Networks",
+    "authors": [
+      "Tero Karras",
+      "Miika Aittala",
+      "Samuli Laine",
+      "Erik Härkönen",
+      "Janne Hellsten",
+      "Jaakko Lehtinen",
+      "Timo Aila"
+    ],
+    "year": 2021,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "34",
+    "issue": "",
+    "pages": "852--863",
+    "identifier": "arXiv:2106.12423",
+    "url": "https://arxiv.org/abs/2106.12423",
+    "abstract": "We observe that despite their hierarchical convolutional nature, the synthesis process of typical generative adversarial networks depends on absolute pixel coordinates in an unhealthy manner. This manifests itself as, e.g., detail appearing to be glued to image coordinates instead of the surfaces of depicted objects. We trace the root cause to careless signal processing that causes aliasing in the generator network. Interpreting all signals in the network as continuous, we derive generally applicable, small architectural changes that guarantee that unwanted information cannot leak into the hierarchical synthesis process. The resulting network matches the FID of StyleGAN2 but differs dramatically in its internal representations, and it is fully equivariant to translation and rotation even at subpixel scales. We validate our improvements by quantifying the robustness of the network to emergent properties like gluing, as well as the smoothness of the internal representations. Our results imply that incorporating principled signal processing ideas can significantly improve the quality and robustness of generative models.",
+    "tags": [
+      "StyleGAN3",
+      "alias-free",
+      "equivariance",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-27T18:06:54.000Z"
+  },
+  {
+    "id": "brock-2019-large-scale-gan-training",
+    "type": "conference-paper",
+    "title": "Large Scale GAN Training for High Fidelity Natural Image Synthesis",
+    "authors": [
+      "Andrew Brock",
+      "Jeff Donahue",
+      "Karen Simonyan"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1809.11096",
+    "url": "https://arxiv.org/abs/1809.11096",
+    "abstract": "Despite recent progress in generative image modeling, successfully generating high-resolution, diverse samples from complex datasets such as ImageNet has proven elusive. To this end, we train Generative Adversarial Networks at the largest scale yet attempted, and study the instabilities specific to such scale. We find that applying orthogonal regularization to the generator renders it amenable to a simple ''truncation trick,'' allowing fine control over the trade-off between sample fidelity and variety by reducing the variance of the Generator's input. Our modifications lead to models which set the new state of the art in class-conditional image synthesis. When trained on ImageNet at 128x128 resolution, our models (BigGANs) achieve an Inception Score (IS) of 166.3 and Frechet Inception Distance (FID) of 9.6, improving over the previous best IS of 52.52 and FID of 18.65.",
+    "tags": [
+      "BigGAN",
+      "large-scale",
+      "ImageNet",
+      "high-fidelity",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-11T18:06:54.000Z"
+  },
+  {
+    "id": "gulrajani-2017-improved-training-of-wasserstein",
+    "type": "conference-paper",
+    "title": "Improved Training of Wasserstein GANs",
+    "authors": [
+      "Ishaan Gulrajani",
+      "Faruk Ahmed",
+      "Martin Arjovsky",
+      "Vincent Dumoulin",
+      "Aaron C. Courville"
+    ],
+    "year": 2017,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "30",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1704.00028",
+    "url": "https://arxiv.org/abs/1704.00028",
+    "abstract": "Generative Adversarial Networks (GANs) are powerful generative models, but suffer from training instability. The recently proposed Wasserstein GAN (WGAN) makes progress toward stable training of GANs, but sometimes can still generate only low-quality samples or fail to converge. We find that these problems are often due to the use of weight clipping in WGAN to enforce a Lipschitz constraint on the critic, which can lead to undesired behavior. We propose an alternative to clipping weights: penalize the norm of gradient of the critic with respect to its input. Our proposed method performs better than standard WGAN and enables stable training of a wide variety of GAN architectures with almost no hyperparameter tuning, including 101-layer ResNets and discrete autoencoders. We achieve high-quality generations on CIFAR-10 and LSUN bedrooms, and our method improves the state of the art on the ImageNet 256x256 generation task.",
+    "tags": [
+      "WGAN-GP",
+      "Wasserstein-GAN",
+      "training-stability",
+      "gradient-penalty"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-29T18:06:54.000Z"
+  },
+  {
+    "id": "zhu-2017-unpaired-imagetoimage-translation-using",
+    "type": "conference-paper",
+    "title": "Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks",
+    "authors": [
+      "Jun-Yan Zhu",
+      "Taesung Park",
+      "Phillip Isola",
+      "Alexei A. Efros"
+    ],
+    "year": 2017,
+    "venue": "IEEE International Conference on Computer Vision (ICCV)",
+    "volume": "",
+    "issue": "",
+    "pages": "2223--2232",
+    "identifier": "arXiv:1703.10593",
+    "url": "https://arxiv.org/abs/1703.10593",
+    "abstract": "Image-to-image translation is a class of vision and graphics problems where the goal is to learn the mapping between an input image and an output image using a training set of aligned image pairs. However, for many tasks, paired training data will not be available. We present an approach for learning to translate an image from a source domain X to a target domain Y in the absence of paired examples. Our goal is to learn a mapping G: X -> Y such that the distribution of images from G(X) is indistinguishable from the distribution Y using an adversarial loss. Because this mapping is highly under-constrained, we couple it with an inverse mapping F: Y -> X and introduce a cycle consistency loss to enforce F(G(X)) ≈ X (and vice versa). Qualitative results are presented on several tasks where paired training data does not exist, including collection style transfer, object transfiguration, season transfer, photo enhancement, etc. Quantitative comparisons against several prior methods demonstrate the superiority of our approach.",
+    "tags": [
+      "CycleGAN",
+      "image-to-image",
+      "unpaired-translation",
+      "cycle-consistency"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-02T18:06:54.000Z"
+  },
+  {
+    "id": "isola-2017-imagetoimage-translation-with-conditional",
+    "type": "conference-paper",
+    "title": "Image-to-Image Translation with Conditional Adversarial Networks",
+    "authors": [
+      "Phillip Isola",
+      "Jun-Yan Zhu",
+      "Tinghui Zhou",
+      "Alexei A. Efros"
+    ],
+    "year": 2017,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "1125--1134",
+    "identifier": "arXiv:1611.07004",
+    "url": "https://arxiv.org/abs/1611.07004",
+    "abstract": "We investigate conditional adversarial networks as a general-purpose solution to image-to-image translation problems. These networks not only learn the mapping from input image to output image, but also learn a loss function to train this mapping. This makes it possible to apply the same generic approach to problems that traditionally would require very different loss formulations. We demonstrate that this approach is effective at synthesizing photos from label maps, reconstructing objects from edge maps, and colorizing images, among other tasks. Indeed, since the release of the pix2pix software associated with this paper, a large community of users has applied it to their own image-to-image translation tasks, which were never before attempted. As a community, we have still barely begun to explore the capabilities of conditional adversarial networks for image synthesis.",
+    "tags": [
+      "pix2pix",
+      "image-to-image",
+      "conditional-GAN",
+      "image-translation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-02T18:06:54.000Z"
+  },
+  {
+    "id": "radford-2019-language-models-are-unsupervised",
+    "type": "conference-paper",
+    "title": "Language Models are Unsupervised Multitask Learners",
+    "authors": [
+      "Alec Radford",
+      "Jeffrey Wu",
+      "Rewon Child",
+      "David Luan",
+      "Dario Amodei",
+      "Ilya Sutskever"
+    ],
+    "year": 2019,
+    "venue": "NeurIPS Workshop",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "GPT-2",
+    "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+    "abstract": "Natural language processing tasks, such as question answering, machine translation, reading comprehension, and summarization, are typically approached with supervised learning on task-specific datasets. We demonstrate that language models begin to learn these tasks without any explicit supervision when trained on a new dataset of millions of webpages called WebText. When conditioned on a document plus questions, the answers generated by the language model achieve 55 F1 on the CoQA dataset - matching or exceeding the performance of 3 out of 4 baseline systems without using the 127,000+ training examples. The capacity of the language model is essential to the success of zero-shot task transfer and increasing it improves performance in a log-linear fashion across tasks. Our largest model, GPT-2, is a 1.5B parameter Transformer that achieves state of the art results on 7 out of 8 tested language modeling datasets in a zero-shot setting but still underfits WebText. Samples from the model reflect these improvements and contain coherent paragraphs of text. These findings suggest a promising path towards building language processing systems which learn to perform tasks from their naturally occurring demonstrations.",
+    "tags": [
+      "GPT-2",
+      "autoregressive",
+      "language-model",
+      "zero-shot",
+      "transformer"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-03T18:10:26.000Z"
+  },
+  {
+    "id": "oord-2017-neural-discrete-representation-learning",
+    "type": "conference-paper",
+    "title": "Neural Discrete Representation Learning",
+    "authors": [
+      "Aaron van den Oord",
+      "Oriol Vinyals",
+      "Koray Kavukcuoglu"
+    ],
+    "year": 2017,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "30",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1711.00937",
+    "url": "https://arxiv.org/abs/1711.00937",
+    "abstract": "Learning useful representations without supervision remains a key challenge in machine learning. In this paper, we propose a simple yet powerful generative model that learns such discrete representations. Our model, the Vector Quantised-Variational AutoEncoder (VQ-VAE), differs from VAEs in two key ways: the encoder network outputs discrete, rather than continuous, codes; and the prior is learnt rather than static. Using the VQ-VAE, we demonstrate that we can generate diverse high-quality samples from a wide range of domains, including speech, images, and raw audio waveforms. We further show that we can learn a language model on top of the discrete latent codes, which can be used to generate coherent text and perform tasks like machine translation.",
+    "tags": [
+      "VQ-VAE",
+      "discrete-representations",
+      "autoencoder",
+      "generative-modeling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-06T18:10:26.000Z"
+  },
+  {
+    "id": "esser-2021-taming-transformers-for-highresolution",
+    "type": "conference-paper",
+    "title": "Taming Transformers for High-Resolution Image Synthesis",
+    "authors": [
+      "Patrick Esser",
+      "Robin Rombach",
+      "Björn Ommer"
+    ],
+    "year": 2021,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "12873--12883",
+    "identifier": "arXiv:2012.09841",
+    "url": "https://arxiv.org/abs/2012.09841",
+    "abstract": "Designed to learn long-range interactions on sequential data, transformers continue to show state-of-the-art results on a wide variety of tasks. In contrast to CNNs, they contain no inductive bias that prioritizes local interactions. This makes them expressive, but also computationally infeasible for training on long sequences, such as high-resolution images. We demonstrate how a combination of CNNs and transformers can be combined to efficiently process image-like data at high resolution. We show that the CNN inductive bias is crucial for learning effective representations, while the transformer enables global communication. Our approach, which we call VQ-GAN, uses a CNN to learn a discrete codebook of representations, and then uses a transformer to model the long-range interactions between these codes. We demonstrate that VQ-GAN can generate high-resolution images that are competitive with the state of the art, while being significantly more efficient than previous approaches.",
+    "tags": [
+      "VQ-GAN",
+      "transformer",
+      "CNN",
+      "high-resolution",
+      "image-synthesis"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-11-09T18:10:26.000Z"
+  },
+  {
+    "id": "ramesh-2021-zeroshot-texttoimage-generation",
+    "type": "conference-paper",
+    "title": "Zero-Shot Text-to-Image Generation",
+    "authors": [
+      "Aditya Ramesh",
+      "Mikhail Pavlov",
+      "Gabriel Goh",
+      "Scott Gray",
+      "Chelsea Voss",
+      "Alec Radford",
+      "Mark Chen",
+      "Ilya Sutskever"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "139",
+    "issue": "",
+    "pages": "8821--8831",
+    "identifier": "arXiv:2102.12092",
+    "url": "https://arxiv.org/abs/2102.12092",
+    "abstract": "Text-to-image generation has traditionally focused on finding better modeling assumptions for training on a fixed dataset. These assumptions can be complex, rely on auxiliary information (e.g., object detection), or rely on specific training protocols (e.g., alternating optimization). In this work, we show that a simple approach to zero-shot text-to-image generation can achieve competitive results with prior work. We use a transformer-based architecture that autoregressively models the joint distribution over text and image tokens. Our approach does not require any auxiliary information or complex training protocols, and can generate images from text descriptions in a zero-shot manner. We demonstrate that our approach can generate diverse, high-quality images from a wide variety of text descriptions, and that it can be used for tasks like text-guided image manipulation and image captioning.",
+    "tags": [
+      "DALL-E",
+      "text-to-image",
+      "zero-shot",
+      "autoregressive",
+      "transformer"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-07-03T18:10:26.000Z"
+  },
+  {
+    "id": "chen-2020-generative-pretraining-from-pixels",
+    "type": "conference-paper",
+    "title": "Generative Pretraining from Pixels",
+    "authors": [
+      "Mark Chen",
+      "Alec Radford",
+      "Rewon Child",
+      "Jeffrey Wu",
+      "Heewoo Jun",
+      "David Luan",
+      "Ilya Sutskever"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "1691--1703",
+    "identifier": "arXiv:2009.00031",
+    "url": "https://arxiv.org/abs/2009.00031",
+    "abstract": "Inspired by the success of autoregressive generative models in NLP, we consider whether similar models can also perform well on image generation. We train a sequence Transformer to autoregressively predict pixels, without incorporating knowledge of the 2D input structure. On a suite of image generation benchmarks, our model achieves competitive results with prior work, and is able to generate high-quality samples. We also show that the model learns useful representations that can be used for downstream tasks like image classification and object detection. Our results suggest that the inductive biases inherent in CNNs may not be necessary for strong performance on image tasks, and that autoregressive models can be a viable alternative.",
+    "tags": [
+      "ImageGPT",
+      "autoregressive",
+      "transformer",
+      "image-generation",
+      "pretraining"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-05-20T18:10:26.000Z"
+  },
+  {
+    "id": "yu-2022-scaling-autoregressive-models-for",
+    "type": "preprint",
+    "title": "Scaling Autoregressive Models for Content-Rich Text-to-Image Generation",
+    "authors": [
+      "Jiahui Yu",
+      "Yuanzhong Xu",
+      "Jing Yu Koh",
+      "Thang Luong",
+      "Gunjan Baid",
+      "Zirui Wang",
+      "Vijay Vasudevan",
+      "Alexander Ku",
+      "Yinfei Yang",
+      "Burcu Karagol Ayan",
+      "Ben Hutchinson",
+      "Wei Han",
+      "Zarana Parekh",
+      "Xin Li",
+      "Han Zhang",
+      "Jason Baldridge",
+      "Yonghui Wu"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2206.10789",
+    "url": "https://arxiv.org/abs/2206.10789",
+    "abstract": "We present Parti, an autoregressive generative model that achieves high-fidelity photorealistic image generation from text descriptions. Parti scales the autoregressive approach to an unprecedented 20B parameters, and uses a vocabulary of image tokens from a learned discrete codebook. We introduce several improvements to the training and sampling process that enable this scale, including a new captioning system that produces more descriptive captions, and a variational autoencoder that compresses images to a smaller spatial resolution while maintaining high quality. We evaluate Parti on the challenging MS-COCO benchmark and achieve state-of-the-art zero-shot FID score of 7.23, surpassing prior autoregressive models and diffusion models. We also demonstrate that Parti can generate images with rich details and complex compositions, and that it can be used for tasks like image editing and style transfer.",
+    "tags": [
+      "Parti",
+      "autoregressive",
+      "text-to-image",
+      "scaling",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-10-12T18:10:26.000Z"
+  },
+  {
+    "id": "ho-2022-video-diffusion-models",
+    "type": "conference-paper",
+    "title": "Video Diffusion Models",
+    "authors": [
+      "Jonathan Ho",
+      "Tim Salimans",
+      "Alexey Gritsenko",
+      "William Chan",
+      "Mohammad Norouzi",
+      "David J. Fleet"
+    ],
+    "year": 2022,
+    "venue": "ICLR Workshop on Deep Generative Models for Highly Structured Data",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2204.03458",
+    "url": "https://arxiv.org/abs/2204.03458",
+    "abstract": "We present a new class of generative models for video generation that extends the diffusion probabilistic model framework to video data. Our approach, called Video Diffusion Models, uses a 3D U-Net architecture to jointly model spatial and temporal dependencies in video data. We introduce a new conditioning mechanism that allows the model to generate videos conditioned on a variety of inputs, including text descriptions, images, and other videos. We demonstrate that Video Diffusion Models can generate high-quality, coherent videos that are several minutes long, and that they can be used for a variety of tasks, including text-to-video generation, video prediction, and video interpolation. We also show that Video Diffusion Models can be used for video editing tasks like inpainting and super-resolution.",
+    "tags": [
+      "video-diffusion",
+      "video-generation",
+      "3D-U-Net",
+      "text-to-video"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-08-18T18:10:26.000Z"
+  },
+  {
+    "id": "singer-2023-makeavideo-texttovideo-generation-without",
+    "type": "conference-paper",
+    "title": "Make-A-Video: Text-to-Video Generation without Text-Video Data",
+    "authors": [
+      "Uriel Singer",
+      "Adam Polyak",
+      "Thomas Hayes",
+      "Xi Yin",
+      "Jie An",
+      "Songyang Zhang",
+      "Qiyuan Hu",
+      "Harry Yang",
+      "Oron Ashual",
+      "Oran Gafni",
+      "Devi Parikh",
+      "Sonal Gupta",
+      "Yaniv Taigman"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2209.14792",
+    "url": "https://arxiv.org/abs/2209.14792",
+    "abstract": "We present Make-A-Video, a new approach to text-to-video generation that does not require any text-video paired data for training. Our method builds on recent advances in text-to-image generation, and extends them to the video domain by introducing a new spatiotemporal architecture that can generate videos from text descriptions. We train our model on a large dataset of images and their captions, and show that it can generalize to video generation without ever seeing text-video pairs during training. Our model can generate high-quality videos that are several seconds long, and can be used for a variety of tasks, including text-to-video generation, video prediction, and video editing. We also show that our model can generate videos with complex scenes and multiple objects, and that it can be used to generate videos in a variety of styles.",
+    "tags": [
+      "text-to-video",
+      "Make-A-Video",
+      "video-generation",
+      "zero-shot"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-12-09T18:10:26.000Z"
+  },
+  {
+    "id": "ho-2022-imagen-video-high-definition",
+    "type": "preprint",
+    "title": "Imagen Video: High Definition Video Generation with Diffusion Models",
+    "authors": [
+      "Jonathan Ho",
+      "William Chan",
+      "Chitwan Saharia",
+      "Jay Whang",
+      "Ruiqi Gao",
+      "Alexey Gritsenko",
+      "Diederik P. Kingma",
+      "Ben Poole",
+      "Mohammad Norouzi",
+      "David J. Fleet",
+      "Tim Salimans"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2210.02303",
+    "url": "https://arxiv.org/abs/2210.02303",
+    "abstract": "We present Imagen Video, a text-conditional video generation system based on a cascade of video diffusion models. Imagen Video is capable of generating high definition videos with a resolution of 1280x768 at 24 frames per second, and can generate videos that are up to 5.3 seconds long. The system uses a frozen text encoder to encode text descriptions, and a series of diffusion models to generate videos at increasing resolutions. We introduce several key contributions, including a new architecture for spatial and temporal video super-resolution, a new technique for generating temporally coherent videos, and a new method for text conditioning that improves the quality and relevance of generated videos. We evaluate Imagen Video on a variety of benchmarks and show that it outperforms prior work in terms of both sample quality and text-video alignment.",
+    "tags": [
+      "Imagen-Video",
+      "video-diffusion",
+      "text-to-video",
+      "high-definition"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-02-16T18:10:26.000Z"
+  },
+  {
+    "id": "brooks-2024-video-generation-models-as",
+    "type": "preprint",
+    "title": "Video Generation Models as World Simulators",
+    "authors": [
+      "Tim Brooks",
+      "Bill Peebles",
+      "Connor Holmes",
+      "Will DePue",
+      "Yufei Guo",
+      "Li Jing",
+      "David Schnurr",
+      "Joe Taylor",
+      "Troy Luhman",
+      "Eric Luhman",
+      "Clarence Ng",
+      "Ricky Wang",
+      "Aditya Ramesh"
+    ],
+    "year": 2024,
+    "venue": "Technical Report, OpenAI",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "Sora-2024",
+    "url": "https://openai.com/research/video-generation-models-as-world-simulators",
+    "abstract": "We explore large-scale training of generative models on video data. Specifically, we train Diffusion Transformers (DiTs) jointly on videos and images of variable durations, resolutions and aspect ratios. We leverage a transformer architecture that operates on spacetime patches of video and image latent codes. Our largest model, Sora, is capable of generating high-fidelity videos up to one minute long. Our results suggest that scaling video generation models is a promising path towards building general purpose simulators of the physical world. Sora can generate videos with complex scenes, multiple characters, and realistic physics, and can be conditioned on text descriptions, images, or other videos. We also show that Sora can be used for video editing tasks like extending videos, filling in missing frames, and connecting two different videos.",
+    "tags": [
+      "Sora",
+      "video-generation",
+      "diffusion-transformer",
+      "world-simulator",
+      "text-to-video"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-02-06T18:10:26.000Z"
+  },
+  {
+    "id": "ma-2024-latte-latent-diffusion-transformer",
+    "type": "preprint",
+    "title": "Latte: Latent Diffusion Transformer for Video Generation",
+    "authors": [
+      "Xin Ma",
+      "Yaohui Wang",
+      "Gengyun Jia",
+      "Xinyuan Chen",
+      "Ziwei Liu",
+      "Yuan-Fang Li",
+      "Cunjian Chen",
+      "Yu Qiao"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2401.03048",
+    "url": "https://arxiv.org/abs/2401.03048",
+    "abstract": "We present Latte, a latent diffusion transformer for video generation. Latte uses a transformer architecture to model the diffusion process in the latent space of a pretrained autoencoder, which enables efficient high-resolution video generation. We investigate various design choices for the transformer architecture, including the placement of temporal and spatial attention, the use of positional embeddings, and the conditioning mechanism. We find that a simple design with temporal attention followed by spatial attention works well, and that using absolute positional embeddings is sufficient for good performance. We evaluate Latte on several video generation benchmarks and show that it achieves competitive results with prior work. We also show that Latte can be used for text-to-video generation by conditioning on text embeddings from a pretrained language model.",
+    "tags": [
+      "Latte",
+      "video-generation",
+      "diffusion-transformer",
+      "latent-diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-05T18:10:26.000Z"
+  },
+  {
+    "id": "mildenhall-2020-nerf-representing-scenes-as",
+    "type": "conference-paper",
+    "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+    "authors": [
+      "Ben Mildenhall",
+      "Pratul P. Srinivasan",
+      "Matthew Tancik",
+      "Jonathan T. Barron",
+      "Ravi Ramamoorthi",
+      "Ren Ng"
+    ],
+    "year": 2020,
+    "venue": "European Conference on Computer Vision (ECCV)",
+    "volume": "",
+    "issue": "",
+    "pages": "405--421",
+    "identifier": "arXiv:2003.08934",
+    "url": "https://arxiv.org/abs/2003.08934",
+    "abstract": "We present a method that achieves state-of-the-art results for synthesizing novel views of complex scenes by optimizing an underlying continuous volumetric scene function using a sparse set of input views. Our algorithm represents a scene using a fully-connected (non-convolutional) deep network, whose input is a single continuous 5D coordinate (spatial location (x,y,z) and viewing direction (theta, phi)) and whose output is the volume density and view-dependent emitted radiance at that spatial location. We synthesize views by querying 5D coordinates along camera rays and use classic volume rendering techniques to project the output colors and densities into an image. Because volume rendering is naturally differentiable, the only input required to optimize our representation is a set of images with known camera poses. We describe how to effectively optimize neural radiance fields to render photorealistic novel views of scenes with complicated geometry and appearance, and demonstrate results that outperform prior work on neural rendering and view synthesis.",
+    "tags": [
+      "NeRF",
+      "neural-radiance-fields",
+      "view-synthesis",
+      "3D-reconstruction",
+      "neural-rendering"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-08-10T18:10:26.000Z"
+  },
+  {
+    "id": "kerbl-2023-3d-gaussian-splatting-for",
+    "type": "conference-paper",
+    "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+    "authors": [
+      "Bernhard Kerbl",
+      "Georgios Kopanas",
+      "Thomas Leimkühler",
+      "George Drettakis"
+    ],
+    "year": 2023,
+    "venue": "ACM Transactions on Graphics (SIGGRAPH)",
+    "volume": "42",
+    "issue": "4",
+    "pages": "1--14",
+    "identifier": "arXiv:2308.04075",
+    "url": "https://arxiv.org/abs/2308.04075",
+    "abstract": "Radiance Field methods have recently revolutionized novel-view synthesis of scenes captured with multiple photos or videos. However, achieving high visual quality still requires neural networks that are costly to train and render, while recent faster methods inevitably trade off speed for quality. For unbounded and complete scenes (rather than isolated objects) and 1080p resolution rendering, no current method can achieve real-time display rates. We introduce three key elements that allow us to achieve state-of-the-art visual quality while maintaining competitive training times and importantly a high rendering speed. We start from 3D Gaussians that are optimized to represent a scene with a point-based representation. We combine this with an interleaved optimization/density control of the 3D Gaussians, achieving good visual quality. We also develop a fast, visibility-aware rendering algorithm that supports anisotropic splatting and accelerates training. Our system achieves real-time rendering on several datasets, while maintaining high visual quality.",
+    "tags": [
+      "3D-Gaussian-Splatting",
+      "radiance-fields",
+      "real-time-rendering",
+      "novel-view-synthesis"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-30T18:10:26.000Z"
+  },
+  {
+    "id": "poole-2023-dreamfusion-textto3d-using-2d",
+    "type": "conference-paper",
+    "title": "DreamFusion: Text-to-3D using 2D Diffusion",
+    "authors": [
+      "Ben Poole",
+      "Ajay Jain",
+      "Jonathan T. Barron",
+      "Ben Mildenhall"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2209.14988",
+    "url": "https://arxiv.org/abs/2209.14988",
+    "abstract": "Recent breakthroughs in text-to-image synthesis have been driven by diffusion models trained on billions of image-text pairs. Adapting this approach to text-to-3D synthesis would require large-scale datasets of 3D models and their corresponding text descriptions, which do not exist. We present DreamFusion, an approach to generate 3D assets from text descriptions using a pretrained 2D text-to-image diffusion model. Our key insight is that a 2D diffusion model can be used as a prior for optimizing a 3D representation, by using a novel loss function that we call Score Distillation Sampling (SDS). SDS uses the diffusion model to provide gradients that guide the optimization of a 3D representation (in our case, a NeRF) to match the text description. We show that DreamFusion can generate high-quality 3D assets from a wide variety of text descriptions, without any 3D training data. We also show that the generated 3D assets can be rendered from arbitrary viewpoints and used in downstream applications.",
+    "tags": [
+      "DreamFusion",
+      "text-to-3D",
+      "score-distillation",
+      "NeRF",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-08-19T18:10:26.000Z"
+  },
+  {
+    "id": "lin-2023-magic3d-highresolution-textto3d-content",
+    "type": "conference-paper",
+    "title": "Magic3D: High-Resolution Text-to-3D Content Creation",
+    "authors": [
+      "Chen-Hsuan Lin",
+      "Jun Gao",
+      "Luming Tang",
+      "Towaki Takikawa",
+      "Xiaohui Zeng",
+      "Xun Huang",
+      "Karsten Kreis",
+      "Sanja Fidler",
+      "Ming-Yu Liu",
+      "Tsung-Yi Lin"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "300--309",
+    "identifier": "arXiv:2211.10440",
+    "url": "https://arxiv.org/abs/2211.10440",
+    "abstract": "DreamFusion has recently demonstrated the feasibility of text-to-3D generation using a pre-trained text-to-image diffusion model. However, it struggles to generate high-resolution 3D content due to the limited resolution of the generated images and the inefficiency of the NeRF representation. We present Magic3D, a two-stage optimization framework that generates high-resolution 3D content from text descriptions. In the first stage, we use a low-resolution diffusion model to optimize a coarse NeRF representation. In the second stage, we use a high-resolution diffusion model to optimize a textured 3D mesh, initialized from the coarse NeRF. This two-stage approach allows us to generate 3D content at 512x512 resolution, which is significantly higher than the 64x64 resolution achieved by DreamFusion. We demonstrate that Magic3D can generate high-quality 3D content from a wide variety of text descriptions, and that the generated content can be rendered in real-time.",
+    "tags": [
+      "Magic3D",
+      "text-to-3D",
+      "high-resolution",
+      "mesh-generation",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-02-25T18:10:26.000Z"
+  },
+  {
+    "id": "nichol-2022-pointe-a-system-for",
+    "type": "preprint",
+    "title": "Point-E: A System for Generating 3D Point Clouds from Complex Prompts",
+    "authors": [
+      "Alex Nichol",
+      "Heewon Jun",
+      "Prafulla Dhariwal",
+      "Pamela Mishkin",
+      "Mark Chen"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2212.08751",
+    "url": "https://arxiv.org/abs/2212.08751",
+    "abstract": "We present Point-E, a system for generating 3D point clouds from complex text prompts. Point-E uses a two-stage approach: first, it generates an image from the text prompt using a text-to-image diffusion model; then, it generates a 3D point cloud from the image using a conditional point cloud diffusion model. We train the point cloud diffusion model on a large dataset of 3D objects and their rendered images, and show that it can generalize to generate point clouds from novel text prompts. Point-E can generate 3D point clouds in a matter of seconds on a single GPU, making it significantly faster than prior text-to-3D approaches that require hours of optimization per sample. We evaluate Point-E on a variety of text prompts and show that it can generate diverse, high-quality 3D point clouds that match the text descriptions.",
+    "tags": [
+      "Point-E",
+      "text-to-3D",
+      "point-cloud",
+      "diffusion",
+      "3D-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-04-25T18:10:26.000Z"
+  },
+  {
+    "id": "jun-2023-shape-generating-conditional-3d",
+    "type": "preprint",
+    "title": "Shap-E: Generating Conditional 3D Implicit Functions",
+    "authors": [
+      "Heewon Jun",
+      "Alex Nichol"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.02463",
+    "url": "https://arxiv.org/abs/2305.02463",
+    "abstract": "We present Shap-E, a conditional generative model for 3D implicit functions. Shap-E can directly generate the parameters of implicit functions that represent 3D shapes, rather than generating point clouds or meshes. We train Shap-E on a large dataset of 3D assets and their text descriptions, and show that it can generate high-quality 3D shapes from text prompts. Shap-E uses a transformer-based diffusion model to generate the parameters of a neural network that represents the 3D shape. We show that Shap-E can generate diverse, high-quality 3D shapes that match the text descriptions, and that the generated shapes can be rendered and used in downstream applications. We also show that Shap-E can be used to generate 3D shapes from images, by conditioning the diffusion model on image features.",
+    "tags": [
+      "Shap-E",
+      "text-to-3D",
+      "implicit-functions",
+      "3D-generation",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-05-21T18:10:26.000Z"
+  },
+  {
+    "id": "kong-2021-diffwave-a-versatile-diffusion",
+    "type": "conference-paper",
+    "title": "DiffWave: A Versatile Diffusion Model for Audio Synthesis",
+    "authors": [
+      "Zhifeng Kong",
+      "Wei Ping",
+      "Jiaqi Huang",
+      "Kexin Zhao",
+      "Bryan Catanzaro"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2009.09761",
+    "url": "https://arxiv.org/abs/2009.09761",
+    "abstract": "We present DiffWave, a versatile diffusion probabilistic model for waveform generation. DiffWave is a non-autoregressive model that can generate high-quality audio waveforms by iteratively refining noise. We show that DiffWave achieves competitive results on several text-to-speech benchmarks, with quality comparable to strong autoregressive models like WaveNet and WaveRNN. DiffWave can also be used for unconditional waveform generation, achieving state-of-the-art results on the unconditional speech generation task. In addition, DiffWave can be used for voice conversion and speaker adaptation, by conditioning the diffusion process on speaker embeddings. DiffWave is faster than autoregressive models during inference, as it can generate waveforms in parallel.",
+    "tags": [
+      "DiffWave",
+      "audio-synthesis",
+      "text-to-speech",
+      "waveform-generation",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-13T18:18:50.000Z"
+  },
+  {
+    "id": "oord-2016-wavenet-a-generative-model",
+    "type": "preprint",
+    "title": "WaveNet: A Generative Model for Raw Audio",
+    "authors": [
+      "Aaron van den Oord",
+      "Sander Dieleman",
+      "Heiga Zen",
+      "Karen Simonyan",
+      "Oriol Vinyals",
+      "Alex Graves",
+      "Nal Kalchbrenner",
+      "Andrew Senior",
+      "Koray Kavukcuoglu"
+    ],
+    "year": 2016,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1609.03499",
+    "url": "https://arxiv.org/abs/1609.03499",
+    "abstract": "This paper introduces WaveNet, a deep generative model of raw audio waveforms. We show that WaveNets are able to generate speech which mimics any human voice and which sounds more natural than the best existing text-to-speech systems, reducing the gap with human performance by over 50% for both US English and Mandarin Chinese. A single WaveNet can generate speech that sounds more natural than the best existing text-to-speech systems, while also being capable of playing different musical instruments, generating realistic bird sounds, and generating other complex audio waveforms. We also demonstrate that the same model can be used for music generation and speech recognition.",
+    "tags": [
+      "WaveNet",
+      "audio-generation",
+      "autoregressive",
+      "text-to-speech",
+      "raw-audio"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-11T18:18:50.000Z"
+  },
+  {
+    "id": "dhariwal-2020-jukebox-a-generative-model",
+    "type": "preprint",
+    "title": "Jukebox: A Generative Model for Music",
+    "authors": [
+      "Prafulla Dhariwal",
+      "Heewon Jun",
+      "Christine Payne",
+      "Jong Wook Kim",
+      "Alec Radford",
+      "Ilya Sutskever"
+    ],
+    "year": 2020,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2005.00341",
+    "url": "https://arxiv.org/abs/2005.00341",
+    "abstract": "We introduce Jukebox, a model that generates music with singing in the raw audio domain. We tackle the long context of raw audio using a multi-scale approach in which we autoencode raw audio to a lower sample rate via a convolutional neural network, and then model the resulting codes using Transformers. We show that the combined model at scale can generate high-fidelity and diverse songs with coherence up to multiple minutes. We can condition on artist and genre to steer the musical and vocal style, and on unaligned lyrics to make the singing more controllable. We release thousands of non cherry-picked samples on our website, along with model weights and code.",
+    "tags": [
+      "Jukebox",
+      "music-generation",
+      "raw-audio",
+      "transformer",
+      "autoregressive"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-10-13T18:18:50.000Z"
+  },
+  {
+    "id": "agostinelli-2023-musiclm-generating-music-from",
+    "type": "preprint",
+    "title": "MusicLM: Generating Music from Text",
+    "authors": [
+      "Andrea Agostinelli",
+      "Timo I. Denk",
+      "Zalán Borsos",
+      "Jesse Engel",
+      "Mauro Verzetti",
+      "Antoine Caillon",
+      "Qingqing Huang",
+      "Aren Jansen",
+      "Adam Roberts",
+      "Marco Tagliasacchi",
+      "Matt Sharifi",
+      "Neil Zeghidour",
+      "Christian Frank"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2301.11325",
+    "url": "https://arxiv.org/abs/2301.11325",
+    "abstract": "We introduce MusicLM, a model for generating high-fidelity music from text descriptions. MusicLM is a hierarchical sequence-to-sequence model that generates music at 24 kHz using a cascade of autoregressive models. The model is trained on a large dataset of music and their text descriptions, and can generate music that is up to several minutes long. We demonstrate that MusicLM can generate music that is both diverse and high-quality, and that it can be conditioned on a wide variety of text descriptions, including genre, mood, instrumentation, and tempo. We also show that MusicLM can be used for other music generation tasks, such as melody continuation and music infilling.",
+    "tags": [
+      "MusicLM",
+      "text-to-music",
+      "audio-generation",
+      "hierarchical-model"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-03-22T18:18:50.000Z"
+  },
+  {
+    "id": "liu-2023-audioldm-texttoaudio-generation-with",
+    "type": "conference-paper",
+    "title": "AudioLDM: Text-to-Audio Generation with Latent Diffusion Models",
+    "authors": [
+      "Haohe Liu",
+      "Zehua Chen",
+      "Yi Yuan",
+      "Xinhao Mei",
+      "Xubo Liu",
+      "Danilo Mandic",
+      "Wenwu Wang",
+      "Mark D. Plumbley"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2301.12503",
+    "url": "https://arxiv.org/abs/2301.12503",
+    "abstract": "Text-to-audio (TTA) generation has recently attracted significant interest. However, previous approaches have been limited by the quality and diversity of the generated audio. We present AudioLDM, a TTA generation system that uses latent diffusion models to generate high-quality audio from text descriptions. AudioLDM learns continuous audio representations from contrastive language-audio pretraining (CLAP) latents, which enables it to generate audio that is both semantically aligned with the text description and acoustically plausible. AudioLDM achieves state-of-the-art TTA generation performance on several benchmarks, and can also be used for text-guided audio style transfer, super-resolution, and inpainting. We release the model and code to facilitate future research.",
+    "tags": [
+      "AudioLDM",
+      "text-to-audio",
+      "latent-diffusion",
+      "CLAP",
+      "audio-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-05-19T18:18:50.000Z"
+  },
+  {
+    "id": "huang-2023-noise2music-textconditioned-music-generation",
+    "type": "preprint",
+    "title": "Noise2Music: Text-conditioned Music Generation with Diffusion Models",
+    "authors": [
+      "Qingqing Huang",
+      "Daniel S. Park",
+      "Tao Wang",
+      "Timo I. Denk",
+      "Andy Ly",
+      "Naamah Zaltzberg",
+      "Manoel Rolim",
+      "Jonathan Le",
+      "Adam Roberts",
+      "Colin Raffel"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2302.03917",
+    "url": "https://arxiv.org/abs/2302.03917",
+    "abstract": "We present Noise2Music, a system for generating music from text descriptions using diffusion models. Noise2Music uses a cascade of diffusion models to generate music at multiple resolutions, starting from a low-resolution latent representation and progressively upsampling to the final audio waveform. We train the model on a large dataset of music and their text descriptions, and show that it can generate high-quality music that matches the text descriptions. We also show that Noise2Music can be used for music editing tasks like inpainting and style transfer, and that it can generate music in a variety of genres and styles.",
+    "tags": [
+      "Noise2Music",
+      "text-to-music",
+      "diffusion",
+      "cascaded-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-04-05T18:20:03.000Z"
+  },
+  {
+    "id": "schneider-2023-moûsai-texttomusic-generation-with",
+    "type": "preprint",
+    "title": "Moûsai: Text-to-Music Generation with Long-Context Latent Diffusion",
+    "authors": [
+      "Florian Schneider",
+      "Zhifeng Kong",
+      "Wei Ping"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2301.11757",
+    "url": "https://arxiv.org/abs/2301.11757",
+    "abstract": "We present Moûsai, a text-to-music generation system that uses latent diffusion models to generate long musical pieces. Moûsai uses a hierarchical approach to generate music, first generating a low-resolution latent representation and then upsampling it to the final audio waveform. We introduce a new architecture for the diffusion model that can handle long sequences, and a new conditioning mechanism that allows the model to generate music that is both diverse and coherent. We evaluate Moûsai on a variety of text-to-music benchmarks and show that it achieves state-of-the-art results. We also show that Moûsai can generate music that is up to several minutes long, and that it can be conditioned on a wide variety of text descriptions.",
+    "tags": [
+      "Moûsai",
+      "text-to-music",
+      "latent-diffusion",
+      "long-context",
+      "music-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-07-15T18:20:03.000Z"
+  },
+  {
+    "id": "evans-2024-stable-audio-fast-timingconditioned",
+    "type": "preprint",
+    "title": "Stable Audio: Fast Timing-Conditioned Latent Audio Diffusion",
+    "authors": [
+      "Zach Evans",
+      "CJ Carr",
+      "Josiah Taylor",
+      "Scott H. Hawley",
+      "Jordi Pons"
+    ],
+    "year": 2024,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2404.10351",
+    "url": "https://arxiv.org/abs/2404.10351",
+    "abstract": "We present Stable Audio, a latent diffusion model for audio generation that is conditioned on text metadata and audio file duration. Stable Audio uses a highly downsampled latent representation of audio, which enables it to generate high-quality audio in a fraction of the time required by prior diffusion models. We train the model on a large dataset of licensed music and sound effects, and show that it can generate a wide variety of audio content, including music, sound effects, and ambient sounds. Stable Audio can generate audio of variable length, from a few seconds to several minutes, and can be conditioned on text descriptions to control the content and style of the generated audio. We release the model weights and inference code to the research community.",
+    "tags": [
+      "Stable-Audio",
+      "audio-diffusion",
+      "text-to-audio",
+      "latent-diffusion",
+      "timing-conditioned"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-10-19T18:20:03.000Z"
+  },
+  {
+    "id": "karras-2022-elucidating-the-design-space",
+    "type": "conference-paper",
+    "title": "Elucidating the Design Space of Diffusion-Based Generative Models",
+    "authors": [
+      "Tero Karras",
+      "Miika Aittala",
+      "Timo Aila",
+      "Samuli Laine"
+    ],
+    "year": 2022,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "35",
+    "issue": "",
+    "pages": "26565--26577",
+    "identifier": "arXiv:2206.00364",
+    "url": "https://arxiv.org/abs/2206.00364",
+    "abstract": "We argue that the theory and practice of diffusion-based generative models are currently unnecessarily convoluted and seek to remedy the situation by presenting a design space that clearly separates the concrete design choices. This lets us identify several changes to both the sampling and training processes, as well as preconditioning of the score networks. Our redesign yields improved performance in terms of sample quality and likelihood, as well as faster sampling. We also rederive the previous diffusion models from our point of view, and analyze the design choices they implicitly made. We improve the state-of-the-art FID of 2.27 on unconditional CIFAR-10 to 1.79, and on ImageNet 64x64 from 2.01 to 1.52. On ImageNet 256x256, we improve the state-of-the-art FID from 4.59 to 2.44.",
+    "tags": [
+      "EDM",
+      "diffusion-design",
+      "score-network",
+      "sampling",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-13T18:20:03.000Z"
+  },
+  {
+    "id": "lu-2022-dpmsolver-a-fast-ode",
+    "type": "conference-paper",
+    "title": "DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps",
+    "authors": [
+      "Cheng Lu",
+      "Yuhao Zhou",
+      "Fan Bao",
+      "Jianfei Chen",
+      "Chongxuan Li",
+      "Jun Zhu"
+    ],
+    "year": 2022,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "35",
+    "issue": "",
+    "pages": "5775--5787",
+    "identifier": "arXiv:2206.00927",
+    "url": "https://arxiv.org/abs/2206.00927",
+    "abstract": "Diffusion probabilistic models (DPMs) have achieved remarkable success in generating high-quality samples, but their sampling process requires solving a diffusion stochastic differential equation (SDE) or ordinary differential equation (ODE), which can be slow. We propose DPM-Solver, a fast ODE solver specifically designed for diffusion probabilistic models. DPM-Solver uses a high-order solver for the diffusion ODE that requires only a small number of function evaluations (around 10) to generate high-quality samples. DPM-Solver is based on the following key insights: first, the diffusion ODE can be solved more efficiently using a semi-linear structure; second, the score function can be approximated more accurately using a high-order Taylor expansion; and third, the solver can be stabilized using a novel corrector step. We evaluate DPM-Solver on several image generation benchmarks and show that it achieves state-of-the-art sampling speed while maintaining high sample quality.",
+    "tags": [
+      "DPM-Solver",
+      "fast-sampling",
+      "ODE",
+      "diffusion",
+      "numerical-solver"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-08-02T18:20:03.000Z"
+  },
+  {
+    "id": "lu-2022-dpmsolver-fast-solver-for",
+    "type": "conference-paper",
+    "title": "DPM-Solver++: Fast Solver for Guided Sampling of Diffusion Probabilistic Models",
+    "authors": [
+      "Cheng Lu",
+      "Yuhao Zhou",
+      "Fan Bao",
+      "Jianfei Chen",
+      "Chongxuan Li",
+      "Jun Zhu"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS Workshop",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2211.01095",
+    "url": "https://arxiv.org/abs/2211.01095",
+    "abstract": "Guided sampling is a key technique for controlling the generation process of diffusion probabilistic models, enabling applications like text-to-image generation and image editing. However, existing fast ODE solvers for diffusion models are designed for unconditional sampling and do not work well with guided sampling. We propose DPM-Solver++, a fast solver specifically designed for guided sampling of diffusion probabilistic models. DPM-Solver++ extends DPM-Solver to handle the additional guidance term, and introduces several improvements that make it more stable and efficient for guided sampling. We evaluate DPM-Solver++ on several guided sampling benchmarks, including classifier guidance and classifier-free guidance, and show that it achieves state-of-the-art results with only 10-20 function evaluations.",
+    "tags": [
+      "DPM-Solver++",
+      "guided-sampling",
+      "classifier-free-guidance",
+      "fast-sampling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-19T18:20:03.000Z"
+  },
+  {
+    "id": "salimans-2022-progressive-distillation-for-fast",
+    "type": "conference-paper",
+    "title": "Progressive Distillation for Fast Sampling of Diffusion Models",
+    "authors": [
+      "Tim Salimans",
+      "Jonathan Ho"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2202.00512",
+    "url": "https://arxiv.org/abs/2202.00512",
+    "abstract": "Diffusion models have shown remarkable success in generating high-quality samples, but their iterative sampling process is slow and limits real-time applications. We present progressive distillation, a method for distilling a pretrained diffusion model into a model that requires fewer sampling steps. Progressive distillation works by repeatedly halving the number of required sampling steps, each time distilling the model into a new model that requires half as many steps. We show that progressive distillation can reduce the number of sampling steps from hundreds to as few as 4, while maintaining high sample quality. We also show that progressive distillation can be combined with other acceleration techniques like DPM-Solver to further improve sampling speed.",
+    "tags": [
+      "progressive-distillation",
+      "fast-sampling",
+      "diffusion",
+      "knowledge-distillation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-28T18:20:03.000Z"
+  },
+  {
+    "id": "wang-2023-score-jacobian-chaining-lifting",
+    "type": "conference-paper",
+    "title": "Score Jacobian Chaining: Lifting Pretrained 2D Diffusion Models for 3D Generation",
+    "authors": [
+      "Haochen Wang",
+      "Xiaodan Du",
+      "Jiahao Li",
+      "Raymond A. Yeh",
+      "Greg Shakhnarovich"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "4206--4216",
+    "identifier": "arXiv:2212.00774",
+    "url": "https://arxiv.org/abs/2212.00774",
+    "abstract": "We introduce Score Jacobian Chaining (SJC), a method for using pretrained 2D diffusion models to generate 3D objects. SJC uses the diffusion model to provide a score function that guides the optimization of a 3D representation. Unlike prior work that requires training a separate 3D diffusion model, SJC leverages the rich priors learned by 2D diffusion models to generate 3D objects without any 3D training data. We show that SJC can generate high-quality 3D objects from text descriptions, and that it can be used for a variety of 3D generation tasks, including text-to-3D, image-to-3D, and 3D editing. We also show that SJC is more efficient than prior work, as it does not require expensive 3D rendering during training.",
+    "tags": [
+      "score-Jacobian-chaining",
+      "text-to-3D",
+      "2D-diffusion",
+      "3D-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-07-14T18:20:03.000Z"
+  },
+  {
+    "id": "saharia-2022-photorealistic-texttoimage-diffusion-models",
+    "type": "conference-paper",
+    "title": "Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding",
+    "authors": [
+      "Chitwan Saharia",
+      "William Chan",
+      "Saurabh Saxena",
+      "Lala Li",
+      "Jay Whang",
+      "Emily Denton",
+      "Seyed Kamyar Seyed Ghasemipour",
+      "Burcu Karagol Ayan",
+      "S. Sara Mahdavi",
+      "Rapha Gontijo Lopes",
+      "Tim Salimans",
+      "Jonathan Ho",
+      "David J. Fleet",
+      "Mohammad Norouzi"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "36479--36494",
+    "identifier": "arXiv:2205.11487",
+    "url": "https://arxiv.org/abs/2205.11487",
+    "abstract": "We present Imagen, a text-to-image diffusion model with an unprecedented degree of photorealism and a deep level of language understanding. Imagen builds on the power of large transformer language models in understanding text and hinges on the strength of diffusion models in high-fidelity image generation. Our key discovery is that generic large language models (e.g., T5), pretrained on text-only corpora, are surprisingly effective at encoding text for image synthesis: increasing the size of the language model in Imagen boosts both sample fidelity and image-text alignment much more than increasing the size of the image diffusion model. Imagen achieves a new state-of-the-art FID score of 7.27 on the COCO dataset, without ever training on COCO, and human raters find Imagen samples to be on par with the COCO data itself in terms of image-text alignment.",
+    "tags": [
+      "Imagen",
+      "text-to-image",
+      "diffusion",
+      "language-model",
+      "photorealistic"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-02-01T18:20:03.000Z"
+  },
+  {
+    "id": "zhang-2023-adding-conditional-control-to",
+    "type": "conference-paper",
+    "title": "Adding Conditional Control to Text-to-Image Diffusion Models",
+    "authors": [
+      "Lvmin Zhang",
+      "Anyi Rao",
+      "Maneesh Agrawala"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+    "volume": "",
+    "issue": "",
+    "pages": "3836--3847",
+    "identifier": "arXiv:2302.05543",
+    "url": "https://arxiv.org/abs/2302.05543",
+    "abstract": "We present ControlNet, a neural network architecture that adds spatial conditioning controls to large, pretrained text-to-image diffusion models. ControlNet locks the parameters of a large pretrained diffusion model and duplicates its encoding layers into a trainable copy. The trainable copy is connected to the locked model via zero convolution layers, which initially output zeros and thus do not affect the pretrained model. The trainable copy is conditioned on additional control inputs, such as edge maps, depth maps, or human poses, and learns to generate images that are consistent with both the text prompt and the control input. We show that ControlNet can be used to add a wide variety of controls to pretrained text-to-image models, and that it achieves competitive results with prior work on controllable image generation. We release the model weights and code to the research community.",
+    "tags": [
+      "ControlNet",
+      "conditional-control",
+      "text-to-image",
+      "diffusion",
+      "spatial-conditioning"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-03-19T18:20:03.000Z"
+  },
+  {
+    "id": "hu-2022-lora-lowrank-adaptation-of",
+    "type": "conference-paper",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": [
+      "Edward J. Hu",
+      "Yelong Shen",
+      "Phillip Wallis",
+      "Zeyuan Allen-Zhu",
+      "Yuanzhi Li",
+      "Shean Wang",
+      "Lu Wang",
+      "Weizhu Chen"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2106.09685",
+    "url": "https://arxiv.org/abs/2106.09685",
+    "abstract": "The dominant paradigm for adapting large language models to downstream tasks is fine-tuning all the parameters of the model. However, this approach is computationally expensive and requires storing a full copy of the model for each task. We present LoRA, a low-rank adaptation approach that freezes the pretrained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture. LoRA reduces the number of trainable parameters for downstream tasks by 10,000x, and reduces the GPU memory requirement by 3x. LoRA performs on-par or better than fine-tuning on several benchmarks, despite having far fewer trainable parameters. We also show that LoRA can be combined with other parameter-efficient adaptation methods like prefix tuning to further improve performance.",
+    "tags": [
+      "LoRA",
+      "low-rank-adaptation",
+      "parameter-efficient",
+      "fine-tuning",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-28T18:20:03.000Z"
+  },
+  {
+    "id": "gal-2022-an-image-is-worth",
+    "type": "conference-paper",
+    "title": "An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion",
+    "authors": [
+      "Rinon Gal",
+      "Yuval Alaluf",
+      "Yuval Atzmon",
+      "Or Patashnik",
+      "Amit H. Bermano",
+      "Gal Chechik",
+      "Daniel Cohen-Or"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2208.01618",
+    "url": "https://arxiv.org/abs/2208.01618",
+    "abstract": "Text-to-image models offer unprecedented freedom to guide creation through natural language. However, it is unclear how such freedom can be exercised to generate images of specific unique concepts, modify their appearance, or compose them in new roles and novel scenes. In other words, we ask: how can we use language-guided models to turn our cat into a painting, or imagine a new product based on our favorite toy? Here we present a simple approach that allows such creative freedom. Using only 3-5 images of a user-provided concept, we learn to represent it through new ''words'' in the embedding space of a frozen text-to-image model. These ''words'' can be composed into natural language sentences, guiding personalized creation in an intuitive way. We validate our approach on a variety of tasks, including subject-driven generation, style transfer, and concept composition.",
+    "tags": [
+      "textual-inversion",
+      "personalization",
+      "text-to-image",
+      "concept-learning"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-08-16T18:20:03.000Z"
+  },
+  {
+    "id": "ruiz-2023-dreambooth-fine-tuning-texttoimage",
+    "type": "conference-paper",
+    "title": "DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation",
+    "authors": [
+      "Nataniel Ruiz",
+      "Yuanzhen Li",
+      "Varun Jampani",
+      "Yael Pritch",
+      "Michael Rubinstein",
+      "Kfir Aberman"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "22500--22510",
+    "identifier": "arXiv:2208.12242",
+    "url": "https://arxiv.org/abs/2208.12242",
+    "abstract": "Large text-to-image models have achieved remarkable success in allowing users to generate images in a variety of styles. However, it is still a challenge to generate images of a specific subject in a variety of poses, lighting conditions, and contexts. We present DreamBooth, a method for ''personalizing'' a text-to-image diffusion model by fine-tuning it on a small set of images of a specific subject. DreamBooth uses a rare token to represent the subject, and fine-tunes the model to generate images of the subject in a variety of contexts. We show that DreamBooth can generate high-quality, diverse images of the subject, and that it can be used for a variety of applications, including subject-driven generation, style transfer, and concept composition. We also show that DreamBooth can be used to generate images of multiple subjects in a single scene.",
+    "tags": [
+      "DreamBooth",
+      "subject-driven",
+      "personalization",
+      "text-to-image",
+      "fine-tuning"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-08-05T18:20:03.000Z"
+  },
+  {
+    "id": "brooks-2023-instructpix2pix-learning-to-follow",
+    "type": "conference-paper",
+    "title": "InstructPix2Pix: Learning to Follow Image Editing Instructions",
+    "authors": [
+      "Tim Brooks",
+      "Aleksander Holynski",
+      "Alexei A. Efros"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "18392--18402",
+    "identifier": "arXiv:2211.09800",
+    "url": "https://arxiv.org/abs/2211.09800",
+    "abstract": "We present InstructPix2Pix, a method for editing images from human instructions. Given an input image and a written instruction, our model follows the instruction to edit the image. To obtain training data, we combine the knowledge of two large pretrained models -- a language model (GPT-3) and a text-to-image model (Stable Diffusion) -- to generate a large dataset of image editing examples. Our conditional diffusion model, InstructPix2Pix, is trained on this generated data, and generalizes to real images and user-written instructions at inference time. We demonstrate that InstructPix2Pix can perform a wide variety of image editing tasks, including style transfer, object replacement, and scene modification, all from natural language instructions.",
+    "tags": [
+      "InstructPix2Pix",
+      "image-editing",
+      "instruction-following",
+      "text-to-image"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2026-05-08T18:20:03.000Z"
+  },
+  {
+    "id": "peebles-2023-scalable-diffusion-models-with",
+    "type": "conference-paper",
+    "title": "Scalable Diffusion Models with Transformers",
+    "authors": [
+      "William Peebles",
+      "Saining Xie"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+    "volume": "",
+    "issue": "",
+    "pages": "4195--4205",
+    "identifier": "arXiv:2212.09748",
+    "url": "https://arxiv.org/abs/2212.09748",
+    "abstract": "We present Diffusion Transformers (DiT), a new architecture for diffusion models that replaces the traditional U-Net backbone with a transformer. We train DiT models on latent diffusion models (LDMs) and show that DiT achieves competitive results with U-Net-based models on image generation benchmarks. We also show that DiT scales more effectively than U-Net, with larger models achieving better performance. We investigate several design choices for DiT, including the patch size, the depth and width of the transformer, and the use of adaptive layer normalization. We find that DiT with adaptive layer normalization and a patch size of 2 achieves the best results. Our largest DiT model achieves an FID of 2.27 on ImageNet 256x256, which is competitive with the state of the art.",
+    "tags": [
+      "DiT",
+      "diffusion-transformer",
+      "transformer",
+      "scalable",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-12-23T18:21:28.000Z"
+  },
+  {
+    "id": "tian-2024-visual-autoregressive-modeling-scalable",
+    "type": "conference-paper",
+    "title": "Visual Autoregressive Modeling: Scalable Image Generation via Next-Scale Prediction",
+    "authors": [
+      "Keyu Tian",
+      "Yi Jiang",
+      "Zehuan Yuan",
+      "Bingyue Peng",
+      "Liwei Wang"
+    ],
+    "year": 2024,
+    "venue": "NeurIPS",
+    "volume": "36",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2404.02905",
+    "url": "https://arxiv.org/abs/2404.02905",
+    "abstract": "We present Visual Autoregressive Modeling (VAR), a new class of autoregressive generative models for images. Unlike traditional autoregressive models that generate images pixel-by-pixel or token-by-token, VAR generates images in a coarse-to-fine manner, predicting the next scale of an image given the previous scales. This approach allows VAR to generate high-resolution images more efficiently than traditional autoregressive models. We train VAR on ImageNet at multiple resolutions and show that it achieves state-of-the-art results on image generation benchmarks. VAR also exhibits better scaling behavior than diffusion transformers, with performance improving more rapidly as the model size increases. We also show that VAR can be used for a variety of downstream tasks, including image classification, segmentation, and depth estimation.",
+    "tags": [
+      "VAR",
+      "visual-autoregressive",
+      "next-scale-prediction",
+      "image-generation",
+      "scaling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-15T18:21:28.000Z"
+  },
+  {
+    "id": "chang-2023-muse-texttoimage-generation-via",
+    "type": "conference-paper",
+    "title": "MUSE: Text-To-Image Generation via Masked Generative Transformers",
+    "authors": [
+      "Huiwen Chang",
+      "Han Zhang",
+      "Lu Jiang",
+      "Ce Liu",
+      "William T. Freeman"
+    ],
+    "year": 2023,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "202",
+    "issue": "",
+    "pages": "4055--4076",
+    "identifier": "arXiv:2301.00704",
+    "url": "https://arxiv.org/abs/2301.00704",
+    "abstract": "We present MUSE, a text-to-image generation model based on masked generative transformers. MUSE uses a transformer architecture to predict masked image tokens in parallel, conditioned on a text prompt. Unlike autoregressive models that predict tokens one at a time, MUSE can predict multiple tokens in parallel, which significantly speeds up generation. We train MUSE on a large dataset of images and their text descriptions, and show that it achieves competitive results with state-of-the-art text-to-image models like Imagen and DALL-E 2. MUSE can generate high-quality images from text descriptions in a matter of seconds, making it significantly faster than autoregressive models. We also show that MUSE can be used for image editing tasks like inpainting and outpainting.",
+    "tags": [
+      "MUSE",
+      "masked-transformer",
+      "text-to-image",
+      "parallel-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-10-08T18:21:28.000Z"
+  },
+  {
+    "id": "lugmayr-2022-repaint-inpainting-using-denoising-v2",
+    "type": "conference-paper",
+    "title": "Repaint: Inpainting using Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Andreas Lugmayr",
+      "Martin Danelljan",
+      "Andres Romero",
+      "Fisher Yu",
+      "Radu Timofte",
+      "Luc Van Gool"
+    ],
+    "year": 2022,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "11461--11471",
+    "identifier": "arXiv:2201.09865",
+    "url": "https://arxiv.org/abs/2201.09865",
+    "abstract": "Free-form inpainting is the task of adding new content to an image in the regions specified by an arbitrary binary mask. Most existing approaches train specialized models for this task, which operate only on fixed resolutions and need to be retrained for each task when the generation rules change. In this work, we take advantage of the generalization capabilities of pretrained unconditional diffusion probabilistic models to solve the inpainting problem. We use a resampling technique that iteratively denoises the output while conditioning on the known pixels using the posterior probability. We do not need to train or modify the original model. Our method can be used with any pretrained unconditional diffusion model. We evaluate our approach on several challenging benchmarks and achieve state-of-the-art results, outperforming existing methods that were specifically trained for the inpainting task.",
+    "tags": [
+      "Repaint",
+      "inpainting",
+      "diffusion",
+      "resampling",
+      "image-editing"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-06T18:21:28.000Z"
+  },
+  {
+    "id": "avrahami-2022-blended-diffusion-for-textdriven",
+    "type": "conference-paper",
+    "title": "Blended Diffusion for Text-driven Editing of Natural Images",
+    "authors": [
+      "Omri Avrahami",
+      "Dani Lischinski",
+      "Ohad Fried"
+    ],
+    "year": 2022,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "18208--18218",
+    "identifier": "arXiv:2111.14818",
+    "url": "https://arxiv.org/abs/2111.14818",
+    "abstract": "We present Blended Diffusion, a method for text-driven editing of natural images. Blended Diffusion uses a pretrained text-to-image diffusion model to edit an image according to a text description. The key idea is to blend the diffusion process of the original image with the diffusion process of the edited image, allowing the model to preserve the structure of the original image while changing its appearance according to the text description. We show that Blended Diffusion can perform a wide variety of editing tasks, including object replacement, style transfer, and scene modification. We also show that Blended Diffusion outperforms prior work on text-driven image editing, and that it can be used to edit high-resolution images.",
+    "tags": [
+      "Blended-Diffusion",
+      "text-driven-editing",
+      "image-editing",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-06-21T18:21:28.000Z"
+  },
+  {
+    "id": "mokady-2023-nulltext-inversion-for-editing",
+    "type": "conference-paper",
+    "title": "Null-text Inversion for Editing Real Images using Guided Diffusion Models",
+    "authors": [
+      "Ron Mokady",
+      "Amir Hertz",
+      "Kfir Aberman",
+      "Yael Pritch",
+      "Daniel Cohen-Or"
+    ],
+    "year": 2023,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "6038--6047",
+    "identifier": "arXiv:2211.09794",
+    "url": "https://arxiv.org/abs/2211.09794",
+    "abstract": "Recent large-scale text-guided diffusion models have demonstrated remarkable results in image synthesis. Editing real images using these models, however, remains a challenge. A promising approach is to first invert the image to latent noise, and then edit the latent using text guidance. However, standard inversion techniques do not work well for real images, as they often introduce artifacts or fail to preserve the details of the original image. We present null-text inversion, a method for inverting real images to latent noise that is compatible with classifier-free guided diffusion models. Our key insight is that the unconditional prediction in classifier-free guidance can be optimized to better reconstruct the input image, without changing the text-conditioned prediction. This allows us to invert real images with high fidelity, and then edit them using text guidance. We demonstrate that null-text inversion enables high-quality editing of real images, including style transfer, object replacement, and scene modification.",
+    "tags": [
+      "null-text-inversion",
+      "image-editing",
+      "classifier-free-guidance",
+      "real-image-editing"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-16T18:21:28.000Z"
+  },
+  {
+    "id": "hertz-2022-prompttoprompt-image-editing-with",
+    "type": "conference-paper",
+    "title": "Prompt-to-Prompt Image Editing with Cross Attention Control",
+    "authors": [
+      "Amir Hertz",
+      "Ron Mokady",
+      "Jay Tenenbaum",
+      "Kfir Aberman",
+      "Yael Pritch",
+      "Daniel Cohen-Or"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2208.01626",
+    "url": "https://arxiv.org/abs/2208.01626",
+    "abstract": "Recent large-scale text-to-image diffusion models have demonstrated an unprecedented ability to generate high-quality images from text prompts. However, editing these images in a controlled way remains a challenge. We present Prompt-to-Prompt, a method for editing images generated by text-to-image diffusion models by modifying only the text prompt. Our key insight is that the cross-attention layers in the diffusion model provide a strong connection between the text tokens and the spatial regions of the generated image. By controlling the cross-attention maps, we can control which regions of the image are affected by which text tokens. This allows us to perform a wide variety of editing operations, including word replacement, style transfer, and object manipulation, all by modifying only the text prompt. We demonstrate that Prompt-to-Prompt enables precise and intuitive editing of generated images, and that it can be used to edit real images using an inversion technique.",
+    "tags": [
+      "Prompt-to-Prompt",
+      "cross-attention",
+      "image-editing",
+      "text-to-image"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-08-26T18:21:28.000Z"
+  },
+  {
+    "id": "team-2023-deepfloyd-if-a-modular",
+    "type": "preprint",
+    "title": "DeepFloyd IF: A Modular Cascade of Diffusion Models for High-Resolution Image Generation",
+    "authors": [
+      "DeepFloyd Team"
+    ],
+    "year": 2023,
+    "venue": "Technical Report, Stability AI",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "DeepFloyd-IF-2023",
+    "url": "https://github.com/deep-floyd/IF",
+    "abstract": "We present DeepFloyd IF, a state-of-the-art text-to-image cascade of multiple diffusion models that progressively generate images of increasing resolution. DeepFloyd IF consists of three stages: a base diffusion model that generates a low-resolution image (64x64) from a text prompt, a series of super-resolution diffusion models that upsample the image to higher resolutions (256x256 and 1024x1024), and a final diffusion model that adds fine details. The base model is trained on a large dataset of images and their text descriptions, and uses a frozen text encoder (T5-XXL) to encode the text prompt. The super-resolution models are trained on pairs of low-resolution and high-resolution images. We show that DeepFloyd IF achieves state-of-the-art results on image generation benchmarks, with particularly strong performance on text-image alignment and image quality.",
+    "tags": [
+      "DeepFloyd-IF",
+      "cascaded-diffusion",
+      "super-resolution",
+      "text-to-image"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-09-21T18:21:28.000Z"
+  },
+  {
+    "id": "richardson-2021-encoding-in-style-a",
+    "type": "conference-paper",
+    "title": "Encoding in Style: a StyleGAN Encoder for Image-to-Image Translation",
+    "authors": [
+      "Elad Richardson",
+      "Yuval Alaluf",
+      "Or Patashnik",
+      "Yotam Nitzan",
+      "Yaniv Azar",
+      "Stav Shapiro",
+      "Daniel Cohen-Or"
+    ],
+    "year": 2021,
+    "venue": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "2287--2296",
+    "identifier": "arXiv:2008.00951",
+    "url": "https://arxiv.org/abs/2008.00951",
+    "abstract": "We present a generic image-to-image translation framework, pixel2style2pixel (pSp), based on a novel encoder network that directly generates a series of style vectors which are fed into a pretrained StyleGAN generator. The pSp framework is based on a Feature Pyramid Network (FPN) over a ResNet backbone, followed by a mapping network that produces style vectors. We show that this simple architecture can be used for a wide variety of image-to-image translation tasks, including face frontalization, conditional face synthesis, and super-resolution. We also show that pSp achieves competitive results with state-of-the-art methods on these tasks, while being significantly simpler and faster. The key advantage of pSp is that it can leverage the rich prior learned by StyleGAN, which enables it to generate high-quality images even from challenging inputs.",
+    "tags": [
+      "pSp",
+      "StyleGAN-encoder",
+      "image-to-image",
+      "GAN-inversion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-27T18:21:28.000Z"
+  },
+  {
+    "id": "xia-2022-gan-inversion-a-survey",
+    "type": "journal-article",
+    "title": "GAN Inversion: A Survey",
+    "authors": [
+      "Weihao Xia",
+      "Yulun Zhang",
+      "Yujiu Yang",
+      "Jing-Hao Xue",
+      "Bolei Zhou",
+      "Ming-Hsuan Yang"
+    ],
+    "year": 2022,
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "volume": "44",
+    "issue": "9",
+    "pages": "5320--5337",
+    "identifier": "arXiv:2101.05278",
+    "url": "https://arxiv.org/abs/2101.05278",
+    "abstract": "GAN inversion aims to invert a given image back into the latent space of a pretrained GAN model, enabling the manipulation of real images using the generator. This task is challenging because the latent space of a GAN is often high-dimensional and non-linear, and the mapping from latent codes to images is many-to-one. In this survey, we provide a comprehensive overview of GAN inversion methods, categorizing them into optimization-based, encoder-based, and hybrid approaches. We also discuss the applications of GAN inversion, including image editing, image restoration, and image generation. We compare the different approaches on several benchmarks and discuss their strengths and weaknesses. We also identify open problems and future directions in GAN inversion research.",
+    "tags": [
+      "GAN-inversion",
+      "survey",
+      "image-editing",
+      "latent-space"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-02T18:21:28.000Z"
+  },
+  {
+    "id": "radford-2021-learning-transferable-visual-models",
+    "type": "conference-paper",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "authors": [
+      "Alec Radford",
+      "Jong Wook Kim",
+      "Chris Hallacy",
+      "Aditya Ramesh",
+      "Gabriel Goh",
+      "Sandhini Agarwal",
+      "Girish Sastry",
+      "Amanda Askell",
+      "Pamela Mishkin",
+      "Jack Clark",
+      "Gretchen Krueger",
+      "Ilya Sutskever"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "139",
+    "issue": "",
+    "pages": "8748--8763",
+    "identifier": "arXiv:2103.00020",
+    "url": "https://arxiv.org/abs/2103.00020",
+    "abstract": "State-of-the-art computer vision systems are trained to predict a fixed set of predetermined object categories. This restricted form of supervision limits their generality and usability since additional labeled data is needed to specify any other visual concept. Learning directly from raw text about images is a promising alternative which leverages a much broader source of supervision. We demonstrate that the simple pre-training task of predicting which caption goes with which image is an efficient and scalable way to learn SOTA image representations from scratch on a dataset of 400 million (image, text) pairs collected from the internet. After pre-training, natural language is used to reference learned visual concepts (or describe new ones) enabling zero-shot transfer of the model to downstream tasks.",
+    "tags": [
+      "CLIP",
+      "contrastive-learning",
+      "vision-language",
+      "zero-shot",
+      "multimodal"
+    ],
+    "collections": [
+      "Diffusion & Generative Models",
+      "Multimodal Learning"
+    ],
+    "dateAdded": "2025-06-13T18:21:28.000Z"
+  },
+  {
+    "id": "dhariwal-2021-diffusion-models-beat-gans-v2",
+    "type": "conference-paper",
+    "title": "Diffusion Models Beat GANs on Image Classification",
+    "authors": [
+      "Prafulla Dhariwal",
+      "Alex Nichol"
+    ],
+    "year": 2021,
+    "venue": "NeurIPS Workshop",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2302.02348",
+    "url": "https://arxiv.org/abs/2302.02348",
+    "abstract": "We show that diffusion models can be used for image classification, achieving competitive results with state-of-the-art classifiers. We use a pretrained diffusion model to extract features from images, and then train a linear classifier on top of these features. We show that the features extracted by diffusion models are highly discriminative, and that they can be used for a variety of classification tasks. We also show that diffusion models can be used for few-shot classification, by using the diffusion process to generate additional training data. Our results suggest that diffusion models are a promising approach for image classification, and that they may offer advantages over traditional classifiers in certain settings.",
+    "tags": [
+      "diffusion",
+      "image-classification",
+      "representation-learning",
+      "CLIP"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-07T18:21:28.000Z"
+  },
+  {
+    "id": "kingma-2014-autoencoding-variational-bayes",
+    "type": "conference-paper",
+    "title": "Auto-Encoding Variational Bayes",
+    "authors": [
+      "Diederik P. Kingma",
+      "Max Welling"
+    ],
+    "year": 2014,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1312.6114",
+    "url": "https://arxiv.org/abs/1312.6114",
+    "abstract": "How can we perform efficient inference and learning in directed probabilistic models, in the presence of continuous latent variables with intractable posterior distributions, and large datasets? We introduce a stochastic variational inference and learning algorithm that scales to large datasets and, under some mild differentiability conditions, even works in the intractable case. Our contributions are two-fold. First, we show that a reparameterization of the variational lower bound yields a lower bound estimator that can be straightforwardly optimized using standard stochastic gradient methods. Second, we show that for i.i.d. datasets with continuous latent variables per datapoint, posterior inference can be made especially efficient by fitting an approximate inference model (also called a recognition model) to the intractable posterior using the proposed lower bound estimator. We demonstrate the approach on a variety of generative models, including deep exponential family models and deep variational autoencoders.",
+    "tags": [
+      "VAE",
+      "variational-autoencoder",
+      "variational-inference",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-12-17T18:21:28.000Z"
+  },
+  {
+    "id": "rezende-2015-variational-inference-with-normalizing",
+    "type": "conference-paper",
+    "title": "Variational Inference with Normalizing Flows",
+    "authors": [
+      "Danilo Jimenez Rezende",
+      "Shakir Mohamed"
+    ],
+    "year": 2015,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "37",
+    "issue": "",
+    "pages": "1530--1538",
+    "identifier": "arXiv:1505.05770",
+    "url": "https://arxiv.org/abs/1505.05770",
+    "abstract": "The choice of approximate posterior distribution is one of the core problems in variational inference. In this work, we develop a new approach to variational inference that uses normalizing flows to define a flexible family of approximate posterior distributions. Normalizing flows are a sequence of invertible transformations that can be used to transform a simple base distribution into a complex distribution. We show that normalizing flows can be used to define arbitrarily complex approximate posterior distributions, and that they can be trained efficiently using stochastic gradient descent. We demonstrate the approach on a variety of tasks, including density estimation, generative modeling, and variational autoencoders. We show that normalizing flows achieve competitive results with state-of-the-art methods, while being more flexible and easier to train.",
+    "tags": [
+      "normalizing-flows",
+      "variational-inference",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-01T18:21:28.000Z"
+  },
+  {
+    "id": "dinh-2017-density-estimation-using-real",
+    "type": "conference-paper",
+    "title": "Density Estimation using Real NVP",
+    "authors": [
+      "Laurent Dinh",
+      "Jascha Sohl-Dickstein",
+      "Samy Bengio"
+    ],
+    "year": 2017,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1605.08803",
+    "url": "https://arxiv.org/abs/1605.08803",
+    "abstract": "Unsupervised learning of probabilistic models is a central yet challenging problem in machine learning. Specifically, designing models with tractable learning, sampling, inference and evaluation is crucial in solving that task. We extend the space of such models using real-valued non-volume preserving (real NVP) transformations, a set of powerful invertible and learnable transformations, resulting in an unsupervised learning algorithm with exact log-likelihood computation, exact sampling, exact inference of observed variables, and an interpretable latent space. We demonstrate its ability to model natural images on four datasets through sampling, log-likelihood evaluation, and latent variable manipulations.",
+    "tags": [
+      "RealNVP",
+      "normalizing-flows",
+      "density-estimation",
+      "generative-models"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-12-02T18:21:28.000Z"
+  },
+  {
+    "id": "kingma-2018-glow-generative-flow-with",
+    "type": "conference-paper",
+    "title": "Glow: Generative Flow with Invertible 1x1 Convolutions",
+    "authors": [
+      "Diederik P. Kingma",
+      "Prafulla Dhariwal"
+    ],
+    "year": 2018,
+    "venue": "NeurIPS",
+    "volume": "31",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1807.03039",
+    "url": "https://arxiv.org/abs/1807.03039",
+    "abstract": "Flow-based generative models (Dinh et al., 2014) are conceptually attractive due to tractability of the exact log-likelihood, tractability of exact latent-variable inference, and parallelizability of both training and synthesis. In this paper we propose Glow, a simple type of generative flow using an invertible 1x1 convolution. Using our method we demonstrate a significant improvement in log-likelihood on standard benchmarks. Perhaps most strikingly, we demonstrate that a generative model optimized towards the plain log-likelihood objective is capable of efficient realistic-looking synthesis and manipulation of large images. The code for this paper is available at https://github.com/openai/glow.",
+    "tags": [
+      "Glow",
+      "normalizing-flows",
+      "invertible",
+      "image-generation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-16T18:23:12.000Z"
+  },
+  {
+    "id": "nichol-2021-improved-denoising-diffusion-probabilistic-v2",
+    "type": "conference-paper",
+    "title": "Improved Denoising Diffusion Probabilistic Models",
+    "authors": [
+      "Alex Nichol",
+      "Prafulla Dhariwal"
+    ],
+    "year": 2021,
+    "venue": "ICML",
+    "volume": "",
+    "issue": "",
+    "pages": "8162--8171",
+    "identifier": "arXiv:2102.09672",
+    "url": "https://arxiv.org/abs/2102.09672",
+    "abstract": "We present several improvements to diffusion probabilistic models. We use a learned variance parameter in the reverse process, and find that this improves both log-likelihood and sample quality. We also investigate different parameterizations of the diffusion process, showing that a cosine noise schedule improves sample quality for high-resolution image generation. We further analyze the training process and show that better optimization of the training objective leads to better results. Our best model achieves state-of-the-art FID scores on unconditional CIFAR-10 and ImageNet 64x64, and competitive results on ImageNet 128x128.",
+    "tags": [
+      "improved-DDPM",
+      "cosine-schedule",
+      "learned-variance",
+      "diffusion"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-02-04T18:23:12.000Z"
+  },
+  {
+    "id": "hyvärinen-2005-estimation-of-nonnormalized-statistical",
+    "type": "journal-article",
+    "title": "Estimation of Non-Normalized Statistical Models by Score Matching",
+    "authors": [
+      "Aapo Hyvärinen"
+    ],
+    "year": 2005,
+    "venue": "Journal of Machine Learning Research",
+    "volume": "6",
+    "issue": "",
+    "pages": "695--709",
+    "identifier": "JMLR:2005",
+    "url": "https://www.jmlr.org/papers/v6/hyvarinen05a.html",
+    "abstract": "Many statistical models are only defined up to a normalization constant. This makes parameter estimation difficult since the normalization constant is often computationally expensive to evaluate. We propose a new parameter estimation method for such models, which does not require the computation of the normalization constant. The method is based on minimizing the expected squared distance between the gradient of the log-density (the score function) and the gradient of the log-density of the data. We show that this objective function can be estimated consistently from data, and that it leads to a computationally efficient estimation algorithm. We apply the method to several statistical models, including Markov random fields and independent component analysis, and show that it achieves competitive results with maximum likelihood estimation.",
+    "tags": [
+      "score-matching",
+      "non-normalized-models",
+      "parameter-estimation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-03-10T18:23:12.000Z"
+  },
+  {
+    "id": "song-2019-sliced-score-matching-a",
+    "type": "preprint",
+    "title": "Sliced Score Matching: A Scalable Approach to Density and Score Estimation",
+    "authors": [
+      "Yang Song",
+      "Sahaj Garg",
+      "Jiaxin Shi",
+      "Stefano Ermon"
+    ],
+    "year": 2019,
+    "venue": "Uncertainty in Artificial Intelligence (UAI)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1905.07088",
+    "url": "https://arxiv.org/abs/1905.07088",
+    "abstract": "Score matching (SM) and its variants are powerful methods for density estimation and score estimation, but their computational cost scales quadratically with the data dimension. We propose Sliced Score Matching (SSM), a scalable method for density and score estimation that uses random projections to reduce the dimensionality of the problem. SSM has a computational cost that scales linearly with the data dimension, making it suitable for high-dimensional problems. We show that SSM is a consistent estimator of the score function, and that it achieves competitive results with SM on several benchmarks. We also show that SSM can be used for training energy-based models and score-based generative models, and that it scales to high-dimensional image datasets.",
+    "tags": [
+      "sliced-score-matching",
+      "scalable",
+      "density-estimation",
+      "score-estimation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-08-29T18:23:12.000Z"
+  },
+  {
+    "id": "vahdat-2021-scorebased-generative-modeling-in",
+    "type": "conference-paper",
+    "title": "Score-based Generative Modeling in Latent Space",
+    "authors": [
+      "Arash Vahdat",
+      "Karsten Kreis",
+      "Jan Kautz"
+    ],
+    "year": 2021,
+    "venue": "NeurIPS",
+    "volume": "34",
+    "issue": "",
+    "pages": "11287--11302",
+    "identifier": "arXiv:2106.05931",
+    "url": "https://arxiv.org/abs/2106.05931",
+    "abstract": "Score-based generative models have demonstrated unprecedented results in density estimation and sample quality. However, the training and sampling of these models can be computationally expensive, especially for high-dimensional data. We propose Latent Score-based Generative Models (LSGM), a new class of score-based generative models that operates in a low-dimensional latent space. LSGM uses a variational autoencoder to map data to a low-dimensional latent space, and then trains a score-based model in the latent space. This significantly reduces the computational cost of both training and sampling. We show that LSGM achieves competitive results with score-based models that operate in the data space, while being significantly faster. We also show that LSGM can be used for a variety of downstream tasks, including image generation, interpolation, and manipulation.",
+    "tags": [
+      "LSGM",
+      "latent-score",
+      "VAE",
+      "efficient-sampling"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-14T18:23:12.000Z"
+  },
+  {
+    "id": "bortoli-2021-diffusion-schrödinger-bridge-with",
+    "type": "conference-paper",
+    "title": "Diffusion Schrödinger Bridge with Applications to Score-Based Generative Modeling",
+    "authors": [
+      "Valentin De Bortoli",
+      "James Thornton",
+      "Jeremy Heng",
+      "Arnaud Doucet"
+    ],
+    "year": 2021,
+    "venue": "NeurIPS",
+    "volume": "34",
+    "issue": "",
+    "pages": "17695--17709",
+    "identifier": "arXiv:2106.01357",
+    "url": "https://arxiv.org/abs/2106.01357",
+    "abstract": "The Schrödinger bridge problem (SBP) is a classic problem in stochastic control that seeks to find a stochastic process that interpolates between two given distributions. In this paper, we show that the SBP has deep connections to score-based generative models, and that solving the SBP can be used to improve the training and sampling of these models. We propose a new algorithm for solving the SBP called Iterative Proportional Fitting (IPF), which iteratively refines the forward and backward processes until convergence. We show that IPF can be used to train score-based generative models that achieve competitive results with state-of-the-art methods. We also show that the SBP provides a principled way to design diffusion processes for score-based models, and that it can be used to improve the sample quality and sampling speed of these models.",
+    "tags": [
+      "Schrodinger-bridge",
+      "diffusion",
+      "score-based",
+      "IPF"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-05-07T18:23:12.000Z"
+  },
+  {
+    "id": "sohl-dickstein-2015-deep-unsupervised-learning-using",
+    "type": "conference-paper",
+    "title": "Deep Unsupervised Learning using Nonequilibrium Thermodynamics",
+    "authors": [
+      "Jascha Sohl-Dickstein",
+      "Eric Weiss",
+      "Niru Maheswaranathan",
+      "Surya Ganguli"
+    ],
+    "year": 2015,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "37",
+    "issue": "",
+    "pages": "2256--2265",
+    "identifier": "arXiv:1503.03585",
+    "url": "https://arxiv.org/abs/1503.03585",
+    "abstract": "A central problem in machine learning involves modeling complex data-sets using highly flexible families of probability distributions in which learning, sampling, inference, and evaluation are still analytically or computationally tractable. Here, we develop an approach that simultaneously achieves both flexibility and tractability. The essential idea, inspired by non-equilibrium statistical physics, is to systematically and slowly destroy structure in a data distribution through an iterative forward diffusion process. We then learn a reverse diffusion process that restores structure in data, yielding a highly flexible and tractable generative model of the data. This approach allows us to rapidly learn, sample, and evaluate probabilities in deep generative models with thousands of layers or time steps, as well as to compute conditional and posterior probabilities under the learned model.",
+    "tags": [
+      "nonequilibrium-thermodynamics",
+      "diffusion",
+      "generative-modeling",
+      "foundational"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-27T18:23:12.000Z"
+  },
+  {
+    "id": "park-2019-semantic-image-synthesis-with",
+    "type": "conference-paper",
+    "title": "Semantic Image Synthesis with Spatially-Adaptive Normalization",
+    "authors": [
+      "Taesung Park",
+      "Ming-Yu Liu",
+      "Ting-Chun Wang",
+      "Jun-Yan Zhu"
+    ],
+    "year": 2019,
+    "venue": "CVPR",
+    "volume": "",
+    "issue": "",
+    "pages": "2337--2346",
+    "identifier": "arXiv:1903.07291",
+    "url": "https://arxiv.org/abs/1903.07291",
+    "abstract": "We propose spatially-adaptive normalization, a simple but effective layer for synthesizing photorealistic images given an input semantic layout. Previous methods directly feed the semantic layout as input to the network, which is then processed through stacks of convolution, normalization, and nonlinearity layers. We show that this is suboptimal because the normalization layers tend to wash away semantic information. To address this issue, we propose using the input layout for modulating the activations in normalization layers through a spatially-adaptive, learned transformation. Experiments on several challenging datasets demonstrate that spatially-adaptive normalization leads to visually compelling results for a diverse range of scenes, including outdoor landscapes, interiors, and street scenes.",
+    "tags": [
+      "SPADE",
+      "semantic-synthesis",
+      "spatially-adaptive",
+      "image-synthesis"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-06T18:23:12.000Z"
+  },
+  {
+    "id": "wang-2018-highresolution-image-synthesis-and",
+    "type": "conference-paper",
+    "title": "High-Resolution Image Synthesis and Semantic Manipulation with Conditional GANs",
+    "authors": [
+      "Ting-Chun Wang",
+      "Ming-Yu Liu",
+      "Jun-Yan Zhu",
+      "Andrew Tao",
+      "Jan Kautz",
+      "Bryan Catanzaro"
+    ],
+    "year": 2018,
+    "venue": "CVPR",
+    "volume": "",
+    "issue": "",
+    "pages": "8798--8807",
+    "identifier": "arXiv:1711.11585",
+    "url": "https://arxiv.org/abs/1711.11585",
+    "abstract": "We present a method for synthesizing high-resolution photo-realistic images from semantic label maps using conditional generative adversarial networks (conditional GANs). Conditional GANs have enabled a variety of applications, but the results are often limited to low-resolution and still far from realistic. In this work, we generate 2048x1024 visually appealing results with a novel adversarial loss, as well as new multi-scale generator and discriminator architectures. Furthermore, we extend our framework to the interactive visual manipulation of both created photographic images and hand-drawn sketches. We propose a instance-wise feature embedding scheme, as well as a method for generating diverse results given the same input. Finally, we apply our approach to the photo-realistic image synthesis of street scenes, as well as the semantic editing of natural scenes.",
+    "tags": [
+      "pix2pixHD",
+      "high-resolution",
+      "conditional-GAN",
+      "semantic-manipulation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-11-17T18:23:12.000Z"
+  },
+  {
+    "id": "shaham-2019-singan-learning-a-generative",
+    "type": "preprint",
+    "title": "SinGAN: Learning a Generative Model from a Single Natural Image",
+    "authors": [
+      "Tamar Rott Shaham",
+      "Tali Dekel",
+      "Tomer Michaeli"
+    ],
+    "year": 2019,
+    "venue": "ICCV",
+    "volume": "",
+    "issue": "",
+    "pages": "4570--4580",
+    "identifier": "arXiv:1905.01164",
+    "url": "https://arxiv.org/abs/1905.01164",
+    "abstract": "We introduce SinGAN, an unconditional generative model that can be learned from just a single natural image. Our model, trained using internal statistics of a single image, learns to generate diverse samples that capture the internal distribution of patches within the image. SinGAN uses a pyramid of fully convolutional GANs, each responsible for capturing the distribution of patches at a different scale. This allows SinGAN to generate new realistic images with arbitrary size and aspect ratio, that preserve the original patch distribution while exhibiting new object configurations and structures. SinGAN is widely applicable to a multitude of image manipulation tasks, including image harmonization, editing, super-resolution, and animation. In all these tasks, SinGAN produces high-quality results that outperform prior work, despite being trained on a single image.",
+    "tags": [
+      "SinGAN",
+      "single-image",
+      "internal-statistics",
+      "image-manipulation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-14T18:23:12.000Z"
+  },
+  {
+    "id": "ledig-2017-photorealistic-single-image-superresolution",
+    "type": "conference-paper",
+    "title": "Photo-Realistic Single Image Super-Resolution Using a Generative Adversarial Network",
+    "authors": [
+      "Christian Ledig",
+      "Lucas Theis",
+      "Ferenc Huszár",
+      "Jose Caballero",
+      "Andrew Cunningham",
+      "Alejandro Acosta",
+      "Andrew Aitken",
+      "Alykhan Tejani",
+      "Johannes Totz",
+      "Zehan Wang",
+      "Wenzhe Shi"
+    ],
+    "year": 2017,
+    "venue": "CVPR",
+    "volume": "",
+    "issue": "",
+    "pages": "4681--4690",
+    "identifier": "arXiv:1609.04802",
+    "url": "https://arxiv.org/abs/1609.04802",
+    "abstract": "Despite the breakthroughs in accuracy and speed of single image super-resolution using faster and deeper convolutional neural networks, one central problem remains largely unsolved: how do we recover the finer texture details when we super-resolve at large upscaling factors? The behavior of optimization-based super-resolution methods is principally driven by the choice of the objective function. Recent work has largely focused on minimizing the mean squared reconstruction error. The resulting estimates have high peak signal-to-noise ratios, but they are often lacking high-frequency details and are perceptually unsatisfying in the sense that they fail to match the fidelity expected at the higher resolution. In this paper, we present SRGAN, a generative adversarial network (GAN) for image super-resolution (SR). To our knowledge, it is the first framework capable of inferring photo-realistic natural images for 4x upscaling factors. To achieve this, we propose a perceptual loss function which consists of an adversarial loss and a content loss.",
+    "tags": [
+      "SRGAN",
+      "super-resolution",
+      "perceptual-loss",
+      "GAN"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-11-01T18:23:12.000Z"
+  },
+  {
+    "id": "wang-2018-esrgan-enhanced-superresolution-generative",
+    "type": "conference-paper",
+    "title": "ESRGAN: Enhanced Super-Resolution Generative Adversarial Networks",
+    "authors": [
+      "Xintao Wang",
+      "Ke Yu",
+      "Shixiang Wu",
+      "Jinjin Gu",
+      "Yihao Liu",
+      "Chao Dong",
+      "Yu Qiao",
+      "Chen Change Loy"
+    ],
+    "year": 2018,
+    "venue": "ECCV",
+    "volume": "",
+    "issue": "",
+    "pages": "0--0",
+    "identifier": "arXiv:1809.00219",
+    "url": "https://arxiv.org/abs/1809.00219",
+    "abstract": "The Super-Resolution Generative Adversarial Network (SRGAN) is a seminal work that is capable of generating realistic textures during single image super-resolution. However, the hallucinated details in the super-resolved images usually appear with unpleasant artifacts. To further enhance the visual quality, we thoroughly study three key components of SRGAN - network architecture, adversarial loss and perceptual loss, and improve each of them to derive an Enhanced SRGAN (ESRGAN). In particular, we introduce the Residual-in-Residual Dense Block (RRDB) without batch normalization as the basic network building unit. Moreover, we borrow the idea from relativistic GAN to let the discriminator predict relative realness instead of the absolute value. Finally, we improve the perceptual loss by using the features before activation, which could provide stronger supervision for brightness consistency and texture recovery. Benefiting from these improvements, the proposed ESRGAN achieves consistently better visual quality with more realistic and natural textures than SRGAN and won the first place in the PIRM2018-SR Challenge.",
+    "tags": [
+      "ESRGAN",
+      "super-resolution",
+      "RRDB",
+      "perceptual-loss"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-08-13T18:23:12.000Z"
+  },
+  {
+    "id": "kim-2020-ugatit-unsupervised-generative-attentional",
+    "type": "conference-paper",
+    "title": "U-GAT-IT: Unsupervised Generative Attentional Networks with Adaptive Layer-Instance Normalization for Image-to-Image Translation",
+    "authors": [
+      "Junho Kim",
+      "Minjae Kim",
+      "Hyeonwoo Kang",
+      "Kwanghee Lee"
+    ],
+    "year": 2020,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1907.10830",
+    "url": "https://arxiv.org/abs/1907.10830",
+    "abstract": "We propose a novel method for unsupervised image-to-image translation, which incorporates a new attention module and a new learnable normalization function in an end-to-end manner. The attention module guides our model to focus on more important regions distinguishing between source and target domains based on the attention map obtained by the auxiliary classifier. Unlike previous attention-based methods which cannot handle the geometric changes between domains, our model can translate both images requiring holistic changes and images requiring large shape changes. Our model also outperforms the previous state-of-the-art models in terms of visual quality and translation accuracy. We further propose a new normalization function called Adaptive Layer-Instance Normalization (AdaLIN), which adaptively selects the normalization method based on the content and style of the input image.",
+    "tags": [
+      "U-GAT-IT",
+      "image-to-image",
+      "attention",
+      "unsupervised-translation"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-05T18:23:12.000Z"
+  },
+  {
+    "id": "gatys-2016-image-style-transfer-using",
+    "type": "conference-paper",
+    "title": "Image Style Transfer Using Convolutional Neural Networks",
+    "authors": [
+      "Leon A. Gatys",
+      "Alexander S. Ecker",
+      "Matthias Bethge"
+    ],
+    "year": 2016,
+    "venue": "CVPR",
+    "volume": "",
+    "issue": "",
+    "pages": "2414--2423",
+    "identifier": "CVPR:2016:Gatys",
+    "url": "https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/Gatys_Image_Style_Transfer_CVPR_2016_paper.html",
+    "abstract": "Rendering the semantic content of an image in different styles is a difficult image processing task. Arguably, a major limiting factor for previous approaches has been the lack of image representations that explicitly represent semantic information and, thus, allow to separate image content from style. Here we use image representations derived from Convolutional Neural Networks optimised for object recognition, which make high level image information explicit. We introduce A Neural Algorithm of Artistic Style that can separate and recombine the image content and style of natural images. The algorithm allows us to produce new images of high perceptual quality that combine the content of an arbitrary photograph with the appearance of numerous well-known artworks. Our results provide new insights into the deep image representations learned by Convolutional Neural Networks and demonstrate their potential for high level image synthesis and manipulation.",
+    "tags": [
+      "neural-style-transfer",
+      "CNN",
+      "artistic-style",
+      "image-synthesis"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-01-17T18:23:12.000Z"
+  },
+  {
+    "id": "huang-2017-arbitrary-style-transfer-in",
+    "type": "preprint",
+    "title": "Arbitrary Style Transfer in Real-time with Adaptive Instance Normalization",
+    "authors": [
+      "Xun Huang",
+      "Serge Belongie"
+    ],
+    "year": 2017,
+    "venue": "ICCV",
+    "volume": "",
+    "issue": "",
+    "pages": "1501--1510",
+    "identifier": "arXiv:1703.06868",
+    "url": "https://arxiv.org/abs/1703.06868",
+    "abstract": "Gatys et al. recently introduced a neural algorithm that renders a content image in the style of another image, achieving so-called style transfer. However, their framework requires a slow iterative optimization process, which limits its practical application. Fast approximations with feed-forward neural networks have been proposed to speed up neural style transfer. Unfortunately, the speed improvement comes at a cost: the network is usually tied to a fixed set of styles and cannot adapt to arbitrary new styles. In this paper, we present a simple yet effective approach that for the first time enables arbitrary style transfer in real-time. Our approach is based on Adaptive Instance Normalization (AdaIN), a simple extension of instance normalization that aligns the mean and variance of the content features with those of the style features. AdaIN allows our network to transfer arbitrary styles in a single forward pass, while achieving comparable quality to the optimization-based approach.",
+    "tags": [
+      "AdaIN",
+      "style-transfer",
+      "real-time",
+      "instance-normalization"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2026-04-02T18:23:12.000Z"
+  },
+  {
+    "id": "liu-2021-towards-faster-and-stabilized",
+    "type": "conference-paper",
+    "title": "Towards Faster and Stabilized GAN Training for High-fidelity Few-shot Synthesis",
+    "authors": [
+      "Bingchen Liu",
+      "Yizhe Zhu",
+      "Kunpeng Song",
+      "Ahmed Elgammal"
+    ],
+    "year": 2021,
+    "venue": "ICLR",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2101.04775",
+    "url": "https://arxiv.org/abs/2101.04775",
+    "abstract": "Training Generative Adversarial Networks (GANs) with limited data (few-shot synthesis) is a challenging task. Existing approaches often suffer from training instability and mode collapse, especially when training on datasets with only a few hundred images. In this paper, we propose FastGAN, a method for faster and more stable GAN training on limited data. FastGAN uses a skip-layer excitation module and a self-supervised discriminator to improve training stability and sample quality. We show that FastGAN can generate high-fidelity images from datasets with as few as 100 images, and that it outperforms prior work on several few-shot synthesis benchmarks. We also show that FastGAN is significantly faster to train than prior work, achieving comparable results in a fraction of the training time.",
+    "tags": [
+      "FastGAN",
+      "few-shot",
+      "training-stability",
+      "high-fidelity"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-06-20T18:23:12.000Z"
+  },
+  {
+    "id": "sauer-2022-projected-gans-converge-faster",
+    "type": "conference-paper",
+    "title": "Projected GANs Converge Faster",
+    "authors": [
+      "Axel Sauer",
+      "Kashyap Chitta",
+      "Jens Müller",
+      "Andreas Geiger"
+    ],
+    "year": 2022,
+    "venue": "NeurIPS",
+    "volume": "35",
+    "issue": "",
+    "pages": "17480--17492",
+    "identifier": "arXiv:2111.01007",
+    "url": "https://arxiv.org/abs/2111.01007",
+    "abstract": "Generative Adversarial Networks (GANs) have achieved remarkable results in image synthesis, but training them can be slow and unstable. We present Projected GANs, a method for faster and more stable GAN training. Projected GANs work by projecting the generated and real images into a lower-dimensional feature space before feeding them to the discriminator. This projection is learned during training, and it helps the discriminator focus on the most important features for distinguishing real from fake images. We show that Projected GANs converge significantly faster than standard GANs, and that they achieve comparable or better sample quality. We also show that Projected GANs are more stable to train, and that they can be used with a variety of GAN architectures.",
+    "tags": [
+      "Projected-GAN",
+      "fast-convergence",
+      "training-stability"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-07-25T18:23:12.000Z"
+  },
+  {
+    "id": "sauer-2022-styleganxl-scaling-stylegan-to",
+    "type": "conference-paper",
+    "title": "StyleGAN-XL: Scaling StyleGAN to Large Diverse Datasets",
+    "authors": [
+      "Axel Sauer",
+      "Katja Schwarz",
+      "Andreas Geiger"
+    ],
+    "year": 2022,
+    "venue": "SIGGRAPH",
+    "volume": "",
+    "issue": "",
+    "pages": "1--11",
+    "identifier": "arXiv:2202.00273",
+    "url": "https://arxiv.org/abs/2202.00273",
+    "abstract": "Even though recent generative models have shown remarkable results on large-scale datasets, training on such datasets is challenging due to the computational cost and the need for careful hyperparameter tuning. We present StyleGAN-XL, a method for scaling StyleGAN to large, diverse datasets. StyleGAN-XL uses a combination of techniques to improve training efficiency and stability, including a new discriminator architecture, a new training objective, and a new data augmentation strategy. We show that StyleGAN-XL can be trained on ImageNet at 256x256 resolution in a matter of days on a single GPU, achieving state-of-the-art results. We also show that StyleGAN-XL scales well to larger datasets and higher resolutions, and that it can be used to generate high-quality images from a wide variety of domains.",
+    "tags": [
+      "StyleGAN-XL",
+      "scaling",
+      "large-datasets",
+      "ImageNet"
+    ],
+    "collections": [
+      "Diffusion & Generative Models"
+    ],
+    "dateAdded": "2025-09-13T18:23:12.000Z"
+  }
+]

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
@@ -39,6 +39,7 @@ import { exportiereVault } from "../services/VaultExport";
 import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { addTodo } from "../../../learning/schule/services/SchuleService";
+import { addFlashcard } from "../../../learning/flashcards/services/FlashcardsService";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
 import { WissenWerkzeuge } from "./WissenWerkzeuge";
 import { WissenTabelle, WissenKanban } from "./WissenAnsichten";
@@ -150,7 +151,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <h1 style={{ margin: 0 }}>🧠 Wissen</h1>
         <div style={{ display: "flex", gap: 8 }}>
@@ -184,7 +185,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           >
             ⬇️ Obsidian
           </button>
-          <button onClick={neu} style={{ background: "var(--accent-c)", color: "#fff" }}>＋ Notiz</button>
+          <button onClick={neu} style={{ background: "#8f2d38", color: "#fff" }}>＋ Notiz</button>
         </div>
       </div>
 
@@ -261,7 +262,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
             <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
-            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            <input placeholder="🔍 Suchen…" aria-label="Notizen durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
               aria-label="Notizen sortieren" data-e2e="sort-modus"
@@ -285,6 +286,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <div
                 key={n.id}
                 onClick={() => { setAktivId(n.id); setBearbeiten(false); }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAktivId(n.id); setBearbeiten(false); } }}
+                aria-label={`Notiz ${n.titel} öffnen`}
+                aria-current={aktivId === n.id ? "true" : undefined}
                 style={{
                   padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
                   background: aktivId === n.id ? "var(--panel-2)" : "transparent",
@@ -313,7 +319,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 <div style={{ color: "var(--muted-c)", fontSize: 12.5, margin: "6px 0 10px" }}>
                   {suche ? `Kein Treffer für „${suche}"` : "Hier ist noch nichts."}
                 </div>
-                <button onClick={neu} style={{ fontSize: 12.5, background: "var(--accent-c)", color: "#fff" }}>＋ Notiz anlegen</button>
+                <button onClick={neu} style={{ fontSize: 12.5, background: "#8f2d38", color: "#fff" }}>＋ Notiz anlegen</button>
               </div>
             )}
           </div>
@@ -430,6 +436,26 @@ function NotizEditor({ onNavigate,
   const dailyMatch = notiz.titel.match(/^Daily (\d{4})-(\d{2})-(\d{2})$/);
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
   const [, updateDb] = useDB();
+  // ⌨️ Entprellter Inhalt: pro Tastendruck die GANZE DB zu serialisieren (update →
+  // save → JSON.stringify + localStorage) macht Tippen bei großen Beständen zäh.
+  // Der Text lebt deshalb kurz lokal und wird 800 ms nach dem letzten Tastendruck
+  // (bzw. bei Notiz-Wechsel/Unmount, via Effect-Cleanup) committed.
+  const [entwurfInhalt, setEntwurfInhalt] = useState<string | null>(null);
+  const commitRef = useRef<{ t: ReturnType<typeof setTimeout> | null; flush: (() => void) | null }>({ t: null, flush: null });
+  const planeInhaltCommit = (v: string) => {
+    setEntwurfInhalt(v);
+    const c = commitRef.current;
+    if (c.t) clearTimeout(c.t);
+    c.flush = () => { c.flush = null; onUpdate({ inhalt: v }); setEntwurfInhalt(null); };
+    c.t = setTimeout(() => { c.t = null; c.flush?.(); }, 800);
+  };
+  useEffect(() => () => {
+    // Cleanup läuft bei Notiz-Wechsel/Unmount mit dem ALTEN flush-Closure —
+    // der offene Entwurf landet garantiert noch in der richtigen Notiz.
+    const c = commitRef.current;
+    if (c.t) { clearTimeout(c.t); c.t = null; }
+    c.flush?.();
+  }, [notiz.id]);
   // 500er #221: Vollbild-Lesemodus
   const [lesemodus, setLesemodus] = useState(false);
 
@@ -489,8 +515,8 @@ function NotizEditor({ onNavigate,
             )}
           </h2>
         )}
-        <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
-        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
+        <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit" title="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
+        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }} aria-label="Ordner">
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
         {notiz.ordner === "inbox" && !notiz.vorlage && (
@@ -506,16 +532,11 @@ function NotizEditor({ onNavigate,
         )}
         {/* 500er #219: einzelne Notiz als .md herunterladen */}
         <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen">⬇️ .md</button>
+          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen" data-e2e="notiz-md-export">⬇️ .md</button>
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
-        {/* 500er #219: einzelne Notiz als .md mit Frontmatter */}
-        {!notiz.vorlage && (
-          <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-            aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
-        )}
-        <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
+        <button onClick={onArchiv} aria-label="Löschen" title="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
       {lesemodus && <LeseModus notiz={notiz} onClose={() => setLesemodus(false)} onWikilink={onWikilink} />}
@@ -546,16 +567,26 @@ function NotizEditor({ onNavigate,
           </div>
           {/* 500er #203: Textarea mit [[Wikilink]]-Autocomplete (nach Vernetzungsrang) */}
           <NotizTextarea
-            value={notiz.inhalt}
-            onChange={(v) => onUpdate({ inhalt: v })}
+            value={entwurfInhalt ?? notiz.inhalt}
+            onChange={planeInhaltCommit}
+            /* 🃏 500er #183: Markierung → Lernkarte. „Begriff: Erklärung" wird
+             * gesplittet, sonst Vorderseite = Auswahl, Rückseite = Quell-Notiz. */
+            onAuswahlKarte={(text) => {
+              const m = text.match(/^([^:\n]{2,80}):\s*(.{2,})$/s);
+              const front = m ? m[1].trim() : text.slice(0, 160);
+              const back = m ? m[2].trim().slice(0, 400) : `Aus Notiz „${notiz.titel}" — Rückseite ergänzen`;
+              updateDb(addFlashcard(front, back, "", ["notiz"]));
+              showToast("🃏 Lernkarte angelegt (Fach: keins — in der Kartenwerkstatt zuordnen).");
+            }}
             titelVorschlaege={titelVorschlaege.filter((t) => t !== notiz.titel)}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />
           {/* neu #9: Live-Wortzähler im Bearbeiten-Modus */}
           {(() => {
-            const worte = (notiz.inhalt.match(/\S+/g) ?? []).length;
-            const zeichen = notiz.inhalt.length;
+            const live = entwurfInhalt ?? notiz.inhalt;
+            const worte = (live.match(/\S+/g) ?? []).length;
+            const zeichen = live.length;
             return (
               <div data-e2e="live-zaehler" style={{ fontSize: 11, color: "var(--muted-c)", textAlign: "right", marginTop: 4 }}>
                 {worte} Wörter · {zeichen} Zeichen · Tab rückt ein · ⌨️ [[ + ` paaren automatisch
@@ -712,9 +743,9 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }} data-e2e="suchen-ersetzen">
         <span style={{ fontSize: 11, opacity: 0.55 }}>↔</span>
         <input placeholder="Suchen…" value={seSuchen} onChange={(e) => setSeSuchen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
+          aria-label="In der Notiz suchen" style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
         <input placeholder="Ersetzen durch…" value={seErsetzen} onChange={(e) => setSeErsetzen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
+          aria-label="Ersetzen durch" style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
         <button type="button" onClick={ersetzeAlle} disabled={!seTreffer}
           style={{ fontSize: 11.5, padding: "3px 8px" }} data-e2e="se-los">
           Ersetzen{seSuchen ? ` (${seTreffer})` : ""}

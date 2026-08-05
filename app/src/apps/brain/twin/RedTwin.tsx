@@ -11,7 +11,7 @@ import { sanitizeHtml } from "../../../utils/sanitize";
  * wo Risiken liegen. Alles lokal aus deinen Daten abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#f08b95";
 
 export function RedTwin({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -101,7 +101,7 @@ export function RedTwin({ showToast, onNavigate }: {
 
           {/* Risiken */}
           {t.risiken.length > 0 && (
-            <div className="wow-card" style={{ padding: 14, borderLeft: "3px solid #f472b6" }}>
+            <div className="wow-card" style={{ padding: 14, borderLeft: "3px solid #e0404d" }}>
               <div style={{ fontWeight: 700 }}>⚠️ Frühwarnung</div>
               <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 10 }}>was dein Zwilling bemerkt</div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, opacity: 0.85, display: "flex", flexDirection: "column", gap: 5 }}>

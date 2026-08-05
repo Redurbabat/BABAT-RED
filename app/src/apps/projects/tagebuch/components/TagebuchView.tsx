@@ -36,7 +36,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Journal · Reflexion</p>
@@ -46,13 +46,13 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
       </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Heutiger Eintrag — {fmtDate(today)}</h3>
+        <h2 style={{ marginTop: 0 }}>Heutiger Eintrag — {fmtDate(today)}</h2>
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           {MOODS.map((m) => (
             <button
               key={m}
-              onClick={() => setMood(m)}
-              style={{ fontSize: 22, opacity: mood === m ? 1 : 0.4, border: mood === m ? "2px solid #d62976" : "1px solid #e5e4e7" }}
+              onClick={() => setMood(m)} aria-label={`Stimmung ${m}`} title={`Stimmung ${m}`}
+              style={{ fontSize: 22, opacity: mood === m ? 1 : 0.4, border: mood === m ? "2px solid #e0404d" : "1px solid var(--border-c)" }}
             >
               {m}
             </button>
@@ -60,7 +60,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>Was war heute besonders?</label>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 60, width: "100%" }} />
+          <textarea aria-label="Was war heute besonders?" value={text} onChange={(e) => setText(e.target.value)} style={{ minHeight: 60, width: "100%" }} />
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>Dankbar für...</label>

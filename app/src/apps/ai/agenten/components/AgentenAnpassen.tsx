@@ -39,15 +39,6 @@ export function AgentenAnpassen({ showToast }: { showToast: (m: string) => void 
             </button>
             {offen && (
               <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-                {/* 🙂 500er #399: Emoji-Wahl — konsistent in Council, Chat & Karten */}
-                <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
-                  <span style={{ width: 110 }}>Emoji</span>
-                  <input defaultValue={a.emoji} placeholder={roh.emoji} maxLength={4}
-                    aria-label={`Emoji für ${roh.name}`}
-                    onBlur={(e) => update(setzeAgentAnpassung(roh.id, { emoji: e.target.value === roh.emoji ? "" : e.target.value }))}
-                    style={{ width: 70, textAlign: "center", fontSize: 17 }} />
-                  <small style={{ opacity: 0.55 }}>leer = Standard ({roh.emoji})</small>
-                </label>
                 <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                   <span style={{ width: 110 }}>Name</span>
                   <input defaultValue={a.name} placeholder={roh.name}
@@ -58,8 +49,10 @@ export function AgentenAnpassen({ showToast }: { showToast: (m: string) => void 
                 <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                   <span style={{ width: 110 }}>Avatar-Emoji</span>
                   <input defaultValue={a.emoji} placeholder={roh.emoji} maxLength={4} data-e2e="agent-emoji"
+                    aria-label={`Emoji für ${roh.name}`}
                     onBlur={(e) => update(setzeAgentAnpassung(roh.id, { emoji: e.target.value === roh.emoji ? "" : e.target.value }))}
-                    style={{ width: 70 }} />
+                    style={{ width: 70, textAlign: "center", fontSize: 17 }} />
+                  <small style={{ opacity: 0.55 }}>leer = Standard ({roh.emoji})</small>
                 </label>
                 <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                   <span style={{ width: 110 }}>Farbe</span>

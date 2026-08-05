@@ -7,6 +7,7 @@ import type { BauteilDef, DrahtDef } from "./SchaltSimEngine";
 import { SCHALTUNGEN_BASIS } from "../data/schaltungenBasis";
 import { SCHALTUNGEN_HAUS } from "../data/schaltungenHaus";
 import { SCHALTUNGEN_GEWERBE } from "../data/schaltungenGewerbe";
+import { SCHALTUNGEN_W14 } from "../data/schaltungenWelle14";
 import type { SchaltungDef } from "../data/typen";
 
 /* ============================================================
@@ -19,6 +20,7 @@ export const ALLE_SCHALTUNGEN: SchaltungDef[] = [
   ...SCHALTUNGEN_BASIS,
   ...SCHALTUNGEN_HAUS,
   ...SCHALTUNGEN_GEWERBE,
+  ...SCHALTUNGEN_W14,
 ];
 
 export function findeSchaltung(id: string): SchaltungDef | undefined {
@@ -42,6 +44,7 @@ export function leseSchaltSim(db: DB): SchaltSimState {
     farbenBest: s.farbenBest,
     runnerBest: s.runnerBest,
     bossBest: s.bossBest,
+    blitzBest: s.blitzBest, // Fix (Lernwerk): wurde geschrieben, aber nie zurückgelesen
   };
 }
 

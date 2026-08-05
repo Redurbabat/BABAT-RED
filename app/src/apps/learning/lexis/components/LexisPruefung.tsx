@@ -74,11 +74,12 @@ export function LexisPruefung({ showToast, sprache }: Props) {
     return (
       <div style={{ display: "grid", gap: 14 }}>
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10 }}>
-          <strong>🎓 Prüfungssimulation</strong>
+          <strong>🎓 Wortschatz-Check</strong>
           <p style={{ fontSize: 12.5, opacity: 0.75, margin: 0 }}>
-            Eigene Übungsprüfung aus deinem Wörterbuch (15 Fragen, Multiple-Choice + Lückentext,
-            70% zum Bestehen) — <strong>keine offizielle Goethe-/telc-Zertifizierung</strong>, sondern ein
-            ehrlicher Realitäts-Check zu deinem aktuellen Niveau.
+            Eigener Check aus deinem Wörterbuch (15 Fragen, Multiple-Choice + Lückentext,
+            70% zum Bestehen) — <strong>keine offizielle Goethe-/telc-Zertifizierung</strong> und
+            noch kein volles Sprachniveau (Hören/Schreiben/Sprechen kommen mit dem Kurs-Umbau):
+            ein ehrlicher Realitäts-Check zu deinem Wortschatz.
           </p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {NIVEAUS.map((n) => (
@@ -89,7 +90,7 @@ export function LexisPruefung({ showToast, sprache }: Props) {
             ))}
           </div>
           <button disabled={!bereit} style={{ fontWeight: 600, justifySelf: "start" }} onClick={starten}>
-            {bereit ? `▶ Prüfung ${niveau} starten` : `Mindestens 8 Wörter auf ${niveau} nötig (${woerter.filter((w) => w.niveau === niveau).length} vorhanden)`}
+            {bereit ? `▶ ${niveau}-Wortschatz-Check starten` : `Mindestens 8 Wörter auf ${niveau} nötig (${woerter.filter((w) => w.niveau === niveau).length} vorhanden)`}
           </button>
         </div>
 

@@ -1,0 +1,50 @@
+# BABAT RED OS
+
+> Ein persönliches, lokal-first Betriebssystem für den Alltag: Kalender, Lernen,
+> Wissen, Projekte, Finanzen, Gesundheit und Dokumente in einer einzigen
+> Webanwendung. Deutschsprachig, ohne Konto, ohne Server-Datenhaltung.
+
+Wichtig für die Einordnung: Auf dem Server liegen ausschliesslich die Anwendung
+und beschreibende Texte. Sämtliche Nutzerinhalte — Termine, Notizen, Noten,
+Finanzen, Gesundheitswerte und der Passwort-Tresor — bleiben im lokalen Speicher
+des jeweiligen Browsers und werden nie übertragen. Ein Abruf dieser Adresse zeigt
+deshalb niemals fremde persönliche Daten.
+
+Technisch ist BABAT RED eine Single-Page-Anwendung (React). Die Oberfläche wird
+im Browser aufgebaut; die Navigation läuft über Hash-Adressen wie `#/kalender`.
+Wer kein JavaScript ausführt, erhält unter `/` und `/react/` eine beschreibende
+Textfassung statt der App.
+
+## Einstieg
+
+- [Anwendung starten](https://babat-red.pages.dev/react/): Die App. Startet ohne Daten, weil noch nichts lokal gespeichert ist.
+- [Demo mit Beispieldaten](https://babat-red.pages.dev/demo): Empfohlen zum Anschauen. Füllt alle Bereiche mit erfundenen Inhalten einer Demo-Person und ist vollständig bedienbar. Speichert getrennt und lässt vorhandene Daten unberührt.
+
+## Bereiche
+
+- [Home](https://babat-red.pages.dev/react/#/dashboard): Tagesstart, Lage des Tages, Kompass, Rückblick, Countdowns.
+- [Calendar](https://babat-red.pages.dev/react/#/kalender): Termine, Wochen- und Monatsansicht, Agenda, Konfliktprüfung.
+- [Learning](https://babat-red.pages.dev/react/#/learning): Schule mit Noten und Zeugniszielen, Karteikarten mit verteilter Wiederholung, Prüfungsvorbereitung, Elektrotechnik.
+- [Brain](https://babat-red.pages.dev/react/#/wissen): Notizen mit `[[Verlinkung]]` und Tags, Wissens-Graph, Rückverweise, Tagesnotizen.
+- [Projects](https://babat-red.pages.dev/react/#/projects): Vorhaben, Haushalt, Routinen, Arbeitszeit und Baustellen-Erfassung.
+- [Finance](https://babat-red.pages.dev/react/#/finanzen): Budget, Sparziele, Investitionen und ein Trading-Journal mit Equity-Kurve.
+- [Health](https://babat-red.pages.dev/react/#/gesundheit): Gewicht, Schlaf, Wasser, Ernährungsplan, Training mit Progressionsverlauf.
+- [Documents](https://babat-red.pages.dev/react/#/dokumente): Dateiablage im Browser (IndexedDB) mit Tags, Suche und Vorschau.
+- [Universe](https://babat-red.pages.dev/react/#/universe): Erkundbare 3D- und Kartenwelten, Atlas, Wissensplaneten.
+- [AI Council](https://babat-red.pages.dev/react/#/council): Optionale KI-Funktionen. Ohne eigenen Schlüssel inaktiv; Gesundheits- und Finanzdaten sind ohne ausdrückliche Freigabe ausgeschlossen.
+- [Tools](https://babat-red.pages.dev/react/#/werkstaetten): Rechner, Text- und Code-Werkzeuge, Helfer.
+- [Settings](https://babat-red.pages.dev/react/#/settings): Darstellung, Datenschutz, Sicherung, Leistung.
+
+## Eigenschaften
+
+- Lokal-first: funktioniert offline, installierbar als App (PWA).
+- Verschlüsselung: Passwort-Tresor mit PBKDF2 und AES-GCM; der Hauptschlüssel bleibt im Arbeitsspeicher.
+- Cloud-Abgleich ist optional und standardmässig ausgeschaltet.
+- Bedienbarkeit: Tastatursteuerung und Screenreader-Unterstützung auch in Graph- und 3D-Ansichten.
+- Sprache der Oberfläche: Deutsch (Schweiz).
+
+## Weiteres
+
+- [Nutzungserklärung für KI-Systeme](https://babat-red.pages.dev/ai.txt): Was erlaubt ist und welche Daten es hier nicht gibt.
+- [robots.txt](https://babat-red.pages.dev/robots.txt): Zugriffsregeln.
+- [Sitemap](https://babat-red.pages.dev/sitemap.xml): Einstiegsadressen.

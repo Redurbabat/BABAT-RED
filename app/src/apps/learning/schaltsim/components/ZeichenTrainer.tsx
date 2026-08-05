@@ -12,11 +12,11 @@ import { Symbol as BauteilSymbol } from "./SchaltSymbole";
 
 const ZEICHEN_POOL: { typ: BauteilTyp; name: string }[] = [
   { typ: "lampe", name: "Leuchte / Lampe" },
-  { typ: "schalter", name: "Ausschalter (Schema 1)" },
+  { typ: "schalter", name: "Ausschalter (Schema 0)" },
   { typ: "taster", name: "Taster (Schliesser)" },
   { typ: "wechsler", name: "Wechselschalter (Schema 3)" },
   { typ: "kreuz", name: "Kreuzschalter (Schema 6)" },
-  { typ: "serienschalter", name: "Serienschalter (Schema 2)" },
+  { typ: "serienschalter", name: "Serienschalter (Schema 1)" },
   { typ: "stromstoss", name: "Stromstossrelais" },
   { typ: "schuetz", name: "Schütz mit Hilfskontakten" },
   { typ: "fi", name: "FI-Schutzschalter (RCD)" },

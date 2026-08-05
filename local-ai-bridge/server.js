@@ -1,7 +1,7 @@
 /* ============================================================
  * RED Local AI Bridge
  * ------------------------------------------------------------
- * Kleiner lokaler Server, damit die RED-Webseite (Vercel, HTTPS)
+ * Kleiner lokaler Server, damit die RED-Webseite (Cloudflare Pages, HTTPS)
  * mit deinem lokalen Ollama sprechen kann — über eine kontrollierte
  * Brücke mit CORS-Schutz und einem geheimen Zugangswort.
  *
@@ -34,7 +34,7 @@ const express = require("express");
 const PORT = parseInt(process.env.PORT || "8787", 10);
 const OLLAMA_URL = (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/$/, "");
 const SECRET = process.env.RED_BRIDGE_SECRET || "";
-const ALLOWED = (process.env.ALLOWED_ORIGIN || "https://babat-red.vercel.app,http://localhost:5173")
+const ALLOWED = (process.env.ALLOWED_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);

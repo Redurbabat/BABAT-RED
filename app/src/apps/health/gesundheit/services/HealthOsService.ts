@@ -3,6 +3,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
 import { iso, fmtDate } from "../../../../utils/date";
 import { calcBMI } from "./GesundheitService";
 import { calcStreak } from "../../../projects/gewohnheiten/services/GewohnheitenService";
+import { WASSER_ZIEL_ML } from "./GesundheitKonstanten";
 
 /* ============================================================
  * ♡ RED Health OS — leitet ECHTE Health-Kennzahlen aus den
@@ -13,7 +14,6 @@ import { calcStreak } from "../../../projects/gewohnheiten/services/Gewohnheiten
  * ============================================================ */
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-const WASSER_ZIEL = 3000; // ml/Tag
 
 /** Schlafdauer in Stunden aus Zubett-/Aufwach-Zeit (über Mitternacht). */
 export function schlafStunden(einH: number, einM: number, aufH: number, aufM: number): number {
@@ -51,10 +51,12 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   const habits = db.gewohnheiten || [];
 
   // --- Wasser ---
-  const waterToday = g.wasser.find((e) => e.date === heute)?.ml ?? 0;
+  const waterToday = g.wasser
+    .filter((e) => e.date === heute)
+    .reduce((summe, eintrag) => summe + eintrag.ml, 0);
   const letzte7 = [...g.wasser].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
   const wasserSchnitt = letzte7.length ? Math.round(letzte7.reduce((s, e) => s + e.ml, 0) / letzte7.length) : 0;
-  const waterScore = clamp((waterToday / WASSER_ZIEL) * 100);
+  const waterScore = clamp((waterToday / WASSER_ZIEL_ML) * 100);
 
   // --- Schlaf ---
   const lastSleep = [...g.schlaf].sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -83,7 +85,7 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   const offeneZiele = (db.ziele || []).filter((z) => !z.done);
 
   const briefing = [
-    `Wasser: ${waterToday} ml von ${WASSER_ZIEL} ml${wasserSchnitt ? ` (Ø ${wasserSchnitt} ml)` : ""}.`,
+    `Wasser: ${waterToday} ml von ${WASSER_ZIEL_ML} ml${wasserSchnitt ? ` (Ø ${wasserSchnitt} ml)` : ""}.`,
     lastSleep ? `Schlaf: ${sleepDur} h, Qualität ${lastSleep.qual}/5.` : "Schlaf: noch nicht erfasst.",
     `Gewohnheiten: ${habitsDone}/${habits.length || 0} heute${besteStreak ? `, beste Serie ${besteStreak} Tage` : ""}.`,
     `Empfehlung: ${recoveryMode}. Health-Daten bleiben privat.`,
@@ -92,7 +94,7 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   const karten: HealthKarte[] = [
     {
       id: "hydration", icon: "💧", title: "Hydration", subtitle: "Wasser & Tagesziel", status: "Live",
-      wert: `${waterToday} ml`, detail: `Ziel ${WASSER_ZIEL} ml${wasserSchnitt ? ` · Ø ${wasserSchnitt} ml (7 Tage)` : ""}`,
+      wert: `${waterToday} ml`, detail: `Ziel ${WASSER_ZIEL_ML} ml${wasserSchnitt ? ` · Ø ${wasserSchnitt} ml (7 Tage)` : ""}`,
       bullets: [`Heute ${waterScore}% vom Ziel`, wasserSchnitt ? `Schnitt ${wasserSchnitt} ml` : "Noch keine Historie", "Im Gesundheit-Modul erfassen"],
       tab: "gesundheit",
     },

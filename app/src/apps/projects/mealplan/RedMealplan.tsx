@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { wochenTage, lesePlan, setzeMahlzeit, zutatenAufListe, zutatenZeilen } from "./services/MealplanService";
+import { EmptyState } from "../../../shared/ui";
 
 const AKZENT = "#4ade80";
 
@@ -25,9 +26,12 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
         </div>
 
         {rezepte.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Rezepte — lege zuerst welche im Bereich Rezepte an.
-          </div>
+          <EmptyState
+            icon="🍽"
+            titel="Noch keine Rezepte"
+            text="Der Wochenplan baut auf deinen Rezepten auf. Lege zuerst welche an — danach planst du hier pro Tag und schickst die Zutaten mit einem Klick auf die Einkaufsliste."
+            aktion={{ label: "🍳 Zu den Rezepten", onClick: () => onNavigate("rezepte") }}
+          />
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
             {tage.map((t) => {
@@ -36,7 +40,7 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
               return (
                 <div key={t.datum} className="wow-card" style={{ padding: 12, borderLeft: t.istHeute ? `3px solid ${AKZENT}` : undefined }}>
                   <b style={{ fontSize: 13 }}>{t.istHeute ? "📍 " : ""}{t.label}</b>
-                  <select value={rezeptId} style={{ width: "100%", marginTop: 8 }}
+                  <select value={rezeptId} aria-label="Gericht" style={{ width: "100%", marginTop: 8 }}
                     onChange={(e) => update(setzeMahlzeit(t.datum, e.target.value || null))}>
                     <option value="">— kein Gericht —</option>
                     {/* 500er #345: Restessen als Marker (Sentinel im selben Feld, kein Schema-Umbau) */}

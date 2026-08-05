@@ -4,9 +4,9 @@ import { graphDaten, layoutGraph } from "../services/WissenService";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
-  projects: "#5e6ad2",
+  projects: "#8f2d38",
   areas: "#3fb950",
-  resources: "#38bdf8",
+  resources: "#8fa5ae",
   archive: "#6b7280",
   ghost: "#4b5563",
 };
@@ -35,7 +35,10 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
 
   return (
     <div style={{ overflow: "auto" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", minWidth: 520, height: "auto", display: "block" }}>
+      {/* Welle A (a11y): Knoten sind fokussierbare Buttons — Tab wandert durch
+       * den Graphen, Enter/Space öffnet; Fokus koppelt das Hover-Dimming. */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Wissens-Graph mit ${knoten.length} Knoten — mit Tab durch die Knoten, Enter öffnet`}
+        style={{ width: "100%", minWidth: 520, height: "auto", display: "block" }}>
         {kanten.map((k, i) => {
           const a = pos.get(k.von), b = pos.get(k.zu);
           if (!a || !b) return null;
@@ -58,10 +61,18 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
             <g
               key={k.id}
               transform={`translate(${p.x * W},${p.y * H})`}
-              style={{ cursor: "pointer", opacity: gedimmt ? 0.25 : 1, transition: "opacity .2s" }}
+              style={{ cursor: "pointer", opacity: gedimmt ? 0.25 : 1, transition: "opacity .2s", outline: "none" }}
+              tabIndex={0}
+              role="button"
+              aria-label={`Notiz öffnen: ${k.titel}${k.ordner === "ghost" ? " (noch nicht angelegt)" : ""}`}
               onMouseEnter={() => setHover(k.id)}
               onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(k.id)}
+              onBlur={() => setHover(null)}
               onClick={() => onOpen(k.id, k.titel)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(k.id, k.titel); }
+              }}
             >
               <circle
                 r={r}

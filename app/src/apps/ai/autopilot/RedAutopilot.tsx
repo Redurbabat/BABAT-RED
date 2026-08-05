@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { GlowRing, Toggle } from "../../../components/wow/WowBits";
 import { autopilotBefunde, sauberkeitsScore } from "./AutopilotService";
 import { AKTIONEN, addRegel, delRegel, leseRegeln, toggleRegel } from "./RegelService";
+import { baueVorschlaege, type RedVorschlag } from "./VorschlagService";
 import { KERNEL_EVENTS, letzteEvents, type KernelEventName } from "../../../core/kernel";
 import type { TabId } from "../../../app/redOsSpaces";
 
@@ -15,7 +16,7 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
   const befunde = autopilotBefunde(db);
   const score = sauberkeitsScore(befunde);
   const aktionen = befunde.filter((b) => b.aktion);
-  const ringFarbe = score >= 80 ? "#37b24d" : score >= 55 ? "#f59f00" : "#fb7185";
+  const ringFarbe = score >= 80 ? "#37b24d" : score >= 55 ? "#f59f00" : "#b5675f";
 
   const allesSichere = () => {
     if (!aktionen.length) return;
@@ -51,12 +52,12 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
         </div>
       </section>
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🔍 Befunde · {befunde.length}</h3>
+      <h2 className="wow-section-title" style={{ marginTop: 24 }}>🔍 Befunde · {befunde.length}</h2>
       {!befunde.length && <p style={{ color: "var(--wow-muted)" }}>Nichts zu tun — sauber! 🎉</p>}
       <div className="wow-grid cols-2 wow-scene">
         {befunde.map((b) => (
           <TiltCard key={b.id} intensity={6} glow={false}
-            style={{ ["--wow-card-accent" as string]: b.ton === "aktion" ? "#f59f00" : "#7dd3fc" }}>
+            style={{ ["--wow-card-accent" as string]: b.ton === "aktion" ? "#f59f00" : "#8fa5ae" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span style={{ fontSize: 26 }}>{b.ico}</span>
               <div style={{ flex: 1 }}>
@@ -78,8 +79,112 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
         ))}
       </div>
 
+      <DenktMitSektion showToast={showToast} onNavigate={onNavigate} />
+
       <RegelSektion showToast={showToast} />
     </div>
+  );
+}
+
+/* 🤖 RED denkt mit — proaktive Vorschläge (Tags/Termine/Ausbauen), 1-Klick-Übernahme.
+ * Rein aus redOs.notizen abgeleitet; nichts wird automatisch verändert. */
+const DISMISS_KEY = "autopilot.denktMit.dismiss";
+
+function ladeDismiss(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISS_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+const VORSCHLAG_AKZENT: Record<RedVorschlag["typ"], string> = {
+  tag: "#e0404d", // Gold — Übernehmen
+  termin: "#8fa5ae", // Stahlblau — Übernehmen
+  todo: "#e0404d", // Gold — Übernehmen (Aufgabe)
+  verknuepfen: "#f2a7ab", // Champagner — Übernehmen (Verknüpfung)
+  ausbauen: "#8f2d38", // Brass — nur Hinweis/Sprung
+};
+
+function DenktMitSektion({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
+  const [db, update] = useDB();
+  const [dismiss, setDismiss] = useState<Set<string>>(ladeDismiss);
+
+  const alle = useMemo(() => baueVorschlaege(db), [db]);
+  const vorschlaege = alle.filter((v) => !dismiss.has(v.id));
+
+  const ausblenden = (id: string) => {
+    setDismiss((prev) => {
+      const next = new Set(prev).add(id);
+      try {
+        localStorage.setItem(DISMISS_KEY, JSON.stringify([...next]));
+      } catch {
+        /* Speicher voll — Ausblenden bleibt dann nur für diese Sitzung. */
+      }
+      return next;
+    });
+  };
+
+  const uebernehmen = (v: RedVorschlag) => {
+    if (!v.aktion) return;
+    update(v.aktion);
+    showToast(`🤖 ${v.titel} — übernommen.`);
+  };
+
+  // „alles automatische machen": nur die sicheren Tag-Vorschläge auf einen Klick,
+  // in EINEM update-Schritt (idempotent, additiv — kein Termin/kein Löschen).
+  const sichere = vorschlaege.filter((v) => v.typ === "tag" && v.aktion);
+  const alleSicherenUebernehmen = () => {
+    if (!sichere.length) return;
+    update((d) => { for (const v of sichere) v.aktion?.(d); });
+    showToast(`🤖 ${sichere.length} sichere Vorschläge übernommen.`);
+  };
+
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 28, flexWrap: "wrap" }}>
+        <h3 className="wow-section-title" style={{ margin: 0 }}>🤖 RED denkt mit · {vorschlaege.length}</h3>
+        {sichere.length > 0 && (
+          <button className="wow-btn primary" onClick={alleSicherenUebernehmen}
+            title="Alle sicheren Tag-Vorschläge auf einmal übernehmen">
+            ✓ {sichere.length} sichere übernehmen
+          </button>
+        )}
+      </div>
+      {!vorschlaege.length ? (
+        <p style={{ color: "var(--wow-muted)" }}>
+          Keine offenen Punkte — RED findet gerade nichts zum Vorschlagen. Notizen mit Tags,
+          Datums-Markern (@JJJJ-MM-TT) und Verknüpfungen halten den Kopf frei.
+        </p>
+      ) : (
+        <div className="wow-grid cols-2 wow-scene">
+          {vorschlaege.map((v) => (
+            <TiltCard key={v.id} intensity={6} glow={false}
+              style={{ ["--wow-card-accent" as string]: VORSCHLAG_AKZENT[v.typ] }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 26 }}>{v.ico}</span>
+                <div style={{ flex: 1 }}>
+                  <strong style={{ fontSize: 15 }}>{v.titel}</strong>
+                  <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>{v.detail}</p>
+                </div>
+              </div>
+              <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {v.aktion ? (
+                  <button className="wow-btn primary" onClick={() => uebernehmen(v)}>✓ Übernehmen</button>
+                ) : (
+                  <button className="wow-btn" onClick={() => onNavigate(v.tab)}>🌱 Ausbauen →</button>
+                )}
+                {v.aktion && (
+                  <button className="wow-btn" onClick={() => onNavigate(v.tab)} aria-label="Notiz ansehen" title="Notiz ansehen">Ansehen →</button>
+                )}
+                <button className="wow-btn" onClick={() => ausblenden(v.id)} aria-label="Vorschlag ausblenden" title="Vorschlag ausblenden">Später</button>
+              </div>
+            </TiltCard>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -134,7 +239,7 @@ function RegelSektion({ showToast }: { showToast: (m: string) => void }) {
                     <small>→ {aktionsLabel(r.dannAktion)}</small>
                   </span>
                   <Toggle on={r.aktiv} label="Regel aktiv" onChange={() => update(toggleRegel(r.id))} />
-                  <button onClick={() => { update(delRegel(r.id)); showToast("Regel gelöscht."); }} aria-label="Regel löschen" style={{ fontSize: 12 }}>✕</button>
+                  <button onClick={() => { update(delRegel(r.id)); showToast("Regel gelöscht."); }} aria-label="Regel löschen" title="Regel löschen" style={{ fontSize: 12 }}>✕</button>
                 </div>
               ))}
             </div>

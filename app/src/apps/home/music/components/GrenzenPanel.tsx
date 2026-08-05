@@ -45,7 +45,7 @@ export function GrenzenPanel({ showToast }: { showToast: (m: string) => void }) 
         <ul style={{ fontSize: 11.5, opacity: 0.85, margin: "8px 0 0", paddingLeft: 18, lineHeight: 1.7 }}>
           <li><b>Mikrofon:</b> nur nach Klick (Lauschen/Gesten/Ambient), roter Indikator sichtbar, beim Verlassen aus. Der Stream bleibt im Gerät — <b>kein Audio-Upload, nie</b>.</li>
           <li><b>Aufnahmen & eigene MP3s:</b> nur in IndexedDB auf diesem Gerät — nie Cloud, nie im RED-Datenpaket.</li>
-          <li><b>Telegram-Token / API-Keys:</b> nur lokal (redOs = Export-tabu) bzw. Vercel-Env — nie im Repo.</li>
+          <li><b>Telegram-Token / API-Keys:</b> nur lokal (redOs = Export-tabu) bzw. als Cloudflare-Variable — nie im Repo.</li>
           <li><b>Hörstatistik:</b> rein lokal, keine Telemetrie (#420/#324).</li>
         </ul>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>

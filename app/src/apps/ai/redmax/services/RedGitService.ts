@@ -24,6 +24,21 @@ export function gitKonfiguriert(db: DB): boolean {
   const c = gitConfig(db);
   return !!(c.token && c.owner && c.repo);
 }
+/* 🔗 500er #416: letzten PR-Link merken (überlebt verworfene Runs) + Status abfragen. */
+export function merkeLetztenPr(url: string) {
+  return setzeGit({ letzterPr: { url, zeit: new Date().toISOString() } });
+}
+
+export async function prStatusPruefen(db: DB, url: string): Promise<string> {
+  const m = url.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (!m) return "Link nicht lesbar.";
+  const cfg = gitConfig(db);
+  const pr = (await gh(cfg, `/repos/${m[1]}/${m[2]}/pulls/${m[3]}`)) as { state: string; merged: boolean; title?: string };
+  if (pr.merged) return `✅ PR #${m[3]} ist GEMERGT.`;
+  if (pr.state === "closed") return `🚫 PR #${m[3]} wurde geschlossen (nicht gemergt).`;
+  return `🟡 PR #${m[3]} ist offen.`;
+}
+
 export function setzeGit(patch: Partial<RedGitConfig>) {
   return (db: DB) => {
     const r = ros(db);

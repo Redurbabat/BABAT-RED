@@ -337,11 +337,11 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
     // Jahres-Heatmap (LX-053) echt ist (~8 KB je Sprache, unkritisch)
     if (!s.lernVerlauf) s.lernVerlauf = {};
     s.lernVerlauf[heute] = (s.lernVerlauf[heute] ?? 0) + 1;
-    const grenze = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
+    const grenze = iso(new Date(Date.now() - 400 * 86400000));
     for (const tag of Object.keys(s.lernVerlauf)) if (tag < grenze) delete s.lernVerlauf[tag];
     // Streak: erster Lern-Moment des Tages zählt
     if (s.letzterLerntag !== heute) {
-      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const gestern = iso(new Date(Date.now() - 86400000));
       s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
       s.letzterLerntag = heute;
     }
@@ -367,7 +367,7 @@ export function lexisCoach(db: DB): LernCoach | null {
   const verlauf = s.lernVerlauf ?? {};
   let summe = 0, aktiveTage = 0;
   for (let i = 0; i < 7; i++) {
-    const tag = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const tag = iso(new Date(Date.now() - i * 86400000));
     const n = verlauf[tag] ?? 0;
     summe += n;
     if (n > 0) aktiveTage++;
@@ -402,7 +402,7 @@ export function lexisBonusXp(n: number, code?: string) {
     s.xp += Math.max(0, Math.round(n));
     const heute = isoHeute();
     if (s.letzterLerntag !== heute) {
-      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const gestern = iso(new Date(Date.now() - 86400000));
       s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
       s.letzterLerntag = heute;
     }

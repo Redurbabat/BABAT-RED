@@ -5,7 +5,7 @@ import { leseRedOs, updateNotiz } from "../wissen/services/WissenService";
 import { zeilenDiff } from "../../tools/redcode/services/diff";
 import { notizenMitVersionen, leseNotizVersionen, loescheNotizVersionen } from "./services/NotizVersionenService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#aa9ab8";
 
 export function RedNotizVersionen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
@@ -67,7 +67,7 @@ export function RedNotizVersionen({ showToast }: { showToast: (m: string) => voi
               <b style={{ fontSize: 14 }}>{notiz?.titel ?? "(gelöschte Notiz)"}</b>
               <div style={{ display: "flex", gap: 6 }}>
                 {notiz && version && <button className="wow-btn" onClick={wiederherstellen}>↩️ Wiederherstellen</button>}
-                <button className="wow-btn" onClick={() => { if (confirm("Alle Versionen dieser Notiz löschen?")) { loescheNotizVersionen(aktiv); setAktiv(null); setStand((s) => s + 1); } }}>🗑</button>
+                <button className="wow-btn" onClick={() => { if (confirm("Alle Versionen dieser Notiz löschen?")) { loescheNotizVersionen(aktiv); setAktiv(null); setStand((s) => s + 1); } }} aria-label="Versionen löschen" title="Versionen löschen">🗑</button>
               </div>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>

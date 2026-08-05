@@ -18,8 +18,9 @@ export function RedButton({ tone = "default", icon, children, className = "", ..
 }
 
 export function RedIconButton({ children, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const title = props.title ?? (typeof props["aria-label"] === "string" ? props["aria-label"] : undefined);
   return (
-    <button className={`red-ui-icon-button ${className}`.trim()} {...props}>
+    <button className={`red-ui-icon-button ${className}`.trim()} {...props} title={title}>
       {children}
     </button>
   );

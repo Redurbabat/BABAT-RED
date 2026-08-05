@@ -5,6 +5,7 @@ import { baueRoute } from "../apps/home/lifegps/services/LifeGpsService";
 import { anstehendePruefungen } from "../apps/learning/lernen/services/LernenService";
 import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
+import { leseLoop } from "../apps/ai/loop/services/LoopLeser";
 import { iso } from "../utils/date";
 
 /* ============================================================
@@ -38,7 +39,9 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
     const lexisHeute = Object.values(leseRedOs(db).lexis?.sprachen ?? {})
       .reduce((summe, sp) => summe + (sp?.lernVerlauf?.[heute] ?? 0), 0);
     const gewohnheitenHeute = (db.gewohnheiten || []).filter((g) => (g.checks || []).includes(heute)).length;
-    return { top, todos, termine, faellig, pruefung, budgetWarnung, lexisHeute, gewohnheitenHeute };
+    // 🔄 TEAM LOOP Welle 6: offene Human-Gate-Freigaben sind DEINE Entscheidungen — gehören in „Heute wichtig".
+    const loopGates = leseLoop(db).gate.filter((g) => g.status === "offen").length;
+    return { top, todos, termine, faellig, pruefung, budgetWarnung, lexisHeute, gewohnheitenHeute, loopGates };
   }, [db, heute]);
 
   const abend = new Date().getHours() >= 18;
@@ -62,6 +65,7 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
         ) : (
           <Zeile icon="🟢" text="Freie Fahrt — keine dringende Etappe." tab="lifegps" />
         )}
+        {daten.loopGates > 0 && <Zeile icon="✋" warn text={`${daten.loopGates} Loop-Freigabe${daten.loopGates === 1 ? "" : "n"} wartet auf dich`} detail="Human Gate" tab="loop" />}
         {daten.pruefung && <Zeile icon="📝" text={`Prüfung: ${daten.pruefung.titel}`} detail={daten.pruefung.date} tab="lernen" />}
         {daten.faellig > 0 && <Zeile icon="🃏" text={`${daten.faellig} Karten fällig`} detail="Recall" tab="recall" />}
         {daten.termine.length > 0 && <Zeile icon="📅" text={`${daten.termine.length} Termin(e) heute`} detail={daten.termine[0].title?.slice(0, 30)} tab="kalender" />}

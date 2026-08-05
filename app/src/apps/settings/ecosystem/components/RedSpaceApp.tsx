@@ -72,6 +72,7 @@ export function RedSpaceApp({
                     <button
                       onClick={() => toggleItem(spaceId, i.id)}
                       aria-label={i.done ? "Als offen markieren" : "Als erledigt markieren"}
+                      title={i.done ? "Als offen markieren" : "Als erledigt markieren"}
                       style={{
                         width: 22, height: 22, borderRadius: 6, flexShrink: 0, cursor: "pointer",
                         border: `1.5px solid ${farbe}`, background: i.done ? farbe : "transparent",
@@ -88,6 +89,7 @@ export function RedSpaceApp({
                     <button
                       onClick={() => removeItem(spaceId, i.id)}
                       aria-label="Löschen"
+                      title="Löschen"
                       style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16 }}
                     >
                       ✕
@@ -128,13 +130,14 @@ export function RedSpaceApp({
                       <button
                         onClick={() => removeTracker(spaceId, t.id)}
                         aria-label="Zähler löschen"
+                        title="Zähler löschen"
                         style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer" }}
                       >✕</button>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <button className="wow-btn" onClick={() => stepTracker(spaceId, t.id, -1)} aria-label="minus">−</button>
+                      <button className="wow-btn" onClick={() => stepTracker(spaceId, t.id, -1)} aria-label="minus" title="minus">−</button>
                       <span style={{ fontSize: 26, fontWeight: 700, color: farbe, minWidth: 40, textAlign: "center" }}>{t.value}</span>
-                      <button className="wow-btn" onClick={() => stepTracker(spaceId, t.id, 1)} aria-label="plus">+</button>
+                      <button className="wow-btn" onClick={() => stepTracker(spaceId, t.id, 1)} aria-label="plus" title="plus">+</button>
                     </div>
                   </div>
                 ))}

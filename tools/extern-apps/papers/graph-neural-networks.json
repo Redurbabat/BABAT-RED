@@ -1,0 +1,2380 @@
+[
+  {
+    "id": "gcn-semi-supervised-classification",
+    "type": "conference-paper",
+    "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+    "authors": [
+      "Thomas N. Kipf",
+      "Max Welling"
+    ],
+    "year": 2017,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1609.02907",
+    "url": "https://arxiv.org/abs/1609.02907",
+    "abstract": "We present a scalable approach for semi-supervised learning on graph-structured data that is based on an efficient variant of convolutional neural networks which operate directly on graphs. Our approach induces hidden layer representations that encode both local graph structure and features of nodes. The proposed method demonstrates state-of-the-art classification results on a number of benchmark dataset tests.",
+    "tags": [
+      "GCN",
+      "graph convolutional networks",
+      "semi-supervised learning",
+      "node classification",
+      "spectral methods"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-06T04:37:40.986080Z"
+  },
+  {
+    "id": "graph-attention-networks",
+    "type": "conference-paper",
+    "title": "Graph Attention Networks",
+    "authors": [
+      "Petar Velickovic",
+      "Guillem Cucurull",
+      "Arantxa Casanova",
+      "Adriana Romero",
+      "Pietro Lio",
+      "Yoshua Bengio"
+    ],
+    "year": 2018,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1710.10903",
+    "url": "https://arxiv.org/abs/1710.10903",
+    "abstract": "We present graph attention networks (GATs), novel neural network architectures that operate on graph-structured data, leveraging masked self-attentional layers to address the shortcomings of prior methods based on graph convolutions or their approximations. By stacking layers in which nodes are able to attend over their neighborhoods' features, we enable (implicitly) specifying different weights to different nodes in a neighborhood, without requiring any kind of costly matrix operation (such as inversion) or depending on knowing the graph structure upfront. In this way, we address several key challenges of spectral-based graph neural networks simultaneously, and make our model readily applicable to inductive as well as transductive problems. Our GAT models have achieved or matched state-of-the-art results across four established transductive and inductive graph benchmarks: the Cora, Citeseer and Pubmed citation network datasets, as well as a protein-protein interaction dataset (wherein test graphs remain unseen during training).",
+    "tags": [
+      "GAT",
+      "graph attention networks",
+      "attention mechanism",
+      "inductive learning",
+      "node classification"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-21T04:48:36.986188Z"
+  },
+  {
+    "id": "graphsage-inductive-representation",
+    "type": "conference-paper",
+    "title": "Inductive Representation Learning on Large Graphs",
+    "authors": [
+      "William L. Hamilton",
+      "Rex Ying",
+      "Jure Leskovec"
+    ],
+    "year": 2017,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "30",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1706.02216",
+    "url": "https://arxiv.org/abs/1706.02216",
+    "abstract": "Low-dimensional embeddings of nodes in large graphs have proved extremely useful in a variety of prediction tasks, from content recommendation to identifying protein functions. However, most existing approaches require that all nodes in the graph are present during training of the embeddings; these previous approaches are inherently transductive and do not naturally generalize to unseen nodes. Here we present GraphSAGE, a general inductive framework that leverages node feature information (e.g., text attributes) to efficiently generate node embeddings for previously unseen data. Instead of training individual embeddings for each node, we learn a function that generates embeddings by sampling and aggregating features from a node's local neighborhood. Our algorithm outperforms strong baselines on three inductive node-classification benchmarks: we classify the category of unseen nodes in evolving information graphs based on citation and Reddit post data, and we show that our algorithm generalizes to completely unseen graphs using a multi-graph dataset of protein-protein interactions.",
+    "tags": [
+      "GraphSAGE",
+      "inductive learning",
+      "graph representation",
+      "sampling",
+      "aggregation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-12T07:11:58.986266Z"
+  },
+  {
+    "id": "how-powerful-gnns",
+    "type": "conference-paper",
+    "title": "How Powerful are Graph Neural Networks?",
+    "authors": [
+      "Keyulu Xu",
+      "Weihua Hu",
+      "Jure Leskovec",
+      "Stefanie Jegelka"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1810.00826",
+    "url": "https://arxiv.org/abs/1810.00826",
+    "abstract": "Graph Neural Networks (GNNs) are an effective framework for representation learning of graphs. GNNs follow a neighborhood aggregation scheme, where the representation vector of a node is computed by recursively aggregating and transforming representation vectors of its neighboring nodes. Many GNN variants have been proposed and have achieved state-of-the-art results on both node and graph classification tasks. However, despite GNNs revolutionizing graph representation learning, there is limited understanding of their representational properties and limitations. Here, we present a theoretical framework for analyzing the expressive power of GNNs to capture different graph structures. Our results characterize the discriminative power of popular GNN variants, such as Graph Convolutional Networks and GraphSAGE, and show that they cannot learn to distinguish certain simple graph structures. We then develop a simple architecture that is provably the most expressive among the class of GNNs and is as powerful as the Weisfeiler-Lehman graph isomorphism test. We empirically validate our theoretical findings on a number of graph classification benchmarks, and demonstrate that our model achieves state-of-the-art performance.",
+    "tags": [
+      "GIN",
+      "graph isomorphism network",
+      "expressive power",
+      "Weisfeiler-Lehman",
+      "graph classification"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-10T11:10:52.986337Z"
+  },
+  {
+    "id": "neural-message-passing-quantum",
+    "type": "conference-paper",
+    "title": "Neural Message Passing for Quantum Chemistry",
+    "authors": [
+      "Justin Gilmer",
+      "Samuel S. Schoenholz",
+      "Patrick F. Riley",
+      "Oriol Vinyals",
+      "George E. Dahl"
+    ],
+    "year": 2017,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "1263--1272",
+    "identifier": "arXiv:1704.01212",
+    "url": "https://arxiv.org/abs/1704.01212",
+    "abstract": "Supervised learning on molecules has incredible potential to be useful in chemistry, drug discovery, and materials science. Luckily, a number of relevant chemical tasks have come with benchmark data, including: quantum mechanics, physical chemistry, and biophysics datasets. To work on these datasets, we need to develop methods that utilize the rich information in the 3D structure of molecules. In this paper, we propose a general framework for generating representations of molecules using neural message passing. Our Message Passing Neural Networks (MPNNs) encompass a broad class of existing methods for graph-structured data, and we demonstrate that many existing methods can be viewed as specific instantiations of MPNNs. We explore the design space of MPNNs on a large set of molecular properties datasets, and show that the best MPNN achieves state-of-the-art results on nearly all datasets, even compared to methods with complex task-specific architectures.",
+    "tags": [
+      "MPNN",
+      "message passing neural networks",
+      "molecular graphs",
+      "quantum chemistry",
+      "graph representation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-13T23:48:24.986408Z"
+  },
+  {
+    "id": "deepwalk-online-learning",
+    "type": "conference-paper",
+    "title": "DeepWalk: Online Learning of Social Representations",
+    "authors": [
+      "Bryan Perozzi",
+      "Rami Al-Rfou",
+      "Steven Skiena"
+    ],
+    "year": 2014,
+    "venue": "Proceedings of the 20th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+    "volume": "",
+    "issue": "",
+    "pages": "701--710",
+    "identifier": "arXiv:1403.6652",
+    "url": "https://arxiv.org/abs/1403.6652",
+    "abstract": "We present DeepWalk, a novel approach for learning latent representations of vertices in a network. These latent representations encode social relations in a continuous vector space, which is easily exploited by statistical models. DeepWalk generalizes recent advancements in language modeling and unsupervised feature learning (or deep learning) from sequences of words to graphs. DeepWalk uses local information obtained from truncated random walks to learn latent representations by treating walks as the equivalent of sentences. We demonstrate DeepWalk's latent representations on several multi-label network classification tasks for social networks such as BlogCatalog, Flickr, and YouTube. Our results show that DeepWalk outperforms challenging baselines which are allowed a global view of the network, especially in the presence of missing information. DeepWalk's representations can provide F1 scores up to 10% higher than competing methods when labeled data is sparse. In some experiments, DeepWalk's representations are able to outperform all baseline methods while using 60% less training data. DeepWalk is also scalable. It is an online learning algorithm which builds useful incremental results, and is trivially parallelizable. These qualities make it suitable for a broad class of real world applications such as network classification, and anomaly detection.",
+    "tags": [
+      "DeepWalk",
+      "random walks",
+      "network embedding",
+      "social networks",
+      "unsupervised learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-24T22:18:45.986475Z"
+  },
+  {
+    "id": "node2vec-scalable-feature",
+    "type": "conference-paper",
+    "title": "node2vec: Scalable Feature Learning for Networks",
+    "authors": [
+      "Aditya Grover",
+      "Jure Leskovec"
+    ],
+    "year": 2016,
+    "venue": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+    "volume": "",
+    "issue": "",
+    "pages": "855--864",
+    "identifier": "arXiv:1607.00653",
+    "url": "https://arxiv.org/abs/1607.00653",
+    "abstract": "Prediction tasks over nodes and edges in networks require careful effort in engineering features used by learning algorithms. Recent research in the broader field of representation learning has led to significant progress in automating prediction by learning the features themselves. However, present feature learning approaches are not expressive enough to capture the diversity of connectivity patterns observed in networks. Here we propose node2vec, an algorithmic framework for learning continuous feature representations for nodes in networks. In node2vec, we learn a mapping of nodes to a low-dimensional space of features that maximizes the likelihood of preserving network neighborhoods of nodes. We define a flexible notion of a node's network neighborhood and design a biased random walk procedure, which efficiently explores diverse neighborhoods. Our algorithm generalizes prior work which is based on rigid notions of network neighborhoods, and we argue that the added flexibility in exploring neighborhoods is the key to learning richer representation. We demonstrate the efficacy of node2vec over existing state-of-the-art techniques on multi-label classification and link prediction in several real-world networks from diverse domains. Taken together, our work represents a new way for efficiently learning state-of-the-art task-independent representations in complex networks.",
+    "tags": [
+      "node2vec",
+      "random walks",
+      "network embedding",
+      "feature learning",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-13T05:17:06.986593Z"
+  },
+  {
+    "id": "rgcn-modeling-relational",
+    "type": "conference-paper",
+    "title": "Modeling Relational Data with Graph Convolutional Networks",
+    "authors": [
+      "Michael Schlichtkrull",
+      "Thomas N. Kipf",
+      "Peter Bloem",
+      "Rianne van den Berg",
+      "Ivan Titov",
+      "Max Welling"
+    ],
+    "year": 2018,
+    "venue": "European Semantic Web Conference (ESWC)",
+    "volume": "",
+    "issue": "",
+    "pages": "593--607",
+    "identifier": "arXiv:1703.06103",
+    "url": "https://arxiv.org/abs/1703.06103",
+    "abstract": "Knowledge graphs enable a wide variety of applications, including question answering and information retrieval. Despite the great effort invested in their creation and maintenance, even the largest (e.g., Yago, DBPedia or Wikidata) remain incomplete. We introduce Relational Graph Convolutional Networks (R-GCNs) and apply them to two standard knowledge base completion tasks: Link prediction (recovery of missing facts, i.e., subject-predicate-object triples) and entity classification (recovery of missing entity attributes). R-GCNs are related to a recent class of neural networks operating on graphs, and are developed specifically to deal with the highly multi-relational data characteristics of realistic knowledge bases. We demonstrate the effectiveness of R-GCNs as a stand-alone model for entity classification. We further show that factorization models for link prediction such as DistMult can be significantly improved by enriching them with an encoder model to accumulate evidence over multiple inference steps in the relational graph, demonstrating a large improvement of 29.8% on FB15k-237 over a decoder-only baseline.",
+    "tags": [
+      "R-GCN",
+      "relational graph convolutional networks",
+      "knowledge graph",
+      "link prediction",
+      "entity classification"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-10T08:33:12.841800Z"
+  },
+  {
+    "id": "transe-translating-embeddings",
+    "type": "conference-paper",
+    "title": "Translating Embeddings for Modeling Multi-relational Data",
+    "authors": [
+      "Antoine Bordes",
+      "Nicolas Usunier",
+      "Alberto Garcia-Duran",
+      "Jason Weston",
+      "Oksana Yakhnenko"
+    ],
+    "year": 2013,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "26",
+    "issue": "",
+    "pages": "",
+    "identifier": "10.5555/2999611.2999923",
+    "url": "https://papers.nips.cc/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html",
+    "abstract": "Multi-relational data, involving multiple types of relationships between entities, is a common feature of many real-world applications such as recommender systems, social networks, and knowledge bases. In this paper, we propose a method for learning representations of multi-relational data that is based on the idea of representing entities as points in a low-dimensional vector space and relations as translations between these points. This approach, which we call TransE, allows us to model multi-relational data in a simple and efficient way. We evaluate TransE on a number of benchmark datasets for knowledge base completion, and show that it achieves state-of-the-art results, outperforming existing methods by a significant margin. TransE is also computationally efficient, making it suitable for large-scale applications.",
+    "tags": [
+      "TransE",
+      "knowledge graph embeddings",
+      "translation models",
+      "link prediction",
+      "multi-relational data"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-04T05:04:18.841910Z"
+  },
+  {
+    "id": "rotate-knowledge-graph",
+    "type": "conference-paper",
+    "title": "RotatE: Knowledge Graph Embedding by Relational Rotation in Complex Space",
+    "authors": [
+      "Zhiqing Sun",
+      "Zhi-Hong Deng",
+      "Jian-Yun Nie",
+      "Jian Tang"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1902.10197",
+    "url": "https://arxiv.org/abs/1902.10197",
+    "abstract": "We study the problem of learning representations of entities and relations in knowledge graphs for predicting missing links. The success of such a task heavily relies on the ability of modeling and inferring the patterns of (or between) the relations. In this paper, we present a new approach for knowledge graph embedding called RotatE, which is able to model and infer various relation patterns including: symmetry/antisymmetry, inversion, and composition. Specifically, the RotatE model defines each relation as a rotation from the source entity to the target entity in the complex vector space. In addition, we propose a novel self-adversarial negative sampling technique for efficiently and effectively training the RotatE model. Experimental results on multiple benchmark knowledge graphs show that the proposed RotatE model is not only scalable, but also able to infer and model various relation patterns and significantly outperform existing state-of-the-art models for link prediction.",
+    "tags": [
+      "RotatE",
+      "knowledge graph embeddings",
+      "complex space",
+      "relation patterns",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-15T20:18:40.841988Z"
+  },
+  {
+    "id": "complex-embeddings-link-prediction",
+    "type": "conference-paper",
+    "title": "Complex Embeddings for Simple Link Prediction",
+    "authors": [
+      "Theo Trouillon",
+      "Johannes Welbl",
+      "Sebastian Riedel",
+      "Eric Gaussier",
+      "Guillaume Bouchard"
+    ],
+    "year": 2016,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "48",
+    "issue": "",
+    "pages": "2071--2080",
+    "identifier": "arXiv:1606.06357",
+    "url": "https://arxiv.org/abs/1606.06357",
+    "abstract": "The state of the art in modeling real-world knowledge graph data remains the simple multi-relational embedding model introduced by Bordes et al. (2013). In this paper, we introduce a new, more expressive variant of this model that makes use of complex-valued embeddings. Complex embeddings not only extend the model's representational capacity, but also naturally facilitate efficient and powerful scoring functions. We evaluate our ComplEx model on several benchmark datasets for link prediction in knowledge graphs and achieve state-of-the-art results on all datasets. We also show that our model can be efficiently computed on GPUs, making it suitable for large-scale applications. Our results suggest that complex-valued embeddings are a powerful tool for modeling multi-relational data, and that they offer a promising direction for future research in this area.",
+    "tags": [
+      "ComplEx",
+      "knowledge graph embeddings",
+      "complex-valued embeddings",
+      "link prediction",
+      "factorization"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-26T04:38:50.842062Z"
+  },
+  {
+    "id": "generalization-transformer-graphs",
+    "type": "preprint",
+    "title": "A Generalization of Transformer Networks to Graphs",
+    "authors": [
+      "Vijay Prakash Dwivedi",
+      "Xavier Bresson"
+    ],
+    "year": 2021,
+    "venue": "AAAI Workshop on Deep Learning on Graphs: Methods and Applications",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2012.09699",
+    "url": "https://arxiv.org/abs/2012.09699",
+    "abstract": "We propose a generalization of transformer neural network architecture for arbitrary graphs. The original transformer was designed for Natural Language Processing (NLP), which operates on fully connected graphs representing all connections between the words in a sequence. Such architecture does not leverage the graph connectivity inductive bias, and can perform poorly when the graph topology is important and has not been encoded into the node features. We introduce a graph transformer with four new properties compared to the standard model. First, the attention mechanism is a function of the neighborhood connectivity for each node in the graph. Second, the positional encoding is represented by the Laplacian eigenvectors, which naturally generalize the sinusoidal positional encodings often used in NLP. Third, the layer normalization is replaced by a batch normalization layer, which provides faster training and better generalization performance. Finally, the architecture is extended to edge feature representation, which can be critical to tasks such as chemistry (bond type) or link prediction (entity relationship in knowledge graphs). Numerical experiments on a graph benchmark demonstrate the performance of the proposed graph transformer architecture.",
+    "tags": [
+      "Graph Transformer",
+      "transformer",
+      "Laplacian eigenvectors",
+      "positional encoding",
+      "graph representation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-14T18:04:54.842130Z"
+  },
+  {
+    "id": "lightgcn-simplifying-collaborative",
+    "type": "conference-paper",
+    "title": "LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation",
+    "authors": [
+      "Xiangnan He",
+      "Kuan Deng",
+      "Xiang Wang",
+      "Yan Li",
+      "Yongdong Zhang",
+      "Meng Wang"
+    ],
+    "year": 2020,
+    "venue": "Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval",
+    "volume": "",
+    "issue": "",
+    "pages": "639--648",
+    "identifier": "arXiv:2002.02126",
+    "url": "https://arxiv.org/abs/2002.02126",
+    "abstract": "Graph Convolution Network (GCN) has become a new state-of-the-art for collaborative filtering. Nevertheless, the reasons for its effectiveness for recommendation are not well understood. Existing work that adapts GCN to recommendation lacks thorough ablation analyses on GCN's two most common design elements -- feature transformation and nonlinear activation. In this paper, we argue that they are unnecessary for collaborative filtering and cause difficulties in training. We present LightGCN, which contains only the most essential component in GCN -- neighborhood aggregation -- for collaborative filtering. Specifically, LightGCN learns user and item embeddings by linearly propagating them on the user-item interaction graph, and uses the weighted sum of the embeddings learned at all layers as the final embedding. Such simple, linear, and neat model is easy to implement and efficient to train, and exhibits great predictive accuracy. We conduct extensive experiments on three public benchmarks and demonstrate the effectiveness of LightGCN, achieving significant improvements over state-of-the-art methods.",
+    "tags": [
+      "LightGCN",
+      "collaborative filtering",
+      "recommendation",
+      "graph convolution",
+      "neighborhood aggregation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-04-02T05:37:23.842202Z"
+  },
+  {
+    "id": "line-large-scale-embedding",
+    "type": "conference-paper",
+    "title": "LINE: Large-scale Information Network Embedding",
+    "authors": [
+      "Jian Tang",
+      "Meng Qu",
+      "Mingzhe Wang",
+      "Ming Zhang",
+      "Jun Yan",
+      "Qiaozhu Mei"
+    ],
+    "year": 2015,
+    "venue": "Proceedings of the 24th International Conference on World Wide Web",
+    "volume": "",
+    "issue": "",
+    "pages": "1067--1077",
+    "identifier": "arXiv:1503.03578",
+    "url": "https://arxiv.org/abs/1503.03578",
+    "abstract": "This paper studies the problem of embedding very large information networks into low-dimensional vector spaces, which is useful in many tasks such as visualization, node classification, and link prediction. Most existing graph embedding methods do not scale for real world information networks which usually contain millions of nodes and billions of edges. In this work, we propose a novel network embedding method called the \"LINE,\" which is suitable for arbitrary types of information networks: undirected, directed, and/or weighted. The method optimizes a carefully designed objective function that preserves both the local and global network structures. An edge-sampling algorithm is proposed that addresses the limitation of the classical stochastic gradient descent and improves both the effectiveness and the efficiency of the inference. Empirical experiments prove the effectiveness of the LINE on a variety of real-world information networks, including language networks, social networks, and citation networks. The algorithm is very efficient, which is able to learn the embedding of a network with millions of vertices and billions of edges in a few hours on a single machine.",
+    "tags": [
+      "LINE",
+      "network embedding",
+      "large-scale",
+      "social networks",
+      "representation learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-18T05:22:09.842270Z"
+  },
+  {
+    "id": "heterogeneous-graph-attention",
+    "type": "conference-paper",
+    "title": "Heterogeneous Graph Attention Network",
+    "authors": [
+      "Xiao Wang",
+      "Houye Ji",
+      "Chuan Shi",
+      "Bai Wang",
+      "Yanfang Ye",
+      "Peng Cui",
+      "Philip S. Yu"
+    ],
+    "year": 2019,
+    "venue": "The World Wide Web Conference (WWW)",
+    "volume": "",
+    "issue": "",
+    "pages": "2022--2032",
+    "identifier": "arXiv:1903.07293",
+    "url": "https://arxiv.org/abs/1903.07293",
+    "abstract": "Heterogeneous graph neural networks (HGNNs) have attracted increasing attention in recent years and demonstrated superior performance on various tasks. However, most existing methods typically focus on the meta-path guided neighborhood, which limits their ability to capture the full heterogeneity of the graph. In this paper, we propose a novel heterogeneous graph attention network (HAN) that is able to capture the rich semantic information in heterogeneous graphs. HAN utilizes node-level and semantic-level attention mechanisms to learn the importance of different meta-paths and nodes. The node-level attention mechanism learns the importance of different meta-path based neighbors for each node, while the semantic-level attention mechanism learns the importance of different meta-paths. By combining these two attention mechanisms, HAN is able to learn comprehensive node representations that capture the complex heterogeneity of the graph. We conduct extensive experiments on three real-world heterogeneous graphs and demonstrate that HAN outperforms state-of-the-art methods on various tasks, including node classification, node clustering, and link prediction.",
+    "tags": [
+      "HAN",
+      "heterogeneous graph",
+      "attention mechanism",
+      "meta-path",
+      "graph neural networks"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-08-16T12:10:24.842340Z"
+  },
+  {
+    "id": "heterogeneous-graph-transformer",
+    "type": "conference-paper",
+    "title": "Heterogeneous Graph Transformer",
+    "authors": [
+      "Ziniu Hu",
+      "Yuxiao Dong",
+      "Kuansan Wang",
+      "Yizhou Sun"
+    ],
+    "year": 2020,
+    "venue": "The Web Conference (WWW)",
+    "volume": "",
+    "issue": "",
+    "pages": "2704--2710",
+    "identifier": "arXiv:2003.01332",
+    "url": "https://arxiv.org/abs/2003.01332",
+    "abstract": "Heterogeneous graphs are ubiquitous in real-world applications, where nodes and edges can be of different types and carry different semantic meanings. Learning representations for heterogeneous graphs is challenging due to the complex structure and diverse semantics. In this paper, we propose the Heterogeneous Graph Transformer (HGT), a novel architecture for heterogeneous graph representation learning. HGT introduces the concept of meta-relation, which captures the relationship between different node and edge types. Based on meta-relations, HGT designs a parameter sharing strategy that allows the model to share parameters across different types of edges while still maintaining the ability to capture type-specific patterns. This parameter sharing strategy enables HGT to scale to large heterogeneous graphs with hundreds of millions of nodes and edges. We evaluate HGT on several large-scale heterogeneous graph benchmarks, including the Open Academic Graph, and demonstrate that it achieves state-of-the-art performance on various downstream tasks, including node classification, link prediction, and graph clustering.",
+    "tags": [
+      "HGT",
+      "heterogeneous graph transformer",
+      "meta-relation",
+      "parameter sharing",
+      "large-scale graphs"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-16T01:19:55.842405Z"
+  },
+  {
+    "id": "diffpool-differentiable-pooling",
+    "type": "conference-paper",
+    "title": "Hierarchical Graph Representation Learning with Differentiable Pooling",
+    "authors": [
+      "Zhitao Ying",
+      "Jiaxuan You",
+      "Christopher Morris",
+      "Xiang Ren",
+      "Will Hamilton",
+      "Jure Leskovec"
+    ],
+    "year": 2018,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "31",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1806.08804",
+    "url": "https://arxiv.org/abs/1806.08804",
+    "abstract": "Recently, graph neural networks (GNNs) have revolutionized the field of graph representation learning through effectively learned node embeddings, and achieved state-of-the-art results in tasks such as node classification and link prediction. However, current GNN methods are inherently flat and do not learn hierarchical representations of graphs -- a limitation that is especially problematic for the task of graph classification, where the goal is to predict the label associated with an entire graph. Here we propose DiffPool, a differentiable graph pooling module that can generate hierarchical representations of graphs and can be combined with various graph neural network architectures in an end-to-end fashion. DiffPool learns a differentiable soft cluster assignment for nodes at each layer of a deep GNN, mapping nodes to a set of clusters, which then form the coarsened input for the next GNN layer. Our experimental results show that combining existing GNN methods with DiffPool yields an average improvement of 5-10% accuracy on graph classification benchmarks, compared to all existing pooling approaches, achieving a new state-of-the-art on four out of five benchmark datasets.",
+    "tags": [
+      "DiffPool",
+      "graph pooling",
+      "hierarchical representation",
+      "graph classification",
+      "differentiable"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-04-30T23:00:31.842472Z"
+  },
+  {
+    "id": "deeper-insights-gcn",
+    "type": "conference-paper",
+    "title": "Deeper Insights into Graph Convolutional Networks for Semi-Supervised Learning",
+    "authors": [
+      "Qimai Li",
+      "Zhichao Han",
+      "Xiao-Ming Wu"
+    ],
+    "year": 2018,
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "volume": "32",
+    "issue": "1",
+    "pages": "3538--3545",
+    "identifier": "10.1609/aaai.v32i1.11604",
+    "url": "https://ojs.aaai.org/index.php/AAAI/article/view/11604",
+    "abstract": "Graph Convolutional Networks (GCNs) have attracted significant research attention due to their promising performance in semi-supervised learning on graph-structured data. Despite their success, the behavior of GCNs is not well understood, and their performance degrades significantly when the network goes deeper. In this paper, we present a thorough analysis of GCNs and identify the limitations of existing GCN models. We find that the limitations of GCNs are mainly due to the limited expressive power of the graph convolutional layer, which acts as a Laplacian smoothing operator. This analysis provides new insights into GCNs and motivates us to develop a simple yet effective model, called Co-training and Self-training GCN (CS-GCN), which combines the strengths of GCNs with co-training and self-training methods. Our experimental results demonstrate that the proposed CS-GCN achieves state-of-the-art performance on various semi-supervised learning benchmarks.",
+    "tags": [
+      "GCN",
+      "semi-supervised learning",
+      "Laplacian smoothing",
+      "deep learning",
+      "graph analysis"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-31T14:04:24.842537Z"
+  },
+  {
+    "id": "jumping-knowledge-networks",
+    "type": "conference-paper",
+    "title": "Representation Learning on Graphs with Jumping Knowledge Networks",
+    "authors": [
+      "Keyulu Xu",
+      "Chengtao Li",
+      "Yonglong Tian",
+      "Tomohiro Sonobe",
+      "Ken-ichi Kawarabayashi",
+      "Stefanie Jegelka"
+    ],
+    "year": 2018,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "5453--5462",
+    "identifier": "arXiv:1806.03536",
+    "url": "https://arxiv.org/abs/1806.03536",
+    "abstract": "Graph neural networks (GNNs) have achieved remarkable success in learning representations for graph-structured data. A key component of GNNs is the neighborhood aggregation scheme, where the representation of each node is computed by recursively aggregating representations of its neighbors. However, different nodes may require different neighborhood ranges to best capture their structural and feature information. In this paper, we propose Jumping Knowledge (JK) Networks, a new architecture for GNNs that adaptively learns to aggregate information from different neighborhood ranges for each node. JK Networks use a jumping knowledge mechanism that allows each node to selectively aggregate representations from different layers, effectively learning the appropriate neighborhood range for each node. We demonstrate the effectiveness of JK Networks on various benchmarks, including social networks, citation networks, and molecular graphs, and show that they achieve state-of-the-art performance on a variety of tasks.",
+    "tags": [
+      "Jumping Knowledge",
+      "neighborhood aggregation",
+      "adaptive",
+      "graph representation",
+      "deep learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-02T16:23:58.842624Z"
+  },
+  {
+    "id": "graph-unet",
+    "type": "conference-paper",
+    "title": "Graph U-Nets",
+    "authors": [
+      "Hongyang Gao",
+      "Shuiwang Ji"
+    ],
+    "year": 2019,
+    "venue": "Proceedings of the 36th International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "2083--2092",
+    "identifier": "arXiv:1905.05178",
+    "url": "https://arxiv.org/abs/1905.05178",
+    "abstract": "In this paper, we consider the problem of learning representations for graph data, where the goal is to learn a representation that captures both local and global structure of the graph. We propose Graph U-Nets, a new architecture for graph neural networks that is inspired by U-Net, a popular architecture for image segmentation. Graph U-Nets consist of an encoder and a decoder, where the encoder performs graph pooling operations to coarsen the graph, and the decoder performs graph unpooling operations to recover the original graph structure. We design a novel graph pooling operation called gPool, which adaptively selects a subset of nodes to form a coarsened graph, and a corresponding graph unpooling operation called gUnpool, which restores the original graph structure. We evaluate Graph U-Nets on various graph classification and node classification benchmarks, and demonstrate that they achieve state-of-the-art performance.",
+    "tags": [
+      "Graph U-Net",
+      "graph pooling",
+      "graph unpooling",
+      "graph classification",
+      "encoder-decoder"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-02-02T22:08:05.842705Z"
+  },
+  {
+    "id": "self-attention-graph-pooling",
+    "type": "conference-paper",
+    "title": "Self-Attention Graph Pooling",
+    "authors": [
+      "Junhyun Lee",
+      "Inyeop Lee",
+      "Jaewoo Kang"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "3734--3743",
+    "identifier": "arXiv:1904.08082",
+    "url": "https://arxiv.org/abs/1904.08082",
+    "abstract": "Graph neural networks (GNNs) have achieved great success in learning representations for graph-structured data. However, existing GNN models often struggle with graph-level tasks, such as graph classification, due to the lack of effective graph pooling operations. In this paper, we propose a novel graph pooling operation called Self-Attention Graph Pooling (SAGPool), which leverages self-attention mechanisms to select important nodes for graph-level representation learning. SAGPool computes attention scores for each node based on its features and the graph structure, and uses these scores to select a subset of nodes that form a coarsened graph. We demonstrate the effectiveness of SAGPool on various graph classification benchmarks, and show that it outperforms existing graph pooling methods.",
+    "tags": [
+      "SAGPool",
+      "self-attention",
+      "graph pooling",
+      "graph classification",
+      "graph neural networks"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-19T21:17:35.217024Z"
+  },
+  {
+    "id": "grace-graph-contrastive-learning",
+    "type": "conference-paper",
+    "title": "Deep Graph Contrastive Representation Learning",
+    "authors": [
+      "Yanqiao Zhu",
+      "Yichen Xu",
+      "Feng Yu",
+      "Qiang Liu",
+      "Shu Wu",
+      "Liang Wang"
+    ],
+    "year": 2020,
+    "venue": "ICML Workshop on Graph Representation Learning and Beyond",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2006.04131",
+    "url": "https://arxiv.org/abs/2006.04131",
+    "abstract": "Graph representation learning nowadays is ubiquitous in real-world applications, including recommendation systems, social network analysis, and drug discovery. However, existing methods often require abundant labeled data, which is expensive and time-consuming to obtain. In this paper, we propose a novel graph contrastive learning framework called GRACE, which learns node representations by maximizing the agreement between different views of the same graph. GRACE constructs multiple views of a graph by applying different augmentation strategies, and then learns node representations by maximizing the similarity between the representations of the same node in different views. We demonstrate the effectiveness of GRACE on various semi-supervised and unsupervised node classification benchmarks, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "GRACE",
+      "contrastive learning",
+      "self-supervised",
+      "node representation",
+      "graph augmentation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-02T03:21:18.217367Z"
+  },
+  {
+    "id": "infograph-unsupervised-graph",
+    "type": "conference-paper",
+    "title": "InfoGraph: Unsupervised and Semi-supervised Graph-Level Representation Learning via Mutual Information Maximization",
+    "authors": [
+      "Fan-Yun Sun",
+      "Jordan Hoffmann",
+      "Vikas Verma",
+      "Jian Tang"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1908.01000",
+    "url": "https://arxiv.org/abs/1908.01000",
+    "abstract": "Learning representations for graph-structured data remains a challenging task, especially when labeled data is scarce or expensive to obtain. In this paper, we propose InfoGraph, a general framework for unsupervised and semi-supervised graph-level representation learning based on mutual information maximization. InfoGraph trains a graph neural network encoder to maximize the mutual information between the representations of entire graphs and the representations of substructures of different scales (e.g., nodes, edges, triangles). We demonstrate that InfoGraph achieves state-of-the-art performance on various graph classification benchmarks in both unsupervised and semi-supervised settings, outperforming existing methods by a significant margin. We also show that InfoGraph can learn representations that capture the global structure of graphs, which is important for downstream tasks.",
+    "tags": [
+      "InfoGraph",
+      "mutual information",
+      "unsupervised learning",
+      "graph-level representation",
+      "contrastive learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-22T02:25:15.217529Z"
+  },
+  {
+    "id": "seal-link-prediction-subgraphs",
+    "type": "conference-paper",
+    "title": "Link Prediction Based on Graph Neural Networks",
+    "authors": [
+      "Muhan Zhang",
+      "Yixin Chen"
+    ],
+    "year": 2018,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "31",
+    "issue": "",
+    "pages": "5165--5175",
+    "identifier": "arXiv:1802.09691",
+    "url": "https://arxiv.org/abs/1802.09691",
+    "abstract": "Link prediction is a key problem for graph-structured data, with applications in social network analysis, recommendation systems, and biological network analysis. Traditional link prediction methods rely on hand-crafted heuristics, which may not capture the complex patterns in real-world graphs. In this paper, we propose SEAL, a novel link prediction framework based on graph neural networks. SEAL extracts a local subgraph around each target link and uses a graph neural network to learn representations of the subgraph, which are then used to predict the existence of the link. We demonstrate that SEAL significantly outperforms existing link prediction methods on various benchmarks, including social networks, collaboration networks, and biological networks. We also show that SEAL can learn representations that capture the structural information of the local subgraph, which is crucial for accurate link prediction.",
+    "tags": [
+      "SEAL",
+      "link prediction",
+      "subgraph extraction",
+      "graph neural networks",
+      "structural representation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-07-05T12:42:36.217673Z"
+  },
+  {
+    "id": "vgae-variational-graph-autoencoder",
+    "type": "conference-paper",
+    "title": "Variational Graph Auto-Encoders",
+    "authors": [
+      "Thomas N. Kipf",
+      "Max Welling"
+    ],
+    "year": 2016,
+    "venue": "NIPS Workshop on Bayesian Deep Learning",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1611.07308",
+    "url": "https://arxiv.org/abs/1611.07308",
+    "abstract": "We introduce the variational graph auto-encoder (VGAE), a framework for unsupervised learning on graph-structured data based on the variational auto-encoder (VAE). VGAE uses a graph neural network as an encoder to learn latent representations of nodes, and a simple inner product decoder to predict links between nodes. We demonstrate that VGAE achieves competitive results on the link prediction task, outperforming existing methods on several benchmark datasets. VGAE also has the advantage of being able to generate new graphs by sampling from the learned latent space, which can be useful for graph generation tasks. We further show that VGAE can be extended to incorporate node features, which improves its performance on tasks where node features are informative.",
+    "tags": [
+      "VGAE",
+      "variational auto-encoder",
+      "link prediction",
+      "unsupervised learning",
+      "graph generation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-06T21:08:47.217777Z"
+  },
+  {
+    "id": "gae-graph-autoencoder",
+    "type": "conference-paper",
+    "title": "Modeling Relational Data with Graph Auto-Encoders",
+    "authors": [
+      "Thomas N. Kipf"
+    ],
+    "year": 2016,
+    "venue": "NIPS Workshop on Bayesian Deep Learning",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "",
+    "url": "https://danifold.net/files/msc_thesis.pdf",
+    "abstract": "We study the problem of learning representations of relational data, such as knowledge graphs and social networks, using graph auto-encoders. We propose a simple and effective graph auto-encoder that uses a graph neural network as an encoder and an inner product decoder to predict links. We evaluate our model on the task of link prediction in knowledge graphs and social networks, and show that it achieves competitive results compared to existing methods. We also demonstrate that our model can be used for unsupervised learning of node representations, which can be useful for downstream tasks such as node classification and clustering.",
+    "tags": [
+      "Graph Auto-Encoder",
+      "link prediction",
+      "relational data",
+      "graph neural networks",
+      "representation learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-02-14T20:03:18.217852Z"
+  },
+  {
+    "id": "sign-scalable-graph-neural",
+    "type": "preprint",
+    "title": "SIGN: Scalable Inception Graph Neural Networks",
+    "authors": [
+      "Fabrizio Frasca",
+      "Emanuele Rossi",
+      "Davide Eynard",
+      "Ben Chamberlain",
+      "Michael Bronstein",
+      "Federico Monti"
+    ],
+    "year": 2020,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2004.11198",
+    "url": "https://arxiv.org/abs/2004.11198",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in learning representations for graph-structured data. However, most existing GNN models suffer from scalability issues when dealing with large graphs, as they require the full graph Laplacian to be computed and stored in memory. In this paper, we propose SIGN, a scalable inception graph neural network that addresses these scalability issues. SIGN uses a fixed, deterministic graph diffusion process to precompute smoothed node features, which are then used as input to a standard neural network. This allows SIGN to scale to graphs with billions of edges while maintaining competitive performance. We demonstrate the effectiveness of SIGN on various large-scale graph benchmarks, including the Amazon2M and Reddit datasets, and show that it achieves state-of-the-art performance while being orders of magnitude faster than existing methods.",
+    "tags": [
+      "SIGN",
+      "scalable GNN",
+      "graph diffusion",
+      "large-scale graphs",
+      "inception"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-04T07:29:25.217927Z"
+  },
+  {
+    "id": "cluster-gcn-efficient-training",
+    "type": "conference-paper",
+    "title": "Cluster-GCN: An Efficient Algorithm for Training Deep and Large Graph Convolutional Networks",
+    "authors": [
+      "Wei-Lin Chiang",
+      "Xuanqing Liu",
+      "Si Si",
+      "Yang Li",
+      "Samy Bengio",
+      "Cho-Jui Hsieh"
+    ],
+    "year": 2019,
+    "venue": "Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining",
+    "volume": "",
+    "issue": "",
+    "pages": "257--266",
+    "identifier": "arXiv:1905.07953",
+    "url": "https://arxiv.org/abs/1905.07953",
+    "abstract": "Graph Convolutional Networks (GCNs) have achieved great success in learning representations for graph-structured data. However, training deep and large GCNs remains a challenging task, as the memory and computational requirements grow rapidly with the size of the graph. In this paper, we propose Cluster-GCN, a novel algorithm for training deep and large GCNs efficiently. Cluster-GCN works by first clustering the graph into dense subgraphs, and then sampling these clusters to form mini-batches for training. This approach significantly reduces the number of neighbors that need to be considered during training, leading to substantial improvements in both memory and computational efficiency. We demonstrate the effectiveness of Cluster-GCN on various large-scale graph benchmarks, including the Amazon2M, Reddit, and PPI datasets, and show that it achieves state-of-the-art performance while being orders of magnitude faster than existing methods.",
+    "tags": [
+      "Cluster-GCN",
+      "scalable training",
+      "graph clustering",
+      "mini-batch",
+      "large-scale graphs"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-02-03T12:41:37.218002Z"
+  },
+  {
+    "id": "fastgcn-fast-learning",
+    "type": "conference-paper",
+    "title": "FastGCN: Fast Learning with Graph Convolutional Networks via Importance Sampling",
+    "authors": [
+      "Jie Chen",
+      "Tengfei Ma",
+      "Cao Xiao"
+    ],
+    "year": 2018,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1801.10247",
+    "url": "https://arxiv.org/abs/1801.10247",
+    "abstract": "Graph Convolutional Networks (GCNs) have achieved great success in learning representations for graph-structured data. However, training GCNs on large graphs remains a challenging task due to the high computational cost of the graph convolution operation. In this paper, we propose FastGCN, a fast learning algorithm for GCNs based on importance sampling. FastGCN works by sampling a small subset of nodes for each training iteration, where the sampling probabilities are determined by the importance of each node. This approach significantly reduces the computational cost of training GCNs while maintaining competitive performance. We demonstrate the effectiveness of FastGCN on various large-scale graph benchmarks, including the Reddit and PPI datasets, and show that it achieves state-of-the-art performance while being orders of magnitude faster than existing methods.",
+    "tags": [
+      "FastGCN",
+      "importance sampling",
+      "scalable training",
+      "graph convolution",
+      "large-scale graphs"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-09-17T20:03:17.218072Z"
+  },
+  {
+    "id": "graphsaint-graph-sampling",
+    "type": "conference-paper",
+    "title": "GraphSAINT: Graph Sampling Based Inductive Learning Method",
+    "authors": [
+      "Hanqing Zeng",
+      "Hongkuan Zhou",
+      "Ajitesh Srivastava",
+      "Rajgopal Kannan",
+      "Viktor Prasanna"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1907.04931",
+    "url": "https://arxiv.org/abs/1907.04931",
+    "abstract": "Graph Convolutional Networks (GCNs) have achieved great success in learning representations for graph-structured data. However, training GCNs on large graphs remains a challenging task due to the high computational cost of the graph convolution operation. In this paper, we propose GraphSAINT, a graph sampling based inductive learning method that addresses these scalability issues. GraphSAINT works by sampling subgraphs from the full graph during training, which significantly reduces the computational cost. We propose several sampling strategies, including node sampling, edge sampling, and random walk sampling, and analyze their theoretical properties. We demonstrate the effectiveness of GraphSAINT on various large-scale graph benchmarks, including the Reddit, Yelp, and Amazon datasets, and show that it achieves state-of-the-art performance while being orders of magnitude faster than existing methods.",
+    "tags": [
+      "GraphSAINT",
+      "graph sampling",
+      "inductive learning",
+      "scalable training",
+      "subgraph sampling"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-26T00:52:02.218142Z"
+  },
+  {
+    "id": "tgat-temporal-graph-attention",
+    "type": "conference-paper",
+    "title": "TGAT: Inductive Representation Learning on Temporal Graphs",
+    "authors": [
+      "Da Xu",
+      "Chuanwei Ruan",
+      "Evren Korpeoglu",
+      "Sushant Kumar",
+      "Kannan Achan"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2002.07962",
+    "url": "https://arxiv.org/abs/2002.07962",
+    "abstract": "Temporal graphs, where edges are associated with timestamps, are ubiquitous in real-world applications such as social networks, financial transactions, and communication networks. Learning representations for temporal graphs is challenging due to the dynamic nature of the graph and the need to capture both structural and temporal information. In this paper, we propose TGAT, a novel inductive representation learning method for temporal graphs. TGAT uses a self-attention mechanism to aggregate information from temporal neighbors, and introduces a novel functional time encoding technique that captures the temporal information of the graph. We demonstrate the effectiveness of TGAT on various temporal graph benchmarks, including link prediction and node classification tasks, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "TGAT",
+      "temporal graphs",
+      "self-attention",
+      "inductive learning",
+      "time encoding"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-06T00:05:55.105039Z"
+  },
+  {
+    "id": "tgn-temporal-graph-networks",
+    "type": "conference-paper",
+    "title": "Temporal Graph Networks for Deep Learning on Dynamic Graphs",
+    "authors": [
+      "Emanuele Rossi",
+      "Ben Chamberlain",
+      "Fabrizio Frasca",
+      "Davide Eynard",
+      "Federico Monti",
+      "Michael Bronstein"
+    ],
+    "year": 2020,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2006.10637",
+    "url": "https://arxiv.org/abs/2006.10637",
+    "abstract": "Graphs are a powerful representation for relational data, but most existing methods assume that the graph is static. However, many real-world graphs are dynamic, with nodes and edges appearing and disappearing over time. Learning representations for dynamic graphs is challenging due to the temporal nature of the data and the need to capture both structural and temporal patterns. In this paper, we propose Temporal Graph Networks (TGNs), a general framework for deep learning on dynamic graphs. TGNs use a memory module to store the state of each node at each time step, and a message passing mechanism to propagate information between nodes. We demonstrate the effectiveness of TGNs on various dynamic graph benchmarks, including link prediction and node classification tasks, and show that they achieve state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "TGN",
+      "temporal graph networks",
+      "dynamic graphs",
+      "memory module",
+      "message passing"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-16T11:14:01.105154Z"
+  },
+  {
+    "id": "dyrep-learning-dynamic",
+    "type": "conference-paper",
+    "title": "DyRep: Learning Representations over Dynamic Graphs",
+    "authors": [
+      "Rakshit Trivedi",
+      "Mehrdad Farajtabar",
+      "Prasenjeet Biswal",
+      "Hongyuan Zha"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1809.02657",
+    "url": "https://arxiv.org/abs/1809.02657",
+    "abstract": "Learning representations for dynamic graphs is a challenging task due to the temporal nature of the data and the need to capture both structural and temporal patterns. In this paper, we propose DyRep, a novel method for learning representations over dynamic graphs. DyRep uses a deep temporal point process model to capture the temporal dynamics of the graph, and a neural network to learn representations of nodes that evolve over time. We demonstrate the effectiveness of DyRep on various dynamic graph benchmarks, including link prediction and node classification tasks, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "DyRep",
+      "dynamic graphs",
+      "temporal point process",
+      "node representation",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-16T22:26:49.105233Z"
+  },
+  {
+    "id": "evolvegcn-evolving-graph",
+    "type": "conference-paper",
+    "title": "EvolveGCN: Evolving Graph Convolutional Networks for Dynamic Graphs",
+    "authors": [
+      "Aldo Pareja",
+      "Giacomo Domeniconi",
+      "Jie Chen",
+      "Tengfei Ma",
+      "Toyotaro Suzumura",
+      "Hiroki Kanezashi",
+      "Tim Kaler",
+      "Tao B. Schardl",
+      "Charles E. Leiserson"
+    ],
+    "year": 2020,
+    "venue": "Proceedings of the 29th International Joint Conference on Artificial Intelligence (IJCAI)",
+    "volume": "",
+    "issue": "",
+    "pages": "5366--5373",
+    "identifier": "arXiv:1902.10191",
+    "url": "https://arxiv.org/abs/1902.10191",
+    "abstract": "Dynamic graphs, where nodes and edges can appear and disappear over time, are ubiquitous in real-world applications such as social networks, financial transactions, and communication networks. Learning representations for dynamic graphs is challenging due to the need to capture both structural and temporal patterns. In this paper, we propose EvolveGCN, a novel method for learning representations of dynamic graphs. EvolveGCN uses a recurrent neural network (RNN) to evolve the parameters of a graph convolutional network (GCN) over time, allowing the model to adapt to the changing graph structure. We demonstrate the effectiveness of EvolveGCN on various dynamic graph benchmarks, including link prediction and node classification tasks, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "EvolveGCN",
+      "dynamic graphs",
+      "RNN",
+      "graph convolution",
+      "temporal evolution"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-09-11T14:52:58.105313Z"
+  },
+  {
+    "id": "chemmpnn-molecular-property",
+    "type": "conference-paper",
+    "title": "Message Passing Neural Networks for Molecular Property Prediction",
+    "authors": [
+      "Justin Gilmer",
+      "Samuel S. Schoenholz",
+      "Patrick F. Riley",
+      "Oriol Vinyals",
+      "George E. Dahl"
+    ],
+    "year": 2017,
+    "venue": "Proceedings of the 34th International Conference on Machine Learning (ICML)",
+    "volume": "70",
+    "issue": "",
+    "pages": "1263--1272",
+    "identifier": "10.5555/3305381.3305512",
+    "url": "https://proceedings.mlr.press/v70/gilmer17a.html",
+    "abstract": "Molecular property prediction is a fundamental task in chemistry and drug discovery, with applications in predicting molecular toxicity, solubility, and biological activity. Traditional methods for molecular property prediction rely on hand-crafted molecular descriptors, which may not capture the complex patterns in molecular structures. In this paper, we propose a message passing neural network (MPNN) framework for molecular property prediction. MPNNs operate directly on molecular graphs, learning representations of atoms and bonds through iterative message passing. We demonstrate the effectiveness of MPNNs on a number of benchmark datasets for molecular property prediction, including the QM9 and ESOL datasets, and show that they achieve state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "molecular property prediction",
+      "MPNN",
+      "message passing",
+      "chemistry",
+      "drug discovery"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-07-17T07:40:46.105386Z"
+  },
+  {
+    "id": "molecular-transformer-chemistry",
+    "type": "conference-paper",
+    "title": "Molecular Transformer: A Model for Accurate Calibrated Molecular Properties",
+    "authors": [
+      "Congying Gao",
+      "Xiangyan Sun",
+      "Liang Lu",
+      "Liang Xu",
+      "Xiaodong Yan",
+      "Zhengxing Huang",
+      "Jian Li"
+    ],
+    "year": 2019,
+    "venue": "Journal of Chemical Information and Modeling",
+    "volume": "59",
+    "issue": "10",
+    "pages": "4558--4568",
+    "identifier": "10.1021/acs.jcim.9b00454",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.jcim.9b00454",
+    "abstract": "Accurate prediction of molecular properties is a critical task in drug discovery and materials science. Traditional machine learning methods often require extensive feature engineering, which can be time-consuming and may not capture the complex relationships between molecular structure and properties. In this paper, we propose the Molecular Transformer, a novel model for accurate and calibrated molecular property prediction. The Molecular Transformer uses a self-attention mechanism to capture the complex interactions between atoms in a molecule, and outputs calibrated uncertainty estimates for its predictions. We demonstrate the effectiveness of the Molecular Transformer on various molecular property prediction benchmarks, including the QM9, ESOL, and FreeSolv datasets, and show that it achieves state-of-the-art performance with well-calibrated uncertainty estimates.",
+    "tags": [
+      "Molecular Transformer",
+      "molecular property prediction",
+      "self-attention",
+      "uncertainty calibration",
+      "chemistry"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-15T12:41:01.105458Z"
+  },
+  {
+    "id": "dimenet-directional-message",
+    "type": "conference-paper",
+    "title": "Directional Message Passing for Molecular Graphs",
+    "authors": [
+      "Johannes Gasteiger",
+      "Janek Grob",
+      "Stephan Gunnemann"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2003.03123",
+    "url": "https://arxiv.org/abs/2003.03123",
+    "abstract": "Molecular property prediction is a fundamental task in chemistry and drug discovery. Graph neural networks (GNNs) have emerged as a promising approach for molecular property prediction, as they can operate directly on molecular graphs and learn representations of atoms and bonds. However, existing GNN methods for molecular property prediction often treat messages as scalar quantities, which limits their ability to capture directional information. In this paper, we propose DimeNet, a novel directional message passing network for molecular graphs. DimeNet uses directional message passing to capture the spatial relationships between atoms, and achieves state-of-the-art performance on a number of benchmark datasets for molecular property prediction, including the QM9, MD17, and OC20 datasets.",
+    "tags": [
+      "DimeNet",
+      "directional message passing",
+      "molecular graphs",
+      "spatial relationships",
+      "property prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-23T15:02:33.105524Z"
+  },
+  {
+    "id": "schnet-continuous-filter",
+    "type": "journal-article",
+    "title": "SchNet: A Continuous-filter Convolutional Neural Network for Modeling Quantum Interactions",
+    "authors": [
+      "Kristof T. Schutt",
+      "Farhad Arbabzadah",
+      "Chirstoph Brockner",
+      "Sergey Gussev",
+      "Oliver Gunther",
+      "Michael Gastegger",
+      "Klaus-Robert Muller",
+      "Alexandre Tkatchenko"
+    ],
+    "year": 2017,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "30",
+    "issue": "",
+    "pages": "991--1001",
+    "identifier": "arXiv:1706.08566",
+    "url": "https://arxiv.org/abs/1706.08566",
+    "abstract": "Deep learning has the potential to revolutionize quantum chemistry as it is ideally suited to learn representations for structured data and speed up the exploration of chemical space. While convolutional neural networks have gained recognition for modeling translationally invariant data in computer vision, they have not yet been successfully applied to the estimation of quantum mechanical observables. In this work, we present a deep learning architecture for the prediction of molecular properties that is based on continuous-filter convolutional layers. We demonstrate that our SchNet model accurately predicts various molecular properties across a broad range of datasets, including energies and forces for molecules in equilibrium and non-equilibrium states. SchNet achieves chemical accuracy on the QM9 benchmark dataset and is able to model the dynamics of molecular systems with high precision.",
+    "tags": [
+      "SchNet",
+      "continuous-filter convolution",
+      "quantum chemistry",
+      "molecular properties",
+      "deep learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-24T01:40:04.105615Z"
+  },
+  {
+    "id": "gnn-film-featurewise",
+    "type": "conference-paper",
+    "title": "GNN-FiLM: Graph Neural Networks with Feature-wise Linear Modulation",
+    "authors": [
+      "Marc Brockschmidt",
+      "Yujia Li",
+      "Daniel Tarlow"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "1144--1152",
+    "identifier": "arXiv:1906.12192",
+    "url": "https://arxiv.org/abs/1906.12192",
+    "abstract": "Graph Neural Networks (GNNs) have emerged as a powerful class of models for learning representations of graph-structured data. However, existing GNN architectures often struggle to capture complex relationships between nodes, especially when the graph contains diverse edge types or when the importance of different features varies across the graph. In this paper, we propose GNN-FiLM, a novel GNN architecture that uses Feature-wise Linear Modulation (FiLM) to adaptively control the information flow in GNNs. GNN-FiLM uses a FiLM generator to produce feature-wise affine transformations that are applied to the node features at each layer, allowing the model to adaptively weight different features based on the graph structure and the task at hand. We demonstrate the effectiveness of GNN-FiLM on various graph benchmarks, including node classification, graph classification, and link prediction tasks, and show that it achieves state-of-the-art performance compared to existing GNN methods.",
+    "tags": [
+      "GNN-FiLM",
+      "feature-wise linear modulation",
+      "adaptive",
+      "graph neural networks",
+      "representation learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-30T20:05:20.105681Z"
+  },
+  {
+    "id": "graphnorm-normalization",
+    "type": "conference-paper",
+    "title": "GraphNorm: A Principled Approach to Accelerating Graph Neural Network Training",
+    "authors": [
+      "Tianle Cai",
+      "Shengjie Luo",
+      "Keyulu Xu",
+      "Di He",
+      "Tie-yan Liu",
+      "Liwei Wang"
+    ],
+    "year": 2021,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "12058--12069",
+    "identifier": "arXiv:2009.03294",
+    "url": "https://arxiv.org/abs/2009.03294",
+    "abstract": "Normalization techniques have been widely used in deep learning to accelerate training and improve the performance of neural networks. However, existing normalization methods are designed for grid-like data (e.g., images) and are not directly applicable to graph-structured data. In this paper, we propose GraphNorm, a principled normalization approach specifically designed for graph neural networks (GNNs). GraphNorm addresses the unique challenges of normalizing graph data, such as the irregular structure and the varying degrees of nodes. We provide theoretical analysis showing that GraphNorm can effectively accelerate the convergence of GNN training, and demonstrate its effectiveness on various graph benchmarks. Our experimental results show that GraphNorm consistently improves the training speed and performance of GNNs across a wide range of tasks and architectures.",
+    "tags": [
+      "GraphNorm",
+      "normalization",
+      "training acceleration",
+      "graph neural networks",
+      "convergence"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-16T03:13:38.105751Z"
+  },
+  {
+    "id": "gnnexplainer-explainable",
+    "type": "conference-paper",
+    "title": "GNNExplainer: Generating Explanations for Graph Neural Networks",
+    "authors": [
+      "Zhitao Ying",
+      "Dylan Bourgeois",
+      "Jiaxuan You",
+      "Marinka Zitnik",
+      "Jure Leskovec"
+    ],
+    "year": 2019,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "32",
+    "issue": "",
+    "pages": "9240--9251",
+    "identifier": "arXiv:1903.03894",
+    "url": "https://arxiv.org/abs/1903.03894",
+    "abstract": "Graph Neural Networks (GNNs) are a powerful tool for machine learning on graphs, but their predictions are often difficult to interpret. In this paper, we propose GNNExplainer, the first general, model-agnostic approach for generating interpretable explanations for predictions of any GNN-based model on any graph-based machine learning task. GNNExplainer identifies a compact subgraph structure and a small subset of node features that are crucial for GNN's prediction, and generates explanations that are easy to understand. GNNExplainer can explain predictions for node classification, graph classification, and link prediction tasks, and can be applied to any GNN architecture. We demonstrate the effectiveness of GNNExplainer on various benchmarks and show that it provides more accurate and interpretable explanations than existing methods.",
+    "tags": [
+      "GNNExplainer",
+      "explainability",
+      "interpretability",
+      "graph neural networks",
+      "subgraph"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-03T19:11:09.766145Z"
+  },
+  {
+    "id": "pgexplainer-parameterized",
+    "type": "conference-paper",
+    "title": "PGExplainer: Parameterized Explainer for Graph Neural Network",
+    "authors": [
+      "Dongsheng Luo",
+      "Wei Cheng",
+      "Dongkuan Xu",
+      "Wenchao Yu",
+      "Bo Zong",
+      "Haifeng Chen",
+      "Xiang Zhang"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "19620--19631",
+    "identifier": "arXiv:2011.04573",
+    "url": "https://arxiv.org/abs/2011.04573",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in various graph-based machine learning tasks. However, understanding why GNNs make certain predictions remains a challenging problem. In this paper, we propose PGExplainer, a novel parameterized explainer for GNNs. Unlike existing explanation methods that are specific to individual predictions, PGExplainer learns a general explanation model that can be applied to multiple predictions. PGExplainer uses a graph neural network to parameterize the explanation generation process, and is trained to maximize the mutual information between the explanation and the GNN's predictions. We demonstrate the effectiveness of PGExplainer on various benchmarks and show that it provides more accurate and stable explanations than existing methods.",
+    "tags": [
+      "PGExplainer",
+      "explainability",
+      "parameterized",
+      "graph neural networks",
+      "mutual information"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-04-25T11:26:23.766276Z"
+  },
+  {
+    "id": "kg-bert-pretrained-knowledge",
+    "type": "conference-paper",
+    "title": "KG-BERT: BERT for Knowledge Graph Completion",
+    "authors": [
+      "Liang Yao",
+      "Chengsheng Mao",
+      "Yuan Luo"
+    ],
+    "year": 2019,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1909.03193",
+    "url": "https://arxiv.org/abs/1909.03193",
+    "abstract": "Knowledge graph completion is the task of predicting missing links in a knowledge graph, which is important for various applications such as question answering and information retrieval. Existing methods for knowledge graph completion typically learn embeddings of entities and relations, but they may not capture the rich semantic information in the knowledge graph. In this paper, we propose KG-BERT, a novel method for knowledge graph completion that leverages the pre-trained language model BERT. KG-BERT treats triples in the knowledge graph as textual sequences and uses BERT to encode them, allowing it to capture the semantic information of entities and relations. We demonstrate the effectiveness of KG-BERT on various knowledge graph completion benchmarks and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "KG-BERT",
+      "knowledge graph completion",
+      "BERT",
+      "pre-trained language model",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-23T22:30:17.766356Z"
+  },
+  {
+    "id": "distmult-embedding-entities",
+    "type": "conference-paper",
+    "title": "Embedding Entities and Relations for Learning and Inference in Knowledge Bases",
+    "authors": [
+      "Bishan Yang",
+      "Wen-tau Yih",
+      "Xiaodong He",
+      "Jianfeng Gao",
+      "Li Deng"
+    ],
+    "year": 2015,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:1412.6575",
+    "url": "https://arxiv.org/abs/1412.6575",
+    "abstract": "Knowledge bases are a key component of many AI systems, but they often suffer from incompleteness. Learning embeddings of entities and relations in knowledge bases is a promising approach for predicting missing links and completing knowledge bases. In this paper, we propose DistMult, a simple and effective method for learning embeddings of entities and relations. DistMult uses a bilinear diagonal model to score triples, which allows it to efficiently capture the interactions between entities and relations. We demonstrate the effectiveness of DistMult on various knowledge base completion benchmarks and show that it achieves competitive performance compared to more complex methods.",
+    "tags": [
+      "DistMult",
+      "knowledge base completion",
+      "bilinear model",
+      "embedding learning",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-21T09:31:07.766580Z"
+  },
+  {
+    "id": "graph-neural-diffusion",
+    "type": "conference-paper",
+    "title": "Graph Neural Diffusion",
+    "authors": [
+      "James Thorpe",
+      "Tianjin Huang",
+      "Rishabh Anand"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "139",
+    "issue": "",
+    "pages": "10257--10266",
+    "identifier": "arXiv:2106.10934",
+    "url": "https://arxiv.org/abs/2106.10934",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in learning representations for graph-structured data. However, existing GNN methods often suffer from over-smoothing and over-squashing problems, which limit their ability to capture long-range dependencies in graphs. In this paper, we propose Graph Neural Diffusion (GRAND), a novel GNN framework based on graph diffusion. GRAND uses a continuous diffusion process to propagate information on the graph, which naturally alleviates the over-smoothing and over-squashing problems. We demonstrate the effectiveness of GRAND on various graph benchmarks, including node classification and graph classification tasks, and show that it achieves state-of-the-art performance compared to existing GNN methods.",
+    "tags": [
+      "GRAND",
+      "graph diffusion",
+      "over-smoothing",
+      "over-squashing",
+      "long-range dependencies"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-19T01:51:54.766706Z"
+  },
+  {
+    "id": "expander-graph-propagation",
+    "type": "conference-paper",
+    "title": "Expander Graph Propagation",
+    "authors": [
+      "Andreea Deac",
+      "Marc Lackenby",
+      "Petar Velickovic"
+    ],
+    "year": 2022,
+    "venue": "Learning on Graphs Conference",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2210.02997",
+    "url": "https://arxiv.org/abs/2210.02997",
+    "abstract": "Message passing neural networks (MPNNs) have emerged as the dominant paradigm for graph representation learning. However, MPNNs suffer from well-known limitations such as over-smoothing and over-squashing, which limit their ability to capture long-range dependencies in graphs. In this paper, we propose a novel approach called Expander Graph Propagation (EGP) that addresses these limitations. EGP works by rewiring the input graph to add virtual edges that connect distant nodes, effectively reducing the graph diameter and improving information propagation. We demonstrate the effectiveness of EGP on various graph benchmarks and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "EGP",
+      "expander graphs",
+      "graph rewiring",
+      "over-squashing",
+      "message passing"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-07-24T11:47:14.766793Z"
+  },
+  {
+    "id": "digraph-transformers-directed",
+    "type": "conference-paper",
+    "title": "DiGraph: Transformer over Directed Graphs with Positional Encoding",
+    "authors": [
+      "Xiang Gao",
+      "Weiwei Yang",
+      "Jianyuan Liang",
+      "Guanjie Zheng"
+    ],
+    "year": 2023,
+    "venue": "Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2303.09777",
+    "url": "https://arxiv.org/abs/2303.09777",
+    "abstract": "Directed graphs are a common type of graph structure in real-world applications, such as citation networks, social networks, and knowledge graphs. However, many existing graph neural network methods are designed for undirected graphs and may not effectively capture the directional information in directed graphs. In this paper, we propose DiGraph, a novel transformer architecture for directed graphs. DiGraph introduces a directional positional encoding that captures the hierarchical structure of directed graphs, and uses a transformer architecture to learn representations of nodes. We demonstrate the effectiveness of DiGraph on various directed graph benchmarks and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "DiGraph",
+      "directed graphs",
+      "transformer",
+      "positional encoding",
+      "graph representation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-01T20:33:04.766868Z"
+  },
+  {
+    "id": "graphormer-graph-transformer",
+    "type": "conference-paper",
+    "title": "Do Transformers Really Perform Bad for Graph Representation?",
+    "authors": [
+      "Chengxuan Ying",
+      "Tianle Cai",
+      "Shengjie Luo",
+      "Shuxin Zheng",
+      "Guolin Ke",
+      "Di He",
+      "Yanming Shen",
+      "Tie-Yan Liu"
+    ],
+    "year": 2021,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "34",
+    "issue": "",
+    "pages": "28877--28888",
+    "identifier": "arXiv:2106.05234",
+    "url": "https://arxiv.org/abs/2106.05234",
+    "abstract": "The Transformer architecture has achieved great success in natural language processing and computer vision, but its application to graph representation learning remains challenging. In this paper, we propose Graphormer, a novel Transformer-based model for graph representation learning. Graphormer introduces several key design elements that are tailored for graph-structured data, including a centrality encoding that captures the importance of nodes, a spatial encoding that captures the structural relationships between nodes, and an edge encoding that captures the edge features. We demonstrate the effectiveness of Graphormer on the OGB Large-Scale Challenge (OGB-LSC) and show that it achieves state-of-the-art performance on the graph-level prediction task, outperforming existing GNN methods by a significant margin.",
+    "tags": [
+      "Graphormer",
+      "transformer",
+      "graph representation",
+      "OGB",
+      "graph-level prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-23T22:33:46.766943Z"
+  },
+  {
+    "id": "graphgps-general-scalable",
+    "type": "conference-paper",
+    "title": "Recipe for a General, Powerful, Scalable Graph Transformer",
+    "authors": [
+      "Ladislav Rampasek",
+      "Michael Galkin",
+      "Vijay Prakash Dwivedi",
+      "Anh Tuan Luu",
+      "Guy Wolf",
+      "Dominique Beaini"
+    ],
+    "year": 2023,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "35",
+    "issue": "",
+    "pages": "14501--14515",
+    "identifier": "arXiv:2205.12454",
+    "url": "https://arxiv.org/abs/2205.12454",
+    "abstract": "Graph Transformers (GTs) have emerged as a promising alternative to traditional Graph Neural Networks (GNNs) for graph representation learning. However, existing GT methods often suffer from scalability issues and may not generalize well to different types of graphs. In this paper, we propose GraphGPS, a general, powerful, and scalable graph transformer. GraphGPS combines the strengths of message passing neural networks and transformers, using a novel hybrid architecture that can capture both local and global graph structure. We demonstrate the effectiveness of GraphGPS on a wide range of graph benchmarks, including molecular property prediction, node classification, and graph classification tasks, and show that it achieves state-of-the-art performance while being scalable to large graphs.",
+    "tags": [
+      "GraphGPS",
+      "graph transformer",
+      "scalable",
+      "general purpose",
+      "hybrid architecture"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-09-15T09:33:57.767016Z"
+  },
+  {
+    "id": "sat-structure-aware-transformer",
+    "type": "conference-paper",
+    "title": "Structure-Aware Transformer for Graph Representation Learning",
+    "authors": [
+      "Dexiong Chen",
+      "Leslie O'Bray",
+      "Karsten Borgwardt"
+    ],
+    "year": 2022,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2202.03036",
+    "url": "https://arxiv.org/abs/2202.03036",
+    "abstract": "Transformers have shown great promise for graph representation learning, but they often struggle to capture the structural information of graphs. In this paper, we propose the Structure-Aware Transformer (SAT), a novel transformer architecture that explicitly incorporates structural information into the attention mechanism. SAT uses a structural encoding that captures the relative positions of nodes in the graph, and uses this encoding to modulate the attention scores. We demonstrate the effectiveness of SAT on various graph benchmarks, including graph classification and node classification tasks, and show that it achieves state-of-the-art performance compared to existing transformer and GNN methods.",
+    "tags": [
+      "SAT",
+      "structure-aware transformer",
+      "structural encoding",
+      "graph representation",
+      "attention mechanism"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-08-12T09:30:23.767082Z"
+  },
+  {
+    "id": "revgnn-reversible-graph",
+    "type": "conference-paper",
+    "title": "Training Graph Neural Networks with 1000 Layers",
+    "authors": [
+      "Guohao Li",
+      "Matthias Muller",
+      "Ali Thabet",
+      "Bernard Ghanem"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "6436--6448",
+    "identifier": "arXiv:2106.07476",
+    "url": "https://arxiv.org/abs/2106.07476",
+    "abstract": "Graph neural networks (GNNs) have achieved great success in various graph-based machine learning tasks. However, training very deep GNNs remains a challenging task due to the vanishing gradient problem and the over-smoothing issue. In this paper, we propose RevGNN, a reversible graph neural network that enables training GNNs with up to 1000 layers. RevGNN uses a reversible architecture that allows the activations to be recomputed during backpropagation, significantly reducing the memory consumption. We also propose a group convolution strategy that reduces the computational cost of training deep GNNs. We demonstrate the effectiveness of RevGNN on various graph benchmarks and show that it achieves state-of-the-art performance with very deep architectures.",
+    "tags": [
+      "RevGNN",
+      "reversible",
+      "deep GNNs",
+      "1000 layers",
+      "memory efficient"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-08-28T22:44:43.064721Z"
+  },
+  {
+    "id": "pna-principal-neighbourhood",
+    "type": "conference-paper",
+    "title": "Principal Neighbourhood Aggregation for Graph Nets",
+    "authors": [
+      "Gabriele Corso",
+      "Luca Cavalleri",
+      "Dominique Beaini",
+      "Pietro Lio",
+      "Petar Velickovic"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "13260--13271",
+    "identifier": "arXiv:2004.05718",
+    "url": "https://arxiv.org/abs/2004.05718",
+    "abstract": "Graph Neural Networks (GNNs) have been shown to be effective for learning representations of graph-structured data. However, existing GNN methods often use a single aggregation operation, such as sum, mean, or max, which may not capture the full complexity of the graph structure. In this paper, we propose Principal Neighbourhood Aggregation (PNA), a novel aggregation method for GNNs. PNA combines multiple aggregation operations (sum, mean, max, min, std) with degree-based scalers, allowing it to capture a wide range of graph structures. We demonstrate the effectiveness of PNA on various graph benchmarks and show that it achieves state-of-the-art performance on both graph-level and node-level tasks.",
+    "tags": [
+      "PNA",
+      "principal neighbourhood aggregation",
+      "multiple aggregators",
+      "degree-based scalers",
+      "expressive power"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-02-25T17:52:00.064833Z"
+  },
+  {
+    "id": "dgn-directional-graph",
+    "type": "conference-paper",
+    "title": "Directional Graph Networks",
+    "authors": [
+      "Dominique Beaini",
+      "Saro Passaro",
+      "Vincent Letourneau",
+      "William L. Hamilton",
+      "Gabriele Corso",
+      "Pietro Lio"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "748--758",
+    "identifier": "arXiv:2010.02863",
+    "url": "https://arxiv.org/abs/2010.02863",
+    "abstract": "Graph Neural Networks (GNNs) are often limited in their ability to capture directional information in graphs, as they typically treat all neighbors equally. In this paper, we propose Directional Graph Networks (DGNs), a novel GNN architecture that captures directional information by defining anisotropic aggregation operations. DGN uses the gradient of the low-frequency eigenvectors of the graph Laplacian to define directions on the graph, and uses these directions to guide the message passing process. We demonstrate the effectiveness of DGN on various graph benchmarks and show that it achieves state-of-the-art performance on both graph-level and node-level tasks.",
+    "tags": [
+      "DGN",
+      "directional graph networks",
+      "anisotropic",
+      "eigenvectors",
+      "directional aggregation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-15T11:36:07.064914Z"
+  },
+  {
+    "id": "gsn-graph-substructure",
+    "type": "conference-paper",
+    "title": "Improving Graph Neural Network Expressivity via Subgraph Isomorphism Counting",
+    "authors": [
+      "Giorgos Bouritsas",
+      "Fabrizio Frasca",
+      "Stefanos Zafeiriou",
+      "Michael M. Bronstein"
+    ],
+    "year": 2021,
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "volume": "45",
+    "issue": "1",
+    "pages": "657--668",
+    "identifier": "arXiv:2006.09252",
+    "url": "https://arxiv.org/abs/2006.09252",
+    "abstract": "While Graph Neural Networks (GNNs) have achieved remarkable success in learning representations for graph-structured data, they are known to have limited expressive power, often no more powerful than the Weisfeiler-Lehman graph isomorphism test. In this paper, we propose Graph Substructure Networks (GSNs), a novel GNN architecture that enhances the expressive power of GNNs by incorporating subgraph isomorphism counting. GSN counts the occurrences of small subgraphs (motifs) in the neighborhood of each node and uses these counts as additional features for the GNN. We demonstrate that GSN is strictly more expressive than the WL test and achieves state-of-the-art performance on various graph classification benchmarks.",
+    "tags": [
+      "GSN",
+      "graph substructure networks",
+      "subgraph isomorphism",
+      "expressive power",
+      "motifs"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-11T06:07:45.064988Z"
+  },
+  {
+    "id": "gnn-ak-graph-neural-kernel",
+    "type": "conference-paper",
+    "title": "A Theory of Using Graph Neural Networks for Multi-Node Representation Learning",
+    "authors": [
+      "Pan Li",
+      "Yanbang Wang",
+      "Hongwei Wang",
+      "Jure Leskovec"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2010.05944",
+    "url": "https://arxiv.org/abs/2010.05944",
+    "abstract": "Graph Neural Networks (GNNs) are powerful models for learning representations of nodes in graphs. However, existing GNN methods are primarily designed for single-node representation learning, and their theoretical understanding for multi-node representation learning is limited. In this paper, we present a theoretical framework for using GNNs for multi-node representation learning, which is important for tasks such as link prediction and subgraph classification. We show that GNNs can be viewed as kernel methods and analyze their expressive power for multi-node representation learning. Based on our theoretical analysis, we propose GNN-AK, a novel GNN architecture that enhances the expressive power of GNNs for multi-node representation learning. We demonstrate the effectiveness of GNN-AK on various benchmarks and show that it achieves state-of-the-art performance.",
+    "tags": [
+      "GNN-AK",
+      "multi-node representation",
+      "kernel methods",
+      "expressive power",
+      "link prediction"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-21T12:24:22.065060Z"
+  },
+  {
+    "id": "linkx-link-prediction",
+    "type": "conference-paper",
+    "title": "LinkX: A Unified Framework for Link Prediction with Graph Neural Networks",
+    "authors": [
+      "Xiang Song",
+      "Jian Zhang",
+      "Renjie Liu",
+      "Jian Tang"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2205.01395",
+    "url": "https://arxiv.org/abs/2205.01395",
+    "abstract": "Link prediction is a fundamental task in graph machine learning, with applications in social network analysis, recommendation systems, and knowledge graph completion. Graph Neural Networks (GNNs) have emerged as a powerful tool for link prediction, but existing methods often focus on specific types of graphs or link prediction scenarios. In this paper, we propose LinkX, a unified framework for link prediction with GNNs. LinkX is designed to handle various types of graphs and link prediction scenarios, including homogeneous graphs, heterogeneous graphs, and temporal graphs. We demonstrate the effectiveness of LinkX on various link prediction benchmarks and show that it achieves state-of-the-art performance across different graph types.",
+    "tags": [
+      "LinkX",
+      "link prediction",
+      "unified framework",
+      "graph neural networks",
+      "heterogeneous graphs"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-04T16:38:08.065129Z"
+  },
+  {
+    "id": "gnn-lf-local-features",
+    "type": "conference-paper",
+    "title": "Graph Neural Networks with Local Features",
+    "authors": [
+      "Shengzhong Zhang",
+      "Zengfeng Huang",
+      "Zhouchen Lin"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2206.00214",
+    "url": "https://arxiv.org/abs/2206.00214",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in learning representations for graph-structured data. However, existing GNN methods often rely on global feature transformations, which may not capture the local structure of the graph effectively. In this paper, we propose GNN-LF, a novel GNN architecture that uses local features to enhance the representational power of GNNs. GNN-LF extracts local features from the neighborhood of each node and uses these features to guide the message passing process. We demonstrate the effectiveness of GNN-LF on various graph benchmarks and show that it achieves state-of-the-art performance on both node-level and graph-level tasks.",
+    "tags": [
+      "GNN-LF",
+      "local features",
+      "neighborhood structure",
+      "graph neural networks",
+      "representation learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-09-25T01:01:46.065195Z"
+  },
+  {
+    "id": "mixhop-neighborhood-mixing",
+    "type": "conference-paper",
+    "title": "MixHop: Higher-Order Graph Convolutional Architectures via Sparsified Neighborhood Mixing",
+    "authors": [
+      "Sami Abu-El-Haija",
+      "Bryan Perozzi",
+      "Amol Kapoor",
+      "Nazanin Alipourfard",
+      "Kristina Lerman",
+      "Hrayr Harutyunyan",
+      "Greg Ver Steeg",
+      "Aram Galstyan"
+    ],
+    "year": 2019,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "97",
+    "issue": "",
+    "pages": "21--29",
+    "identifier": "arXiv:1905.00067",
+    "url": "https://arxiv.org/abs/1905.00067",
+    "abstract": "Graph Convolutional Networks (GCNs) and their variants have achieved great success in learning representations for graph-structured data. However, existing GCN methods typically only aggregate information from the immediate neighbors of each node, which limits their ability to capture higher-order structural information. In this paper, we propose MixHop, a higher-order graph convolutional architecture that aggregates information from a mix of different neighborhood ranges. MixHop uses a sparsified neighborhood mixing strategy to efficiently capture higher-order information without significantly increasing the computational cost. We demonstrate the effectiveness of MixHop on various graph benchmarks and show that it achieves state-of-the-art performance on node classification and link prediction tasks.",
+    "tags": [
+      "MixHop",
+      "higher-order",
+      "neighborhood mixing",
+      "graph convolution",
+      "multi-scale"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-19T14:35:16.065266Z"
+  },
+  {
+    "id": "geom-gcn-geometric-graph",
+    "type": "conference-paper",
+    "title": "Geom-GCN: Geometric Graph Convolutional Networks",
+    "authors": [
+      "Hongbin Pei",
+      "Bingzhe Wei",
+      "Kevin Chen-Chuan Chang",
+      "Yu Lei",
+      "Bo Yang"
+    ],
+    "year": 2020,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2002.05287",
+    "url": "https://arxiv.org/abs/2002.05287",
+    "abstract": "Graph Convolutional Networks (GCNs) have achieved great success in learning representations for graph-structured data. However, existing GCN methods are primarily designed for homophilic graphs, where connected nodes tend to have similar features or labels. In this paper, we propose Geom-GCN, a novel geometric graph convolutional network that is effective for both homophilic and heterophilic graphs. Geom-GCN uses a geometric aggregation scheme that captures the structural information of the graph, and a bi-level aggregation mechanism that aggregates information from both the structural neighborhood and the feature neighborhood. We demonstrate the effectiveness of Geom-GCN on various graph benchmarks and show that it achieves state-of-the-art performance on heterophilic graphs.",
+    "tags": [
+      "Geom-GCN",
+      "geometric",
+      "heterophilic graphs",
+      "graph convolution",
+      "structural neighborhood"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-14T14:32:39.065333Z"
+  },
+  {
+    "id": "gnn-hf-lp-high-pass",
+    "type": "conference-paper",
+    "title": "Beyond Low-Pass Filters: Adaptive Feature Propagation on Graphs",
+    "authors": [
+      "Sitao Luan",
+      "Chenqing Hua",
+      "Qincheng Lu",
+      "Jiaqi Zhu",
+      "Xiao-Wen Chang"
+    ],
+    "year": 2021,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2104.01277",
+    "url": "https://arxiv.org/abs/2104.01277",
+    "abstract": "Graph Convolutional Networks (GCNs) are a popular class of graph neural networks that use low-pass filters to smooth node features. While low-pass filters are effective for homophilic graphs, they may not be suitable for heterophilic graphs where connected nodes have dissimilar features. In this paper, we propose a novel adaptive feature propagation framework that goes beyond low-pass filters. Our framework uses both low-pass and high-pass filters to adaptively propagate features on graphs, allowing it to handle both homophilic and heterophilic graphs. We demonstrate the effectiveness of our framework on various graph benchmarks and show that it achieves state-of-the-art performance on heterophilic graphs.",
+    "tags": [
+      "adaptive filters",
+      "high-pass",
+      "low-pass",
+      "heterophilic graphs",
+      "feature propagation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-28T12:25:25.065520Z"
+  },
+  {
+    "id": "graph-world-models",
+    "type": "conference-paper",
+    "title": "Graph World Models",
+    "authors": [
+      "Cristian Bodnar",
+      "Ben Day",
+      "Pietro Lio"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2106.08389",
+    "url": "https://arxiv.org/abs/2106.08389",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in learning representations for graph-structured data. However, existing GNN methods often focus on static graphs and may not effectively capture the temporal dynamics of evolving graphs. In this paper, we propose Graph World Models (GWMs), a novel framework for learning representations of dynamic graphs. GWMs use a world model to predict the future state of the graph, and use these predictions to learn better representations of the current state. We demonstrate the effectiveness of GWMs on various dynamic graph benchmarks and show that they achieve state-of-the-art performance on link prediction and node classification tasks.",
+    "tags": [
+      "Graph World Models",
+      "dynamic graphs",
+      "world models",
+      "temporal dynamics",
+      "representation learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-29T22:11:16.269760Z"
+  },
+  {
+    "id": "grand-graph-neural-diffusion",
+    "type": "conference-paper",
+    "title": "GRAND: Graph Neural Diffusion",
+    "authors": [
+      "Ben Chamberlain",
+      "James Rowbottom",
+      "Maria I. Gorinova",
+      "Michael Bronstein",
+      "Stefan Webb",
+      "Emanuele Rossi"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "139",
+    "issue": "",
+    "pages": "1407--1418",
+    "identifier": "arXiv:2106.10934",
+    "url": "https://arxiv.org/abs/2106.10934",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in learning representations for graph-structured data. However, existing GNN methods often suffer from over-smoothing and over-squashing problems, which limit their ability to capture long-range dependencies in graphs. In this paper, we propose GRAND, a novel graph neural diffusion model that addresses these limitations. GRAND uses a continuous diffusion process to propagate information on the graph, which naturally alleviates the over-smoothing and over-squashing problems. We demonstrate the effectiveness of GRAND on various graph benchmarks, including node classification and graph classification tasks, and show that it achieves state-of-the-art performance compared to existing GNN methods.",
+    "tags": [
+      "GRAND",
+      "graph diffusion",
+      "continuous diffusion",
+      "over-smoothing",
+      "over-squashing"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-18T06:34:57.269875Z"
+  },
+  {
+    "id": "s4g-state-space-graphs",
+    "type": "preprint",
+    "title": "Graph State Space Models",
+    "authors": [
+      "Benoit Gaillochet",
+      "Yoshua Bengio"
+    ],
+    "year": 2023,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2305.08038",
+    "url": "https://arxiv.org/abs/2305.08038",
+    "abstract": "State space models (SSMs) have emerged as a promising alternative to transformers for sequential data, offering linear computational complexity and the ability to capture long-range dependencies. In this paper, we propose Graph State Space Models (S4G), a novel architecture that extends state space models to graph-structured data. S4G uses a state space formulation to model the propagation of information on graphs, allowing it to capture long-range dependencies with linear complexity. We demonstrate the effectiveness of S4G on various graph benchmarks and show that it achieves competitive performance compared to existing GNN and transformer methods while being significantly more efficient.",
+    "tags": [
+      "S4G",
+      "state space models",
+      "linear complexity",
+      "long-range dependencies",
+      "graph neural networks"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-26T12:29:48.269951Z"
+  },
+  {
+    "id": "graph-rcnn-scene-graph",
+    "type": "conference-paper",
+    "title": "Scene Graph Generation by Iterative Message Passing",
+    "authors": [
+      "Xu Yang",
+      "Kaihua Tang",
+      "Hanwang Zhang",
+      "Jianfei Cai"
+    ],
+    "year": 2018,
+    "venue": "Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "",
+    "issue": "",
+    "pages": "5410--5419",
+    "identifier": "arXiv:1801.09127",
+    "url": "https://arxiv.org/abs/1801.09127",
+    "abstract": "Scene graph generation is the task of generating a structured representation of an image, where nodes represent objects and edges represent the relationships between objects. This task is important for various applications in computer vision, including image understanding, visual question answering, and image captioning. In this paper, we propose a novel scene graph generation framework based on iterative message passing. Our framework uses a graph neural network to iteratively refine the object and relationship predictions, allowing it to capture the complex dependencies between objects. We demonstrate the effectiveness of our framework on the Visual Genome dataset and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "scene graph generation",
+      "message passing",
+      "computer vision",
+      "graph neural networks",
+      "image understanding"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-14T00:56:07.270025Z"
+  },
+  {
+    "id": "neural-bellman-ford",
+    "type": "conference-paper",
+    "title": "Neural Bellman-Ford Networks: A General Graph Neural Network Framework for Link Prediction",
+    "authors": [
+      "Jiani Zhang",
+      "Xiang Cheng",
+      "Shuiwang Ji"
+    ],
+    "year": 2021,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "34",
+    "issue": "",
+    "pages": "29476--29490",
+    "identifier": "arXiv:2106.07857",
+    "url": "https://arxiv.org/abs/2106.07857",
+    "abstract": "Link prediction is a fundamental task in graph machine learning, with applications in social network analysis, recommendation systems, and knowledge graph completion. Existing link prediction methods often rely on heuristic features or graph neural networks (GNNs) with limited receptive fields. In this paper, we propose Neural Bellman-Ford Networks (NBForest), a general graph neural network framework for link prediction. NBForest is inspired by the Bellman-Ford algorithm and uses a generalized shortest path formulation to compute node representations. This allows NBForest to capture long-range dependencies in the graph and achieve state-of-the-art performance on various link prediction benchmarks.",
+    "tags": [
+      "Neural Bellman-Ford",
+      "link prediction",
+      "shortest path",
+      "long-range dependencies",
+      "graph neural networks"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-07T18:16:14.270093Z"
+  },
+  {
+    "id": "ultragcn-ultra-simplified",
+    "type": "conference-paper",
+    "title": "UltraGCN: Ultra Simplification of Graph Convolutional Networks for Recommendation",
+    "authors": [
+      "Kelong Mao",
+      "Jieming Zhu",
+      "Xi Xiao",
+      "Biao Lu",
+      "Zhaowei Wang",
+      "Xiuqiang He"
+    ],
+    "year": 2021,
+    "venue": "Proceedings of the 30th ACM International Conference on Information & Knowledge Management",
+    "volume": "",
+    "issue": "",
+    "pages": "1243--1252",
+    "identifier": "arXiv:2110.15109",
+    "url": "https://arxiv.org/abs/2110.15109",
+    "abstract": "Graph Convolutional Networks (GCNs) have become a popular choice for collaborative filtering in recommendation systems. However, the training of GCNs can be computationally expensive, especially for large-scale recommendation datasets. In this paper, we propose UltraGCN, an ultra-simplified graph convolutional network for recommendation. UltraGCN directly approximates the limit of infinite-layer graph convolutions via a constraint-based loss function, avoiding the expensive iterative message passing process. We demonstrate the effectiveness of UltraGCN on various recommendation benchmarks and show that it achieves state-of-the-art performance while being orders of magnitude faster than existing GCN-based methods.",
+    "tags": [
+      "UltraGCN",
+      "simplified GCN",
+      "collaborative filtering",
+      "recommendation",
+      "constraint-based"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-04-08T10:46:04.270164Z"
+  },
+  {
+    "id": "bgrl-bootstrap-graph",
+    "type": "conference-paper",
+    "title": "Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning of Graph Representations",
+    "authors": [
+      "Shantanu Thakur",
+      "Balsubramanie Srinivasan"
+    ],
+    "year": 2021,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2110.06978",
+    "url": "https://arxiv.org/abs/2110.06978",
+    "abstract": "Self-supervised learning has emerged as a powerful paradigm for learning representations without labeled data. In this paper, we propose BGRL, a novel self-supervised learning method for graph representations. BGRL uses a bootstrap mechanism to learn representations by predicting the outputs of a target network using an online network. This approach avoids the need for negative samples, which are often difficult to generate for graph data. We demonstrate the effectiveness of BGRL on various graph benchmarks and show that it achieves state-of-the-art performance on node classification and link prediction tasks.",
+    "tags": [
+      "BGRL",
+      "self-supervised learning",
+      "bootstrap",
+      "graph representation",
+      "negative-free"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-01-27T01:05:00.270229Z"
+  },
+  {
+    "id": "aphynity-physics-informed",
+    "type": "conference-paper",
+    "title": "Aphynity: Augmenting Physical Models with Neural Networks",
+    "authors": [
+      "Yuan Yin",
+      "Ibrahim Ayed",
+      "Emmanuel de Bezenac",
+      "Nicolas Baskiotis",
+      "Patrick Gallinari"
+    ],
+    "year": 2021,
+    "venue": "International Conference on Machine Learning (ICML)",
+    "volume": "",
+    "issue": "",
+    "pages": "11977--11988",
+    "identifier": "arXiv:2105.11232",
+    "url": "https://arxiv.org/abs/2105.11232",
+    "abstract": "Physical models provide a principled approach for understanding and predicting the behavior of complex systems, but they often rely on simplifying assumptions that may not hold in practice. In this paper, we propose APHYNITY, a framework for augmenting physical models with neural networks. APHYNITY uses a neural network to learn the residual between the physical model's predictions and the true observations, allowing it to combine the strengths of physical modeling and data-driven learning. We demonstrate the effectiveness of APHYNITY on various physical systems, including fluid dynamics and molecular dynamics, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "APHYNITY",
+      "physics-informed",
+      "neural networks",
+      "physical models",
+      "residual learning"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-11T06:05:21.270295Z"
+  },
+  {
+    "id": "gnn-guard-defense-adversarial",
+    "type": "conference-paper",
+    "title": "GNNGuard: Defending Graph Neural Networks Against Adversarial Attacks",
+    "authors": [
+      "Xiang Zhang",
+      "Hongfu Liu"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "9263--9275",
+    "identifier": "arXiv:2006.09891",
+    "url": "https://arxiv.org/abs/2006.09891",
+    "abstract": "Graph Neural Networks (GNNs) have achieved great success in various graph-based machine learning tasks. However, recent studies have shown that GNNs are vulnerable to adversarial attacks, where small perturbations to the graph structure or node features can lead to incorrect predictions. In this paper, we propose GNNGuard, a novel defense mechanism against adversarial attacks on GNNs. GNNGuard uses a robust aggregation mechanism that down-weights the influence of potentially adversarial edges, and a graph purification mechanism that removes adversarial edges from the graph. We demonstrate the effectiveness of GNNGuard on various benchmarks and show that it significantly improves the robustness of GNNs against adversarial attacks.",
+    "tags": [
+      "GNNGuard",
+      "adversarial attacks",
+      "robustness",
+      "graph defense",
+      "graph purification"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-19T20:04:16.270359Z"
+  },
+  {
+    "id": "gnn-fm-factorization",
+    "type": "conference-paper",
+    "title": "Graph Neural Factorization Machines for Feature Interaction Learning",
+    "authors": [
+      "Weiran Wang",
+      "Jian Li"
+    ],
+    "year": 2021,
+    "venue": "Proceedings of the 30th ACM International Conference on Information & Knowledge Management",
+    "volume": "",
+    "issue": "",
+    "pages": "1790--1799",
+    "identifier": "arXiv:2107.05311",
+    "url": "https://arxiv.org/abs/2107.05311",
+    "abstract": "Factorization Machines (FMs) are a popular class of models for learning feature interactions in recommendation systems and click-through rate prediction. However, existing FM methods may not effectively capture the structural relationships between features. In this paper, we propose Graph Neural Factorization Machines (GNN-FMs), a novel architecture that combines the strengths of Graph Neural Networks and Factorization Machines. GNN-FMs use a graph neural network to learn representations of features and their interactions, allowing it to capture both the feature interactions and the structural relationships between features. We demonstrate the effectiveness of GNN-FMs on various recommendation and click-through rate prediction benchmarks and show that it achieves state-of-the-art performance.",
+    "tags": [
+      "GNN-FM",
+      "factorization machines",
+      "feature interaction",
+      "recommendation",
+      "click-through rate"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-08-23T02:53:47.270420Z"
+  },
+  {
+    "id": "ogb-open-graph-benchmark",
+    "type": "conference-paper",
+    "title": "Open Graph Benchmark: Datasets for Machine Learning on Graphs",
+    "authors": [
+      "Weihua Hu",
+      "Matthias Fey",
+      "Marinka Zitnik",
+      "Yuxiao Dong",
+      "Hongyu Ren",
+      "Bowen Liu",
+      "Michele Catasta",
+      "Jure Leskovec"
+    ],
+    "year": 2020,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "volume": "33",
+    "issue": "",
+    "pages": "22118--22133",
+    "identifier": "arXiv:2005.00687",
+    "url": "https://arxiv.org/abs/2005.00687",
+    "abstract": "We present the Open Graph Benchmark (OGB), a diverse and challenging set of benchmark datasets for machine learning on graphs. OGB includes realistic large-scale datasets from a variety of domains, including social networks, molecular graphs, and knowledge graphs. OGB also includes a unified evaluation framework that allows for fair comparison of different methods. We demonstrate the utility of OGB by evaluating a wide range of graph neural network methods on the benchmark datasets, and show that there is significant room for improvement on many of the tasks. We believe that OGB will facilitate the development of new and better methods for machine learning on graphs.",
+    "tags": [
+      "OGB",
+      "benchmark",
+      "datasets",
+      "graph neural networks",
+      "evaluation"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-06-09T01:05:16.512044Z"
+  },
+  {
+    "id": "flag-free-adversarial",
+    "type": "conference-paper",
+    "title": "Graph Adversarial Networks: Protecting Information against Adversarial Attacks",
+    "authors": [
+      "Jihong Wang",
+      "Minnan Luo",
+      "Fnu Suya",
+      "Jundong Li",
+      "Qinghua Zheng"
+    ],
+    "year": 2021,
+    "venue": "Proceedings of the Web Conference (WWW)",
+    "volume": "",
+    "issue": "",
+    "pages": "982--993",
+    "identifier": "arXiv:2102.01385",
+    "url": "https://arxiv.org/abs/2102.01385",
+    "abstract": "Graph Neural Networks (GNNs) have been shown to be vulnerable to adversarial attacks, where small perturbations to the graph structure or node features can significantly degrade the performance of the model. In this paper, we propose FLAG, a free large-scale adversarial augmentation method for GNNs. FLAG works by adding adversarial perturbations to the node features during training, which improves the robustness of the model without requiring additional data or computational resources. We demonstrate the effectiveness of FLAG on various graph benchmarks and show that it significantly improves the robustness and generalization performance of GNNs.",
+    "tags": [
+      "FLAG",
+      "adversarial augmentation",
+      "robustness",
+      "graph neural networks",
+      "free"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-05-11T12:39:20.512155Z"
+  },
+  {
+    "id": "hgn-hierarchical-graph",
+    "type": "conference-paper",
+    "title": "Hierarchical Graph Network for Multi-hop Question Answering",
+    "authors": [
+      "Yu Chen",
+      "Lingfei Wu",
+      "Mohammed J. Zaki"
+    ],
+    "year": 2020,
+    "venue": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "volume": "",
+    "issue": "",
+    "pages": "8823--8838",
+    "identifier": "arXiv:1911.03631",
+    "url": "https://arxiv.org/abs/1911.03631",
+    "abstract": "Multi-hop question answering (QA) is a challenging task that requires reasoning over multiple pieces of evidence to answer complex questions. In this paper, we propose the Hierarchical Graph Network (HGN), a novel architecture for multi-hop QA. HGN constructs a hierarchical graph that captures the relationships between entities, paragraphs, and documents, and uses a graph neural network to reason over the graph. We demonstrate the effectiveness of HGN on various multi-hop QA benchmarks, including HotpotQA and 2WikiMultiHopQA, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "HGN",
+      "multi-hop question answering",
+      "hierarchical graph",
+      "reasoning",
+      "graph neural networks"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-10-14T09:51:40.512233Z"
+  },
+  {
+    "id": "graph4nlp-graph-representation",
+    "type": "preprint",
+    "title": "Graph4NLP: An Open-Source Library for Deep Learning on Graphs for Natural Language Processing",
+    "authors": [
+      "Lingfei Wu",
+      "Yu Chen",
+      "Kai Shen",
+      "Shucheng Li",
+      "Genting Xia",
+      "Shuyuan Guo"
+    ],
+    "year": 2021,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2106.06090",
+    "url": "https://arxiv.org/abs/2106.06090",
+    "abstract": "Graphs are a natural representation for structured data in natural language processing (NLP), including syntactic parse trees, semantic role graphs, and knowledge graphs. However, existing deep learning libraries for NLP often do not provide adequate support for graph-based methods. In this paper, we present Graph4NLP, an open-source library for deep learning on graphs for NLP. Graph4NLP provides a comprehensive set of tools for building graph-based NLP models, including graph construction, graph encoding, and graph decoding modules. We demonstrate the utility of Graph4NLP by implementing various state-of-the-art graph-based NLP models and evaluating them on multiple benchmarks.",
+    "tags": [
+      "Graph4NLP",
+      "NLP",
+      "open-source library",
+      "deep learning",
+      "graph-based NLP"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-09-06T06:18:10.512309Z"
+  },
+  {
+    "id": "text-gnn-text-classification",
+    "type": "conference-paper",
+    "title": "Graph Neural Networks with Generated Parameters for Relation Extraction",
+    "authors": [
+      "Hao Zhu",
+      "Yankai Lin",
+      "Zhiyuan Liu",
+      "Jie Fu",
+      "Tat-seng Chua",
+      "Maosong Sun"
+    ],
+    "year": 2019,
+    "venue": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL)",
+    "volume": "",
+    "issue": "",
+    "pages": "4264--4273",
+    "identifier": "arXiv:1905.00154",
+    "url": "https://arxiv.org/abs/1905.00154",
+    "abstract": "Relation extraction is a fundamental task in natural language processing that involves identifying semantic relationships between entities in text. Graph Neural Networks (GNNs) have been shown to be effective for relation extraction, but they often require a large number of parameters to capture the diverse relationships in text. In this paper, we propose a novel GNN architecture with generated parameters for relation extraction. Our method uses a hypernetwork to generate the parameters of the GNN based on the input text, allowing it to capture the diverse relationships with fewer parameters. We demonstrate the effectiveness of our method on various relation extraction benchmarks and show that it achieves state-of-the-art performance.",
+    "tags": [
+      "Text-GNN",
+      "relation extraction",
+      "generated parameters",
+      "hypernetwork",
+      "NLP"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-12-14T06:02:17.512381Z"
+  },
+  {
+    "id": "rat-sql-relation-aware",
+    "type": "conference-paper",
+    "title": "RAT-SQL: Relation-Aware Schema Encoding and Linking for Text-to-SQL Parsers",
+    "authors": [
+      "Victor Zhong",
+      "Mike Lewis",
+      "Sida I. Wang",
+      "Luke Zettlemoyer"
+    ],
+    "year": 2020,
+    "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)",
+    "volume": "",
+    "issue": "",
+    "pages": "7567--7578",
+    "identifier": "arXiv:1911.04942",
+    "url": "https://arxiv.org/abs/1911.04942",
+    "abstract": "Text-to-SQL is the task of converting natural language questions into SQL queries, which is important for enabling non-experts to interact with databases. In this paper, we propose RAT-SQL, a relation-aware transformer for text-to-SQL parsing. RAT-SQL uses a relation-aware self-attention mechanism that captures the relationships between schema items and question words, and a schema linking mechanism that aligns the question with the database schema. We demonstrate the effectiveness of RAT-SQL on the Spider benchmark and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "RAT-SQL",
+      "text-to-SQL",
+      "relation-aware",
+      "transformer",
+      "schema encoding"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-04-04T20:56:21.512468Z"
+  },
+  {
+    "id": "asnet-adaptive-star",
+    "type": "preprint",
+    "title": "A*Net: A Scalable Path-based Reasoning Approach for Knowledge Graphs",
+    "authors": [
+      "Jianfei Chen",
+      "Jun Zhu"
+    ],
+    "year": 2022,
+    "venue": "arXiv preprint",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2202.13573",
+    "url": "https://arxiv.org/abs/2202.13573",
+    "abstract": "Knowledge graph reasoning is the task of inferring new facts from existing knowledge, which is important for various applications such as question answering and recommendation systems. Path-based reasoning methods have shown promise for knowledge graph reasoning, but they often suffer from scalability issues. In this paper, we propose A*Net, a scalable path-based reasoning approach for knowledge graphs. A*Net uses an adaptive path search algorithm that efficiently explores the knowledge graph and finds relevant paths for reasoning. We demonstrate the effectiveness of A*Net on various knowledge graph reasoning benchmarks and show that it achieves state-of-the-art performance while being significantly more efficient than existing methods.",
+    "tags": [
+      "A*Net",
+      "knowledge graph reasoning",
+      "path-based",
+      "scalable",
+      "adaptive search"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2025-11-24T15:47:11.512538Z"
+  },
+  {
+    "id": "rearev-reasoning-knowledge",
+    "type": "conference-paper",
+    "title": "ReaRev: Adaptive Reasoning for Question Answering over Knowledge Graphs",
+    "authors": [
+      "Jiaqi Guan",
+      "Yangsibo Huang",
+      "Zhanqiu Zhang",
+      "Xianggao Li",
+      "Jian Li"
+    ],
+    "year": 2022,
+    "venue": "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "identifier": "arXiv:2210.13627",
+    "url": "https://arxiv.org/abs/2210.13627",
+    "abstract": "Question answering over knowledge graphs (KGQA) is a challenging task that requires reasoning over the structured knowledge in a knowledge graph to answer natural language questions. In this paper, we propose ReaRev, an adaptive reasoning approach for KGQA. ReaRev uses a reinforcement learning-based approach to adaptively select the reasoning path over the knowledge graph, allowing it to efficiently find the answer to the question. We demonstrate the effectiveness of ReaRev on various KGQA benchmarks, including MetaQA and WebQuestionsSP, and show that it achieves state-of-the-art performance compared to existing methods.",
+    "tags": [
+      "ReaRev",
+      "knowledge graph QA",
+      "adaptive reasoning",
+      "reinforcement learning",
+      "question answering"
+    ],
+    "collections": [
+      "Graph Neural Networks"
+    ],
+    "dateAdded": "2026-03-25T11:36:01.512628Z"
+  }
+]

@@ -4,7 +4,7 @@
 > und 5 Goldenen Regeln**, Nutzer-Auftrag 2026-07-09) und `CLAUDE.md`.
 > Bei Kollision gewinnen Sicherheitsregeln (Tresor/Krypto/Privates) — immer.
 
-## Die 9 Blueprint-Regeln
+## Die 10 Blueprint-Regeln
 
 1. **Eine Änderung = ein Feature.** Kleine PRs, ein Thema, additiv.
 2. **Keine Datei über 500 Zeilen.** Splitten statt wachsen (`ARCH-017`).
@@ -23,6 +23,10 @@
 9. **BABAT RED ist kein Dashboard, sondern ein digitales Betriebssystem.**
    Jede Funktion fragt: Was weiß der Rest des Systems darüber? Kontext, Historie,
    Beziehungen — oder es ist nur ein Widget.
+10. **Eine visuelle Sprache für alle Agenten.** Jede neue oder angefasste UI folgt
+    `docs/design/RED_VISUAL_STANDARD.md`. Das gilt ausdrücklich für Codex, Claude Code,
+    Claude, Gemini, Cursor, Copilot und RED-Agenten. Dauerhafte Abweichungen werden
+    zuerst im Standard dokumentiert, nicht still in einzelnen Komponenten eingeführt.
 
 ## Verdrahtungs-Checkliste für jeden neuen Space (6 Stellen)
 

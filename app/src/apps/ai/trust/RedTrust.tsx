@@ -12,7 +12,7 @@ import { trustUebersicht, TIER_LABEL } from "./services/TrustService";
  * verifizierten Ereignisse. Alles lokal.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const TIER_FARBE: Record<TrustTier, string> = { watch: "#94a3b8", queue: "#fbbf24", auto: "#4ade80" };
 
 export function RedTrust({ onNavigate }: {
@@ -38,7 +38,7 @@ export function RedTrust({ onNavigate }: {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <Stat label="Aktionen" wert={String(u.aktionen.length)} />
             <Stat label="Läufe gesamt" wert={String(u.gesamtLaeufe)} />
-            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#f472b6"} />
+            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#e0404d"} />
             <Stat label="👀 Watch" wert={String(u.proTier.watch)} />
             <Stat label="📋 Queue" wert={String(u.proTier.queue)} />
             <Stat label="⚡ Auto" wert={String(u.proTier.auto)} farbe={TIER_FARBE.auto} />
@@ -61,7 +61,7 @@ export function RedTrust({ onNavigate }: {
                 const rate = a.laeufe ? a.ok / a.laeufe : 0;
                 return (
                   <div key={a.id} style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 10, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: "rgba(255,255,255,0.04)" }}>
-                    <span style={{ fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.label}</span>
+                    <span title={a.label} style={{ fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.label}</span>
                     <span style={{ fontSize: 11.5, opacity: 0.65 }}>{a.ok}/{a.laeufe} ok ({Math.round(rate * 100)} %)</span>
                     <span style={{ fontSize: 11.5, fontWeight: 700, color: TIER_FARBE[a.tier], padding: "2px 8px", borderRadius: 7, background: `color-mix(in srgb, ${TIER_FARBE[a.tier]} 15%, transparent)` }}>
                       {TIER_LABEL[a.tier]}

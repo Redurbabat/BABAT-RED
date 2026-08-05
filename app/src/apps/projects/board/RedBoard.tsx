@@ -6,7 +6,7 @@ import {
   fuegeKarteHinzu, schiebeKarte, setzeKartenNotiz, loescheKarte,
 } from "./services/BoardService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#a88b5b";
 
 /** 🗂 RED Projekte-Board (500er #337) — Kanban für private Vorhaben. */
 export function RedBoard({ showToast }: { showToast: (m: string) => void }) {
@@ -27,7 +27,7 @@ export function RedBoard({ showToast }: { showToast: (m: string) => void }) {
         </div>
 
         <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Neues Vorhaben (z. B. Keller ausmisten) …" value={titel}
+          <input placeholder="Neues Vorhaben (z. B. Keller ausmisten) …" aria-label="Neues Vorhaben" value={titel}
             onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 180 }}
             onKeyDown={(e) => { if (e.key === "Enter" && titel.trim()) { update(fuegeKarteHinzu(titel)); setTitel(""); } }} />
           <button className="wow-btn" onClick={() => {
@@ -46,14 +46,14 @@ export function RedBoard({ showToast }: { showToast: (m: string) => void }) {
                     <div style={{ fontWeight: 600 }}>{k.titel}</div>
                     {k.notiz && <div style={{ fontSize: 10.5, opacity: 0.65, margin: "2px 0" }}>{k.notiz}</div>}
                     <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
-                      {sp !== "idee" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, -1))} aria-label="Zurück">←</button>}
-                      {sp !== "fertig" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, 1))} aria-label="Weiter">→</button>}
-                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} title="Notiz"
+                      {sp !== "idee" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, -1))} aria-label="Zurück" title="Zurück">←</button>}
+                      {sp !== "fertig" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, 1))} aria-label="Weiter" title="Weiter">→</button>}
+                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Notiz" title="Notiz"
                         onClick={() => {
                           const n = window.prompt(`Notiz zu „${k.titel}":`, k.notiz || "");
                           if (n !== null) update(setzeKartenNotiz(k.id, n));
                         }}>📝</button>
-                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Löschen"
+                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Löschen" title="Löschen"
                         onClick={() => { if (confirm(`„${k.titel}" löschen?`)) update(loescheKarte(k.id)); }}>🗑</button>
                     </div>
                   </div>

@@ -5,6 +5,7 @@ import { useDB } from "../../../hooks/useDB";
 import { baueUniversum } from "./UniversumGraph";
 import type { UniKnoten } from "./UniversumGraph";
 import type { TabId } from "../../../app/redOsSpaces";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* ============================================================
  * 🕳 GARGANTUA — der Ereignishorizont deiner Daten (Kino-Ansicht).
@@ -83,7 +84,7 @@ export function RedGargantua({ showToast, onNavigate }: {
 
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = wrap.clientWidth;
       h = Math.max(460, Math.min(680, window.innerHeight - 280));
       canvas.style.height = `${h}px`;
@@ -360,7 +361,7 @@ export function RedGargantua({ showToast, onNavigate }: {
       </section>
 
       <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative", minHeight: 460 }}>
-        <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
+        <canvas ref={canvasRef} aria-hidden="true" style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
         {hoverInfo && (
           <div className="wow-card" style={{ position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px", maxWidth: 320, pointerEvents: "none" }}>
             <strong style={{ color: hoverInfo.farbe }}>{hoverInfo.titel}</strong>

@@ -73,6 +73,19 @@ export async function entwicklerAktion(
     { role: "system", content: system },
     { role: "user", content: user },
   ], onToken);
+  // Enthält die QUELLDATEI selbst ```-Zäune (Markdown, Template-Strings), ist die
+  // Codeblock-Extraktion aus der KI-Antwort mehrdeutig: das erste innere ``` schließt
+  // den Block vorzeitig → eine ABGESCHNITTENE Datei würde still übernommen. In diesem
+  // Fall NICHT automatisch übernehmen (neuerCode=null), sondern den Nutzer manuell
+  // übernehmen lassen (destruktiv-sicher, kein stiller Datenverlust).
+  const enthaeltZaun = code.includes("```");
+  if (aktion !== "erklaeren" && enthaeltZaun) {
+    return {
+      aktion,
+      text: antwort + "\n\n> ⚠️ Diese Datei enthält Code-Zäune (```), daher wird die neue Fassung NICHT automatisch übernommen (die Extraktion wäre mehrdeutig). Bitte den gewünschten Codeblock oben manuell übernehmen.",
+      neuerCode: null,
+    };
+  }
   const neuerCode = aktion === "erklaeren" ? null : extrahiereCode(antwort);
   return { aktion, text: antwort, neuerCode };
 }

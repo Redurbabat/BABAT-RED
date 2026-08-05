@@ -47,7 +47,9 @@ export function berechneGami(db: DB): GamiStand {
   const heute = iso(new Date());
   const gestern = iso(new Date(Date.now() - 86400000));
   if (tage[0] === heute || tage[0] === gestern) {
-    let cursor = new Date(tage[0]);
+    // Welle L3: T12:00 = LOKALER Mittag — new Date("YYYY-MM-DD") wäre UTC-Mitternacht
+    // und liesse iso(cursor) westlich von UTC auf den Vortag rutschen (Streak = 0).
+    let cursor = new Date(tage[0] + "T12:00:00");
     for (const t of tage) {
       if (t === iso(cursor)) { streak++; cursor = new Date(cursor.getTime() - 86400000); }
       else break;
@@ -56,7 +58,7 @@ export function berechneGami(db: DB): GamiStand {
 
   // Notenschnitt (gewichtet) → Note-6-Fortschritt
   let sw = 0, w = 0;
-  faecher.forEach((f) => f.noten.forEach((n) => { const g = n.gewichtung || 1; sw += n.wert * g; w += g; }));
+  faecher.forEach((f) => f.noten.forEach((n) => { if (n.dispensiert) return; const g = n.gewichtung || 1; sw += n.wert * g; w += g; }));
   const avg = w ? Math.round((sw / w) * 100) / 100 : null;
   const note6Prozent = avg ? Math.min(100, Math.round((avg / 6) * 100)) : 0;
 

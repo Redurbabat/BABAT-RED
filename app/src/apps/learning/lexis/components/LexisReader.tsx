@@ -140,7 +140,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
                       {prozent > 0 && ` · ${prozent}% gelesen`}
                     </div>
                   </button>
-                  <button style={{ fontSize: 12 }} onClick={() => { update(loescheBuch(b.id)); showToast("🗑 Buch entfernt."); }}>🗑</button>
+                  <button style={{ fontSize: 12 }} aria-label="Buch entfernen" title="Buch entfernen" onClick={() => { update(loescheBuch(b.id)); showToast("🗑 Buch entfernt."); }}>🗑</button>
                 </div>
               );
             })}
@@ -164,7 +164,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
           onClick={() => patchLook({ serif: !look.serif })}>{look.serif ? "Serif ✓" : "Serif"}</button>
         <button aria-label="Buchstabenabstand umschalten" aria-pressed={look.abstand} title="Mehr Buchstabenabstand (leseleicht)" style={{ fontSize: 12 }}
           onClick={() => patchLook({ abstand: !look.abstand })}>↔</button>
-        <button aria-label="Vollbild" style={{ fontSize: 12 }}
+        <button aria-label="Vollbild" title="Vollbild" style={{ fontSize: 12 }}
           onClick={() => {
             if (document.fullscreenElement) void document.exitFullscreen();
             else void document.documentElement.requestFullscreen?.();
@@ -220,7 +220,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
               })()}
             </>
           ) : <span style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer im Wörterbuch.</span>}
-          <button style={{ marginLeft: "auto", fontSize: 12 }} onClick={() => setTreffer(null)}>✕</button>
+          <button style={{ marginLeft: "auto", fontSize: 12 }} aria-label="Schließen" title="Schließen" onClick={() => setTreffer(null)}>✕</button>
         </div>
       )}
     </div>

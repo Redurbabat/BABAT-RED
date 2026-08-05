@@ -18,4 +18,34 @@ describe("pruefeDbStruktur (Import-Grenze)", () => {
     expect(fehler).toBeTruthy();
     expect(fehler).toContain("settings");
   });
+  it("lehnt null in einem vorhandenen Pflichtbereich ab", () => {
+    const fehler = pruefeDbStruktur({ profil: {}, settings: {}, theme: null });
+    expect(fehler).toBeTruthy();
+    expect(fehler).toContain("theme");
+  });
+  it("prüft auch bekannte verschachtelte Bereichsgrenzen", () => {
+    const fehler = pruefeDbStruktur({ redOs: { fitness: null } });
+    expect(fehler).toBeTruthy();
+    expect(fehler).toContain("redOs.fitness");
+  });
+  it.each([
+    [{ theme: { accent: null } }, "theme.accent"],
+    [{ settings: { sync: null } }, "settings.sync"],
+    [{ finanzen: { eintraege: "kompakt-v2" } }, "finanzen.eintraege"],
+  ])(
+    "lehnt falsche bekannte Grundtypen rekursiv ab (%s)",
+    (kandidat, pfad) => {
+      const fehler = pruefeDbStruktur(kandidat);
+      expect(fehler).toBeTruthy();
+      expect(fehler).toContain(pfad);
+    },
+  );
+  it("lässt unbekannte verschachtelte Zukunftsfelder unverändert zu", () => {
+    expect(pruefeDbStruktur({
+      theme: {
+        accent: "#fff",
+        renderingV9: { shader: null, layers: "packed" },
+      },
+    })).toBeNull();
+  });
 });

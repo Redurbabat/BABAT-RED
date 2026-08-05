@@ -2,8 +2,6 @@ import type { DB, KalenderEvent } from "../../../../../database/schema";
 import { weekDays, wochentagLabels } from "../../services/KalenderGridService";
 import type { Feiertag } from "../../services/KalenderService";
 import { EventChip } from "../EventChip";
-import { fmtDate } from "../../../../../utils/date";
-
 
 interface WeekViewProps {
   db: DB;
@@ -16,41 +14,27 @@ interface WeekViewProps {
 
 export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventClick }: WeekViewProps) {
   const days = weekDays(dateIso, events, holidays);
-  // 500er #322: Spalten folgen der Wochenstart-Einstellung (im Render lesen, nicht beim Import)
-  const WOCHENTAGE = wochentagLabels();
-
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
+  const weekdays = wochentagLabels();
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
-    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)" }}>
-        {days.map((zelle, i) => (
-          <div
-            key={zelle.date}
-            onClick={() => onDayClick(zelle.date)}
-            style={{
-              minHeight: 220,
-              padding: 8,
-              cursor: "pointer",
-              borderRight: i < 6 ? "1px solid #e5e4e7" : undefined,
-              background: zelle.isToday ? "var(--accent-a-10, rgba(56,189,248,0.12))" : zelle.isWeekend ? "var(--panel-2)" : "transparent",
-            }}
-          >
-            <div style={{ fontSize: 11, opacity: 0.7 }}>{WOCHENTAGE[i]}</div>
-            <div style={{ fontSize: 16, fontWeight: zelle.isToday ? 800 : 600, marginBottom: 6 }}>
-              {fmtDate(zelle.date)}
+    <div className="calendar-week-scroll">
+      <div className="calendar-week-grid">
+        {days.map((cell, index) => (
+          <section key={cell.date} className={`calendar-week-day${cell.isToday ? " is-today" : ""}${cell.isWeekend ? " is-weekend" : ""}`}>
+            <button className="calendar-week-header" onClick={() => onDayClick(cell.date)}>
+              <span>{weekdays[index]}</span>
+              <strong>{cell.date.slice(8, 10)}</strong>
+              <em>{new Date(`${cell.date}T12:00:00`).toLocaleDateString("de-CH", { month: "short" })}</em>
+            </button>
+            {cell.holidays.map((holiday) => <div className="calendar-holiday" key={holiday.id}>{holiday.title}</div>)}
+            <div className="calendar-week-events">
+              {cell.events.map((event) => (
+                <EventChip key={`${event.id}-${event.date}`} event={event} color={categoryColor(event.catId)} onClick={() => onEventClick(event)} />
+              ))}
+              {cell.events.length === 0 && <button className="calendar-week-empty" onClick={() => onDayClick(cell.date)}>Freie Zeit</button>}
             </div>
-            {zelle.holidays.map((h) => (
-              <div key={h.id} style={{ fontSize: 11, color: "#ef4444", marginBottom: 4 }} title={h.title}>
-                🎌 {h.title}
-              </div>
-            ))}
-            {zelle.events.map((e) => (
-              <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
-            ))}
-          </div>
+          </section>
         ))}
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
+import { EmptyState } from "../../../shared/ui";
 import {
   addKapsel, entferneKapsel, istReif, leseKapseln, oeffneKapsel, tageBis,
 } from "./ZeitkapselService";
@@ -32,21 +33,21 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#f0abfc" />
+      <AuroraBackground accent="#f2a7ab" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f0abfc" }}>🕰 ZEITKAPSEL</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#e0404d" }}>🕰 ZEITKAPSEL</p>
           <h1>Eine Botschaft an dein zukünftiges Ich</h1>
           <p>
             Schreib etwas, das du später lesen willst — RED versiegelt es bis zu deinem Datum.
-            {bereit.length > 0 && <> <strong style={{ color: "#f0abfc" }}> {bereit.length} bereit zum Öffnen!</strong></>}
+            {bereit.length > 0 && <> <strong style={{ color: "#e0404d" }}> {bereit.length} bereit zum Öffnen!</strong></>}
           </p>
         </div>
       </section>
 
       {/* Neue Kapsel */}
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
-        <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✍️ Neue Zeitkapsel</h3>
+        <h2 className="wow-section-title" style={{ margin: "0 0 12px" }}>✍️ Neue Zeitkapsel</h2>
         <div style={{ display: "grid", gap: 12 }}>
           <label className="wow-field"><span>Titel (optional)</span>
             <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Nach der Prüfung" />
@@ -69,7 +70,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
           <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎉 Bereit zum Öffnen · {bereit.length}</h3>
           <div className="wow-grid cols-2 wow-scene">
             {bereit.map((k) => (
-              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#f0abfc" }}>
+              <TiltCard key={k.id} intensity={7} glow style={{ ["--wow-card-accent" as string]: "#e0404d" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 26 }}>🎁</span>
                   <div style={{ flex: 1 }}>
@@ -103,7 +104,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
                     </p>
                     <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{k.text}</p>
                   </div>
-                  <button className="wow-chip" onClick={() => update(entferneKapsel(k.id))}>✕</button>
+                  <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneKapsel(k.id))}>✕</button>
                 </div>
               </TiltCard>
             ))}
@@ -113,7 +114,13 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
       {/* Versiegelt */}
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🔒 Versiegelt · {versiegelt.length}</h3>
-      {!versiegelt.length && !bereit.length && <p style={{ color: "var(--wow-muted)" }}>Noch keine Zeitkapsel — schreib deine erste Botschaft.</p>}
+      {!versiegelt.length && !bereit.length && (
+        <EmptyState
+          icon="⏳"
+          titel="Noch keine Zeitkapsel"
+          text="Schreib oben eine Botschaft an dein späteres Ich und versiegle sie mit einem Datum — bis dahin bleibt sie verschlossen."
+        />
+      )}
       <div className="wow-grid cols-3 wow-scene">
         {versiegelt.map((k) => {
           const tage = tageBis(k);

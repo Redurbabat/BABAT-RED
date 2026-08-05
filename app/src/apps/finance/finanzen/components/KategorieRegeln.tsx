@@ -36,7 +36,7 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           🏷 Eigene Kategorie-Regeln
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -47,18 +47,19 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
             Gelten für manuelle Erfassung UND CSV-Import.
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-            <select value={operator} onChange={(e) => setOperator(e.target.value as FinRegel["operator"])} style={{ width: "auto" }}>
+            <select value={operator} onChange={(e) => setOperator(e.target.value as FinRegel["operator"])} style={{ width: "auto" }} aria-label="Operator">
               <option value="enthaelt">enthält</option>
               <option value="beginnt">beginnt mit</option>
             </select>
             <input
               placeholder="Text (z. B. Migros)"
+              aria-label="Text"
               value={wert}
               onChange={(e) => setWert(e.target.value)}
               style={{ maxWidth: 180 }}
             />
             <span style={{ fontSize: 12, color: "var(--muted-c)" }}>→</span>
-            <select value={kategorie} onChange={(e) => setKategorie(e.target.value)} style={{ width: "auto" }}>
+            <select value={kategorie} onChange={(e) => setKategorie(e.target.value)} style={{ width: "auto" }} aria-label="Zielkategorie">
               {(db.finanzen.kategorien || []).map((k) => <option key={k}>{k}</option>)}
             </select>
             <button onClick={handleAdd}>＋ Regel</button>
@@ -73,8 +74,8 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
                   <div style={{ flex: 1, fontSize: 13 }}>
                     {r.operator === "enthaelt" ? "enthält" : "beginnt mit"} <strong>„{r.wert}"</strong> → {r.kategorie}
                   </div>
-                  <button onClick={() => update(toggleRegel(r.id))}>{r.aktiv ? "⏸" : "▶"}</button>
-                  <button onClick={() => update(deleteRegel(r.id))}>✕</button>
+                  <button onClick={() => update(toggleRegel(r.id))} aria-label={r.aktiv ? "Pausieren" : "Aktivieren"} title={r.aktiv ? "Pausieren" : "Aktivieren"}>{r.aktiv ? "⏸" : "▶"}</button>
+                  <button onClick={() => update(deleteRegel(r.id))} aria-label="Löschen" title="Löschen">✕</button>
                 </div>
               ))}
             </div>

@@ -20,7 +20,20 @@ const KU: Record<string, string> = {
   "domain.home": "Mal", "domain.learning": "Fêrbûn", "domain.brain": "Mejî",
   "domain.finance": "Pere", "domain.health": "Tenduristî", "domain.projects": "Proje",
   "domain.documents": "Belge", "domain.universe": "Gerdûn", "domain.ai": "Hişê çêkirî",
-  "domain.tools": "Amûr", "domain.settings": "Mîheng",
+  "domain.tools": "Amûr", "domain.settings": "Mîheng", "domain.calendar": "Salname",
+  // — Sichtbare Gruppen-/Neu-Tabs (Nachzug #491 — die Nav zeigt heute diese IDs;
+  //   nur sichere Übersetzungen, alles andere fällt bewusst auf Deutsch zurück) —
+  "tab.lernheute": "Îro", "tab.schuleelektro": "Dibistan û Elektrîk",
+  "tab.sprachen": "Ziman", "tab.lernwerkstatt": "Atolye",
+  "tab.kalenderheute": "Îro", "tab.kalenderwoche": "Hefte", "tab.kalendermonat": "Meh",
+  "tab.kalenderjahr": "Sal", "tab.kalenderagenda": "Rojev", "tab.kalenderanalyse": "Analîz",
+  "tab.music": "Muzîk", "tab.homemehr": "Zêdetir", "tab.unterwegs": "Li rê",
+  "tab.knowledge": "Nîşe", "tab.notizen": "Nîşe", "tab.brainanalyse": "Analîza mejî",
+  "tab.universum": "Gerdûn", "tab.welten": "Cîhan", "tab.weltkarte": "Nexşeya cîhanê",
+  "tab.aichat": "Axaftin", "tab.system": "Pergal", "tab.kontrolle": "Kontrol",
+  "tab.schutz": "Parastin", "tab.koerper": "Beden", "tab.sicherheit": "Ewlehî",
+  "tab.planung": "Plan", "tab.routinen": "Rûtîn", "tab.datenbank": "Danegeh",
+  "tab.werkstaetten": "Atolye",
   // — Home —
   "tab.dashboard": "Dashborda", "tab.home": "Mal", "tab.discover": "Vedîtin",
   "tab.wrapped": "Kurteya salê", "tab.erfolge": "Serkeftin", "tab.missionen": "Erk",

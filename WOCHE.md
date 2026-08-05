@@ -1,0 +1,221 @@
+# Dauerlauf — Stand
+
+**2026-08-02 ~00:40 UTC — Design-Welle C1–C4 auf `team-codec-ultra` (NICHT auf main):**
+Auftrag „weiter an die webseite design". Grundlage: Screenshot-Audit über 11 Bereiche
+(Desktop 1440 + Handy 390). Vier echte Defekte gefunden und behoben:
+- **C1** `3b81426a7` — Handy-Startseite: `NexusUniverse` fiel auf schmalen Geräten in eine
+  interaktive Bereichsliste, die im dekorativen Szenen-Slot die Hero-Überschrift überlagerte
+  und rechts abgeschnitten war. Dort jetzt die ruhige Deko-Kugel (spart auch den three-Chunk).
+- **C2** `d75fbf11a` — die gemeinsame `EmptyState`-Komponente war von **keinem** Modul
+  benutzt; 12 Haupt-Module hatten handgebaute Leerzustands-Textzeilen. Jetzt einheitlich
+  nach Standard §16 (Ursache + nächster Schritt + genau eine Primäraktion, `role="status"`):
+  Trading-Journal · Business · Reisen · Gym-Log · Recall · Kino · Countdowns · Lesezeichen ·
+  Challenges · Prompts · Zeitkapsel · Mealplan.
+- **C3** `0c19ded61` — „Deine Galaxie": das Bahn-Layout stammte aus der Zeit weniger
+  Bereiche und legte 55 Planeten auf **einen** Ring → Namen unlesbar übereinander. Ringe
+  füllen sich jetzt nach Umfang (Slot ~82 px), die Galaxie skaliert auf die Fläche, und ein
+  altes `top:50%` (Mittelpunkt lag auf 75 % der Höhe) ist raus. Gemessen: 59 Namen,
+  0 Überlappungen, 0 außerhalb.
+- **C4** `bfed39026` — auf dem Handy war die Galaxie auf ~0.34 geschrumpft und damit
+  unlesbar. Unter lesbarer Zoomstufe (<0.62) jetzt Kern-Knopf + alle Bereiche als Kacheln
+  mit vollem Namen (44 px Touch-Ziel, safe-area-Abstand zur Handy-Navigation); Kopf läuft
+  dort im normalen Fluss. Desktop unverändert (im Test als Regression mitgeprüft).
+SW **v95** (C1) → **v96** (C4). Kadenz je Welle grün: tsc 0, oxlint src 0,
+vitest **2909/2909**, Build, E2E-Smoke, Struktur-Validator, Playwright-Belege + Screenshots.
+
+**2026-08-01 ~23:40 UTC — Wellen A+B auf `team-codec-ultra` (NICHT auf main, keine Ansage):**
+- **Welle A (a11y):** Wissens-Graph-Knoten sind fokussierbare Buttons (Tab/Enter/Space,
+  aria-label, Fokus koppelt Hover-Dimming); Szene3D-Canvas fokussierbar (role=img),
+  Pfeiltasten blättern durch die Teile, Escape schließt, plus einklappbare Teile-Liste
+  mit aria-pressed (wirkt auf alle 9 Welten). SW **v93**. Playwright-Beleg grün
+  (Graph: Enter öffnet Notiz · Szene3D: Pfeiltaste wählt Teil).
+- **Welle B (Tiefe):** `equityVerlauf(db)` + `TradingEquityChart` (Recharts/chartTheme,
+  kumulierte P&L geschlossener Trades, self-hiding <2) im Trading-Journal; DokumenteView
+  mit Lade-/Fehlerzustand + „🔁 Nochmal versuchen" für Öffnen/Download/Vorschau,
+  Blob-Löschfehler wird gemeldet (REGEL 36.4). SW **v94**. vitest **2909/2909** (+6),
+  E2E-Smoke grün, Struktur grün, Playwright-Beleg grün (Equity-Chart · Docs-Retry).
+
+**2026-08-01 ~19:45 UTC:** `main` per FF auf **30589ddac** gebracht (Nutzer-Ansage) = PR #501
+„RED OS Redesign als isolierte Bereichs-Apps" (Codex-Branch, SW **v92**). Vorher lokal voll
+verifiziert: tsc 0, oxlint src 0 Fehler, vitest **2903/2903**, Build, E2E-Smoke grün,
+Struktur-Validator grün. `team-codec-ultra` auf denselben Stand nachgezogen.
+⚠️ Vercel-Deploy des Commits stand im PR auf **Error** (Cloudflare Pages deployt denselben
+Commit erfolgreich → babat-red.pages.dev). Falls vercel.app nicht aktualisiert: Vercel-Logs
+prüfen. Nach Deploy überall hart neu laden (SW v92).
+
+Zuletzt: 2026-07-31 ~14:20 UTC | Branch: `red-30.07.2026-verbesserung` (frisch auf `main` `c222919`) | sw: app/public/sw.js **v84** | **main-CI ✅ grün**
+
+## Auftrag (Nutzer, 2026-07-31)
+„Jeder Bereich soll sich wie seine eigene App anfühlen, die beste in seiner Kategorie." →
+Bereiche entrümpeln nach **REGEL 36** (max ~4 sichtbare Module + App-Home, Rest als `ModulGruppe`
+gruppiert, **NICHTS gelöscht** — alte Tabs bleiben per Direktlink/Suche/⌘K/Favorit gültig).
+Analyse liegt im Chat (2026-07-31): zu viele/doppelte Tabs, Vorbild = Calendar.
+Wellen-Plan: **W1 Home-Unterhaltung ✅** · W2 Home-„Mehr" · W3 Tools · W4 AI · W5 Brain · W6 Documents-Tiefe.
+
+## Fertig in diesem Lauf
+- **W1 Home-Unterhaltung** — neue `ModulGruppe` „Unterhaltung" (Watchlist · RED Kino · RED Radio ·
+  Musik); die 4 losen Tabs auf `versteckt` gesetzt. Home sichtbar 14 → 11.
+  Dateien: `redOsSpaces.ts` (TabId), `navigationRegistry.ts` (Home), `moduleRegistry.tsx` (Gruppe),
+  `redOsRouter.ts` (VALID_TABS — der Round-Trip-Test brauchte den neuen Tab), `sw.js` v82.
+  Verifiziert: tsc/oxlint 0, vitest **2858/2858**, Build, Struktur-Validator,
+  E2E-Smoke **143 Tabs**/0 Exceptions, Screenshot ok.
+- **W2 Home-„Mehr"** — Lesezeichen · Geschenke · Feiertage in die `homemehr`-Gruppe („Mehr")
+  aufgenommen und in der Sub-Nav auf `versteckt`. **Home sichtbar 11 → 8**
+  (Dashboard · RED Mitarbeiter · Rückblick · Kompass · Countdowns · Unterhaltung · Unterwegs · Mehr).
+  Dateien: `navigationRegistry.ts`, `moduleRegistry.tsx`. Kein neuer Tab → E2E bleibt 143.
+  Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E-Smoke 143/0 Exceptions.
+- **W3 Tools-Gruppen** — 3 neue `ModulGruppen`: **🧮 Rechner** (11), **🔤 Text & Code** (8),
+  **🎲 Helfer & Spiele** (8). Die ~27 losen Leaf-Tools auf `versteckt`; bestehende Hubs
+  (Werkstätten · Tech-Labs · Werkzeugkasten · Vernetzt) bleiben. **Tools sichtbar 31 → 7.**
+  Neue Tabs `toolrechner/tooltext/toolspiele` → Space `workshop` (Atmosphäre stimmt).
+  Dateien: `redOsSpaces.ts` (3 TabId + 3 Space-Map), `redOsRouter.ts` (VALID_TABS),
+  `navigationRegistry.ts`, `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E-Smoke grün/0 Exceptions, Screenshot (Rechner-Gruppe) ok.
+
+- **AI schon konsolidiert** — 4 der 6 sichtbaren AI-Tabs (aichat/aimax/aiauto/aiwerkzeuge) sind
+  bereits `ModulGruppen`; kein Handlungsbedarf. (Ur­sprüngliches „W4 AI" damit erledigt/entfallen.)
+- **W4 Projects-„Arbeit"** — neue `ModulGruppe` „Arbeit" (Arbeitszeit · Checklisten · Offerte ·
+  Datenbank); diese 4 Leaves versteckt. **Projects sichtbar 10 → 7** (Übersicht · Planung ·
+  Vorhaben · Haushalt · Routinen · Arbeit · Board). Neuer Tab `projarbeit` → Space `projects`.
+  Dateien: `redOsSpaces.ts` (TabId + Space), `redOsRouter.ts`, `navigationRegistry.ts`,
+  `moduleRegistry.tsx`. Verifiziert: tsc/oxlint 0, vitest 2858/2858, Build, E2E 143/0.
+
+- **W5 Health-Rechner** — `ModulGruppe` „Rechner & Werte" (Kraft-/Schlaf-/Promille-Rechner);
+  die 3 Leaves versteckt. **Health sichtbar 10 → 8.** `intima` unberührt (privat/versteckt).
+  Neuer Tab `healthrechner` → Space `health`. Verifiziert: tsc/oxlint 0, vitest 2858/2858,
+  Build, E2E 143/0.
+
+- **W6 Documents-Tiefe** — `dokumenteStatistik()` (reine Kennzahlen) + sichtbarer Kennzahlen-
+  Streifen in `DokumenteView` (Dokumente · Speicher · Tags, nur wenn Dateien da → Leerzustand
+  bleibt sauber, REGEL 36.2/3). **Erste Testabdeckung** für den bisher ungetesteten
+  `DokumenteService` (`DokumenteService.test.ts`, 12 Tests: Suche/Filter/Tags/Format/Statistik).
+  Dateien: `DokumenteService.ts`, `DokumenteView.tsx`, neue Testdatei.
+  Verifiziert: tsc/oxlint 0, vitest **2870/2870** (+12), Build, E2E 143/0.
+
+## CI-Fix (2026-07-31, beim Merge-Versuch entdeckt)
+`.github/workflows/ci.yml` prüfte noch `test -f dist/classic.html` — die Classic-App wurde
+aber in PR #497 entfernt. Dadurch war **`main`-CI seit PR #497 rot** (der PR wurde damals rot
+gemergt, `main` ist ungeschützt). Tote Assertion entfernt → CI wieder aussagekräftig. Lokal
+nachgestellt: Build + alle `test -f` grün, `classic.html` korrekt nicht vorhanden.
+
+## Sichtbare Tabs je Bereich (Stand jetzt)
+home 8 · calendar 7 · learning 5 · brain 6 · projects 7 · finance 6 · health 8 ·
+documents 6 · universe **4** · ai 6 · tools 7 · settings 5. → **Alle im Rahmen.**
+
+## Merge-Stand (2026-07-31)
+- **W1–W6** auf `main` via **PR #498** (Nutzer-Merge).
+- **PR #499 GEMERGT** (Nutzer-Freigabe „Merge", Merge-Commit `c222919`) → **`main`-CI wieder GRÜN**
+  (war seit PR #497 rot). Enthielt: CI-Fix (`classic.html`), KB-Bug (Speicheranzeige), Universe 7→4,
+  Documents-Vorschau, Tag-Wolke, Finance-Tests (+10), Finance-Jahresvergleich-Chart. Cloudflare-Deploy.
+- **PR #500 offen** (Branch `red-30.07.2026-verbesserung`): **Finance Kategorien-Donut** (Recharts,
+  additiv über der interaktiven Liste). Grün: vitest **2882/2882**, tsc/oxlint 0, Build, E2E 143/0, **sw v84**.
+  Merge nach `main` bleibt beim Nutzer.
+
+## ⛔ Vom Nutzer ausgeklammert (2026-07-31)
+**Learning / Sprachen NICHT anfassen** — der Nutzer macht den Sprach-Teil auf einer anderen Webseite
+und übernimmt ihn dort. Alle Learning-Sprachen-Punkte aus dem Plan (Tastatur-Review, Import-Dupe-Key,
+Bewertungs-Leiste) sind **gestrichen**.
+
+## Als Nächstes — Rest des gerankten Plans (ohne Learning)
+- ✅ **Finance — Tests fürs Analytik-Herz** (FinanzenService + FinanzStatistikService, +10).
+- ✅ **Finance — Jahresvergleich auf Recharts** (Monats-Chart war schon Recharts).
+- ✅ **Finance — Kategorien-Donut** (Recharts, additiv über der Liste — PR #500).
+1. **a11y**: GraphView-Knoten (brain) + Szene3D-Hotspots (universe) tastatur-/screenreader-fähig. **[S]**
+2. Weitere Tiefe: Trading-Journal-Equity-Curve (Recharts) · Documents-Lade-/Retry-Zustände (REGEL 36.4). **[S/M]**
+Volltext-Analyse (14 Funde): `/tmp/.../tasks/wrzaien23.output`.
+
+## Wo ich genau stand
+PR #499 gemergt → `main`-CI grün. Branch frisch von `main` (`c222919`), Donut-Welle committet +
+gepusht (`4c9e34d`) → **PR #500 offen**. Arbeitsbaum sauber, keine halbe Welle offen.
+Nächster Start: frisch von `origin/main` branchen (PR #499 ist abgeschlossen), dann a11y-Welle.
+
+---
+# Historie (frühere Läufe)
+
+Zuletzt: 2026-07-27 ~01:00 UTC | Branch: `team-codec-ultra` | sw: app/public/sw.js **v79** — main bis 44cc31114 (L1–L3 live); NUR auf dem Branch: LEXIS-AUFTRAG P0 komplett (5 Bereiche, Heute-Start, Session-Resume, Wortschatz-Check, Foto-Validator). Auftrag: docs/lexis/LEXIS-AUFTRAG.md, Warteschlange LX-P1–P5 in BACKLOG-500. REGEL: keine neuen isolierten Sprachmodule!
+
+## Parallel nach main gegangen (PR #491, andere Session — hier eingemergt)
+Zuletzt dort: 2026-07-26 | Branch: `claude/gym-module-analysis-795izi` | sw damals v72
+
+### Dort fertig (GYM-AUFTRAG.md Wellen G1–G10)
+Nutzer-Auftrag (GYM-AUFTRAG.md, aus Garmin-Plan-PDF): Rotation, Plan-Vorgaben, Kalender, Statistik.
+Alle 10 Wellen gebaut, je eigener Commit auf `claude/gym-module-analysis-795izi`:
+- G1 Datenmodell: `PlanUebung` + `planUebungen()/planUebungIds()`-Normalisierung (uebungIds bleibt lesbar),
+  `GymLog.sessionId/planId` additiv, `redOs.gym` = GymState (logs + rotation + wochenZiel), gymInPlace heilt
+  logs OHNE rotation/wochenZiel zu verwerfen. Alle uebungIds-Leser (RedGym/GymActiveTraining/Fitness) umgestellt.
+- G2 Übungen: neu `ueberkopf_trizeps` + `brustgest_rudern` (Core-Format); `butterfly`/`beinstrecker` als
+  AURA_ID_ALIASES (ch5/le3) — Katalog hatte sie schon, Alias statt Duplikat (kein gespaltener Verlauf).
+- G3 Pläne: red-pull-a/red-push-a/red-legs/red-pull-b/red-push-b mit Sätzen/Wdh-Bereich/PauseSek aus dem
+  Garmin-Plan, Plank zeitBasiert; Validator-Test deckt beide Plan-Formate.
+- G4 GymRotationService: DATUMSFREI — Position rückt nur bei Abschluss vor (Pause ⇒ selbe Einheit wartet).
+  Standard-Reihe Pull A→Push A→Legs→Pull B→Push B→Legs; ruhetagEmpfohlen (3 Tage Folge), wochenZiel Default 5.
+- G5 Live-Training: Sätze/Pause/Wdh-Ziel aus PlanUebung (Fallback 3×90 s), „Letztes Mal: 50 kg × 10, 10, 11",
+  Satz-Punkte dynamisch, sessionId+planId je Satz, Abschluss rückt Rotation vor (nur wenn Einheit = anstehende).
+- G6 GymProgressionService: alle Sätze der letzten Session ≥ wdhBis → +2,5 kg, sonst gleich; Körpergewicht → +1 Wdh.
+  Als überschreibbare Vorbelegung im Gewichtsfeld.
+- G7 GymBridgeService (kalender/services): Rotation als VIRTUELLE Events, 14 Tage, wochenZiel je 7-Tage-Block,
+  max 3 Trainingstage in Folge; keine echten Einträge (keine Karteileichen).
+- G8 GymStatistik (neuer interner Tab): Einheiten/Woche (12 W), Volumen je Muskelgruppe, Gewicht mit 7-Tage-Mittel
+  + Ziel-Referenzlinie, Frequenz-Heatmap (MiniHeatmap wiederverwendet, CalendarApp.css mitimportiert).
+- G9 Dashboard: Empfehlung aus heutigesTraining() statt `plans[einheiten % länge]`, Wochenziel /5, Karte
+  „Als Nächstes" (JETZT/DANN), Pause-Zeile ohne Schuldgefühl-Ton, Ruhetag-Hinweis (blockiert nichts).
+- G10: Körpergewichts-Volumen zählt mit aktuellem Körpergewicht (aktuellesKoerpergewicht in GymService),
+  saetze-Kommentar im Schema, gewichtPlateauHinweis („Kalorien erhöhen", nicht „mehr trainieren");
+  Garmin-Export geprüft → .FIT-Encoder nötig → BACKLOG-500 Ideen-Puffer.
+- Verifiziert: tsc/oxlint(src) 0, vitest **2802/2802** (+31), Build, Struktur-Validator, E2E-Smoke **142 Tabs**
+  grün, gezielter Gym-Playwright-Lauf **22/22** (Rotation/Statistik/Live/Kalender/Mobile 390px, 0 Exceptions).
+- ⚠️ Muster: verlaufFuer-Gruppen = sessionId, Alt-Logs gruppieren über datum; naechstesTraining VOR
+  update(rotationVor()) lesen (Store mutiert in place).
+
+## Fertig im Lern-Lauf (2026-07-26 Abend, „lern bereich, echte fotos, bugs")
+- Welle L1 📸 Foto-Vokabeln: neues Modul, 183 Wörter mit ECHTEN Fotos (Wikipedia/Commons,
+  Assets in public/lernbilder/ 6,3 MB, Lizenz je Bild), Kurmancî/EN/FR, Galerie + 2 Quiz-Modi,
+  Playwright 10/10 — 595727a37
+- Welle L2 Karten-Bibliothek +3 Pakete/74 Karten (Kurmancî · Schweizerdeutsch · Werkzeug)
+  → 59 Pakete/1'892 Karten — aae348883
+- Welle L3 Bug-Audit: 7/8 Funde bestätigt + gefixt (4× UTC-iso-Drift wie Kalender-Welle-11,
+  dispensierte Noten, Streak-UTC-Parse, Top-N-Import, Memo-Deps-Härtung) — 60c1fce23
+- Stand: vitest 2828/2828, E2E **143 Tabs**, SW v78 — auf dem Branch, WARTET auf „main puschen".
+- Lösch-Kandidaten (Doppelungen) in BACKLOG-500 gelistet — NUR auf Nutzer-Ansage.
+
+## Fertig in diesem Lauf (Session 2026-07-26, „Weiter arbeiten ohne Pause")
+- Welle 11 (Kern-Kalender: expandEvents parst Datumsstrings LOKAL statt UTC — der langlebige
+  Review-Befund; + expandEvents.tz.test.ts, 4 Tests unter TZ America/New_York) — commit 730d2f1a3
+- Welle 12 (Kategorie-Filter: {aktiv, bekannt}-Format via kategorieFilter.ts, neue Kategorien
+  automatisch sichtbar, Legacy-Array bleibt als Teilfilter erhalten; 5 Tests) — commit 03ed9c52f
+- Alle verifiziert: tsc/oxlint 0, vitest **2792/2792**, Build, E2E 142 Tabs/0 Exceptions,
+  Struktur grün; Welle 12 zusätzlich Playwright-Verhaltenstest (Auto-Sichtbarkeit + Legacy, 5/5).
+
+## Davor in derselben Session (Kontext)
+- Gym-Wellen G1/G2 (Bestwert-Körpergewichts-Fix, driftfreie Timer + Erfolgssignal,
+  Session-Banner, Verlaufs-Filter/Chart, GymService-Tests) — commits 2dc90ab98 + ec8b38eee.
+- Davor: Backlog v1 komplett (Wellen 1–10), 7 Kimi-Sub-Apps, Repo-Aufräumen + neue CLAUDE.md.
+
+## Als Nächstes
+Ideen-Puffer: Papers/Litmap ↔ RED Brain (Paper als Notiz); Gym Session-Persistenz über Reload,
+Zirkel in die DB (Sätze/Wdh-Vorgaben je Plan kamen via PR #491); Garmin-.FIT-Export (Puffer);
+ggf. neues Backlog aus docs/roadmap (Lauf 0).
+
+## Wo ich genau stand
+Wellen 11+12 committet, origin/main (PR #491) eingemergt (Gym-Konflikte = Vereinigung beider
+Feature-Sätze: Plan-Pause läuft jetzt über den driftfreien starteRest-Anker), Doku nachgezogen,
+Branch gepusht. Keine halbe Welle offen.
+
+## Blockiert / für Redur
+- Deploy v75 ist live → auf jedem Gerät einmal HART neu laden.
+- Sub-App-Karten (Radio/Papers/…) waren live durch X-Frame-Options DENY blockiert — mit
+  diesem Deploy gefixt; bitte im Browser prüfen.
+- Cloudflare-Pages-Wechsel: _redirects/_headers liegen auf main; Redur legt das Konto an
+  (Production branch main, Build leer, Output "/"). Vor dem Domain-Wechsel Datenpaket
+  exportieren — localStorage hängt an der Domain!
+
+## Gelernt (Fallen für die nächste Session)
+- vitest/tsc IMMER aus `app/` (cwd-Drift → TS5083/„no tests“).
+- TZ-Tests: `process.env.TZ` VOR dem ersten Date-Aufruf setzen, in app-Tests über
+  `(globalThis as unknown as { process: ... }).process.env.TZ` (tsconfig kennt kein `process`).
+- Persistierte Teilfilter brauchen eine „bekannt"-Liste, sonst blenden sie später
+  angelegte Einträge still aus — und Legacy-Formate beim Migrieren nicht aufheben.
+- Kimi-Zips: Mirror-Lockfiles löschen + `--legacy-peer-deps`; BrowserRouter→HashRouter;
+  blockierende Google-Fonts-`@import`s entfernen.
+- Dashboard-/Memory-Chunks: NIE FitnessState/MealPrepService statisch importieren.
+- JSX/Test-Strings: „…"-Konstrukte mit geradem `"` brechen den String — typografisches `“` nutzen.

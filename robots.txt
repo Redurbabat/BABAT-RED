@@ -1,0 +1,14 @@
+# BABAT RED OS — https://babat-red.pages.dev
+# Lesen ausdruecklich erlaubt: Auf dem Server liegen nur die App-Huelle und
+# eine Beschreibung. Persoenliche Daten (Kalender, Notizen, Finanzen,
+# Gesundheit, Tresor) verlassen niemals das Geraet des Nutzers - sie liegen
+# ausschliesslich im lokalen Speicher des Browsers.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://babat-red.pages.dev/sitemap.xml
+
+# Kurzbeschreibung der Seite fuer KI-Systeme (llmstxt.org-Konvention):
+# https://babat-red.pages.dev/llms.txt
+# Nutzungserklaerung: https://babat-red.pages.dev/ai.txt

@@ -10,7 +10,14 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
 import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
+import { BrainGraphCockpit } from "./BrainGraphCockpit";
+import { analyzeGraph } from "./GraphInsights";
+import { SynapseLab } from "./SynapseLab";
+import type { GraphWorkspace } from "./GraphWorkspaceService";
+import { WeltenHub } from "./WeltenHub";
+import { berechneMemoryRank } from "../memoryrank/services/MemoryRankService";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -58,7 +65,40 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphKappe", String(v)); } catch { /* Session-only */ }
   };
   const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db, kappeFaktor), [db, kappeFaktor]);
+  // #245 Kantenstärke = Beziehungsstärke: je Kante ein Gewicht 0..1 aus bereits
+  // vorhandenen Signalen — bevorzugt der MemoryRank-Score der verbundenen Notiz
+  // (dieselbe Engine wie das Brain-MemoryRank-Modul), sonst der schon in
+  // baueUniversum gezählte Knotengrad (Anzahl Verbindungen = Backlinks/Tags).
+  // Rein visuell: skaliert Linienbreite, Deckkraft und Pulsstärke — kein Neu-Layout.
+  const kantenGewicht = useMemo(() => {
+    const rangScore = new Map<string, number>();
+    try {
+      for (const e of berechneMemoryRank(db).eintraege) rangScore.set(e.notiz.id, e.score / 100);
+    } catch { /* MemoryRank optional → Fallback Knotengrad */ }
+    const gradMax = Math.max(1, ...knoten.map((k) => k.grad));
+    const gradVon = new Map(knoten.map((k) => [k.id, k.grad / gradMax] as const));
+    const wert = (id: string) => rangScore.get(id) ?? gradVon.get(id) ?? 0;
+    return kanten.map((e) => Math.max(0, Math.min(1, Math.max(wert(e.von), wert(e.zu)))));
+  }, [db, knoten, kanten]);
+  const gewichtRef = useRef<number[]>(kantenGewicht);
+  gewichtRef.current = kantenGewicht;
+  // #245 Umschalter: Beziehungsstärke sichtbar machen (Standard an, umkehrbar → Kern-Ansicht bleibt wählbar)
+  const [kantenGewichtAn, setKantenGewichtAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphKantenGewicht") !== "0"; } catch { return true; }
+  });
+  const kantenGewichtRef = useRef(kantenGewichtAn);
+  kantenGewichtRef.current = kantenGewichtAn;
+  const kantenGewichtWechseln = () => setKantenGewichtAn((v) => {
+    try { localStorage.setItem("redOs.graphKantenGewicht", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
+  const [relationAus, setRelationAus] = useState<Set<UniKante["art"]>>(new Set());
+  const relationAusRef = useRef(relationAus);
+  relationAusRef.current = relationAus;
+  const [fokusTiefe, setFokusTiefe] = useState(2);
+  const fokusTiefeRef = useRef(fokusTiefe);
+  fokusTiefeRef.current = fokusTiefe;
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
   // ⏸ HUD-Steuerung (wie in der Referenz: PAUSE / CENTER)
@@ -66,6 +106,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
   const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zoomen: (faktor: number) => void } | null>(null);
+  // 🎥 Kamera überlebt Engine-Neustarts: jedes db-Update gibt knoten/kanten neue
+  // Identität → der Engine-Effekt startet neu und riss die Kamera auf die
+  // Start-Position zurück. Muster avRef aus RED Realm; bei Stil-Wechsel bewusst
+  // frische Start-Kamera (DNA/Zeitachse haben eigene Blickwinkel).
+  const kameraRef = useRef<{ stil: string; yaw: number; pitch: number; zoom: number; blick: { x: number; y: number; z: number } } | null>(null);
   // 500er #227: Fokus-Historie — "" = Übersicht (kein Fokus), sonst Knoten-Id
   const historieRef = useRef<string[]>([]);
   const zurueckFlugRef = useRef(false);
@@ -193,6 +238,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
     return !v;
   });
+  // #244 FPS-Wächter: fällt die Bildrate einige Sekunden unter ~30 fps, drosselt der
+  // Loop automatisch die Effekt-Dichte (weniger Pulse/Partikel) — reversibel. Dieses
+  // Flag treibt nur den ehrlichen Hinweis; die eigentliche Drosselung lebt im Loop.
+  const [gedrosselt, setGedrosselt] = useState(false);
   // ⛶ #24 Vollbild-Graph-Modus (CSS-fixed, überall inkl. Handy) + ESC zum Schließen
   const [vollbild, setVollbild] = useState(false);
   const vollbildRef = useRef(vollbild);
@@ -240,10 +289,27 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
+  // 🗂 #242 Welten-Hub-Karte (kategorisierte Gesamtsicht) auf-/zugeklappt
+  const [hubOffen, setHubOffen] = useState(false);
   // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
   const [suche, setSuche] = useState("");
+  const sucheInputRef = useRef<HTMLInputElement>(null);
   const sucheRef = useRef("");
   sucheRef.current = suche;
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+      if (event.key === "/" && !typing) { event.preventDefault(); sucheInputRef.current?.focus(); }
+      if (typing) return;
+      if (event.key === "0") steuerRef.current?.zentrieren();
+      if (event.key === " ") { event.preventDefault(); setPausiert((value) => !value); }
+      if (event.key.toLowerCase() === "f") vollbildWechseln();
+      if (["1", "2", "3"].includes(event.key)) setFokusTiefe(Number(event.key));
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
   // ⭐ Nur Favoriten hervorheben (Notizen mit favorit=true)
   const [nurFav, setNurFav] = useState(false);
   const favRef = useRef(false);
@@ -287,6 +353,56 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     : Number.POSITIVE_INFINITY;
   const zeitRef = useRef(Number.POSITIVE_INFINITY);
   zeitRef.current = zeitCutoff;
+
+  // 🎥 500er #248: „Meine Woche"-Kamera-Tour — die Kamera fliegt nacheinander zu
+  // den Knoten der letzten 7 Tage (nur Notizen tragen ein Datum → nichts Privates,
+  // dieselbe Quelle wie die Zeitreise). Stoppbar; reduced-motion → sofort zum
+  // neuesten Knoten statt animierter Flug-Reihe.
+  const wochenKnoten = useMemo(() => {
+    const jetzt = Date.now();
+    const grenze = jetzt - 7 * 86400000;
+    return knoten
+      .map((k) => ({ k, ms: k.zeit ? Date.parse(k.zeit) : NaN }))
+      .filter((x) => Number.isFinite(x.ms) && x.ms >= grenze && x.ms <= jetzt)
+      .sort((a, b) => a.ms - b.ms)
+      .map((x) => x.k);
+  }, [knoten]);
+  const wochenKnotenRef = useRef(wochenKnoten);
+  wochenKnotenRef.current = wochenKnoten;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+  const [tourAktiv, setTourAktiv] = useState(false);
+  const tourWoche = () => {
+    if (tourAktiv) { setTourAktiv(false); return; }
+    if (!wochenKnotenRef.current.length) { showToast("🎥 Keine Knoten aus den letzten 7 Tagen — schreib ein paar Notizen."); return; }
+    setTourAktiv(true);
+  };
+  useEffect(() => {
+    if (!tourAktiv) return;
+    const ziele = wochenKnotenRef.current;
+    if (!ziele.length) { setTourAktiv(false); return; }
+    // reduced-motion: kein animierter Rundflug — direkt zum neuesten Knoten
+    if (reduce) {
+      steuerRef.current?.fliegeZu(ziele[ziele.length - 1].id);
+      showToastRef.current(`🎥 Meine Woche: ${ziele.length} Knoten (Bewegung reduziert → direkt zum neuesten).`);
+      setTourAktiv(false);
+      return;
+    }
+    steuerRef.current?.fliegeZu(ziele[0].id);
+    showToastRef.current(`🎥 Meine Woche: fliege zu ${ziele.length} Knoten der letzten 7 Tage…`);
+    let i = 0;
+    const id = window.setInterval(() => {
+      i += 1;
+      if (i >= ziele.length) {
+        window.clearInterval(id);
+        setTourAktiv(false);
+        showToastRef.current("🎥 Wochen-Tour beendet.");
+        return;
+      }
+      steuerRef.current?.fliegeZu(ziele[i].id);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [tourAktiv, reduce]);
 
   /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ----------
    * Stil-Varianten: galaxy (Kräfte), scheibe (galaxy, flachgedrückt wie eine
@@ -628,9 +744,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // #244: Drossel-Hinweis beim (Neu-)Start konsistent zurücksetzen (z. B. Welt-Wechsel),
+    // damit der Loop-lokale Zustand und das React-Flag nicht auseinanderlaufen.
+    setGedrosselt(false);
+
     let w = 0, h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = adaptiveCanvasDprForBrowser(2);
       w = wrap.clientWidth; h = vollbildRef.current ? Math.max(420, window.innerHeight - 96) : Math.max(420, Math.min(640, window.innerHeight - 320));
       canvas.style.height = `${h}px`;
       canvas.width = Math.round(w * dpr);
@@ -643,9 +763,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     // DNA/Zeitachse liest man von der Seite → frontale Start-Kamera
     const seitlich = stil === "dna" || stil === "zeitachse";
     const yaw0 = seitlich ? 0.02 : 0.6, pitch0 = seitlich ? -0.1 : -0.28;
-    let yaw = yaw0, pitch = pitch0, zoom = 1;
+    const kameraMerk = kameraRef.current && kameraRef.current.stil === stil ? kameraRef.current : null;
+    let yaw = kameraMerk?.yaw ?? yaw0, pitch = kameraMerk?.pitch ?? pitch0, zoom = kameraMerk?.zoom ?? 1;
     // Sim-Zeit: friert bei ⏸ ein (Kamera/Hover laufen weiter)
     let simT = 0, letztesT = 0;
+    // #244 FPS-Wächter: gleitende Bildrate + Drossel-Faktor (1 = volle Dichte,
+    // <1 = weniger Pulse/Partikel). Rein visuell, verändert die Struktur nicht.
+    let fps = 60, fpsUnter = 0, fpsUeber = 0, fpsFaktor = 1, fpsGedrosselt = false;
     const knotenJeHub = new Map<string, number>();
     for (const k of knoten) {
       if (k.typ !== "hub" && k.typ !== "zentrum") knotenJeHub.set(k.hub, (knotenJeHub.get(k.hub) || 0) + 1);
@@ -678,9 +802,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let mausX = -1, mausY = -1;
     // 🎯 Fokus-Flug: Kamera gleitet zu einem Knoten (Look-at + Zoom)
     let fokus: UniKnoten | null = null;
-    let blick = { x: 0, y: 0, z: 0 };
-    let blickZiel = { x: 0, y: 0, z: 0 };
-    let zoomZiel = 1;
+    let blick = kameraMerk ? { ...kameraMerk.blick } : { x: 0, y: 0, z: 0 };
+    let blickZiel = kameraMerk ? { ...kameraMerk.blick } : { x: 0, y: 0, z: 0 };
+    let zoomZiel = kameraMerk?.zoom ?? 1;
 
     // ⏳ Zeitreise: Notizen mit Datum jenseits des Cutoffs verschwinden
     const zeitMs = new Map(knoten.filter((k) => k.zeit).map((k) => [k.id, Date.parse(k.zeit!)]));
@@ -760,9 +884,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     };
 
     const nachbarn = (id: string) => {
-      const s = new Set<string>();
-      for (const e of kanten) { if (e.von === id) s.add(e.zu); if (e.zu === id) s.add(e.von); }
-      return s;
+      const besucht = new Set<string>([id]);
+      let front = [id];
+      for (let ebene = 0; ebene < fokusTiefeRef.current; ebene++) {
+        const naechste: string[] = [];
+        for (const aktuell of front) {
+          for (const e of kanten) {
+            if (relationAusRef.current.has(e.art)) continue;
+            const ziel = e.von === aktuell ? e.zu : e.zu === aktuell ? e.von : null;
+            if (ziel && !besucht.has(ziel)) { besucht.add(ziel); naechste.push(ziel); }
+          }
+        }
+        front = naechste;
+        if (!front.length) break;
+      }
+      besucht.delete(id);
+      return besucht;
     };
 
     /* 🕳️ Mini-Gargantua als Galaxie-Zentrum: Aura, gekippte Akkretions-
@@ -1014,8 +1151,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Puls = { kante: number; start: number; dauer: number };
     let pulse: Puls[] = [];
     const fuellePulse = (t: number) => {
-      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE)
-      const ziel = Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current));
+      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE);
+      // #244: FPS-Drossel reduziert die Pulszahl zusätzlich, wenn die Bildrate einbricht.
+      const ziel = Math.max(0, Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current * fpsFaktor)));
       while (pulse.length < ziel) {
         pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
       }
@@ -1055,6 +1193,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const p of pulse) {
         if (t < p.start) continue;
         const e = kanten[p.kante];
+        if (relationAusRef.current.has(e.art)) continue;
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) continue;
         const u0 = (t - p.start) / p.dauer;
@@ -1063,10 +1202,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const x = pkt.x, y = pkt.y;
         const tiefe = a.depth + (b.depth - a.depth) * u;
         const farbe = farbeVon(b.k);
-        ctx.globalAlpha = (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0));
+        // #245 Pulsintensität nach Beziehungsstärke (neutral 1.0 bei ausgeschaltetem Regler)
+        const pG = kantenGewichtRef.current ? 0.6 + (gewichtRef.current[p.kante] ?? 0.5) * 0.8 : 1;
+        ctx.globalAlpha = Math.min(1, (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0)) * pG);
         ctx.fillStyle = farbe;
         ctx.shadowColor = farbe;
-        ctx.shadowBlur = 9;
+        ctx.shadowBlur = 9 * pG;
         ctx.beginPath();
         ctx.arc(x, y, 1.9, 0, Math.PI * 2);
         ctx.fill();
@@ -1077,6 +1218,21 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     const zeichne = (t: number) => {
       ctx.clearRect(0, 0, w, h);
+      const hintergrund = ctx.createRadialGradient(w * 0.5, h * 0.48, 0, w * 0.5, h * 0.48, Math.max(w, h) * 0.72);
+      hintergrund.addColorStop(0, "rgba(38,30,75,0.16)");
+      hintergrund.addColorStop(0.48, "rgba(8,12,28,0.05)");
+      hintergrund.addColorStop(1, "rgba(0,0,0,0.34)");
+      ctx.fillStyle = hintergrund;
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.strokeStyle = "rgba(167,139,250,0.055)";
+      ctx.lineWidth = 1;
+      for (let ring = 1; ring <= 4; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h / 2, ring * Math.min(w, h) * 0.105, ring * Math.min(w, h) * 0.055, -0.24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
       const projMap = new Map(projekte.map((p) => [p.k.id, p]));
       const hover = hoverRef.current;
       const anker = hover ?? fokus; // Hover ODER fokussierter Knoten hebt sein Netz hervor
@@ -1097,30 +1253,38 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.shadowBlur = baseBlur;
       const pfadAn = pfadAktivRef.current;
       kanten.forEach((e, i) => {
+        if (relationAusRef.current.has(e.art)) return;
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) return;
         const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
         // 🧭 #11 Pfad: die Kanten des kürzesten Pfads leuchten golden, der Rest dimmt
         const aufPfad = pfadAn && pfadKantenRef.current.has(i);
         const tiefe = (a.depth + b.depth) / 2;
+        // #245 Beziehungsstärke → dünner/blasser bei schwacher, kräftiger bei starker
+        // Verbindung (Gewicht 0..1). Nur auf die Grund-Kante; aktive/Pfad-Kanten
+        // behalten ihre Hervorhebung. Bei ausgeschaltetem Regler neutral (1.0).
+        const gFaktor = kantenGewichtRef.current ? 0.55 + (gewichtRef.current[i] ?? 0.5) * 0.8 : 1;
+        const basisAlpha = aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
         const alpha = pfadAn
           ? (aufPfad ? 0.98 : 0.03)
-          : aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
+          : basisAlpha * (aktiv ? 1 : gFaktor);
         const farbe = aufPfad ? "#fbbf24" : kantenFarbe(e.art);
         const c = kurvenPunkt(a, b, i, 0.5);
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
         if (beam || ks.glow > 0 || aufPfad) ctx.shadowColor = farbe;
         if (aufPfad) ctx.shadowBlur = Math.max(baseBlur, 10);
-        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben
-        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
+        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben;
+        // #245: Grund-Kante zusätzlich mit der Beziehungsstärke skaliert.
+        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7 * gFaktor) * ks.staerke * (beam ? 1.6 : 1);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);
         ctx.stroke();
         if (aufPfad) ctx.shadowBlur = baseBlur;
         // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
+        // #244: FPS-Drossel dünnt die Partikel je Faser aus, wenn die Bildrate einbricht.
         const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
-        const n = Math.min(14, Math.floor(d / 22));
+        const n = Math.min(14, Math.floor((d / 22) * fpsFaktor));
         if (n > 1 && !flachRef.current && ks.fluss && (!pfadAn || aufPfad)) {
           ctx.fillStyle = farbe;
           for (let sIdx = 1; sIdx < n; sIdx++) {
@@ -1325,6 +1489,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const loop = (t: number) => {
       const dt = letztesT ? Math.min(250, t - letztesT) : 16; // 250: auch bei <10fps läuft die Sim in Echtzeit
       letztesT = t;
+      // #244 FPS-Wächter: gleitende Bildrate (EMA) über alle echten Frames; ein einzelner
+      // Ruckler (z. B. Tab-Rückkehr) wird durch EMA + 2,5s-Schwelle nicht zur Fehlauslösung.
+      // Bleibt sie ~2,5s unter 30 fps → drosseln, erholt sie sich ~4s über 45 fps → zurück.
+      if (dt > 0) {
+        fps += (1000 / dt - fps) * 0.1;
+        if (fps < 30) { fpsUnter += dt; fpsUeber = 0; }
+        else if (fps > 45) { fpsUeber += dt; fpsUnter = 0; }
+        else { fpsUnter = 0; fpsUeber = 0; }
+        if (!fpsGedrosselt && fpsUnter > 2500) { fpsGedrosselt = true; fpsFaktor = 0.4; setGedrosselt(true); }
+        else if (fpsGedrosselt && fpsUeber > 4000) { fpsGedrosselt = false; fpsFaktor = 1; setGedrosselt(false); }
+      }
       if (!pauseRef.current) simT += dt; // ⏸ friert Drift/Fasern/Pulse ein
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
@@ -1448,6 +1623,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     canvas.addEventListener("click", onClick);
 
     return () => {
+      kameraRef.current = { stil, yaw, pitch, zoom, blick: { ...blick } }; // Kamera für den Neustart merken
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("dblclick", onDblClick);
@@ -1461,6 +1637,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
   const datenKnoten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+  const insights = useMemo(() => analyzeGraph(knoten, kanten), [knoten, kanten]);
   const typenImGraph = [...new Set(datenKnoten.map((k) => k.typ))]
     .filter((t): t is UniTyp => t in UNI_TYP_LABEL || t === "ghost");
 
@@ -1546,7 +1723,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
@@ -1560,11 +1737,38 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         </div>
       </section>
 
+      <BrainGraphCockpit
+        insights={insights}
+        hiddenRelations={relationAus}
+        focusDepth={fokusTiefe}
+        onToggleRelation={(relation) => setRelationAus((current) => {
+          const next = new Set(current);
+          if (next.has(relation)) next.delete(relation); else next.add(relation);
+          return next;
+        })}
+        onFocusDepth={setFokusTiefe}
+        onFocusNode={(node) => steuerRef.current?.fliegeZu(node.id)}
+        onOpenMaintenance={() => onNavigate("pflege")}
+      />
+
       <div ref={wrapRef} className="uni-scene" data-vollbild={vollbild ? "1" : undefined}
         style={vollbild
           ? { position: "fixed", inset: 0, zIndex: 60, margin: 0, padding: 8, background: "#05070f" }
           : { marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
+        <div className="uni-stars uni-stars-2" aria-hidden="true" />
+        <div className="brain-orbit brain-orbit-a" aria-hidden="true" />
+        <div className="brain-orbit brain-orbit-b" aria-hidden="true" />
+        {/* #244: ehrlicher Hinweis, wenn der FPS-Wächter die Effekt-Dichte gedrosselt hat */}
+        {gedrosselt && (
+          <div data-e2e="graph-autospar" role="status" style={{
+            position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 5,
+            padding: "4px 10px", borderRadius: 999, fontSize: 11, fontFamily: "ui-monospace, monospace",
+            background: "rgba(9,11,14,0.85)", color: "#e0404d", border: "1px solid rgba(224,64,77,0.5)",
+          }} title="Niedrige Bildrate erkannt — Effekt-Dichte automatisch reduziert. Erholt sich die Rate, kehren die Effekte zurück.">
+            ⚡ Auto-Sparmodus
+          </div>
+        )}
         {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
         {/* maxWidth 42 %: die Chip-Zeile bricht um, statt unter das rechte HUD (Suche) zu geraten */}
         <div style={{ position: "absolute", top: 12, left: 14, zIndex: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: "42%" }}>
@@ -1584,6 +1788,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           {/* neu #11: Zoom-Buttons */}
           <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1.2)} aria-label="Vergrößern" title="Vergrößern">➕</button>
           <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1 / 1.2)} aria-label="Verkleinern" title="Verkleinern">➖</button>
+          {/* 🎥 500er #248: „Meine Woche"-Kamera-Tour (nur wenn Knoten aus den letzten 7 Tagen existieren) */}
+          {wochenKnoten.length > 0 && (
+            <button className={`wow-chip${tourAktiv ? " active" : ""}`} aria-pressed={tourAktiv}
+              data-e2e="woche-tour" onClick={tourWoche}
+              style={tourAktiv ? { borderColor: "#e0404d", color: "#f2a7ab" } : undefined}
+              title={`Kamera-Tour zu den ${wochenKnoten.length} Knoten der letzten 7 Tage`}
+              aria-label="Meine Woche — Kamera-Tour der letzten 7 Tage">
+              {tourAktiv ? "⏹ Woche" : "🎥 Woche"}
+            </button>
+          )}
           {/* neu #20: Zufalls-Knoten */}
           <button className="wow-chip" data-e2e="zufalls-knoten" onClick={() => {
             if (!datenKnoten.length) return;
@@ -1598,11 +1812,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             showToast(`⬇️ ${datenKnoten.length} Knoten als CSV exportiert.`);
           }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
           <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
-            onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+            onClick={legendeWechseln} aria-label="Legende" title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
           {/* 🗺 #13 Mini-Map an/aus */}
           <button className={`wow-chip${minimapAn ? " active" : ""}`} aria-pressed={minimapAn}
             data-e2e="minimap-toggle" onClick={minimapWechseln}
-            title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
+            aria-label="Mini-Karte" title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
           {/* ⛶ #24 Vollbild-Graph */}
           <button className={`wow-chip${vollbild ? " active" : ""}`} aria-pressed={vollbild}
             data-e2e="vollbild-toggle" onClick={vollbildWechseln}
@@ -1618,6 +1832,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         {/* 🔍 Suche + ⭐ Favoriten + 📈 Stats + ⏳ Zeitreise (HUD rechts) */}
         <div style={{ position: "absolute", top: 12, right: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end", maxWidth: "55%" }}>
           <input
+            ref={sucheInputRef}
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") sucheAbschicken(); }}
@@ -1630,12 +1845,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             }}
           />
           <button className={`wow-chip${nurFav ? " active" : ""}`} aria-pressed={nurFav}
-            title="Nur Favoriten-Notizen hervorheben" onClick={() => setNurFav((v) => !v)}>⭐</button>
+            aria-label="Favoriten hervorheben" title="Nur Favoriten-Notizen hervorheben" onClick={() => setNurFav((v) => !v)}>⭐</button>
           <button className={`wow-chip${statsOffen ? " active" : ""}`} aria-pressed={statsOffen}
-            title="Live-Statistik" onClick={() => setStatsOffen((v) => !v)}>📈</button>
+            aria-label="Statistik" title="Live-Statistik" onClick={() => setStatsOffen((v) => !v)}>📈</button>
           {zeitSpanne && (
             <button className={`wow-chip${zeitAktiv ? " active" : ""}`} aria-pressed={zeitAktiv}
-              title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
+              aria-label="Zeitreise" title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
           )}
         </div>
         {/* 500er #247: Treffer-Liste seitlich — Klick fliegt hin */}
@@ -1726,6 +1941,24 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         })()}
       </div>
 
+      <SynapseLab
+        insights={insights}
+        style={stil}
+        palette={palette}
+        motion={bewegung}
+        focusDepth={fokusTiefe}
+        hiddenRelations={relationAus}
+        onFocusNode={(node) => steuerRef.current?.fliegeZu(node.id)}
+        onApplyWorkspace={(workspace: GraphWorkspace) => {
+          stilWechseln(workspace.style);
+          paletteWechseln(workspace.palette);
+          bewegungWechseln(workspace.motion);
+          setFokusTiefe(workspace.focusDepth);
+          setRelationAus(new Set(workspace.hiddenRelations));
+          showToast(`Ansicht „${workspace.name}" aktiviert.`);
+        }}
+      />
+
       {/* 🗺 Welt-Wechsler (Wissenswelt): 10 Welten + Gargantua-Kino + Palette */}
       <div style={{ marginTop: 12 }}>
         <div className="atlas-layerbar" style={{ justifyContent: "center", flexWrap: "wrap" }}>
@@ -1733,6 +1966,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             aria-expanded={weltOffen}
             onClick={() => setWeltOffen((v) => !v)}>
             🗺 Welt wechseln · {GRAPH_STILE.find((s) => s.id === stil)?.ico} {GRAPH_STILE.find((s) => s.id === stil)?.label}
+          </button>
+          {/* 🗂 #242 Welten-Hub: alle Welten kategorisiert mit Vorschau übersichtlich wählen */}
+          <button className={`wow-chip${hubOffen ? " active" : ""}`}
+            aria-expanded={hubOffen} data-e2e="welten-hub-toggle"
+            title="Welten-Hub: alle Welten gruppiert mit Form-Vorschau — übersichtlich auswählen"
+            onClick={() => setHubOffen((v) => !v)}>
+            🗂 Welten-Hub
           </button>
           {/* 🎲 Zufalls-Welt: überrasch mich mit einer der 25 Welten */}
           <button className="wow-chip" data-e2e="zufalls-welt"
@@ -1788,6 +2028,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={() => setKantenOffen((v) => !v)}>
             🧵 Linien
           </button>
+          {/* 🕸 #245 Kantenstärke = Beziehungsstärke (MemoryRank/Backlinks) sichtbar machen */}
+          <button className={`wow-chip${kantenGewichtAn ? " active" : ""}`} aria-pressed={kantenGewichtAn}
+            data-e2e="kanten-gewicht"
+            title="Kantenstärke = Beziehungsstärke: stark vernetzte Verbindungen (MemoryRank bzw. gemeinsame Tags/Backlinks) erscheinen kräftiger, schwache blasser"
+            onClick={kantenGewichtWechseln}>
+            🕸 Beziehungsstärke
+          </button>
           {/* ℹ️ Was ist was — Daten-Typen erklärt */}
           <button className={`wow-chip${wasistwasOffen ? " active" : ""}`} aria-pressed={wasistwasOffen}
             aria-expanded={wasistwasOffen} data-e2e="wasistwas"
@@ -1836,7 +2083,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
                 style={{ flex: "1 1 160px", minWidth: 120, padding: "6px 11px", borderRadius: 999, fontSize: 12, border: "1px solid rgba(148,163,184,0.35)", background: "rgba(8,12,24,0.6)", color: "#e6eaf5", outline: "none" }} />
               <button className="wow-chip" onClick={findePfad} data-e2e="pfad-finden">🧭 Weg finden</button>
               {pfadInfo && "titel" in pfadInfo && (
-                <button className="wow-chip" onClick={pfadLoeschen} data-e2e="pfad-loeschen" title="Pfad-Hervorhebung entfernen">✕</button>
+                <button className="wow-chip" onClick={pfadLoeschen} data-e2e="pfad-loeschen" aria-label="Pfad löschen" title="Pfad-Hervorhebung entfernen">✕</button>
               )}
             </div>
             {pfadInfo && (
@@ -1937,6 +2184,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             </button>
           </div>
         )}
+        {/* 🗂 #242 Welten-Hub-Karte: kategorisierte Gesamtsicht mit Vorschau (additiv zum Schnell-Wechsler) */}
+        {hubOffen && <WeltenHub current={stil} onWaehle={(s) => stilWechseln(s)} />}
       </div>
 
       {/* Filter-Chips = Farb-Legende (500er #226: per 🏷 ein-/ausblendbar) */}

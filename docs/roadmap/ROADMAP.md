@@ -3,6 +3,55 @@
 > Reihenfolge der Umsetzung. Nordstern: `VISION.md`. Ein Meilenstein nach dem anderen,
 > jeder einzeln getestet, committet, deployt.
 
+---
+
+## 🧭 ENTSCHEIDUNGS-QUELLE — was JETZT gebaut wird  ·  Stand 2026-08-01
+
+**Für Menschen UND KI-Agenten:** Dieser Block ist die **eine Quelle der Wahrheit**,
+was als Nächstes drankommt und warum. Punkte sind referenzierbar (**R1, R2 …**) —
+„mach R3". Bei Konflikt mit den Phasen weiter unten oder älteren Backlogs **gilt
+dieser Block.** Entscheidungen sind bewusst getroffen: **kein Menü, ein Plan.**
+
+**Prinzipien (bindend):** (1) **Grün vor Commit** (`tsc` + Tests + `oxlint` + Build).
+(2) **Nichts Kaputtes shippen** — sonst zurücknehmen und ehrlich melden. (3) **Human-Gate**
+für neue Deps / große / irreversible Änderungen / echtes Löschen. (4) **Local-first**,
+keine Deps auf Vorrat. (5) Klein & nachvollziehbar committen.
+
+### 🔴 JETZT (in dieser Reihenfolge)
+- ✅ **R0 — Bereichs-Apps + Living Graphite** *(umgesetzt 2026-08-01:
+  Profil dauerhaft unten rechts, Instagram-artiger Bereichswechsler mit Favoriten
+  zuerst, strikte Domänen-Isolation mit vollständiger interner Navigation sowie
+  warme Graphit-/Elfenbein-Shell. Vertrag: `docs/design/RED_APP_NAVIGATION.md`.)*
+- ✅ **R1 — Sicherheits-Filter `dompurify`** *(erledigt 2026-07-30: war bereits umgesetzt — `app/src/utils/sanitize.ts` + alle `dangerouslySetInnerHTML`-Pfade geprüft; externe/KI-Inhalte laufen durch `sanitizeHtml`, die 2 Aussetzer sind bewusst sicher = selbstgezeichnetes SVG bzw. vorher HTML-escaped).*
+- **R2 — PR #497 mergen** (Hygiene, RED-Akzent, strict TS, Classic entfernt, 1. UI-Test). Fertig & grün, bringt −57 MB Repo + RED-Branding live. **[S]**
+- ✅ **R3 — Darstellungs-Schalter an die Shell binden** *(erledigt 2026-08-01:
+  Living-Graphite-Tokens reagieren auf hell, dunkel und automatisch; R4 vertieft
+  weiterhin die noch hartkodierten Modulflächen.)* **[S]**
+
+### 🟡 ALS NÄCHSTES
+- **R4 — Echtes Light-Theme in allen Modulen vollenden** (Shell und neue Dialoge
+  sind umgesetzt; hartkodierte Altflächen einzelner Module werden schrittweise
+  auf die Living-Graphite-Tokens migriert und per Screenshot geprüft). **[L]**
+- 🟩 **R5 — Render-Tests ausbauen** *(begonnen 2026-07-30: vitest-`include` matcht jetzt `.tsx`; Render-Tests für `RedDomainIcon` + `RedModuleIcon`. Offen: Tests für die 3–4 größten Views mit Store-Mock.)* **[M]**
+- **R6 — Atlas-Lernwelle** (Länder-Statistik, Zeit-Quiz, Ländergrenzen, Hauptstadt-Wetter, Sonnenstand). Braucht 5 `WeltService`-Funktionen → eigene, sorgfältige Welle (Regressionsrisiko). **[M]**
+
+### 🟢 SPÄTER
+- **R7 — ECHO-Wochensynthese** (Brain fasst die Woche zusammen: meistvernetzte Notizen, offene Aufgaben). KI-abhängig.
+- **R8 — Doku eindampfen** (7 erledigte Team-Reports ins Archiv + alle Links reparieren; `docs/` mit 146 Dateien verschlanken).
+- **R9 — Automatische Effekt-Drosselung** (schwaches Gerät / Akku / Datensparen → weniger Animation).
+- **R10 — Echtes 3D für den Elektro-Simulator** (heute bewusst Canvas-2D-Pseudo-3D).
+
+### ⛔ MACHEN WIR (VORERST) NICHT — bewusste Grenzen
+Light-Theme „schnell" per Token-Flip (bewiesen unmöglich → nur R4) · schwere Deps ohne klaren Bedarf (three.js/R3F) · voll ausmodellierte Elektro-Physik (lern-korrekt vereinfacht) · Auto-Merge nach `main` (immer Human-Gate).
+
+### 🙋 Nur DU (Betreiber) kannst freigeben
+- **R1** `dompurify` (empfohlen ✅), optional `turndown` / `web-vitals` / `zod`.
+- **Alt-PR #394** (RED Settings + Learning + CI) — prüfen: noch relevant → mergen, sonst schließen.
+
+---
+
+## 📜 Historie & Phasen (Kontext — was bereits gebaut wurde)
+
 ## Phase 0 — Fundament gelegt ✅ (abgeschlossen)
 
 - Alle 22 Bereiche als React/TypeScript-Module portiert (`app/`), live unter `/react/`

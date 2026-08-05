@@ -176,17 +176,17 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
             title="Zuletzt geöffnet">↩ Zuletzt: {(alleMitBild.find((t) => t.id === zuletzt)?.label ?? "").replace(/^[^\s]+\s/, "")}</button>
         )}
         {entdeckt.size > 0 && (
-          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-reset" onClick={zuruecksetzen} title="Fortschritt zurücksetzen">🔄</button>
+          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-reset" onClick={zuruecksetzen} title="Fortschritt zurücksetzen" aria-label="Fortschritt zurücksetzen">🔄</button>
         )}
         {gesamt.m > 0 && (
           <span data-e2e="szene-gesamt" style={{ fontSize: 11, opacity: 0.6 }} title="Über alle Tools-Welten">📊 Gesamt: {gesamt.n}/{gesamt.m}</span>
         )}
-        <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => blaettern(-1)} data-e2e="szene-prev" aria-label="Voriges Teil">‹</button>
+        <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => blaettern(-1)} data-e2e="szene-prev" aria-label="Voriges Teil" title="Voriges Teil">‹</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => blaettern(1)} data-e2e="szene-next" aria-label="Nächstes Teil">Nächstes ›</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={ueberrasch} data-e2e="szene-random">🎲 Überrasch mich</button>
-        <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={vollbild} data-e2e="szene-vollbild" aria-label="Vollbild">⛶</button>
-        <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={speicherePng} data-e2e="szene-png" aria-label="Als Bild speichern">📷</button>
-        <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Teil suchen…" data-e2e="szene-suche"
+        <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={vollbild} data-e2e="szene-vollbild" aria-label="Vollbild" title="Vollbild">⛶</button>
+        <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={speicherePng} data-e2e="szene-png" aria-label="Als Bild speichern" title="Als Bild speichern">📷</button>
+        <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Teil suchen…" aria-label="Teil suchen" data-e2e="szene-suche"
           style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 999, border: `1px solid ${akzent}55`, background: "transparent", color: "inherit", width: 130 }} />
       </div>
 
@@ -224,7 +224,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
                 style={{
                   position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: `translate(-50%,-50%) scale(${treffer ? 1.25 : 1})`, zIndex: treffer ? 3 : 2,
                   width: gepickt ? 26 : 20, height: gepickt ? 26 : 20, borderRadius: 999, padding: 0,
-                  background: t.farbe, border: `2px solid ${gepickt ? "#fff" : istHeute ? "#fde047" : "rgba(255,255,255,0.85)"}`,
+                  background: "#eee8dc", border: `2px solid ${gepickt ? "#fff" : istHeute ? "#fde047" : t.farbe}`,
                   boxShadow: istHeute && !gepickt ? "0 0 0 4px rgba(253,224,71,0.45), 0 2px 8px rgba(0,0,0,0.5)" : `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#0b0f1a", fontWeight: 800,
                 }}>

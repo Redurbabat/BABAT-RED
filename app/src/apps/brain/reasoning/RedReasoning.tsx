@@ -13,7 +13,7 @@ import {
  * die KI (Agenten) kann die Ergebnisse zusätzlich veredeln.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#e0404d";
 
 export function RedReasoning({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -113,7 +113,7 @@ function Karte({ icon, titel, text, children }: { icon: string; titel: string; t
 function Zahl({ label, wert }: { label: string; wert: number }) {
   return (
     <div className="wow-chip" style={{ fontSize: 12.5 }}>
-      {label}: <b style={{ color: wert ? "#f472b6" : "#4ade80" }}>{wert}</b>
+      {label}: <b style={{ color: wert ? "#e0404d" : "#4ade80" }}>{wert}</b>
     </div>
   );
 }

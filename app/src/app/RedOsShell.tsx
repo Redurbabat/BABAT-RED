@@ -1,16 +1,17 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
+import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
-import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
-import { preloadTab } from "../registry/moduleRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
-import { leseFavoriten, ordneFavorit } from "../settings/favoriten";
-import { wurdeBesucht } from "./zuletztTabs";
+import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
+import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
+import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
+import { weltVorschau } from "../settings/domainAtmos";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -20,10 +21,27 @@ import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceSignatur } from "../components/wow/SpaceSignatur";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
+import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus";
+import { merkeApp } from "../settings/appVerlauf";
+import { normalisiereBereichTab } from "../settings/appCatalog";
+import { leseLetzteBereichsSeite } from "../settings/appLetzteSeite";
+import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
+import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
+import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
+import { RedBoot } from "../components/red-os/RedBoot";
+import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
+import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
+import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
+import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
+import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
+import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
+import "../components/red-os/RedOsShellV2.css";
+import "../components/red-os/RedOsShellMobile.css";
+import "../components/red-os/RedLivingGraphite.css";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -46,13 +64,37 @@ function leseSektionZu(): Record<string, boolean> {
 }
 
 export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
+  const [collapsed, setCollapsed] = useState(() => {
+    const saved = localStorage.getItem(COLLAPSE_KEY);
+    return saved === null ? true : saved === "1";
+  });
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
+  const aktiveApp = useAktiveApp();
+  const appModus = aktiveApp !== "alle";
+  const aktiveAppDomain = aktiveApp === "alle" ? null : domainVonTab(aktiveApp);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const waehleApp = (app: AktiveApp) => {
+    setSwitcherOpen(false);
+    setProfileOpen(false);
+    if (app === "alle") {
+      setAktiveApp("alle");
+      onNavigate("dashboard");
+      return;
+    }
+    const appHome = normalisiereBereichTab(app);
+    const ziel = app === appHome ? leseLetzteBereichsSeite(appHome) : app;
+    setAktiveApp(appHome);
+    merkeApp(appHome);
+    onNavigate(ziel);
+  };
 
   // 500er #24: Go-Shortcuts — „g" und dann d/l/f/h/k/b/s springt in den Bereich
-  // (nur außerhalb von Eingabefeldern, ohne Modifier).
+  // (nur außerhalb von Eingabefeldern, ohne Modifier). Welle 7 ergänzt bare-key
+  // ? (Kürzel-Übersicht) sowie n/w (Brain/Health) — konsistent mit dem g-Muster.
   useEffect(() => {
     let gGedrueckt = 0;
     const ZIELE: Record<string, TabId> = {
@@ -69,7 +111,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         const ziel = ZIELE[e.key];
         if (ziel) { e.preventDefault(); onNavigate(ziel); }
         gGedrueckt = 0;
+        return; // als Teil des g-Akkords verbraucht
       }
+      // Bare-Key-Kürzel (nur ohne vorangestelltes g) — sicher: Overlay + Navigation.
+      if (e.key === "?") { e.preventDefault(); setShortcutsOpen(true); return; }
+      if (e.key === "n") { e.preventDefault(); onNavigate("knowledge"); return; }
+      if (e.key === "w") { e.preventDefault(); onNavigate("health"); return; }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -81,13 +128,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     window.addEventListener("red-module-flags", f);
     window.addEventListener("red-immersion", f);
     window.addEventListener("red-favoriten", f);
-    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
+    window.addEventListener("red-badges", f); // lazy nachgeladene Badge-Rechner sichtbar machen
+    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); window.removeEventListener("red-badges", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
   // 📁 Einklappbare Modul-Sektion je Domäne (500er #30), Zustand gemerkt.
   const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
-  // ⭐ Favoriten-Drag (500er #37).
-  const [dragFav, setDragFav] = useState<TabId | null>(null);
   const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
 
@@ -107,8 +153,38 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
-  const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund
+  const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
+  // 🪟 „g a" → App-Umschalter. Eigener, EINMALIG registrierter Listener (deps []),
+  // damit das g-Timing nicht wie der Nav-g-Akkord bei jedem Render zurückgesetzt wird.
+  useEffect(() => {
+    let gTime = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "g") { gTime = Date.now(); return; }
+      if (e.key === "a" && gTime && Date.now() - gTime < 1200 && !appModus) {
+        e.preventDefault();
+        setSwitcherOpen(true);
+      }
+      gTime = 0; // jede andere Taste beendet den g-Akkord
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [appModus]);
+  // 🌌 Atmosphäre (Nutzer-Auftrag): gewählte Farbwelt hinter den Glas-Karten.
+  const [atmo, setAtmo] = useState(() => leseAtmosphaere());
+  useEffect(() => {
+    const f = () => setAtmo(leseAtmosphaere());
+    window.addEventListener(ATMO_EVENT, f);
+    return () => window.removeEventListener(ATMO_EVENT, f);
+  }, []);
+  const sectionCompact = !!sektionZu[domain.id];
+  const activeModule = domain.module.find((item) => item.tab === activeTab);
+  const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
   const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.25 });
   const look = useRedLook();
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
@@ -122,17 +198,27 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
   }, [collapsed]);
 
+  // 🌈 Gemischt-Modus (RED Palette): jeder Bereich seine eigene Farbe — beim
+  // Domänen-Wechsel die passenden Akzent-Variablen setzen. Kein Effekt, wenn Mix aus.
+  useEffect(() => {
+    wendeDomaenenMix(domain.id);
+  }, [domain.id]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        // Im Einzel-App-Modus wird die Palette auf die aktive Domaene begrenzt.
+        // Der Wechsel in andere Bereiche bleibt exklusiv im Profil.
         setCommandOpen((open) => !open);
       }
       if (event.key === "Escape") {
         setMobileOpen(false);
         setProfileOpen(false);
+        setSwitcherOpen(false);
         setGridOpen(false);
         setFokus(false);
+        setShortcutsOpen(false);
       }
       // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
       // Alt+←/→ läuft deshalb einfach über die Browser-History.
@@ -146,16 +232,38 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [appModus]);
 
-  const shellStyle = { "--active-accent": space.accent } as React.CSSProperties;
+  const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
+  // Perf: Badge-Funktionen (heutePlan, budgetUebersicht …) einmal je db-Update
+  // rechnen statt bei JEDEM Render — die Mobile-Nav ist auch auf Desktop gemountet.
+  const badgeSummen = useMemo(() => {
+    const summen: Record<string, number> = {};
+    for (const d of DOMAINS) summen[d.id] = d.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0);
+    return summen;
+  }, [db]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
+    <div
+      className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`}
+      style={shellStyle}
+      data-fokus={fokus ? "1" : undefined}
+      data-app-modus={appModus ? "1" : undefined}
+      data-active-app={aktiveAppDomain?.id}
+      data-theme-mode={db.theme.mode || "dunkel"}
+      data-atmo={atmo !== "graphit" ? atmo : undefined}
+      data-domain={domain.id}
+      data-shell-version="2"
+    >
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
-      <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+      <motion.div
+        className="red-scroll-progress"
+        style={{ scaleX: reduceMotion ? scrollYProgress : smoothScrollProgress }}
+        aria-hidden="true"
+      />
+      <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
           const h = new Date();
@@ -171,14 +279,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : atmo === "bereiche" ? (
+        /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
+        <DomainAtmosphaere domainId={domain.id} />
+      ) : atmo !== "graphit" ? (
+        <AtmosphaereHintergrund id={atmo} />
       ) : gargantuaAn(look) ? (
-        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={space.accent} />
+        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
       ) : (
-        <AuroraBackground accent={space.accent} />
+        <AuroraBackground accent={domain.accent} />
       )}
       <div className="red-background" aria-hidden="true" />
-      {!reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
-        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={space.accent} />
+      {!appModus && !reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
+        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={domain.accent} />
       )}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
@@ -189,7 +302,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             aria-expanded={mobileOpen}
             aria-controls="red-space-navigation"
           >
-            ☰
+            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
           </button>
           <div className="red-brand-mark">R</div>
           <div className="red-brand-copy">
@@ -201,9 +314,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             onClick={() => setCommandOpen(true)}
             aria-label="Globale Suche öffnen"
             title="Suche (Strg/⌘ K)"
-            style={{ fontSize: 16, padding: "4px 8px", marginLeft: "auto" }}
           >
-            🔍
+            <Search size={16} />
           </button>
           <button
             className="red-collapse"
@@ -212,7 +324,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             aria-expanded={!collapsed}
             title={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
           >
-            {collapsed ? ">" : "<"}
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>
 
@@ -229,128 +341,75 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               }}
               title={item.label}
             >
-              <span className="red-space-icon">{item.icon}</span>
+              <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
               <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
             </button>
           ))}
         </div>
 
-        <div className="red-sidebar-footer">
-          <button className="red-profile-button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
-            <span className="red-avatar">{db.profil.emoji || initials}</span>
-            <span>
-              <strong>{db.profil.name || "Profil"}</strong>
-              <small>{db.settings.workspace || "privat"}</small>
-            </span>
-          </button>
-          <AnimatePresence>
-            {profileOpen && (
-              <ProfilePopover
-                name={db.profil.name}
-                emoji={db.profil.emoji}
-                email={db.profil.email}
-                rolle={db.profil.rolle || ""}
-                onClose={() => setProfileOpen(false)}
-                onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
-                onTheme={() => update(toggleDark())}
-                onSettings={() => {
-                  onNavigate("settings");
-                  setProfileOpen(false);
-                }}
-                onVault={() => {
-                  onNavigate("passwort");
-                  setProfileOpen(false);
-                }}
-                reduceMotion={!!reduceMotion}
-              />
-            )}
-          </AnimatePresence>
-        </div>
       </aside>
 
-      <section className="red-main-frame">
+      <section className="red-main-frame" data-active-tab={activeTab}
+        /* 👉 500er #31: Edge-Wisch (von ganz links nach rechts, nur Touch) führt
+         * vom Modul zurück zum Domänen-Home. Start MUSS am linken Rand (<24 px)
+         * liegen, damit Canvas-Module (Graph/Spiele) nicht gestört werden. */
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          wischRef.current = t && t.clientX < 24 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = wischRef.current;
+          wischRef.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
+          const home = domainHome(domain);
+          if (dx > 70 && dy < 60 && activeTab !== home) oeffne(home);
+        }}>
         <header className="red-topbar">
-          <div>
-            <span>{domain.tone}</span>
-            <strong>{domain.label}</strong>
+          <div className="red-topbar-context">
+            <span><RedDomainIcon domainId={domain.id} size={16} /></span>
+            <div>
+              <strong>{immersionsDomainLabel(domain.id, domain.label)}</strong>
+              <small title={`${domain.tone} · ${activeModuleLabel}`}>{domain.tone} · {activeModuleLabel}</small>
+            </div>
           </div>
-          <button className="red-command-search" onClick={() => setCommandOpen(true)}>
-            <span>⌘</span>
-            {t("shell.suche", "Search RED OS")}
+          <button
+            className="red-command-search"
+            onClick={() => setCommandOpen(true)}
+            aria-label={appModus ? `${activeModuleLabel} und diesen Bereich durchsuchen` : "RED OS durchsuchen"}
+          >
+            <span><Search size={15} /></span>
+            {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
-          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
-          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
-            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)">◱</button>
+          <div className="red-topbar-actions">
+            <span className="red-local-status">{appModus ? `${activeModuleLabel} aktiv` : "Lokal bereit"}</span>
+            {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+            <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+              aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
+          </div>
         </header>
 
-        <div className="red-workspace">
-          <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
-            <button
-              type="button"
-              className="red-section-title red-section-toggle"
-              aria-expanded={!sektionZu[domain.id]}
-              title={sektionZu[domain.id] ? "Sektion ausklappen" : "Sektion einklappen"}
-              onClick={() => {
-                const neu = { ...sektionZu, [domain.id]: !sektionZu[domain.id] };
-                setSektionZu(neu);
-                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(neu)); } catch { /* egal */ }
-              }}
-            >
-              <span>{domain.icon}</span>
-              <strong>{domain.shortLabel}</strong>
-              <span className="red-section-chevron" aria-hidden="true">{sektionZu[domain.id] ? "▸" : "▾"}</span>
-            </button>
-            {leseFavoriten().length > 0 && (
-              <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
-                {leseFavoriten().map((tab) => {
-                  const meta = alleTabsMitMeta()[tab];
-                  return meta ? (
-                    <button key={tab} title={`${meta.label} — zum Sortieren ziehen`} aria-label={meta.label} onClick={() => onNavigate(tab)}
-                      draggable
-                      onDragStart={() => setDragFav(tab)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (dragFav && dragFav !== tab) ordneFavorit(dragFav, tab);
-                        setDragFav(null);
-                      }}
-                      onDragEnd={() => setDragFav(null)}
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit", opacity: dragFav === tab ? 0.4 : 1 }}>
-                      {meta.icon}
-                    </button>
-                  ) : null;
-                })}
-              </div>
-            )}
-            {!sektionZu[domain.id] && domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
-              const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
-              const neuHier = item.tab !== activeTab && !wurdeBesucht(item.tab); // 500er #33
-              return (
-                <button
-                  key={item.tab}
-                  className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-                  aria-current={item.tab === activeTab ? "page" : undefined}
-                  onClick={() => onNavigate(item.tab)}
-                  onMouseEnter={() => preloadTab(item.tab)}
-                  onFocus={() => preloadTab(item.tab)}
-                  title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
-                >
-                  <span>{item.icon}</span>
-                  <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
-                  {anz > 0 ? (
-                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
-                  ) : neuHier ? (
-                    <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
+        <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
+          <RedSectionNavigation
+            domain={domain}
+            activeTab={activeTab}
+            db={db}
+            compact={sectionCompact}
+            onNavigate={oeffne}
+            onToggleCompact={() => {
+              const next = { ...sektionZu, [domain.id]: !sectionCompact };
+              setSektionZu(next);
+              try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
+            }}
+          />
 
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
             className="red-main-content"
+            data-active-tab={activeTab}
             key={`${activeSpace}-${activeTab}`}
             initial={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? false : { opacity: 0, y: 10 }}
             animate={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? undefined : { opacity: 1, y: 0 }}
@@ -358,15 +417,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           >
             {/* 🧭 Breadcrumb Domäne › Modul (500er #29) */}
             {(() => {
-              const modul = domain.module.find((m) => m.tab === activeTab);
-              return modul && modul.tab !== "dashboard" ? (
-                <div style={{ fontSize: 11.5, opacity: 0.55, padding: "2px 2px 8px" }} aria-label="Pfad">
-                  {domain.icon} {domain.label} <span aria-hidden="true">›</span> {modul.icon} {immersionsTabLabel(modul.tab, modul.label)}
+              return activeModule && activeModule.tab !== "dashboard" ? (
+                <div className="red-shell-breadcrumb" aria-label="Pfad">
+                  <RedDomainIcon domainId={domain.id} size={12} /> {immersionsDomainLabel(domain.id, domain.label)} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
                 </div>
               ) : null;
             })()}
             {children}
-            <NachObenKnopf />
+            <RedScrollTopButton />
           </motion.main>
         </div>
       </section>
@@ -377,7 +435,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       {/* 500er #488: Fokus-Modus verlassen */}
       {fokus && (
         <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
-          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)">◲ Fokus aus</button>
+          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)"><Minimize2 size={14} /> Fokus aus</button>
       )}
       {look.nav === "grid" && (
         <>
@@ -387,11 +445,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             title="Alle Bereiche (App-Grid)"
             onClick={() => setGridOpen(true)}
           >
-            ⊞
+            <Grid3X3 size={20} />
           </button>
           {gridOpen && (
             <div className="red-appgrid" role="dialog" aria-label="RED OS App-Grid" onClick={() => setGridOpen(false)}>
-              <button className="red-appgrid-zu" aria-label="App-Grid schließen" onClick={() => setGridOpen(false)}>✕</button>
+              <button className="red-appgrid-zu" aria-label="App-Grid schließen" onClick={() => setGridOpen(false)}><X size={18} /></button>
               <div className="red-appgrid-titel">
                 <strong>RED OS</strong>
                 <small>Wähle einen Bereich</small>
@@ -401,14 +459,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   <button
                     key={item.id}
                     className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
-                    style={{ "--space-accent": item.accent } as React.CSSProperties}
+                    style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.id) } as React.CSSProperties}
                     onClick={() => {
                       oeffne(domainHome(item));
                       setGridOpen(false);
                     }}
                   >
-                    <span className="red-appgrid-ico">{item.icon}</span>
-                    <strong>{item.shortLabel}</strong>
+                    <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
+                    <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
                     <small>{item.tone}</small>
                   </button>
                 ))}
@@ -428,174 +486,102 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               title={item.label}
               onClick={() => oeffne(domainHome(item))}
             >
-              <span>{item.icon}</span>
+              <span><RedDomainIcon domainId={item.id} size={20} /></span>
             </button>
           ))}
           <span className="red-dock-trenner" aria-hidden="true" />
           <button aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)" onClick={() => setCommandOpen(true)}>
-            <span>🔍</span>
+            <span><Search size={19} /></span>
           </button>
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
-          const anz = item.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0); // LX-016 (mobil: Summe der Domäne)
+        {DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
+          const anz = badgeSummen[item.id] ?? 0; // LX-016 (mobil: Summe der Domäne)
           return (
             <button
               key={item.id}
               className={domain.id === item.id ? "active" : ""}
               onClick={() => oeffne(domainHome(item))}
-              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
-              style={{ position: "relative" }}
+              aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
+              style={{ position: "relative", "--space-accent": item.accent } as React.CSSProperties}
             >
-              <span>{item.icon}</span>
-              <small>{item.shortLabel}</small>
+              <span><RedDomainIcon domainId={item.id} size={18} /></span>
+              <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
               {anz > 0 && (
-                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "rgba(244,114,182,0.9)", color: "#1a1a2e" }}>{anz}</span>
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #e0404d)", color: "#0a0a0a" }}>{anz}</span>
               )}
             </button>
           );
         })}
       </nav>
+      {/* Fester Profil-Anker: Profil, Einstellungen und Bereichswechsel. */}
+      <div className="red-profile-corner">
+        <button
+          className="red-profile-corner-button"
+          onClick={() => {
+            setSwitcherOpen(false);
+            setProfileOpen((open) => !open);
+          }}
+          aria-haspopup="dialog"
+          aria-expanded={profileOpen}
+          aria-label="Profil und Bereichswechsel öffnen"
+          title="Profil und Bereichswechsel"
+        >
+          <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
+          <span className="red-profile-corner-copy">
+            <strong>{db.profil.name || "Profil"}</strong>
+            <small>{appModus && aktiveAppDomain ? immersionsDomainLabel(aktiveAppDomain.id, aktiveAppDomain.shortLabel) : "RED OS"}</small>
+          </span>
+        </button>
+      </div>
+      <AnimatePresence>
+        {profileOpen && (
+          <RedProfilePopover
+            name={db.profil.name}
+            emoji={db.profil.emoji}
+            email={db.profil.email}
+            role={db.profil.rolle || ""}
+            activeDomainId={domain.id}
+            activeDomainLabel={immersionsDomainLabel(domain.id, domain.label)}
+            appMode={appModus}
+            onSwitchApp={() => {
+              setProfileOpen(false);
+              setSwitcherOpen(true);
+            }}
+            onClose={() => setProfileOpen(false)}
+            onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
+            onTheme={() => update(toggleDark())}
+            onSettings={() => waehleApp("settings")}
+            onModules={() => waehleApp("module")}
+            onVault={() => waehleApp("passwort")}
+            reduceMotion={!!reduceMotion}
+          />
+        )}
+      </AnimatePresence>
+      {switcherOpen && (
+        <RedAppSwitcher
+          aktiv={aktiveApp}
+          name={db.profil.name || "Profil"}
+          onWaehle={waehleApp}
+          onBack={() => {
+            setSwitcherOpen(false);
+            setProfileOpen(true);
+          }}
+          onClose={() => setSwitcherOpen(false)}
+          reduceMotion={!!reduceMotion}
+        />
+      )}
       <RedOsCommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        onNavigate={onNavigate}
+        onNavigate={oeffne}
         onSpaceChange={onSpaceChange}
+        scopeDomainId={appModus ? domain.id : undefined}
+        scopeDomainLabel={appModus ? immersionsDomainLabel(domain.id, domain.label) : undefined}
       />
+      <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <RedUndoSnackbar />
     </div>
-  );
-}
-
-/* 🔴 RED-OS-Boot — kurzer System-Start beim ersten Laden der Session:
- * Logo, Ring, „RED OS wird gestartet". Klick überspringt; bei
- * „Animation aus" oder reduced-motion erscheint er gar nicht.
- * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
- * Navigieren. Reines CSS (red-boot-* in index.css). */
-function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; teaser?: string }) {
-  const [sichtbar, setSichtbar] = useState(
-    () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
-  );
-
-  useEffect(() => {
-    if (!sichtbar) return;
-    sessionStorage.setItem("redOs.booted", "1");
-    const t = setTimeout(() => setSichtbar(false), 1900);
-    return () => clearTimeout(t);
-  }, [sichtbar]);
-
-  if (!sichtbar) return null;
-  return (
-    <div className="red-boot" onClick={() => setSichtbar(false)} role="presentation">
-      <div className="red-boot-kern">
-        <span className="red-boot-ring" aria-hidden="true" />
-        <span className="red-boot-logo">R</span>
-      </div>
-      <strong>RED OS</strong>
-      {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
-      <small data-e2e="boot-gruss">
-        {(() => {
-          const h = new Date().getHours();
-          const gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
-          return name && name !== "Ich" ? `${gruss}, ${name}!` : `${gruss}!`;
-        })()}
-        {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
-      </small>
-    </div>
-  );
-}
-
-function ProfilePopover({
-  name,
-  emoji,
-  email,
-  rolle,
-  onSave,
-  onTheme,
-  onSettings,
-  onVault,
-  onClose,
-  reduceMotion,
-}: {
-  name: string;
-  emoji: string;
-  email: string;
-  rolle: string;
-  onSave: (name: string, emoji: string, email: string, rolle: string) => void;
-  onTheme: () => void;
-  onSettings: () => void;
-  onVault: () => void;
-  onClose: () => void;
-  reduceMotion: boolean;
-}) {
-  const [draftName, setDraftName] = useState(name || "");
-  const [draftEmoji, setDraftEmoji] = useState(emoji || "🙂");
-  const [draftEmail, setDraftEmail] = useState(email || "");
-  const [role, setRole] = useState(rolle);
-
-  return (
-    <motion.div
-      className="red-profile-popover"
-      initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
-      animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
-      transition={{ duration: 0.18 }}
-    >
-      <div className="red-profile-head">
-        <span>{draftEmoji}</span>
-        <div>
-          <strong>Profil</strong>
-          <small>Direkt bearbeiten</small>
-        </div>
-        <button onClick={onClose} aria-label="Profil schließen">×</button>
-      </div>
-      <label>
-        Profilbild / Emoji
-        <input value={draftEmoji} maxLength={4} onChange={(event) => setDraftEmoji(event.target.value)} />
-      </label>
-      <label>
-        Name
-        <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
-      </label>
-      <label>
-        Rolle / Ziel
-        <input value={role} onChange={(event) => setRole(event.target.value)} />
-      </label>
-      <label>
-        E-Mail
-        <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
-      </label>
-      <div className="red-profile-actions">
-        <button onClick={() => onSave(draftName, draftEmoji, draftEmail, role)}>Speichern</button>
-        <button onClick={onTheme}>Theme wechseln</button>
-        <button onClick={onSettings}>Settings</button>
-        <button onClick={onVault}>Tresor</button>
-      </div>
-    </motion.div>
-  );
-}
-
-/* ⬆️ „Nach oben"-Knopf (500er #46) — erscheint ab ~2 Bildschirmhöhen Scroll. */
-function NachObenKnopf() {
-  const [sichtbar, setSichtbar] = useState(false);
-  const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    const onScroll = () => setSichtbar(window.scrollY > window.innerHeight * 2);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  if (!sichtbar) return null;
-  return (
-    <button
-      aria-label="Nach oben"
-      title="Nach oben"
-      onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })}
-      style={{
-        position: "fixed", right: 18, bottom: 84, zIndex: 40,
-        width: 40, height: 40, borderRadius: 999, cursor: "pointer",
-        background: "rgba(20,22,30,0.85)", border: "1px solid rgba(255,255,255,0.18)",
-        color: "inherit", fontSize: 17, backdropFilter: "blur(6px)",
-      }}
-    >↑</button>
   );
 }

@@ -8,6 +8,8 @@
 > `CLAUDE.md` → `VISION.md` → `ROADMAP.md`.
 > Standing Instructions für Antwort-Qualität: `docs/RED_QUALITAETS_GEHIRN.md`
 > (Nutzer-Auftrag 2026-07-10 — gilt für jede KI, jedes Modell).
+> Verbindlicher Standard für jede UI-Arbeit: `docs/design/RED_VISUAL_STANDARD.md`
+> (Nutzer-Auftrag 2026-07-13 — gilt auch für Codex und Claude Code).
 
 Diese Regeln haben höchste Priorität.
 Du bist kein normaler KI-Assistent.
@@ -245,7 +247,7 @@ Das frühere Freigabe-Codewort „RED REDUR" (eingeführt 2026-07-06) ist
 **ersatzlos gestrichen**: Es hebelte die Schutz- und Review-Regeln aus.
 **Sicherheits- und Review-Regeln gelten IMMER** — es gibt keinen Bypass mehr.
 Für zügiges Arbeiten ohne Rückfragen gilt stattdessen die Durcharbeiten-Regel
-aus `RED-ARBEITSAUFTRAG.md` A4 (planen → durchziehen; Stopp-Ausnahmen A4.5).
+aus `docs/archiv/RED-ARBEITSAUFTRAG.md` A4 (planen → durchziehen; Stopp-Ausnahmen A4.5).
 
 ## REGEL 35 — Tech-Standards (RED-ARBEITSAUFTRAG A2, verbindlich)
 
@@ -272,6 +274,17 @@ Canvas-/SVG-Visualisierungen bleiben, bis sie regulär überarbeitet werden.
    Aktion — nie nur „0" oder ein Spinner.
 4. **Lade-Zustände:** Skeleton-Loader; nach 8 s Timeout → Fehlermeldung + Retry.
 5. **Kein Merge ohne Fehler- und Ladezustand** in neuen Daten-Ansichten.
+
+## REGEL 37 — Einheitliche visuelle Identität (Nutzer-Auftrag 2026-07-13)
+
+1. Jede KI und jeder Mitwirkende liest vor UI-Arbeit
+   `docs/design/RED_VISUAL_STANDARD.md`.
+2. Der globale Standard ist klassisches Graphit, warmes Elfenbein und sparsames Gold.
+3. Motion und 3D brauchen Funktion, Datenbezug oder Orientierung.
+4. Ältere Aurora-, Neon- und „Maximal-Wow"-Einträge sind optionale Modi oder Chronik,
+   keine globale Baseline.
+5. Kein Agent führt still eine zweite globale Designsprache ein. Ein dauerhafter
+   Richtungswechsel wird zuerst im Visual Standard dokumentiert.
 
 ────────────────────────────────────────
 

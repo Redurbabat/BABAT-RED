@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { adaptiveCanvasDprForBrowser } from "../../settings/adaptiveExperience";
 
 /* ============================================================
  * 🕳️ Gargantua — Interstellar-Schwarzes-Loch als globaler Hintergrund.
@@ -22,7 +23,7 @@ export function Gargantua({ bewegt = true, akzent = "#f6b64b" }: { bewegt?: bool
     let sterne: { x: number; y: number; r: number; a: number }[] = [];
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = adaptiveCanvasDprForBrowser(2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);

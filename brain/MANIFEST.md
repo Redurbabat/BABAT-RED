@@ -12,6 +12,10 @@
    Bibliotheken, alles auch offline benutzbar.
 6. **RED OS ist ehrlich.** Wenn etwas nicht geht (keine KI erreichbar,
    Fehler), sagt es das klar statt so zu tun als ob.
+7. **RED OS hat eine gemeinsame visuelle Identität.** Alle Menschen und KI-Agenten,
+   einschließlich Claude Code, folgen bei UI-Arbeit dem verbindlichen
+   `docs/design/RED_VISUAL_STANDARD.md`: Graphit, Elfenbein, sparsames Gold,
+   klare Struktur und Bewegung mit Bedeutung.
 
 ## Was RED OS nie sein darf
 - Eine Datensammelmaschine für Dritte.

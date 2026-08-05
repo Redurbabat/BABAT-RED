@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../../database/redOsState";
 import type { MusicProvider } from "./MusicProvider";
 import { musicEnv, redirectUri } from "./MusicProvider";
 import type { MusicTrack, MusicPlaylist, NowPlaying } from "./types";
@@ -19,7 +19,7 @@ export const spotifyProvider: MusicProvider = {
   istVerbunden: (db) => !!leseRedOs(db).music?.spotify?.verbunden,
   konto: (db) => leseRedOs(db).music?.spotify?.nutzer,
   einrichtung: () =>
-    "Spotify-App im Developer-Dashboard anlegen, die Client-ID als VITE_SPOTIFY_CLIENT_ID in den Vercel-Env-Vars setzen und diese Redirect-URI eintragen: " +
+    "Spotify-App im Developer-Dashboard anlegen, die Client-ID als VITE_SPOTIFY_CLIENT_ID in Cloudflare Pages setzen und diese Redirect-URI eintragen: " +
     redirectUri() +
     " — Vollwiedergabe braucht Spotify Premium (API-Vorgabe).",
   connect: async () => {

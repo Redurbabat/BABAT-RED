@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { TiltCard } from "../../../../components/wow/TiltCard";
 import type { TabId } from "../../../../app/redOsSpaces";
+import { adaptiveCanvasDprForBrowser } from "../../../../settings/adaptiveExperience";
 
 /* ============================================================
  * RED Atlas — Mini-Globus-Widget fürs Dashboard (AT-049).
@@ -48,7 +49,7 @@ export function AtlasGlobusWidget({ onNavigate }: { onNavigate: (t: TabId) => vo
     const cv = cvRef.current;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = adaptiveCanvasDprForBrowser(2);
     const W = 150, H = 150, R = 62;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.scale(dpr, dpr);

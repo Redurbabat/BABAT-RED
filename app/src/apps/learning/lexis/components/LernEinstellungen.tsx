@@ -4,6 +4,8 @@ import { useDB } from "../../../../hooks/useDB";
 import type { LexisNiveau, LexisWortart } from "../../../../database/schema";
 import { leseLernConfig, leseLexis, lexisCoach, setzeLernConfig, setzeTagesziel } from "../services/LexisService";
 import { planeNachschub } from "../services/LexikonService";
+import { adaptivEmpfehlung, leseAdaptivAn, leseAdaptivStand, schreibeAdaptivStand, setzeAdaptivAn } from "../services/AdaptiveRateService";
+import { iso } from "../../../../utils/date";
 
 /* 🎛 Lernmodus-Einstellungen: DER NUTZER entscheidet — Niveau, Themen,
  * Wortarten, Richtung, Tagesmenge, Wiederholungs-Deckel, Auto-Nachschub
@@ -20,6 +22,22 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
   const c = leseLernConfig(db);
   const themen = [...new Set((lexis.sprachen[lexis.aktiv]?.woerter ?? []).map((w) => w.thema))];
   const autoLief = useRef(false);
+  // 📉 500er #95: Adaptive Neue-Wörter-Rate (Opt-in, Standard AUS)
+  const [adaptivAn, setAdaptivAn] = useState(() => leseAdaptivAn());
+  const heute = iso(new Date());
+
+  // Senkt das Tagesziel automatisch (max. 1×/Tag), wenn die Erfolgs-Quote
+  // der letzten Tage < 60 % liegt. Der Tages-Guard verhindert eine Schleife.
+  useEffect(() => {
+    if (!adaptivAn) return;
+    const e = adaptivEmpfehlung(db);
+    if (!e || !e.senken) return;
+    if (leseAdaptivStand()?.datum === heute) return; // heute schon angepasst
+    update(setzeTagesziel(e.empfohlen));
+    schreibeAdaptivStand({ datum: heute, von: e.tagesziel, auf: e.empfohlen, quote: e.quote });
+    showToast(`📉 Tagesziel ${e.tagesziel} → ${e.empfohlen} — angepasst, weil Quote < 60 % (${Math.round(e.quote * 100)} %).`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adaptivAn, db]);
 
   const toggle = (feld: "niveaus" | "themen" | "wortarten", wert: string) => {
     const liste = c[feld].includes(wert) ? c[feld].filter((x) => x !== wert) : [...c[feld], wert];
@@ -68,13 +86,13 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         {/* 7-Tage-Aktivitätsbalken (echte Bewertungen/Tag) */}
         <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 30 }}>
           {Array.from({ length: 7 }, (_, i) => {
-            const tag = new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10);
+            const tag = iso(new Date(Date.now() - (6 - i) * 86400000));
             const n = (lexis.sprachen[lexis.aktiv]?.lernVerlauf ?? {})[tag] ?? 0;
             const max = Math.max(1, lexis.tagesziel);
             return (
               <div key={tag} title={`${tag}: ${n}`} style={{
                 flex: 1, height: `${Math.max(4, Math.min(100, (n / max) * 100))}%`,
-                background: n > 0 ? "#a78bfa" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
+                background: n > 0 ? "#e0404d" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
               }} />
             );
           })}
@@ -82,7 +100,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 12.5, flex: 1, minWidth: 200, opacity: 0.85 }}>{coach.grund}</span>
           {coach.empfehlung !== coach.tagesziel && (
-            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#a78bfa" }}
+            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#e0404d" }}
               onClick={() => {
                 update(setzeTagesziel(coach.empfehlung));
                 showToast(`🎯 Tagesziel auf ${coach.empfehlung} angepasst — ${coach.empfehlung > coach.tagesziel ? "mehr Schwung!" : "besser durchzuhalten."}`);
@@ -93,6 +111,27 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         </div>
       </div>
     )}
+    {/* 📉 500er #95: sichtbarer Hinweis der adaptiven Rate (nur wenn opt-in) */}
+    {adaptivAn && (() => {
+      const e = adaptivEmpfehlung(db);
+      const stand = leseAdaptivStand();
+      const heuteAngepasst = !!stand && stand.datum === heute && stand.auf < stand.von;
+      return (
+        <div className="wow-card" style={{ padding: 12, display: "grid", gap: 6, borderColor: "rgba(224,64,77,0.4)" }} data-e2e="adaptiv-hinweis">
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13 }}>📉 Adaptive Neue-Wörter-Rate</strong>
+            <span style={{ fontSize: 11.5, opacity: 0.6 }}>
+              {e ? `Erfolgs-Quote (7 T): ${Math.round(e.quote * 100)} % · ${e.bewertungen} Bewertungen` : "noch zu wenig Daten"}
+            </span>
+          </div>
+          {heuteAngepasst && stand
+            ? <div style={{ fontSize: 12.5, color: "#e0404d" }}>🎯 Tagesziel {stand.von} → {stand.auf} — <b>angepasst, weil Quote &lt; 60 %</b>.</div>
+            : e && e.senken
+              ? <div style={{ fontSize: 12.5, opacity: 0.85 }}>Quote unter 60 % — Tagesziel wird auf {e.empfohlen} gesenkt.</div>
+              : <div style={{ fontSize: 12.5, opacity: 0.7 }}>{e ? "Quote ≥ 60 % — keine Anpassung nötig. ✓" : "Übe ein paar Tage — dann greift die Anpassung automatisch."}</div>}
+        </div>
+      );
+    })()}
     <div className="wow-card" style={{ padding: 12 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <button aria-expanded={offen} onClick={() => setOffen((v) => !v)} style={{ fontWeight: 600, fontSize: 13 }}>
@@ -129,6 +168,17 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
             <button aria-pressed={c.autoNachschub} style={chip(c.autoNachschub)}
               onClick={() => update(setzeLernConfig({ autoNachschub: !c.autoNachschub }))}>
               🔄 Auto-Nachschub aus Basis-Lexikon {c.autoNachschub ? "AN" : "aus"}
+            </button>
+            {/* 📉 500er #95: Opt-in — Tagesziel senken, wenn Erfolgs-Quote < 60 % */}
+            <button aria-pressed={adaptivAn} style={chip(adaptivAn)}
+              title="Senkt das Tagesziel für neue Wörter automatisch, wenn deine Erfolgs-Quote der letzten Tage unter 60 % liegt."
+              onClick={() => {
+                const n = !adaptivAn;
+                setAdaptivAn(n);
+                setzeAdaptivAn(n);
+                showToast(n ? "📉 Adaptive Neue-Wörter-Rate AN — bei Quote < 60 % senkt RED dein Tagesziel automatisch." : "Adaptive Neue-Wörter-Rate aus.");
+              }}>
+              📉 Adaptive Neue-Wörter-Rate {adaptivAn ? "AN" : "aus"}
             </button>
           </div>
           <div>

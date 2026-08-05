@@ -67,7 +67,7 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
       <div className="wow-grid cols-2 wow-scene" style={{ marginTop: 20 }}>
         <TiltCard intensity={6} glow={false}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <h3 className="wow-section-title" style={{ margin: 0, flex: 1 }}>🌅 Tages-Briefing</h3>
+            <h2 className="wow-section-title" style={{ margin: 0, flex: 1 }}>🌅 Tages-Briefing</h2>
             <SpeakButton
               className="wow-chip"
               label="Vorlesen"

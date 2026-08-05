@@ -16,7 +16,7 @@ export interface ModuleCtx {
 }
 
 // — Space-/Dashboard-Übersichten (liegen unter app/) —
-const WowDashboard = lazy(() => import("../app/WowDashboard").then((m) => ({ default: m.WowDashboard })));
+const NexusDashboard = lazy(() => import("../apps/home/nexus/NexusDashboard").then((m) => ({ default: m.NexusDashboard })));
 const CouncilOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
 const FinanceOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
 const LearningOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
@@ -24,6 +24,10 @@ const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").th
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
 const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const SettingsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.SettingsSpaceDashboard })));
+const ToolsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ToolsSpaceDashboard })));
+const UniverseSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.UniverseSpaceDashboard })));
+const BrainOsOverview = lazy(() => import("../apps/brain/overview/BrainOsOverview").then((m) => ({ default: m.BrainOsOverview })));
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
 // — Feature-Views —
@@ -31,6 +35,8 @@ const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: 
 // App-Home + max. 4 Gruppen, alle alten Ansichten rendern darin weiter.
 const LernGruppe = lazy(() => import("../components/standard/ModulGruppe").then((m) => ({ default: m.ModulGruppe })));
 const RedGym = lazy(() => import("../apps/health/gym/RedGym").then((m) => ({ default: m.RedGym })));
+const RedErnaehrung = lazy(() => import("../apps/health/ernaehrung/RedErnaehrung").then((m) => ({ default: m.RedErnaehrung })));
+const RedFitness = lazy(() => import("../apps/health/fitness/RedFitness").then((m) => ({ default: m.RedFitness })));
 const HomeView = lazy(() => import("../apps/home/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../apps/finance/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../apps/projects/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -118,6 +124,8 @@ const RedWochenplan = lazy(() => import("../apps/projects/wochenplan/RedWochenpl
 const RedHuman = lazy(() => import("../apps/health/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
 const RedSpace = lazy(() => import("../apps/universe/space/RedSpace").then((m) => ({ default: m.RedSpace })));
 const RedEarth = lazy(() => import("../apps/universe/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedWeltkarte = lazy(() => import("../apps/universe/weltkarte/RedWeltkarte").then((m) => ({ default: m.RedWeltkarte })));
+const RedZweitgehirn = lazy(() => import("../apps/brain/zweitgehirn/RedZweitgehirn").then((m) => ({ default: m.RedZweitgehirn })));
 const RedOcean = lazy(() => import("../apps/universe/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
 const RedGalerie = lazy(() => import("../apps/universe/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
 const RedCity = lazy(() => import("../apps/universe/city/RedCity").then((m) => ({ default: m.RedCity })));
@@ -150,9 +158,58 @@ const RedPdfTools = lazy(() => import("../apps/documents/pdftools/RedPdfTools").
 const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then((m) => ({ default: m.RedWebAgent })));
 const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
 const RedMediaStudio = lazy(() => import("../apps/ai/mediastudio/RedMediaStudio").then((m) => ({ default: m.RedMediaStudio })));
+const RedRechner = lazy(() => import("../apps/tools/rechner/RedRechner").then((m) => ({ default: m.RedRechner })));
+const RedZufall = lazy(() => import("../apps/tools/zufall/RedZufall").then((m) => ({ default: m.RedZufall })));
+const RedText = lazy(() => import("../apps/tools/text/RedText").then((m) => ({ default: m.RedText })));
+const RedFarben = lazy(() => import("../apps/tools/farben/RedFarben").then((m) => ({ default: m.RedFarben })));
+const RedTimer = lazy(() => import("../apps/tools/timer/RedTimer").then((m) => ({ default: m.RedTimer })));
+const RedTeiler = lazy(() => import("../apps/tools/teiler/RedTeiler").then((m) => ({ default: m.RedTeiler })));
+const RedAtem = lazy(() => import("../apps/health/atem/RedAtem").then((m) => ({ default: m.RedAtem })));
+const RedZahlen = lazy(() => import("../apps/tools/zahlen/RedZahlen").then((m) => ({ default: m.RedZahlen })));
+const RedUmrechner = lazy(() => import("../apps/tools/umrechner/RedUmrechner").then((m) => ({ default: m.RedUmrechner })));
+const RedCountdowns = lazy(() => import("../apps/home/countdowns/RedCountdowns").then((m) => ({ default: m.RedCountdowns })));
+const RedArbeitszeit = lazy(() => import("../apps/projects/arbeitszeit/RedArbeitszeit").then((m) => ({ default: m.RedArbeitszeit })));
+const RedKopfrechnen = lazy(() => import("../apps/tools/kopfrechnen/RedKopfrechnen").then((m) => ({ default: m.RedKopfrechnen })));
+const RedZeitzonen = lazy(() => import("../apps/tools/zeitzonen/RedZeitzonen").then((m) => ({ default: m.RedZeitzonen })));
+const RedChecklisten = lazy(() => import("../apps/projects/checklisten/RedChecklisten").then((m) => ({ default: m.RedChecklisten })));
+const RedSparziel = lazy(() => import("../apps/finance/sparziel/RedSparziel").then((m) => ({ default: m.RedSparziel })));
+const RedGeometrie = lazy(() => import("../apps/tools/geometrie/RedGeometrie").then((m) => ({ default: m.RedGeometrie })));
+const RedStatRechner = lazy(() => import("../apps/tools/statrechner/RedStatRechner").then((m) => ({ default: m.RedStatRechner })));
+const RedBruch = lazy(() => import("../apps/tools/bruch/RedBruch").then((m) => ({ default: m.RedBruch })));
+const RedDatum = lazy(() => import("../apps/tools/datum/RedDatum").then((m) => ({ default: m.RedDatum })));
+const RedCodierer = lazy(() => import("../apps/tools/codierer/RedCodierer").then((m) => ({ default: m.RedCodierer })));
+const RedMassstab = lazy(() => import("../apps/tools/massstab/RedMassstab").then((m) => ({ default: m.RedMassstab })));
+const RedMetronom = lazy(() => import("../apps/tools/metronom/RedMetronom").then((m) => ({ default: m.RedMetronom })));
+const RedBuchstabieren = lazy(() => import("../apps/tools/buchstabieren/RedBuchstabieren").then((m) => ({ default: m.RedBuchstabieren })));
+const RedKoordinaten = lazy(() => import("../apps/tools/koordinaten/RedKoordinaten").then((m) => ({ default: m.RedKoordinaten })));
+const RedPasswortPruefer = lazy(() => import("../apps/tools/passwortpruefer/RedPasswortPruefer").then((m) => ({ default: m.RedPasswortPruefer })));
+const RedNoten = lazy(() => import("../apps/tools/noten/RedNoten").then((m) => ({ default: m.RedNoten })));
+const RedLesezeichen = lazy(() => import("../apps/home/lesezeichen/RedLesezeichen").then((m) => ({ default: m.RedLesezeichen })));
+const RedTextbausteine = lazy(() => import("../apps/tools/textbausteine/RedTextbausteine").then((m) => ({ default: m.RedTextbausteine })));
+const RedOfferte = lazy(() => import("../apps/projects/offerte/RedOfferte").then((m) => ({ default: m.RedOfferte })));
+const RedJass = lazy(() => import("../apps/tools/jass/RedJass").then((m) => ({ default: m.RedJass })));
+const RedKraftrechner = lazy(() => import("../apps/health/kraftrechner/RedKraftrechner").then((m) => ({ default: m.RedKraftrechner })));
+const RedGeschenke = lazy(() => import("../apps/home/geschenke/RedGeschenke").then((m) => ({ default: m.RedGeschenke })));
+const RedWatchlist = lazy(() => import("../apps/home/watchlist/RedWatchlist").then((m) => ({ default: m.RedWatchlist })));
+const RedKino = lazy(() => import("../apps/home/kino/RedKino").then((m) => ({ default: m.RedKino })));
+const RedRadio = lazy(() => import("../apps/home/radio/RedRadio").then((m) => ({ default: m.RedRadio })));
+const RedPapers = lazy(() => import("../apps/documents/papers/RedPapers").then((m) => ({ default: m.RedPapers })));
+const RedCodeStudio = lazy(() => import("../apps/tools/codestudio/RedCodeStudio").then((m) => ({ default: m.RedCodeStudio })));
+const RedOpenSea = lazy(() => import("../apps/universe/opensea/RedOpenSea").then((m) => ({ default: m.RedOpenSea })));
+const RedSatelliten = lazy(() => import("../apps/universe/satelliten/RedSatelliten").then((m) => ({ default: m.RedSatelliten })));
+const RedLitMap = lazy(() => import("../apps/documents/litmap/RedLitMap").then((m) => ({ default: m.RedLitMap })));
+const RedBlackhole = lazy(() => import("../apps/universe/blackhole/RedBlackhole").then((m) => ({ default: m.RedBlackhole })));
+const RedWerkzeugkasten = lazy(() => import("../apps/tools/werkzeugkasten/RedWerkzeugkasten").then((m) => ({ default: m.RedWerkzeugkasten })));
+const RedIban = lazy(() => import("../apps/tools/iban/RedIban").then((m) => ({ default: m.RedIban })));
+const RedDart = lazy(() => import("../apps/tools/dart/RedDart").then((m) => ({ default: m.RedDart })));
+const RedPromille = lazy(() => import("../apps/health/promille/RedPromille").then((m) => ({ default: m.RedPromille })));
+const RedSchlafrechner = lazy(() => import("../apps/health/schlafrechner/RedSchlafrechner").then((m) => ({ default: m.RedSchlafrechner })));
+const RedFeiertage = lazy(() => import("../apps/home/feiertage/RedFeiertage").then((m) => ({ default: m.RedFeiertage })));
+const RedMitarbeiter = lazy(() => import("../apps/home/mitarbeiter/RedMitarbeiter").then((m) => ({ default: m.RedMitarbeiter })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
+const RedDatenbank = lazy(() => import("../apps/projects/datenbank/RedDatenbank").then((m) => ({ default: m.RedDatenbank })));
 const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChallenges").then((m) => ({ default: m.RedChallenges })));
 const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
 const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
@@ -172,6 +229,8 @@ const RedLeistung = lazy(() => import("../apps/settings/leistung/RedLeistung").t
 const RedTradingJournal = lazy(() => import("../apps/finance/journal/RedTradingJournal").then((m) => ({ default: m.RedTradingJournal })));
 const RedPapierkorb = lazy(() => import("../apps/settings/papierkorb/RedPapierkorb").then((m) => ({ default: m.RedPapierkorb })));
 const RedReader = lazy(() => import("../apps/learning/reader/RedReader").then((m) => ({ default: m.RedReader })));
+const RedSprachpakete = lazy(() => import("../apps/learning/sprachpakete/RedSprachpakete").then((m) => ({ default: m.RedSprachpakete })));
+const RedFotoVokabeln = lazy(() => import("../apps/learning/fotovokabeln/RedFotoVokabeln").then((m) => ({ default: m.RedFotoVokabeln })));
 const RedAudioNotiz = lazy(() => import("../apps/tools/sidecars/RedAudioNotiz").then((m) => ({ default: m.RedAudioNotiz })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
@@ -187,12 +246,14 @@ const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default
 const RedMax = lazy(() => import("../apps/ai/redmax/RedMax").then((m) => ({ default: m.RedMax })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
 const RedConductor = lazy(() => import("../apps/ai/conductor/RedConductor").then((m) => ({ default: m.RedConductor })));
+const RedLoopOs = lazy(() => import("../apps/ai/loop/RedLoopOs").then((m) => ({ default: m.RedLoopOs })));
 const RedOsCockpit = lazy(() => import("../apps/ai/cockpit/RedOsCockpit").then((m) => ({ default: m.RedOsCockpit })));
 const RedSkills = lazy(() => import("../apps/ai/skills/RedSkills").then((m) => ({ default: m.RedSkills })));
+const RedWerkzeuge = lazy(() => import("../apps/ai/toolcall/RedWerkzeuge").then((m) => ({ default: m.RedWerkzeuge })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
-  dashboard: (c) => <WowDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
+  dashboard: (c) => <NexusDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
   universe: (c) => <RedUniverse onNavigate={c.navigate} onClose={() => c.navigate("dashboard")} />,
   singularity: (c) => <RedSingularity onNavigate={c.navigate} />,
   simulator: (c) => <RedSimulator showToast={c.showToast} onNavigate={c.navigate} />,
@@ -250,6 +311,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   anatomy: (c) => <RedHuman showToast={c.showToast} onNavigate={c.navigate} />,
   space: (c) => <RedSpace showToast={c.showToast} onNavigate={c.navigate} />,
   earth: (c) => <RedEarth showToast={c.showToast} onNavigate={c.navigate} />,
+  weltkarte: (c) => <RedWeltkarte showToast={c.showToast} onNavigate={c.navigate} />,
+  zweitgehirn: (c) => <RedZweitgehirn showToast={c.showToast} onNavigate={c.navigate} />,
   ocean: (c) => <RedOcean showToast={c.showToast} onNavigate={c.navigate} />,
   galerie: (c) => <RedGalerie showToast={c.showToast} onNavigate={c.navigate} />,
   city: (c) => <RedCity showToast={c.showToast} onNavigate={c.navigate} />,
@@ -270,7 +333,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   finanzen: () => <FinanzenView />,
   investai: (c) => <InvestAiView showToast={c.showToast} />,
 
-  knowledge: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
+  knowledge: (c) => <BrainOsOverview showToast={c.showToast} onNavigate={c.navigate} />,
   wissen: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
   reasoning: (c) => <RedReasoning showToast={c.showToast} onNavigate={c.navigate} />,
   memoryrank: (c) => <RedMemoryRank showToast={c.showToast} onNavigate={c.navigate} />,
@@ -288,9 +351,112 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
   redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
   mediastudio: (c) => <RedMediaStudio showToast={c.showToast} onNavigate={c.navigate} />,
+  rechner: () => <RedRechner />,
+  zufall: () => <RedZufall />,
+  texttools: () => <RedText />,
+  farben: () => <RedFarben />,
+  timer: () => <RedTimer />,
+  teiler: () => <RedTeiler />,
+  atem: () => <RedAtem />,
+  zahlen: () => <RedZahlen />,
+  umrechner: () => <RedUmrechner />,
+  countdowns: () => <RedCountdowns />,
+  arbeitszeit: () => <RedArbeitszeit />,
+  kopfrechnen: () => <RedKopfrechnen />,
+  zeitzonen: () => <RedZeitzonen />,
+  checklisten: () => <RedChecklisten />,
+  sparziel: () => <RedSparziel />,
+  geometrie: () => <RedGeometrie />,
+  statrechner: () => <RedStatRechner />,
+  bruch: () => <RedBruch />,
+  datum: () => <RedDatum />,
+  codierer: () => <RedCodierer />,
+  massstab: () => <RedMassstab />,
+  metronom: () => <RedMetronom />,
+  buchstabieren: () => <RedBuchstabieren />,
+  koordinaten: () => <RedKoordinaten />,
+  passwortpruefer: () => <RedPasswortPruefer />,
+  noten: () => <RedNoten />,
+  lesezeichen: () => <RedLesezeichen />,
+  textbausteine: () => <RedTextbausteine />,
+  offerte: () => <RedOfferte />,
+  jass: () => <RedJass />,
+  kraftrechner: () => <RedKraftrechner />,
+  healthrechner: (c) => (
+    <LernGruppe titel="Rechner & Werte" icon="🧮" ctx={c} merkKey="healthrechner" tabs={[
+      { tab: "kraftrechner", label: "Kraft-Rechner", icon: "🏋️" },
+      { tab: "schlafrechner", label: "Schlafrechner", icon: "🌙" },
+      { tab: "promille", label: "Promille-Rechner", icon: "🍺" },
+    ]} />
+  ),
+  geschenke: () => <RedGeschenke />,
+  watchlist: () => <RedWatchlist />,
+  kino: () => <RedKino />,
+  radio: () => <RedRadio />,
+  papers: () => <RedPapers />,
+  codestudio: () => <RedCodeStudio />,
+  opensea: () => <RedOpenSea />,
+  satelliten: () => <RedSatelliten />,
+  litmap: () => <RedLitMap />,
+  blackhole: () => <RedBlackhole />,
+  welten3d: (c) => (
+    <LernGruppe titel="3D-Welten" icon="🪐" ctx={c} merkKey="welten3d" tabs={[
+      { tab: "blackhole", label: "Gargantua 3D", icon: "🕳" },
+      { tab: "weltkarte", label: "Welt-Karte 3D", icon: "🗺" },
+      { tab: "satelliten", label: "Satelliten", icon: "🛰" },
+      { tab: "opensea", label: "Open Sea", icon: "🌊" },
+    ]} />
+  ),
+  werkzeugkasten: (c) => <RedWerkzeugkasten onNavigate={c.navigate} />,
+  toolrechner: (c) => (
+    <LernGruppe titel="Rechner" icon="🧮" ctx={c} merkKey="toolrechner" tabs={[
+      { tab: "rechner", label: "Rechner", icon: "🧮" },
+      { tab: "kopfrechnen", label: "Kopfrechnen", icon: "🧮" },
+      { tab: "bruch", label: "Bruchrechner", icon: "➗" },
+      { tab: "geometrie", label: "Geometrie", icon: "📐" },
+      { tab: "statrechner", label: "Statistik", icon: "📊" },
+      { tab: "umrechner", label: "Umrechner", icon: "📐" },
+      { tab: "zahlen", label: "Zahlen", icon: "🔢" },
+      { tab: "datum", label: "Datum", icon: "📆" },
+      { tab: "koordinaten", label: "Koordinaten", icon: "🗺" },
+      { tab: "massstab", label: "Maßstab & Gefälle", icon: "📏" },
+      { tab: "iban", label: "IBAN-Prüfer", icon: "🔢" },
+    ]} />
+  ),
+  tooltext: (c) => (
+    <LernGruppe titel="Text & Code" icon="🔤" ctx={c} merkKey="tooltext" tabs={[
+      { tab: "texttools", label: "Text-Werkzeuge", icon: "🔤" },
+      { tab: "textbausteine", label: "Textbausteine", icon: "📝" },
+      { tab: "buchstabieren", label: "Buchstabieren", icon: "🔤" },
+      { tab: "codierer", label: "Codierer", icon: "🔡" },
+      { tab: "passwortpruefer", label: "Passwort-Prüfer", icon: "🔐" },
+      { tab: "farben", label: "Farben", icon: "🎨" },
+      { tab: "redcode", label: "RED Code", icon: "🧰" },
+      { tab: "codestudio", label: "Code Studio", icon: "💻" },
+    ]} />
+  ),
+  toolspiele: (c) => (
+    <LernGruppe titel="Helfer & Spiele" icon="🎲" ctx={c} merkKey="toolspiele" tabs={[
+      { tab: "timer", label: "Timer", icon: "⏱" },
+      { tab: "teiler", label: "Kosten-Teiler", icon: "🧾" },
+      { tab: "zufall", label: "Zufall", icon: "🎲" },
+      { tab: "zeitzonen", label: "Zeitzonen", icon: "🌐" },
+      { tab: "metronom", label: "Metronom", icon: "🎼" },
+      { tab: "noten", label: "Noten & Frequenz", icon: "🎵" },
+      { tab: "jass", label: "Jass-Zähler", icon: "🃏" },
+      { tab: "dart", label: "Dart-Zähler", icon: "🎯" },
+    ]} />
+  ),
+  iban: () => <RedIban />,
+  dart: () => <RedDart />,
+  promille: () => <RedPromille />,
+  schlafrechner: () => <RedSchlafrechner />,
+  feiertage: () => <RedFeiertage />,
+  mitarbeiter: (c) => <RedMitarbeiter onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,
+  datenbank: (c) => <RedDatenbank showToast={c.showToast} onNavigate={c.navigate} />,
   challenges: (c) => <RedChallenges showToast={c.showToast} />,
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
   lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,
@@ -310,6 +476,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   tradingjournal: (c) => <RedTradingJournal showToast={c.showToast} />,
   papierkorb: (c) => <RedPapierkorb showToast={c.showToast} />,
   reader: (c) => <RedReader showToast={c.showToast} />,
+  sprachpakete: (c) => <RedSprachpakete showToast={c.showToast} onNavigate={c.navigate} />,
+  fotovokabeln: (c) => <RedFotoVokabeln showToast={c.showToast} />,
   audionotiz: (c) => <RedAudioNotiz showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
@@ -320,8 +488,10 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   redmax: (c) => <RedMax showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
   conductor: (c) => <RedConductor showToast={c.showToast} onNavigate={c.navigate} />,
+  loop: (c) => <RedLoopOs showToast={c.showToast} onNavigate={c.navigate} />,
   redos: (c) => <RedOsCockpit showToast={c.showToast} onNavigate={c.navigate} />,
   skills: (c) => <RedSkills showToast={c.showToast} onNavigate={c.navigate} />,
+  toolcall: (c) => <RedWerkzeuge showToast={c.showToast} onNavigate={c.navigate} />,
   essenz: (c) => <RedMemoryCompression showToast={c.showToast} onNavigate={c.navigate} />,
   zwilling: (c) => <RedTwin showToast={c.showToast} onNavigate={c.navigate} />,
   zeitmaschine: (c) => <RedZeitmaschine showToast={c.showToast} onNavigate={c.navigate} />,
@@ -333,7 +503,13 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 
   projects: (c) => <ProjectsSpaceDashboard onNavigate={c.navigate} />,
   ziele: (c) => <ZieleView showToast={c.showToast} />,
-  kalender: (c) => <KalenderView showToast={c.showToast} />,
+  kalender: (c) => <KalenderView showToast={c.showToast} initialView="cockpit" onNavigate={c.navigate} />,
+  kalenderheute: (c) => <KalenderView showToast={c.showToast} initialView="tag" onNavigate={c.navigate} />,
+  kalenderwoche: (c) => <KalenderView showToast={c.showToast} initialView="woche" onNavigate={c.navigate} />,
+  kalendermonat: (c) => <KalenderView showToast={c.showToast} initialView="monat" onNavigate={c.navigate} />,
+  kalenderagenda: (c) => <KalenderView showToast={c.showToast} initialView="agenda" onNavigate={c.navigate} />,
+  kalenderjahr: (c) => <KalenderView showToast={c.showToast} initialView="jahr" onNavigate={c.navigate} />,
+  kalenderanalyse: (c) => <KalenderView showToast={c.showToast} initialView="statistik" onNavigate={c.navigate} />,
   baustelle: (c) => <BaustelleView showToast={c.showToast} />,
 
   health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} showToast={c.showToast} />,
@@ -348,8 +524,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   council: (c) => <CouncilOverview onNavigate={c.navigate} />,
   redai: (c) => <RedAiView showToast={c.showToast} onNavigate={c.navigate} />,
 
-  settings: (c) => <WowEinstellungen showToast={c.showToast} />,
-  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,
+  settings: (c) => <SettingsSpaceDashboard onNavigate={c.navigate} />,
+  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
   kontrolle: (c) => <RedSettings showToast={c.showToast} navigate={c.navigate} />,
   diagnose: (c) => <RedSystemDiag showToast={c.showToast} navigate={c.navigate} />,
   passwort: (c) => <PasswortView showToast={c.showToast} />,
@@ -364,6 +540,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 
   // 🏋️ RED Gym (Nachtschicht Block 5)
   gym: (c) => <RedGym showToast={c.showToast} />,
+  ernaehrung: (c) => <RedErnaehrung showToast={c.showToast} onNavigate={c.navigate} />,
+  fitness: (c) => <RedFitness showToast={c.showToast} onNavigate={c.navigate} />,
 
   // ❤️ Health-Gruppen (Phase 2): Übersicht + 3 Gruppen
   koerper: (c) => (
@@ -404,6 +582,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
   aiauto: (c) => (
     <LernGruppe titel="Autonomie" icon="⚙️" ctx={c} merkKey="aiauto" tabs={[
+      { tab: "loop", label: "Loop OS", icon: "🔄" },
       { tab: "autopilot", label: "Autopilot", icon: "🛸" },
       { tab: "automationen", label: "Automationen", icon: "⚙️" },
       { tab: "conductor", label: "Conductor", icon: "🔁" },
@@ -456,6 +635,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "wiki", label: "Wikipedia", icon: "📖" },
       { tab: "handbuch", label: "Handbuch", icon: "📘" },
       { tab: "mentor", label: "Mentor", icon: "🧑‍🏫" },
+      { tab: "zweitgehirn", label: "Zweitgehirn", icon: "🧠" },
       { tab: "lesestoff", label: "Bücher-Netz", icon: "📚" },
       { tab: "reasoning", label: "Reasoning", icon: "🔁" },
       { tab: "memory", label: "Memory", icon: "🧠" },
@@ -488,8 +668,19 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "atlas", label: "Atlas", icon: "🗺" },
     ]} />
   ),
+  unterhaltung: (c) => (
+    <LernGruppe titel="Unterhaltung" icon="🎬" ctx={c} merkKey="unterhaltung" tabs={[
+      { tab: "watchlist", label: "Watchlist", icon: "🎬" },
+      { tab: "kino", label: "RED Kino", icon: "🎞" },
+      { tab: "radio", label: "RED Radio", icon: "📻" },
+      { tab: "music", label: "Musik", icon: "🎵" },
+    ]} />
+  ),
   homemehr: (c) => (
-    <LernGruppe titel="Mehr" icon="📌" ctx={c} merkKey="homemehr" tabs={[
+    <LernGruppe titel="Weitere Module" icon="📌" ctx={c} merkKey="homemehr" tabs={[
+      { tab: "lesezeichen", label: "Lesezeichen", icon: "📚" },
+      { tab: "geschenke", label: "Geschenke", icon: "🎁" },
+      { tab: "feiertage", label: "Feiertage", icon: "📅" },
       { tab: "home", label: "Home klassisch", icon: "🏡" },
       { tab: "pings", label: "Erinnerungen", icon: "🔔" },
       { tab: "neu", label: "Neu", icon: "🆕" },
@@ -497,6 +688,14 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 📌 Projects-Gruppen (Phase 2): Übersicht + 4 Gruppen
+  projarbeit: (c) => (
+    <LernGruppe titel="Arbeit" icon="💼" ctx={c} merkKey="projarbeit" tabs={[
+      { tab: "arbeitszeit", label: "Arbeitszeit", icon: "🗓" },
+      { tab: "checklisten", label: "Checklisten", icon: "📋" },
+      { tab: "offerte", label: "Offerte", icon: "🧾" },
+      { tab: "datenbank", label: "Datenbank", icon: "🗃" },
+    ]} />
+  ),
   planung: (c) => (
     <LernGruppe titel="Planung" icon="📅" ctx={c} merkKey="planung" tabs={[
       { tab: "kalender", label: "Kalender", icon: "📅" },
@@ -533,15 +732,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🔧 Tools-Gruppen (Phase 2)
-  werkstaetten: (c) => (
-    <LernGruppe titel="Werkstätten" icon="🔧" ctx={c} merkKey="werkstaetten" tabs={[
-      { tab: "workshop", label: "Workshop", icon: "🔧" },
-      { tab: "garage", label: "Garage", icon: "🚗" },
-      { tab: "engineer", label: "Engineer", icon: "⚙️" },
-      { tab: "electric", label: "Electric", icon: "⚡" },
-      { tab: "labor", label: "Labor", icon: "🧪" },
-    ]} />
-  ),
+  werkstaetten: (c) => <ToolsSpaceDashboard onNavigate={c.navigate} />,
   techlabs: (c) => (
     <LernGruppe titel="Tech-Labs" icon="🤖" ctx={c} merkKey="techlabs" tabs={[
       { tab: "robotics", label: "Robotics", icon: "🤖" },
@@ -560,14 +751,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🌌 Universe-Gruppen (Phase 2)
-  universum: (c) => (
-    <LernGruppe titel="Universum" icon="🌌" ctx={c} merkKey="universum" tabs={[
-      { tab: "universe", label: "Universe", icon: "🌌" },
-      { tab: "verbunden", label: "Verbunden", icon: "🔗" },
-      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
-      { tab: "singularity", label: "Singularity", icon: "🧠" },
-    ]} />
-  ),
+  universum: (c) => <UniverseSpaceDashboard onNavigate={c.navigate} />,
   welten: (c) => (
     <LernGruppe titel="Welten" icon="🏙" ctx={c} merkKey="welten" tabs={[
       { tab: "realm", label: "Realm", icon: "🏙" },
@@ -645,8 +829,10 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   sprachen: (c) => (
     <LernGruppe titel="Sprachen" icon="🗣" ctx={c} merkKey="sprachen" tabs={[
       { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "fotovokabeln", label: "Foto-Vokabeln", icon: "📸" },
       { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
       { tab: "reader", label: "Reader", icon: "📖" },
+      { tab: "sprachpakete", label: "Sprach-Pakete", icon: "🌍" },
       { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
       { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
       { tab: "lexisstats", label: "Statistik", icon: "📊" },
@@ -672,6 +858,12 @@ const PRELOAD: Partial<Record<TabId, () => Promise<unknown>>> = {
   lexis: ladeLexis,
   flashcards: ladeFlashcards,
   kalender: ladeKalender,
+  kalenderheute: ladeKalender,
+  kalenderwoche: ladeKalender,
+  kalendermonat: ladeKalender,
+  kalenderagenda: ladeKalender,
+  kalenderjahr: ladeKalender,
+  kalenderanalyse: ladeKalender,
   atlas: ladeAtlas,
   // … und die konsolidierten Nav-Gruppen (Lexis/Flashcards/Kalender sind dort
   // der Standard-Untertab, also lohnt das Vorladen beim Hover über die Gruppe).

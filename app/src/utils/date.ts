@@ -17,8 +17,20 @@ export function fmtDate(d: string): string {
   return `${day}.${m}.${y}`;
 }
 
+/** Zeit-Marker `@YYYY-MM-DD` (Future Memory + RED Loop) — EINE Muster-Quelle
+ * gegen Drift. Als String, damit jede Stelle die passenden Flags selbst wählt:
+ * Future Memory braucht `g` (alle Marker eines Notiz-Body), der Loop nicht
+ * (erstes Datum je Zeile). NIE in beiden Dateien getrennt neu schreiben. */
+export const DATUM_MARKER_SRC = "@(\\d{4}-\\d{2}-\\d{2})";
+
+/** Erstes @YYYY-MM-DD einer einzelnen Zeile, oder null. */
+export function findeDatumInZeile(zeile: string): string | null {
+  const m = zeile.match(new RegExp(DATUM_MARKER_SRC));
+  return m ? m[1] : null;
+}
+
 export function weekday(d: string): string {
-  return new Date(d).toLocaleDateString("de-DE", { weekday: "long" });
+  return new Date(d).toLocaleDateString("de-CH", { weekday: "long" });
 }
 
 const KU_MONATE = ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"];

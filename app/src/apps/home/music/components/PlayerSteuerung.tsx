@@ -40,10 +40,10 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
         {track && (
           <span style={{ display: "flex", gap: 2 }}>
             <button className="wow-chip" style={{ fontSize: 10, background: daumen === 1 ? `${akzent}2e` : undefined }}
-              data-e2e="daumen-hoch" title="Gefällt mir — der DJ spielt es öfter"
+              data-e2e="daumen-hoch" aria-label="Gefällt mir" title="Gefällt mir — der DJ spielt es öfter"
               onClick={() => update(setzeDaumen(track.id, 1))}>👍</button>
             <button className="wow-chip" style={{ fontSize: 10, background: daumen === -1 ? "rgba(239,68,68,.25)" : undefined }}
-              title="Nicht mein Ding — fliegt aus dem DJ-Mix"
+              aria-label="Gefällt mir nicht" title="Nicht mein Ding — fliegt aus dem DJ-Mix"
               onClick={() => update(setzeDaumen(track.id, -1))}>👎</button>
           </span>
         )}
@@ -75,20 +75,20 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap", justifyContent: "center" }}>
         <button className="wow-chip" style={{ fontSize: 10.5, background: s.shuffle ? `${akzent}2e` : undefined }}
-          onClick={() => setzeShuffle(!s.shuffle)} title="Shuffle">🔀</button>
+          onClick={() => setzeShuffle(!s.shuffle)} aria-label="Zufallswiedergabe" title="Shuffle">🔀</button>
         <button className="wow-chip" style={{ fontSize: 10.5, background: s.repeat !== "aus" ? `${akzent}2e` : undefined }}
           onClick={() => setzeRepeat(s.repeat === "aus" ? "liste" : s.repeat === "liste" ? "track" : "aus")}
           title={`Repeat: ${s.repeat}`}>
           {s.repeat === "track" ? "🔂" : "🔁"}{s.repeat === "aus" ? " aus" : ""}
         </button>
-        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => zufallsSong()} title="Zufalls-Song aus der Warteschlange">🎲</button>
+        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => zufallsSong()} aria-label="Zufalls-Song" title="Zufalls-Song aus der Warteschlange">🎲</button>
         <button className="wow-chip" style={{ fontSize: 10.5, background: s.stoppNachSong ? `${akzent}2e` : undefined }}
           onClick={() => setzeStoppNachSong(!s.stoppNachSong)} title="Nach diesem Song stoppen">⏹ nach Song</button>
         <button className="wow-chip" style={{ fontSize: 10.5, background: s.abLoop ? `${akzent}2e` : undefined }}
           onClick={() => toggleAbLoop()} title="A-B-Loop: 1. Klick = A jetzt, 2. Klick = B jetzt, 3. Klick = aus (Übungsstelle wiederholen)">🔁 A-B</button>
         <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="gym-auf" onClick={() => setGym(true)}
-          title="Gym-Modus: riesige Buttons + Lautstärke-Boost">🏋️</button>
-        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setMehr((v) => !v)} title="Tempo, Balance, Mono">⚙ {mehr ? "▴" : "▾"}</button>
+          aria-label="Gym-Modus" title="Gym-Modus: riesige Buttons + Lautstärke-Boost">🏋️</button>
+        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setMehr((v) => !v)} aria-expanded={mehr} aria-label="Weitere Einstellungen" title="Tempo, Balance, Mono">⚙ {mehr ? "▴" : "▾"}</button>
       </div>
       {gym && <GymModus akzent={akzent} onClose={() => setGym(false)} />}
 

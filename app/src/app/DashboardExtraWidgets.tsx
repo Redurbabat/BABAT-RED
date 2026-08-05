@@ -12,6 +12,7 @@ import { computeTotals } from "../apps/finance/finanzen/services/FinanzenService
 import { faelligeWiederkehrende } from "../apps/finance/finanzen/services/WiederkehrendService";
 import { sparplanFaellig } from "../apps/finance/finanzen/services/SparzielService";
 import { addWasser } from "../apps/health/gesundheit/services/GesundheitService";
+import { WASSER_ZIEL_ML } from "../apps/health/gesundheit/services/GesundheitKonstanten";
 import { formatCHF } from "../utils/format";
 
 /* ============================================================
@@ -95,7 +96,7 @@ export function ZieleWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
           <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", marginTop: 5 }} aria-hidden="true">
             <div style={{
               width: `${Math.min(100, Math.max(0, z.pct))}%`, height: "100%", borderRadius: 4,
-              background: z.pct >= 100 ? "#34d399" : "linear-gradient(90deg, #38bdf8, #a78bfa)",
+              background: z.pct >= 100 ? "#34d399" : "linear-gradient(90deg, #8f2d38, #e0404d)",
             }} />
           </div>
         </button>
@@ -255,14 +256,14 @@ export function WasserWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
   const [db, update] = useDB();
   const heute = iso(new Date());
   const ml = db.gesundheit.wasser.filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
-  const pct = Math.min(100, Math.round((ml / 2000) * 100));
+  const pct = Math.min(100, Math.round((ml / WASSER_ZIEL_ML) * 100));
 
   return (
     <TiltCard intensity={6} glow={false}>
       <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>💧 Wasser heute</h3>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
         <strong data-e2e="wasser-ml">{ml} ml</strong>
-        <span style={{ color: "var(--wow-muted)" }}>Ziel 2000 ml · {pct} %</span>
+        <span style={{ color: "var(--wow-muted)" }}>Ziel {WASSER_ZIEL_ML} ml · {pct} %</span>
       </div>
       <div style={{ height: 8, borderRadius: 6, background: "rgba(148,163,184,0.2)" }} aria-hidden="true">
         <div style={{ height: "100%", width: `${pct}%`, borderRadius: 6, background: pct >= 100 ? "#22c55e" : "#38bdf8" }} />

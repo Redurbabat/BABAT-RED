@@ -1,0 +1,85 @@
+import { createServer } from "node:http";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const HAUPT_BEREICHE = [
+  { id: "home", route: "dashboard" },
+  { id: "calendar", route: "kalender" },
+  { id: "learning", route: "learning" },
+  { id: "brain", route: "knowledge" },
+  { id: "projects", route: "projects" },
+  { id: "finance", route: "finance" },
+  { id: "health", route: "health" },
+  { id: "documents", route: "documents" },
+  { id: "universe", route: "universum" },
+  { id: "ai", route: "aichat" },
+  { id: "tools", route: "werkstaetten" },
+  { id: "settings", route: "settings" },
+];
+
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
+  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json",
+};
+
+export function findeChromium() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"),
+    "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    ...(process.env.LOCALAPPDATA ? [
+      `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
+      ...globSync(`${process.env.LOCALAPPDATA.replace(/\\/g, "/")}/ms-playwright/chromium-*/chrome-win/chrome.exe`),
+    ] : []),
+  ].filter(Boolean);
+  return candidates.find((path) => existsSync(path));
+}
+
+export async function ladeChromium() {
+  const executablePath = findeChromium();
+  if (!executablePath) throw new Error("Kein Chromium gefunden. CHROME_PATH setzen oder Chrome installieren.");
+  const playwrightPath = join(ROOT, "app", "node_modules", "playwright-core", "index.mjs");
+  const { chromium } = existsSync(playwrightPath)
+    ? await import(pathToFileURL(playwrightPath).href)
+    : await import("playwright-core");
+  return { chromium, executablePath };
+}
+
+export function starteReactServer() {
+  return new Promise((resolveServer, reject) => {
+    const server = createServer((request, response) => {
+      let path = decodeURIComponent((request.url ?? "/").split("?")[0]);
+      if (path.endsWith("/")) path += "index.html";
+      const file = join(ROOT, path);
+      try {
+        response.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(readFileSync(file));
+      } catch {
+        response.statusCode = 404;
+        response.end("not found");
+      }
+    });
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      resolveServer({ server, base: `http://127.0.0.1:${address.port}/react/` });
+    });
+  });
+}
+
+export function setzeAuditSpeicher(page, { mode = "dunkel", appRoute = null } = {}) {
+  return page.addInitScript(({ themeMode, route }) => {
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode: themeMode } }));
+    if (route) localStorage.setItem("redOs.appModus", route);
+    else localStorage.removeItem("redOs.appModus");
+    sessionStorage.setItem("redOs.booted", "1");
+  }, { themeMode: mode, route: appRoute });
+}

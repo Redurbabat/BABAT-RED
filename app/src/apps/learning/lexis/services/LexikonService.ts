@@ -152,15 +152,18 @@ export function importiereTopBasis(richtung: LexikonRichtung, n = 50) {
     const sprache = richtung === "tr" ? "tr" : "kurmanci";
     const s = lexSprache(db, sprache);
     const drin = new Set(s.woerter.map((w) => norm(w.wort)));
-    let uebernommen = 0;
+    // Welle L3: über GEPRÜFTE Einträge kappen (wie topBasisStatus) — vorher
+    // scannte der Import über Rang N hinaus und fügte immer n NEUE Wörter an,
+    // statt die fehlenden INNERHALB der Top-N (UI-Vertrag „die N häufigsten").
+    let geprueft = 0;
     for (const e of d.eintraege) {
-      if (uebernommen >= n) break;
+      if (geprueft >= n) break;
       if (e.rang === undefined || !e.ue.length) continue;
+      geprueft++;
       const vorlage = basisZuLexisWort(e, richtung);
       if (drin.has(norm(vorlage.wort))) continue;
       drin.add(norm(vorlage.wort));
       s.woerter.push({ id: uid(), ...vorlage });
-      uebernommen++;
     }
   };
 }

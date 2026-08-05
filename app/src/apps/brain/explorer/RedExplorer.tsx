@@ -11,7 +11,7 @@ import { baueUniversum, type UniKnoten } from "../wissensgraph/UniversumGraph";
  * (baueUniversum), rein lesend.
  * ============================================================ */
 
-const AKZENT = "#7dd3fc";
+const AKZENT = "#e0404d";
 const AUSGEBLENDET = new Set(["zentrum", "hub", "ghost", "tag"]);
 
 export function RedExplorer({ onNavigate }: {
@@ -82,7 +82,7 @@ export function RedExplorer({ onNavigate }: {
         {q && !pick && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14 }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {treffer.length ? treffer.map(Knopf) : <span style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</span>}
+              {treffer.length ? treffer.map(Knopf) : <span role="status" style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</span>}
             </div>
           </div>
         )}

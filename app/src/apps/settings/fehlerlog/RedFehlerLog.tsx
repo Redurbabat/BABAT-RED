@@ -34,7 +34,7 @@ export function RedFehlerLog({ showToast }: { showToast: (m: string) => void }) 
         </div>
 
         {/* 500er #466: console.error/warn zusätzlich sammeln (Opt-in) */}
-        <label className="wow-card" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", marginBottom: 10, fontSize: 12.5, cursor: "pointer" }}>
+        <label className="wow-card" title="Auch console.error/console.warn aufzeichnen (für die Fehlersuche — Standard aus)" style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "8px 12px", marginBottom: 10, fontSize: 12.5, cursor: "pointer", flexWrap: "wrap" }}>
           <input type="checkbox" checked={konsolenFangAn()}
             onChange={(e) => { setzeKonsolenFang(e.target.checked); setStand((s) => s + 1); }}
             data-e2e="konsole-schalter" />

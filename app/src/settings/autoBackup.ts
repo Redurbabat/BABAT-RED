@@ -1,5 +1,12 @@
-import type { DB } from "../database/schema";
-import { STORAGE_KEY } from "../database/store";
+import { istDemoModus } from "../database/demoModus";
+import {
+  STORAGE_KEY,
+  meldeExternenRestore,
+  readStoredDb,
+  schreibeDbPayloadBestaetigt,
+  type DbPayloadRevision,
+} from "../database/store";
+import { leseBackupText } from "../database/backupEnvelope";
 
 /* ============================================================
  * 🛟 Auto-Backup nach IndexedDB (PDF-Review: bester Punkt —
@@ -14,7 +21,8 @@ import { STORAGE_KEY } from "../database/store";
 
 const IDB_NAME = "redOsAutoBackup";
 const STORE = "snapshots";
-const MAX_STAENDE = 7;
+const MAX_TAGES_STAENDE = 7;
+const MAX_VOR_STAENDE = 20;
 
 export interface AutoSnapshot {
   datum: string;   // ISO-Tag (Key)
@@ -22,6 +30,10 @@ export interface AutoSnapshot {
   bytes: number;
   daten: string;   // JSON der kompletten DB
 }
+
+export type SnapshotSicherungsErgebnis =
+  | { ok: true; revision: DbPayloadRevision }
+  | { ok: false };
 
 function oeffne(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -39,77 +51,157 @@ function oeffne(): Promise<IDBDatabase> {
 function tx<T>(db: IDBDatabase, modus: IDBTransactionMode, arbeit: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     const t = db.transaction(STORE, modus);
-    const req = arbeit(t.objectStore(STORE));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    let req: IDBRequest<T> | undefined;
+    let ergebnis!: T;
+
+    t.oncomplete = () => resolve(ergebnis);
+    t.onerror = () => reject(t.error ?? req?.error ?? new Error("IndexedDB-Transaktion fehlgeschlagen."));
+    t.onabort = () => reject(t.error ?? req?.error ?? new Error("IndexedDB-Transaktion abgebrochen."));
+
+    try {
+      req = arbeit(t.objectStore(STORE));
+      req.onsuccess = () => { ergebnis = req!.result; };
+    } catch (fehler) {
+      try { t.abort(); } catch { /* bereits beendet */ }
+      reject(fehler);
+    }
   });
+}
+
+function schliesse(db: IDBDatabase | undefined): void {
+  try { db?.close(); } catch { /* Schließen darf den ursprünglichen Fehler nicht verdecken. */ }
+}
+
+function neuesteZuerst(a: Pick<AutoSnapshot, "datum" | "zeit">, b: Pick<AutoSnapshot, "datum" | "zeit">): number {
+  return b.zeit.localeCompare(a.zeit) || b.datum.localeCompare(a.datum);
+}
+
+function istTagesSnapshot(snapshot: AutoSnapshot): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(snapshot.datum);
+}
+
+function istVorSnapshot(snapshot: AutoSnapshot): boolean {
+  return snapshot.datum.startsWith("vor-");
+}
+
+async function rolleSnapshots(db: IDBDatabase): Promise<void> {
+  const alle = await tx<AutoSnapshot[]>(db, "readonly", (s) => s.getAll() as IDBRequest<AutoSnapshot[]>);
+  const zuLoeschen = [
+    ...alle.filter(istTagesSnapshot).sort(neuesteZuerst).slice(MAX_TAGES_STAENDE),
+    ...alle.filter(istVorSnapshot).sort(neuesteZuerst).slice(MAX_VOR_STAENDE),
+  ];
+  for (const alt of zuLoeschen) {
+    await tx(db, "readwrite", (s) => s.delete(alt.datum));
+  }
+}
+
+function restoreVorsicherungsKey(): string {
+  const zufall = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2);
+  return `vor-snapshot-restore-${new Date().toISOString()}-${zufall}`;
 }
 
 /** Alle Snapshots (neueste zuerst), ohne die großen Daten-Strings. */
 export async function listeSnapshots(): Promise<Omit<AutoSnapshot, "daten">[]> {
+  let db: IDBDatabase | undefined;
   try {
-    const db = await oeffne();
+    db = await oeffne();
     const alle = await tx<AutoSnapshot[]>(db, "readonly", (s) => s.getAll() as IDBRequest<AutoSnapshot[]>);
-    db.close();
     return alle
       .map(({ datum, zeit, bytes }) => ({ datum, zeit, bytes }))
-      .sort((a, b) => b.datum.localeCompare(a.datum));
+      .sort(neuesteZuerst);
   } catch {
     return [];
+  } finally {
+    schliesse(db);
   }
 }
 
-/** Boot-Hook: 1 Snapshot pro Tag, rollierend MAX_STAENDE. Idempotent, wirft nie. */
+/** Boot-Hook: 1 Snapshot pro Tag, rollierend MAX_TAGES_STAENDE. Idempotent, wirft nie. */
 export async function sichereHeuteAutomatisch(): Promise<void> {
+  // Im Demo-Modus nichts sichern: Beispieldaten gehoeren in kein Backup.
+  if (istDemoModus()) return;
+  let db: IDBDatabase | undefined;
   try {
     const roh = localStorage.getItem(STORAGE_KEY);
     if (!roh || roh.length < 10) return; // nichts Sinnvolles zu sichern
     const heute = new Date().toISOString().slice(0, 10);
-    const db = await oeffne();
+    db = await oeffne();
     const vorhanden = await tx<AutoSnapshot | undefined>(db, "readonly", (s) => s.get(heute) as IDBRequest<AutoSnapshot | undefined>);
     if (!vorhanden) {
       await tx(db, "readwrite", (s) => s.put({ datum: heute, zeit: new Date().toISOString(), bytes: roh.length * 2, daten: roh }));
-      // Rollieren: älteste über MAX_STAENDE löschen
-      const alle = await tx<AutoSnapshot[]>(db, "readonly", (s) => s.getAll() as IDBRequest<AutoSnapshot[]>);
-      const sortiert = alle.sort((a, b) => b.datum.localeCompare(a.datum));
-      for (const alt of sortiert.slice(MAX_STAENDE)) {
-        await tx(db, "readwrite", (s) => s.delete(alt.datum));
-      }
     }
-    db.close();
-  } catch { /* Auto-Backup darf den Boot nie stören */ }
+    await rolleSnapshots(db);
+  } catch { /* Auto-Backup darf den Boot nie stören */ } finally {
+    schliesse(db);
+  }
 }
 
 /** Erzwingt SOFORT einen Snapshot des aktuellen Stands unter eigenem Schlüssel
  * (z. B. als Sicherheitsnetz direkt vor einem Cloud-Restore — anders als der
- * Tages-Snapshot überschreibt das nie einen fremden Tag). Wirft nie. */
-export async function sichereSnapshotJetzt(schluessel: string): Promise<void> {
+ * Tages-Snapshot überschreibt das nie einen fremden Tag).
+ * `false` bedeutet: Ein vorhandener Stand konnte nicht sicher abgelegt werden. */
+export async function sichereSnapshotMitRevisionJetzt(
+  schluessel: string,
+): Promise<SnapshotSicherungsErgebnis> {
+  let db: IDBDatabase | undefined;
   try {
     const roh = localStorage.getItem(STORAGE_KEY);
-    if (!roh || roh.length < 10) return;
-    const db = await oeffne();
+    const revision: DbPayloadRevision = { payload: roh };
+    if (!roh || roh.length < 10) {
+      return { ok: true, revision }; // frische App: nichts zu schützen
+    }
+    db = await oeffne();
     await tx(db, "readwrite", (s) => s.put({ datum: schluessel, zeit: new Date().toISOString(), bytes: roh.length * 2, daten: roh }));
-    db.close();
-  } catch { /* Sicherheitsnetz darf den Ablauf nie stören */ }
+    await rolleSnapshots(db);
+    return { ok: true, revision };
+  } catch {
+    return { ok: false };
+  } finally {
+    schliesse(db);
+  }
+}
+
+/** Rückwärtskompatibles Boolean-Gate für bestehende Aufrufer. */
+export async function sichereSnapshotJetzt(schluessel: string): Promise<boolean> {
+  return (await sichereSnapshotMitRevisionJetzt(schluessel)).ok;
 }
 
 /** Stellt einen Snapshot in localStorage wieder her (Neuladen nötig).
- * VORHER wird der aktuelle Stand als heutiger Snapshot gesichert. */
+ * VORHER wird der aktuelle Stand unter einem eindeutigen Vollzeit-Key gesichert. */
 export async function stelleSnapshotWiederHer(datum: string): Promise<boolean> {
+  let db: IDBDatabase | undefined;
   try {
-    const db = await oeffne();
+    db = await oeffne();
     const snap = await tx<AutoSnapshot | undefined>(db, "readonly", (s) => s.get(datum) as IDBRequest<AutoSnapshot | undefined>);
-    if (!snap) { db.close(); return false; }
+    if (!snap) return false;
+    // IndexedDB ist eine Persistenzgrenze, kein Vertrauensanker: Alte,
+    // beschädigte oder fremd beschriebene Objektwerte dürfen weder als DB
+    // geschrieben noch durch eine Vorsicherung wie ein Restore behandelt
+    // werden. Die Prüfung erfolgt vor jeder Mutation.
+    const gelesen = leseBackupText(snap.daten);
+    if (!gelesen.ok) return false;
     const aktuell = localStorage.getItem(STORAGE_KEY);
+    const revision: DbPayloadRevision = { payload: aktuell };
     if (aktuell) {
-      const heute = new Date().toISOString().slice(0, 10);
-      await tx(db, "readwrite", (s) => s.put({ datum: heute, zeit: new Date().toISOString(), bytes: aktuell.length * 2, daten: aktuell }));
+      await tx(db, "readwrite", (s) => s.put({
+        datum: restoreVorsicherungsKey(),
+        zeit: new Date().toISOString(),
+        bytes: aktuell.length * 2,
+        daten: aktuell,
+      }));
+      await rolleSnapshots(db);
     }
-    db.close();
-    JSON.parse(snap.daten) as DB; // Validierung: muss parsebar sein
-    localStorage.setItem(STORAGE_KEY, snap.daten);
+    const normalisiert = readStoredDb(JSON.stringify(gelesen.backup.daten));
+    if (!schreibeDbPayloadBestaetigt(JSON.stringify(normalisiert), revision)) {
+      return false;
+    }
+    meldeExternenRestore(); // andere Tabs laden frisch; dieser Tab schreibt bis zum Reload nicht mehr
     return true;
   } catch {
     return false;
+  } finally {
+    schliesse(db);
   }
 }

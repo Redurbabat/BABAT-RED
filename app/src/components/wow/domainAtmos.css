@@ -1,0 +1,209 @@
+/* ============================================================
+ * 🎭 Bereichs-Welten-Szenen (Nutzer-Auftrag 2026-07-20)
+ * Dezente, rein CSS-animierte Tiefen-Ebenen je Bereich — Ebenen-Basis
+ * (.red-atmo-basis/-blob/-korn/-scrim) kommt aus wow.css und wird hier
+ * nur ergänzt. Alle Bewegungen sind langsam (20s+), leise (Opacity ≤ .5)
+ * und respektieren prefers-reduced-motion.
+ * ============================================================ */
+
+/* Sanfter Auftritt beim Bereichs-Wechsel — die Welt blendet weich ein. */
+.red-domatmo .red-atmo-basis,
+.red-domatmo .red-atmo-blob {
+  animation: domatmo-einblenden 700ms ease-out both;
+}
+@keyframes domatmo-einblenden {
+  from { opacity: 0; }
+}
+
+/* Die Blobs atmen langsam — spürbare Tiefe, kein Spektakel. */
+.red-domatmo .red-atmo-blob.a { animation: domatmo-einblenden 700ms ease-out both, domatmo-drift-a 46s ease-in-out infinite alternate; }
+.red-domatmo .red-atmo-blob.b { animation: domatmo-einblenden 700ms ease-out both, domatmo-drift-b 38s ease-in-out infinite alternate; }
+.red-domatmo .red-atmo-blob.c { animation: domatmo-einblenden 700ms ease-out both, domatmo-drift-c 52s ease-in-out infinite alternate; }
+@keyframes domatmo-drift-a { to { transform: translate3d(4vmax, 2vmax, 0) scale(1.06); } }
+@keyframes domatmo-drift-b { to { transform: translate3d(-3vmax, -2vmax, 0) scale(1.04); } }
+@keyframes domatmo-drift-c { to { transform: translate3d(2vmax, -3vmax, 0) scale(1.05); } }
+
+/* Gemeinsame Szenen-Ebene */
+.red-domatmo-szene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 🏠 Glut — warmes Atmen von unten (Home) */
+.red-domatmo-szene.ist-glut {
+  background: radial-gradient(70% 55% at 50% 108%, rgba(224, 64, 77, 0.16), transparent 70%);
+  animation: domatmo-glut 9s ease-in-out infinite alternate;
+}
+@keyframes domatmo-glut { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* 📅 Zeit-Ringe — konzentrische Ringe, ganz langsames Weiten (Calendar) */
+.red-domatmo-szene.ist-ringe {
+  background: repeating-radial-gradient(circle at 72% 30%, transparent 0 68px, rgba(134, 170, 193, 0.05) 68px 70px);
+  animation: domatmo-ringe 26s ease-in-out infinite alternate;
+}
+@keyframes domatmo-ringe { to { transform: scale(1.12); } }
+
+/* 🎓/🔧 Blueprint-/Werkbank-Raster (Learning, Tools) */
+.red-domatmo-szene.ist-raster {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(255, 255, 255, 0.028) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(255, 255, 255, 0.028) 47px 48px);
+  mask-image: radial-gradient(120% 90% at 50% 20%, #000 30%, transparent 90%);
+  animation: domatmo-raster 40s linear infinite;
+}
+@keyframes domatmo-raster { to { background-position: 0 48px, 48px 0; } }
+
+/* 🧠 Synapsen — funkelnde Gedanken-Punkte (Brain) */
+.red-domatmo-szene.ist-synapsen {
+  background-image:
+    radial-gradient(2px 2px at 12% 24%, rgba(190, 170, 240, 0.5), transparent 100%),
+    radial-gradient(1.6px 1.6px at 34% 62%, rgba(190, 170, 240, 0.38), transparent 100%),
+    radial-gradient(2.2px 2.2px at 58% 18%, rgba(150, 130, 210, 0.42), transparent 100%),
+    radial-gradient(1.4px 1.4px at 72% 48%, rgba(190, 170, 240, 0.34), transparent 100%),
+    radial-gradient(2px 2px at 86% 30%, rgba(150, 130, 210, 0.4), transparent 100%),
+    radial-gradient(1.6px 1.6px at 24% 82%, rgba(190, 170, 240, 0.3), transparent 100%),
+    radial-gradient(1.8px 1.8px at 66% 84%, rgba(150, 130, 210, 0.34), transparent 100%),
+    radial-gradient(1.4px 1.4px at 90% 72%, rgba(190, 170, 240, 0.3), transparent 100%);
+  animation: domatmo-funkeln 7s ease-in-out infinite alternate;
+}
+@keyframes domatmo-funkeln { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* 📌 Bau-Lichtbahnen — schräge, ruhig wandernde Bahnen (Projects) */
+.red-domatmo-szene.ist-linien {
+  background: repeating-linear-gradient(115deg, transparent 0 140px, rgba(197, 124, 83, 0.05) 140px 190px);
+  animation: domatmo-linien 34s linear infinite;
+}
+@keyframes domatmo-linien { to { background-position: 362px 0; } }
+
+/* 💰 Wellen — ruhige, übereinanderliegende Bögen (Finance) */
+.red-domatmo-szene.ist-wellen {
+  background:
+    radial-gradient(90% 46% at 50% 118%, rgba(111, 169, 153, 0.12), transparent 72%),
+    radial-gradient(120% 52% at 20% 128%, rgba(111, 169, 153, 0.08), transparent 74%),
+    radial-gradient(120% 52% at 85% 124%, rgba(111, 169, 153, 0.07), transparent 74%);
+  animation: domatmo-wellen 12s ease-in-out infinite alternate;
+}
+@keyframes domatmo-wellen { from { transform: translateY(1.2%); opacity: 0.7; } to { transform: translateY(-1.2%); opacity: 1; } }
+
+/* ❤️ Puls — sehr ruhiger Herzschlag-Glow (Health) */
+.red-domatmo-szene.ist-puls {
+  background: radial-gradient(46% 40% at 50% 58%, rgba(221, 127, 110, 0.12), transparent 72%);
+  animation: domatmo-puls 5.2s ease-in-out infinite;
+}
+@keyframes domatmo-puls {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  32% { opacity: 1; transform: scale(1.045); }
+  48% { opacity: 0.66; transform: scale(1.01); }
+  62% { opacity: 0.92; transform: scale(1.035); }
+}
+
+/* 🌌 Sterne — driftendes Sternenfeld (Universe) */
+.red-domatmo-szene.ist-sterne {
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 18%, rgba(226, 230, 246, 0.6), transparent 100%),
+    radial-gradient(1.2px 1.2px at 22% 54%, rgba(226, 230, 246, 0.42), transparent 100%),
+    radial-gradient(1.8px 1.8px at 37% 28%, rgba(196, 204, 240, 0.5), transparent 100%),
+    radial-gradient(1.2px 1.2px at 52% 70%, rgba(226, 230, 246, 0.36), transparent 100%),
+    radial-gradient(1.5px 1.5px at 64% 12%, rgba(226, 230, 246, 0.52), transparent 100%),
+    radial-gradient(1.2px 1.2px at 78% 44%, rgba(196, 204, 240, 0.4), transparent 100%),
+    radial-gradient(1.9px 1.9px at 88% 24%, rgba(226, 230, 246, 0.55), transparent 100%),
+    radial-gradient(1.2px 1.2px at 44% 88%, rgba(226, 230, 246, 0.32), transparent 100%),
+    radial-gradient(1.4px 1.4px at 93% 78%, rgba(196, 204, 240, 0.38), transparent 100%);
+  animation: domatmo-sterne 90s linear infinite alternate;
+}
+@keyframes domatmo-sterne { to { transform: translate3d(-2.5vmax, -1.5vmax, 0); } }
+
+/* 🤖 Scan — eine feine, langsam wandernde Lichtlinie (AI) */
+.red-domatmo-szene.ist-scan {
+  background: linear-gradient(180deg, transparent 0%, rgba(223, 58, 58, 0.06) 46%, rgba(223, 58, 58, 0.1) 50%, rgba(223, 58, 58, 0.06) 54%, transparent 100%);
+  background-size: 100% 240%;
+  animation: domatmo-scan 14s ease-in-out infinite alternate;
+}
+@keyframes domatmo-scan { from { background-position: 0 -60%; } to { background-position: 0 60%; } }
+
+/* Im Bereichs-Modus dürfen die Welten stärker durchscheinen:
+ * Arbeitsfläche & Topbar einen Hauch transparenter als im Graphit-Modus. */
+.wow-shell[data-atmo="bereiche"] .red-workspace { background: rgba(13, 14, 14, 0.6) !important; }
+.wow-shell[data-atmo="bereiche"] .red-sidebar { background: rgba(8, 9, 9, 0.82) !important; }
+.wow-shell[data-atmo="bereiche"] .red-topbar { background: rgba(8, 9, 9, 0.55) !important; }
+
+/* ===== Welle 2: das Bereichs-Gefühl in der Bedienoberfläche =====
+ * Alles auf den Bereichs-Modus gescoped — Graphit-/Einzel-Atmosphären
+ * behalten den bisherigen, neutralen Look. */
+
+/* Sidebar & Dock: jedes Domänen-Icon trägt IMMER einen Hauch seiner
+ * Bereichsfarbe — die Leiste wird zur Weltkarte der Bereiche. */
+.wow-shell[data-atmo="bereiche"] .red-space-icon {
+  color: color-mix(in srgb, var(--space-accent, #7f827f) 58%, #858783);
+}
+.wow-shell[data-atmo="bereiche"] .red-dock button > span {
+  color: color-mix(in srgb, var(--space-accent, #9aa0a6) 62%, #9aa0a6);
+}
+.wow-shell[data-atmo="bereiche"] .red-mobile-nav button:not(.active) span {
+  color: color-mix(in srgb, var(--space-accent, #787c79) 45%, #787c79);
+}
+
+/* App-Grid: jede Kachel zeigt ihre Welt als Mini-Vorschau. */
+.wow-shell[data-atmo="bereiche"] .red-appgrid-kachel {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 12, 0.55), rgba(9, 10, 12, 0.78)),
+    var(--welt-vorschau, rgba(255, 255, 255, 0.05));
+  border-color: color-mix(in srgb, var(--space-accent, #ffffff) 22%, rgba(255, 255, 255, 0.1));
+}
+.wow-shell[data-atmo="bereiche"] .red-appgrid-kachel:hover {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 12, 0.42), rgba(9, 10, 12, 0.68)),
+    var(--welt-vorschau, rgba(255, 255, 255, 0.09));
+}
+
+/* Topbar-Kontext & Breadcrumb: das Bereichs-Icon leuchtet in seiner Farbe. */
+.wow-shell[data-atmo="bereiche"] .red-topbar-context > span:first-child { color: var(--active-accent); }
+.wow-shell[data-atmo="bereiche"] .red-shell-breadcrumb svg { color: var(--active-accent); }
+
+/* Karten/Panels im Inhalt: hauchfeine Bereichs-Tönung an den Konturen —
+ * jede App wirkt „aus einem Guss" mit ihrer Welt. */
+.wow-shell[data-atmo="bereiche"] .red-main-content .wow-card,
+.wow-shell[data-atmo="bereiche"] .red-main-content .panel {
+  border-color: color-mix(in srgb, var(--active-accent) 14%, rgba(255, 255, 255, 0.07));
+}
+
+/* Signatur-Leiste: eine dünne Akzentlinie am oberen Rand der Arbeitsfläche —
+ * wie die farbige Titelleiste einer eigenständigen App. */
+.wow-shell[data-atmo="bereiche"] .red-main-frame {
+  position: relative;
+}
+.wow-shell[data-atmo="bereiche"] .red-main-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--active-accent) 22%, var(--active-accent) 78%, transparent);
+  opacity: 0.55;
+}
+
+/* Bereichsgetönte Scrollbar — der Bildlauf trägt die Farbe des Bereichs. */
+.wow-shell[data-atmo="bereiche"] * {
+  scrollbar-color: color-mix(in srgb, var(--active-accent) 40%, transparent) transparent;
+}
+.wow-shell[data-atmo="bereiche"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--active-accent) 34%, transparent);
+}
+
+/* App-Grid-Umschalter: der „App wechseln"-Screen trägt einen Hauch der Welt
+ * des gerade aktiven Bereichs statt reinem Schwarz — wie ein lebendiges
+ * Mission-Control-Overlay. (--active-accent lebt am Shell-Root.) */
+.wow-shell[data-atmo="bereiche"] .red-appgrid {
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 60%),
+    rgba(4, 5, 10, 0.82);
+}
+
+/* ♿ Ruhe-Modus: alle Szenen-Bewegungen aus, Welten bleiben als stilles Bild. */
+@media (prefers-reduced-motion: reduce) {
+  .red-domatmo .red-atmo-blob,
+  .red-domatmo .red-atmo-basis,
+  .red-domatmo-szene { animation: none !important; }
+}

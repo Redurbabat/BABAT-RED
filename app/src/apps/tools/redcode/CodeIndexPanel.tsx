@@ -74,7 +74,7 @@ export function CodeIndexPanel({ root, baum, onOeffne }: { root: FsDirHandle; ba
               {index.duplikate.slice(0, 10).map((d) => (
                 <div key={d.hash} style={{ padding: "4px 2px", borderBottom: "1px solid rgba(255,255,255,.06)" }}>
                   {d.pfade.map((p) => (
-                    <div key={p} style={{ fontSize: 11.5, cursor: "pointer", ...ellip }} onClick={() => onOeffne(p)}>📄 {p}</div>
+                    <div key={p} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOeffne(p); } }} aria-label={`Datei ${p} öffnen`} style={{ fontSize: 11.5, cursor: "pointer", ...ellip }} onClick={() => onOeffne(p)}>📄 {p}</div>
                   ))}
                 </div>
               ))}

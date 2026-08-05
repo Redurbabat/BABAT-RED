@@ -3,7 +3,7 @@
 > Gilt zusätzlich zur [CHARTA](CHARTA.md). Bei Widerspruch gilt die Charta.
 > Arbeitsgebiet: das gesamte Repo `BABAT-RED` — React-Plattform (`app/`,
 > Vite + React + TS), Vanilla-App (`index.html`, `js/*.js`, `sw.js`,
-> `style.css`), Deployment (Vercel `red-bbt/babat-red` → `babat-red.vercel.app`).
+> `style.css`), Deployment (Cloudflare Pages aus `main`, Build nach `dist/`).
 > Pflichtlektüre vor jeder Session: `CLAUDE.md`, `AI_START_HERE.md`,
 > `ARCHITECTURE.md`, `AI_STACK.md`.
 
@@ -57,11 +57,10 @@ bestehenden Design-System (ruhig & minimal) — bei sichtbaren UI-Änderungen
 - Danach `graphify update .` (AST-only), damit der Graph aktuell bleibt.
 
 **Schritt 5 — Deploy-Regeln.** Kein PR / kein Push auf `main`, außer der
-Nutzer hat „live/deploy“ o. ä. gewünscht. Weg: Branch → PR → Merge (Vercel
-deployt `main` automatisch). Merge-Freigabe existiert (Memory: „PR selbst
-mergen erlaubt“, 2026-07-04) — nach dem Merge IMMER berichten. Claude kann
-Vercel nicht selbst testen → Nutzer prüft im Browser, mit Hinweis
-„Seite hart neu laden“.
+Nutzer hat „live/deploy“ o. ä. gewünscht. Weg: Branch → PR → Merge (Cloudflare
+Pages deployt `main` automatisch). Merge-Freigabe existiert (Memory: „PR selbst
+mergen erlaubt“, 2026-07-04) — nach dem Merge IMMER berichten. Die veröffentlichte
+Cloudflare-Version wird nach dem Deploy im Browser geprüft.
 
 ## 🔄 Arbeitsablauf: Bugfix
 

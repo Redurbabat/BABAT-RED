@@ -56,7 +56,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
 
   return (
     <div className="wow-view" style={{ maxWidth: 920, margin: "0 auto" }}>
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Knowledge · Graph-Pflege</p>
@@ -77,7 +77,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
       {/* ===== Wartungs-Agent ===== */}
       <div className="wow-card" style={{ marginBottom: 16, padding: "14px 16px" }} data-e2e="pflege-agent">
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-          <h3 style={{ margin: 0 }}>🤖 Graph-Pflege-Vorschläge</h3>
+          <h2 style={{ margin: 0 }}>🤖 Graph-Pflege-Vorschläge</h2>
           <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={() => neuScan()} data-e2e="pflege-scan">🔄 Neu prüfen</button>
         </div>
         <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginBottom: 10 }}>
@@ -126,7 +126,7 @@ function Karte({ titel, anzahl, children }: { titel: string; anzahl: number; chi
   const [auf, setAuf] = useState(false);
   return (
     <div className="wow-card" style={{ padding: "12px 14px" }} data-e2e="frage-karte">
-      <button onClick={() => setAuf((v) => !v)} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 0 }}>
+      <button onClick={() => setAuf((v) => !v)} aria-expanded={auf} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 0 }}>
         {titel}
         <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted-c)" }} data-e2e="frage-zahl">{anzahl} {auf ? "▲" : "▼"}</span>
       </button>
@@ -177,7 +177,7 @@ function FrageTag({ titel, eintraege, idsMitTag, onGraph }: { titel: string; ein
         eintraege.map((e) => (
           <div key={e.tag} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, lineHeight: 1.7 }}>
             <b>#{e.tag}</b> <span style={{ color: "var(--muted-c)" }}>{e.info}</span>
-            <button className="wow-chip" style={{ marginLeft: "auto", padding: "2px 8px", fontSize: 11 }} onClick={() => onGraph(idsMitTag(e.tag), `#${e.tag}`)}>🕸</button>
+            <button className="wow-chip" style={{ marginLeft: "auto", padding: "2px 8px", fontSize: 11 }} onClick={() => onGraph(idsMitTag(e.tag), `#${e.tag}`)} aria-label="Graph anzeigen" title="Graph anzeigen">🕸</button>
           </div>
         ))
       )}

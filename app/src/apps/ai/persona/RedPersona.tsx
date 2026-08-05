@@ -9,7 +9,7 @@ import { lesePersona, setzePersona, wendePersonaLook } from "./services/PersonaS
  * (Look) + Start-Bereich. Aus RED Max übernommen, in unseren Look gebracht.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#e0404d";
 
 export function RedPersona({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

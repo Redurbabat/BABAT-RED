@@ -1,7 +1,10 @@
+import type { CSSProperties } from "react";
+import { Clock3, Focus } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import { dayHourSlots } from "../../services/KalenderGridService";
 import { longestFreeSlot } from "../../services/FreeTimeService";
 import { EventChip } from "../EventChip";
+import { iso } from "../../../../../utils/date";
 
 interface DayViewProps {
   db: DB;
@@ -13,48 +16,34 @@ interface DayViewProps {
 
 export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayViewProps) {
   const { ganztags, stunden } = dayHourSlots(dateIso, events);
-  const freieZeit = longestFreeSlot(events, dateIso);
-
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
+  const free = longestFreeSlot(events, dateIso);
+  const now = new Date();
+  const isToday = dateIso === iso(now);
+  const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
 
   return (
-    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
-      {freieZeit && (
-        <div style={{ padding: "6px 8px", fontSize: 12, opacity: 0.7, borderBottom: "1px solid #e5e4e7" }}>
-          🟢 Längste freie Zeit: {freieZeit.from} – {freieZeit.to}
-        </div>
-      )}
+    <div className="calendar-day-view">
+      <header className="calendar-day-summary">
+        <div><Focus size={16} /><span>Größtes Fokusfenster</span><strong>{free ? `${free.from}–${free.to}` : "Vollständig belegt"}</strong></div>
+        <div><Clock3 size={16} /><span>Geplante Termine</span><strong>{ganztags.length + stunden.reduce((sum, slot) => sum + slot.events.length, 0)}</strong></div>
+      </header>
+
       {ganztags.length > 0 && (
-        <div style={{ padding: 8, borderBottom: "1px solid #e5e4e7", background: "var(--panel-2)" }}>
-          <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>Ganztägig</div>
-          {ganztags.map((e) => (
-            <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
-          ))}
-        </div>
+        <section className="calendar-all-day">
+          <span>Ganztägig</span>
+          <div>{ganztags.map((event) => <EventChip key={`${event.id}-${event.date}`} event={event} color={categoryColor(event.catId)} onClick={() => onEventClick(event)} />)}</div>
+        </section>
       )}
-      <div style={{ maxHeight: 640, overflowY: "auto" }}>
+
+      <div className="calendar-day-timeline">
         {stunden.map((slot) => (
-          <div
-            key={slot.hour}
-            onClick={() => onHourClick(slot.hour)}
-            style={{
-              display: "flex",
-              gap: 8,
-              minHeight: 44,
-              padding: "4px 8px",
-              borderBottom: "1px solid #e5e4e7",
-              cursor: "pointer",
-            }}
-          >
-            <div style={{ width: 44, flexShrink: 0, fontSize: 12, opacity: 0.6, paddingTop: 4 }}>
-              {String(slot.hour).padStart(2, "0")}:00
-            </div>
-            <div style={{ flex: 1 }}>
-              {slot.events.map((e) => (
-                <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
-              ))}
+          <div key={slot.hour} className={`calendar-hour-slot${isToday && slot.hour === now.getHours() ? " is-current" : ""}`}>
+            <button onClick={() => onHourClick(slot.hour)} aria-label={`Termin um ${slot.hour} Uhr erstellen`}>{String(slot.hour).padStart(2, "0")}:00</button>
+            <div className="calendar-hour-events">
+              {isToday && slot.hour === now.getHours() && (
+                <span className="calendar-now-line" style={{ "--minute": (now.getMinutes() / 60) * 100 } as CSSProperties}><i /><em>Jetzt</em></span>
+              )}
+              {slot.events.map((event) => <EventChip key={`${event.id}-${event.date}`} event={event} color={categoryColor(event.catId)} onClick={() => onEventClick(event)} />)}
             </div>
           </div>
         ))}

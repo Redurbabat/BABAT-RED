@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
-import { LINIEN, metroAktivitaet } from "./services/MetroService";
+import { LINIEN, metroAktivitaet, umsteigeStationen } from "./services/MetroService";
+import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 
 /* ============================================================
  * Ⓜ RED Metro — deine Apps als U-Bahn-Netz.
@@ -27,7 +28,7 @@ export function RedMetro({ onNavigate }: {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let raf = 0;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = adaptiveCanvasDprForBrowser(2);
 
     const groesse = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -155,6 +156,21 @@ export function RedMetro({ onNavigate }: {
           );
         })}
       </div>
+      {/* 🔀 Umsteige-Knoten (Denkfabrik): Stationen auf mehreren Linien — schneller Sprung. */}
+      {(() => {
+        const um = umsteigeStationen();
+        return um.length ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", margin: "0 0 10px" }} data-e2e="metro-umsteige">
+            <span style={{ fontSize: 11, opacity: 0.55 }}>🔀 Umsteigen:</span>
+            {um.map((s) => (
+              <button key={s.tab} className="wow-chip" onClick={() => onNavigate(s.tab)}
+                style={{ fontSize: 11.5 }} title={`${s.label} liegt auf ${s.linien} Linien`}>
+                {s.label} <span style={{ opacity: 0.6 }}>·{s.linien}</span>
+              </button>
+            ))}
+          </div>
+        ) : null;
+      })()}
       <div className="wow-card" style={{ padding: 6, position: "relative" }}>
         <canvas ref={canvasRef} onClick={klick} onMouseMove={bewegung} onMouseLeave={() => setTooltip(null)}
           role="img" aria-label="RED-Metro-Liniennetz. Stationen sind darunter als Tastatur-Buttons erreichbar."

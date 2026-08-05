@@ -6,6 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseLexis, lexisBonusXp } from "../lexis/services/LexisService";
 import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { regexEscape } from "../../../utils/text";
+import { baueQuizOptionen, bewerteAntwort } from "./sprachlaborHelfer";
 
 /* ============================================================
  * 🎧 RED Sprachlabor — Hörquiz + Satz-Trainer über deine LEXIS-Wörter.
@@ -14,14 +15,10 @@ import { regexEscape } from "../../../utils/text";
  * (sprachbewusstes TTS — Kurmancî nicht mit deutscher Stimme vorlesen).
  * ============================================================ */
 
-const AKZENT = "#2dd4bf";
+const AKZENT = "#8fa5ae";
+/** Warmes Gold für den „Fast richtig"-Hinweis (Gold-Graphit-Palette). */
+const FAST = "#e0404d";
 type Modus = "hoeren" | "satz";
-
-function mische<T>(a: T[]): T[] {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) { const j = (i * 13 + 5) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; }
-  return b;
-}
 
 export function RedSprachlabor({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -72,8 +69,7 @@ function Hoerquiz({ woerter, sprache, showToast }: { woerter: LexisWort[]; sprac
   const [n, setN] = useState(0);
   const runde = useMemo(() => {
     const ziel = woerter[Math.abs(n * 17 + 3) % woerter.length];
-    const falsche = mische(woerter.filter((w) => w.uebers !== ziel.uebers)).slice(0, 3).map((w) => w.uebers);
-    const optionen = mische([ziel.uebers, ...falsche]);
+    const optionen = baueQuizOptionen(ziel, woerter);
     return { ziel, optionen };
   }, [woerter, n]);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
@@ -115,18 +111,24 @@ function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: 
   const [n, setN] = useState(0);
   const [eingabe, setEingabe] = useState("");
   const [geprueft, setGeprueft] = useState(false);
+  const [fastHinweis, setFastHinweis] = useState(false);
 
   if (mitSatz.length === 0) {
     return <div className="wow-card" style={{ padding: 18, opacity: 0.75 }}>Keine Beispielsätze vorhanden. Ergänze in RED Lexis Beispielsätze, um hier Lücken zu üben.</div>;
   }
   const wort = mitSatz[n % mitSatz.length];
   const luecke = wort.bsp.replace(new RegExp(regexEscape(wort.wort), "i"), "_____");
-  const korrekt = eingabe.trim().toLowerCase() === wort.wort.toLowerCase();
+  const korrekt = bewerteAntwort(eingabe, wort.wort) === "richtig";
 
   const pruefen = () => {
+    const urteil = bewerteAntwort(eingabe, wort.wort);
+    if (urteil === "richtig") { setGeprueft(true); update(lexisBonusXp(2)); showToast("Richtig 🎉"); return; }
+    // Knapp daneben: ein sanfter Hinweis + ein weiterer Versuch, statt gleich als „falsch" zu werten.
+    if (urteil === "fast" && !fastHinweis) { setFastHinweis(true); showToast("Fast! Achte auf die Schreibweise ✍️"); return; }
     setGeprueft(true);
-    if (eingabe.trim().toLowerCase() === wort.wort.toLowerCase()) { update(lexisBonusXp(2)); showToast("Richtig 🎉"); }
   };
+
+  const weiter = () => { setGeprueft(false); setFastHinweis(false); setEingabe(""); setN(n + 1); };
 
   return (
     <div className="wow-card" style={{ padding: 18 }}>
@@ -135,13 +137,22 @@ function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: 
       <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} aria-label="Lücken-Eingabe"
         placeholder="Das fehlende Wort…" style={{ width: "100%", fontSize: 15, padding: "10px 12px" }} />
       {!geprueft ? (
-        <button className="wow-btn" style={{ fontWeight: 600, marginTop: 10 }} onClick={pruefen} disabled={!eingabe.trim()}>Prüfen</button>
+        <>
+          {fastHinweis && (
+            <div role="status" style={{ marginTop: 10, color: FAST, fontWeight: 600, fontSize: 13.5 }}>
+              Fast richtig — prüfe Schreibweise & Akzente und versuch es nochmal.
+            </div>
+          )}
+          <button className="wow-btn" style={{ fontWeight: 600, marginTop: 10 }} onClick={pruefen} disabled={!eingabe.trim()}>
+            {fastHinweis ? "Nochmal prüfen" : "Prüfen"}
+          </button>
+        </>
       ) : (
         <div style={{ marginTop: 10 }}>
           <div style={{ color: korrekt ? "#4ade80" : "#f87171", fontWeight: 600 }}>
             {korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${wort.wort}`}
           </div>
-          <button className="wow-btn" style={{ marginTop: 8, fontWeight: 600 }} onClick={() => { setGeprueft(false); setEingabe(""); setN(n + 1); }}>Weiter →</button>
+          <button className="wow-btn" style={{ marginTop: 8, fontWeight: 600 }} onClick={weiter}>Weiter →</button>
         </div>
       )}
     </div>

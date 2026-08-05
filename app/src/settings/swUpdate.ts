@@ -6,7 +6,10 @@
 
 let bannerGezeigt = false;
 
-function zeigeBanner(): void {
+function zeigeBanner(
+  reg: ServiceWorkerRegistration,
+  updateWorker: ServiceWorker | null = reg.waiting,
+): void {
   if (bannerGezeigt || document.getElementById("red-sw-update")) return;
   bannerGezeigt = true;
   const bar = document.createElement("div");
@@ -18,7 +21,18 @@ function zeigeBanner(): void {
   laden.type = "button";
   laden.className = "red-sw-laden";
   laden.textContent = "Jetzt neu laden";
-  laden.addEventListener("click", () => location.reload());
+  laden.addEventListener("click", () => {
+    const worker = reg.waiting ?? updateWorker;
+    if (!worker) return;
+    laden.disabled = true;
+    laden.textContent = "Wird geladen …";
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      () => location.reload(),
+      { once: true },
+    );
+    worker.postMessage({ type: "SKIP_WAITING" });
+  });
   const spaeter = document.createElement("button");
   spaeter.type = "button";
   spaeter.className = "red-sw-x";
@@ -31,13 +45,18 @@ function zeigeBanner(): void {
 
 export function ueberwacheSwUpdate(reg: ServiceWorkerRegistration): void {
   // War beim Öffnen des Tabs schon ein neuer Worker installiert? → sofort melden.
-  if (reg.waiting && navigator.serviceWorker.controller) zeigeBanner();
+  if (reg.waiting && reg.active) zeigeBanner(reg);
   reg.addEventListener("updatefound", () => {
+    // A controller can belong to another scope (for example the root worker).
+    // Only an active worker in this registration proves this is an update.
+    const warUpdate = Boolean(reg.active);
     const neu = reg.installing;
     if (!neu) return;
     neu.addEventListener("statechange", () => {
       // „installed" + es gab schon einen Controller = echtes Update (kein Erstbesuch).
-      if (neu.state === "installed" && navigator.serviceWorker.controller) zeigeBanner();
+      if (neu.state === "installed" && warUpdate) {
+        zeigeBanner(reg, neu);
+      }
     });
   });
 }

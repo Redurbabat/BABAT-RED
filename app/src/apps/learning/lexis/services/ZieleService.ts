@@ -6,14 +6,19 @@
 
 import type { DB, LexisZiel } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { iso } from "../../../../utils/date";
 import { lex, leseLexis, lexisStats } from "./LexisService";
 
 const TAGE_JE_TYP: Record<LexisZiel["typ"], number> = { woche: 7, monat: 30, jahr: 365 };
 
-const isoHeute = () => new Date().toISOString().slice(0, 10);
+/* Welle L3: LOKALE Tagesgrenze (zentrales iso) — zielFortschritt parst die
+ * Deadline als lokales T23:59:59, UTC-Stempel verschoben Start/Ende um 1 Tag. */
+const isoHeute = () => iso(new Date());
 
 function zielDatumFuer(typ: LexisZiel["typ"]): string {
-  return new Date(Date.now() + TAGE_JE_TYP[typ] * 86400000).toISOString().slice(0, 10);
+  const d = new Date();
+  d.setDate(d.getDate() + TAGE_JE_TYP[typ]);
+  return iso(d);
 }
 
 /** Neues Ziel anlegen — snapshotet den aktuellen Lernstand als Startpunkt. */

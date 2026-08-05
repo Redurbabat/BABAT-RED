@@ -58,6 +58,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <input
           placeholder="Person"
+          aria-label="Person"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -65,14 +66,15 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
           type="number"
           step="0.01"
           placeholder="Betrag CHF"
+          aria-label="Betrag"
           value={betrag}
           onChange={(e) => setBetrag(e.target.value)}
         />
-        <select value={typ} onChange={(e) => setTyp(e.target.value as "ich" | "mir")}>
+        <select value={typ} onChange={(e) => setTyp(e.target.value as "ich" | "mir")} aria-label="Schuldrichtung">
           <option value="ich">Ich schulde</option>
           <option value="mir">Mir geschuldet</option>
         </select>
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
       {offen.length === 0 && bezahlt.length === 0 && (
         <div style={{ color: "var(--muted-c)", fontSize: 13 }}>📭 Keine Einträge.</div>
@@ -90,13 +92,13 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
             </span>
           </div>
           <button onClick={() => handleBezahlt(x.id)} title="Als bezahlt markieren">✓ bezahlt</button>
-          <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
+          <button onClick={() => handleDelete(x.id)} title="Endgültig löschen" aria-label="Endgültig löschen">✕</button>
         </div>
       ))}
 
       {bezahlt.length > 0 && (
         <div style={{ marginTop: 10 }}>
-          <button onClick={() => setZeigeBezahlt(!zeigeBezahlt)} style={{ fontSize: 12, color: "var(--muted-c)" }}>
+          <button onClick={() => setZeigeBezahlt(!zeigeBezahlt)} aria-expanded={zeigeBezahlt} style={{ fontSize: 12, color: "var(--muted-c)" }}>
             {zeigeBezahlt ? "▾" : "▸"} {bezahlt.length} bezahlt
           </button>
           {zeigeBezahlt && bezahlt.map((x) => (
@@ -109,7 +111,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
                 <span>{formatCHF(x.betrag)}</span>
                 {x.bezahltAm && <span style={{ fontSize: 11, marginLeft: 6 }}>· bezahlt am {fmtDate(x.bezahltAm)}</span>}
               </div>
-              <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
+              <button onClick={() => handleDelete(x.id)} title="Endgültig löschen" aria-label="Endgültig löschen">✕</button>
             </div>
           ))}
         </div>

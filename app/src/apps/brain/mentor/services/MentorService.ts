@@ -2,6 +2,8 @@ import type { DB } from "../../../../database/schema";
 import { leseRedOs, alleTags } from "../../wissen/services/WissenService";
 import { findeWissensluecken } from "../../luecken/services/MissingKnowledgeService";
 import { baueKnowledgeDna } from "../../dna/services/KnowledgeDnaService";
+import { findeWidersprueche } from "../../widerspruch/services/ContradictionService";
+import { findeChancen } from "../../chancen/services/OpportunityService";
 
 /* ============================================================
  * 🧑‍🏫 AI Mentor (Vision #18) — RED stellt dir Fragen statt Antworten. Sokratisch:
@@ -10,7 +12,7 @@ import { baueKnowledgeDna } from "../../dna/services/KnowledgeDnaService";
  * kein Server. Privat: nur nicht-private Bereiche.
  * ============================================================ */
 
-export type MentorArt = "vertiefen" | "luecke" | "verbinden" | "ziel" | "reflexion";
+export type MentorArt = "vertiefen" | "luecke" | "verbinden" | "ziel" | "reflexion" | "widerspruch" | "chance";
 
 export interface MentorFrage {
   art: MentorArt;
@@ -19,7 +21,7 @@ export interface MentorFrage {
   tab?: string;
 }
 
-const ICON: Record<MentorArt, string> = { vertiefen: "🔍", luecke: "🕳", verbinden: "🔗", ziel: "🎯", reflexion: "🪞" };
+const ICON: Record<MentorArt, string> = { vertiefen: "🔍", luecke: "🕳", verbinden: "🔗", ziel: "🎯", reflexion: "🪞", widerspruch: "⚖️", chance: "💡" };
 export function mentorIcon(a: MentorArt): string { return ICON[a]; }
 
 export function baueMentorFragen(db: DB, heute: Date = new Date(), limit = 12): MentorFrage[] {
@@ -53,6 +55,16 @@ export function baueMentorFragen(db: DB, heute: Date = new Date(), limit = 12): 
   // 4) Ziele hinterfragen
   for (const z of (db.ziele || []).filter((z) => !z.done).slice(0, 2)) {
     out.push({ art: "ziel", frage: `Was ist der EINE nächste Schritt für „${z.txt}" — und was hält dich davon ab?`, anlass: "offenes Ziel", tab: "ziele" });
+  }
+
+  // 4a) Innere Widersprüche zum Nachdenken (aus dem Contradiction Finder)
+  for (const w of findeWidersprueche(db, 3).slice(0, 1)) {
+    out.push({ art: "widerspruch", frage: `Zu „#${w.thema}" hast du dich mal zustimmend, mal ablehnend geäußert — was gilt für dich heute?`, anlass: "innerer Widerspruch", tab: "widerspruch" });
+  }
+
+  // 4b) Ungenutzte Chancen aktivieren (aus der Opportunity Engine)
+  for (const c of findeChancen(db, 4).filter((x) => x.typ === "projekt-combo").slice(0, 1)) {
+    out.push({ art: "chance", frage: `${c.titel} — was Neues entstünde, wenn du beides verbindest?`, anlass: "ungenutzte Chance", tab: "chancen" });
   }
 
   // 5) Offene Fragen aus Notizen zurückspiegeln

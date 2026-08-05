@@ -3,23 +3,25 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
 import {
+  CLOUD_SYNC_KONFLIKT_EVENT,
   type CloudSession,
   type CloudBackupRow,
+  bewerteCloudStand,
   loadSession,
   clearSession,
   cloudLogin,
   fetchBackup,
-  uploadBackup,
-  encryptDb,
+  uploadAktuelleDb,
   decryptBackup,
   neuerBackupSchluessel,
   restoreDb,
   setCloudAuto,
-  angewendetMs,
+  istCloudSyncKonflikt,
   markiereAngewendet,
+  meldeCloudSyncKonflikt,
 } from "../services/CloudService";
 import { holeCloudSchluessel, loescheCloudSchluessel, setzeCloudSchluessel } from "../services/cloudSchluessel";
-import { sichereSnapshotJetzt } from "../../../../settings/autoBackup";
+import { sichereSnapshotMitRevisionJetzt } from "../../../../settings/autoBackup";
 
 const hint: React.CSSProperties = { fontSize: 12, color: "var(--muted-c)" };
 
@@ -42,6 +44,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
 
   const [busy, setBusy] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
+  const [konflikt, setKonflikt] = useState(false);
 
   const fehler = (e: unknown) => showToast(`❌ ${e instanceof Error ? e.message : String(e)}`);
 
@@ -55,12 +58,19 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
     return () => { weg = true; };
   }, [session]);
 
+  useEffect(() => {
+    const beiKonflikt = () => setKonflikt(true);
+    window.addEventListener(CLOUD_SYNC_KONFLIKT_EVENT, beiKonflikt);
+    return () => window.removeEventListener(CLOUD_SYNC_KONFLIKT_EVENT, beiKonflikt);
+  }, []);
+
   const anmelden = async () => {
     if (!email.trim() || !pass) { showToast("Bitte E-Mail und Passwort eingeben."); return; }
     setBusy(true);
     try {
       const s = await cloudLogin(email.trim(), pass);
       setSession(s);
+      setKonflikt(false);
       setPass("");
       showToast("✅ Angemeldet.");
     } catch (e) { fehler(e); } finally { setBusy(false); }
@@ -70,36 +80,74 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
     clearSession();
     loescheCloudSchluessel();
     setSession(null); setCloudRow(null); setCloudGeprueft(false);
-    setKey(null); setSalt(null); setBackupPw(""); pwRef.current = "";
+    setKey(null); setSalt(null); setBackupPw(""); setKonflikt(false); pwRef.current = "";
   };
 
   const entsperren = async () => {
     if (backupPw.length < 6) { showToast("Backup-Passwort: mindestens 6 Zeichen."); return; }
     setBusy(true);
     try {
-      if (cloudRow) {
-        const r = await decryptBackup(cloudRow.payload, backupPw);
+      if (!session) return;
+
+      // Die Zeile aus dem initialen useEffect kann inzwischen veraltet sein.
+      // Passwort, Konfliktprüfung und Restore beziehen sich deshalb immer auf
+      // einen unmittelbar hier erneut gelesenen Cloud-Stand.
+      const frischeRow = await fetchBackup(session);
+      setCloudRow(frischeRow);
+      setCloudGeprueft(true);
+
+      if (frischeRow) {
+        const eingegebenesPasswort = backupPw;
+        const r = await decryptBackup(frischeRow.payload, eingegebenesPasswort);
         setKey(r.key); setSalt(r.saltB64);
-        setzeCloudSchluessel(r.key, r.saltB64, backupPw);
-        pwRef.current = backupPw;
+        pwRef.current = eingegebenesPasswort;
         setBackupPw("");
-        // ☁️➡️📱 Geräte-Abgleich: ist der Cloud-Stand NEUER als der zuletzt auf
-        // diesem Gerät angewendete, automatisch laden — vorher Sicherheits-
-        // Schnappschuss (reversibel), dann neu laden. So hast du überall dieselben
-        // Daten, ohne je etwas unwiederbringlich zu überschreiben.
-        const cloudMs = Date.parse(cloudRow.updated_at);
-        if (Number.isFinite(cloudMs) && cloudMs > angewendetMs()) {
+
+        const bewertung = await bewerteCloudStand(
+          frischeRow,
+          dbStore.getSnapshot(),
+          session.user_id,
+        );
+        if (bewertung === "konflikt") {
+          setKonflikt(true);
+          meldeCloudSyncKonflikt();
+          showToast("⚠️ Cloud-Basis ist unbekannt oder beide Seiten wurden geändert. Bitte bewusst „Jetzt sichern“ oder „Aus Cloud laden“ wählen.");
+          return;
+        }
+
+        if (bewertung === "cloud-voraus") {
           showToast("☁️ Neuerer Cloud-Stand gefunden — wird geladen (Sicherheits-Schnappschuss angelegt)…");
-          await sichereSnapshotJetzt(`vor-cloud-${new Date().toISOString().slice(0, 16)}`);
-          markiereAngewendet(cloudRow.updated_at);
-          restoreDb(r.dbJson);
+          const sicherung = await sichereSnapshotMitRevisionJetzt(
+            `vor-cloud-${new Date().toISOString()}-${crypto.randomUUID()}`,
+          );
+          if (!sicherung.ok) {
+            showToast("❌ Cloud-Restore abgebrochen: Der lokale Sicherheits-Snapshot ist fehlgeschlagen.");
+            return;
+          }
+          const wiederhergestellt = restoreDb(r.dbJson, sicherung.revision);
+          if (!wiederhergestellt) {
+            showToast("⚠️ Cloud-Restore abgebrochen: Lokale Daten wurden während der Bestätigung geändert.");
+            return;
+          }
+          await markiereAngewendet(
+            frischeRow.updated_at,
+            frischeRow.payload,
+            wiederhergestellt,
+            session.user_id,
+          );
           setTimeout(() => window.location.reload(), 1200); // Toast kurz sichtbar lassen
           return;
         }
+
+        // Erst nach Konfliktprüfung global freigeben: andernfalls könnte der
+        // Auto-Sync den divergenten lokalen Stand über die Cloud schreiben.
+        setKonflikt(false);
+        setzeCloudSchluessel(r.key, r.saltB64, eingegebenesPasswort);
         showToast("🔓 Backup entsperrt — dein Gerät ist auf dem neuesten Stand.");
       } else {
         const r = await neuerBackupSchluessel(backupPw);
         setKey(r.key); setSalt(r.saltB64);
+        setKonflikt(false);
         setzeCloudSchluessel(r.key, r.saltB64, backupPw);
         pwRef.current = backupPw;
         setBackupPw("");
@@ -112,12 +160,26 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
     if (!session || !key || !salt) return;
     if (!leise) setBusy(true);
     try {
-      const payload = await encryptDb(dbStore.getSnapshot(), key, salt);
-      const updated_at = await uploadBackup(session, payload); // markiert intern „hier angewendet"
-      setLastSync(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+      const { payload, updated_at } = await uploadAktuelleDb(
+        session,
+        key,
+        salt,
+        dbStore.getSnapshot,
+        { konfliktUeberschreiben: konflikt },
+      );
+      setKonflikt(false);
+      setzeCloudSchluessel(key, salt, pwRef.current);
+      setLastSync(new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }));
       setCloudRow({ payload, updated_at });
       if (!leise) showToast("☁️ Verschlüsselt in die Cloud gesichert.");
-    } catch (e) { if (!leise) fehler(e); } finally { if (!leise) setBusy(false); }
+    } catch (e) {
+      if (istCloudSyncKonflikt(e)) {
+        setKonflikt(true);
+        loescheCloudSchluessel();
+        meldeCloudSyncKonflikt();
+      }
+      if (!leise) fehler(e);
+    } finally { if (!leise) setBusy(false); }
   };
 
   const herunterladen = async () => {
@@ -129,25 +191,32 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
       // Salt kann sich geändert haben (anderes Gerät) → mit gemerktem Passwort neu ableiten
       const r = await decryptBackup(row.payload, pwRef.current);
       if (!window.confirm("Lokale Daten durch das Cloud-Backup ersetzen? (Die Seite lädt danach neu.)")) return;
-      await sichereSnapshotJetzt(`vor-cloud-${new Date().toISOString().slice(0, 16)}`);
-      markiereAngewendet(row.updated_at);
-      restoreDb(r.dbJson);
+      const sicherung = await sichereSnapshotMitRevisionJetzt(
+        `vor-cloud-${new Date().toISOString()}-${crypto.randomUUID()}`,
+      );
+      if (!sicherung.ok) {
+        showToast("❌ Cloud-Restore abgebrochen: Der lokale Sicherheits-Snapshot ist fehlgeschlagen.");
+        return;
+      }
+      const wiederhergestellt = restoreDb(r.dbJson, sicherung.revision);
+      if (!wiederhergestellt) {
+        showToast("⚠️ Cloud-Restore abgebrochen: Lokale Daten wurden während der Bestätigung geändert.");
+        return;
+      }
+      await markiereAngewendet(
+        row.updated_at,
+        row.payload,
+        wiederhergestellt,
+        session.user_id,
+      );
       window.location.reload();
     } catch (e) { fehler(e); } finally { setBusy(false); }
   };
 
-  // Auto-Sync: bei Datenänderung verschlüsselt hochladen (3 s gebündelt)
+  // Der app-weite Auto-Sync läuft genau einmal über `starteCloudAutoSync()`
+  // in main.tsx. Diese Ansicht zeigt/ändert nur die Konfiguration; eine zweite
+  // Subscription würde Doppeluploads und Rennen erzeugen.
   const auto = !!db.settings.cloud?.auto;
-  useEffect(() => {
-    if (!session || !key || !salt || !auto) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsub = dbStore.subscribe(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { void hochladen(true); }, 3000);
-    });
-    return () => { clearTimeout(timer); unsub(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, key, salt, auto]);
 
   return (
     <section className="panel" style={{ marginBottom: 16 }}>
@@ -160,8 +229,8 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
             auf diesem Gerät verschlüsselt — die Cloud sieht nur Datensalat.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <input type="email" placeholder="E-Mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input type="password" placeholder="Passwort" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && anmelden()} />
+            <input type="email" placeholder="E-Mail" aria-label="E-Mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="password" placeholder="Passwort" aria-label="Passwort" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && anmelden()} />
             <button onClick={anmelden} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
               {busy ? "⏳ …" : "Anmelden"}
             </button>
@@ -180,13 +249,13 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
                 {!cloudGeprueft
                   ? "Prüfe Cloud …"
                   : cloudRow
-                    ? <>Cloud-Backup gefunden (Stand: {new Date(cloudRow.updated_at).toLocaleString("de-DE")}). Gib dein <b>Backup-Passwort</b> ein.</>
+                    ? <>Cloud-Backup gefunden (Stand: {new Date(cloudRow.updated_at).toLocaleString("de-CH")}). Gib dein <b>Backup-Passwort</b> ein.</>
                     : <>Noch kein Cloud-Backup. Lege jetzt ein <b>Backup-Passwort</b> fest. ⚠️ Ohne dieses Passwort ist das Backup <b>unlesbar</b> — es kann nicht zurückgesetzt werden.</>}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 <input
                   type="password"
-                  placeholder="Backup-Passwort"
+                  placeholder="Backup-Passwort" aria-label="Backup-Passwort"
                   autoComplete="off"
                   spellCheck={false}
                   value={backupPw}
@@ -200,6 +269,22 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
             </>
           ) : (
             <>
+              {konflikt && (
+                <div
+                  role="alert"
+                  style={{
+                    marginBottom: 10,
+                    padding: 10,
+                    border: "1px solid var(--warn, #c9902f)",
+                    borderRadius: 10,
+                    fontSize: 12,
+                  }}
+                >
+                  ⚠️ Dieses Gerät und die Cloud enthalten neue Änderungen. Der
+                  Auto-Sync bleibt pausiert, bis du bewusst „Jetzt sichern“ oder
+                  „Aus Cloud laden“ wählst.
+                </div>
+              )}
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
                 <button onClick={() => hochladen()} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
                   ⬆️ Jetzt sichern
@@ -217,7 +302,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
               </div>
               <div style={hint}>
                 {lastSync ? `Zuletzt gesichert: ${lastSync} Uhr · ` : ""}
-                {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-DE")}` : "Noch nichts hochgeladen."}
+                {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-CH")}` : "Noch nichts hochgeladen."}
               </div>
             </>
           )}

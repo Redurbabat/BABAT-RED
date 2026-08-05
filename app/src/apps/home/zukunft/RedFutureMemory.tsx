@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { findeZukunftsnachrichten, type Zukunftsnachricht } from "./services/FutureMemoryService";
 
-const AKZENT = "#c084fc";
+const AKZENT = "#e0404d";
 
 function Karte({ z, faellig, onOpen }: { z: Zukunftsnachricht; faellig: boolean; onOpen: () => void }) {
   const label = faellig

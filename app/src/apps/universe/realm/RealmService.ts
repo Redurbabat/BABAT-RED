@@ -11,6 +11,7 @@ import { leseRedOs, ros } from "../../brain/wissen/services/WissenService";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { tagesMissionen } from "../../home/missionen/MissionService";
 import type { Mission } from "../../home/missionen/MissionService";
+import { computeHome } from "../../home/home/services/HomeService";
 
 
 export type RealmInhalt = { titel: string; sub?: string; tab: TabId };
@@ -279,6 +280,64 @@ export function baueRealm(db: DB): RealmWelt {
   };
 }
 
+/* ---------- 🗨 Sprechblasen der Bewohner (500er #236) ----------
+ * Liefert je Agent-Id einen kurzen „Aushang" — nächste Prüfung, offenes Ziel,
+ * gelernte Wörter usw. Alles DETERMINISTISCH aus vorhandenen Ableitungen
+ * (computeHome + die eine DB), NICHTS neu berechnet. Nur nicht-private Bereiche:
+ * Tresor/Tagebuch/Intima tauchen hier nie auf (computeHome liest sie ohnehin
+ * nicht, redOs.notizen enthält keine privaten Einträge). Jede Zeile entsteht
+ * nur, wenn echte Daten dahinterstehen — sonst schweigt der Bewohner. */
+export function baueSprechblasen(db: DB): Record<string, string> {
+  const kurz = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+  const home = computeHome(db);
+  const r = leseRedOs(db);
+  const out: Record<string, string> = {};
+
+  // 👑 CEO (RED Plaza): die eine wichtigste Sache heute
+  const top = home.pruefungen[0]
+    ? `Prüfung „${kurz(home.pruefungen[0].titel, 12)}" in ${home.pruefungen[0].inTagen} T`
+    : home.hausaufgaben[0]
+      ? kurz(home.hausaufgaben[0].titel, 18)
+      : home.offeneTodos
+        ? `${home.offeneTodos} offene Aufgabe${home.offeneTodos === 1 ? "" : "n"}`
+        : "";
+  if (top) out.ceo = `👑 Heute: ${top}`;
+
+  // 🏫 VOLT (Campus): Prüfungs-Aushang → Hausaufgabe → Kartenarchiv
+  const p = home.pruefungen[0];
+  const ha = home.hausaufgaben[0];
+  if (p) out.teacher = `📌 Prüfung „${kurz(p.titel, 14)}" in ${p.inTagen} T`;
+  else if (ha) out.teacher = `📚 ${kurz(ha.titel, 16)}${ha.ueberfaellig ? " ⚠️" : ""}`;
+  else if ((db.flashcards || []).length) out.teacher = `🃏 ${(db.flashcards || []).length} Karten im Archiv`;
+
+  // 🏗 ATLAS (Baustelle): offenes Ziel + Baufortschritt
+  const ziel = (db.ziele || []).find((z) => !z.done);
+  if (ziel) out.cto = `🚧 ${kurz(ziel.txt, 16)} · ${ziel.pct}%`;
+
+  // 🦁 RED Lexis (Universität): gelernte Wörter der aktiven Sprache
+  const lx = r.lexis;
+  const woerter = lx ? lx.sprachen?.[lx.aktiv]?.woerter ?? [] : [];
+  if (woerter.length) {
+    const gelernt = woerter.filter((w) => w.srsWdh !== undefined).length;
+    out.reber = `📖 ${gelernt}/${woerter.length} Wörter gelernt`;
+  }
+
+  // 🧠 ECHO (Bibliothek): Anzahl Notizen im Regal
+  const notizen = r.notizen.filter((n) => !n.vorlage);
+  if (notizen.length) out.echo = `📚 ${notizen.length} Notizen im Regal`;
+
+  // 💰 MINT (RED Bank): Monats-Bilanz (steht so auch am Bank-Gebäude)
+  if ((db.finanzen?.eintraege || []).length) {
+    const b = home.monat.bilanz;
+    out.finance = `🏦 Monat ${b >= 0 ? "+" : ""}${Math.round(b)}`;
+  }
+
+  // 💓 PULSE (Fitnessstudio): heutige Gewohnheiten
+  if (home.habitsTotal) out.qa = `💪 ${home.habitsDone}/${home.habitsTotal} heute erledigt`;
+
+  return out;
+}
+
 /* ---------- Persistenter Realm-Zustand (nur Avatar/Skin/besucht) ---------- */
 
 export type RealmZustand = NonNullable<NonNullable<DB["redOs"]>["realm"]>;
@@ -317,4 +376,15 @@ export function markiereBesucht(gebaeudeId: string) {
     const z = realmRef(db);
     if (!z.besucht.includes(gebaeudeId)) z.besucht = [...z.besucht, gebaeudeId].slice(-100);
   };
+}
+
+/** 🧭 Erkundungs-Fortschritt: wie viele der AKTUELL existierenden Gebäude der
+ * Avatar schon besucht hat. Verwaiste Besuch-IDs (Gebäude, die es nicht mehr
+ * gibt) zählen nicht mit — rein abgeleitet. */
+export function realmFortschritt(db: DB): { besucht: number; gesamt: number; prozent: number } {
+  const gebaeude = baueRealm(db).gebaeude;
+  const ids = new Set(gebaeude.map((g) => g.id));
+  const besucht = leseRealmZustand(db).besucht.filter((id) => ids.has(id)).length;
+  const gesamt = gebaeude.length;
+  return { besucht, gesamt, prozent: gesamt ? Math.round((besucht / gesamt) * 100) : 0 };
 }

@@ -20,8 +20,23 @@ import {
   weekStats,
 } from "../services/GewohnheitenService";
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { SammlungAnsicht } from "../../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../../datenbank/services/collections";
+import { GewohnheitenTabelle } from "./GewohnheitenTabelle";
 
 const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+type GwhAnsicht = "karten" | "statistik" | "datenbank";
+const GWH_ANSICHT_KEY = "redOs.gewohnheitenAnsicht";
+
+function ladeGwhAnsicht(): GwhAnsicht {
+  try {
+    const gespeichert = localStorage.getItem(GWH_ANSICHT_KEY);
+    if (gespeichert === "statistik" || gespeichert === "datenbank") return gespeichert;
+  } catch {
+    // Lokaler Speicher kann im privaten Browsermodus gesperrt sein.
+  }
+  return "karten";
+}
 
 interface GewohnheitenViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -32,6 +47,17 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const [name, setName] = useState("");
   const [ico, setIco] = useState("");
   const [tage, setTage] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]); // 500er #352
+  const [ansicht, setAnsicht] = useState<GwhAnsicht>(ladeGwhAnsicht);
+  const gwhSammlung = findeSammlung("gewohnheiten");
+
+  function waehleAnsicht(naechsteAnsicht: GwhAnsicht) {
+    setAnsicht(naechsteAnsicht);
+    try {
+      localStorage.setItem(GWH_ANSICHT_KEY, naechsteAnsicht);
+    } catch {
+      // Die Ansicht funktioniert auch ohne persistente Browser-Einstellungen.
+    }
+  }
 
   // Altdaten-Schutz: fehlt checks, mit leerem Array anzeigen (Mutationen laufen
   // ohnehin per id über den Service, der die echte DB heilt).
@@ -97,8 +123,8 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
           </strong>
           <span>{pct}%</span>
         </div>
-        <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
-          <div style={{ background: "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
+        <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Gewohnheiten-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
+          <div style={{ background: "#e0404d", width: `${pct}%`, height: 8, borderRadius: 99 }} />
         </div>
         {pct === 100 && gwh.length > 0 && (
           <div style={{ textAlign: "center", fontSize: 20, marginTop: 8 }}>🎉 Alle erledigt! Super gemacht!</div>
@@ -115,7 +141,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                   <div
                     style={{
                       width: 20,
-                      background: d.pct >= 100 ? "#22c55e" : d.pct >= 50 ? "#962fbf" : "#e5e4e7",
+                      background: d.pct >= 100 ? "#22c55e" : d.pct >= 50 ? "#e0404d" : "#e5e4e7",
                       borderRadius: "4px 4px 0 0",
                       height: Math.max(3, d.pct * 0.4),
                     }}
@@ -151,15 +177,16 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
       )}
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Neue Gewohnheit</h3>
+        <h2 style={{ marginTop: 0 }}>Neue Gewohnheit</h2>
         <div style={{ display: "flex", gap: 8 }}>
           <input
             placeholder="z.B. Sport, Wasser trinken"
+            aria-label="Gewohnheit"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
-          <input placeholder="🏃" maxLength={4} value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 60 }} />
+          <input placeholder="🏃" aria-label="Emoji" maxLength={4} value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 60 }} />
           <button onClick={handleAdd}>＋ Hinzufügen</button>
         </div>
         {/* 500er #352: aktive Wochentage — alle an = tägliche Gewohnheit */}
@@ -178,6 +205,17 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
 
       {gwh.length === 0 && <p>Noch keine Gewohnheiten. Starte mit einer kleinen Gewohnheit.</p>}
 
+      {gwh.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 2, flexWrap: "wrap" }} role="group" aria-label="Gewohnheiten-Ansicht wählen">
+          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => waehleAnsicht("karten")} title="Karten zum täglichen Abhaken">🗂 Karten</button>
+          <button className={`wow-chip${ansicht === "statistik" ? " active" : ""}`} aria-pressed={ansicht === "statistik"} onClick={() => waehleAnsicht("statistik")} title="Streaks und 30-Tage-Quote">▤ Statistik</button>
+          <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => waehleAnsicht("datenbank")} title="Sortierbare RED-Datenbankansicht">▦ Datenbank</button>
+        </div>
+      )}
+
+      {ansicht === "statistik" && <GewohnheitenTabelle gwh={gwh} heute={today} />}
+      {ansicht === "datenbank" && gwhSammlung && <SammlungAnsicht sammlung={gwhSammlung} showToast={showToast} />}
+      {ansicht === "karten" && (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
         {[...gwh]
           .sort((a, b) => {
@@ -231,7 +269,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {istGeskippt(g, today) && (
                   <div style={{ fontSize: 10, opacity: 0.75 }} data-e2e="skip-label">
                     übersprungen ({g.skips?.find((s) => s.datum === today)?.grund})
-                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen"
+                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen" title="Skip zurücknehmen"
                       onClick={(e) => { e.stopPropagation(); update(entferneSkip(g.id, today)); }}>↩</button>
                   </div>
                 )}
@@ -243,11 +281,11 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {lastCheck && <div style={{ fontSize: 9 }}>📅 {fmtDate(lastCheck)}</div>}
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}>
                   {/* 500er #370: Reihenfolge (stabile Sortierung — wirkt innerhalb offen/erledigt) */}
-                  <button aria-label="Nach vorn" data-e2e="gwh-hoch"
+                  <button aria-label="Nach vorn" title="Nach vorn" data-e2e="gwh-hoch"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, -1)); }}>↑</button>
-                  <button aria-label="Nach hinten"
+                  <button aria-label="Nach hinten" title="Nach hinten"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, 1)); }}>↓</button>
-                  <button
+                  <button aria-label="Umbenennen" title="Umbenennen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRename(g.id, g.name);
@@ -255,7 +293,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                   >
                     ✏️
                   </button>
-                  <button
+                  <button aria-label="Löschen" title="Löschen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDelete(g.id);
@@ -268,6 +306,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
             );
           })}
       </div>
+      )}
     </div>
   );
 }

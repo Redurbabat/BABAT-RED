@@ -12,7 +12,7 @@ import { baueVerbunden } from "./data/kette";
  * abgeleiteter Ideen-/Projektvorschlag geschmiedet (rein lokal, deterministisch).
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#e0404d";
 
 const FORGE: { wenn: (v: number) => boolean; text: string; ziel: TabId }[] = [
   { wenn: (v) => v >= 20, text: "Du hast viele Notizen — schmiede daraus ein Projekt: bündle verwandte Notizen zu einem Thema und leite eine Lernkarten-Reihe ab.", ziel: "knowledge" },

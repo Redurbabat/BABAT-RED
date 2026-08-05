@@ -3,7 +3,7 @@ import { lexisNiveauLeiter } from "../services/LexisService";
 import type { LexisNiveau } from "../../../../database/schema";
 
 const NIVEAU_FARBE: Record<LexisNiveau, string> = {
-  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#c084fc",
+  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#8f2d38",
 };
 
 // Motivations-Schwelle: 70 % der Wörter des Vorgänger-Niveaus gelernt. Das ist
@@ -50,7 +50,9 @@ export function LexisLernpfad({ sprache, onNiveauWaehlen }: LexisLernpfadProps) 
             >
               <span style={{ width: 30, fontWeight: 700, fontSize: 13, color: farbe }}>{stufe.niveau}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ background: "rgba(148,163,184,0.15)", borderRadius: 6, overflow: "hidden", height: 12 }}>
+                <div role="progressbar" aria-valuenow={stufe.prozent} aria-valuemin={0} aria-valuemax={100}
+                  aria-label={leer ? `${stufe.niveau}: noch keine Wörter` : `${stufe.niveau}: ${stufe.gelernt} von ${stufe.anzahl} gelernt (${stufe.prozent} %)`}
+                  style={{ background: "rgba(148,163,184,0.15)", borderRadius: 6, overflow: "hidden", height: 12 }}>
                   <div style={{
                     width: `${stufe.anzahl > 0 ? Math.max(4, stufe.prozent) : 0}%`,
                     height: "100%", background: farbe, transition: "width .3s",

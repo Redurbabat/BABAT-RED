@@ -30,6 +30,18 @@ describe("verifiziere (Privat-Leak-Wächter)", () => {
     expect(verifiziere("ziel", { ziel: "ab" }).ok).toBe(false);
     expect(verifiziere("ziel", { ziel: "Lexis verbessern" }).ok).toBe(true);
   });
+
+  it("blocks Anthropic/Claude key format (sk-ant-…)", () => {
+    expect(verifiziere("text", { text: "apiUrl: sk-ant-api03-AbCdEf12-34GhIjK" }).ok).toBe(false);
+    expect(verifiziere("text", { text: "sk-ant-api03-abcdefghijklmnop" }).ok).toBe(false);
+    // kein False-Positive auf harmlose sk-ant-artige Wörter gibt es nicht; „risk-…" darf durch:
+    expect(verifiziere("text", { text: "risk-management-system" }).ok).toBe(true);
+  });
+
+  it("scans the ziel field for leaks too (guard gilt IMMER)", () => {
+    expect(verifiziere("ziel", { ziel: "Passwort: geheim123 speichern" }).ok).toBe(false);
+    expect(verifiziere("ziel", { ziel: "sk-ant-api03-leakmichnicht123" }).ok).toBe(false);
+  });
 });
 
 describe("berechneTier (watch → queue → auto)", () => {

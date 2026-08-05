@@ -145,6 +145,7 @@ function CorsAndLocalhostGuide() {
     <div className="mt-8 p-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="w-full flex items-center justify-between text-lg font-bold text-slate-900 dark:text-slate-100"
       >
         <span>📖 CORS & Localhost — Leitfaden</span>
@@ -156,7 +157,7 @@ function CorsAndLocalhostGuide() {
           <section>
             <h3 className="font-bold text-base mb-2">🔒 Das CORS-Problem</h3>
             <p className="mb-2">
-              Wenn BABAT RED auf <strong>Vercel</strong> (HTTPS) läuft und du versuchst,
+              Wenn BABAT RED auf <strong>Cloudflare Pages</strong> (HTTPS) läuft und du versuchst,
               einen Sidecar auf <strong>localhost</strong> (HTTP) zu erreichen, blockiert
               der Browser das wegen CORS (Cross-Origin Resource Sharing). Das ist eine
               Sicherheitsmassnahme des Browsers.

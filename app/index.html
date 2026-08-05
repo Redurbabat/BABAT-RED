@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#0b0b12" />
+    <meta name="description" content="BABAT RED OS — dein persönliches, lokal-first Betriebssystem für Kalender, Lernen, Finanzen, Wissen und mehr. Ende-zu-Ende-verschlüsselt, offline nutzbar." />
+    <meta name="theme-color" content="#080909" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="/react/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RED OS" />
@@ -12,18 +16,38 @@
     <title>BABAT RED OS</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Der Inhalt in #root ist die Fassung für Leser ohne ausgeführtes
+         JavaScript (Suchmaschinen, Vorschau- und KI-Lesedienste). createRoot()
+         ersetzt ihn beim Start der App restlos — er ist also nur sichtbar,
+         solange die Oberfläche noch nicht steht. Bewusst NICHT im noscript-Block:
+         der wird von vielen Lesediensten verworfen (gemessen). Hier stehen
+         absichtlich keine rohen HTML-Tags im Kommentar — einfache Extraktoren
+         verschlucken sonst den nachfolgenden Inhalt.
+         Bewusst nur allgemeine Beschreibung — persönliche Daten liegen
+         ausschließlich lokal im Browser und nie auf dem Server. -->
+    <div id="root">
+      <div style="padding:24px 20px;max-width:70ch;margin:0 auto;font-family:system-ui,sans-serif;color:#ece9e1;background:#080909;line-height:1.6;">
+        <h1 style="font-size:24px;margin:0 0 8px;">BABAT RED OS</h1>
+        <p style="margin:0 0 16px;color:#b9b4a9;">Ein persönliches, lokal-first Betriebssystem für den Alltag — alles in einer App statt in zehn.</p>
+        <h2 style="font-size:17px;margin:20px 0 6px;">Was drinsteckt</h2>
+        <ul style="margin:0;padding-left:20px;">
+          <li>Kalender, Aufgaben und Tagesplanung</li>
+          <li>Schule &amp; Lernen: Karteikarten, Noten, Prüfungsvorbereitung, Elektrotechnik</li>
+          <li>Wissen &amp; Notizen mit Verlinkung und Wissens-Graph</li>
+          <li>Projekte, Baustelle, Haushalt und Routinen</li>
+          <li>Finanzen: Budget, Sparziele, Investitionen, Trading-Journal</li>
+          <li>Gesundheit &amp; Fitness: Training, Ernährungsplan, Schlaf und Werte</li>
+          <li>Dokumente, Universum-Ansichten und KI-Werkzeuge</li>
+        </ul>
+        <h2 style="font-size:17px;margin:20px 0 6px;">Datenschutz</h2>
+        <p style="margin:0 0 16px;">Alle persönlichen Daten bleiben auf dem Gerät (lokaler Browser-Speicher). Der Passwort-Tresor ist Ende-zu-Ende-verschlüsselt; ein Cloud-Abgleich ist optional und standardmäßig aus. Die Seite selbst überträgt keine Inhalte.</p>
+        <h2 style="font-size:17px;margin:20px 0 6px;">Demo ausprobieren</h2>
+        <p style="margin:0 0 16px;">Unter <a href="/demo" style="color:#e0a0a4;">/demo</a> startet die App mit erfundenen Beispieldaten — alle Bereiche gefüllt und bedienbar, ohne echte Inhalte. Die Demo speichert getrennt und lässt vorhandene Daten unberührt.</p>
+      </div>
+    </div>
+    <noscript style="display:block;padding:0 20px 24px;max-width:70ch;margin:0 auto;font-family:system-ui,sans-serif;color:#b9b4a9;background:#080909;">
+      Für die Bedienoberfläche wird JavaScript benötigt — bitte im Browser aktivieren.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- 📊 Vercel Speed Insights — gleiche Domain, Script kommt von Vercel
-         unter /_vercel/…; lokal lädt es schlicht nicht (defer + 404 = harmlos). -->
-    <script>
-      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    </script>
-    <script>
-      const speedInsights = document.createElement("script");
-      speedInsights.defer = true;
-      speedInsights.src = "/_vercel/speed-insights/script.js";
-      document.head.appendChild(speedInsights);
-    </script>
   </body>
 </html>

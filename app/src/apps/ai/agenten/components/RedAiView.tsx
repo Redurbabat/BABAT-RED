@@ -1,23 +1,34 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { Bot } from "lucide-react";
 import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
 import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
 import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
-import { baueSystemPrompt, chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { KiOfflineHinweis } from "./KiOfflineHinweis";
+import { BatchKartenGenerator } from "./BatchKartenGenerator";
+import { WissensQaPanel } from "../../wissensqa/WissensQaPanel";
+import { hybridKontext, quellenText } from "../../wissensqa/HybridQaService";
+import { WochenReport } from "./WochenReport";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
 import { ladeHerunter } from "../../../../utils/portabel";
 import { uebernimmAufgabe } from "../services/AutomationService";
+import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
 import { intentAktion } from "../../kernel/intent/IntentRouter";
 import { contextBudget } from "../../kernel/context/ContextBudgetService";
 import { manifestFuer } from "../../kernel/agents/CapabilityManifest";
 import { capabilityHealth, statusLabel } from "../../kernel/health/HealthState";
 import type { TabId } from "../../../../app/redOsSpaces";
+import { werkzeugeFuerAgent } from "../../toolcall/services/ToolAgentBridge";
+import { laufeWerkzeugSchleife } from "../../toolcall/services/ToolCallRunner";
+import { fuehreToolAktionAus, type ToolAktion } from "../../toolcall/services/ToolExecutor";
+import { istToolcallAktiv, setzeToolcallAktiv } from "../../toolcall/services/ToolCallSettings";
+import "./RedAiView.css";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
 interface SpeechRec {
@@ -26,6 +37,24 @@ interface SpeechRec {
   onend: () => void; onerror: () => void; start: () => void; stop: () => void;
 }
 type SpeechCtor = new () => SpeechRec;
+
+/* Aufgaben aus einer KI-Antwort ziehen: Aufzählungs-/Nummern-/Checkbox-Zeilen
+ * (- , * , •, 1. , - [ ]) → saubere To-Do-Texte. Rein deterministisch, max. 12. */
+export function extrahiereAufgaben(text: string): string[] {
+  const out: string[] = [];
+  for (const zeile of text.split(/\r?\n/)) {
+    const m = zeile.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/);
+    if (!m) continue;
+    const t = m[1]
+      .replace(/^\[[ xX]?\]\s*/, "") // Checkbox-Marker
+      .replace(/[*_`#]/g, "") // Markdown-Betonung
+      .replace(/\s+/g, " ")
+      .trim();
+    if (t.length >= 3 && t.length <= 160) out.push(t);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
 
 const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
@@ -57,17 +86,19 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
   const aufgaben = offeneAufgaben(r.notizen).slice(0, 6);
 
   return (
-    <div className="wow-view">
-      <AuroraBackground accent="#fb7185" />
+    <div className="wow-view red-ai-view">
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">AI · RED Council</p>
-          <h1>🤖 RED AI</h1>
+          <h1><Bot size={34} aria-hidden="true" /> RED AI</h1>
           <p>
             Dein Agenten-Team. Jeder Agent hat Rolle, Ziele und Regeln (definiert in <code>/brain/agents</code>) und kennt dein Gedächtnis.
           </p>
         </div>
       </section>
+
+      {/* 🔎 500er #386: Frag dein Wissen — Q&A geerdet auf die eigenen Notizen, mit Quellen-Chips. */}
+      <WissensQaPanel showToast={showToast} onNavigate={onNavigate} />
 
       {/* Agenten-Raster — gruppiert (Apple/Notion-Prinzip): Kern immer offen,
           Fachgruppen zeigen 2–3, Rest hinter „Weitere…". Skaliert auf 50+. */}
@@ -89,6 +120,10 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
                   key={a.id}
                   className="glass"
                   onClick={() => setAgentId(a.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAgentId(a.id); } }}
+                  aria-label={`Agent ${a.name} öffnen`}
                   style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
                 >
                   <div style={{ fontSize: 22 }}>{a.emoji}</div>
@@ -134,6 +169,12 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
             <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Aufgaben in Notizen schreibst du als <code>- [ ] Text</code>.</div>
           )}
         </div>
+
+        {/* 🎴 500er #391: Batch-Karten-Generator (Notiz → Karten-Vorschläge) */}
+        <BatchKartenGenerator showToast={showToast} />
+
+        {/* 📊 500er #398: Wochen-KI-Report (opt-in) */}
+        <WochenReport showToast={showToast} />
 
         {/* Gedächtnis */}
         <Gedaechtnis showToast={showToast} />
@@ -186,14 +227,14 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
       {m.langzeit.length ? m.langzeit.map((f) => (
         <div key={f.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "4px 0", fontSize: 12.5 }}>
           <span style={{ flex: 1 }}>{f.text}</span>
-          <button onClick={() => update(delFakt(f.id))} style={{ fontSize: 11, padding: "2px 7px" }} aria-label="Fakt löschen">✕</button>
+          <button onClick={() => update(delFakt(f.id))} style={{ fontSize: 11, padding: "2px 7px" }} aria-label="Fakt löschen" title="Fakt löschen">✕</button>
         </div>
       )) : (
         <div style={{ fontSize: 13, color: "var(--muted-c)", marginBottom: 8 }}>Dauerhafte Wahrheiten, die jeder Agent kennt (z.B. „Zahltag am 25.").</div>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <input placeholder="Neuen Fakt merken…" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
-        <button onClick={() => { if (neu.trim()) { update(addFakt(neu)); setNeu(""); } }}>＋</button>
+        <input placeholder="Neuen Fakt merken…" aria-label="Neuen Fakt merken" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
+        <button onClick={() => { if (neu.trim()) { update(addFakt(neu)); setNeu(""); } }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
       {m.mittelfristig[0] && (
         <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, borderTop: "1px solid var(--border-c)", paddingTop: 8 }}>
@@ -402,7 +443,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
 
       <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, lineHeight: 1.5 }}>
         {provider === "ollama" ? (
-          <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen.
+          <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS={window.location.origin}</code> setzen.
           <b> (B) Bridge (empfohlen)</b> — den Mini-Server in <code>local-ai-bridge/</code> starten (<code>npm install &amp;&amp; npm start</code>),
           Server-Adresse auf <code>http://localhost:8787</code> zeigen und das Bridge-Secret eintragen. Anleitung: <code>local-ai-bridge/README.md</code>.</>
         ) : provider === "anthropic" ? (
@@ -426,9 +467,36 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const [bild, setBild] = useState<string | null>(null); // data:-URL des angehängten Fotos
   const [hoert, setHoert] = useState(false); // Spracheingabe aktiv
   const [sendeFehler, setSendeFehler] = useState<string | null>(null); // 500er #393
+  const [uebernommen, setUebernommen] = useState<Set<string>>(new Set()); // 500er #390: als Notiz übernommene Antworten
+  const [offline, setOffline] = useState(false); // 500er #380: letzte Antwort kam aus dem Vorlagen-Modus
+  // 🔗 RAG: relevante Wissens-Notizen als Kontext in den Chat einspeisen (Standard AN).
+  // Nur redOs.notizen (Tagebuch/Tresor/Intima sind eigene Speicher → nie enthalten).
+  const [wissenKontext, setWissenKontext] = useState<boolean>(() => {
+    try { return localStorage.getItem("redAi.wissenKontext") !== "0"; } catch { return true; }
+  });
+  const [letzteQuellen, setLetzteQuellen] = useState<string[]>([]); // Titel der zuletzt als Kontext genutzten Notizen
+  const wissenKontextUmschalten = () => setWissenKontext((v) => {
+    const n = !v;
+    try { localStorage.setItem("redAi.wissenKontext", n ? "1" : "0"); } catch { /* Speicher voll */ }
+    return n;
+  });
+  // 🛠 Function-Calling: RED darf Aktionen VORSCHLAGEN (Notiz/Termin/To-Do/Ausgabe).
+  // Ausgeführt wird nichts automatisch — jede Aktion braucht eine Bestätigung. Standard AUS.
+  const handeln = istToolcallAktiv(db);
+  const agentWerkzeuge = werkzeugeFuerAgent(agent.id);
+  const handelnUmschalten = () => update(setzeToolcallAktiv(!handeln));
+  // Offene Aktions-Vorschläge bleiben bis zur ausdrücklichen Bestätigung unverändert.
+  const [toolVorschlaege, setToolVorschlaege] = useState<ToolAktion[]>([]);
+  const toolUebernehmen = (v: ToolAktion) => {
+    const ergebnis = fuehreToolAktionAus(v);
+    if (ergebnis.ok) setToolVorschlaege((prev) => prev.filter((x) => x !== v));
+    showToast(ergebnis.ok ? `✓ ${v.label}` : `⛔ Blockiert: ${ergebnis.gruende[0] || "abgelehnt"}`);
+  };
+  const toolVerwerfen = (v: ToolAktion) => setToolVorschlaege((prev) => prev.filter((x) => x !== v));
   const endeRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const erkennungRef = useRef<SpeechRec | null>(null);
+  const abbruchRef = useRef<AbortController | null>(null); // 500er #392: laufenden Stream stoppen
 
   const chat = leseRedOs(db).chats.find((c) => c.agentId === agent.id);
   const nachrichten = chat?.nachrichten || [];
@@ -504,6 +572,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     const anzeige = text || (gesendetesBild ? "📷 Bild zur Analyse" : "");
     setFrage(""); setBild(null); setSendeFehler(null);
     setLaedt(true);
+    // ⏹ 500er #392: eigener AbortController je Anfrage — der Stopp-Knopf bricht ihn ab.
+    const controller = new AbortController();
+    abbruchRef.current = controller;
+    let letzterStream = ""; // zuletzt gestreamter Text (für „Teilantwort behalten" beim Stopp)
     update((d: DB) => {
       const r = ros(d);
       let c = r.chats.find((x) => x.agentId === agent.id);
@@ -512,7 +584,54 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     });
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
-      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher), gesendetesBild ? [gesendetesBild] : undefined);
+      // 🔗 RAG: passende Notizen (BM25 + Graph-Nachbarn) als Zusatz-Kontext erden — nur bei Textfrage & aktiviert.
+      let zusatz = "";
+      if (wissenKontext && text) {
+        const quellen = hybridKontext(dbStore.getSnapshot(), text, 4);
+        setLetzteQuellen(quellen.map((q) => q.notiz.titel));
+        zusatz = quellen.length ? quellenText(quellen) : "";
+      } else {
+        setLetzteQuellen([]);
+      }
+      if (handeln && agentWerkzeuge.length > 0 && text && !gesendetesBild) {
+        // Der Maschinenraum-Kern begrenzt Werkzeuge je Agent, validiert Argumente
+        // und gibt schreibende Aktionen ausschließlich als Bestätigungsvorschlag zurück.
+        const snap = dbStore.getSnapshot();
+        const systemKontext = `${baueSystemPrompt(agent, snap, text)}${zusatz ? `\n\n--- RELEVANTES WISSEN ---\n${zusatz}` : ""}`;
+        const ergebnis = await laufeWerkzeugSchleife(
+          snap,
+          text,
+          controller.signal,
+          undefined,
+          agentWerkzeuge,
+          systemKontext,
+        );
+        if (ergebnis.fehler) {
+          // ⏹ Stopp im Werkzeug-Modus: der Runner fängt den AbortError intern ab und gibt ihn
+          // nur als fehler-Text zurück — hier wieder als echten Abbruch werfen, damit unten
+          // der ⏹-Pfad greift (statt Fehler-Banner mit Retry; 500er #392).
+          if (controller.signal.aborted) throw new DOMException("Abgebrochen", "AbortError");
+          throw new Error(ergebnis.fehler);
+        }
+        setOffline(false);
+        const leseText = ergebnis.leseErgebnisse
+          .map((eintrag) => `${eintrag.name}:\n${eintrag.ergebnis}`)
+          .join("\n\n");
+        const antwortText = [ergebnis.text, leseText].filter(Boolean).join("\n\n")
+          || (ergebnis.aktionen.length
+            ? `Ich schlage ${ergebnis.aktionen.length} Aktion${ergebnis.aktionen.length === 1 ? "" : "en"} vor — bitte unten bestätigen.`
+            : "Dazu habe ich keine passende Aktion gefunden.");
+        if (ergebnis.aktionen.length) setToolVorschlaege((prev) => [...prev, ...ergebnis.aktionen]);
+        update((d: DB) => {
+          const r = ros(d);
+          let c = r.chats.find((x) => x.agentId === agent.id);
+          if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
+          c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwortText, zeit: new Date().toISOString() }];
+          merkeEreignis(`Werkzeug-Chat mit ${agent.name}: ${text.slice(0, 60)}`, "agenten")(d);
+        });
+      } else {
+      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal, zusatz);
+      setOffline(!echteKi); // 500er #380: einheitlicher Hinweis, wenn im Vorlagen-Modus geantwortet wurde
       update((d: DB) => {
         const r = ros(d);
         // Guard: „Leeren" kann den Chat während des await entfernt haben
@@ -521,13 +640,32 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
         merkeEreignis(`Chat mit ${agent.name}${echteKi ? "" : " (Vorlagen-Modus)"}: ${text.slice(0, 60)}`, "agenten")(d);
       });
+      }
     } catch (e) {
+      // ⏹ 500er #392: bewusster Nutzer-Abbruch — kein Fehler. Bereits gestreamten Teil behalten,
+      // sonst die Frage zurücklegen, damit man neu senden kann.
+      if (istAbbruch(e)) {
+        const teil = letzterStream.trim();
+        if (teil) {
+          update((d: DB) => {
+            const r = ros(d);
+            let c = r.chats.find((x) => x.agentId === agent.id);
+            if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
+            c.nachrichten = [...c.nachrichten, { rolle: "agent", text: teil + "\n\n_⏹ Antwort gestoppt._", zeit: new Date().toISOString() }];
+          });
+        } else {
+          setFrage(text); setBild(gesendetesBild);
+        }
+        showToast("⏹ Antwort gestoppt.");
+        return;
+      }
       // ❌→🔁 500er #393: Fehler sichtbar machen + 1-Klick-Retry (Frage bleibt erhalten)
       console.error("KI-Antwort fehlgeschlagen", e);
       setFrage(text);
       setBild(gesendetesBild);
       setSendeFehler(e instanceof Error ? e.message : String(e));
     } finally {
+      abbruchRef.current = null;
       setLaedt(false);
       setLaufend("");
     }
@@ -563,7 +701,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   return (
     <div style={{ maxWidth: 760, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <button onClick={onZurueck} aria-label="Zurück">←</button>
+        <button onClick={onZurueck} aria-label="Zurück" title="Zurück">←</button>
         <div style={{ fontSize: 22 }}>{agent.emoji}</div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 650 }}>{agent.name}</div>
@@ -598,14 +736,19 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         {nachrichten.length > 0 && <button onClick={leeren} disabled={laedt} style={{ fontSize: 12 }}>🧹 Leeren</button>}
       </div>
 
-      {/* 500er #388: transparente System-Prompt-Vorschau — was geht mit jeder Frage raus? */}
+      {/* 500er #388/#376: transparente Vorschau — GENAU das geht mit jeder Frage an die KI. */}
       <details style={{ marginBottom: 10, fontSize: 12 }} data-e2e="prompt-vorschau"
         onToggle={(e) => setPromptOffen((e.target as HTMLDetailsElement).open)}>
-        <summary style={{ cursor: "pointer", opacity: 0.7 }}>👁 Was weiß {agent.name} über dich? (System-Prompt)</summary>
+        <summary style={{ cursor: "pointer", opacity: 0.7 }}>➜ Das geht an die KI: Kontext &amp; Gedächtnis von {agent.name} anzeigen</summary>
         {promptOffen && (
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflowY: "auto", background: "var(--panel-2)", borderRadius: 8, padding: 10, marginTop: 6 }}>
-            {baueSystemPrompt(agent, db)}
-          </pre>
+          <>
+            <div style={{ fontSize: 11, color: "var(--muted-c)", margin: "6px 0 0", lineHeight: 1.5 }}>
+              Diesen Kontext schickt RED mit jeder Frage mit. Tresor, Tagebuch und Intima sind nie enthalten.
+            </div>
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflowY: "auto", background: "var(--panel-2)", borderRadius: 8, padding: 10, marginTop: 6 }}>
+              {baueSystemPrompt(agent, db)}
+            </pre>
+          </>
         )}
       </details>
 
@@ -629,21 +772,50 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             >
               {n.rolle === "agent" ? <Markdown text={n.text} /> : n.text}
             </div>
-            {/* 500er #377: Antwort kopieren / als Notiz sichern */}
-            {n.rolle === "agent" && (
-              <div style={{ display: "flex", gap: 4, marginTop: 3 }}>
+            {/* 500er #377: Antwort kopieren / als Notiz sichern · #390: Entwurf-Status */}
+            {n.rolle === "agent" && (() => {
+              const key = n.zeit || `i${i}`;
+              const gesichert = uebernommen.has(key);
+              return (
+              <div style={{ display: "flex", gap: 6, marginTop: 3, alignItems: "center", flexWrap: "wrap" }}>
+                {/* 500er #390: KI-Ausgabe bleibt „Entwurf", bis sie aktiv als Notiz übernommen wird. */}
+                <span data-e2e="entwurf-badge"
+                  title={gesichert ? "Als Notiz übernommen" : "Noch nicht übernommen — mit 🧠→ als Notiz sichern"}
+                  style={{ fontSize: 10.5, padding: "1px 8px", borderRadius: 999, whiteSpace: "nowrap",
+                    border: `1px solid ${gesichert ? "rgba(224,64,77,0.5)" : "var(--border-c)"}`,
+                    background: gesichert ? "rgba(224,64,77,0.12)" : "transparent",
+                    color: gesichert ? "#e0404d" : "var(--muted-c)" }}>
+                  {gesichert ? "✓ übernommen" : "✎ Entwurf – noch nicht übernommen"}
+                </span>
                 <button aria-label="Antwort kopieren" data-e2e="antwort-kopieren" title="Antwort kopieren"
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => { void navigator.clipboard?.writeText(n.text).then(() => showToast("📋 Kopiert.")); }}>📋</button>
-                <button aria-label="Als Notiz speichern" data-e2e="antwort-notiz" title="Als Notiz ins Brain"
+                <button aria-label="Als Notiz übernehmen" data-e2e="antwort-notiz" title="Als Notiz ins Brain übernehmen"
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => {
                     const titel = `${agent.name}: ${(n.text.split("\n")[0] || "Antwort").replace(/[#*`]/g, "").slice(0, 40)}`;
-                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki`).mutator);
-                    showToast("🧠 Als Notiz gespeichert (Inbox).");
+                    // Automatisch verschlagworten: #ki + Agenten-Tag → Antworten je Agent auffindbar.
+                    const agentTag = agent.name.toLowerCase().replace(/[^a-z0-9äöü]+/g, "-").replace(/^-|-$/g, "");
+                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki${agentTag ? ` #${agentTag}` : ""}`).mutator);
+                    setUebernommen((s) => new Set(s).add(key));
+                    showToast("🧠 Als Notiz übernommen (Inbox).");
                   }}>🧠→</button>
+                {/* ✅ Automatisch: Aufzählungs-/Schritt-Zeilen der Antwort → echte To-Dos in RED Fokus. */}
+                {(() => {
+                  const aufgaben = extrahiereAufgaben(n.text);
+                  if (!aufgaben.length) return null;
+                  return (
+                    <button aria-label={`${aufgaben.length} Aufgaben übernehmen`} title={`${aufgaben.length} Schritte als To-Dos in RED Fokus anlegen`}
+                      style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
+                      onClick={() => {
+                        update((d) => { for (const t of aufgaben) neuesTodo(t, "mittel")(d); });
+                        showToast(`✅ ${aufgaben.length} Aufgabe${aufgaben.length === 1 ? "" : "n"} in RED Fokus angelegt.`);
+                      }}>✅→ {aufgaben.length}</button>
+                  );
+                })()}
               </div>
-            )}
+              );
+            })()}
           </div>
         ))}
         {laedt && (
@@ -694,7 +866,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           🎤
         </button>
         <input
-          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`}
+          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`} aria-label="Nachricht an den Agenten"
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden()}
@@ -704,18 +876,74 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         <button onClick={() => senden()} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
           Senden
         </button>
+        {/* ⏹ 500er #392: prominenter Stopp-Knopf — bricht den laufenden Stream sofort ab. */}
+        {laedt && (
+          <button onClick={() => abbruchRef.current?.abort()} data-e2e="stopp"
+            title="Antwort stoppen" aria-label="Antwort stoppen"
+            style={{ background: "#b5675f", color: "#fff", fontWeight: 650, whiteSpace: "nowrap" }}>
+            ⏹ Stopp
+          </button>
+        )}
         {/* 🎫 500er #382: grobe Token-Schätzung (Ops-Formel: Zeichen/4) */}
         <span data-e2e="token-badge" title="Grobe Schätzung: (Verlauf + Frage) ÷ 4 Zeichen je Token — gleiche Formel wie RED Ops"
           style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center", whiteSpace: "nowrap" }}>
           ~{Math.ceil((nachrichten.reduce((s, n) => s + n.text.length, 0) + frage.length) / 4)} Tok
         </span>
       </div>
+      {/* 🔗 RAG-Umschalter: relevante Wissens-Notizen als Kontext einbeziehen (Standard AN). */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+        <button className={`wow-chip${wissenKontext ? " active" : ""}`} onClick={wissenKontextUmschalten}
+          aria-pressed={wissenKontext} data-e2e="wissen-kontext"
+          title="Passende Notizen aus deinem Wissen (BM25 + verbundene [[Notizen]]) als Kontext an die KI mitgeben. Nur nicht-private Notizen.">
+          🔗 Mein Wissen einbeziehen
+        </button>
+        {/* 🛠 Handeln-Umschalter: RED darf Aktionen VORSCHLAGEN (mit Bestätigung). */}
+        <button className={`wow-chip${handeln ? " active" : ""}`} onClick={handelnUmschalten}
+          aria-pressed={handeln} data-e2e="handeln"
+          title={`${agentWerkzeuge.length} für diesen Agenten erlaubte Werkzeuge. Schreibende Aktionen brauchen immer deine Bestätigung.`}>
+          🛠 RED Werkzeuge · {agentWerkzeuge.length}
+        </button>
+        {onNavigate && (
+          <button className="wow-chip" onClick={() => onNavigate("toolcall")} title="Werkzeug-Katalog, Sicherheit und Verlauf öffnen">
+            🎛 Katalog
+          </button>
+        )}
+        {wissenKontext && letzteQuellen.length > 0 && (
+          <span style={{ fontSize: 11, opacity: 0.6, display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }} role="status">
+            📎 {letzteQuellen.length} {letzteQuellen.length === 1 ? "Notiz" : "Notizen"} genutzt:
+            {letzteQuellen.map((titel) => (
+              <span key={titel} style={{ padding: "1px 6px", borderRadius: 6, background: "rgba(224,64,77,0.12)", border: "1px solid rgba(224,64,77,0.28)", whiteSpace: "nowrap" }}>{titel}</span>
+            ))}
+          </span>
+        )}
+      </div>
+      {/* 🛠 Aktions-Vorschläge (Function-Calling) — Ausführung NUR nach Bestätigung. */}
+      {toolVorschlaege.length > 0 && (
+        <div data-e2e="tool-vorschlaege" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+          {toolVorschlaege.map((v, index) => (
+            <div key={v.callId || `${v.toolId}:${index}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(224,64,77,0.4)", background: "rgba(224,64,77,0.08)", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 18 }} aria-hidden="true">🎛</span>
+              <span style={{ flex: 1, fontSize: 13, minWidth: 180 }}>
+                <b>{v.label}</b>
+                {v.detail && <small style={{ display: "block", marginTop: 3, opacity: 0.7 }}>{v.detail}</small>}
+                {v.fehler && <small style={{ display: "block", marginTop: 3, color: "#d98c7a" }}>⚠ {v.fehler}</small>}
+              </span>
+              <button className="wow-btn primary" data-e2e="tool-ok" disabled={!!v.fehler} onClick={() => toolUebernehmen(v)}>✓ Übernehmen</button>
+              <button className="wow-btn" onClick={() => toolVerwerfen(v)}>Verwerfen</button>
+            </div>
+          ))}
+        </div>
+      )}
       {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
       {sendeFehler && (
         <div data-e2e="sende-fehler" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(248,113,113,0.45)", background: "rgba(248,113,113,0.08)", fontSize: 12.5 }}>
           <span style={{ flex: 1 }}>❌ Antwort fehlgeschlagen: {sendeFehler.slice(0, 120)}</span>
           <button onClick={() => senden()} disabled={laedt} style={{ whiteSpace: "nowrap" }}>🔁 Nochmal senden</button>
         </div>
+      )}
+      {/* 🔌 500er #380: einheitlicher „KI nicht verbunden"-Hinweis + 1-Klick zurück zur KI-Einrichtung */}
+      {offline && !laedt && !sendeFehler && (
+        <KiOfflineHinweis aktion={onZurueck} label="← Zur KI-Einrichtung" kompakt />
       )}
       {/* 🐢 500er #385: Reber-Schnellchips — Lern-Nachfragen mit einem Tipp */}
       {agent.id === "reber" && nachrichten.length > 0 && !laedt && (
@@ -725,6 +953,21 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             ["🧒 Einfacher bitte", "Erkläre es einfacher, mit einem Alltagsbeispiel."],
             ["🔁 Noch ein Beispiel", "Gib mir bitte noch ein Beispiel dazu — mit kurdischem Satz und deutscher Übersetzung."],
             ["❓ Frag mich ab", "Stell mir jetzt 3 kurze Fragen, um zu prüfen, ob ich es verstanden habe."],
+          ].map(([label, text]) => (
+            <button key={label} className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => senden(text)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* 💬 Generische Nachfrage-Chips für alle übrigen Agenten (nach einer Antwort). */}
+      {agent.id !== "reber" && nachrichten.length > 0 && !laedt && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+          {[
+            ["🔎 Kürzer fassen", "Fasse deine letzte Antwort in maximal 3 Sätzen zusammen."],
+            ["➕ Mehr Details", "Geh bei deiner letzten Antwort mehr in die Tiefe und ergänze konkrete Details."],
+            ["💡 Beispiel", "Gib mir ein konkretes Beispiel aus dem Alltag zu deiner letzten Antwort."],
+            ["✅ In Schritte zerlegen", "Zerlege deine letzte Antwort in konkrete, umsetzbare Schritte."],
           ].map(([label, text]) => (
             <button key={label} className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => senden(text)}>
               {label}

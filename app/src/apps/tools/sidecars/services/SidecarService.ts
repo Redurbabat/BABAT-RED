@@ -136,6 +136,9 @@ export async function sidecarHealth(db: DB, id: string): Promise<boolean> {
   const cfg = sidecarConfig(db, id);
   const info = sidecarInfo(id);
   if (!cfg.url || !info) return false;
+  // Kill-Switch gilt auch für Health-Checks: kein Fetch, kein Token an einen
+  // ausgeschalteten Dienst (Konsistenz mit sidecarFetch).
+  if (cfg.enabled === false) return false;
   const start = Date.now();
   let ok = false;
   try {

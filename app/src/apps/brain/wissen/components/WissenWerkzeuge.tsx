@@ -14,7 +14,7 @@ export function WissenWerkzeuge({ notizen, update, showToast }: {
 
   return (
     <div style={{ marginTop: 8 }}>
-      <button onClick={() => setOffen(!offen)} style={{ fontSize: 12 }} aria-label="Werkzeuge">
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} style={{ fontSize: 12 }} aria-label="Werkzeuge">
         🧰 Werkzeuge {offen ? "▴" : "▾"}
         {/* 500er #224: Auto-MOC-Kandidaten als Badge sichtbar machen */}
         {kandidaten.length > 0 && (

@@ -6,10 +6,13 @@
    ============================================================ */
 
 :root {
-  --wow-accent: #7dd3fc;
-  --wow-accent-2: #a78bfa;
-  --wow-accent-3: #f0abfc;
-  --wow-warm: #f0a675;          /* Claude-warmer Akzent */
+  /* Gold-Graphit-Akzentsystem (RED Visual Standard): Gold primär,
+     Messing sekundär, Champagner tertiär — ersetzt das frühere
+     Sky-Blue/Violett/Fuchsia. */
+  --wow-accent: #e0404d;
+  --wow-accent-2: #8f2d38;
+  --wow-accent-3: #f2a7ab;
+  --wow-warm: #e86b62;          /* warmer Akzent */
   --wow-glass: rgba(255, 255, 255, 0.055);
   --wow-glass-strong: rgba(255, 255, 255, 0.09);
   --wow-stroke: rgba(255, 255, 255, 0.12);
@@ -28,8 +31,8 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(120% 120% at 15% 0%, rgba(30, 41, 82, 0.55), transparent 55%),
-    radial-gradient(120% 120% at 100% 100%, rgba(60, 25, 70, 0.5), transparent 55%),
+    radial-gradient(120% 120% at 15% 0%, rgba(150, 110, 52, 0.5), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, rgba(96, 70, 40, 0.5), transparent 55%),
     #05060a;
 }
 .wow-blob {
@@ -137,12 +140,12 @@
   color: var(--wow-accent);
 }
 .wow-hero h1 {
-  font-size: clamp(26px, 4vw, 40px);
+  font-size: 40px;
   line-height: 1.05;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 8px 0 6px;
-  background: linear-gradient(120deg, #fff, #cbd5f5 60%, var(--wow-accent));
+  background: linear-gradient(120deg, #fff, #f2a7ab 60%, var(--wow-accent));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -154,7 +157,7 @@
 .wow-stat .wow-card-inner { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .wow-stat-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wow-muted); }
 .wow-stat-value {
-  font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  font-size: 30px; font-weight: 800; letter-spacing: 0; line-height: 1.1;
   background: linear-gradient(120deg, #fff, var(--wow-card-accent, var(--wow-accent)));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -182,7 +185,7 @@
 .wow-ring { position: relative; display: grid; place-items: center; }
 .wow-ring svg { position: absolute; inset: 0; }
 .wow-ring-center { text-align: center; z-index: 1; }
-.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: -0.02em; }
+.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: 0; }
 .wow-ring-center small { font-size: 11px; color: var(--wow-muted); }
 
 /* ---------- iOS-Toggle ---------- */
@@ -255,7 +258,7 @@
   font-size: 40px;
 }
 .wow-profile-meta { flex: 1; min-width: 180px; }
-.wow-profile-meta h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 2px; }
+.wow-profile-meta h2 { font-size: 24px; font-weight: 800; letter-spacing: 0; margin: 0 0 2px; }
 .wow-profile-meta p { color: var(--wow-muted); margin: 0; }
 .wow-profile-stats { display: flex; gap: 22px; margin-top: 12px; }
 .wow-profile-stats div { text-align: center; }
@@ -305,7 +308,7 @@
 .wow-view > * { position: relative; z-index: 1; }
 .wow-view > .wow-aurora { z-index: -1; }
 .wow-view-head { margin-bottom: 20px; }
-.wow-view-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.wow-view-head h1 { font-size: 30px; font-weight: 800; letter-spacing: 0; margin: 0; }
 .wow-view-head p { color: var(--wow-muted); margin: 4px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -318,7 +321,7 @@
    ============================================================ */
 .wow-shell.red-os-shell {
   background:
-    radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--active-accent, #7dd3fc) 16%, transparent), transparent 46%),
+    radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--active-accent, #e0404d) 16%, transparent), transparent 46%),
     #05060a;
 }
 .wow-shell > .wow-aurora { z-index: 0; }
@@ -359,9 +362,9 @@
   border-bottom: 1px solid var(--wow-stroke);
 }
 .wow-shell .red-topbar strong {
-  background: linear-gradient(120deg, #fff, color-mix(in srgb, var(--active-accent, #7dd3fc) 80%, #fff));
+  background: linear-gradient(120deg, #fff, color-mix(in srgb, var(--active-accent, #e0404d) 80%, #fff));
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  font-weight: 800; letter-spacing: -0.01em;
+  font-weight: 800; letter-spacing: 0;
 }
 .wow-shell .red-command-search {
   background: rgba(255, 255, 255, 0.05);
@@ -378,8 +381,8 @@
 .wow-shell .red-section-item { border-radius: 11px; transition: background 0.15s ease, transform 0.12s ease; }
 .wow-shell .red-section-item:hover { transform: translateX(2px); background: rgba(255, 255, 255, 0.05); }
 .wow-shell .red-section-item.active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--active-accent, #7dd3fc) 22%, transparent), rgba(255, 255, 255, 0.04));
-  box-shadow: 0 6px 20px -12px var(--active-accent, #7dd3fc);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--active-accent, #e0404d) 22%, transparent), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 6px 20px -12px var(--active-accent, #e0404d);
 }
 .wow-shell .red-profile-button {
   border-radius: 14px; border: 1px solid var(--wow-stroke); background: rgba(255, 255, 255, 0.04);
@@ -441,15 +444,18 @@
 }
 .uni-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; color: var(--wow-accent); margin: 0; }
 .uni-head h1 {
-  font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 4px;
-  background: linear-gradient(120deg, #fff, #b9c6ff 55%, var(--wow-accent-3));
+  font-size: 40px; font-weight: 800; letter-spacing: 0; margin: 4px 0 4px;
+  background: linear-gradient(120deg, #fff, #e86b62 55%, var(--wow-accent-3));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .uni-sub { color: var(--wow-muted); margin: 0; font-size: 13px; }
 
+/* inset:0 + margin:auto zentriert den 1px-Ankerpunkt exakt in der Szene.
+ * (Ein früheres top:50% verschob den Mittelpunkt auf 75 % der Höhe — bei
+ * mehreren Umlaufbahnen hingen die äußeren Planeten unten heraus.) */
 .uni-galaxy {
   position: absolute; inset: 0; margin: auto;
-  width: 1px; height: 1px; top: 50%;
+  width: 1px; height: 1px;
   transform-style: preserve-3d;
   transform: rotateX(16deg);
 }
@@ -465,16 +471,16 @@
 .uni-core {
   position: absolute; top: 50%; left: 50%; width: 118px; height: 118px; margin: -59px;
   border-radius: 50%; border: none; cursor: pointer; z-index: 3;
-  background: radial-gradient(circle at 38% 34%, #fff, var(--core, #7dd3fc) 42%, #1b2a5a 100%);
-  box-shadow: 0 0 60px -6px var(--core, #7dd3fc), 0 0 140px -20px var(--core, #7dd3fc), inset 0 0 30px rgba(255,255,255,0.4);
+  background: radial-gradient(circle at 38% 34%, #fff, var(--core, #e0404d) 42%, #191a1d 100%);
+  box-shadow: 0 0 60px -6px var(--core, #e0404d), 0 0 140px -20px var(--core, #e0404d), inset 0 0 30px rgba(255,255,255,0.4);
   display: grid; place-items: center;
   animation: uniPulse 5s ease-in-out infinite;
 }
-@keyframes uniPulse { 0%,100% { box-shadow: 0 0 60px -6px var(--core,#7dd3fc), 0 0 140px -20px var(--core,#7dd3fc), inset 0 0 30px rgba(255,255,255,0.4);} 50% { box-shadow: 0 0 80px -4px var(--core,#7dd3fc), 0 0 180px -16px var(--core,#7dd3fc), inset 0 0 34px rgba(255,255,255,0.5);} }
+@keyframes uniPulse { 0%,100% { box-shadow: 0 0 60px -6px var(--core,#e0404d), 0 0 140px -20px var(--core,#e0404d), inset 0 0 30px rgba(255,255,255,0.4);} 50% { box-shadow: 0 0 80px -4px var(--core,#e0404d), 0 0 180px -16px var(--core,#e0404d), inset 0 0 34px rgba(255,255,255,0.5);} }
 .uni-core-glow { position: absolute; inset: -40%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, color-mix(in srgb, var(--core,#7dd3fc) 40%, transparent), transparent 65%); }
+  background: radial-gradient(circle, color-mix(in srgb, var(--core,#e0404d) 40%, transparent), transparent 65%); }
 .uni-core-label { position: relative; text-align: center; color: #06101f; text-shadow: 0 1px 2px rgba(255,255,255,0.5); }
-.uni-core-label strong { display: block; font-size: 30px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+.uni-core-label strong { display: block; font-size: 30px; font-weight: 900; letter-spacing: 0; line-height: 1; }
 .uni-core-label small { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
 
 /* Planeten */
@@ -528,9 +534,64 @@
 .uni-info small { color: var(--wow-muted); font-size: 12.5px; }
 .uni-info-go { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--wow-accent); white-space: nowrap; }
 
+/* Kachel-Liste statt Umlaufbahn: auf schmalen Screens wäre die Galaxie so weit
+ * heruntergerechnet, dass die Planetennamen nicht mehr lesbar sind. Dieselben
+ * Flächen/Kanten wie .uni-info und .uni-core — nur ohne 3D-Bahnen. */
+/* Im Listen-Modus läuft der Kopf im normalen Fluss (statt absolut über der
+ * Szene) — so kann die Liste nie unter dem Titel liegen, egal wie viele
+ * Zeilen er auf schmalen Screens braucht. */
+.uni-scene.is-liste { display: flex; flex-direction: column; gap: 12px; padding: 18px 14px; }
+.uni-scene.is-liste .uni-head { position: static; }
+.uni-scene.is-liste .uni-head h1 { font-size: clamp(26px, 7vw, 40px); }
+/* Kein innerer Scroll-Container: die Szene wächst mit, gescrollt wird die
+ * Seite — so wie man es auf dem Handy erwartet. */
+.uni-liste {
+  position: relative; z-index: 4;
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+  padding-bottom: 6px;
+}
+.uni-liste-kern {
+  flex: none; width: 96px; height: 96px; border-radius: 50%; border: none; cursor: pointer;
+  display: grid; place-items: center; align-content: center; gap: 2px; text-align: center;
+  color: #06101f; text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+  background: radial-gradient(circle at 38% 34%, #fff, var(--core, #e0404d) 42%, #191a1d 100%);
+  box-shadow: 0 0 44px -8px var(--core, #e0404d), inset 0 0 24px rgba(255,255,255,0.35);
+}
+.uni-liste-kern strong { font-size: 26px; font-weight: 900; line-height: 1; }
+.uni-liste-kern small { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+.uni-liste-grid {
+  width: 100%;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+}
+.uni-liste-item {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 9px 11px; border-radius: 12px;
+  font-size: 13px; font-weight: 600; text-align: left; line-height: 1.25; cursor: pointer;
+  color: #dfe6f5;
+  background: linear-gradient(160deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04)), rgba(8,10,18,0.7);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--wow-stroke));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.uni-liste-item > span {
+  /* min-width statt fester Breite: mehrstellige Symbole (z. B. „CHF“)
+   * dürfen das Feld verbreitern, statt herauszuragen. */
+  flex: none; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 17px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.uni-liste-item:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, transparent), rgba(255,255,255,0.04)), rgba(8,10,18,0.7);
+}
+
 @media (max-width: 720px) {
   .uni-galaxy { transform: rotateX(10deg) scale(0.62); }
   .uni-planet-name { font-size: 10px; }
+  .uni-scene.is-liste { padding: 14px 12px; }
+  /* letzte Kachelreihe nicht unter der festen Handy-Navigation verstecken */
+  .uni-liste { padding-bottom: max(18px, calc(64px + env(safe-area-inset-bottom, 0px))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .uni-stars, .uni-stars-2, .uni-core, .uni-planet-body { animation: none !important; }
@@ -659,7 +720,7 @@ html[data-red-mode="full3d"] .atlas-station-karte:hover {
   transform: translateY(-3px) translateZ(26px);
   box-shadow:
     0 22px 54px rgba(0, 0, 0, 0.55),
-    0 0 0 1px color-mix(in srgb, var(--active-accent, #7dd3fc) 26%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--active-accent, #e0404d) 26%, transparent);
 }
 
 /* ---------- 🎬 Nolan-Modus: Filmkorn + Vignette (echtes Kino-Gefühl) ----------
@@ -766,7 +827,7 @@ html[data-fx-glow="0"] .red-dock button.active::after {
 .red-boot-aus { opacity: 0; pointer-events: none; }
 .red-boot-kern { display: grid; justify-items: center; gap: 10px; }
 .red-boot-kern strong {
-  font-size: clamp(28px, 5vw, 44px); letter-spacing: .18em;
+  font-size: 44px; letter-spacing: .18em;
   color: #f8fafc; text-shadow: 0 0 34px rgba(251,113,133,.55);
   animation: redBootPuls 1.4s ease-in-out infinite;
 }
@@ -787,8 +848,80 @@ html[data-tageszeit="morgen"] .wow-aurora { filter: hue-rotate(18deg) saturate(1
 html[data-tageszeit="abend"]  .wow-aurora { filter: hue-rotate(-14deg) saturate(1.1); }
 html[data-tageszeit="nacht"]  .wow-aurora { filter: saturate(0.75) brightness(0.85); }
 
-/* ♿ A11y (UI-009): sichtbarer Tastatur-Fokus für alle Bedienelemente. */
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-  outline: 2px solid var(--wow-accent, #7dd3fc);
+/* ♿ A11y (UI-009): sichtbarer Tastatur-Fokus für alle Bedienelemente —
+   inkl. per role/tabindex tastaturbedienbar gemachter Karten. */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--wow-accent, #e0404d);
   outline-offset: 2px;
+}
+
+/* ============================================================
+ * 🌌 RED Atmosphären (Nutzer-Auftrag 2026-07-18) — stimmungsvolle
+ * Farbwelten hinter den Glas-Karten. Je Atmosphäre: Basis-Verlauf +
+ * 3 weiche Blobs (stark geblurrt = „Bokeh"-Tiefe wie in den
+ * dyslove-Referenzen) + Körnung + Scrim für Lesbarkeit. Statisch.
+ * ============================================================ */
+.red-atmo { z-index: 0; }
+.red-atmo-basis, .red-atmo-blob, .red-atmo-korn, .red-atmo-scrim, .red-atmo-sterne {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.red-atmo-basis { background: var(--atmo-basis, #0b0c0c); }
+.red-atmo-blob { border-radius: 50%; filter: blur(90px); opacity: 0.85; inset: auto; }
+.red-atmo-blob.a { width: 65vmax; height: 65vmax; top: -18vmax; left: -12vmax; background: var(--atmo-a, transparent); }
+.red-atmo-blob.b { width: 55vmax; height: 55vmax; right: -15vmax; top: 22%; background: var(--atmo-b, transparent); }
+.red-atmo-blob.c { width: 60vmax; height: 60vmax; left: 8%; bottom: -25vmax; background: var(--atmo-c, transparent); }
+/* Körnung: SVG-Turbulenz als Data-URI — gibt den Farbflächen das „Foto-Gefühl". */
+.red-atmo-korn {
+  opacity: 0.15;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+/* Lesbarkeits-Scrim: hält Text-Kontrast, ohne die Stimmung zu töten. */
+.red-atmo-scrim { background: linear-gradient(180deg, rgba(6,7,8,0.22) 0%, rgba(6,7,8,0.34) 55%, rgba(6,7,8,0.5) 100%); }
+
+/* — Die Farbwelten — */
+.red-atmo[data-atmo="orchid"] { --atmo-basis: radial-gradient(120% 120% at 30% 20%, #241019 0%, #170b12 60%, #0d070c 100%); --atmo-a: #b06590; --atmo-b: #e5bddf; --atmo-c: #6e2f52; }
+.red-atmo[data-atmo="wine"] { --atmo-basis: radial-gradient(120% 120% at 60% 10%, #1d1418 0%, #140e12 55%, #0b080a 100%); --atmo-a: #4a3340; --atmo-b: #7b4a5a; --atmo-c: #32292f; }
+.red-atmo[data-atmo="matador"] { --atmo-basis: radial-gradient(130% 120% at 40% 15%, #340c0a 0%, #1e0706 60%, #100404 100%); --atmo-a: #b01e1a; --atmo-b: #e12826; --atmo-c: #6e100e; }
+.red-atmo[data-atmo="cosmic"] { --atmo-basis: radial-gradient(120% 130% at 50% 0%, #14131f 0%, #0c0b14 55%, #06060c 100%); --atmo-a: #3a3350; --atmo-b: #23303f; --atmo-c: #2c2138; }
+.red-atmo[data-atmo="wald"] { --atmo-basis: radial-gradient(120% 120% at 35% 15%, #12201615 0%, #0e1712 55%, #080d0a 100%), #0e1712; --atmo-a: #2e4a35; --atmo-b: #5c8a52; --atmo-c: #1c3324; }
+.red-atmo[data-atmo="ozean"] { --atmo-basis: radial-gradient(120% 120% at 55% 10%, #10203a20 0%, #0c1622 55%, #070b11 100%), #0c1622; --atmo-a: #1c3350; --atmo-b: #3d6a8a; --atmo-c: #14243a; }
+.red-atmo[data-atmo="gold"] { --atmo-basis: radial-gradient(120% 120% at 40% 15%, #16130d 0%, #0f0e0b 55%, #090908 100%); --atmo-a: #4a3b22; --atmo-b: #e0404d55; --atmo-c: #2a2318; }
+
+/* 🌌 Cosmic-Sterne: drei gestaffelte Punkt-Raster (rein CSS, statisch). */
+.red-atmo-sterne {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 45% 80%, rgba(200,210,255,0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 15%, rgba(255,240,220,0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 10% 75%, rgba(255,255,255,0.5) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 60% 25%, rgba(255,255,255,0.65) 50%, transparent 51%);
+  background-size: 340px 340px, 280px 280px, 420px 420px, 380px 380px, 300px 300px, 460px 460px;
+}
+
+/* A11y: bei erhöhtem Kontrast / reduzierter Transparenz dominiert der Scrim. */
+@media (prefers-contrast: more) {
+  .red-atmo-scrim { background: rgba(6,7,8,0.82); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .red-atmo-blob { filter: none; opacity: 0.25; }
+}
+
+/* Bei aktiver Atmosphäre lassen opake Vollflächen-Views die Farbwelt durch:
+ * Nexus-Dashboard wird glasig statt deckend — die Szene selbst bleibt. */
+.wow-shell[data-atmo] .nexus-dashboard { background: transparent; }
+.wow-shell[data-atmo] .nexus-stage {
+  background:
+    linear-gradient(rgba(145, 169, 183, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(145, 169, 183, 0.035) 1px, transparent 1px);
+  background-size: 54px 54px;
+}
+/* Nexus-Wash unter Atmosphäre: die opaken #05070a-Verläufe werden glasig,
+ * damit die Farbwelt im Hero durchscheint (Text-Lesbarkeit über den Scrim
+ * der Atmosphäre + halbtransparente Reste gewahrt). */
+.wow-shell[data-atmo] .nexus-stage-wash {
+  background:
+    linear-gradient(90deg, rgba(5, 7, 10, 0.5) 0%, rgba(5, 7, 10, 0.32) 26%, rgba(5, 7, 10, 0.1) 50%, transparent 72%),
+    linear-gradient(180deg, rgba(5, 7, 10, 0.16), transparent 26%, transparent 70%, rgba(5, 7, 10, 0.4) 100%);
 }

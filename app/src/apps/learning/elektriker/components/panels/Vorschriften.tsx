@@ -9,7 +9,7 @@ export function Vorschriften({ onZurueck }: { onZurueck: () => void }) {
     <div>
       <button onClick={onZurueck}>← Zurück</button>
       <h2>📋 Vorschriften & NIN</h2>
-      <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Vorschriften durchsuchen..." style={{ width: "100%", marginBottom: 12 }} />
+      <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Vorschriften durchsuchen..." aria-label="Vorschriften durchsuchen" style={{ width: "100%", marginBottom: 12 }} />
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {gefiltert.length ? gefiltert.map((v) => (
           <div key={v.id} style={{ border: "1px solid var(--border-c)", borderRadius: 8, padding: 12 }}>

@@ -9,6 +9,7 @@ import { zaehleKartenLernung } from "../lernen/services/LernAktivitaetService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
 import { iso } from "../../../utils/date";
 import { setzeFrageAktiv } from "../../home/music/services/SoundEngine";
+import { EmptyState } from "../../../shared/ui";
 import {
   fsrsBewerte,
   fsrsFaellige,
@@ -17,6 +18,12 @@ import {
   warumJetzt,
   type RecallBewertung,
 } from "./services/FsrsService";
+import { mischeSchwierigkeit } from "./services/QueueMixService";
+import {
+  filtereNachReife, zaehleReifeGruppen, kartenSeiten,
+  REIFE_GRUPPEN, RICHTUNGEN, type ReifeGruppe, type Richtung,
+} from "./services/UebungsModusService";
+import { RecallAnalytikPanel } from "./RecallAnalytikPanel";
 
 /* ============================================================
  * RED Recall — der Review-Kern des Learning Space.
@@ -38,7 +45,7 @@ const BEWERTUNGEN: { b: RecallBewertung; label: string; farbe: string }[] = [
   { b: 0, label: "✖ Nochmal", farbe: "#e5534b" },
   { b: 1, label: "😅 Schwer", farbe: "#e8b339" },
   { b: 2, label: "👍 Gut", farbe: "#3fb950" },
-  { b: 3, label: "⚡ Einfach", farbe: "#38bdf8" },
+  { b: 3, label: "⚡ Einfach", farbe: "#8fa5ae" },
 ];
 
 function Kennzahl({ wert, label, sub, farbe }: { wert: string; label: string; sub?: string; farbe: string }) {
@@ -61,6 +68,10 @@ export function RedRecall({ showToast, onNavigate }: {
   const [gelernt, setGelernt] = useState(0);
   const [limit, setLimit] = useState(0); // 500er #184: 0 = alle
   const [spaeter, setSpaeter] = useState<string[]>([]); // 500er #198
+  const [zeigeAnalyse, setZeigeAnalyse] = useState(false); // Lernwerk W5: Analyse-Panel
+  const [reife, setReife] = useState<ReifeGruppe>("alle"); // Lernwerk: Reifegrad-Filter
+  const [richtung, setRichtung] = useState<Richtung>("vorn"); // Lernwerk: Abfrage-Richtung
+  const [richtungSeed] = useState(() => Math.floor(Math.random() * 1e9));
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -81,7 +92,7 @@ export function RedRecall({ showToast, onNavigate }: {
     };
   }, []);
 
-  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db.flashcards]);
+  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db]);
   const gami = useMemo(() => berechneGami(db), [db]);
 
   // Fächer, die überhaupt Karten haben (für die Filter-Chips)
@@ -89,20 +100,47 @@ export function RedRecall({ showToast, onNavigate }: {
     const map = new Map<string, number>();
     for (const k of db.flashcards || []) map.set(k.fachId, (map.get(k.fachId) ?? 0) + 1);
     return [...map.entries()].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n);
-  }, [db.flashcards]);
+  }, [db]);
+
+  // Lernwerk: fällige Karten je Reifegrad (für die Filter-Chips), fach-abhängig.
+  const reifeCounts = useMemo(() => {
+    const basis = fachFilter ? (db.flashcards || []).filter((k) => k.fachId === fachFilter) : (db.flashcards || []);
+    return zaehleReifeGruppen(fsrsFaellige(basis));
+  }, [db, fachFilter]);
+  const zeigeReifeFilter = [reifeCounts.neu, reifeCounts.lernend, reifeCounts.gefestigt].filter((n) => n > 0).length > 1;
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;
-  const faelligRoh = fsrsFaellige(gefiltert);
+  // Lernwerk: erst fällig, dann auf den gewählten Reifegrad einschränken.
+  const faelligRoh = filtereNachReife(fsrsFaellige(gefiltert), reife);
   // 500er #195: Zufalls-Reihenfolge (Session-fest über einen simplen id-Hash)
   const [zufall, setZufall] = useState(false);
   const [zufallSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  // 500er #83: Schwierigkeits-Mix (70 % fällig · 20 % schwach · 10 % Zufall) —
+  // reine Auswahl-Reihenfolge, gemerkt geräte-lokal. Standard = aus (bisheriges Verhalten).
+  const [mixAn, setMixAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.recallMix") === "1"; } catch { return false; }
+  });
+  const toggleMix = () => {
+    setMixAn((v) => {
+      const n = !v;
+      try { localStorage.setItem("redOs.recallMix", n ? "1" : "0"); } catch { /* egal */ }
+      return n;
+    });
+    setZeigeAntwort(false);
+  };
   const misch = (arr: Flashcard[]) => zufall
     ? [...arr].sort((a, b) => hashId(a.id + zufallSeed) - hashId(b.id + zufallSeed))
     : arr;
   // 500er #198: „später"-Karten ans Session-Ende schieben; #184: Session-Limit.
-  const sortiert = [...misch(faelligRoh.filter((k) => !spaeter.includes(k.id))), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
+  const nichtSpaeter = faelligRoh.filter((k) => !spaeter.includes(k.id));
+  const spaeterKarten = faelligRoh.filter((k) => spaeter.includes(k.id));
+  // Mix hat Vorrang vor der einfachen Zufalls-Mischung, wenn aktiv.
+  const basisOrdnung = mixAn ? mischeSchwierigkeit(nichtSpaeter, zufallSeed) : misch(nichtSpaeter);
+  const sortiert = [...basisOrdnung, ...spaeterKarten];
   const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
+  // Lernwerk: Frage-/Antwort-Seite gemäß Abfrage-Richtung (nur Anzeige).
+  const seiten = karte ? kartenSeiten(karte, richtung, richtungSeed) : { frage: "", antwort: "", gewendet: false };
 
   // 🎵 Team Musik #42: Während die FRAGE steht, pausiert die Musik automatisch
   // (aktives Erinnern in Stille); beim Aufdecken läuft sie weiter. Abschaltbar
@@ -143,7 +181,7 @@ export function RedRecall({ showToast, onNavigate }: {
       <AuroraBackground />
       <div style={{ position: "relative", maxWidth: 780, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-          <GlowRing value={stat.masteryProzent} size={54} color="#a78bfa" />
+          <GlowRing value={stat.masteryProzent} size={54} color="#e0404d" />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Recall</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -161,21 +199,19 @@ export function RedRecall({ showToast, onNavigate }: {
               <div style={{ fontSize: 12, opacity: 0.75, marginTop: 4 }}>heute geschafft</div>
             </div>
           </div>
-          <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#38bdf8" />
+          <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#8fa5ae" />
           <Kennzahl wert={`${stat.masteryProzent} %`} label="gefestigt" sub="Stabilität ≥ 21 Tage" farbe="#3fb950" />
-          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#a78bfa" />
+          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#e0404d" />
           <Kennzahl wert={`${gami.streak}🔥`} label="Lern-Streak" sub={`Level ${gami.level} · ${gami.titel}`} farbe="#e8b339" />
         </div>
 
         {leer ? (
-          <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
-            <div style={{ fontSize: 40 }}>📇</div>
-            <h2 style={{ marginTop: 8 }}>Noch keine Karten</h2>
-            <p style={{ opacity: 0.7, fontSize: 14 }}>
-              RED Recall wiederholt deine Karteikarten aus allen Fächern. Lege oder importiere zuerst Karten an.
-            </p>
-            <button onClick={() => onNavigate("flashcards")} style={{ fontWeight: 600 }}>📇 Zu den Karteikarten</button>
-          </div>
+          <EmptyState
+            icon="📇"
+            titel="Noch keine Karten"
+            text="RED Recall wiederholt deine Karteikarten aus allen Fächern zum optimalen Zeitpunkt. Lege oder importiere zuerst Karten an."
+            aktion={{ label: "📇 Zu den Karteikarten", onClick: () => onNavigate("flashcards") }}
+          />
         ) : (
           <>
             {/* Fach-Filter */}
@@ -196,22 +232,57 @@ export function RedRecall({ showToast, onNavigate }: {
               </div>
             )}
 
+            {/* Lernwerk: Reifegrad-Filter (nur wenn mehrere Gruppen fällige Karten haben) */}
+            {zeigeReifeFilter && (
+              <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 14, fontSize: 12.5 }}>
+                <span style={{ opacity: 0.6 }}>Reifegrad:</span>
+                {REIFE_GRUPPEN.map((g) => (
+                  <button key={g.key} className="wow-chip" aria-pressed={reife === g.key} data-e2e={`reife-${g.key}`}
+                    onClick={() => { setReife(g.key); setZeigeAntwort(false); }} title={g.hinweis}
+                    style={{ cursor: "pointer", opacity: reife === g.key ? 1 : 0.6, ...(reife === g.key ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
+                    {g.label} ({reifeCounts[g.key]})
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* 500er #184: Session-Limit */}
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 14, fontSize: 12.5 }}>
               <span style={{ opacity: 0.6 }}>Session:</span>
               {[[20, "20 Karten"], [50, "50 Karten"], [0, "Alle"]].map(([n, l]) => (
                 <button key={n} className="wow-chip" aria-pressed={limit === n} data-e2e={`limit-${n}`}
                   onClick={() => setLimit(n as number)}
-                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                   {l}
                 </button>
               ))}
               {/* 500er #195: Reihenfolge mischen */}
               <button className="wow-chip" aria-pressed={zufall} data-e2e="zufall-toggle"
                 onClick={() => { setZufall((v) => !v); setZeigeAntwort(false); }}
-                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
                 🔀 Zufall
               </button>
+              {/* 500er #83: Schwierigkeits-Mix */}
+              <button className="wow-chip" aria-pressed={mixAn} data-e2e="mix-toggle"
+                onClick={toggleMix}
+                title="Fällige Karten so ordnen, dass schwache und zufällige Karten früher drankommen (≈ 70 % fällig · 20 % schwach · 10 % Zufall). Ändert nur die Reihenfolge, nicht die Bewertung."
+                style={{ cursor: "pointer", ...(mixAn ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
+                🎚 Mix
+              </button>
+              {mixAn && (
+                <span style={{ opacity: 0.55, fontSize: 11.5 }}>
+                  70 % fällig · 20 % schwach · 10 % Zufall
+                </span>
+              )}
+              {/* Lernwerk: Abfrage-Richtung front/back */}
+              <span style={{ opacity: 0.6, marginLeft: 6 }}>Richtung:</span>
+              {RICHTUNGEN.map((r) => (
+                <button key={r.key} className="wow-chip" aria-pressed={richtung === r.key} data-e2e={`richtung-${r.key}`}
+                  onClick={() => { setRichtung(r.key); setZeigeAntwort(false); }} title={r.hinweis}
+                  style={{ cursor: "pointer", ...(richtung === r.key ? { outline: "2px solid #e0404d", fontWeight: 700 } : {}) }}>
+                  {r.label}
+                </button>
+              ))}
             </div>
 
             {!karte ? (
@@ -220,8 +291,13 @@ export function RedRecall({ showToast, onNavigate }: {
                 <h2 style={{ marginTop: 8 }}>Fertig für heute!</h2>
                 <p style={{ opacity: 0.7, fontSize: 14 }}>
                   {gelernt > 0 ? `${gelernt} Karte${gelernt === 1 ? "" : "n"} wiederholt. ` : ""}
-                  {fachFilter ? "In diesem Fach ist nichts mehr fällig." : "Alle fälligen Karten sind durch."}
+                  {reife !== "alle" && reifeCounts.alle > 0
+                    ? "In diesem Reifegrad ist gerade nichts fällig."
+                    : fachFilter ? "In diesem Fach ist nichts mehr fällig." : "Alle fälligen Karten sind durch."}
                 </p>
+                {reife !== "alle" && (
+                  <button onClick={() => setReife("alle")} style={{ marginTop: 6 }}>Alle Reifegrade zeigen</button>
+                )}
                 {fachFilter && (
                   <button onClick={() => setFachFilter("")} style={{ marginTop: 6 }}>Alle Fächer zeigen</button>
                 )}
@@ -230,7 +306,13 @@ export function RedRecall({ showToast, onNavigate }: {
               /* 500er #178: Fach-Farbe als linke Leiste an der Karte */
               <div className="wow-card" style={{ padding: 20, borderLeft: `4px solid ${faecher.find((f) => f.id === karte.fachId)?.color || "rgba(148,163,184,0.35)"}` }} data-e2e="recall-karte">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                  <span className="wow-chip" style={{ fontSize: 11.5 }}>{fachName(karte.fachId)}</span>
+                  <span style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                    <span className="wow-chip" style={{ fontSize: 11.5 }}>{fachName(karte.fachId)}</span>
+                    {seiten.gewendet && (
+                      <span className="wow-chip" data-e2e="karte-gewendet" title="Vorder- und Rückseite sind für diese Abfrage vertauscht"
+                        style={{ fontSize: 11, color: "#8fa5ae" }}>🔄 umgekehrt</span>
+                    )}
+                  </span>
                   <span style={{ fontSize: 12, opacity: 0.6 }}>
                     Karte {gelernt + 1} · {faellig.length} fällig
                   </span>
@@ -251,10 +333,10 @@ export function RedRecall({ showToast, onNavigate }: {
                   textAlign: "center", fontSize: 19, padding: 24, borderRadius: 14, background: "var(--panel-2, rgba(255,255,255,.04))",
                 }}>
                   <div>
-                    <div>{karte.front}</div>
+                    <div>{seiten.frage}</div>
                     {zeigeAntwort && (
-                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #38bdf8)", fontWeight: 600 }}>
-                        {karte.back}
+                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #e0404d)", fontWeight: 600 }}>
+                        {seiten.antwort}
                       </div>
                     )}
                   </div>
@@ -302,6 +384,16 @@ export function RedRecall({ showToast, onNavigate }: {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+            {/* Lernwerk W5: aufklappbare Recall-Analyse (Workload, Mastery, Prognose) */}
+            {stat.geuebt > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <button className="wow-chip" aria-expanded={zeigeAnalyse} data-e2e="analyse-toggle"
+                  onClick={() => setZeigeAnalyse((v) => !v)} style={{ fontSize: 12.5 }}>
+                  📊 Recall-Analyse {zeigeAnalyse ? "ausblenden" : "anzeigen"}
+                </button>
+                {zeigeAnalyse && <RecallAnalytikPanel karten={alleKarten} fachName={fachName} />}
               </div>
             )}
           </>

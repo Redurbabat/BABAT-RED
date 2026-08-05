@@ -77,7 +77,7 @@ export function RedLeistung() {
             <b style={{ fontSize: 14 }}>{ampel.ico} Datenbank: {kb(dbBytes)} von ~5 MB</b>
             <span style={{ fontSize: 12, opacity: 0.7 }}>{anteil.toFixed(0)} %</span>
           </div>
-          <div style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
+          <div role="progressbar" aria-valuenow={Math.round(anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Speicher-Anteil" style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
             <div style={{ height: "100%", width: `${anteil}%`, background: ampel.farbe, transition: "width .3s" }} />
           </div>
           <div style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{ampel.text}</div>
@@ -154,7 +154,7 @@ export function RedLeistung() {
             <div style={{ marginTop: 8, fontSize: 12.5, opacity: 0.75 }}>
               {(quota.usage / 1048576).toFixed(1)} MB belegt von {(quota.quota / 1048576).toFixed(0)} MB verfügbar
             </div>
-            <div style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 6 }}>
+            <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (quota.usage / quota.quota) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Speicherkontingent" style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 6 }}>
               <div style={{ height: "100%", width: `${Math.min(100, (quota.usage / quota.quota) * 100)}%`, background: "#94a3b8" }} />
             </div>
           </div>

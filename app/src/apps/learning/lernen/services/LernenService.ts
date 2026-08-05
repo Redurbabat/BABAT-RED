@@ -248,7 +248,9 @@ export interface FachFortschritt {
 export function noteSechsFortschritt(db: DB): FachFortschritt[] {
   return (db.faecher || []).map((f) => {
     let sw = 0, w = 0;
-    f.noten.forEach((n) => { const g = n.gewichtung || 1; sw += n.wert * g; w += g; });
+    // Welle L3: dispensierte Noten zählen nicht (gleiche Semantik wie fachSchnitt —
+    // Vanilla seedet dispensiert sogar mit wert null, das ergab Phantom-Nullnoten).
+    f.noten.forEach((n) => { if (n.dispensiert) return; const g = n.gewichtung || 1; sw += n.wert * g; w += g; });
     const schnitt = w ? Math.round((sw / w) * 100) / 100 : 0;
     return { fachId: f.id, name: f.name, schnitt, luecke: schnitt ? Math.max(0, Math.round((6 - schnitt) * 100) / 100) : 6 };
   }).sort((a, b) => a.schnitt - b.schnitt);

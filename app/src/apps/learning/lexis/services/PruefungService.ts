@@ -1,8 +1,9 @@
-/* 🎓 RED Lexis Prüfungssimulation (CEFR-Niveaustufen A1-C2, Bereich
- * "Prüfungen" der Nutzer-Vision). Bewusst ehrlich: KEINE offizielle
- * Goethe/telc-Zertifizierung — eine eigene, deterministische Übungsprüfung
- * aus dem PERSÖNLICHEN Wörterbuch (Multiple-Choice + Lückentext), damit sie
- * ohne Internet/KI funktioniert und exakt zum eigenen Lernstand passt. */
+/* 🎓 RED Lexis Wortschatz-Check (CEFR-Niveaustufen A1-C2; LEXIS-AUFTRAG P0.7:
+ * ehrlicher Name — geprüft wird Wortschatz, kein volles Sprachniveau).
+ * Bewusst ehrlich: KEINE offizielle Goethe/telc-Zertifizierung — ein eigener,
+ * ZUFÄLLIG aus dem PERSÖNLICHEN Wörterbuch gezogener Check (Multiple-Choice +
+ * Lückentext; Fisher-Yates-Shuffle unten), damit er ohne Internet/KI
+ * funktioniert und exakt zum eigenen Lernstand passt. */
 
 import type { DB, LexisNiveau, LexisPruefungErgebnis, LexisWort } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
@@ -26,7 +27,8 @@ export function pruefungMoeglich(woerter: LexisWort[], niveau: LexisNiveau): boo
   return woerter.filter((w) => w.niveau === niveau).length >= 8;
 }
 
-/** Erzeugt eine deterministisch aus dem Wörterbuch gezogene Prüfung:
+/** Erzeugt einen ZUFÄLLIG aus dem Wörterbuch gezogenen Check (P0: Doku an die
+ * Realität angepasst — Math.random-Shuffle war nie deterministisch):
  * Lückentext für Wörter mit Beispielsatz, sonst Multiple-Choice
  * (3 Distraktoren aus demselben Niveau, sonst Rest-Wörterbuch). */
 export function generierePruefung(woerter: LexisWort[], niveau: LexisNiveau, anzahl = 15): PruefungsFrage[] {

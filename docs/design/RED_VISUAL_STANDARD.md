@@ -1,0 +1,334 @@
+# RED Visual Standard
+
+> Status: verbindlich seit 2026-07-13.
+> Gilt fuer jede visuelle Aenderung an BABAT RED.
+
+## 1. Geltungsbereich
+
+Dieser Standard gilt modell- und werkzeugunabhaengig fuer:
+
+- Codex und ChatGPT
+- Claude und Claude Code
+- Gemini, Cursor, Copilot und andere Coding-Assistenten
+- alle RED-Agenten
+- menschliche Mitwirkende
+
+Vor jeder UI-Aenderung muss diese Datei gelesen werden. Neue oder angefasste
+Oberflaechen muessen diesem Standard folgen. Bestehende Altbereiche werden
+schrittweise migriert; es gibt keinen unkontrollierten Massenumbau.
+
+Bei Widerspruechen gilt folgende Reihenfolge:
+
+1. Sicherheit, Datenschutz und Barrierefreiheit
+2. ausdruecklicher aktueller Nutzerauftrag
+3. dieser Visual Standard
+4. aeltere Design-Chronik und experimentelle Design-Modi
+
+## 2. Visuelle Identitaet
+
+RED OS ist klassisch, ruhig, praezise, filmisch und hochwertig. Die Richtung ist
+von analoger Filmtechnik, Missionskontrolle, feinen Metallen und moderner
+Produktsoftware inspiriert. "Nolan-inspiriert" beschreibt Stimmung und Disziplin,
+nicht das Kopieren eines Films, Studios oder fremden Produkts.
+
+Die Oberflaeche soll sich wie ein persoenliches Betriebssystem anfuehlen:
+
+- dunkles Graphit statt blauem Standard-Dark-Mode
+- warmes Elfenbein statt reinem Weiss
+- Wolfram-Gold und Champagner als seltene, wertige Akzente
+- Stahlblau nur fuer sachliche oder technische Sekundaersignale
+- klare Informationshierarchie statt dekorativer Show
+- Bewegung und 3D nur mit Funktion, Bedeutung oder Orientierung
+
+## 3. Verbindliche Basispalette
+
+Globale Farben werden ueber gemeinsame Tokens genutzt, nicht als zufaellige
+Hardcodes pro Komponente.
+
+| Rolle | Token | Wert |
+|---|---|---|
+| Deep Space | `--red-deep-space` | `#050606` |
+| App-Hintergrund | `--bg` | `#080909` |
+| Graphit | `--red-graphite` | `#111214` |
+| Erhoehtes Graphit | `--red-graphite-2` | `#191a1d` |
+| Elfenbein | `--red-off-white` | `#ece9e1` |
+| Gedimmter Text | `--muted-c` | `#838685` |
+| Warmes Gold | `--red-warm-gold` | `#c9a76a` |
+| Champagner | `--red-champagne` | `#e2c892` |
+| Messing | `--red-brass` | `#8d6c3c` |
+| Kalter Stahl | `--red-cold-blue` | `#8fa5ae` |
+| Ruhige Kontur | `--red-border` | `rgba(218, 202, 169, 0.12)` |
+
+Regeln fuer Farbe:
+
+- Gold markiert Prioritaet, Auswahl, Fortschritt oder einen besonderen Moment.
+- Gold ist kein Flaechenfueller fuer ganze Seiten.
+- Statusfarben behalten ihre semantische Bedeutung: Erfolg, Warnung und Gefahr
+  duerfen nicht allein durch Gold dargestellt werden.
+- Space-Akzentfarben duerfen bestehen, werden aber entsaettigt und der globalen
+  Graphit-Gold-Sprache untergeordnet.
+- Kontrast muss auch ohne Glow, Blur oder Bewegung funktionieren.
+
+## 4. Layout und Struktur
+
+- Jede RED-Domaene fuehlt sich wie eine eigene App innerhalb derselben OS-Shell an.
+- Globale Navigation, Space-Navigation und lokale Werkzeuge bleiben klar getrennt.
+- Operative Oberflaechen beginnen mit dem echten Arbeitsbereich, nicht mit einer
+  Marketing-Landingpage.
+- Seitenbereiche sind ungerahmte Layout-Baender; Karten sind fuer einzelne Objekte,
+  wiederholte Eintraege, Modale und echte Werkzeuge reserviert.
+- Keine Karten in Karten.
+- Kartenradien betragen hoechstens `8px`, sofern kein bestehendes Basiselement einen
+  begruendeten anderen Radius benoetigt.
+- Dichte und Abstaende unterstuetzen Scannen, Vergleichen und wiederholte Nutzung.
+- Feste Formate wie Kalender, Graphen, Toolbars, Boards und 3D-Szenen erhalten
+  stabile responsive Dimensionen, damit Inhalte nicht springen.
+- Mobile Ansichten duerfen weder horizontal ueberlaufen noch Bedienelemente verdecken.
+
+## 5. Typografie
+
+- Funktionsoberflaechen verwenden `Inter`, System-UI oder die bestehende UI-Schrift.
+- Eine Serifenschrift ist nur fuer echte filmische Momente, Zeitdarstellungen oder
+  praegnante Cockpit-Ueberschriften erlaubt.
+- Grosse Hero-Typografie gehoert nur in echte Hero- oder Fokus-Situationen.
+- Panel-, Karten- und Sidebar-Titel bleiben kompakt und lesbar.
+- `letter-spacing` ist `0`; negative Laufweite und viewport-basiertes Skalieren der
+  Schriftgroesse sind nicht erlaubt.
+- Texte muessen in jeder unterstuetzten Breite vollstaendig in ihren Containern liegen.
+
+## 6. Komponenten
+
+- Bekannte Aktionen nutzen Lucide-Icons oder die bereits installierte Icon-Bibliothek.
+- Unbekannte Icon-Aktionen erhalten einen Tooltip und einen zugaenglichen Namen.
+- Buttons sind fuer klare Befehle da; Moduswechsel nutzen Tabs oder Segmented Controls.
+- Binaere Optionen nutzen Toggle oder Checkbox; Zahlen nutzen Eingabe, Slider oder Stepper.
+- Panels sind ruhig, duenn umrandet und nur leicht erhoeht.
+- Glas darf Tiefe vermitteln, darf Lesbarkeit und Performance aber nie verschlechtern.
+- Hover-, Fokus-, Aktiv- und Disabled-Zustaende sind fuer interaktive Elemente Pflicht.
+- Leere, ladende, fehlerhafte und erfolgreiche Zustaende werden bewusst gestaltet.
+
+## 7. Motion und 3D
+
+- Animation erklaert Zustand, Hierarchie, Ursache oder raeumlichen Zusammenhang.
+- Standard-Transitions dauern etwa `150ms` bis `300ms`.
+- Fuer einfache UI-Bewegung werden bevorzugt `transform` und `opacity` animiert.
+- Dauerhafte Bewegung bleibt langsam, leise und pausierbar.
+- `prefers-reduced-motion`, Performance-Modus und Low-Power-Modus haben Vorrang.
+- 3D ist fuer Modelle, Graphen, Simulationen, raeumliche Navigation und erklaerbare
+  Daten erlaubt. Eine 3D-Szene darf kein dekorativer Platzhalter sein.
+- Three.js wird ueber React Three Fiber genutzt, wenn eine echte 3D-Szene gebraucht wird.
+- Neue 3D-Szenen werden auf Desktop und Mobile per Screenshot sowie Canvas-Pixeltest
+  auf sichtbaren Inhalt, Framing, Interaktion und Ueberlagerungen geprueft.
+
+## 8. Nicht Erlaubt
+
+- violette oder cyanfarbene Aurora als globaler Standard
+- billiges Neon, starke Dauer-Glows oder Cyberpunk als Basissprache
+- dekorative Orbs, Bokeh-Blobs oder unkontrollierte Partikelhintergruende
+- grosse abgerundete Textkapseln, wenn ein bekanntes Icon ausreicht
+- uebergrosse Marketing-Heroes in produktiven Spaces
+- verschachtelte Karten und schwebende Karten fuer komplette Seitenabschnitte
+- zufaellige Farbverlaeufe oder eine neue Palette pro Komponente
+- kindliche Gamification, unruhige Effekte oder Animation ohne Informationswert
+- visuelle Experimente, die Navigation, Daten oder bestehende Funktionen verdecken
+
+Bestehende Alt-Effekte duerfen bis zur gezielten Ueberarbeitung bestehen. Neue Arbeit
+darf sie nicht weiter vervielfaeltigen.
+
+## 9. Space-Identitaet
+
+Jeder Space darf einen eigenen Charakter haben, ohne das gemeinsame RED OS zu verlassen:
+
+- Learning: technische Linien, kalter Stahl, sparsame elektrische Signale
+- Finance: praezise Tabellen, ruhiges Gold, klare Risiko- und Statusfarben
+- Brain: lebendige Beziehungen, Graph-Bewegung und hohe Informationsdichte
+- Health: koerpernahe Daten, klare Leistungs- und Regenerationssignale
+- Calendar: Zeitarchitektur, Elfenbein, Wolfram-Gold und taktile Kontrollen
+- RED Council: operative Agentenstatus, Aufgaben, Vertrauen und Entscheidungswege
+
+Eigene Akzente veraendern nie die globalen Grundlagen fuer Hintergrund, Text,
+Konturen, Radien, Typografie und Interaktionsqualitaet.
+
+## 10. Referenz im aktuellen Code
+
+Die aktuelle klassische Richtung ist bereits sichtbar in:
+
+- `app/src/index.css`
+- `app/src/components/red-os/RedOsShellV2.css`
+- `app/src/apps/projects/kalender/components/CalendarApp.css`
+- `app/src/apps/projects/kalender/components/CalendarOverview.tsx`
+
+Diese Dateien sind Referenz, aber keine Einladung zum Copy-and-Paste. Gemeinsame
+Muster werden in Tokens oder wiederverwendbare Komponenten ueberfuehrt.
+
+## 11. Pflichtablauf fuer jede UI-Aenderung
+
+1. Bestehende Shell, Tokens, Komponenten und Space-Muster lesen.
+2. Nutzerziel und wichtigste Arbeitsablaeufe bestimmen.
+3. Bestehende Komponenten und Tokens wiederverwenden.
+4. Funktionale Zustaende vollstaendig implementieren.
+5. Desktop und Mobile visuell pruefen.
+6. Fokus, Tastaturbedienung, Kontrast und Reduced Motion pruefen.
+7. TypeScript, Lint, Unit-Tests und Build passend zum Aenderungsumfang ausfuehren.
+8. Bei 3D zusaetzlich Szene, Canvas-Pixel und Interaktion pruefen.
+
+Eine UI-Aenderung ist nicht fertig, wenn sie nur in einem Screenshot gut aussieht.
+Sie muss bedienbar, responsiv, performant und mit echten Datenzustaenden stabil sein.
+
+## 12. Ausnahmen und dauerhafte Richtungswechsel
+
+Ein ausdruecklicher Nutzerauftrag darf fuer einen bestimmten Space einen anderen Modus
+verlangen. Sicherheit, Barrierefreiheit, Performance und Bedienbarkeit bleiben trotzdem
+verbindlich. Soll eine neue Richtung dauerhaft fuer ganz RED OS gelten, wird zuerst
+diese Datei aktualisiert; kein Agent fuehrt still eine zweite globale Designsprache ein.
+
+## 13. Bereichs-Welten (Nutzerauftrag 2026-07-20, verbindlich)
+
+Ausdruecklicher Nutzerauftrag: "jeder Bereich ist eine eigene App … nicht alles
+muss die gleiche Farbe haben … jeder Bereich soll sich wie sein Bereich anfuehlen,
+mit passender Atmosphaere, Farben, Hintergrund, 3D".
+
+Damit gilt als Weiterentwicklung dieses Standards:
+
+- Die GRUNDSPRACHE bleibt: dunkles Graphit, ruhige Flaechen, klare Hierarchie,
+  funktionale Motion. Kein Neon-Comeback, kein Effekt-Feuerwerk.
+- NEU: Jede der 11 Haupt-Domaenen hat eine eigene, feste Farb- und
+  Atmosphaeren-Identitaet ("Bereichs-Welt"). Eine Quelle der Wahrheit:
+  - Akzentfarbe je Domaene: `app/src/registry/navigationRegistry.ts` (accent)
+    plus `DOMAIN_MIX` in `apps/settings/palette/PaletteService.ts` (accent2/3).
+  - Hintergrund-Welt je Domaene: `app/src/settings/domainAtmos.ts`
+    (Basis-Verlauf, Tiefen-Blobs, Szene) — gerendert von
+    `components/wow/DomainAtmosphaere.tsx`, Szenen-CSS `components/wow/domainAtmos.css`.
+- Die Welten: Home Gold-Glut · Calendar Stahlblau/Zeitringe · Learning
+  Petrol/Blueprint · Brain Violett/Synapsen · Projects Terrakotta/Lichtbahnen ·
+  Finance Jade/Wellen · Health Terrakotta-Rose/Puls · Documents Papier-Sepia ·
+  Universe Kosmos/Sterne · AI Rot/Scan · Tools Stahl/Raster · Settings Titan.
+- Standard-Modi: Atmosphaere "Je Bereich" (`bereiche`) und Palette
+  "Gemischt" sind DEFAULT. Der Nutzer kann beides in den Einstellungen
+  (Atmosphaere-Picker bzw. RED Palette) jederzeit auf eine Einzel-Welt oder
+  Einzel-Farbe zurueckstellen — diese Wahl wird respektiert.
+- Neue Module verwenden `var(--accent-c)` bzw. die Domaenen-Akzentkette und
+  KEINE hartkodierten Gold-Werte, damit sie in ihrer Bereichs-Welt richtig wirken.
+- Szenen-Ebenen sind CSS-only, langsam (>= 5 s Zyklen), leise (Opacity <= 0.5)
+  und respektieren `prefers-reduced-motion` vollstaendig.
+
+## 14. Living Graphite und Bereichs-Apps (Nutzerauftrag 2026-08-01, verbindlich)
+
+Der neue Shell-Standard heißt **RED Living Graphite**. Er ersetzt reines Schwarz
+oder Weiß durch warmes Graphit, Elfenbein, zurückhaltende Metalltöne und den festen
+Akzent der aktiven Domäne.
+
+- Dunkle Flächen verwenden warmes Graphit statt `#000`; helle Flächen warmes
+  Elfenbein statt `#fff`.
+- Die Domänenfarbe dient als Orientierung, nicht als großflächiger Neon-Effekt.
+- Shell, Profil, Bereichswechsler und Navigation verwenden gemeinsam definierte
+  Oberflächen-, Text-, Kontur- und Fokusfarben.
+- Große dekorative Einstiegsflächen werden zugunsten von Aufgaben, Status und
+  echten Daten kompakter gehalten.
+- Das Profil ist ein fester Bedienanker unten rechts. Bereichswechsel liegen nur dort.
+- Im Einzel-App-Modus bleibt die interne Navigation der aktiven Domäne vollständig
+  sichtbar; globale Bereiche werden ausgeblendet und durch den Route-Guard gesperrt.
+- Favorisierte Bereichs-Apps stehen im Wechsler immer vor Verlauf und Gesamtkatalog.
+- Die genaue Interaktions- und Speicherlogik steht in
+  `docs/design/RED_APP_NAVIGATION.md`.
+
+## 15. Typografische Skala und Inhaltsdichte
+
+Verbindliche Skala für Funktionsoberflächen:
+
+| Rolle | Größe | Zeilenhöhe | Einsatz |
+|---|---:|---:|---|
+| Fokus-H1 | `clamp(30px, 4vw, 58px)` | `0.98–1.08` | nur Hero, Command Center, Fokusmoment |
+| Seiten-H1 | `24–32px` | `1.1–1.2` | Modulname und primäre Aufgabe |
+| Abschnitt-H2 | `18–24px` | `1.2` | Hauptabschnitt |
+| Karten-H3 | `14–17px` | `1.3` | Objekt oder Werkzeug in einem Abschnitt |
+| Fließtext | `14–16px` | `1.55–1.7` | Erklärung und Inhalt |
+| Metadaten | `11–13px` | `1.4–1.55` | Datum, Status, Kontext |
+| Micro-Label | mindestens `10px` | `1.35` | nur kurze Status- oder Achsenlabels |
+
+- Serifenschrift bleibt auf Zeitdarstellungen, filmische Fokusüberschriften und
+  einzelne Command-Center-Momente beschränkt. Formulare, Tabellen, Navigation,
+  Karten und operative Überschriften verwenden die UI-Schrift.
+- Große Textblöcke sind auf `68ch` begrenzt.
+- Desktop nutzt `--content-gap: 18px` und `--content-pad: 18px`; bis `640px`
+  gelten `12px`. Dichte entsteht durch klare Gruppen, nicht durch kleinere Schrift.
+- Zahlen in Kennzahlen, Tabellen und Zeitangaben verwenden tabellarische Ziffern.
+  Zahl und Einheit werden durch ein geschütztes visuelles Leerzeichen getrennt.
+
+## 16. Sprache, Formate und Zustände
+
+- UI-Locale ist immer `de-CH`. Neue Zahlen, Daten und Zeiten verwenden die Helfer
+  in `app/src/utils/format.ts`; Sprachsynthese darf weiterhin passende BCP-47-
+  Sprachcodes wie `de-DE` verwenden.
+- Primärbuttons benennen eine konkrete Handlung: `Speichern`, `Termin erstellen`,
+  `Bereich öffnen`, `Export herunterladen`. Verboten sind isolierte Bezeichnungen
+  wie `OK`, `Ja`, `Weiter` oder nur ein unbekanntes Symbol.
+- Technische Begriffe erhalten beim ersten Auftreten eine kurze Erklärung über
+  Fließtext oder `HelpTerm`; Abkürzungen verwenden `<abbr title="…">`.
+- Leere Zustände bestehen aus Ursache, nächstem sinnvollen Schritt und höchstens
+  einer Primäraktion. Der gemeinsame `EmptyState` ist der Standard.
+- Formularfehler stehen sichtbar direkt am Feld und werden mit `ErrorMessage`
+  (`role="alert"`) ausgegeben. Speicher-/Ladezustände verwenden `StatusMessage`
+  (`role="status"`, `aria-live="polite"`). Farbe ist nie das einzige Signal:
+  Status braucht zusätzlich Text, Icon, Muster oder Form.
+
+## 17. Diagramme und Datenflächen
+
+- Recharts-Diagramme verwenden ausschließlich
+  `app/src/components/standard/chartTheme.ts`.
+- Serienfarben sind auf dunklem Graphit und warmem Elfenbein unterscheidbar;
+  Achsen, Raster, Labels und Tooltips lesen Werte aus den Chart-Tokens.
+- Legenden nennen jede Serie als Text. Kritische Werte erhalten zusätzlich ein
+  Icon oder eine direkte Beschriftung.
+- Tabellen nutzen Living-Graphite-Flächen. Bis `640px` werden sie horizontal
+  scrollbar; Tabellenköpfe bleiben mindestens `11px`, kontrastreich und umbrechbar.
+
+## 18. Motion-, GPU- und 3D-Budget
+
+Verbindliche Motion-Tokens:
+
+| Token/Rolle | Dauer | Regel |
+|---|---:|---|
+| direktes Feedback | `140–180ms` | Hover, Fokus, Press |
+| Karten/Panel | `180–240ms` | nur `transform` und `opacity` |
+| Dialog/Wechsel | `220–300ms` | ein Fokuswechsel, kein Kameraflug danach |
+| Ambient | mindestens `5s` | nur nicht-operative Szenen, pausierbar |
+
+- Produktive Karten bewegen sich beim Hover höchstens `3px` und skalieren
+  höchstens `1.01`.
+- `visibilitychange` pausiert Animationen, Datensparen/2G/niedriger Akku schaltet
+  Dauerbewegung, Übergänge und Backdrop-Blur ab.
+- Canvas-DPR wird über `adaptiveCanvasDprForBrowser` begrenzt: Mobile und schwache
+  Geräte maximal `1.25`, Sparmodus maximal `1.0`.
+- Operative Ansichten enthalten keine dekorativen Partikel. Jede 3D-Szene braucht
+  verständlichen statischen Inhalt oder eine beschriftete Fallback-Fläche.
+- Neue GPU-Filter (`blur`, `backdrop-filter`, große `drop-shadow`) müssen im
+  Low-Power-Modus deaktiviert werden. Pro Hauptbereich ist höchstens eine dauerhaft
+  animierte Ambient-Ebene gleichzeitig erlaubt.
+
+## 19. Mobile, Safe Area und virtuelle Tastatur
+
+- Feste Elemente berücksichtigen alle vier `safe-area-inset-*`-Werte.
+- Mobile Hauptcontainer verwenden `overscroll-behavior-y: contain`, damit kein
+  unbeabsichtigter Pull-to-refresh-Konflikt entsteht.
+- Dialoge verwenden bei verfügbarer Unterstützung `100dvh`; die virtuelle Tastatur
+  darf Fokusfeld, Fehlertext und Hauptaktion nicht verdecken.
+- Sticky Topbar, lokale Navigation und Aktionsleisten folgen der Reihenfolge
+  Topbar → Bereichsnavigation → lokaler Inhalt. Sprungziele nutzen `scroll-padding`.
+- Mobile 3D- und Canvas-Flächen verwenden reduzierte DPR/Geometrie und zeigen bei
+  deaktiviertem 3D weiterhin Titel, Status, Erklärung und Navigation.
+- Offline-Zustände werden durch `OfflineBanner` sichtbar. Ein PWA-Hinweis darf nur
+  nach wiederholter Nutzung, nie modal und höchstens einmal pro Version erscheinen.
+
+## 20. Bild-, Icon- und Font-Strategie
+
+- UI-Schriften kommen aus dem System-Stack; keine render-blockierenden externen
+  Font-CDNs. Serifenschriften verwenden installierte System-Fallbacks.
+- Rasterbilder werden in der tatsächlich benötigten Auflösung als WebP/AVIF
+  ausgeliefert; `width` und `height` oder `aspect-ratio` verhindern Layoutsprünge.
+- SVG/Lucide ist Standard für funktionale Icons. Dekorative Bilder erhalten leeren
+  Alt-Text; informative Bilder einen konkreten deutschen Alt-Text.
+- Bilder unterhalb des ersten Viewports laden lazy. Hero- oder Canvas-Fallbacks
+  dürfen eager laden, wenn sie den LCP bilden.
+- Externe Medien brauchen einen sichtbaren Offline-/Fehlerzustand und dürfen die
+  Grundnavigation nie blockieren.

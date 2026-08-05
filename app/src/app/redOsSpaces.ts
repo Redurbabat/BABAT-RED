@@ -61,6 +61,7 @@ export type SpaceId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "studio";
 
 export type TabId =
@@ -78,6 +79,12 @@ export type TabId =
   | "auto"
   | "erinnerungen"
   | "kalender"
+  | "kalenderheute"
+  | "kalenderwoche"
+  | "kalendermonat"
+  | "kalenderagenda"
+  | "kalenderjahr"
+  | "kalenderanalyse"
   | "baustelle"
   | "schule"
   | "sprachen"
@@ -87,6 +94,7 @@ export type TabId =
   | "lernen"
   | "finanzen"
   | "investai"
+  | "sparziel"
   | "wissen"
   | "redai"
   | "dokumente"
@@ -152,7 +160,9 @@ export type TabId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "reasoning"
+  | "zweitgehirn"
   | "memoryrank"
   | "dna"
   | "verbindungen"
@@ -176,9 +186,11 @@ export type TabId =
   | "ops"
   | "trust"
   | "conductor"
+  | "loop"
   | "redos"
   | "redmax"
   | "skills"
+  | "toolcall"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -187,8 +199,14 @@ export type TabId =
   | "schuleelektro"
   | "lernwerkstatt"
   | "gym"
+  | "fitness"
+  | "ernaehrung"
   | "koerper"
   | "wohlprivat"
+  | "atem"
+  | "kraftrechner"
+  | "promille"
+  | "schlafrechner"
   | "sicherheit"
   | "aichat"
   | "aimax"
@@ -200,10 +218,34 @@ export type TabId =
   | "braincoach"
   | "rueckblick"
   | "kompass"
+  | "countdowns"
+  | "lesezeichen"
+  | "geschenke"
+  | "watchlist"
+  | "kino"
+  | "radio"
+  | "unterhaltung"
+  | "toolrechner"
+  | "tooltext"
+  | "toolspiele"
+  | "projarbeit"
+  | "healthrechner"
+  | "welten3d"
+  | "papers"
+  | "codestudio"
+  | "opensea"
+  | "satelliten"
+  | "litmap"
+  | "blackhole"
+  | "feiertage"
+  | "mitarbeiter"
   | "unterwegs"
   | "homemehr"
   | "planung"
   | "vorhaben"
+  | "arbeitszeit"
+  | "checklisten"
+  | "offerte"
   | "haushalt"
   | "routinen"
   | "werkstaetten"
@@ -222,6 +264,32 @@ export type TabId =
   | "pdftools"
   | "webagent"
   | "redcode"
+  | "rechner"
+  | "zufall"
+  | "texttools"
+  | "farben"
+  | "timer"
+  | "teiler"
+  | "zahlen"
+  | "umrechner"
+  | "kopfrechnen"
+  | "zeitzonen"
+  | "geometrie"
+  | "statrechner"
+  | "bruch"
+  | "datum"
+  | "codierer"
+  | "massstab"
+  | "metronom"
+  | "buchstabieren"
+  | "koordinaten"
+  | "passwortpruefer"
+  | "noten"
+  | "textbausteine"
+  | "jass"
+  | "werkzeugkasten"
+  | "iban"
+  | "dart"
   | "inventar"
   | "challenges"
   | "lifegps"
@@ -242,7 +310,10 @@ export type TabId =
   | "kontrolle"
   | "diagnose"
   | "board"
+  | "datenbank"
   | "reader"
+  | "sprachpakete"
+  | "fotovokabeln"
   | "audionotiz"
   | "schaltsim"
   | "voltarena"
@@ -276,6 +347,10 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   dashboard: "dashboard",
   discover: "discover",
   lernen: "learning",
+  learning: "learning",
+  lexisgraph: "learning",
+  projects: "projects",
+  loop: "council",
   schule: "learning",
   elektriker: "learning",
   schaltsim: "learning",
@@ -290,6 +365,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   realm: "dashboard",
   finanzen: "finance",
   finance: "finance",
+  sparziel: "finance",
   investai: "finance",
   statistik: "finance",
   wissen: "knowledge",
@@ -299,6 +375,12 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   documents: "documents",
   ziele: "projects",
   kalender: "projects",
+  kalenderheute: "projects",
+  kalenderwoche: "projects",
+  kalendermonat: "projects",
+  kalenderagenda: "projects",
+  kalenderjahr: "projects",
+  kalenderanalyse: "projects",
   baustelle: "projects",
   health: "health",
   gesundheit: "health",
@@ -327,8 +409,14 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   schuleelektro: "learning",
   lernwerkstatt: "learning",
   gym: "health",
+  fitness: "health",
+  ernaehrung: "health",
   koerper: "health",
   wohlprivat: "health",
+  atem: "health",
+  kraftrechner: "health",
+  promille: "health",
+  schlafrechner: "health",
   sicherheit: "health",
   aichat: "council",
   aimax: "council",
@@ -340,13 +428,36 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   braincoach: "knowledge",
   rueckblick: "dashboard",
   kompass: "dashboard",
+  countdowns: "dashboard",
+  lesezeichen: "dashboard",
+  geschenke: "dashboard",
+  watchlist: "dashboard",
+  kino: "dashboard",
+  radio: "dashboard",
+  papers: "documents",
+  codestudio: "workshop",
+  opensea: "space",
+  satelliten: "space",
+  litmap: "documents",
+  blackhole: "space",
+  feiertage: "dashboard",
+  mitarbeiter: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
   planung: "projects",
   vorhaben: "projects",
+  arbeitszeit: "projects",
+  checklisten: "projects",
+  offerte: "projects",
   haushalt: "projects",
   routinen: "projects",
   werkstaetten: "workshop",
+  toolrechner: "workshop",
+  tooltext: "workshop",
+  toolspiele: "workshop",
+  projarbeit: "projects",
+  healthrechner: "health",
+  welten3d: "space",
   techlabs: "workshop",
   vernetzt: "workshop",
   universum: "dashboard",
@@ -395,6 +506,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   anatomy: "anatomy",
   space: "space",
   earth: "earth",
+  weltkarte: "weltkarte",
   ocean: "ocean",
   galerie: "galerie",
   city: "city",
@@ -403,6 +515,32 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   crawl: "workshop",
   webagent: "workshop",
   redcode: "workshop",
+  rechner: "workshop",
+  zufall: "workshop",
+  texttools: "workshop",
+  farben: "workshop",
+  timer: "workshop",
+  teiler: "workshop",
+  zahlen: "workshop",
+  umrechner: "workshop",
+  kopfrechnen: "workshop",
+  zeitzonen: "workshop",
+  geometrie: "workshop",
+  statrechner: "workshop",
+  bruch: "workshop",
+  datum: "workshop",
+  codierer: "workshop",
+  massstab: "workshop",
+  metronom: "workshop",
+  buchstabieren: "workshop",
+  koordinaten: "workshop",
+  passwortpruefer: "workshop",
+  noten: "workshop",
+  textbausteine: "workshop",
+  jass: "workshop",
+  werkzeugkasten: "workshop",
+  iban: "workshop",
+  dart: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
@@ -426,6 +564,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wiki: "knowledge",
   handbuch: "knowledge",
   mentor: "knowledge",
+  zweitgehirn: "knowledge",
   muster: "knowledge",
   lesestoff: "knowledge",
   gedankenkette: "knowledge",
@@ -445,6 +584,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   reisen: "atlas",
   business: "projects",
   board: "projects",
+  datenbank: "projects",
   wordgalaxy: "learning",
   mealplan: "alltag",
   contentplan: "projects",
@@ -454,6 +594,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   kontrolle: "settings",
   diagnose: "settings",
   reader: "learning",
+  sprachpakete: "learning",
+  fotovokabeln: "learning",
   music: "dashboard",
   audionotiz: "workshop",
   entscheidung: "council",
@@ -464,6 +606,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   redmax: "council",
   mediastudio: "council",
   skills: "council",
+  toolcall: "council",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

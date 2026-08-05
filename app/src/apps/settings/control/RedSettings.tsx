@@ -432,10 +432,10 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 
       {/* #17 Empfohlene Einstellungen fürs Gerät */}
       {empfOffen && !empfAktiv && (
-        <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #7dd3fc" }}>
+        <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #e0404d" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>🎯 Für dein Gerät empfohlen: „{empf.titel}"</b>
-            <button onClick={() => setEmpfOffen(false)} title="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
+            <button onClick={() => setEmpfOffen(false)} title="Ausblenden" aria-label="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
           </div>
           <div style={{ fontSize: 12.5, opacity: 0.8, margin: "4px 0 8px" }}>{empf.begruendung}</div>
           <button className="wow-btn primary" data-e2e="empfehlung-uebernehmen"
@@ -459,7 +459,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
                 {p.ico} {p.name}
               </button>
               {!p.builtin && (
-                <button className="wow-chip" title="Profil löschen" style={{ padding: "4px 7px", opacity: 0.6 }}
+                <button className="wow-chip" title="Profil löschen" aria-label="Profil löschen" style={{ padding: "4px 7px", opacity: 0.6 }}
                   onClick={() => { loescheProfil(p.id); refresh(); showToast("Profil gelöscht"); }}>✕</button>
               )}
             </span>
@@ -467,7 +467,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         </div>
         {profilOffen && (
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-            <input value={profilName} onChange={(e) => setProfilName(e.target.value)} placeholder="Profil-Name (z. B. Reise)"
+            <input value={profilName} onChange={(e) => setProfilName(e.target.value)} placeholder="Profil-Name (z. B. Reise)" aria-label="Profil-Name"
               style={feldStil} />
             <button className="wow-btn primary" onClick={() => {
               const p = speichereAktuelles(profilName || "Mein Setup", "⭐", db);
@@ -481,7 +481,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       {/* 🕘 Änderungs-Verlauf (#9/#11) */}
       <div className="wow-card" style={{ padding: "10px 12px", marginBottom: 12 }} data-e2e="aenderungs-log">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <button onClick={() => setLogOffen((v) => !v)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
+          <button onClick={() => setLogOffen((v) => !v)} aria-expanded={logOffen} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
             🕘 Zuletzt geändert <span style={{ opacity: 0.5, fontWeight: 400 }}>({leseSettingsLog().length})</span> {logOffen ? "▲" : "▼"}
           </button>
           {logOffen && leseSettingsLog().length > 0 && (
@@ -515,9 +515,9 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 
       {/* Suche */}
       <div style={{ position: "relative", marginBottom: 12 }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Einstellung suchen…"
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Einstellung suchen…" aria-label="Einstellung suchen"
           data-e2e="settings-suche" style={{ ...feldStil, width: "100%", padding: "12px 14px", fontSize: 15 }} />
-        {suche && <div style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>{treffer} Treffer für „{q}"</div>}
+        {suche && <div role="status" style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>{treffer} Treffer für „{q}"</div>}
       </div>
 
       {/* Kategorie-Leiste (nur wenn keine Suche) */}
@@ -531,10 +531,10 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
           <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 8 }} data-e2e="kat-leiste">
             {geordnet.map((k, i) => (
               <span key={k.id} style={{ display: "inline-flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
-                {anordnen && <button className="wow-chip" style={{ padding: "4px 6px" }} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}>◀</button>}
+                {anordnen && <button className="wow-chip" aria-label="Nach links" title="Nach links" style={{ padding: "4px 6px" }} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}>◀</button>}
                 <button className={`wow-chip${aktivKat === k.id ? " active" : ""}`}
                   style={{ whiteSpace: "nowrap" }} onClick={() => setAktivKat(k.id)}>{k.ico} {k.label}</button>
-                {anordnen && <button className="wow-chip" style={{ padding: "4px 6px" }} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}>▶</button>}
+                {anordnen && <button className="wow-chip" aria-label="Nach rechts" title="Nach rechts" style={{ padding: "4px 6px" }} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}>▶</button>}
               </span>
             ))}
           </div>
@@ -598,7 +598,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 function SettingRow({ katId, r, fav, onFav }: { katId: string; r: SRow; fav: boolean; onFav: (key: string) => void }) {
   return (
     <div className="wow-row" style={{ flexWrap: "wrap" }}>
-      <button onClick={() => onFav(`${katId}::${r.label}`)} title={fav ? "Favorit entfernen" : "Als Favorit anheften"}
+      <button onClick={() => onFav(`${katId}::${r.label}`)} title={fav ? "Favorit entfernen" : "Als Favorit anheften"} aria-label={fav ? "Favorit entfernen" : "Als Favorit anheften"}
         style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: fav ? 1 : 0.35, padding: "0 2px", lineHeight: 1 }}>
         {fav ? "⭐" : "☆"}
       </button>
@@ -619,7 +619,7 @@ function QuickTile({ ico, label, an, onClick }: { ico: string; label: string; an
     <button onClick={onClick} className="wow-card" data-e2e={`quick-${label}`}
       style={{
         padding: "12px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-        cursor: "pointer", border: an ? "1px solid var(--accent-c, #7dd3fc)" : "1px solid var(--wow-stroke)",
+        cursor: "pointer", border: an ? "1px solid var(--accent-c, #e0404d)" : "1px solid var(--wow-stroke)",
         opacity: an ? 1 : 0.55, transition: "opacity .2s, border-color .2s",
       }}>
       <span style={{ fontSize: 20 }}>{ico}</span>

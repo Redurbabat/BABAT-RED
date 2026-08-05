@@ -1,0 +1,508 @@
+/* RED OS Shell V2: one compact global rail plus one contextual navigation. */
+.red-os-shell[data-shell-version="2"] {
+  --shell-ink: #070808;
+  --shell-panel: #0d0e0f;
+  --shell-raised: #151617;
+  --shell-text: #e8e4da;
+  --shell-muted: #7d817f;
+  --shell-border: rgba(224, 110, 112, 0.11);
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--shell-ink);
+}
+
+.red-os-shell[data-shell-version="2"] .red-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--active-accent) 68%, #8fa5ae),
+    color-mix(in srgb, var(--active-accent) 82%, #f2a7ab)
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--active-accent) 28%, transparent);
+  transform-origin: left center;
+}
+
+.red-os-shell[data-shell-version="2"] > .wow-aurora {
+  --wow-accent-2: #8f2d38 !important;
+  --wow-zeit: #756247 !important;
+  opacity: 0.34;
+  filter: saturate(0.42) sepia(0.18);
+  background:
+    radial-gradient(110% 100% at 14% 0%, rgba(112, 91, 54, 0.14), transparent 54%),
+    radial-gradient(100% 100% at 100% 100%, rgba(92, 72, 42, 0.1), transparent 58%),
+    #050606;
+}
+
+.red-os-shell[data-shell-version="2"] > .wow-aurora .wow-blob {
+  opacity: 0.16;
+  filter: blur(120px) saturate(0.42);
+  mix-blend-mode: soft-light;
+}
+
+/* Die Shell besitzt bereits genau eine Atmosphären-Ebene. Alte Modul-
+ * Hintergründe bleiben kompatibel, werden innerhalb der Shell aber nicht
+ * zusätzlich gerendert. Das reduziert Paint-Arbeit und visuelles Rauschen. */
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-aurora {
+  display: none;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+
+.red-os-shell[data-shell-version="2"] *,
+.red-os-shell[data-shell-version="2"] *::before,
+.red-os-shell[data-shell-version="2"] *::after {
+  letter-spacing: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-background {
+  opacity: 0.2;
+  background-size: 64px 64px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-sidebar {
+  gap: 10px;
+  padding: 13px 10px;
+  border-right-color: var(--shell-border);
+  background: rgba(8, 9, 9, 0.94);
+  backdrop-filter: blur(18px);
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand {
+  min-height: 42px;
+  gap: 8px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid rgba(226, 200, 146, 0.28);
+  border-radius: 7px;
+  color: #f2a7ab;
+  background: linear-gradient(145deg, #18150f, #0d0e0f);
+  box-shadow: inset 0 1px rgba(255, 247, 224, 0.06), 0 8px 24px rgba(89, 63, 24, 0.2);
+  font-size: 13px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy strong {
+  color: var(--shell-text);
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy span {
+  color: #6e716f;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-search,
+.red-os-shell[data-shell-version="2"] .red-collapse,
+.red-os-shell[data-shell-version="2"] .red-mobile-trigger,
+.red-os-shell[data-shell-version="2"] .red-fokus-knopf {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--shell-border);
+  border-radius: 7px;
+  color: #898b87;
+  background: rgba(226, 216, 194, 0.025);
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-search {
+  margin-left: auto !important;
+}
+
+.red-os-shell[data-shell-version="2"] .red-collapse {
+  margin-left: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-search:hover,
+.red-os-shell[data-shell-version="2"] .red-collapse:hover,
+.red-os-shell[data-shell-version="2"] .red-fokus-knopf:hover {
+  color: #f2a7ab;
+  border-color: rgba(224, 64, 77, 0.36);
+  background: rgba(224, 64, 77, 0.08);
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-nav {
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item {
+  min-height: 42px;
+  gap: 10px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #7f827f;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item:hover {
+  color: #cbc7bd;
+  transform: none;
+  background: rgba(226, 216, 194, 0.03);
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item.active {
+  color: #eee9df;
+  border-color: color-mix(in srgb, var(--space-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--space-accent) 9%, rgba(255, 255, 255, 0.018));
+  box-shadow: inset 2px 0 var(--space-accent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-icon {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border: 0;
+  border-radius: 6px;
+  color: #797c79;
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item.active .red-space-icon {
+  color: var(--space-accent);
+  background: color-mix(in srgb, var(--space-accent) 10%, transparent);
+  box-shadow: none;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-label {
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-brand {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-brand-search {
+  order: 3;
+  margin-left: 0 !important;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-collapse {
+  order: 4;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-space-item,
+.red-os-shell[data-shell-version="2"].is-collapsed .red-profile-button {
+  justify-content: center;
+  padding-inline: 4px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-sidebar-footer {
+  padding-top: 8px;
+  border-top: 1px solid rgba(224, 110, 112, 0.08);
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-button {
+  min-height: 46px;
+  gap: 9px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-button:hover {
+  border-color: rgba(224, 110, 112, 0.13);
+  background: rgba(226, 216, 194, 0.03);
+}
+
+.red-os-shell[data-shell-version="2"] .red-avatar {
+  width: 31px;
+  height: 31px;
+  flex-basis: 31px;
+  border-radius: 7px;
+  color: #ded8cb;
+  background: #171615;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar {
+  min-height: 58px;
+  padding: 9px 20px;
+  border-bottom-color: rgba(224, 110, 112, 0.09);
+  background: rgba(8, 9, 9, 0.84);
+  backdrop-filter: blur(16px);
+}
+
+.red-topbar-context {
+  display: flex !important;
+  align-items: center;
+  gap: 9px !important;
+}
+
+.red-shell-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 2px 8px;
+  color: #777b79;
+  font-size: 10px;
+}
+
+.red-shell-breadcrumb svg {
+  flex: 0 0 auto;
+}
+
+.red-topbar-context > span {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 28%, transparent);
+  border-radius: 7px;
+  color: var(--active-accent);
+  background: color-mix(in srgb, var(--active-accent) 7%, transparent);
+}
+
+.red-topbar-context > div {
+  display: grid;
+  gap: 1px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context strong {
+  color: #e1ddd3;
+  background: none;
+  font-size: 13px;
+  font-weight: 620;
+  -webkit-text-fill-color: currentColor;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-context small {
+  max-width: min(42vw, 360px);
+  overflow: hidden;
+  color: #696d6b;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search {
+  width: min(360px, 38vw);
+  min-height: 36px;
+  border: 1px solid rgba(224, 110, 112, 0.1);
+  border-radius: 7px;
+  color: #858886;
+  background: rgba(226, 216, 194, 0.025);
+  font-size: 11px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search > span {
+  width: 22px;
+  height: 22px;
+  color: #8b8d89;
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search kbd {
+  margin-left: auto;
+  color: #666966;
+  border-color: rgba(224, 110, 112, 0.09);
+  background: rgba(226, 216, 194, 0.025);
+}
+
+.red-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.red-local-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #747b74;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.red-local-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6dc49a;
+  box-shadow: 0 0 9px rgba(109, 196, 154, 0.6);
+}
+
+.red-os-shell[data-shell-version="2"] .red-workspace {
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: calc(100vh - 58px);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-sidebar {
+  top: 58px;
+  height: calc(100vh - 58px);
+  padding: 14px 10px;
+  border-right-color: rgba(224, 110, 112, 0.085);
+  background: rgba(13, 14, 14, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-title {
+  min-height: 34px;
+  margin-bottom: 6px;
+  padding: 3px 6px 8px;
+  border: 0;
+  border-bottom: 1px solid rgba(224, 110, 112, 0.08);
+  border-radius: 0;
+  color: #848784;
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-title > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  color: var(--active-accent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-title strong {
+  color: #c3beb3;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #818481;
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item:hover {
+  color: #c6c1b7;
+  transform: none;
+  background: rgba(226, 216, 194, 0.03);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item.active {
+  color: #e9e4d9;
+  border-color: color-mix(in srgb, var(--active-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--active-accent) 8%, transparent);
+  box-shadow: inset 2px 0 var(--active-accent);
+}
+
+.red-os-shell[data-shell-version="2"] .red-section-item strong {
+  font-size: 11px;
+  font-weight: 540;
+}
+
+.red-os-shell[data-shell-version="2"] .red-neu-punkt {
+  width: 5px;
+  height: 5px;
+  background: #b99458;
+  box-shadow: 0 0 5px rgba(185, 148, 88, 0.32);
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px clamp(18px, 2.5vw, 38px) 76px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-frame[data-active-tab="dashboard"] .red-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  border-bottom-color: rgba(224, 110, 112, 0.06);
+  background: linear-gradient(180deg, rgba(6, 7, 7, 0.94), rgba(6, 7, 7, 0.28));
+}
+
+.red-os-shell[data-shell-version="2"] .red-workspace[data-active-tab="dashboard"] {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.red-os-shell[data-shell-version="2"] .red-workspace[data-active-tab="dashboard"] .red-section-sidebar {
+  display: none;
+}
+
+.red-os-shell[data-shell-version="2"] .red-main-content[data-active-tab="dashboard"] {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.wow-card, .wow-hero, .wow-section-body, .red-ui-panel, .panel) {
+  border-radius: 8px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-popover {
+  border-radius: 8px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-profile-controls .red-profile-button {
+  min-width: 0;
+  flex: 1;
+}
+
+.red-os-shell[data-shell-version="2"] .red-switcher-shortcut {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  border-color: rgba(224, 110, 112, 0.1);
+  border-radius: 7px;
+  color: #858a87;
+  background: rgba(226, 216, 194, 0.025);
+}
+
+.red-os-shell[data-shell-version="2"] .red-switcher-shortcut:hover {
+  color: #e2ddd2;
+  border-color: color-mix(in srgb, var(--active-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--active-accent) 7%, transparent);
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls {
+  display: grid;
+  justify-items: center;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-profile-controls .red-profile-button {
+  width: 42px;
+  padding-inline: 4px;
+  justify-content: center;
+}
+
+@media (max-width: 1120px) and (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"] { grid-template-columns: 204px minmax(0, 1fr); }
+  .red-os-shell[data-shell-version="2"].is-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+  .red-os-shell[data-shell-version="2"] .red-workspace { grid-template-columns: 190px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-shell-version="2"] .red-scroll-progress {
+    box-shadow: none;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-space-item,
+  .red-os-shell[data-shell-version="2"] .red-section-item {
+    transition: none;
+  }
+}

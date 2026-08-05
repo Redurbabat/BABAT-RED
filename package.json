@@ -5,11 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",
+    "build": "npm run build:cloudflare",
+    "build:cloudflare": "node tools/ensure-app-deps.mjs && npm run build --prefix app && node tools/build-cloudflare.mjs",
+    "preview:cloudflare": "npx wrangler@latest pages dev dist",
+    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@latest pages deploy dist --project-name=babat-red --branch=main",
     "graph": "uvx --from graphifyy graphify extract .",
     "graph:update": "uvx --from graphifyy graphify update .",
     "graph:check": "uvx --from graphifyy graphify check-update .",
     "graph:tree": "uvx --from graphifyy graphify tree --label BABAT-RED",
     "graph:callflow": "uvx --from graphifyy graphify export callflow-html",
-    "test:e2e": "node tools/e2e/smoke.mjs"
+    "test:e2e": "node tools/e2e/smoke.mjs",
+    "test:redesign-quality": "node tools/e2e/redesign-quality.mjs",
+    "test:bundle-budgets": "node tools/validators/check-bundle-budgets.mjs",
+    "test:lazy-boundaries": "node tools/validators/check-lazy-boundaries.mjs",
+    "test:web-vitals": "node tools/e2e/redesign-web-vitals.mjs",
+    "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs",
+    "test:static-files": "node tools/validators/check-static-files.mjs"
   }
 }

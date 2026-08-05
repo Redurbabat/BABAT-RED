@@ -76,10 +76,10 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
                 {faellig && <strong style={{ color: "#e8b339", marginLeft: 6 }}>⏰ Rate für diesen Monat offen</strong>}
               </div>
             )}
-            <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
+            <div role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Sparziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
               <div
                 style={{
-                  background: pct >= 100 ? "#22c55e" : "#962fbf",
+                  background: pct >= 100 ? "#22c55e" : "#e0404d",
                   width: `${pct}%`,
                   height: 8,
                   borderRadius: 99,
@@ -112,23 +112,26 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
           placeholder="z.B. Urlaub, iPhone…"
+          aria-label="Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           type="number"
           placeholder="CHF Ziel"
+          aria-label="Ziel"
           value={ziel}
           onChange={(e) => setZiel(e.target.value)}
         />
         <input
           type="number"
           placeholder="CHF/Monat (optional)"
+          aria-label="Monatlicher Betrag"
           value={monatlich}
           onChange={(e) => setMonatlich(e.target.value)}
           style={{ width: 150 }}
         />
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>
   );
