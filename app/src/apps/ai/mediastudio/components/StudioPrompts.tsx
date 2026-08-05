@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { leseStudio, addStudioPrompt, updateStudioPrompt, loescheStudioPrompt, addEigenerWorkflow, loescheEigenenWorkflow, istApiWorkflow, starteGenerierung, zufallsSeed, baueConfigExport, importiereConfig } from "../services/StudioService";
 import { dbStore } from "../../../../database/store";
-import { ladeJsonHerunter, liesDateiAlsText } from "../../../../utils/portabel";
+import { ladeJsonHerunter, liesDateiAlsText, liesDateiAlsArrayBuffer } from "../../../../utils/portabel";
+import { liesPngWorkflow } from "../services/pngMeta";
 
 /* 📚 Prompt-Bibliothek + eigene Workflows. Prompts: speichern/favorisieren/
  * suchen. Eigene ComfyUI-Workflows (API-Format-JSON, in ComfyUI via
@@ -52,6 +53,23 @@ export function StudioPrompts({ showToast }: { showToast: (m: string) => void })
       showToast("🎬 Eigener Workflow eingereiht");
     } catch (e) {
       setHinweis(`⚠️ ${e instanceof Error ? e.message : "Start fehlgeschlagen"}`);
+    }
+  };
+
+  const ausBildLesen = async (datei: File | undefined) => {
+    if (!datei) return;
+    try {
+      const buf = await liesDateiAlsArrayBuffer(datei);
+      const { promptJson } = liesPngWorkflow(new Uint8Array(buf));
+      if (!promptJson || !istApiWorkflow(promptJson)) {
+        setHinweis("⚠️ In diesem Bild ist kein ComfyUI-Workflow (API-Format) gespeichert.");
+        return;
+      }
+      update(addEigenerWorkflow(`Aus Bild: ${datei.name.replace(/\.[^.]+$/, "")}`, promptJson));
+      setHinweis("");
+      showToast("🏷 Workflow aus Bild übernommen");
+    } catch {
+      setHinweis("⚠️ Bild konnte nicht gelesen werden.");
     }
   };
 
@@ -105,7 +123,12 @@ export function StudioPrompts({ showToast }: { showToast: (m: string) => void })
         </div>
         <input value={wfName} onChange={(e) => setWfName(e.target.value)} placeholder="Name" />
         <textarea value={wfJson} onChange={(e) => setWfJson(e.target.value)} rows={4} placeholder='{"3":{"class_type":"KSampler","inputs":{…}}, …}' data-wfjson="1" />
-        <button className="wow-btn" onClick={wfImport} disabled={!wfJson.trim()} style={{ alignSelf: "flex-start" }} data-wfimport="1">📥 Importieren</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="wow-btn" onClick={wfImport} disabled={!wfJson.trim()} data-wfimport="1">📥 Importieren</button>
+          <label className="wow-chip" style={{ cursor: "pointer" }} title="Aus einem von ComfyUI erzeugten PNG den eingebetteten Workflow lesen">🏷 Aus ComfyUI-Bild
+            <input type="file" accept="image/png,.png" style={{ display: "none" }} data-pngimport="1" onChange={(e) => { void ausBildLesen(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
         {hinweis && <div style={{ fontSize: 12.5 }}>{hinweis}</div>}
         {(s.eigeneWorkflows ?? []).map((w) => (
           <div key={w.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, borderTop: "1px solid rgba(255,255,255,.06)", paddingTop: 6 }}>

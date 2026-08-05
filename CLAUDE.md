@@ -994,6 +994,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   auf Alpha 0 → Upload; ComfyUIs LoadImage leitet daraus die MASK ab. Kein
   Alpha-Bild mehr nötig. Maske in Originalauflösung (offscreen), Anzeige skaliert.
   E2E 44/44 (echtes Pointer-Malen → VAEEncodeForInpaint-Job + RGBA-Upload); sw v164.
+  **Welle 8** (Reproduktion + Queue): 🏷 **PNG-Metadaten** (`pngMeta.ts` liest
+  ComfyUIs eingebettete tEXt-Chunks „prompt"/„workflow" → Workflow aus einem
+  geteilten Bild reproduzieren, CRC wird übersprungen) + 🛑 **Alle offenen Jobs
+  abbrechen** (`brichAlleAb`). 21 Vitest + E2E 46/46; sw v165.
 
 ## graphify
 

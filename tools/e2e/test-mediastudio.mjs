@@ -37,7 +37,7 @@ function starteStatic() {
 /* ---------- Mock-ComfyUI (nur offizielle API-Formen) ---------- */
 // 1×1-PNG (rot)
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const empfangen = { prompts: [], uploads: 0, free: 0 };
+const empfangen = { prompts: [], uploads: 0, free: 0, interrupt: 0 };
 let historyAbrufe = 0;
 
 function nodeInfo(node, feld, werte) {
@@ -76,8 +76,9 @@ function starteMockComfy() {
         return;
       }
       if (url.startsWith("/history/")) {
-        historyAbrufe++;
         const id = url.split("/").pop();
+        if (id === "stuck-job") return json({}); // bleibt absichtlich offen (für „Alle abbrechen")
+        historyAbrufe++;
         // Erst „läuft noch" (leer), ab dem 2. Abruf fertig mit einem Bild.
         if (historyAbrufe < 2) return json({});
         return json({ [id]: { status: { completed: true, status_str: "success" }, outputs: { 9: { images: [{ filename: "red-mock.png", subfolder: "", type: "output" }] } } } });
@@ -85,7 +86,7 @@ function starteMockComfy() {
       if (url === "/view") { resp.setHeader("Content-Type", "image/png"); return resp.end(PNG); }
       if (url === "/upload/image" && req.method === "POST") { let b = ""; req.on("data", (c) => b += c); req.on("end", () => { empfangen.uploads++; json({ name: `quelle-${empfangen.uploads}.png`, subfolder: "" }); }); return; }
       if (url === "/free" && req.method === "POST") { empfangen.free++; return json({}); }
-      if (url === "/interrupt" && req.method === "POST") return json({});
+      if (url === "/interrupt" && req.method === "POST") { empfangen.interrupt++; return json({}); }
       resp.statusCode = 404; resp.end("nf");
     });
     srv.listen(COMFY_PORT, () => res(srv));
@@ -273,6 +274,23 @@ async function main() {
   const sbPrompts = empfangen.prompts.slice(vorSb).map((p) => JSON.stringify(p.prompt));
   check(sbPrompts.some((x) => x.includes("ruined city")) && sbPrompts.some((x) => x.includes("sunrise")), "Storyboard-Zeilen wurden zu eigenen Prompts");
 
+  // 4g) „Alle abbrechen" (Welle 8): hängenden Job seeden → Queue-Delete + Interrupt
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs.mediaStudio.jobs.unshift({ id: "stuck-job", zeit: new Date().toISOString(), status: "wartet", engine: "comfyui", workflow: "txt2img", prompt: "stuck", seed: 1, steps: 20, cfg: 6, breite: 512, hoehe: 512 });
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator("button", { hasText: "📋 Warteschlange & Verlauf" }).click();
+  await pg.waitForTimeout(500);
+  const vorInt = empfangen.interrupt;
+  check(await pg.locator('[data-cancelall="1"]').isVisible(), "Alle-abbrechen-Button bei offenen Jobs");
+  await pg.locator('[data-cancelall="1"]').click();
+  await pg.waitForTimeout(600);
+  check(empfangen.interrupt > vorInt, "Alle abbrechen ruft /interrupt");
+  check(await pg.locator("text=🛑 abgebrochen").first().isVisible(), "Job als abgebrochen markiert");
+
   // 5) System-Tab: GPU/Version aus /system_stats
   await pg.locator("button", { hasText: "🖥 Modelle & GPU" }).click();
   await pg.waitForTimeout(1200);
@@ -297,6 +315,22 @@ async function main() {
   await pg.locator('[data-wfimport="1"]').click();
   await pg.waitForTimeout(300);
   check(await pg.locator("button", { hasText: "▶ Starten" }).first().isVisible(), "Eigener Workflow importiert");
+
+  // 6a2) PNG-Workflow-Import (Welle 8): Workflow aus eingebettetem tEXt lesen
+  const pngMitWf = (() => {
+    const enc = (s) => [...s].map((c) => c.charCodeAt(0));
+    const textChunk = (key, val) => {
+      const daten = [...enc(key), 0, ...enc(val)];
+      const len = daten.length;
+      return [(len >>> 24) & 255, (len >>> 16) & 255, (len >>> 8) & 255, len & 255, 0x74, 0x45, 0x58, 0x74, ...daten, 0, 0, 0, 0];
+    };
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    const iend = [0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0, 0, 0, 0];
+    return Buffer.from([...sig, ...textChunk("prompt", '{"3":{"class_type":"KSampler","inputs":{"seed":1}},"9":{"class_type":"SaveImage","inputs":{}}}'), ...iend]);
+  })();
+  await pg.locator('[data-pngimport="1"]').setInputFiles({ name: "gen.png", mimeType: "image/png", buffer: pngMitWf });
+  await pg.waitForTimeout(400);
+  check((await pg.locator("button", { hasText: "▶ Starten" }).count()) >= 2, "Workflow aus PNG-Metadaten importiert");
 
   // 6b) Config-Export/Import (Welle 6)
   check(await pg.locator('[data-cfgexport="1"]').isVisible(), "Config-Export-Button verdrahtet");

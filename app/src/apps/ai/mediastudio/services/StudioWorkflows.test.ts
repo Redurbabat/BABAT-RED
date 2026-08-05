@@ -4,6 +4,7 @@ import { istApiWorkflow, jobZuAuftrag, toggleFavorit, istFavorit, loescheJob, st
 import { presetPrompt, STIL_PRESETS, stilPreset } from "../data/stilPresets";
 import type { MedienAuftrag } from "./MediaEngine";
 import type { DB, StudioJob } from "../../../../database/schema";
+import { liesPngText, liesPngWorkflow } from "./pngMeta";
 
 /* 🎬 Team Comfy — deterministische Kerne: Graph-Builder (API-Format),
  * Workflow-Import-Prüfung, Preset-Platzhalter. */
@@ -152,6 +153,36 @@ describe("Config Export/Import", () => {
   it("weist Fremd-JSON ab", () => {
     expect(() => importiereConfig(mkDb(), '{"typ":"something-else"}')).toThrow();
     expect(() => importiereConfig(mkDb(), "nope")).toThrow();
+  });
+});
+
+describe("pngMeta", () => {
+  // Minimales PNG: Signatur + tEXt-Chunk (keyword\0text) + IEND. CRC egal (Parser überspringt sie).
+  function baueTextChunk(key: string, val: string): number[] {
+    const daten = [...key].map((c) => c.charCodeAt(0)).concat(0).concat([...val].map((c) => c.charCodeAt(0)));
+    const len = daten.length;
+    const typ = [0x74, 0x45, 0x58, 0x74]; // "tEXt"
+    return [(len >>> 24) & 255, (len >>> 16) & 255, (len >>> 8) & 255, len & 255, ...typ, ...daten, 0, 0, 0, 0];
+  }
+  function bauePng(chunks: number[]): Uint8Array {
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    const iend = [0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0, 0, 0, 0];
+    return new Uint8Array([...sig, ...chunks, ...iend]);
+  }
+
+  it("liest tEXt-Schlüssel", () => {
+    const png = bauePng(baueTextChunk("prompt", '{"3":{"class_type":"KSampler","inputs":{}}}'));
+    const t = liesPngText(png);
+    expect(t.prompt).toContain("KSampler");
+  });
+  it("liesPngWorkflow zieht den API-Graphen", () => {
+    const png = bauePng([...baueTextChunk("prompt", '{"3":{"class_type":"KSampler","inputs":{}}}'), ...baueTextChunk("workflow", '{"nodes":[]}')]);
+    const w = liesPngWorkflow(png);
+    expect(w.promptJson).toContain("KSampler");
+    expect(w.workflowJson).toContain("nodes");
+  });
+  it("Nicht-PNG → leer", () => {
+    expect(liesPngText(new Uint8Array([1, 2, 3]))).toEqual({});
   });
 });
 

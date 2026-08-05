@@ -278,6 +278,13 @@ export async function brichJobAb(jobId: string): Promise<void> {
   dbStore.update(updateJob(jobId, { status: "abgebrochen" }));
 }
 
+/** Alle offenen Jobs (wartet/läuft) abbrechen. Gibt die Anzahl zurück. */
+export async function brichAlleAb(db: DB): Promise<number> {
+  const offen = leseStudio(db).jobs.filter((j) => j.status === "wartet" || j.status === "laeuft");
+  for (const j of offen) await brichJobAb(j.id);
+  return offen.length;
+}
+
 /** Nach App-Neustart: offene Jobs weiterverfolgen (History der Engine hat die Wahrheit). */
 export function setzeVerfolgungFort(db: DB) {
   for (const j of leseStudio(db).jobs) {

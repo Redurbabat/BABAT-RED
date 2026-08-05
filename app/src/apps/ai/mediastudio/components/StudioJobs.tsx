@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { StudioJob } from "../../../../database/schema";
-import { leseStudio, brichJobAb, loescheJob, wiederholeJob, toggleFavorit, istFavorit } from "../services/StudioService";
+import { leseStudio, brichJobAb, brichAlleAb, loescheJob, wiederholeJob, toggleFavorit, istFavorit } from "../services/StudioService";
 import { dbStore } from "../../../../database/store";
 import { studioBildUrl, studioBildBlob } from "../services/studioMedia";
 import { workflowInfo } from "../data/comfyWorkflows";
@@ -52,7 +52,12 @@ export function StudioJobs({ showToast, onErneut }: { showToast: (m: string) => 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }} data-jobs={jobs.length}>
-      {offen.length > 0 && <div style={{ fontSize: 12, opacity: 0.7 }}>{offen.length} Job(s) in Arbeit — Verlauf aktualisiert sich automatisch.</div>}
+      {offen.length > 0 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, opacity: 0.85 }}>
+          <span>{offen.length} Job(s) in Arbeit — Verlauf aktualisiert sich automatisch.</span>
+          <button className="wow-chip" style={{ marginLeft: "auto" }} data-cancelall="1" onClick={() => { void brichAlleAb(dbStore.getSnapshot()).then((n) => showToast(`🛑 ${n} Job(s) abgebrochen`)); }}>🛑 Alle abbrechen</button>
+        </div>
+      )}
       {jobs.map((j) => (
         <div key={j.id} className="wow-card" style={{ padding: 12 }}>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12.5 }}>
