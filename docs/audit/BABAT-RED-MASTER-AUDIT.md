@@ -718,7 +718,7 @@ alle Prüfungen grün sind.
 
 ---
 
-### 23. Ist-Verbrauch des Speichers messen · `OFFEN`
+### 23. Ist-Verbrauch des Speichers messen · `FERTIG` (2026-08-04)
 
 **WARUM** — Ohne Messung wird eine Migration zur Bauchentscheidung. Bekannt ist:
 `dbStore.save()` serialisiert bei **jeder** Mutation die komplette Datenbank
@@ -906,7 +906,10 @@ der Browser jederzeit entziehen kann. Ohne Behandlung erscheint ein
 Speicherfehler als stiller Datenverlust.
 
 **IST-ZUSTAND** — `schreibePayload()` fängt den Fehler ab und meldet
-„Speicher voll“ auf der Konsole — für den Nutzer unsichtbar.
+„Speicher voll“ auf der Konsole — für den Nutzer unsichtbar. ⚠️ **Gemessen
+(Nr. 23, 2026-08-04): Ab ~5 MB lehnt localStorage den Schreibvorgang ab.** Das ist
+keine ferne Möglichkeit, sondern eine harte Grenze, die eine gewachsene Datenbank
+erreicht — dann gehen Änderungen still verloren.
 
 **ZIEL** — Der Nutzer erfährt sofort und verständlich, wenn nicht gespeichert
 werden konnte.

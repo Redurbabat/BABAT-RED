@@ -61,11 +61,58 @@ kaputtes Messgerät als „kein Problem“ gemeldet.
 
 ---
 
-## Nr. 23 — Synthetische Datenbanken · `OFFEN`
+## Nr. 23 — Was ein Speichervorgang kostet · **gemessen**
 
-Zu messen: `JSON.stringify`-Dauer, `localStorage.setItem`-Dauer und Gesamtgrösse
-bei 0,5 / 1 / 5 / 10 MB, im Browser statt in Node. Gesucht ist die Schwelle, ab
-der ein Speichervorgang länger als 50 ms dauert.
+Werkzeug: `tools/perf/storage-benchmark.mjs` (wiederholbar). Gemessen im echten
+Browser, Median aus 5 Läufen je Grösse. Die Testdatenbanken bestehen aus vielen
+kleinen, gleichförmigen Objekten (Termine, Trainingssätze, Buchungen, Lernkarten,
+Notizen) — so wächst die Datenbank auch in der Praxis.
+
+| Grösse | Datensätze | `JSON.stringify` | `setItem` | **gesamt** | speicherbar? |
+|---:|---:|---:|---:|---:|---|
+| 0,53 MB | 2 800 | 1,7 ms | 21,1 ms | **22,8 ms** | ja |
+| 1,03 MB | 5 400 | 2,9 ms | 37,8 ms | **40,7 ms** | ja |
+| 2,04 MB | 10 600 | 5,9 ms | 85,7 ms | **91,6 ms** | ja |
+| 5,02 MB | 26 000 | 29,5 ms | — | — | **NEIN — abgelehnt** |
+| 10,02 MB | 51 800 | 31,1 ms | — | — | **NEIN — abgelehnt** |
+
+### Zwei Schwellen
+
+1. **Ab ~2 MB wird es spürbar.** Ein Speichervorgang dauert dort **91,6 ms** —
+   deutlich über den 50 ms, ab denen eine Verzögerung wahrnehmbar wird. Und
+   dieser Vorgang läuft bei **jeder** Änderung, auch beim Abhaken einer einzelnen
+   Aufgabe.
+2. **Ab ~5 MB ist Schluss.** `localStorage` lehnt den Schreibvorgang ganz ab
+   (Quota). Das ist keine Verlangsamung mehr, sondern **Datenverlust**: Die
+   Änderung ist im Arbeitsspeicher, aber nicht gespeichert.
+
+Das Schreiben dominiert: Bei 2 MB entfallen 86 der 92 ms auf `setItem`, nur 6 ms
+auf das Serialisieren. Ein schnellerer Serialisierer würde also fast nichts
+bringen — das Problem ist der synchrone Vollschreibvorgang selbst.
+
+### Ein Messfehler, der fast in die Tabelle gewandert wäre
+
+Der erste Durchlauf zeigte bei 5 MB **5,7 ms** und bei 10 MB **14,9 ms** — also
+*schneller* als bei 2 MB. Das sah nach einer erfreulichen Überraschung aus und
+war ein Artefakt: Ein abgelehnter Schreibvorgang bricht sofort ab und wird
+dadurch als „schnell“ gemessen. Der Fehler steckte in einem `try/catch`, das die
+Ablehnung verschluckte.
+
+Das Werkzeug zählt Ablehnungen jetzt und lässt die Zeitspalten in diesen Zeilen
+**leer**, statt eine erfundene Zahl zu zeigen.
+
+### Was daraus folgt
+
+- Die Notwendigkeit von Phase 2 ist damit **belegt, nicht vermutet**. Bereits bei
+  2 MB ist jeder Klick mit ~90 ms Verzögerung belastet.
+- **Nr. 29 (Speicherplatz-Grenzen behandeln) wird dringend.** Bei ~5 MB scheitert
+  das Speichern still — heute meldet der Code nur „Speicher voll“ auf der
+  Konsole, für den Nutzer unsichtbar.
+- **Nr. 38 (gezieltes Speichern) ist der eigentliche Hebel**, nicht ein
+  schnelleres Serialisieren.
+
+> Wiederholen mit: `node tools/perf/storage-benchmark.mjs` (Server auf Port 8952,
+> Repo-Wurzel ausgeliefert).
 
 ## Nr. 24 — Schreibhäufigkeit je Bereich · `OFFEN`
 
