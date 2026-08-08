@@ -412,7 +412,7 @@ tun, als würden sie etwas prüfen — die sind gefährlicher als gar keine.
 
 ---
 
-### 13. Wirkungslosen CI-Job „node --check (js/)“ reparieren oder entfernen · `OFFEN`
+### 13. Wirkungslosen CI-Job „node --check (js/)“ reparieren oder entfernen · `FERTIG` (2026-08-04)
 
 **WARUM** — Ein grüner Wächter, der nichts prüft, erzeugt falsche Sicherheit.
 Schlimmer: Er suggeriert, die Vanilla-Dateien seien noch abgesichert.

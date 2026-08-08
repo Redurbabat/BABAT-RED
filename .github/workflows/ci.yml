@@ -65,15 +65,21 @@ jobs:
       - name: Crawler-Dateien direkt ausgeliefert (robots/sitemap/ai)
         run: npm run test:static-files
 
-  vanilla-syntax:
-    name: node --check (js/)
+  grabstein-worker:
+    name: Syntax-Check Grabstein-Worker (sw.js)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Syntax-Check aller Vanilla-Dateien
+      # Frueher lief hier "for f in $(find js -name '*.js') sw.js". Seit die
+      # Classic-App entfernt wurde (d268e6867) gibt es kein js/ mehr: find
+      # scheiterte, die Substitution lieferte leer, und der Job wurde trotzdem
+      # gruen - ein Waechter, der nichts prueft. Jetzt wird die Existenz der
+      # Datei erzwungen, damit ihr Verschwinden auffaellt statt stillzuschweigen.
+      - name: Grabstein-Worker vorhanden und syntaktisch gueltig
         run: |
-          set -e
-          for f in $(find js -name '*.js') sw.js; do node --check "$f"; done
+          set -euo pipefail
+          test -f sw.js || { echo "sw.js fehlt - der Grabstein-Worker meldet den alten Scope-/-Worker ab und muss bleiben (CLAUDE.md §2)."; exit 1; }
+          node --check sw.js
