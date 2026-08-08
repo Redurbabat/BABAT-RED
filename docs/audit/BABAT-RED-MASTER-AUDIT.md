@@ -130,7 +130,7 @@ Zweck.
 
 ---
 
-### 3. Veraltete Befunde in CLAUDE.md §7 bereinigen · `OFFEN`
+### 3. Veraltete Befunde in CLAUDE.md §7 bereinigen · `FERTIG` (2026-08-04)
 
 **WARUM** — §7 führt den `expandEvents`-UTC-Fehler als offenen Kern-Befund
 („Fix = eigener PR“). Er ist behoben. Offene Befunde, die keine sind, kosten

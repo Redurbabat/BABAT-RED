@@ -96,14 +96,20 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
 
 ## 7. Wichtige technische Fakten
 
+> Jeder Befund hier wurde am **2026-08-04** im Code nachgeprüft. Behobenes ist mit
+> ✅ und Fundstelle markiert, statt es als offen stehen zu lassen. Bei Widersprüchen
+> zwischen dieser Liste und dem Code gilt der Code.
+
 - **DB/Store:** `app/src/database/store.ts` — `useDB()` = `[db, update]`, Mutatoren
   als `(db)=>void`-Fabriken, `uid()`; Store **mutiert in place** → keine useMemo-Deps
   auf DB-Arrays. `ros(db)` = selbstheilend in-place (zum Schreiben),
   `leseRedOs(db)`/`leseFitness(db)` = Kopie (nur Lesen). `CURRENT_DB_VERSION = 2`.
 - **Datum:** `iso()` aus `utils/date` = LOKALE Tagesgrenze. Rollierende Fenster immer
-  beidseitig kappen. ⚠️ Vorbestehender Kern-Befund: `expandEvents` parst `e.date` als
-  UTC → in UTC-negativen Zonen rutschen wiederkehrende Termine 1 Tag (CH unbetroffen;
-  Fix = eigener PR).
+  beidseitig kappen. ✅ *Behoben (geprüft 2026-08-04):* `expandEvents` parste `e.date`
+  als UTC → wiederkehrende Termine rutschten westlich von UTC einen Tag. Fix in
+  `KalenderService.ts` (`lokalesDatum`), abgesichert durch
+  `expandEvents.tz.test.ts` (America/New_York). **Die Falle bleibt aktuell:**
+  `new Date("YYYY-MM-DD")` ist immer UTC-Mitternacht — reine Datumsangaben nie so parsen.
 - **RED Fitness** (`apps/health/fitness/`, Tab `fitness`, **Phasen 0–10 KOMPLETT**,
   Doku `docs/fitness/`, Endstand `docs/fitness/TASKS-FITNESS.md`): Daten in
   `db.redOs.fitness.*` (selbstheilend, Datenpaket-tabu); Gewicht/Wasser/Schlaf/BD/
@@ -133,7 +139,8 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
   `HashRouter` (Blank Screen unter `/react/extern/`); blockierende Google-Fonts-
   `@import`s entfernen (hängen hinter dem SW → App bleibt im iframe leer);
   Builds mit `--base=./`.
-- **Chunk-Disziplin:** Boot-Chunk ~368 kB. Schwere Services NIE statisch in Boot-/
+- **Chunk-Disziplin:** Boot-Chunk ~385 kB (gemessen 2026-08-04; Grenzen in
+  `tools/validators/check-bundle-budgets.mjs`). Schwere Services NIE statisch in Boot-/
   Dashboard-/Palette-/Memory-Chunks (FitnessState zieht Zod, MealPrepService den
   Plan-Datenblock, DiscoverService ts-fsrs) → rohe db-Reads oder lazy `import()`
   (Muster `navigationBadges`).
@@ -147,9 +154,10 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
   Zahl greppen); `„…"`-Strings mit geradem `"` brechen JS/JSX (typografisches `“`);
   Playwright: exakte Selektoren (`:text-is`) statt Substring; `window.confirm` braucht
   `page.on("dialog")`.
-- **Dauerlauf** (Skill `red-dauerlauf`): Wellen aus `BACKLOG-500.md`, Zustand nach
-  JEDER Welle in `WOCHE.md`, ein Commit je Welle. Stand: Wellen 1–7 fertig,
-  weiter mit Welle 8 (Vorrat-Ausbau) und 9 (dailyCheckins/progressPhotos).
+- **Dauerlauf** (Skill `red-dauerlauf`): Zustand nach JEDER Welle in `WOCHE.md`,
+  ein Commit je Welle. **Aktuelle Warteschlange ist
+  `docs/audit/BABAT-RED-MASTER-AUDIT.md`** (100 Aufgaben mit Abnahmekriterien);
+  `BACKLOG-500.md` enthält die älteren Wellen. Aktueller Stand steht in `WOCHE.md`.
 
 ## 8. Wo weiterlesen
 
