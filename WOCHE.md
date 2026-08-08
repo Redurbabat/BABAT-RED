@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~17:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 12 Commits)
-| sw: `app/public/sw.js` **v101** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~20:35 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 13 Commits)
+| sw: `app/public/sw.js` **v102** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–32 (19 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 39 (21 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,20 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 33 + 39 — Buchungen migriert, Sicherung repariert** (`93e24974a`).
+  **Nr. 33:** 32 Lesestellen in 18 Dateien → eingefrorener Bereich, Index auf `date`.
+  Beträge **nicht angefasst** (Rappen bleibt Nr. 47). Belegt: 240 Buchungen, die **243
+  angezeigten Geldbeträge sind vor/nach der Migration Zeichen für Zeichen identisch** —
+  verglichen wird die **Anzeige**, nicht meine Nachrechnung.
+  Dieser Beleg deckte einen Fehler aus Nr. 31/32 auf: `getAll()` liefert nach Schlüssel
+  sortiert, die alte Liste stand in Einfügereihenfolge → Einträge mit gleichem Datum
+  tauschten in der Anzeige die Plätze. Behoben mit `ordneWieOriginal()` für alle drei
+  Bereiche.
+  **Nr. 39 vorgezogen:** Seit Nr. 31 sicherte das Auto-Backup den *eingefrorenen* Stand —
+  also **ohne** alles seit der Migration. Jetzt sichert es den vollständigen Stand, und
+  beim Zurückspielen werden die Marker entfernt (sonst hätte der Start-Schritt den
+  zurückgespielten Stand sofort wieder überschrieben — Wiederherstellung wirkungslos).
+  Boot-Reihenfolge: Backup erst **nach** dem Spiegeln. SW **v102**.
 - **Nr. 32 — Termine migriert; Persistenz erfasst jetzt JEDEN Schreiber** (`f4f990141`).
   Zwei begründete Abweichungen: **(a)** Kein zeitraumbezogenes Laden — `db.kalender` hat
   **54 Lesestellen in über 30 Dateien**, darunter acht Module, die die **gesamte** Historie
@@ -74,23 +88,22 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 33** — Finanzbuchungen. Ab hier ist das Muster reine Routine: Zielspeicher +
-`migriereBereich`-Auftrag + Eintrag in `EINGEFRORENE_BEREICHE` + Start-Schritt, der
-**erst spiegelt, dann die Persistenz anmeldet**. Wichtig laut Aufgabe: Die Summen dürfen
-sich nicht ändern — das gehört in den Beleg.
+**Nr. 34** — Lernkarten-Verlauf (`flashcards` + `redOs.lexis.*`). ⚠️ Achtung: Die
+Nutzer-Sperre vom 31.07. betrifft **Sprachen/LEXIS-Inhalte**, nicht den Speicherort —
+im Zweifel vorher fragen. Sonst wäre Nr. 36 (übrige Sammlungen) der unstrittige
+nächste Schritt.
 
 ## Wo ich genau stand
-Alle neunzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Drei Bereiche migriert, kein Original angefasst. Die Persistenz hängt jetzt am
-Store statt an einzelnen Mutatoren — jeder weitere Bereich ist damit deutlich billiger
-und die „vergessene Schreibstelle" als Fehlerklasse ausgeschlossen.
+Einundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Vier Bereiche migriert, kein Original angefasst, Sicherung und
+Wiederherstellung wieder vollständig.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 12 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 13 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -98,6 +111,13 @@ und die „vergessene Schreibstelle" als Fehlerklasse ausgeschlossen.
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Eine Migration kann die Sicherung mitreissen.** Drei Wellen lang sicherte das
+  Auto-Backup den eingefrorenen Stand — also ohne die neuen Daten. Niemand hätte es
+  gemerkt, bis jemand ein Backup gebraucht hätte. Wer den Speicherort ändert, muss im
+  selben Atemzug prüfen, wer sonst noch von dort liest.
+- **Prüfe die Anzeige, nicht die Summe.** Der Finanz-Beleg verglich die angezeigten
+  Beträge der Reihe nach und fand dadurch eine vertauschte Sortierung, die zwei frühere
+  Belege (nur Anzahlen) übersehen hatten.
 - **Ein Muster, das man dreimal abschreibt, wird beim vierten Mal falsch.** Die
   Einzelspiegelung je Mutator (Nr. 31) hätte beim Kalender 8 Schreibstellen in 4 Modulen
   gebraucht — eine übersehene = ein Datensatz, der sichtbar ist und beim Neustart fehlt.
