@@ -4,8 +4,10 @@ import {
   meldeExternenRestore,
   readStoredDb,
   schreibeDbPayloadBestaetigt,
+  vollstaendigerPayload,
   type DbPayloadRevision,
 } from "../database/store";
+import { loescheMarkerFuerEingefrorene } from "../database/eingefroreneBereiche";
 import { leseBackupText } from "../database/backupEnvelope";
 
 /* ============================================================
@@ -124,8 +126,11 @@ export async function sichereHeuteAutomatisch(): Promise<void> {
   if (istDemoModus()) return;
   let db: IDBDatabase | undefined;
   try {
-    const roh = localStorage.getItem(STORAGE_KEY);
-    if (!roh || roh.length < 10) return; // nichts Sinnvolles zu sichern
+    // Nr. 39: Der KOMPLETTE Stand, nicht der eingefrorene aus localStorage —
+    // sonst fehlte in der Sicherung alles, was seit der Migration dazukam.
+    if (!localStorage.getItem(STORAGE_KEY)) return; // frische App: nichts zu sichern
+    const roh = vollstaendigerPayload();
+    if (!roh || roh.length < 10) return;
     const heute = new Date().toISOString().slice(0, 10);
     db = await oeffne();
     const vorhanden = await tx<AutoSnapshot | undefined>(db, "readonly", (s) => s.get(heute) as IDBRequest<AutoSnapshot | undefined>);
@@ -147,8 +152,10 @@ export async function sichereSnapshotMitRevisionJetzt(
 ): Promise<SnapshotSicherungsErgebnis> {
   let db: IDBDatabase | undefined;
   try {
-    const roh = localStorage.getItem(STORAGE_KEY);
-    const revision: DbPayloadRevision = { payload: roh };
+    // Revision MUSS der localStorage-Stand sein (darauf prüft das Schreib-Gate);
+    // gesichert wird dagegen der vollständige Stand (Nr. 39).
+    const revision: DbPayloadRevision = { payload: localStorage.getItem(STORAGE_KEY) };
+    const roh = revision.payload ? vollstaendigerPayload() : null;
     if (!roh || roh.length < 10) {
       return { ok: true, revision }; // frische App: nichts zu schützen
     }
@@ -185,16 +192,21 @@ export async function stelleSnapshotWiederHer(datum: string): Promise<boolean> {
     const aktuell = localStorage.getItem(STORAGE_KEY);
     const revision: DbPayloadRevision = { payload: aktuell };
     if (aktuell) {
+      const vollstaendig = vollstaendigerPayload();
       await tx(db, "readwrite", (s) => s.put({
         datum: restoreVorsicherungsKey(),
         zeit: new Date().toISOString(),
-        bytes: aktuell.length * 2,
-        daten: aktuell,
+        bytes: vollstaendig.length * 2,
+        daten: vollstaendig,
       }));
       await rolleSnapshots(db);
     }
     const normalisiert = readStoredDb(JSON.stringify(gelesen.backup.daten));
-    if (!schreibeDbPayloadBestaetigt(JSON.stringify(normalisiert), revision)) {
+    // Nr. 39: Der zurückgespielte Stand ist ab jetzt massgeblich. Bleiben die
+    // Marker stehen, überschreibt der Start-Schritt ihn wieder mit dem Inhalt
+    // aus IndexedDB — die Wiederherstellung wäre wirkungslos.
+    const payload = loescheMarkerFuerEingefrorene(JSON.stringify(normalisiert));
+    if (!schreibeDbPayloadBestaetigt(payload, revision)) {
       return false;
     }
     meldeExternenRestore(); // andere Tabs laden frisch; dieser Tab schreibt bis zum Reload nicht mehr

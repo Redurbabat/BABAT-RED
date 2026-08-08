@@ -1,61 +1,157 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~01:20 UTC | Branch: `team-codec-ultra` (enthält main `d45ecd930`)
-| sw: `app/public/sw.js` **v97** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~20:50 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 14 Commits)
+| sw: `app/public/sw.js` **v103** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig in diesem Lauf — Master-Audit Nr. 1, 2, 3, 4, 5, 13 (6 Aufgaben, 5 Commits)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 36 (teilw.), 39 (22 von 100)
 
-- **Nr. 1 — Architekturdoku neu erhoben** (`a5af7c80a`). `ARCHITECTURE.md` beschrieb
-  noch die Vanilla-Architektur („Kein React / Kein Build-Tool / Kein TypeScript“,
-  Z. 140–144). Jetzt aus dem Code erhoben: Technologie mit Versionen, reale Struktur,
-  11 Domänen, Datenfluss, 6-Punkt-Verdrahtung, Prüfbefehle, Auslieferung. Altes steht
-  im markierten Abschnitt „Historie“. Abnahme: kein Widerspruch mehr ausserhalb der
-  Historie, alle 16 genannten Pfade existieren.
-- **Nr. 2 — CLAUDE.md §2 auf eine App korrigiert** (`40d9ef9b9`). Drei Fehler:
-  die Vanilla-App ist seit `d268e6867` entfernt; „Build committet nach `react/`“ war
-  falsch (der Ordner ist gitignored); SW-Version stand auf v82 statt v97. Regel 1
-  („Vanilla-App nie kaputt machen“) schützt jetzt den Grabstein-Worker.
-- **Nr. 3 — veraltete Befunde in §7 bereinigt** (`21700cb45`). Der expandEvents-
-  UTC-Fehler stand als offen mit „Fix = eigener PR“; er ist behoben **und** durch
-  `expandEvents.tz.test.ts` abgesichert. Boot-Chunk 368 → 385 kB. Dauerlauf-Stand
-  zeigt jetzt auf das Master-Audit. Abschnitt trägt ein Prüfdatum.
-- **Nr. 13 — blinden CI-Wächter repariert** (`c804cb49e`). Der Job „node --check (js/)“
-  lief `find js` auf ein nicht existierendes Verzeichnis und wurde trotzdem grün.
-  Jetzt heisst er nach seinem realen Zweck und erzwingt die Existenz von `sw.js`.
-  Gegentest: Normalfall 0, Datei fehlt 1, Syntaxfehler 1.
-- **Nr. 4 + 5 — Domänenkarte erzeugt und abgesichert** (`e2a37e14a`). In `APP_MAP.md`
-  fehlten **117 von 218 Modulen**. Karte aus `app/src/apps/` neu erzeugt;
-  `check-structure.mjs` vergleicht sie jetzt in beide Richtungen. Gegentest in beide
-  Richtungen bestanden.
+Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
+**Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
+
+Auf `team-codec-ultra`:
+- **Nr. 6 + 7 — Datenmodell und Speicher-Schlüssel** (`3bda68dca`). 52 DB-Felder kartiert;
+  **163 Speicher-Schlüssel** erhoben. Befund: **51 mit echten Nutzerdaten liegen in KEINER
+  Sicherung** (u. a. `redOs.papierkorb`, `redOs.notizVersionen`, `redOs.arbeitszeit`,
+  9 Sprachpaket-Schlüssel, Gym-Zirkel). Im Code als bewusste Entscheidung vermerkt.
+- **Nr. 25 — Tipp-Verhalten gemessen** (`18ba2f62e`). Verdacht widerlegt: 42 Zeichen = **1**
+  Schreibvorgang. Schnell-Notiz nutzt `onBlur`.
+- **Nr. 23 — Speicherkosten gemessen** (`bcc4ae00a`). Werkzeug:
+  `tools/perf/storage-benchmark.mjs`. **Zwei harte Schwellen:** ab ~2 MB dauert JEDER
+  Speichervorgang **91,6 ms** (spürbar); ab ~5 MB **lehnt localStorage ganz ab** →
+  Datenverlust. Das Schreiben dominiert (86 von 92 ms), nicht das Serialisieren.
+- **Nr. 29 — gescheitertes Speichern wird sichtbar** (`b1f60ae60`). Bisher nur Konsole,
+  jetzt bleibende Warnung mit konkretem nächstem Schritt. 4 Tests. SW **v98**.
+- **Nr. 24 + 26 — Schreibvorgänge gemessen, Speicherorte festgelegt** (`134adf19c`).
+  Die Frage „wie oft schreibt ein Bereich pro Tag" ist nicht objektiv messbar; gemessen
+  wurde stattdessen: **wie viele Voll-Schreibvorgänge löst EINE Nutzeraktion aus?**
+  Ergebnis **1** bei Trade, Trainingssatz und Notiz — **kein** verstecktes Mehrfachschreiben.
+  Die Kosten kommen allein aus der Vollschreib-Strategie (Nr. 38). Werkzeug
+  `tools/perf/schreib-haeufigkeit.mjs` misst von aussen (kein Rückbau nötig) und meldet
+  ausdrücklich, wenn eine Aktion **nicht** ausgeführt wurde — sonst läse man „0" als gutes
+  Ergebnis; genau das passierte im ersten Lauf (Gym-Reiter heisst „Verlauf", nicht „Log").
+  Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
+  **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
+  Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 36 Stufe 6 — Notizen migriert** (`dc01bc828`). Grösster Fall bisher: **176
+  Lesestellen in 39 Dateien**. Speicher `babatred-notizen`, Index auf `geaendert`.
+  **Der Fund war ein Zeitfenster:** Der Beleg meldete mehr Notizen im Ziel als
+  eingespielt → nachgesehen statt geraten → die Wissen-Ansicht legt beim Öffnen selbst
+  zwei Vorlagen und die Tagesnotiz an. Korrektes Verhalten, aber es zeigte: Die App
+  schreibt bereits, während der Marker steht und der Zielspeicher **noch nicht angemeldet**
+  ist — dort hätte das Spiegeln den frischen Datensatz **weggeworfen**. Behoben mit
+  `mitNachzueglern()` + Anmeldung des **Ziel**-Stands. Gilt für alle vier Bereiche.
+  Beleg **9/9 grün**. SW **v103**.
+- **Nr. 33 + 39 — Buchungen migriert, Sicherung repariert** (`93e24974a`).
+  **Nr. 33:** 32 Lesestellen in 18 Dateien → eingefrorener Bereich, Index auf `date`.
+  Beträge **nicht angefasst** (Rappen bleibt Nr. 47). Belegt: 240 Buchungen, die **243
+  angezeigten Geldbeträge sind vor/nach der Migration Zeichen für Zeichen identisch** —
+  verglichen wird die **Anzeige**, nicht meine Nachrechnung.
+  Dieser Beleg deckte einen Fehler aus Nr. 31/32 auf: `getAll()` liefert nach Schlüssel
+  sortiert, die alte Liste stand in Einfügereihenfolge → Einträge mit gleichem Datum
+  tauschten in der Anzeige die Plätze. Behoben mit `ordneWieOriginal()` für alle drei
+  Bereiche.
+  **Nr. 39 vorgezogen:** Seit Nr. 31 sicherte das Auto-Backup den *eingefrorenen* Stand —
+  also **ohne** alles seit der Migration. Jetzt sichert es den vollständigen Stand, und
+  beim Zurückspielen werden die Marker entfernt (sonst hätte der Start-Schritt den
+  zurückgespielten Stand sofort wieder überschrieben — Wiederherstellung wirkungslos).
+  Boot-Reihenfolge: Backup erst **nach** dem Spiegeln. SW **v102**.
+- **Nr. 32 — Termine migriert; Persistenz erfasst jetzt JEDEN Schreiber** (`f4f990141`).
+  Zwei begründete Abweichungen: **(a)** Kein zeitraumbezogenes Laden — `db.kalender` hat
+  **54 Lesestellen in über 30 Dateien**, darunter acht Module, die die **gesamte** Historie
+  auswerten (Rückblick, Zeitmaschine, Statistik, Atlas …). Ein Monatsfenster würde die
+  kaputtmachen; das ZIEL der Aufgabe widerspricht Regel 4. Der `date`-Index ist trotzdem
+  angelegt und nutzbar. **(b)** Die Einzelspiegelung je Mutator aus Nr. 31 ist **ersetzt**:
+  Beim Kalender gibt es 8 Schreibstellen in 4 Modulen — eine übersehene hiesse, ein Termin
+  erscheint und ist beim nächsten Start weg. Jetzt gleicht der Store nach **jedem**
+  Speichervorgang ab. Gym auf denselben Weg umgestellt. Beleg **9/9 grün** mit 301 Terminen:
+  Serientermin von 2024 sichtbar, Index liefert exakt die 100 Termine aus 2025, drei neue
+  Termine → Ziel 302/303/304, gespeicherter Stand konstant bei 301/53 800 Zeichen. SW **v101**.
+- **Nr. 31 — Trainingssätze migriert, ohne 22 Umbauten** (`d037f211f`). Anderer Weg als
+  Nr. 30, aus hartem Grund: `leseGymLogs(db)` wird an **22 Stellen in 6 Modulen** synchron
+  gelesen (Statistik, Progression, Rotation, Fitness, Kalender-Brücke) — alle auf async
+  umzubauen hiesse, die als **NICHT ANFASSEN** markierte Rotationslogik anzufassen.
+  Stattdessen **eingefrorene Bereiche** (`database/eingefroreneBereiche.ts`): Die Liste
+  lebt im Arbeitsspeicher weiter unter `db.redOs.gym.logs`, **alle 22 Lesestellen bleiben
+  unverändert**; nur beim Schreiben nach `localStorage` setzt der Store den eingefrorenen
+  Originalwert ein. Ein Eingriff statt 22. Gemessen (9/9 grün, echter Browser): gespeicherter
+  Stand nach je 5 Sätzen **vorher 9602→10006, nachher 9537→9537** — Wachstum **+404 vs. +0**.
+  Der Vorher-Wert ist am echten Code gemessen (Zielspeicher gesperrt → Lauf bricht ab →
+  alter Pfad), nicht geschätzt. SW **v100**.
+- **Nr. 30 — erster Bereich migriert: Dokument-Metadaten** (`3cb168479`). Die Dateiinhalte
+  lagen längst in IndexedDB, nur die Metadaten steckten in der localStorage-DB. Jetzt neuer
+  Objektspeicher `meta` (`files` unangetastet); `useDokumenteMeta.ts` ist die **einzige**
+  Stelle, die entscheidet, welche Seite massgeblich ist. **Widerspruch in der Aufgabe
+  aufgelöst:** Schritt 4 will die alten Daten stehen lassen, FERTIG WENN will eine kleinere
+  Haupt-DB — beides geht nicht. Entschieden für Schritt 4 (Sicherheitszusage). Gemessen
+  wurde stattdessen, was jetzt schon gilt: **ein Upload lässt die Haupt-DB um 0 Zeichen
+  wachsen** (6005 → 6005). Browser-Beleg ohne Demo-Modus **15/15 grün**
+  (`tools/perf/dokumente-migration-beleg.mjs`). SW **v99**.
+- **Nr. 27 + 28 — Migrationsverfahren + Werkzeug** (`dab3662ad`).
+  `docs/audit/MIGRATIONSVERFAHREN.md`: **Eine Migration ist ein Kopiervorgang, kein Umzug.**
+  Snapshot → Kopie → Zählvergleich → Id-Vergleich → Marker; Original bleibt, Bereinigung ist
+  NICHT Teil davon (Nr. 42). Zwei Ergänzungen zum Entwurf: (a) es ist festgelegt, wer wann
+  die massgebliche Quelle ist (ohne Marker `localStorage`, mit Marker IndexedDB) und dass
+  beide Seiten **nie** gemischt werden; (b) der Id-Vergleich läuft in **beide** Richtungen —
+  ein Waise im Ziel wäre nach dem Markerwechsel ein wiederauferstandener Eintrag.
+  Als Code: `app/src/database/migrationRunner.ts` + 13 Tests. Neu in `schema.ts` nur
+  `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-Master-Audit **Nr. 6** (Datenmodell dokumentieren) — Eingangsgrösse für die
-Speicher-Klassifizierung in Phase 2. Danach Nr. 7 (Verzeichnis der Speicher-Schlüssel)
-und Nr. 8/9 (Prüf- und Deploy-Doku). Aufgabe 15 (verwaiste Dateien inventarisieren)
-ist erlaubt, weil sie nur berichtet.
+**Nr. 36 Stufe 7** — `baustelle` + `autoTracking`. Laut Klassifizierung „rechtlich
+relevante Zeiten, besondere Sorgfalt beim Vergleich" → der Beleg muss die **summierten
+Stunden** vergleichen, nicht nur Anzahlen. Danach bleibt in Phase 2 nur noch Nr. 35
+(Tagebuch, bewusst zuletzt) und das gesperrte Nr. 34.
 
 ## Wo ich genau stand
-Alle sechs Aufgaben abgeschlossen und im Audit als FERTIG markiert. Arbeitsbaum sauber,
-alles gepusht.
+Zweiundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Fünf Bereiche migriert (Dokumente, Gym, Kalender, Finanzen, Notizen), kein
+Original angefasst, Sicherung und Wiederherstellung vollständig.
 
 ## Blockiert / für Redur
-- **Nr. 14 und 16 entfernen Dateien** → im Audit als `BLOCKIERT` markiert. Löschen
-  braucht nach CLAUDE.md §4 Regel 4 deine ausdrückliche Ansage. Vorprüfung liegt vor:
-  `WowDashboard.tsx`/`dashboardWidgets.ts` haben **keinen externen Importeur**, aber
-  von 25 Widget-Kennungen tauchen 16 im Live-Dashboard nicht unter gleichem Namen auf.
-  Vor dem Löschen muss jede einzeln als abgedeckt belegt werden.
-- Alles liegt auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
-- Der Web-Vitals-Prüfschritt ist wacklig (gemessen: 8/7/2 Fehlschläge auf identischem
-  Stand). Behebung ist Master-Audit Nr. 98.
+- **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
+  (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
+  Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
+- **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
+- **Nr. 34 (Lernkarten/LEXIS) `BLOCKIERT`** — deine Sperre vom 31.07. sagt „Learning/
+  Sprachen nicht anfassen". Gilt das auch für einen reinen **Speicherortwechsel** ohne
+  Inhaltsänderung? Solange unklar: nicht angefasst.
+- 14 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
-- `main` bewegt sich mehrmals täglich (Dependabot, parallele Sessions). Vor JEDER
-  Welle `git fetch origin main` + mergen, sonst ist der Push kein Fast-Forward.
-- Nach einem Merge mit Lockfile-Änderung `npm install` — aber die dabei entstehende
-  Lockfile-Änderung NICHT committen, wenn nur `libc`-Felder betroffen sind
-  (npm-Versionsrauschen, entfernt Plattform-Metadaten).
-- Das Arbeitsverzeichnis der Bash-Sitzung bleibt zwischen Aufrufen bestehen — `cd app`
-  zweimal hintereinander schlägt fehl.
+- **Jede Messung braucht eine Gegenprobe.** Dreimal in diesem Lauf sah ein kaputtes
+  Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
+  Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
+  Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Wenn eine Zahl nicht stimmt, erst nachsehen — dann anpassen.** Der Notizen-Beleg
+  zeigte 123 statt 120. Die Zahl einfach hochzusetzen hätte einen echten Fehler
+  zugedeckt; das Nachsehen (welche Notizen sind es?) legte das Zeitfenster offen.
+- **Eine Migration kann die Sicherung mitreissen.** Drei Wellen lang sicherte das
+  Auto-Backup den eingefrorenen Stand — also ohne die neuen Daten. Niemand hätte es
+  gemerkt, bis jemand ein Backup gebraucht hätte. Wer den Speicherort ändert, muss im
+  selben Atemzug prüfen, wer sonst noch von dort liest.
+- **Prüfe die Anzeige, nicht die Summe.** Der Finanz-Beleg verglich die angezeigten
+  Beträge der Reihe nach und fand dadurch eine vertauschte Sortierung, die zwei frühere
+  Belege (nur Anzahlen) übersehen hatten.
+- **Ein Muster, das man dreimal abschreibt, wird beim vierten Mal falsch.** Die
+  Einzelspiegelung je Mutator (Nr. 31) hätte beim Kalender 8 Schreibstellen in 4 Modulen
+  gebraucht — eine übersehene = ein Datensatz, der sichtbar ist und beim Neustart fehlt.
+  Ersetzt durch einen Abgleich im Store, der jeden Schreiber automatisch erfasst.
+- **Erst die Lesestellen zählen, dann den Weg wählen.** Nr. 31 sah aus wie Nr. 30 und war
+  es nicht: 1 Leser gegen 22. Hätte ich das Muster blind übernommen, wäre der Umbau
+  mitten in die geschützte Rotationslogik gelaufen.
+- **Ein Auftrag kann sich widersprechen.** Nr. 30 verlangte gleichzeitig „Original stehen
+  lassen" und „Haupt-DB messbar kleiner". Nicht stillschweigend eine Hälfte wählen —
+  benennen, entscheiden, begründen, und die *erfüllbare* Zusage messen.
+- **Ein Test kann sich selbst belügen.** Der erste Abbruchtest verglich zwei *frisch
+  gebaute* Quellen miteinander — er hätte auch bei zerstörten Daten bestanden. Geprüft
+  werden muss **dieselbe Instanz**, die der Lauf bekommen hat.
+- **jsdom:** Ein Mock auf `Storage.prototype` greift nicht — die `localStorage`-Instanz
+  abfangen. Und `vi.restoreAllMocks()` innerhalb eines Tests stellt einen Spion nicht
+  zurück; `spion.mockRestore()` nutzen.
+- `main` bewegt sich mehrmals täglich. Vor JEDER Welle `git fetch origin main`.
+- Lockfile-Änderungen nach `npm install`, die nur `libc`-Felder betreffen, **nicht**
+  committen — npm-Versionsrauschen.
 
 ---
 

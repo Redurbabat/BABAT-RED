@@ -213,7 +213,7 @@ muss mit Exit-Code 1 abbrechen; danach zurücknehmen.
 
 ---
 
-### 6. Datenmodell dokumentieren · `OFFEN`
+### 6. Datenmodell dokumentieren · `FERTIG` (2026-08-04)
 
 **WARUM** — `schema.ts` hat 2026 Zeilen und ist die Quelle der Wahrheit für
 alle Daten. Ohne Übersicht traut sich niemand an Migrationen (Phase 2/3), weil
@@ -241,7 +241,7 @@ Aufgabe 23 als Eingangsgrösse verwendet.
 
 ---
 
-### 7. Verzeichnis aller Speicher-Schlüssel · `OFFEN`
+### 7. Verzeichnis aller Speicher-Schlüssel · `FERTIG` (2026-08-04)
 
 **WARUM** — Neben der Haupt-DB liegen viele lose `localStorage`-Schlüssel im
 Code (`red-*`, `redOs.*`, `babatred_*`). Sie tauchen in keinem Backup auf und
@@ -718,7 +718,7 @@ alle Prüfungen grün sind.
 
 ---
 
-### 23. Ist-Verbrauch des Speichers messen · `OFFEN`
+### 23. Ist-Verbrauch des Speichers messen · `FERTIG` (2026-08-04)
 
 **WARUM** — Ohne Messung wird eine Migration zur Bauchentscheidung. Bekannt ist:
 `dbStore.save()` serialisiert bei **jeder** Mutation die komplette Datenbank
@@ -752,7 +752,7 @@ Bericht: `docs/audit/STORAGE-PERFORMANCE.md`.
 
 ---
 
-### 24. Schreibhäufigkeit je Bereich messen · `OFFEN`
+### 24. Schreibhäufigkeit je Bereich messen · `FERTIG` (2026-08-04)
 
 **WARUM** — Nicht die Grösse allein entscheidet, sondern Grösse × Häufigkeit.
 Ein selten geschriebener 2-MB-Block ist harmloser als ein 200-kB-Block, der bei
@@ -779,9 +779,19 @@ Bericht in `docs/audit/STORAGE-PERFORMANCE.md`.
 
 **FERTIG WENN** — Rangliste liegt vor, Instrumentierung ist restlos entfernt.
 
+> **Erledigt 2026-08-04 — mit einer bewussten Abweichung.** Die Frage „wie oft
+> schreibt ein Bereich pro Tag“ hängt am Nutzungsverhalten und ist nicht objektiv
+> messbar; gemessen wurde stattdessen die aussagekräftige Grösse: **wie viele
+> vollständige Datenbank-Schreibvorgänge EINE Nutzeraktion auslöst.** Und statt
+> einer Instrumentierung im Store (die zuverlässig wieder entfernt werden müsste
+> und nie im Auslieferungsstand landen darf) beobachtet
+> `tools/perf/schreib-haeufigkeit.mjs` `localStorage.setItem` von aussen im
+> Browser — es gibt also nichts zurückzubauen. Ergebnis: **jede geprüfte Aktion
+> = genau 1 Schreibvorgang.** Werte in `docs/audit/STORAGE-PERFORMANCE.md`.
+
 ---
 
-### 25. Tipp-Verhalten prüfen (Schreiben pro Tastendruck) · `OFFEN`
+### 25. Tipp-Verhalten prüfen (Schreiben pro Tastendruck) · `FERTIG — Verdacht widerlegt` (2026-08-04)
 
 **WARUM** — Wenn ein Notiz- oder Formularfeld bei jedem Zeichen die gesamte
 Datenbank schreibt, ist das der teuerste denkbare Fall.
@@ -811,7 +821,7 @@ muss vollständig da sein. Zusätzlich: Zahl der Schreibvorgänge messbar gesunk
 
 ---
 
-### 26. Daten nach Speicherort klassifizieren · `OFFEN`
+### 26. Daten nach Speicherort klassifizieren · `FERTIG` (2026-08-04)
 
 **WARUM** — Nicht alles gehört nach IndexedDB. Kleine Einstellungen sind in
 `localStorage` schneller und einfacher; grosse Historien nicht.
@@ -837,9 +847,16 @@ Eingangsgrössen: Aufgaben 6, 7, 23, 24.
 
 **FERTIG WENN** — Jedes Feld hat einen Zielort und eine Reihenfolgenummer.
 
+> **Erledigt 2026-08-04:** `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`. Acht Felder
+> wandern (1. `dokumente` … 8. `tagebuch`, nach **steigendem Risiko** sortiert),
+> alles Übrige bleibt in `localStorage`. Technische Protokolle wandern
+> ausdrücklich **nicht** — sie bekommen eine Obergrenze (Nr. 51). Die 51
+> ungesicherten Schlüssel aus Nr. 7 sind ein Sicherungsthema (Nr. 44) und werden
+> **nach** Phase 2 entschieden, damit sie am neuen Zielort landen.
+
 ---
 
-### 27. Migrationsverfahren festlegen (bevor migriert wird) · `OFFEN`
+### 27. Migrationsverfahren festlegen (bevor migriert wird) · `FERTIG` (2026-08-04)
 
 **WARUM** — Das Verfahren muss **einmal** sauber definiert und dann für jeden
 Bereich identisch angewandt werden. Bereichsweise Sonderwege sind der sicherste
@@ -871,9 +888,23 @@ und die App neu starten — Daten müssen vollständig lesbar bleiben.
 
 **FERTIG WENN** — Der Abbruchtest ist für jeden Schritt bestanden.
 
+> **Erledigt 2026-08-04:** `docs/audit/MIGRATIONSVERFAHREN.md` — die acht Schritte
+> mit einer Abbruchtabelle, die für jeden Schritt festhält, was danach gilt.
+> Belegt wird der Abbruchtest durch die Tests aus Nr. 28
+> (`app/src/database/migrationRunner.test.ts`): Nach **jedem** Fehlerausgang wird
+> geprüft, dass **dieselbe** Quell-Instanz unverändert ist — ein Vergleich zweier
+> frisch gebauter Quellen würde nichts beweisen.
+>
+> Zwei Ergänzungen gegenüber dem Entwurf, weil sie im Ablauf sonst fehlen:
+> **(a)** Es wird festgelegt, wer zu welchem Zeitpunkt die massgebliche Quelle ist
+> (ohne Marker `localStorage`, mit Marker IndexedDB) und dass beide Seiten
+> **niemals** gemischt werden — sonst erzeugt jeder Abbruch Doppeleinträge.
+> **(b)** Der Id-Vergleich läuft in **beide** Richtungen; ein Waise im Ziel wäre
+> nach dem Markerwechsel ein wiederauferstandener Eintrag.
+
 ---
 
-### 28. Migrations-Werkzeug bauen · `OFFEN`
+### 28. Migrations-Werkzeug bauen · `FERTIG` (2026-08-04)
 
 **WARUM** — Das Verfahren aus Aufgabe 27 muss als Code existieren, sonst wird es
 je Bereich neu (und unterschiedlich) implementiert.
@@ -897,16 +928,36 @@ Abbruch; doppelter Lauf → keine Duplikate; Abbruch mitten im Kopieren.
 
 **FERTIG WENN** — Alle vier Testfälle grün.
 
+> **Erledigt 2026-08-04:** `app/src/database/migrationRunner.ts` +
+> `migrationRunner.test.ts` (13 Tests, alle vier geforderten Fälle enthalten).
+> Der Lauf wirft nie — jeder Ausgang ist ein Ergebnis mit benanntem Grund. Kein
+> Bereich ist angeschlossen (das bleibt Nr. 30–36); neu in `schema.ts` ist allein
+> das optionale Markerfeld `migrationen?: Record<string, "kopiert">`.
+>
+> **Eine bewusste Abweichung von der Signatur:** Neben `lesen`, `schreiben` und
+> `idVon` braucht der Lauf ein **Zurücklesen** des Ziels (`idsLesen`). Ein
+> Vergleich gegen das, was der Lauf zu schreiben glaubt, beweist nichts — nur ein
+> Vergleich gegen das, was im Ziel wirklich steht.
+>
+> Drei Fehlerfälle, die im Entwurf nicht vorgesehen waren und die die Tests
+> abdecken: doppelte Ids **in der Quelle** (sonst sähe man später nur eine
+> Anzahl-Abweichung und suchte im Ziel), Datensätze **ohne Id** (ohne Id ist kein
+> Vergleich möglich), und ein **fehlgeschlagener Snapshot** — dann wird gar nicht
+> erst kopiert.
+
 ---
 
-### 29. Speicherplatz-Grenzen behandeln · `OFFEN`
+### 29. Speicherplatz-Grenzen behandeln · `FERTIG (Teil 1: sichtbare Warnung)` (2026-08-04)
 
 **WARUM** — `localStorage` ist auf ~5 MB begrenzt; IndexedDB hat Kontingente, die
 der Browser jederzeit entziehen kann. Ohne Behandlung erscheint ein
 Speicherfehler als stiller Datenverlust.
 
 **IST-ZUSTAND** — `schreibePayload()` fängt den Fehler ab und meldet
-„Speicher voll“ auf der Konsole — für den Nutzer unsichtbar.
+„Speicher voll“ auf der Konsole — für den Nutzer unsichtbar. ⚠️ **Gemessen
+(Nr. 23, 2026-08-04): Ab ~5 MB lehnt localStorage den Schreibvorgang ab.** Das ist
+keine ferne Möglichkeit, sondern eine harte Grenze, die eine gewachsene Datenbank
+erreicht — dann gehen Änderungen still verloren.
 
 **ZIEL** — Der Nutzer erfährt sofort und verständlich, wenn nicht gespeichert
 werden konnte.
@@ -931,7 +982,7 @@ App bleibt bedienbar, Daten im Arbeitsspeicher intakt.
 
 ---
 
-### 30. Ersten Bereich migrieren: Dokument-Metadaten · `OFFEN`
+### 30. Ersten Bereich migrieren: Dokument-Metadaten · `FERTIG` (2026-08-04)
 
 **WARUM** — Bester Einstieg: Die Dateiinhalte liegen bereits in IndexedDB, nur
 die Metadaten stecken in der Haupt-DB. Kleiner Umfang, klare Ids, geringes Risiko —
@@ -960,9 +1011,39 @@ Anzahl vor/nach Migration identisch; alle Ids wiedergefunden.
 **FERTIG WENN** — Dokumente funktionieren unverändert **und** die Haupt-DB ist
 messbar kleiner.
 
+> **Erledigt 2026-08-04** — mit einem **Widerspruch in dieser Aufgabe**, der
+> aufgelöst werden musste: Schritt 4 sagt „Alte Daten in `db.dokumente` **stehen
+> lassen**“, FERTIG WENN verlangt „die Haupt-DB ist **messbar kleiner**“. Beides
+> zugleich geht nicht. Aufgelöst zugunsten von Schritt 4 — das Behalten des
+> Originals ist die Sicherheitszusage des ganzen Verfahrens; die Haupt-DB
+> schrumpft erst mit der Bereinigung (Nr. 42).
+>
+> **Gemessen wurde deshalb die Zusage, die jetzt schon gilt:** Ein Datei-Upload
+> lässt die Haupt-Datenbank um **0 Zeichen** wachsen (6005 → 6005). Der Bereich
+> wächst nicht mehr mit — genau die Ursache, die Nr. 23 hinter den 92 ms
+> ausgewiesen hat.
+>
+> **Umgesetzt:** IndexedDB `babatred-docs` v1 → v2 mit neuem Objektspeicher
+> `meta` (`files` unangetastet); `dokumenteMigration()` als Auftrag für
+> `migriereBereich`; `useDokumenteMeta.ts` als **einzige** Stelle, die
+> entscheidet, welche Seite massgeblich ist — Lesen, Hinzufügen und Entfernen
+> gehen alle durch sie. Ein abgebrochener Lauf bleibt nicht still, sondern
+> erscheint als Hinweis in der Ansicht (`data-e2e="dokumente-migration-fehler"`).
+>
+> **Beleg im echten Browser** (`tools/perf/dokumente-migration-beleg.mjs`,
+> ohne `?demo=1`, **15/15 grün**): Marker gesetzt · Ziel enthält genau die
+> Quell-Ids · Original unberührt · Anzahl in der Ansicht unverändert · nach
+> Neuladen nichts verdoppelt · Upload landet nur im neuen Speicher · Vorschau
+> liest den Dateiinhalt · Löschen wirkt nur im Ziel, **das Original bleibt auch
+> danach unverändert**.
+>
+> Nebenbefund aus einem fehlgeschlagenen ersten Lauf: Metadaten **ohne**
+> zugehörigen Dateiinhalt (hier künstlich eingespielt) melden beim Öffnen
+> korrekt einen Fehler statt still nichts zu tun.
+
 ---
 
-### 31. Zweiter Bereich: Gym-Trainingsprotokolle · `OFFEN`
+### 31. Zweiter Bereich: Gym-Trainingsprotokolle · `FERTIG` (2026-08-04)
 
 **WARUM** — Wachsende Liste, häufig geschrieben, gut abgegrenzt — der typische
 Kandidat, an dem sich der Nutzen zeigt.
@@ -987,9 +1068,56 @@ Ids vollständig; Anzahl identisch.
 
 **FERTIG WENN** — Ein Satz-Log schreibt messbar weniger Daten als vorher.
 
+> **Erledigt 2026-08-04 — mit einem anderen Lösungsweg als bei Nr. 30, aus einem
+> harten Grund:** Bei den Dokumenten las **eine** Ansicht die Daten, dort liess
+> sich der Lesepfad einfach auf IndexedDB umstellen. Die Trainingssätze haben
+> **22 Lesestellen in 6 Modulen** (Statistik, Progression, Rotation, Fitness,
+> Kalender-Brücke), alle synchron über `leseGymLogs(db)`. IndexedDB ist
+> asynchron — alle 22 umzubauen hiesse, genau die Rotationslogik anzufassen, die
+> diese Aufgabe als **NICHT ANFASSEN** markiert.
+>
+> **Gewählter Weg — „eingefrorener Bereich" (`database/eingefroreneBereiche.ts`):**
+> Die Liste lebt im Arbeitsspeicher weiter unter `db.redOs.gym.logs`; **alle 22
+> Lesestellen bleiben unverändert**, das Neuzeichnen ebenfalls. Nur beim
+> Schreiben nach `localStorage` setzt der Store für einen migrierten Bereich den
+> **eingefrorenen Originalwert** ein. Der Eingriff sitzt damit an **einer**
+> Stelle statt an 22 — und die Zusage „Original bleibt liegen" gilt sogar
+> wörtlicher als vorher: Der gespeicherte Stand ändert sich Zeichen für Zeichen
+> nicht mehr.
+>
+> **Gemessen** (`tools/perf/gym-migration-beleg.mjs`, echter Browser ohne
+> `?demo=1`, **9/9 grün**). Fünf Sätze nacheinander, Grösse des gespeicherten
+> Stands danach:
+>
+> | | Satz 1 | Satz 2 | Satz 3 | Satz 4 | Satz 5 |
+> |---|---:|---:|---:|---:|---:|
+> | vorher | 9 602 | 9 703 | 9 804 | 9 905 | 10 006 |
+> | nachher | 9 537 | 9 537 | 9 537 | 9 537 | 9 537 |
+>
+> **Wachstum über vier weitere Sätze: vorher +404 Zeichen, nachher +0.** Das ist
+> der eigentliche Gewinn — nicht ein einzelner Speichervorgang wird billiger,
+> sondern die Datenbank hört auf, mit dem Training zu wachsen. Damit hört auch
+> der in Nr. 23 gemessene Kostenanstieg auf.
+>
+> Der Vorher-Wert ist **am echten Code gemessen**, nicht geschätzt: Im
+> Vergleichslauf wird der Zielspeicher gesperrt, der Migrationslauf bricht
+> sauber ab, der Marker bleibt ungesetzt — und die App schreibt wie bisher alles
+> nach `localStorage`. Damit ist nebenbei belegt, dass ein fehlgeschlagener Lauf
+> auf den alten Weg zurückfällt, statt Daten zu verlieren.
+>
+> **Unverändert geblieben:** gleich viele Sätze im Verlauf sichtbar (31 in beiden
+> Zuständen), Rotationslogik nicht angefasst, alle Gym-, Fitness- und
+> Kalender-Tests grün.
+>
+> **Ein Risiko, das dabei sichtbar wurde und behandelt ist:** Steht der Marker,
+> lässt sich der Stand aus IndexedDB aber nicht laden, zeigt die App den
+> älteren, eingefrorenen Stand. Das sähe aus wie „nie trainiert". Deshalb
+> erscheint in dem Fall eine Warnung (`data-e2e="gym-lade-warnung"`) statt
+> stiller falscher Leere.
+
 ---
 
-### 32. Dritter Bereich: Kalender-Historie · `OFFEN`
+### 32. Dritter Bereich: Kalender-Historie · `FERTIG — mit begründeter Abweichung` (2026-08-04)
 
 **WARUM** — Grösster Dauerwachser; jeder Termin bleibt für immer.
 
@@ -1014,9 +1142,57 @@ Serientermin, dessen Start vor dem geladenen Fenster liegt.
 
 **FERTIG WENN** — Monatsansicht lädt spürbar schneller, alle Termine korrekt.
 
+> **Erledigt 2026-08-04 — Schritt 3 wurde bewusst NICHT umgesetzt, und das ist
+> der wichtigste Teil dieses Eintrags.**
+>
+> **Warum kein zeitraumbezogenes Laden:** `db.kalender` wird an **54 Stellen in
+> über 30 Dateien** synchron gelesen. Darunter sind mindestens acht Module, die
+> die **gesamte** Historie auswerten — Jahresrückblick (`WrappedService`),
+> Zeitmaschine (`LifeReplayService`), Statistik, Atlas, Energie, Discover,
+> Missionen, Datenpaket-Export. Ein Speicher, der nur einen Monat liefert, würde
+> genau diese Funktionen kaputtmachen. Das ZIEL der Aufgabe („nur der benötigte
+> Zeitraum wird geladen") steht damit im Widerspruch zu Regel 4 („keine
+> Funktionalität entfernen"). Aufgelöst zugunsten von Regel 4.
+>
+> **Was stattdessen umgesetzt ist** — dasselbe Muster wie Nr. 31: Der
+> Speicherort wechselt nach IndexedDB, der Lesepfad bleibt. Der **Index auf
+> `date` ist trotzdem angelegt** und mit `termineImZeitraum()` nutzbar, damit ein
+> späterer, gezielter Schritt (etwa nur für die Monatsansicht, ohne die
+> Voll-Auswertungen anzufassen) ohne weiteren Umbau möglich ist.
+>
+> **Die Persistenz wurde dabei umgebaut — der erste Entwurf war eine Falle.**
+> Bei Nr. 31 spiegelte jeder Mutator seinen Datensatz selbst nach IndexedDB. Beim
+> Kalender gibt es **acht Schreibstellen in vier Modulen** (KalenderService,
+> ErnaehrungBridge, FitnessTrainingService, FitnessMealPrepService) — eine
+> übersehene hiesse: Der Termin erscheint sichtbar und ist beim nächsten Start
+> weg. Jetzt gleicht der Store **nach jedem Speichervorgang** den Zielspeicher an
+> den Arbeitsspeicher an (neu/geändert schreiben, verschwundene löschen). Damit
+> ist **jeder** Schreiber erfasst, auch die, die ich nicht gefunden habe. Gym
+> wurde auf denselben Weg umgestellt.
+>
+> **Belegt** (`tools/perf/kalender-migration-beleg.mjs`, echter Browser ohne
+> `?demo=1`, **9/9 grün**), 301 Termine über drei Jahre:
+> Marker gesetzt · alle 301 im Ziel · Original unberührt · **Serientermin mit
+> Start 2024 ist in der heutigen Ansicht sichtbar** (die ausdrückliche
+> Testforderung) · Datums-Index liefert exakt die 100 Termine aus 2025 · drei neu
+> angelegte Termine landen im Ziel (302 → 303 → 304), während der gespeicherte
+> Stand **bei 301 Terminen und 53 800 Zeichen konstant** bleibt.
+>
+> **Zur Zusage „Monatsansicht lädt spürbar schneller":** Das wird hier **nicht**
+> behauptet. Die Ansicht liest weiterhin dieselbe Liste aus dem Arbeitsspeicher;
+> schneller wird sie erst mit dem zeitraumbezogenen Laden, das aus dem oben
+> genannten Grund nicht Teil dieser Aufgabe sein kann. Gewonnen ist etwas
+> anderes und Messbares: Der Kalender lässt die Haupt-Datenbank nicht mehr
+> wachsen.
+>
+> Zwei eigene Fehlversuche gehören zum Bild: Der Beleg meldete den Serientermin
+> zuerst als unsichtbar — die Testdaten nutzten `repeat` statt `recur`. Und der
+> Dialog fing den nächsten Klick ab, weil er nicht sauber geschlossen wurde. Beide
+> Male lag der Fehler im Messgerät, nicht in der App.
+
 ---
 
-### 33. Vierter Bereich: Finanzbuchungen · `OFFEN`
+### 33. Vierter Bereich: Finanzbuchungen · `FERTIG` (2026-08-04)
 
 **WARUM** — Wächst dauerhaft, wird für Auswertungen über lange Zeiträume gelesen.
 
@@ -1039,9 +1215,41 @@ Serientermin, dessen Start vor dem geladenen Fenster liegt.
 
 **FERTIG WENN** — Zahlen unverändert, Datenbank kleiner.
 
+> **Erledigt 2026-08-04.** `db.finanzen.eintraege` hat **32 Lesestellen in 18
+> Dateien** → wieder der eingefrorene Bereich (Nr. 31/32). Speicher
+> `babatred-finanzen` mit **Index auf `date`** (`buchungenImZeitraum()`).
+> Beträge wurden **nicht angefasst** — kein Runden, kein Umrechnen in Rappen;
+> das bleibt Nr. 47. Ein Kopiervorgang kopiert.
+>
+> **Die Kernforderung ist belegt** (`tools/perf/finanzen-migration-beleg.mjs`,
+> **6/6 grün**): 240 Buchungen mit krummen Beträgen, und die **243 in der
+> Oberfläche angezeigten Geldbeträge sind vor und nach der Migration Zeichen für
+> Zeichen identisch** — Bilanz, Einnahmen, Ausgaben und jede einzelne Zeile.
+> Verglichen wird bewusst die **Anzeige**, nicht meine eigene Nachrechnung.
+>
+> **Dieser Beleg hat einen Fehler in Nr. 31/32 aufgedeckt, der dort unsichtbar
+> geblieben war:** `getAll()` liefert nach Schlüssel sortiert, die alte Liste
+> stand in Einfügereihenfolge. Einträge mit **gleichem Datum tauschten dadurch
+> in der Anzeige die Plätze**. Die Summen stimmten, die Reihenfolge nicht — die
+> Gym- und Kalender-Belege verglichen nur Anzahlen und haben es deshalb nicht
+> gesehen. Behoben mit `ordneWieOriginal()`: Die gespiegelte Liste bekommt die
+> Reihenfolge des eingefrorenen Originals zurück, neue Datensätze landen hinten
+> — dort, wo ein `push` sie auch abgelegt hätte. Gilt jetzt für **alle drei**
+> bereits migrierten Bereiche.
+>
+> **Zur Zusage „Datenbank kleiner":** Sie wird auch hier nicht behauptet. Der
+> gespeicherte Stand bleibt bei 240 Buchungen liegen (Schritt 7 des Verfahrens)
+> und wächst nur nicht mehr mit. Kleiner wird die Datenbank erst mit der
+> gesondert freigegebenen Bereinigung (Nr. 42).
+>
+> Ein eigener Fehlversuch gehört dazu: Der erste Beleg fand **null** Beträge, weil
+> die App die Währung **vor** die Zahl setzt (`CHF-257.98`). Die Prüfung „Beträge
+> identisch" wäre als *leer gegen leer* durchgegangen. Deshalb steht im Werkzeug
+> zusätzlich die Prüfung, dass überhaupt Beträge gefunden wurden.
+
 ---
 
-### 34. Fünfter Bereich: Lernkarten-Verlauf · `OFFEN`
+### 34. Fünfter Bereich: Lernkarten-Verlauf · `BLOCKIERT — Nutzer-Sperre`
 
 **WARUM** — Der Wiederholungsverlauf wächst mit jeder Lerneinheit und wird bei
 jeder Antwort geschrieben.
@@ -1096,7 +1304,7 @@ Tagebuch-Inhalt enthalten ist — vor **und** nach der Migration.
 
 ---
 
-### 36. Verbleibende Sammlungen migrieren · `OFFEN`
+### 36. Verbleibende Sammlungen migrieren · `TEILWEISE — Notizen fertig` (2026-08-04)
 
 **WARUM** — Nach den fünf erprobten Bereichen folgt der Rest nach demselben,
 bewährten Verfahren.
@@ -1117,6 +1325,35 @@ bewährten Verfahren.
 **TESTS** — Je Bereich: Anzahl, Ids, fachliche Kennzahl unverändert.
 
 **FERTIG WENN** — Klassifizierungsliste vollständig abgearbeitet.
+
+> **Stufe 6 der Klassifizierung erledigt 2026-08-04: `redOs.notizen`.**
+> Der bislang grösste Fall — **176 Lesestellen in 39 Dateien** (Graph,
+> Rückverweise, Suche, Denkpartner, Vault-Export, Dashboard-Widgets). Wieder der
+> eingefrorene Bereich; Speicher `babatred-notizen` mit Index auf `geaendert`.
+> `redOs.notizVersionen` liegt in einem **eigenen** localStorage-Schlüssel und
+> ist nicht betroffen (eigenes Thema: Nr. 44).
+>
+> **Der eigentliche Fund dieser Welle war ein Zeitfenster.** Der Beleg meldete
+> mehr Notizen im Ziel als eingespielt. Nachgesehen statt geraten: Die
+> Wissen-Ansicht legt beim Öffnen selbst an — zwei Vorlagen und die Tagesnotiz.
+> Korrektes Verhalten, aber es deckte auf, dass die App bereits schreibt, während
+> der Marker steht und der Zielspeicher **noch nicht angemeldet** ist. In diesem
+> Moment hätte das Spiegeln den frischen Datensatz **weggeworfen**. Behoben mit
+> `mitNachzueglern()`: Was das Ziel nicht kennt, bleibt erhalten und wird beim
+> ersten Abgleich nachgeschrieben. Ausserdem wird jetzt der **Ziel**-Stand
+> angemeldet (nicht die gespiegelte Liste) — sonst gälten die Nachzügler als
+> bereits geschrieben und kämen nie an. Gilt für **alle vier** migrierten Bereiche.
+>
+> **Belegt** (`tools/perf/notizen-migration-beleg.mjs`, **9/9 grün**): 120
+> Notizen mit Wikilinks und Tags · alle 120 im Ziel · Original unberührt · die
+> angezeigten Titel **inklusive Reihenfolge** identisch · gleich viele
+> Tag-Verknüpfungen sichtbar · zusätzlich im Ziel **genau** die von der App
+> selbst angelegten Notizen (zwei Vorlagen + einmal die Tagesnotiz). Geprüft wird
+> bewusst nicht eine Gesamtzahl, sondern **was** zusätzlich entsteht.
+>
+> **Noch offen in dieser Aufgabe:** `baustelle` + `autoTracking` (Stufe 7).
+> Stufe 5 (`flashcards` + `redOs.lexis.*`) ist über Nr. 34 **blockiert**,
+> Stufe 8 (`tagebuch`) ist Nr. 35.
 
 ---
 
@@ -1172,7 +1409,7 @@ deutlich sinken.
 
 ---
 
-### 39. Wiederherstellung aus IndexedDB absichern · `OFFEN`
+### 39. Wiederherstellung aus IndexedDB absichern · `FERTIG` (2026-08-04)
 
 **WARUM** — Ein Backup, das sich nicht zurückspielen lässt, ist kein Backup.
 Nach der Migration muss die Wiederherstellung beide Speicher bedienen.
@@ -1196,6 +1433,38 @@ inkompatibel ändern.
 zurückspielen, Datenbestand vergleichen.
 
 **FERTIG WENN** — Beide Wiederherstellungswege verlustfrei.
+
+> **Erledigt 2026-08-04 — vorgezogen, weil Phase 2 die Sicherung sonst
+> stillschweigend zerstört hätte.** Diese Aufgabe stand hinter Nr. 33 in der
+> Reihenfolge. Beim Abschluss von Nr. 33 fiel auf: Seit Nr. 31 sicherte das
+> Auto-Backup den **eingefrorenen** `localStorage`-Stand — also **ohne** alles,
+> was seit der Migration dazugekommen war. Ein Backup, das schweigend
+> unvollständig ist, ist schlimmer als keines. Deshalb hier vorgezogen statt
+> „später".
+>
+> **Zwei Hälften, die nur zusammen funktionieren:**
+> 1. **Sichern:** Snapshots nehmen jetzt `vollstaendigerPayload()` — den
+>    kompletten Stand aus dem Arbeitsspeicher, ohne den Einfrier-Tausch. Das
+>    Format ändert sich **nicht**: Es bleibt dieselbe Datenbank-JSON, nur
+>    vollständig. Alte Sicherungen bleiben lesbar.
+> 2. **Zurückspielen:** Beim Einspielen werden die Marker der eingefrorenen
+>    Bereiche aus dem Payload entfernt (`loescheMarkerFuerEingefrorene`). Ohne
+>    das hätte der Start-Schritt den zurückgespielten Stand sofort wieder mit dem
+>    Inhalt aus IndexedDB überschrieben — die Wiederherstellung wäre **wirkungslos**
+>    gewesen, ohne dass es jemand merkt. Gilt für den lokalen Snapshot **und**
+>    den Cloud-Restore.
+>
+> **Boot-Reihenfolge geändert:** Das Auto-Backup läuft jetzt erst, **nachdem**
+> alle Bereiche gespiegelt sind (`Promise.allSettled` in `main.tsx`). Vorher hätte
+> es weiterhin den unvollständigen Stand gesichert.
+>
+> **Offen und bewusst nicht getan:** Nach einem Zurückspielen enthält der
+> Zielspeicher noch die neueren Datensätze. Der nächste Migrationslauf bricht
+> dann sichtbar mit „Waisen im Ziel" ab — die App arbeitet korrekt aus
+> `localStorage` weiter, es geht nichts verloren, aber der Bereich bleibt
+> unmigriert. Das aufzulösen hiesse, Datensätze aus dem Zielspeicher zu
+> **löschen**; das braucht eine ausdrückliche Ansage (CLAUDE.md §4 Regel 4) und
+> gehört zu Nr. 42.
 
 ---
 
@@ -1315,8 +1584,12 @@ Aufteilung dasselbe Objekt liefert (Tiefenvergleich im Test).
 Nutzerdaten ausserhalb der Datenbank. Die sind in **keinem** Backup und gehen
 beim Gerätewechsel verloren, ohne Vorwarnung.
 
-**IST-ZUSTAND** — Bekannt sind u. a. `red-gym-routine-v1` (Trainings-Zirkel),
-`redOs.bootZeiten`, diverse `red-*`-Schlüssel.
+**IST-ZUSTAND** — Erhoben am 2026-08-04 (Nr. 7): **163 Schlüssel** insgesamt,
+davon **51 mit echten Nutzerinhalten** ausserhalb jeder Sicherung — darunter
+`redOs.papierkorb` (die Rettungsleine selbst!), `redOs.notizVersionen`,
+`redOs.arbeitszeit`, `babatred_stempel_start`, neun `redOs.sprachpakete*`-Schlüssel
+und `red-gym-routine-v1`. Vollständige Liste in
+`docs/architecture/SPEICHER-SCHLUESSEL.md`.
 
 **ZIEL** — Alles, was echte Nutzerdaten sind, liegt in der Datenbank und damit
 im Backup.

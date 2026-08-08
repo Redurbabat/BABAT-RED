@@ -1948,6 +1948,12 @@ export interface DB {
     toVersion: number;
     status: "ok";
   }>;
+  /* 🚚 Master-Audit Nr. 27/28: Speicherort je Bereich. Getrennt von
+   * `migrationLog` (Schema-Versionskette) — hier steht, welcher Bereich bereits
+   * nach IndexedDB kopiert wurde. Genau ein gültiger Wert: "kopiert".
+   * Fehlt der Eintrag, ist `localStorage` massgeblich
+   * (`docs/audit/MIGRATIONSVERFAHREN.md`). */
+  migrationen?: Record<string, "kopiert">;
   pwHash: string | null;
   pinHash: string | null;
   profil: Profil;

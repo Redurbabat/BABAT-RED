@@ -39,7 +39,11 @@ export function addGymLog(
   kontext?: { sessionId?: string; planId?: string },
 ) {
   return (db: DB) => {
-    logsInPlace(db).push({
+    /* Nach der Migration (Nr. 31) landet der Satz automatisch in IndexedDB —
+     * der Store gleicht nach jedem Speichern ab. Hier steht bewusst kein
+     * IndexedDB-Aufruf: Eine vergessene Schreibstelle wäre ein Datensatz, der
+     * sichtbar erscheint und beim nächsten Start weg ist. */
+    const log = {
       id: uid(),
       datum: iso(new Date()),
       uebungId,
@@ -48,7 +52,8 @@ export function addGymLog(
       saetze: Math.max(1, Math.round(saetze)),
       ...(kontext?.sessionId ? { sessionId: kontext.sessionId } : {}),
       ...(kontext?.planId ? { planId: kontext.planId } : {}),
-    });
+    };
+    logsInPlace(db).push(log);
   };
 }
 

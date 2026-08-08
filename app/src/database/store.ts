@@ -9,6 +9,7 @@ import {
   sanitizeFitnessState,
 } from "../apps/health/fitness/persistence/sanitizeFitnessState";
 import { aktiverStorageKey, istDemoModus } from "./demoModus";
+import { friereEin, synchronisiereBereiche, tauscheEingefrorenEin, tauscheZurueck } from "./eingefroreneBereiche";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 export const LAST_LOCAL_WRITE_KEY = "babatred_db_last_write_v1";
@@ -57,6 +58,7 @@ function schreibePayload(
     alterZeitstempel = localStorage.getItem(LAST_LOCAL_WRITE_KEY);
     localStorage.setItem(LAST_LOCAL_WRITE_KEY, String(Date.now()));
     localStorage.setItem(schluessel, payload);
+    speicherFehlerAufheben();
     return true;
   } catch (e) {
     try {
@@ -64,8 +66,49 @@ function schreibePayload(
       else localStorage.setItem(LAST_LOCAL_WRITE_KEY, alterZeitstempel);
     } catch { /* Metadaten-Rollback bleibt best effort. */ }
     console.error("Speicher voll:", e);
+    meldeSpeicherFehler(e);
     return false;
   }
+}
+
+/* ============================================================
+ * Speicherfehler sichtbar machen (Master-Audit Nr. 29).
+ * Gemessen (Nr. 23): Ab ~5 MB lehnt localStorage den Schreibvorgang ab. Bisher
+ * landete das nur auf der Konsole — für den Nutzer sah es aus, als wäre alles
+ * gespeichert, während die Änderung nur im Arbeitsspeicher stand. Das ist der
+ * gefährlichste Zustand überhaupt: stiller Datenverlust.
+ * Der Zustand bleibt bestehen, bis ein Speichervorgang wieder gelingt.
+ * ============================================================ */
+export interface SpeicherFehler {
+  zeit: number;
+  meldung: string;
+}
+
+let speicherFehler: SpeicherFehler | null = null;
+const speicherHoerer = new Set<() => void>();
+
+function meldeSpeicherFehler(e: unknown): void {
+  speicherFehler = {
+    zeit: Date.now(),
+    meldung: e instanceof Error ? e.message : String(e),
+  };
+  speicherHoerer.forEach((h) => h());
+}
+
+/** Nach einem gelungenen Schreibvorgang: Warnung wieder zurücknehmen. */
+function speicherFehlerAufheben(): void {
+  if (!speicherFehler) return;
+  speicherFehler = null;
+  speicherHoerer.forEach((h) => h());
+}
+
+export function leseSpeicherFehler(): SpeicherFehler | null {
+  return speicherFehler;
+}
+
+export function beobachteSpeicherFehler(hoerer: () => void): () => void {
+  speicherHoerer.add(hoerer);
+  return () => speicherHoerer.delete(hoerer);
 }
 
 /**
@@ -152,6 +195,11 @@ export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+/** JSON lesen, ohne bei Schrott zu werfen — der Aufrufer behandelt `null`. */
+function sicherGeparst(raw: string): unknown {
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 type Listener = () => void;
 
 /* Scout S-034: Zwei offene Tabs teilen sich denselben localStorage und
@@ -187,6 +235,7 @@ class DBStore {
   private ladeVonAnderemTab() {
     const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
     if (!raw) return;
+    friereEin(sicherGeparst(raw));
     try {
       this.state = readStoredDb(raw);
       this.listeners.forEach((l) => l());
@@ -197,6 +246,8 @@ class DBStore {
 
   private load() {
     const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
+    // Der GESPEICHERTE Stand ist der eingefrorene — nicht der geheilte.
+    friereEin(raw ? sicherGeparst(raw) : null);
     if (!raw) {
       // Demo-Modus ohne vorhandene Beispieldaten: einmalig befüllen. Der
       // Import laeuft bewusst nachgelagert (dynamisch), damit die
@@ -222,6 +273,21 @@ class DBStore {
     }
   }
 
+  /**
+   * Serialisiert für localStorage. Für migrierte Bereiche wird der eingefrorene
+   * Originalwert eingesetzt (Nr. 31) — die im Arbeitsspeicher gewachsene Liste
+   * lebt in IndexedDB weiter. Der Tausch ist rein synchron und wird im
+   * `finally` zurückgenommen; dazwischen sieht kein Leser den falschen Stand.
+   */
+  private serialisiere(zustand: DB): string {
+    const verdraengt = tauscheEingefrorenEin(zustand);
+    try {
+      return JSON.stringify(zustand);
+    } finally {
+      tauscheZurueck(zustand, verdraengt);
+    }
+  }
+
   getSnapshot = (): DB => this.state;
 
   subscribe = (listener: Listener): (() => void) => {
@@ -233,7 +299,7 @@ class DBStore {
     if (externerRestoreAktiv) return; // Restore angewendet → alter In-Memory-State darf nicht mehr schreiben
     let payload: string;
     try {
-      payload = JSON.stringify(this.state);
+      payload = this.serialisiere(this.state);
     } catch (e) {
       console.error("Daten konnten nicht serialisiert werden:", e);
       this.listeners.forEach((l) => l());
@@ -241,6 +307,21 @@ class DBStore {
     }
     const gespeichert = schreibePayload(payload);
     if (gespeichert) tabKanal?.postMessage("changed");
+    // Zielspeicher an den Arbeitsspeicher angleichen (Nr. 31/32) — erfasst
+    // JEDEN Schreiber, nicht nur die an den bekannten Stellen.
+    synchronisiereBereiche(this.state);
+    this.listeners.forEach((l) => l());
+  }
+
+  /**
+   * Ändert den Arbeitsspeicher-Stand OHNE zu speichern (Nr. 31): Beim Laden der
+   * Gym-Logs aus IndexedDB in `db.redOs.gym.logs` gibt es nichts zu sichern —
+   * die Daten stehen bereits an ihrem endgültigen Ort. Ein voller
+   * Schreibvorgang bei jedem Start (bei 2 MB ~92 ms, Nr. 23) wäre reine Last.
+   */
+  aktualisiereOhneSpeichern(mutator: (draft: DB) => void) {
+    mutator(this.state);
+    this.state = { ...this.state };
     this.listeners.forEach((l) => l());
   }
 
@@ -276,7 +357,7 @@ class DBStore {
         : this.state;
       kandidat = JSON.parse(JSON.stringify(basis)) as DB;
       mutator(kandidat);
-      payload = JSON.stringify(kandidat);
+      payload = this.serialisiere(kandidat);
     } catch (e) {
       console.error("Kritische Datenänderung konnte nicht vorbereitet werden:", e);
       return false;
@@ -287,6 +368,7 @@ class DBStore {
     }
 
     this.state = { ...kandidat };
+    synchronisiereBereiche(this.state);
     tabKanal?.postMessage("changed");
     this.listeners.forEach((listener) => listener());
     return true;
@@ -294,3 +376,15 @@ class DBStore {
 }
 
 export const dbStore = new DBStore();
+
+/**
+ * Der KOMPLETTE Stand als JSON — ohne den Einfrier-Tausch (Nr. 31).
+ *
+ * Für Sicherungen ist genau das nötig: `localStorage` enthält für migrierte
+ * Bereiche nur noch den eingefrorenen Stand. Eine Sicherung, die von dort liest,
+ * hätte alles verloren, was seit der Migration dazugekommen ist — ein Backup,
+ * das schweigend unvollständig ist, ist schlimmer als keines (Nr. 39).
+ */
+export function vollstaendigerPayload(): string {
+  return JSON.stringify(dbStore.getSnapshot());
+}

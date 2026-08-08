@@ -155,13 +155,19 @@ async function main() {
   await pg.fill('input[placeholder="Betrag (CHF)"]', "42.50");
   await pg.fill('input[placeholder="Notiz"]', "E2E-Testkauf");
   await pg.click("text=＋ Hinzufügen");
-  await pg.waitForTimeout(500);
-  const buchungDa = await pg.evaluate(() => {
-    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
-    const e = (db.finanzen?.eintraege ?? []).find((x) => x.note === "E2E-Testkauf");
-    const gelernt = db.finanzenExtra?.gelerntKats?.["e2e-testkauf"];
-    return !!e && Math.abs(e.betrag - 42.5) < 0.001 && e.typ === "aus" && !!gelernt;
-  });
+  await pg.waitForTimeout(800);
+  // Seit Master-Audit Nr. 33 liegen Buchungen in IndexedDB, nicht mehr in
+  // localStorage. Deshalb wird hier nicht mehr der SPEICHERORT geprüft, sondern
+  // das, worauf es ankommt: Überlebt die Buchung einen Neustart und ist sie
+  // danach sichtbar? Das ist die stärkere Prüfung — sie gilt für jeden Speicher.
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(4000);
+  const sichtbar = await pg.locator("text=E2E-Testkauf").count();
+  const betragDa = (await pg.evaluate(() => document.body.innerText)).includes("42.50");
+  const gelernt = await pg.evaluate(() =>
+    !!JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}")
+      .finanzenExtra?.gelerntKats?.["e2e-testkauf"]);
+  const buchungDa = sichtbar > 0 && betragDa && gelernt;
   check(buchungDa, "Finanz-Buchung → gespeichert + Kategorie gelernt");
 
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");

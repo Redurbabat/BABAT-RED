@@ -18,7 +18,19 @@ applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
 installiereFehlerFang()
 starteAdaptiveUi()
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
-void sichereHeuteAutomatisch()
+// 🚚 Migrierte Bereiche aus IndexedDB in den Arbeitsspeicher spiegeln
+// (Master-Audit Nr. 31–33). Nachgelagert geladen, damit die Speicher nicht im
+// Start-Chunk landen.
+//
+// ⚠️ Reihenfolge ist wichtig: Das Auto-Backup läuft ERST danach. Sonst sicherte
+// es den eingefrorenen Stand aus localStorage und damit eine Sicherung ohne
+// alles, was seit der Migration dazugekommen ist (Nr. 39).
+void Promise.allSettled([
+  import('./apps/health/gym/services/gymLogStart').then((m) => m.starteGymLogSpeicher()),
+  import('./apps/projects/kalender/services/kalenderStart').then((m) => m.starteKalenderSpeicher()),
+  import('./apps/finance/finanzen/services/finanzStart').then((m) => m.starteFinanzSpeicher()),
+  import('./apps/brain/wissen/services/notizStart').then((m) => m.starteNotizSpeicher()),
+]).then(() => sichereHeuteAutomatisch())
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(

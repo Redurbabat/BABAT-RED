@@ -182,3 +182,61 @@ describe("database store loading", () => {
     consoleError.mockRestore();
   });
 });
+
+describe("Eingefrorene Bereiche im Store (Master-Audit Nr. 31)", () => {
+  const log = (id: string) => ({ id, datum: "2026-08-01", uebungId: "bank", gewicht: 80, wdh: 5, saetze: 3 });
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.resetModules();
+  });
+
+  async function ladeStoreMit(logs: unknown[], migriert: boolean) {
+    const basis = createDefaultDB() as unknown as Record<string, unknown>;
+    basis.redOs = { ...(basis.redOs as object), gym: { logs } };
+    if (migriert) basis.migrationen = { gymLogs: "kopiert" };
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(basis));
+    return import("./store");
+  }
+
+  function gespeicherteLogIds(): string[] {
+    const roh = JSON.parse(localStorage.getItem("meinOrganizer_v4")!);
+    return (roh.redOs?.gym?.logs ?? []).map((l: { id: string }) => l.id);
+  }
+
+  it("schreibt bei jedem Speichern den eingefrorenen Stand, nicht die gewachsene Liste", async () => {
+    const { dbStore } = await ladeStoreMit([log("alt")], true);
+
+    // Zwei Sätze dazu — so, wie es der Gym-Mutator im Arbeitsspeicher tut.
+    dbStore.update((db) => { db.redOs!.gym!.logs.push(log("neu1")); });
+    dbStore.update((db) => { db.redOs!.gym!.logs.push(log("neu2")); });
+
+    // Im Arbeitsspeicher alle drei — sonst verschwänden sie aus der Ansicht.
+    expect(dbStore.getSnapshot().redOs!.gym!.logs.map((l) => l.id))
+      .toEqual(["alt", "neu1", "neu2"]);
+    // Auf der Platte weiterhin nur der eingefrorene Originalstand.
+    expect(gespeicherteLogIds()).toEqual(["alt"]);
+  });
+
+  it("schreibt ohne Marker weiterhin alles nach localStorage", async () => {
+    const { dbStore } = await ladeStoreMit([log("alt")], false);
+    dbStore.update((db) => { db.redOs!.gym!.logs.push(log("neu")); });
+    expect(gespeicherteLogIds()).toEqual(["alt", "neu"]);
+  });
+
+  it("lässt alle übrigen Felder unangetastet", async () => {
+    const { dbStore } = await ladeStoreMit([log("alt")], true);
+    dbStore.update((db) => { db.profil.name = "Geändert"; });
+    const roh = JSON.parse(localStorage.getItem("meinOrganizer_v4")!);
+    expect(roh.profil.name).toBe("Geändert");
+    expect(gespeicherteLogIds()).toEqual(["alt"]);
+  });
+
+  it("aktualisiereOhneSpeichern ändert den Speicher, aber nicht die Platte", async () => {
+    const { dbStore } = await ladeStoreMit([log("alt")], true);
+    const vorher = localStorage.getItem("meinOrganizer_v4");
+    dbStore.aktualisiereOhneSpeichern((db) => { db.redOs!.gym!.logs = [log("alt"), log("ausIdb")]; });
+    expect(dbStore.getSnapshot().redOs!.gym!.logs).toHaveLength(2);
+    expect(localStorage.getItem("meinOrganizer_v4")).toBe(vorher);
+  });
+});
