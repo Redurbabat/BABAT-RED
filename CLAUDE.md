@@ -14,16 +14,23 @@ Elektriker, Brain/Notizen u. v. m.), lokal-first mit E2E-Verschlüsselung
 (Passwort-Tresor: PBKDF2 250 000 Iter. + AES-GCM, Prüfwert `BABAT_RED_VAULT_V1`),
 optionalem Supabase-Cloud-Sync. Daten in `localStorage` (Key `meinOrganizer_v4`).
 
-## 2. Zwei Apps im selben Repo
+## 2. Eine App — und ein Grabstein
 
-| App | Pfad live | Quelle | Status |
+| Was | Pfad live | Quelle | Status |
 |-----|-----------|--------|--------|
-| **React RED OS** (Haupt-App) | `/` → leitet auf `/react/` | `app/` (Vite+React 19+TS), Build committet nach `react/` | aktiv entwickelt |
-| **Vanilla** (Backup/Classic) | `/index.html` bzw. `/classic` | `index.html`, `js/*.js`, `sw.js` | eingefroren, nie kaputt machen |
+| **React RED OS** (die App) | `/` → leitet auf `/react/` | `app/` (Vite + React 19 + TS); Build nach `react/` — **nicht** eingecheckt (`.gitignore`) | aktiv entwickelt |
+| **Grabstein-Worker** | `/sw.js` | Root-`sw.js` | meldet nur noch den alten Worker ab |
 
-**Zwei Service-Worker:** React-UI-Änderung → `app/public/sw.js` `CACHE_VERSION`
-bumpen (Stand: **v82**). Vanilla-Änderung → Root-`sw.js` `CACHE` bumpen (Stand:
-babat-red-v308). Nach Deploy: Nutzer muss **hart neu laden**.
+Die frühere **Vanilla-/Classic-App** (`index.html`, `js/*.js`) wurde in
+`d268e6867` **entfernt**. Es gibt sie nicht mehr — wer sie sucht, findet nichts.
+Der Root-`sw.js` ist kein zweiter App-Worker, sondern ein Grabstein: Er meldet
+sich bei Bestandsnutzern, die den alten Scope-`/`-Worker registriert hatten,
+selbst ab und löscht dessen Caches. **Deshalb muss er bleiben**, bis niemand
+mehr den alten Worker hat.
+
+**Ein Service-Worker:** Bei jeder Änderung an ausgelieferten Dateien
+`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v97**). Nach dem Deploy
+muss der Nutzer **hart neu laden**.
 
 ## 3. Deployment (Cloudflare Pages)
 
@@ -38,7 +45,9 @@ Cloudflare-Version im Browser geprüft.
 0. **Handoff zuerst lesen:** `AI_START_HERE.md`, `RED_CONSTITUTION.md` (31 bindende
    Regeln, gilt für JEDE KI), `AGENTS.md`, diese Datei, `WOCHE.md`, `BACKLOG-500.md`;
    für UI `docs/design/RED_VISUAL_STANDARD.md`.
-1. **Vanilla-App nie kaputt machen** — Änderungen dort additiv und lokal.
+1. **Root-`sw.js` nie entfernen** — der Grabstein-Worker meldet bei
+   Bestands-Nutzern den alten Scope-`/`-Worker ab (§2). Entfernen erst nach dem
+   in `docs/architecture/` festgehaltenen Stichdatum.
 2. **Jede Änderung vor dem Merge verifizieren** (Kadenz in §6).
 3. **SW-Cache bumpen** bei jeder Änderung an gecachten Dateien (§2).
 4. **Keine Funktionalität entfernen** — nur hinzufügen/reparieren. Löschen,
@@ -87,14 +96,20 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
 
 ## 7. Wichtige technische Fakten
 
+> Jeder Befund hier wurde am **2026-08-04** im Code nachgeprüft. Behobenes ist mit
+> ✅ und Fundstelle markiert, statt es als offen stehen zu lassen. Bei Widersprüchen
+> zwischen dieser Liste und dem Code gilt der Code.
+
 - **DB/Store:** `app/src/database/store.ts` — `useDB()` = `[db, update]`, Mutatoren
   als `(db)=>void`-Fabriken, `uid()`; Store **mutiert in place** → keine useMemo-Deps
   auf DB-Arrays. `ros(db)` = selbstheilend in-place (zum Schreiben),
   `leseRedOs(db)`/`leseFitness(db)` = Kopie (nur Lesen). `CURRENT_DB_VERSION = 2`.
 - **Datum:** `iso()` aus `utils/date` = LOKALE Tagesgrenze. Rollierende Fenster immer
-  beidseitig kappen. ⚠️ Vorbestehender Kern-Befund: `expandEvents` parst `e.date` als
-  UTC → in UTC-negativen Zonen rutschen wiederkehrende Termine 1 Tag (CH unbetroffen;
-  Fix = eigener PR).
+  beidseitig kappen. ✅ *Behoben (geprüft 2026-08-04):* `expandEvents` parste `e.date`
+  als UTC → wiederkehrende Termine rutschten westlich von UTC einen Tag. Fix in
+  `KalenderService.ts` (`lokalesDatum`), abgesichert durch
+  `expandEvents.tz.test.ts` (America/New_York). **Die Falle bleibt aktuell:**
+  `new Date("YYYY-MM-DD")` ist immer UTC-Mitternacht — reine Datumsangaben nie so parsen.
 - **RED Fitness** (`apps/health/fitness/`, Tab `fitness`, **Phasen 0–10 KOMPLETT**,
   Doku `docs/fitness/`, Endstand `docs/fitness/TASKS-FITNESS.md`): Daten in
   `db.redOs.fitness.*` (selbstheilend, Datenpaket-tabu); Gewicht/Wasser/Schlaf/BD/
@@ -124,7 +139,8 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
   `HashRouter` (Blank Screen unter `/react/extern/`); blockierende Google-Fonts-
   `@import`s entfernen (hängen hinter dem SW → App bleibt im iframe leer);
   Builds mit `--base=./`.
-- **Chunk-Disziplin:** Boot-Chunk ~368 kB. Schwere Services NIE statisch in Boot-/
+- **Chunk-Disziplin:** Boot-Chunk ~385 kB (gemessen 2026-08-04; Grenzen in
+  `tools/validators/check-bundle-budgets.mjs`). Schwere Services NIE statisch in Boot-/
   Dashboard-/Palette-/Memory-Chunks (FitnessState zieht Zod, MealPrepService den
   Plan-Datenblock, DiscoverService ts-fsrs) → rohe db-Reads oder lazy `import()`
   (Muster `navigationBadges`).
@@ -138,13 +154,17 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
   Zahl greppen); `„…"`-Strings mit geradem `"` brechen JS/JSX (typografisches `“`);
   Playwright: exakte Selektoren (`:text-is`) statt Substring; `window.confirm` braucht
   `page.on("dialog")`.
-- **Dauerlauf** (Skill `red-dauerlauf`): Wellen aus `BACKLOG-500.md`, Zustand nach
-  JEDER Welle in `WOCHE.md`, ein Commit je Welle. Stand: Wellen 1–7 fertig,
-  weiter mit Welle 8 (Vorrat-Ausbau) und 9 (dailyCheckins/progressPhotos).
+- **Dauerlauf** (Skill `red-dauerlauf`): Zustand nach JEDER Welle in `WOCHE.md`,
+  ein Commit je Welle. **Aktuelle Warteschlange ist
+  `docs/audit/BABAT-RED-MASTER-AUDIT.md`** (100 Aufgaben mit Abnahmekriterien);
+  `BACKLOG-500.md` enthält die älteren Wellen. Aktueller Stand steht in `WOCHE.md`.
 
 ## 8. Wo weiterlesen
 
 - Laufender Stand: `WOCHE.md` · Warteschlange: `BACKLOG-500.md`
+- **Master-Audit (100 Aufgaben, ausführbares Format):** `docs/audit/BABAT-RED-MASTER-AUDIT.md`
+  — enthält im Kopf „Vorab geprüft“ fünf belegte Abweichungen dieser Datei und von
+  `ARCHITECTURE.md` vom realen Code. Bei Widersprüchen gilt der Code, nicht die Doku.
 - Architektur: `docs/architecture/ARCHITECTURE.md` + `APP_MAP.md` · Vision/Roadmap: `docs/vision/`, `docs/roadmap/`
 - Fitness: `docs/fitness/` · Design: `docs/design/RED_VISUAL_STANDARD.md`
 - Voll-Chronik bis 2026-07-25: `docs/archiv/CLAUDE-2026-07-25-vollchronik.md`

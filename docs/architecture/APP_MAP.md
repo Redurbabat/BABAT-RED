@@ -1,22 +1,26 @@
 # RED App-Map — Domänen & Module
 
 Die React-App ist in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/`
-gegliedert (Architektur-Neuordnung Phase 3). `app/src/features/` existiert nicht
-mehr — jedes Modul lebt unter genau einer Domäne.
+gegliedert. Ein Ordner `features` unter `app/src/` existiert nicht — jedes Modul
+lebt unter genau einer Domäne.
 
-| Domäne | Module |
-|--------|--------|
-| **home** | nexus *(RED OS Mission Control)*, home, discover, neu, wrapped, erfolge, lifescore, missionen, pings, statistik, wochenfilm, zeitkapsel, atlas |
-| **learning** | lexis, flashcards, lernen, lernlabor, recall, path, exam, tutor, puzzle, arena, kartenwerkstatt, autokarten, konjugation, sprachlabor, sprachreport, pruefungscoach, schule, elektriker |
-| **brain** | wissen, wissensgraph, nexus, memory, suche, explorer |
-| **projects** | baustelle, ziele, kalender, erinnerungen, auto, buecher, rezepte, einkaufsliste, kontakte, gewohnheiten, fokus, alltaghelfer, wochenplan, tagebuch *(privat)* |
-| **finance** | finanzen, investai, budget |
-| **health** | gesundheit, anatomy, intima *(privat)*, wohl, notfall, survival |
-| **documents** | dokumente, datenkontrolle, datenschutz |
-| **universe** | realm, space, earth, ocean, museum, galerie, city, metro, explorer3d, universe, verbunden, digitaltwin, singularity |
-| **ai** | agenten, rat, autopilot, automationen, simulator, creator, persona, voice, adaptive |
-| **tools** | werkzeug, garage, electric, engineer, robotics, drone, builder, lab, home3d |
-| **settings** | einstellungen, palette, shortcuts, onboarding, ecosystem, cloud, passwort *(Tresor)* |
+> **Diese Tabelle ist aus dem Code erzeugt (Stand 2026-08-04): 218 Module.**
+> Sie war zuvor um 117 Module veraltet. `tools/validators/check-structure.mjs`
+> prüft die Übereinstimmung, damit das nicht wieder passiert (Master-Audit Nr. 5).
+
+| Domäne | Charakter | Module |
+|--------|-----------|--------|
+| **ai** (22) | Agenten & Reasoning | adaptive, agenten, automationen, autopilot, cockpit, conductor, creator, entscheidung, kernel, loop, mediastudio, ops, persona, prompts, rat, redmax, simulator, skills, toolcall, trust, voice, wissensqa |
+| **brain** (25) | Zweites Gehirn | chancen, dna, essenz, explorer, gedankenkette, handbuch, lesestoff, luecken, memory, memoryrank, mentor, muster, nexus, overview, reasoning, suche, twin, verbindungen, versionen, widerspruch, wiki, wissen, wissensgraph, zins, zweitgehirn |
+| **documents** (6) | Dateien & Datenschutz | datenkontrolle, datenschutz, dokumente, litmap, papers, pdftools |
+| **finance** (5) | Geld & Investment | budget, finanzen, investai, journal, sparziel |
+| **health** (13) | Körper & Wohl | anatomy, atem, ernaehrung, fitness, gesundheit, gym, intima *(privat)*, kraftrechner, notfall, promille, schlafrechner, survival, wohl |
+| **home** (27) | Dein Start | atlas, countdowns, discover, energie, erfolge, feiertage, geschenke, home, kino, lesezeichen, lifegps, lifescore, missionen, mitarbeiter, music, neu, nexus, pings, radio, reisen, statistik, watchlist, wochenfilm, wrapped, zeitkapsel, zeitmaschine, zukunft |
+| **learning** (29) | Lernen & Wissen | arena, autokarten, challenges, elektriker, exam, flashcards, fotovokabeln, gruppen, kartenwerkstatt, konjugation, lernen, lernlabor, lernstoff, lexis, lexisgraph, lexisstats, path, pruefungscoach, puzzle, reader, recall, schaltsim, schule, sprachlabor, sprachpakete, sprachreport, tutor, voltarena, wordgalaxy |
+| **projects** (23) | Alltag & Vorhaben | alltaghelfer, arbeitszeit, auto, baustelle, board, buecher, business, checklisten, creator, datenbank, einkaufsliste, erinnerungen, fokus, gewohnheiten, inventar, kalender, kontakte, mealplan, offerte, rezepte, tagebuch *(privat)*, wochenplan, ziele |
+| **settings** (13) | System & Look | cloud, control, ecosystem, einstellungen, fehlerlog, leistung, module, onboarding, palette, papierkorb, passwort *(privat)*, shortcuts, system |
+| **tools** (38) | Werkzeug & Technik | bruch, buchstabieren, builder, codestudio, codierer, dart, datum, drone, electric, engineer, farben, garage, geometrie, home3d, iban, jass, koordinaten, kopfrechnen, lab, massstab, metronom, noten, passwortpruefer, rechner, redcode, robotics, sidecars, statrechner, teiler, text, textbausteine, timer, umrechner, werkzeug, werkzeugkasten, zahlen, zeitzonen, zufall |
+| **universe** (17) | Erkundbare Welten | blackhole, city, digitaltwin, earth, explorer3d, galerie, metro, museum, ocean, opensea, realm, satelliten, singularity, space, universe, verbunden, weltkarte |
 
 ## Regeln
 - **Neue Module** kommen unter die passende Domäne (`apps/<domäne>/<modul>/`) —
