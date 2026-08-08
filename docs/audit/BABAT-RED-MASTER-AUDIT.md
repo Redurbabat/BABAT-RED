@@ -213,7 +213,7 @@ muss mit Exit-Code 1 abbrechen; danach zurücknehmen.
 
 ---
 
-### 6. Datenmodell dokumentieren · `OFFEN`
+### 6. Datenmodell dokumentieren · `FERTIG` (2026-08-04)
 
 **WARUM** — `schema.ts` hat 2026 Zeilen und ist die Quelle der Wahrheit für
 alle Daten. Ohne Übersicht traut sich niemand an Migrationen (Phase 2/3), weil
@@ -241,7 +241,7 @@ Aufgabe 23 als Eingangsgrösse verwendet.
 
 ---
 
-### 7. Verzeichnis aller Speicher-Schlüssel · `OFFEN`
+### 7. Verzeichnis aller Speicher-Schlüssel · `FERTIG` (2026-08-04)
 
 **WARUM** — Neben der Haupt-DB liegen viele lose `localStorage`-Schlüssel im
 Code (`red-*`, `redOs.*`, `babatred_*`). Sie tauchen in keinem Backup auf und
@@ -1315,8 +1315,12 @@ Aufteilung dasselbe Objekt liefert (Tiefenvergleich im Test).
 Nutzerdaten ausserhalb der Datenbank. Die sind in **keinem** Backup und gehen
 beim Gerätewechsel verloren, ohne Vorwarnung.
 
-**IST-ZUSTAND** — Bekannt sind u. a. `red-gym-routine-v1` (Trainings-Zirkel),
-`redOs.bootZeiten`, diverse `red-*`-Schlüssel.
+**IST-ZUSTAND** — Erhoben am 2026-08-04 (Nr. 7): **163 Schlüssel** insgesamt,
+davon **51 mit echten Nutzerinhalten** ausserhalb jeder Sicherung — darunter
+`redOs.papierkorb` (die Rettungsleine selbst!), `redOs.notizVersionen`,
+`redOs.arbeitszeit`, `babatred_stempel_start`, neun `redOs.sprachpakete*`-Schlüssel
+und `red-gym-routine-v1`. Vollständige Liste in
+`docs/architecture/SPEICHER-SCHLUESSEL.md`.
 
 **ZIEL** — Alles, was echte Nutzerdaten sind, liegt in der Datenbank und damit
 im Backup.
