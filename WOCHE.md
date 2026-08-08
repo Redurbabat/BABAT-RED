@@ -1,57 +1,54 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~02:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 3 Commits)
-| sw: `app/public/sw.js` **v97** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~03:00 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 6 Commits)
+| sw: `app/public/sw.js` **v98** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig in diesem Lauf — Master-Audit Nr. 1–7, 13, 25 (9 Aufgaben)
+## Fertig — Master-Audit Nr. 1–7, 13, 23, 25, 29 (12 von 100)
 
-Erste Wellen (bereits über PR #506 auf main): **Nr. 1** Architekturdoku neu erhoben ·
-**Nr. 2** CLAUDE.md §2 auf eine App korrigiert · **Nr. 3** veraltete §7-Befunde bereinigt ·
-**Nr. 13** blinden CI-Wächter repariert · **Nr. 4+5** Domänenkarte erzeugt und abgesichert
-(117 von 218 Modulen hatten gefehlt).
+Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
+**Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
 
-Danach auf `team-codec-ultra`:
-- **Nr. 6 + 7 — Datenmodell und Speicher-Schlüssel erhoben** (`3bda68dca`).
-  `DATENMODELL.md`: alle 52 DB-Felder mit Wachstum, Schreibhäufigkeit und Schutzstufe;
-  sieben Felder tragen die Hauptlast. `SPEICHER-SCHLUESSEL.md`: **163 Schlüssel**
-  maschinell erhoben. **Zentraler Befund: 51 Schlüssel enthalten echte Nutzerinhalte
-  und liegen in KEINER Sicherung** — darunter `redOs.papierkorb` (die Rettungsleine
-  selbst), `redOs.notizVersionen`, `redOs.arbeitszeit` samt laufender Stempeluhr,
-  neun Sprachpaket-Schlüssel und der Gym-Zirkel. Im Code ist das als *bewusste*
-  Entscheidung vermerkt; die Folge (Verlust beim Gerätewechsel) dürfte trotzdem nicht
-  gewollt sein → Entscheidung liegt beim Nutzer (Nr. 44).
-- **Nr. 25 — Tipp-Verhalten gemessen, Verdacht widerlegt** (`18ba2f62e`).
-  42 getippte Zeichen = **1** Schreibvorgang, nicht 42. Die Schnell-Notiz nutzt `onBlur`.
-  Bestätigt aber: jeder Speichervorgang schreibt die **ganze** Datenbank (Nr. 38).
+Auf `team-codec-ultra`:
+- **Nr. 6 + 7 — Datenmodell und Speicher-Schlüssel** (`3bda68dca`). 52 DB-Felder kartiert;
+  **163 Speicher-Schlüssel** erhoben. Befund: **51 mit echten Nutzerdaten liegen in KEINER
+  Sicherung** (u. a. `redOs.papierkorb`, `redOs.notizVersionen`, `redOs.arbeitszeit`,
+  9 Sprachpaket-Schlüssel, Gym-Zirkel). Im Code als bewusste Entscheidung vermerkt.
+- **Nr. 25 — Tipp-Verhalten gemessen** (`18ba2f62e`). Verdacht widerlegt: 42 Zeichen = **1**
+  Schreibvorgang. Schnell-Notiz nutzt `onBlur`.
+- **Nr. 23 — Speicherkosten gemessen** (`bcc4ae00a`). Werkzeug:
+  `tools/perf/storage-benchmark.mjs`. **Zwei harte Schwellen:** ab ~2 MB dauert JEDER
+  Speichervorgang **91,6 ms** (spürbar); ab ~5 MB **lehnt localStorage ganz ab** →
+  Datenverlust. Das Schreiben dominiert (86 von 92 ms), nicht das Serialisieren.
+- **Nr. 29 — gescheitertes Speichern wird sichtbar** (`b1f60ae60`). Bisher nur Konsole,
+  jetzt bleibende Warnung mit konkretem nächstem Schritt. 4 Tests. SW **v98**.
 
 ## Als Nächstes
-**Nr. 23** (synthetische Datenbanken 0,5–10 MB messen) und **Nr. 24**
-(Schreibhäufigkeit je Bereich) — danach ist Phase 2 entscheidungsreif. Beides ist
-in `docs/audit/STORAGE-PERFORMANCE.md` bereits als offen vorgemerkt.
+**Nr. 24** (Schreibhäufigkeit je Bereich messen) — die letzte offene Messung, danach ist
+Phase 2 entscheidungsreif. Dann **Nr. 26** (Klassifizierung) und **Nr. 27** (Migrations-
+verfahren festlegen, bevor migriert wird).
 
 ## Wo ich genau stand
-Alle neun Aufgaben abgeschlossen und im Audit als FERTIG markiert. Arbeitsbaum sauber,
-alles gepusht.
+Alle zwölf Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles gepusht.
 
 ## Blockiert / für Redur
-- **Nr. 14 und 16 entfernen Dateien** → im Audit als `BLOCKIERT` markiert. Löschen
-  braucht nach CLAUDE.md §4 Regel 4 deine ausdrückliche Ansage. Vorprüfung liegt vor:
-  kein externer Importeur, aber 16 von 25 Widget-Kennungen sind im Live-Dashboard
-  nicht unter gleichem Namen belegt.
-- **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — welche davon in
-  die Datenbank sollen, ist deine Entscheidung.
-- 3 Commits liegen auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
-- Der Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
+- **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
+  (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
+  Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
+- **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
+- 6 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
-- **Jede Messung braucht eine Gegenprobe.** Zweimal zeigte mein Zähler „0
-  Schreibvorgänge“ — einmal war der Editor gar nicht offen, einmal beobachtete er den
-  falschen Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`). Beide Male sah
-  das Ergebnis wie „kein Problem“ aus.
+- **Jede Messung braucht eine Gegenprobe.** Dreimal in diesem Lauf sah ein kaputtes
+  Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
+  Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
+  Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **jsdom:** Ein Mock auf `Storage.prototype` greift nicht — die `localStorage`-Instanz
+  abfangen. Und `vi.restoreAllMocks()` innerhalb eines Tests stellt einen Spion nicht
+  zurück; `spion.mockRestore()` nutzen.
 - `main` bewegt sich mehrmals täglich. Vor JEDER Welle `git fetch origin main`.
 - Lockfile-Änderungen nach `npm install`, die nur `libc`-Felder betreffen, **nicht**
-  committen — reines npm-Versionsrauschen.
-- Das Arbeitsverzeichnis der Bash-Sitzung bleibt bestehen; `cd app` zweimal schlägt fehl.
+  committen — npm-Versionsrauschen.
 
 ---
 
