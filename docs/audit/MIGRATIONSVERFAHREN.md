@@ -147,6 +147,19 @@ Beide Tabs dürfen denselben Bereich migrieren, ohne Schaden anzurichten:
 Das ist die bestehende Mehr-Tab-Sicherheit (Nr. 40) — sie wird genutzt, nicht neu
 gebaut.
 
+## Der Fall, der beim ersten Bereich sichtbar wurde: alte Sicherung eingespielt
+
+Stellt der Nutzer eine Sicherung von **vor** der Migration wieder her, fehlt der
+Marker — das Ziel ist aber weiterhin gefüllt und enthält womöglich neuere
+Datensätze. Das Verfahren fällt dann nicht auf die Nase, sondern **scheitert
+sichtbar**: Die neueren Datensätze sind Waisen (Schritt 5), der Lauf bricht ab,
+der Marker bleibt ungesetzt, und die App liest weiter aus `localStorage`.
+
+Keine Seite verliert dabei etwas — aber der Zustand darf nicht schweigen. Die
+Ansicht des Bereichs zeigt deshalb einen Hinweis mit dem gemeldeten Grund
+(erstmals umgesetzt in `useDokumenteMeta.ts`, Nr. 30). Ein stiller Abbruch wäre
+das Gegenteil dessen, was Nr. 29 für Speicherfehler durchgesetzt hat.
+
 ## Sonderfall Privates: Tagebuch, Tresor, Intima
 
 - Verschlüsselte Einträge wandern **als Geheimtext**. Es wird zu keinem Zeitpunkt

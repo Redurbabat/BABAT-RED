@@ -1,4 +1,5 @@
 import type { DB, DokumentMeta } from "../../../../database/schema";
+import type { BereichsMigration } from "../../../../database/migrationRunner";
 import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
@@ -13,13 +14,21 @@ import { iso } from "../../../../utils/date";
 
 const IDB_NAME = "babatred-docs";
 const IDB_STORE = "files";
+/* 🚚 Master-Audit Nr. 30: Die Metadaten ziehen zu den Dateiinhalten. Bis hierher
+ * lagen sie getrennt — Inhalte in IndexedDB, Metadaten in der localStorage-DB.
+ * Version 1 → 2 legt den Metadaten-Speicher an; `files` bleibt unangetastet. */
+const META_STORE = "meta";
+const IDB_VERSION = 2;
 
 function openIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, 1);
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(IDB_STORE)) {
         req.result.createObjectStore(IDB_STORE);
+      }
+      if (!req.result.objectStoreNames.contains(META_STORE)) {
+        req.result.createObjectStore(META_STORE, { keyPath: "id" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -27,9 +36,16 @@ function openIdb(): Promise<IDBDatabase> {
   });
 }
 
-async function idbTx(mode: IDBTransactionMode): Promise<IDBObjectStore> {
+async function idbTx(mode: IDBTransactionMode, store: string = IDB_STORE): Promise<IDBObjectStore> {
   const db = await openIdb();
-  return db.transaction(IDB_STORE, mode).objectStore(IDB_STORE);
+  return db.transaction(store, mode).objectStore(store);
+}
+
+function alsVersprechen<T>(req: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
 }
 
 export async function putFile(id: string, blob: Blob): Promise<void> {
@@ -57,6 +73,46 @@ export async function deleteFile(id: string): Promise<void> {
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
+}
+
+/* ===== Metadaten in IndexedDB (Master-Audit Nr. 30) =====
+ * Ziel-Seite der Migration. Solange der Marker fehlt, liest hier niemand —
+ * massgeblich ist dann `db.dokumente` (`docs/audit/MIGRATIONSVERFAHREN.md`). */
+
+/** Bereichsname = Marker-Schlüssel. Eine Zeichenkette, ein Ort. */
+export const DOKUMENTE_BEREICH = "dokumente";
+
+export async function metaSchreiben(meta: DokumentMeta): Promise<void> {
+  const store = await idbTx("readwrite", META_STORE);
+  await alsVersprechen(store.put(meta)); // put, nie add: ein zweiter Lauf überschreibt
+}
+
+export async function metaLoeschen(id: string): Promise<void> {
+  const store = await idbTx("readwrite", META_STORE);
+  await alsVersprechen(store.delete(id));
+}
+
+export async function metaAlle(): Promise<DokumentMeta[]> {
+  const store = await idbTx("readonly", META_STORE);
+  return (await alsVersprechen(store.getAll() as IDBRequest<DokumentMeta[]>)) ?? [];
+}
+
+export async function metaIds(): Promise<string[]> {
+  const store = await idbTx("readonly", META_STORE);
+  return ((await alsVersprechen(store.getAllKeys())) ?? []).map(String);
+}
+
+/** Auftrag für `migriereBereich` — die Verdrahtung, mehr nicht. */
+export function dokumenteMigration(): BereichsMigration<DokumentMeta> {
+  return {
+    name: DOKUMENTE_BEREICH,
+    lesen: (db) => db.dokumente || [],
+    idVon: (d) => d.id,
+    ziel: {
+      schreiben: (_id, meta) => metaSchreiben(meta),
+      idsLesen: () => metaIds(),
+    },
+  };
 }
 
 /* ===== Metadaten-Mutatoren (normaler DB-Store) ===== */

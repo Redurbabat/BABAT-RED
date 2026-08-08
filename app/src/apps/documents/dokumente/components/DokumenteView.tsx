@@ -8,8 +8,6 @@ import {
   getFile,
   deleteFile,
   neueDokumentMeta,
-  addDokument,
-  deleteDokument,
   filterDokumente,
   tagHaeufigkeit,
   formatSize,
@@ -17,6 +15,7 @@ import {
   dokumenteStatistik,
   vorschauArt,
 } from "../services/DokumenteService";
+import { useDokumenteMeta } from "../services/useDokumenteMeta";
 
 export function DokumenteView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
@@ -34,7 +33,10 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const [dateiFehler, setDateiFehler] = useState<{ text: string; retry: () => void } | null>(null);
   const [vorschauStatus, setVorschauStatus] = useState<"laedt" | "ok" | "fehler">("ok");
 
-  const docs = db.dokumente || [];
+  // Wo die Metadaten liegen, entscheidet der Migrationsmarker — nicht diese
+  // Ansicht (Master-Audit Nr. 30, `docs/audit/MIGRATIONSVERFAHREN.md`).
+  const quelle = useDokumenteMeta(db, update);
+  const docs = quelle.docs;
   const stat = dokumenteStatistik(docs);
   const tagWolke = tagHaeufigkeit(docs);
   const maxTag = Math.max(1, ...tagWolke.map((t) => t.anzahl));
@@ -54,7 +56,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
         }
         const meta = neueDokumentMeta(file.name, file.type || "application/octet-stream", file.size, parseTags(tagsInput), notizInput.trim());
         await putFile(meta.id, file);
-        update(addDokument(meta));
+        await quelle.hinzufuegen(meta);
       }
       showToast("✅ Dokument(e) gespeichert.");
       setTagsInput("");
@@ -137,7 +139,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
       console.error("Dokument-Blob-Löschen fehlgeschlagen", e);
       showToast(`⚠️ „${name}": Datei-Inhalt konnte nicht gelöscht werden (Eintrag wurde entfernt).`);
     });
-    update(deleteDokument(id));
+    await quelle.entfernen(id);
   };
 
   const typIcon = (mime: string) =>
@@ -224,6 +226,17 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
           );
         })}
       </div>
+
+      {/* Ein abgebrochener Migrationslauf darf nicht still bleiben (Nr. 29/30):
+          die Dokumente sind vollständig da, sie liegen nur noch am alten Ort. */}
+      {quelle.migrationsFehler && (
+        <div className="panel" role="alert" data-e2e="dokumente-migration-fehler"
+          style={{ padding: "10px 14px", marginBottom: 12, borderLeft: "3px solid #c9a227" }}>
+          ⚠️ Umzug der Dokumentenliste in den grösseren Speicher abgebrochen — deine Dokumente
+          sind vollständig vorhanden und werden weiter aus dem bisherigen Speicher gelesen.
+          <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 4 }}>{quelle.migrationsFehler}</div>
+        </div>
+      )}
 
       {/* Lade-/Fehlerzustand für Öffnen/Download (Welle B, REGEL 36.4) */}
       {ladeText && <StatusMessage busy>⏳ {ladeText}</StatusMessage>}

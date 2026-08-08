@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { DokumentMeta } from "../../../../database/schema";
+import type { DB, DokumentMeta } from "../../../../database/schema";
+import { istKopiert } from "../../../../database/migrationRunner";
 import {
+  DOKUMENTE_BEREICH,
+  dokumenteMigration,
   filterDokumente,
   alleTags,
   formatSize,
@@ -105,5 +108,29 @@ describe("DokumenteService", () => {
     expect(a.tags).toEqual(["t"]);
     expect(a.size).toBe(5);
     expect(a.id).not.toBe(b.id);
+  });
+});
+
+describe("Migrations-Verdrahtung (Master-Audit Nr. 30)", () => {
+  const meta = (id: string): DokumentMeta =>
+    ({ id, name: `${id}.pdf`, mime: "application/pdf", size: 1, tags: [], notiz: "", datum: "2026-08-04" });
+
+  it("liest die Metadaten aus db.dokumente und nutzt deren Id", () => {
+    const auftrag = dokumenteMigration();
+    const db = { dokumente: [meta("a"), meta("b")] } as unknown as DB;
+    expect(auftrag.name).toBe(DOKUMENTE_BEREICH);
+    expect(auftrag.lesen(db).map(auftrag.idVon)).toEqual(["a", "b"]);
+  });
+
+  it("kommt mit einer Datenbank ohne Dokumente-Feld zurecht", () => {
+    // Alte Staende haben das Feld nicht — ein Absturz waere hier der Anfang
+    // eines abgebrochenen Laufs statt eines uebersprungenen.
+    expect(dokumenteMigration().lesen({} as unknown as DB)).toEqual([]);
+  });
+
+  it("ohne Marker ist localStorage massgeblich, mit Marker IndexedDB", () => {
+    expect(istKopiert({} as unknown as DB, DOKUMENTE_BEREICH)).toBe(false);
+    expect(istKopiert({ migrationen: {} } as unknown as DB, DOKUMENTE_BEREICH)).toBe(false);
+    expect(istKopiert({ migrationen: { dokumente: "kopiert" } } as unknown as DB, DOKUMENTE_BEREICH)).toBe(true);
   });
 });

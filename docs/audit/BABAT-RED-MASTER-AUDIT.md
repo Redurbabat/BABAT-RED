@@ -982,7 +982,7 @@ App bleibt bedienbar, Daten im Arbeitsspeicher intakt.
 
 ---
 
-### 30. Ersten Bereich migrieren: Dokument-Metadaten · `OFFEN`
+### 30. Ersten Bereich migrieren: Dokument-Metadaten · `FERTIG` (2026-08-04)
 
 **WARUM** — Bester Einstieg: Die Dateiinhalte liegen bereits in IndexedDB, nur
 die Metadaten stecken in der Haupt-DB. Kleiner Umfang, klare Ids, geringes Risiko —
@@ -1010,6 +1010,36 @@ Anzahl vor/nach Migration identisch; alle Ids wiedergefunden.
 
 **FERTIG WENN** — Dokumente funktionieren unverändert **und** die Haupt-DB ist
 messbar kleiner.
+
+> **Erledigt 2026-08-04** — mit einem **Widerspruch in dieser Aufgabe**, der
+> aufgelöst werden musste: Schritt 4 sagt „Alte Daten in `db.dokumente` **stehen
+> lassen**“, FERTIG WENN verlangt „die Haupt-DB ist **messbar kleiner**“. Beides
+> zugleich geht nicht. Aufgelöst zugunsten von Schritt 4 — das Behalten des
+> Originals ist die Sicherheitszusage des ganzen Verfahrens; die Haupt-DB
+> schrumpft erst mit der Bereinigung (Nr. 42).
+>
+> **Gemessen wurde deshalb die Zusage, die jetzt schon gilt:** Ein Datei-Upload
+> lässt die Haupt-Datenbank um **0 Zeichen** wachsen (6005 → 6005). Der Bereich
+> wächst nicht mehr mit — genau die Ursache, die Nr. 23 hinter den 92 ms
+> ausgewiesen hat.
+>
+> **Umgesetzt:** IndexedDB `babatred-docs` v1 → v2 mit neuem Objektspeicher
+> `meta` (`files` unangetastet); `dokumenteMigration()` als Auftrag für
+> `migriereBereich`; `useDokumenteMeta.ts` als **einzige** Stelle, die
+> entscheidet, welche Seite massgeblich ist — Lesen, Hinzufügen und Entfernen
+> gehen alle durch sie. Ein abgebrochener Lauf bleibt nicht still, sondern
+> erscheint als Hinweis in der Ansicht (`data-e2e="dokumente-migration-fehler"`).
+>
+> **Beleg im echten Browser** (`tools/perf/dokumente-migration-beleg.mjs`,
+> ohne `?demo=1`, **15/15 grün**): Marker gesetzt · Ziel enthält genau die
+> Quell-Ids · Original unberührt · Anzahl in der Ansicht unverändert · nach
+> Neuladen nichts verdoppelt · Upload landet nur im neuen Speicher · Vorschau
+> liest den Dateiinhalt · Löschen wirkt nur im Ziel, **das Original bleibt auch
+> danach unverändert**.
+>
+> Nebenbefund aus einem fehlgeschlagenen ersten Lauf: Metadaten **ohne**
+> zugehörigen Dateiinhalt (hier künstlich eingespielt) melden beim Öffnen
+> korrekt einen Fehler statt still nichts zu tun.
 
 ---
 
