@@ -781,7 +781,7 @@ Bericht in `docs/audit/STORAGE-PERFORMANCE.md`.
 
 ---
 
-### 25. Tipp-Verhalten prüfen (Schreiben pro Tastendruck) · `OFFEN`
+### 25. Tipp-Verhalten prüfen (Schreiben pro Tastendruck) · `FERTIG — Verdacht widerlegt` (2026-08-04)
 
 **WARUM** — Wenn ein Notiz- oder Formularfeld bei jedem Zeichen die gesamte
 Datenbank schreibt, ist das der teuerste denkbare Fall.
