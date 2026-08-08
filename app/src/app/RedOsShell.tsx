@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
@@ -39,9 +39,19 @@ import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
 import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
+import {
+  domainForLegacyDomain,
+  domainRegistry,
+  primaryMobileNavigation,
+  type LegacyDomainId,
+} from "../kernel/registry/domainRegistry";
 import "../components/red-os/RedOsShellV2.css";
 import "../components/red-os/RedOsShellMobile.css";
 import "../components/red-os/RedLivingGraphite.css";
+
+const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
+const RedQuickCapture = lazy(() => import("./shell/RedQuickCapture").then((module) => ({ default: module.RedQuickCapture })));
+const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner").then((module) => ({ default: module.RedKernelStatusBanner })));
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -71,6 +81,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
   const aktiveApp = useAktiveApp();
   const appModus = aktiveApp !== "alle";
@@ -219,6 +230,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setGridOpen(false);
         setFokus(false);
         setShortcutsOpen(false);
+        setMoreOpen(false);
       }
       // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
       // Alt+←/→ läuft deshalb einfach über die Browser-History.
@@ -235,6 +247,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, [appModus]);
 
   const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
+  const activeKernelDomain = domainForLegacyDomain(domain.id as LegacyDomainId);
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
   // Perf: Badge-Funktionen (heutePlan, budgetUebersicht …) einmal je db-Update
   // rechnen statt bei JEDEM Render — die Mobile-Nav ist auch auf Desktop gemountet.
@@ -496,18 +509,30 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
-          const anz = badgeSummen[item.id] ?? 0; // LX-016 (mobil: Summe der Domäne)
+        {primaryMobileNavigation.map((item) => {
+          const target = item.domainId ? domainRegistry[item.domainId] : undefined;
+          const active = item.id === "more"
+            ? moreOpen || ["finance", "projects", "files", "universe", "ai", "system"].includes(activeKernelDomain.id)
+            : activeKernelDomain.id === item.domainId;
+          const anz = target?.legacyDomainIds.reduce((sum, legacyId) => sum + (badgeSummen[legacyId] ?? 0), 0) ?? 0;
+          const Icon = item.icon;
           return (
             <button
               key={item.id}
-              className={domain.id === item.id ? "active" : ""}
-              onClick={() => oeffne(domainHome(item))}
-              aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
-              style={{ position: "relative", "--space-accent": item.accent } as React.CSSProperties}
+              className={active ? "active" : ""}
+              onClick={() => {
+                if (item.id === "more") {
+                  setMoreOpen(true);
+                  return;
+                }
+                if (target) oeffne(target.legacyEntryTab as TabId);
+              }}
+              aria-current={active ? "page" : undefined}
+              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+              style={{ position: "relative", "--space-accent": target?.accent ?? "var(--red-brand)" } as React.CSSProperties}
             >
-              <span><RedDomainIcon domainId={item.id} size={18} /></span>
-              <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
+              <span><Icon size={20} strokeWidth={active ? 2.2 : 1.8} /></span>
+              <small>{item.label}</small>
               {anz > 0 && (
                 <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #e0404d)", color: "#0a0a0a" }}>{anz}</span>
               )}
@@ -515,6 +540,16 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           );
         })}
       </nav>
+      <Suspense fallback={null}>
+        <RedQuickCapture onNavigate={oeffne} />
+        <RedKernelStatusBanner onNavigate={oeffne} />
+        <RedMoreLauncher
+          open={moreOpen}
+          onClose={() => setMoreOpen(false)}
+          onNavigate={oeffne}
+          onSearch={() => setCommandOpen(true)}
+        />
+      </Suspense>
       {/* Fester Profil-Anker: Profil, Einstellungen und Bereichswechsel. */}
       <div className="red-profile-corner">
         <button

@@ -31,7 +31,13 @@ void Promise.allSettled([
   import('./apps/finance/finanzen/services/finanzStart').then((m) => m.starteFinanzSpeicher()),
   import('./apps/brain/wissen/services/notizStart').then((m) => m.starteNotizSpeicher()),
   import('./apps/projects/baustelle/services/arbeitszeitStart').then((m) => m.starteArbeitszeitSpeicher()),
-]).then(() => sichereHeuteAutomatisch())
+]).then(async () => {
+  // RED Kernel V2 startet erst, nachdem die bestehenden bereichsweisen
+  // IndexedDB-Brücken ihren vollständigen Stand in den Legacy-Snapshot gespiegelt
+  // haben. Die Migration ist additiv: meinOrganizer_v4 bleibt als Recovery erhalten.
+  await import('./kernel/startup/startRedKernel').then((m) => m.startRedKernel())
+  sichereHeuteAutomatisch()
+})
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(

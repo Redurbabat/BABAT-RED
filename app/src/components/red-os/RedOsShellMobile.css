@@ -98,29 +98,33 @@
   }
 
   .red-os-shell[data-shell-version="2"] .red-mobile-nav {
-    left: 9px;
-    right: 9px;
-    bottom: calc(8px + env(safe-area-inset-bottom));
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 2px;
-    padding: 4px;
-    border: 1px solid rgba(224, 110, 112, 0.14);
-    border-radius: 8px;
-    background: rgba(8, 9, 9, 0.96);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--red-border-soft, rgba(255, 255, 255, 0.07));
+    border-radius: 0;
+    background: color-mix(in srgb, var(--red-bg-1, #0b0d0f) 94%, transparent);
     box-shadow: 0 18px 52px rgba(0, 0, 0, 0.46);
+    backdrop-filter: blur(18px);
   }
 
   .red-os-shell[data-shell-version="2"] .red-mobile-nav button {
-    min-height: 50px;
-    padding: 5px 1px;
-    border-radius: 6px;
-    color: #787c79;
+    min-width: 44px;
+    min-height: 54px;
+    padding: 5px 3px 4px;
+    border-radius: 8px;
+    color: var(--red-text-muted, #6f757d);
   }
 
   .red-os-shell[data-shell-version="2"] .red-mobile-nav button.active {
-    color: var(--active-accent);
-    border-color: color-mix(in srgb, var(--active-accent) 28%, transparent);
-    background: color-mix(in srgb, var(--active-accent) 8%, transparent);
+    color: var(--space-accent, var(--red-brand, #ef2d36));
+    border-color: color-mix(in srgb, var(--space-accent, var(--red-brand, #ef2d36)) 28%, transparent);
+    background: color-mix(in srgb, var(--space-accent, var(--red-brand, #ef2d36)) 9%, transparent);
     box-shadow: none;
   }
 
@@ -131,12 +135,14 @@
   }
 
   .red-os-shell[data-shell-version="2"] .red-mobile-nav small {
-    font-size: 8px;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
   }
 }
 
 @media (max-width: 430px) {
   .red-os-shell[data-shell-version="2"] .red-brand-copy span { display: none; }
   .red-os-shell[data-shell-version="2"] .red-brand-search { margin-left: auto !important; }
-  .red-os-shell[data-shell-version="2"] .red-mobile-nav small { font-size: 7px; }
+  .red-os-shell[data-shell-version="2"] .red-mobile-nav small { font-size: 10px; }
 }

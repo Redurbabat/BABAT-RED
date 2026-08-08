@@ -17,6 +17,7 @@ import { toggleDark } from "../apps/settings/einstellungen/services/Einstellunge
 import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
 import { fitnessViewPfad } from "../apps/health/fitness/fitnessNavigation";
 import { routeForTab, writeRoute } from "./redOsRouter";
+import { tabForCanonicalPath } from "../kernel/routing/canonicalRoutes";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -75,6 +76,7 @@ export function RedOsCommandPalette({
   const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [kernelCommands, setKernelCommands] = useState<Command[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -343,16 +345,39 @@ export function RedOsCommandPalette({
     return [...zuletztCommands, ...redSignalCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
   }, [open, db, update, onNavigate, onSpaceChange, redSignals, scopeDomainId]);
 
+  useEffect(() => {
+    if (!open || scopeDomainId || query.trim().length < 2) { setKernelCommands([]); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void import("../kernel/search/KernelSearchService").then(({ KernelSearchService }) => new KernelSearchService().search(query)).then((results) => {
+        if (!active) return;
+        setKernelCommands(results.map((result) => ({
+          id: `kernel:${result.group}:${result.id}`,
+          label: result.title,
+          detail: `${result.group}${result.detail ? ` · ${result.detail}` : ""}`,
+          icon: "⌕",
+          keywords: `${result.group} ${result.title} ${result.detail ?? ""}`,
+          run: () => {
+            const target = tabForCanonicalPath(result.route);
+            if (target) onNavigate(target.tab);
+          },
+        })));
+      }).catch(() => setKernelCommands([]));
+    }, 120);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [open, onNavigate, query, scopeDomainId]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
     if (!needle) return commands
       .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:"))
       .slice(0, 12);
-    return commands
+    const legacyMatches = commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
-      .slice(0, 20);
-  }, [commands, query]);
+      .slice(0, 14);
+    return [...kernelCommands, ...legacyMatches].slice(0, 24);
+  }, [commands, kernelCommands, query]);
 
   useEffect(() => {
     if (!open) return;
