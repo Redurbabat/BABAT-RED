@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~16:55 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 11 Commits)
-| sw: `app/public/sw.js` **v100** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~17:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 12 Commits)
+| sw: `app/public/sw.js` **v101** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–31 (18 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–32 (19 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,17 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 32 — Termine migriert; Persistenz erfasst jetzt JEDEN Schreiber** (`f4f990141`).
+  Zwei begründete Abweichungen: **(a)** Kein zeitraumbezogenes Laden — `db.kalender` hat
+  **54 Lesestellen in über 30 Dateien**, darunter acht Module, die die **gesamte** Historie
+  auswerten (Rückblick, Zeitmaschine, Statistik, Atlas …). Ein Monatsfenster würde die
+  kaputtmachen; das ZIEL der Aufgabe widerspricht Regel 4. Der `date`-Index ist trotzdem
+  angelegt und nutzbar. **(b)** Die Einzelspiegelung je Mutator aus Nr. 31 ist **ersetzt**:
+  Beim Kalender gibt es 8 Schreibstellen in 4 Modulen — eine übersehene hiesse, ein Termin
+  erscheint und ist beim nächsten Start weg. Jetzt gleicht der Store nach **jedem**
+  Speichervorgang ab. Gym auf denselben Weg umgestellt. Beleg **9/9 grün** mit 301 Terminen:
+  Serientermin von 2024 sichtbar, Index liefert exakt die 100 Termine aus 2025, drei neue
+  Termine → Ziel 302/303/304, gespeicherter Stand konstant bei 301/53 800 Zeichen. SW **v101**.
 - **Nr. 31 — Trainingssätze migriert, ohne 22 Umbauten** (`d037f211f`). Anderer Weg als
   Nr. 30, aus hartem Grund: `leseGymLogs(db)` wird an **22 Stellen in 6 Modulen** synchron
   gelesen (Statistik, Progression, Rotation, Fitness, Kalender-Brücke) — alle auf async
@@ -63,22 +74,23 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 32** — Kalender-Historie. Grösster Wachser, braucht laut Klassifizierung einen
-Index auf das Datum; wiederkehrende Termine sorgfältig behandeln. Es gibt jetzt **zwei
-erprobte Muster**, und die Wahl hängt allein an der Zahl der Lesestellen:
-wenige → Lesepfad umstellen (Nr. 30), viele → eingefrorener Bereich (Nr. 31).
+**Nr. 33** — Finanzbuchungen. Ab hier ist das Muster reine Routine: Zielspeicher +
+`migriereBereich`-Auftrag + Eintrag in `EINGEFRORENE_BEREICHE` + Start-Schritt, der
+**erst spiegelt, dann die Persistenz anmeldet**. Wichtig laut Aufgabe: Die Summen dürfen
+sich nicht ändern — das gehört in den Beleg.
 
 ## Wo ich genau stand
-Alle achtzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Zwei Bereiche migriert, kein Original angefasst; der Kostenanstieg aus Nr. 23
-ist für die Trainingssätze messbar gestoppt (+0 Zeichen je Satz).
+Alle neunzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Drei Bereiche migriert, kein Original angefasst. Die Persistenz hängt jetzt am
+Store statt an einzelnen Mutatoren — jeder weitere Bereich ist damit deutlich billiger
+und die „vergessene Schreibstelle" als Fehlerklasse ausgeschlossen.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 11 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 12 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -86,6 +98,10 @@ ist für die Trainingssätze messbar gestoppt (+0 Zeichen je Satz).
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Ein Muster, das man dreimal abschreibt, wird beim vierten Mal falsch.** Die
+  Einzelspiegelung je Mutator (Nr. 31) hätte beim Kalender 8 Schreibstellen in 4 Modulen
+  gebraucht — eine übersehene = ein Datensatz, der sichtbar ist und beim Neustart fehlt.
+  Ersetzt durch einen Abgleich im Store, der jeden Schreiber automatisch erfasst.
 - **Erst die Lesestellen zählen, dann den Weg wählen.** Nr. 31 sah aus wie Nr. 30 und war
   es nicht: 1 Leser gegen 22. Hätte ich das Muster blind übernommen, wäre der Umbau
   mitten in die geschützte Rotationslogik gelaufen.
