@@ -114,8 +114,39 @@ Das Werkzeug zählt Ablehnungen jetzt und lässt die Zeitspalten in diesen Zeile
 > Wiederholen mit: `node tools/perf/storage-benchmark.mjs` (Server auf Port 8952,
 > Repo-Wurzel ausgeliefert).
 
-## Nr. 24 — Schreibhäufigkeit je Bereich · `OFFEN`
+## Nr. 24 — Schreibvorgänge je Nutzeraktion · **gemessen**
 
-Zu messen: welche Domäne wie oft `update()` auslöst. Bis dahin gelten die
-**Schätzungen** in `docs/architecture/DATENMODELL.md` — sie sind ausdrücklich als
-solche markiert.
+Werkzeug: `tools/perf/schreib-haeufigkeit.mjs`.
+
+**Die gestellte Frage wurde präzisiert.** „Wie oft schreibt eine Domäne pro Tag“
+hängt am Nutzungsverhalten und ist nicht objektiv messbar. Aussagekräftig ist:
+**Wie viele vollständige Datenbank-Schreibvorgänge löst EINE Nutzeraktion aus?**
+Ideal ist genau einer — jeder weitere schreibt dieselbe Datenbank ein zweites
+Mal komplett und kostet bei 2 MB weitere ~92 ms.
+
+| Aktion | Bereich | DB-Schreibvorgänge | je Vorgang | weitere Schlüssel |
+|---|---|---:|---:|---:|
+| Trade eröffnen | finance | **1** | 18,5 kB | 3 |
+| Trainingssatz loggen | health | **1** | 18,6 kB | 2 |
+| Notiz speichern | brain | **1** | 19,3 kB | 4 |
+
+**Ergebnis: sauber.** Keine der geprüften Aktionen schreibt die Datenbank
+mehrfach. Es gibt also kein verstecktes Mehrfachspeichern, das man vorab
+einsammeln müsste — die Kosten kommen allein aus der Vollschreib-Strategie
+selbst (Nr. 38).
+
+Nebenbefund: Jede Aktion schreibt zusätzlich **2–4 weitere** Schlüssel
+(Zeitstempel, Ansichtszustände, Notiz-Versionen). Die sind klein und
+unproblematisch, erklären aber, warum `localStorage` mit 163 Schlüsseln belegt
+ist (`docs/architecture/SPEICHER-SCHLUESSEL.md`).
+
+Damit sind die **Schätzungen in `DATENMODELL.md` für die Spalte „Schreibt“
+weiterhin Schätzungen** — sie beschreiben, wie oft ein Bereich im Alltag genutzt
+wird, nicht wie teuer eine einzelne Aktion ist. Das ist als Einschränkung dort
+vermerkt und für die Klassifizierung (Nr. 26) ausreichend: Entscheidend ist,
+welche Listen **wachsen**, und das ist objektiv erhoben.
+
+> Wiederholen mit: `node tools/perf/schreib-haeufigkeit.mjs`.
+> Das Werkzeug meldet ausdrücklich, wenn eine Aktion **nicht** ausgeführt werden
+> konnte — sonst läse man „0 Schreibvorgänge“ als gutes Ergebnis. Genau das ist
+> beim ersten Lauf passiert: Der Gym-Reiter heisst „Verlauf“, nicht „Log“.

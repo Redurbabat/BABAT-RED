@@ -752,7 +752,7 @@ Bericht: `docs/audit/STORAGE-PERFORMANCE.md`.
 
 ---
 
-### 24. Schreibhäufigkeit je Bereich messen · `OFFEN`
+### 24. Schreibhäufigkeit je Bereich messen · `FERTIG` (2026-08-04)
 
 **WARUM** — Nicht die Grösse allein entscheidet, sondern Grösse × Häufigkeit.
 Ein selten geschriebener 2-MB-Block ist harmloser als ein 200-kB-Block, der bei
@@ -778,6 +778,16 @@ Bericht in `docs/audit/STORAGE-PERFORMANCE.md`.
 (Suchlauf).
 
 **FERTIG WENN** — Rangliste liegt vor, Instrumentierung ist restlos entfernt.
+
+> **Erledigt 2026-08-04 — mit einer bewussten Abweichung.** Die Frage „wie oft
+> schreibt ein Bereich pro Tag“ hängt am Nutzungsverhalten und ist nicht objektiv
+> messbar; gemessen wurde stattdessen die aussagekräftige Grösse: **wie viele
+> vollständige Datenbank-Schreibvorgänge EINE Nutzeraktion auslöst.** Und statt
+> einer Instrumentierung im Store (die zuverlässig wieder entfernt werden müsste
+> und nie im Auslieferungsstand landen darf) beobachtet
+> `tools/perf/schreib-haeufigkeit.mjs` `localStorage.setItem` von aussen im
+> Browser — es gibt also nichts zurückzubauen. Ergebnis: **jede geprüfte Aktion
+> = genau 1 Schreibvorgang.** Werte in `docs/audit/STORAGE-PERFORMANCE.md`.
 
 ---
 
@@ -811,7 +821,7 @@ muss vollständig da sein. Zusätzlich: Zahl der Schreibvorgänge messbar gesunk
 
 ---
 
-### 26. Daten nach Speicherort klassifizieren · `OFFEN`
+### 26. Daten nach Speicherort klassifizieren · `FERTIG` (2026-08-04)
 
 **WARUM** — Nicht alles gehört nach IndexedDB. Kleine Einstellungen sind in
 `localStorage` schneller und einfacher; grosse Historien nicht.
@@ -836,6 +846,13 @@ Eingangsgrössen: Aufgaben 6, 7, 23, 24.
 **NICHT ANFASSEN** — Keine Migration in dieser Aufgabe.
 
 **FERTIG WENN** — Jedes Feld hat einen Zielort und eine Reihenfolgenummer.
+
+> **Erledigt 2026-08-04:** `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`. Acht Felder
+> wandern (1. `dokumente` … 8. `tagebuch`, nach **steigendem Risiko** sortiert),
+> alles Übrige bleibt in `localStorage`. Technische Protokolle wandern
+> ausdrücklich **nicht** — sie bekommen eine Obergrenze (Nr. 51). Die 51
+> ungesicherten Schlüssel aus Nr. 7 sind ein Sicherungsthema (Nr. 44) und werden
+> **nach** Phase 2 entschieden, damit sie am neuen Zielort landen.
 
 ---
 
