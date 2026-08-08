@@ -1275,7 +1275,7 @@ jeder Antwort geschrieben.
 
 ---
 
-### 35. Sechster Bereich: Tagebuch · `OFFEN`
+### 35. Sechster Bereich: Tagebuch · `SCHRITT 1 FERTIG — Wächter steht` (2026-08-04)
 
 **WARUM** — Wächst, ist aber besonders schutzbedürftig — hier gelten
 Datenschutz-Grenzen ohne Ausnahme.
@@ -1301,6 +1301,33 @@ in keinen Bericht, in keinen Export.
 Tagebuch-Inhalt enthalten ist — vor **und** nach der Migration.
 
 **FERTIG WENN** — Wächter-Test grün, Inhalte vollständig.
+
+> **Schritt 1 erledigt 2026-08-04 — die Prüfung, WO der Ausschluss greift.**
+> Das Ergebnis ist beruhigender als erwartet, und zwar aus einem strukturellen
+> Grund:
+>
+> 1. **`darfAnKi()`** (`ConsentService.ts:53`) gibt für `tagebuch`, `tresor` und
+>    `intima` **als allererstes** `false` zurück — noch bevor irgendein Schalter
+>    gelesen wird. Kein Consent-Wert kann das aufheben.
+> 2. **`baueDatenpaket()`** ist eine **Positivliste**: Es zählt auf, *was*
+>    exportiert wird. Das Tagebuch steht dort schlicht nicht. Das ist deutlich
+>    stärker als ein Ausschlussfilter — ein Filter kann man vergessen zu pflegen,
+>    eine Aufzählung nicht.
+>
+> **Beides hängt nicht am Speicherort.** Ein Umzug des Tagebuchs nach IndexedDB
+> kann den Schutz daher nicht aufweichen. Damit das nicht Behauptung bleibt,
+> steht der Wächter-Test jetzt als Code:
+> `DatenpaketExport.test.ts` (**7 Tests**) — ein Tagebuch- und ein
+> Tresor-Geheimnis tauchen in **keiner** exportierten Datei auf, auch nicht mit
+> allen Opt-ins; keine Datei trägt „tagebuch"/„passwo" im Namen; `darfAnKi`
+> verweigert selbst dann, wenn man erfundene Schalter setzt. Plus ein **Wächter
+> zum Wächter**: Das Datenpaket muss überhaupt Dateien enthalten — sonst enthielte
+> es trivialerweise kein Geheimnis.
+>
+> **Der Test läuft ab jetzt bei jeder Änderung mit.** Die eigentliche Migration
+> (Schritte 2–3) bleibt offen; sie ist der letzte Schritt der Klassifizierung und
+> soll erst laufen, wenn das Verfahren an den sieben harmlosen Bereichen getragen
+> hat — was es inzwischen hat.
 
 ---
 
