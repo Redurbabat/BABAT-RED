@@ -856,7 +856,7 @@ Eingangsgrössen: Aufgaben 6, 7, 23, 24.
 
 ---
 
-### 27. Migrationsverfahren festlegen (bevor migriert wird) · `OFFEN`
+### 27. Migrationsverfahren festlegen (bevor migriert wird) · `FERTIG` (2026-08-04)
 
 **WARUM** — Das Verfahren muss **einmal** sauber definiert und dann für jeden
 Bereich identisch angewandt werden. Bereichsweise Sonderwege sind der sicherste
@@ -888,9 +888,23 @@ und die App neu starten — Daten müssen vollständig lesbar bleiben.
 
 **FERTIG WENN** — Der Abbruchtest ist für jeden Schritt bestanden.
 
+> **Erledigt 2026-08-04:** `docs/audit/MIGRATIONSVERFAHREN.md` — die acht Schritte
+> mit einer Abbruchtabelle, die für jeden Schritt festhält, was danach gilt.
+> Belegt wird der Abbruchtest durch die Tests aus Nr. 28
+> (`app/src/database/migrationRunner.test.ts`): Nach **jedem** Fehlerausgang wird
+> geprüft, dass **dieselbe** Quell-Instanz unverändert ist — ein Vergleich zweier
+> frisch gebauter Quellen würde nichts beweisen.
+>
+> Zwei Ergänzungen gegenüber dem Entwurf, weil sie im Ablauf sonst fehlen:
+> **(a)** Es wird festgelegt, wer zu welchem Zeitpunkt die massgebliche Quelle ist
+> (ohne Marker `localStorage`, mit Marker IndexedDB) und dass beide Seiten
+> **niemals** gemischt werden — sonst erzeugt jeder Abbruch Doppeleinträge.
+> **(b)** Der Id-Vergleich läuft in **beide** Richtungen; ein Waise im Ziel wäre
+> nach dem Markerwechsel ein wiederauferstandener Eintrag.
+
 ---
 
-### 28. Migrations-Werkzeug bauen · `OFFEN`
+### 28. Migrations-Werkzeug bauen · `FERTIG` (2026-08-04)
 
 **WARUM** — Das Verfahren aus Aufgabe 27 muss als Code existieren, sonst wird es
 je Bereich neu (und unterschiedlich) implementiert.
@@ -913,6 +927,23 @@ je Bereich neu (und unterschiedlich) implementiert.
 Abbruch; doppelter Lauf → keine Duplikate; Abbruch mitten im Kopieren.
 
 **FERTIG WENN** — Alle vier Testfälle grün.
+
+> **Erledigt 2026-08-04:** `app/src/database/migrationRunner.ts` +
+> `migrationRunner.test.ts` (13 Tests, alle vier geforderten Fälle enthalten).
+> Der Lauf wirft nie — jeder Ausgang ist ein Ergebnis mit benanntem Grund. Kein
+> Bereich ist angeschlossen (das bleibt Nr. 30–36); neu in `schema.ts` ist allein
+> das optionale Markerfeld `migrationen?: Record<string, "kopiert">`.
+>
+> **Eine bewusste Abweichung von der Signatur:** Neben `lesen`, `schreiben` und
+> `idVon` braucht der Lauf ein **Zurücklesen** des Ziels (`idsLesen`). Ein
+> Vergleich gegen das, was der Lauf zu schreiben glaubt, beweist nichts — nur ein
+> Vergleich gegen das, was im Ziel wirklich steht.
+>
+> Drei Fehlerfälle, die im Entwurf nicht vorgesehen waren und die die Tests
+> abdecken: doppelte Ids **in der Quelle** (sonst sähe man später nur eine
+> Anzahl-Abweichung und suchte im Ziel), Datensätze **ohne Id** (ohne Id ist kein
+> Vergleich möglich), und ein **fehlgeschlagener Snapshot** — dann wird gar nicht
+> erst kopiert.
 
 ---
 
