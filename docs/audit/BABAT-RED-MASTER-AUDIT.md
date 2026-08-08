@@ -1192,7 +1192,7 @@ Serientermin, dessen Start vor dem geladenen Fenster liegt.
 
 ---
 
-### 33. Vierter Bereich: Finanzbuchungen · `OFFEN`
+### 33. Vierter Bereich: Finanzbuchungen · `FERTIG` (2026-08-04)
 
 **WARUM** — Wächst dauerhaft, wird für Auswertungen über lange Zeiträume gelesen.
 
@@ -1214,6 +1214,38 @@ Serientermin, dessen Start vor dem geladenen Fenster liegt.
 **TESTS** — Monatsbilanz vor/nach Migration auf den Rappen identisch.
 
 **FERTIG WENN** — Zahlen unverändert, Datenbank kleiner.
+
+> **Erledigt 2026-08-04.** `db.finanzen.eintraege` hat **32 Lesestellen in 18
+> Dateien** → wieder der eingefrorene Bereich (Nr. 31/32). Speicher
+> `babatred-finanzen` mit **Index auf `date`** (`buchungenImZeitraum()`).
+> Beträge wurden **nicht angefasst** — kein Runden, kein Umrechnen in Rappen;
+> das bleibt Nr. 47. Ein Kopiervorgang kopiert.
+>
+> **Die Kernforderung ist belegt** (`tools/perf/finanzen-migration-beleg.mjs`,
+> **6/6 grün**): 240 Buchungen mit krummen Beträgen, und die **243 in der
+> Oberfläche angezeigten Geldbeträge sind vor und nach der Migration Zeichen für
+> Zeichen identisch** — Bilanz, Einnahmen, Ausgaben und jede einzelne Zeile.
+> Verglichen wird bewusst die **Anzeige**, nicht meine eigene Nachrechnung.
+>
+> **Dieser Beleg hat einen Fehler in Nr. 31/32 aufgedeckt, der dort unsichtbar
+> geblieben war:** `getAll()` liefert nach Schlüssel sortiert, die alte Liste
+> stand in Einfügereihenfolge. Einträge mit **gleichem Datum tauschten dadurch
+> in der Anzeige die Plätze**. Die Summen stimmten, die Reihenfolge nicht — die
+> Gym- und Kalender-Belege verglichen nur Anzahlen und haben es deshalb nicht
+> gesehen. Behoben mit `ordneWieOriginal()`: Die gespiegelte Liste bekommt die
+> Reihenfolge des eingefrorenen Originals zurück, neue Datensätze landen hinten
+> — dort, wo ein `push` sie auch abgelegt hätte. Gilt jetzt für **alle drei**
+> bereits migrierten Bereiche.
+>
+> **Zur Zusage „Datenbank kleiner":** Sie wird auch hier nicht behauptet. Der
+> gespeicherte Stand bleibt bei 240 Buchungen liegen (Schritt 7 des Verfahrens)
+> und wächst nur nicht mehr mit. Kleiner wird die Datenbank erst mit der
+> gesondert freigegebenen Bereinigung (Nr. 42).
+>
+> Ein eigener Fehlversuch gehört dazu: Der erste Beleg fand **null** Beträge, weil
+> die App die Währung **vor** die Zahl setzt (`CHF-257.98`). Die Prüfung „Beträge
+> identisch" wäre als *leer gegen leer* durchgegangen. Deshalb steht im Werkzeug
+> zusätzlich die Prüfung, dass überhaupt Beträge gefunden wurden.
 
 ---
 
@@ -1348,7 +1380,7 @@ deutlich sinken.
 
 ---
 
-### 39. Wiederherstellung aus IndexedDB absichern · `OFFEN`
+### 39. Wiederherstellung aus IndexedDB absichern · `FERTIG` (2026-08-04)
 
 **WARUM** — Ein Backup, das sich nicht zurückspielen lässt, ist kein Backup.
 Nach der Migration muss die Wiederherstellung beide Speicher bedienen.
@@ -1372,6 +1404,38 @@ inkompatibel ändern.
 zurückspielen, Datenbestand vergleichen.
 
 **FERTIG WENN** — Beide Wiederherstellungswege verlustfrei.
+
+> **Erledigt 2026-08-04 — vorgezogen, weil Phase 2 die Sicherung sonst
+> stillschweigend zerstört hätte.** Diese Aufgabe stand hinter Nr. 33 in der
+> Reihenfolge. Beim Abschluss von Nr. 33 fiel auf: Seit Nr. 31 sicherte das
+> Auto-Backup den **eingefrorenen** `localStorage`-Stand — also **ohne** alles,
+> was seit der Migration dazugekommen war. Ein Backup, das schweigend
+> unvollständig ist, ist schlimmer als keines. Deshalb hier vorgezogen statt
+> „später".
+>
+> **Zwei Hälften, die nur zusammen funktionieren:**
+> 1. **Sichern:** Snapshots nehmen jetzt `vollstaendigerPayload()` — den
+>    kompletten Stand aus dem Arbeitsspeicher, ohne den Einfrier-Tausch. Das
+>    Format ändert sich **nicht**: Es bleibt dieselbe Datenbank-JSON, nur
+>    vollständig. Alte Sicherungen bleiben lesbar.
+> 2. **Zurückspielen:** Beim Einspielen werden die Marker der eingefrorenen
+>    Bereiche aus dem Payload entfernt (`loescheMarkerFuerEingefrorene`). Ohne
+>    das hätte der Start-Schritt den zurückgespielten Stand sofort wieder mit dem
+>    Inhalt aus IndexedDB überschrieben — die Wiederherstellung wäre **wirkungslos**
+>    gewesen, ohne dass es jemand merkt. Gilt für den lokalen Snapshot **und**
+>    den Cloud-Restore.
+>
+> **Boot-Reihenfolge geändert:** Das Auto-Backup läuft jetzt erst, **nachdem**
+> alle Bereiche gespiegelt sind (`Promise.allSettled` in `main.tsx`). Vorher hätte
+> es weiterhin den unvollständigen Stand gesichert.
+>
+> **Offen und bewusst nicht getan:** Nach einem Zurückspielen enthält der
+> Zielspeicher noch die neueren Datensätze. Der nächste Migrationslauf bricht
+> dann sichtbar mit „Waisen im Ziel" ab — die App arbeitet korrekt aus
+> `localStorage` weiter, es geht nichts verloren, aber der Bereich bleibt
+> unmigriert. Das aufzulösen hiesse, Datensätze aus dem Zielspeicher zu
+> **löschen**; das braucht eine ausdrückliche Ansage (CLAUDE.md §4 Regel 4) und
+> gehört zu Nr. 42.
 
 ---
 

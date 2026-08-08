@@ -1,6 +1,6 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { meldeBereichsPersistenz } from "../../../../database/eingefroreneBereiche";
+import { meldeBereichsPersistenz, ordneWieOriginal } from "../../../../database/eingefroreneBereiche";
 import type { KalenderEvent } from "../../../../database/schema";
 import {
   KALENDER_BEREICH, kalenderMigration, terminLoeschen, terminSchreiben, termineLesen,
@@ -46,7 +46,9 @@ export async function starteKalenderSpeicher(): Promise<void> {
         return;
       }
     }
-    const events = await termineLesen();
+    // Reihenfolge der alten Liste erhalten — IndexedDB liefert nach Schlüssel
+    // sortiert, nicht in Einfügereihenfolge (Nr. 33).
+    const events = ordneWieOriginal(KALENDER_BEREICH, await termineLesen());
     dbStore.aktualisiereOhneSpeichern((db) => { db.kalender = events; });
     // ERST spiegeln, DANN anmelden — sonst wäre der erste Abgleich ein
     // Löschbefehl für alles, was noch nicht im Arbeitsspeicher steht.

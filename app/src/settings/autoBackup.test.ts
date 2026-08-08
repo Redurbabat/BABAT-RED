@@ -15,6 +15,10 @@ const storeMock = vi.hoisted(() => ({
 
 vi.mock("../database/store", () => ({
   STORAGE_KEY: "auto-backup-test-db",
+  // Nr. 39: Gesichert wird der VOLLSTÄNDIGE Stand, nicht der (bei migrierten
+  // Bereichen eingefrorene) localStorage-Inhalt. In diesem Test sind beide
+  // gleich — die Attrappe bildet genau das ab.
+  vollstaendigerPayload: () => localStorage.getItem("auto-backup-test-db") ?? "",
   meldeExternenRestore: storeMock.meldeExternenRestore,
   readStoredDb: storeMock.readStoredDb,
   schreibeDbPayloadBestaetigt: storeMock.schreibeDbPayloadBestaetigt,

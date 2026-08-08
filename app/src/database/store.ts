@@ -376,3 +376,15 @@ class DBStore {
 }
 
 export const dbStore = new DBStore();
+
+/**
+ * Der KOMPLETTE Stand als JSON — ohne den Einfrier-Tausch (Nr. 31).
+ *
+ * Für Sicherungen ist genau das nötig: `localStorage` enthält für migrierte
+ * Bereiche nur noch den eingefrorenen Stand. Eine Sicherung, die von dort liest,
+ * hätte alles verloren, was seit der Migration dazugekommen ist — ein Backup,
+ * das schweigend unvollständig ist, ist schlimmer als keines (Nr. 39).
+ */
+export function vollstaendigerPayload(): string {
+  return JSON.stringify(dbStore.getSnapshot());
+}

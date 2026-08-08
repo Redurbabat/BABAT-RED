@@ -5,6 +5,7 @@ import {
   schreibeDbPayloadBestaetigt,
   type DbPayloadRevision,
 } from "../../../../database/store";
+import { loescheMarkerFuerEingefrorene } from "../../../../database/eingefroreneBereiche";
 import {
   leseBackupText,
 } from "../../../../database/backupEnvelope";
@@ -511,7 +512,11 @@ export function restoreDb(dbJson: string, revision: DbPayloadRevision): DB | nul
     JSON.stringify(gelesen.backup.daten),
     { getItem: () => null, setItem: () => undefined },
   );
-  if (!schreibeDbPayloadBestaetigt(JSON.stringify(normalisiert), revision)) {
+  // Nr. 39: Wie beim lokalen Snapshot — der zurückgespielte Stand ist ab jetzt
+  // massgeblich; stehen bleibende Marker würden ihn beim nächsten Start durch
+  // den Inhalt aus IndexedDB ersetzen.
+  if (!schreibeDbPayloadBestaetigt(
+    loescheMarkerFuerEingefrorene(JSON.stringify(normalisiert)), revision)) {
     return null;
   }
   meldeExternenRestore(); // andere Tabs laden frisch; dieser Tab schreibt bis zum Reload nicht mehr

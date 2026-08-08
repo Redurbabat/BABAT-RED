@@ -3,7 +3,9 @@ import type { DB } from "./schema";
 import {
   eingefrorenerWert,
   friereEin,
+  loescheMarkerFuerEingefrorene,
   meldeBereichsPersistenz,
+  ordneWieOriginal,
   synchronisiereBereiche,
   taueAuf,
   tauscheEingefrorenEin,
@@ -176,5 +178,60 @@ describe("Abgleich mit dem Zielspeicher", () => {
     synchronisiereBereiche(db);
     await warte();
     expect(z.geschrieben).toEqual(["a"]);
+  });
+});
+
+describe("ordneWieOriginal (Master-Audit Nr. 33)", () => {
+  /* IndexedDB liefert nach Schlüssel sortiert, die alte Liste stand in
+   * Einfügereihenfolge. Ohne diese Korrektur tauschten Einträge mit gleichem
+   * Datum in der Anzeige die Plätze — gefunden vom Finanz-Beleg, weil der die
+   * angezeigten Beträge DER REIHE NACH vergleicht. */
+  it("stellt die Reihenfolge der alten Liste wieder her", () => {
+    friereEin({ redOs: { gym: { logs: [log("b"), log("a"), log("c")] } } });
+    const ausIdb = [log("a"), log("b"), log("c")]; // nach Schlüssel sortiert
+    expect(ordneWieOriginal("gymLogs", ausIdb).map((s) => s.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("hängt neue Datensätze hinten an — dort, wo ein push sie ablegt", () => {
+    friereEin({ redOs: { gym: { logs: [log("b"), log("a")] } } });
+    const ausIdb = [log("a"), log("b"), log("neu1"), log("neu2")];
+    expect(ordneWieOriginal("gymLogs", ausIdb).map((s) => s.id))
+      .toEqual(["b", "a", "neu1", "neu2"]);
+  });
+
+  it("lässt die Liste unangetastet, wenn nichts eingefroren ist", () => {
+    const ausIdb = [log("a"), log("b")];
+    expect(ordneWieOriginal("gymLogs", ausIdb).map((s) => s.id)).toEqual(["a", "b"]);
+  });
+
+  it("verliert keinen Datensatz", () => {
+    friereEin({ redOs: { gym: { logs: [log("c"), log("a")] } } });
+    const ausIdb = [log("a"), log("b"), log("c")];
+    expect(ordneWieOriginal("gymLogs", ausIdb)).toHaveLength(3);
+  });
+});
+
+describe("loescheMarkerFuerEingefrorene (Master-Audit Nr. 39)", () => {
+  /* Nach dem Einspielen einer Sicherung ist der zurückgespielte Stand
+   * massgeblich. Bleiben die Marker stehen, überschreibt der Start-Schritt ihn
+   * wieder mit dem Inhalt aus IndexedDB — die Wiederherstellung wäre wirkungslos
+   * und der Nutzer sähe trotzdem die alten Daten. */
+  it("entfernt genau die Marker der eingefrorenen Bereiche", () => {
+    const payload = JSON.stringify({
+      migrationen: { gymLogs: "kopiert", kalender: "kopiert", dokumente: "kopiert" },
+      profil: { name: "X" },
+    });
+    const raus = JSON.parse(loescheMarkerFuerEingefrorene(payload));
+    expect(raus.migrationen).toEqual({ dokumente: "kopiert" });
+    expect(raus.profil.name).toBe("X"); // sonst nichts angefasst
+  });
+
+  it("lässt einen Payload ohne Marker unverändert", () => {
+    const payload = JSON.stringify({ profil: { name: "X" } });
+    expect(loescheMarkerFuerEingefrorene(payload)).toBe(payload);
+  });
+
+  it("verschluckt sich nicht an kaputtem JSON", () => {
+    expect(loescheMarkerFuerEingefrorene("{kein json")).toBe("{kein json");
   });
 });

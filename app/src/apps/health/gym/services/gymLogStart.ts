@@ -1,6 +1,6 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { meldeBereichsPersistenz } from "../../../../database/eingefroreneBereiche";
+import { meldeBereichsPersistenz, ordneWieOriginal } from "../../../../database/eingefroreneBereiche";
 import type { GymLog } from "../../../../database/schema";
 import {
   GYM_LOG_BEREICH, gymLogLoeschen, gymLogMigration, gymLogSchreiben, gymLogsLesen,
@@ -53,7 +53,9 @@ export async function starteGymLogSpeicher(): Promise<void> {
         return;
       }
     }
-    const logs = await gymLogsLesen();
+    // Reihenfolge der alten Liste erhalten — IndexedDB liefert nach Schlüssel
+    // sortiert, nicht in Einfügereihenfolge (Nr. 33).
+    const logs = ordneWieOriginal(GYM_LOG_BEREICH, await gymLogsLesen());
     // Spiegeln statt Umbauen: Alle 22 Lesestellen bleiben unverändert.
     dbStore.aktualisiereOhneSpeichern((db) => {
       if (!db.redOs) return;

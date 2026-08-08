@@ -32,6 +32,7 @@ export interface EingefrorenerBereich {
 export const EINGEFRORENE_BEREICHE: readonly EingefrorenerBereich[] = [
   { name: "gymLogs", pfad: ["redOs", "gym", "logs"] },
   { name: "kalender", pfad: ["kalender"] },
+  { name: "finanzEintraege", pfad: ["finanzen", "eintraege"] },
 ];
 
 /* ---- Abgleich mit dem Zielspeicher -------------------------------------
@@ -154,6 +155,37 @@ export function eingefrorenerWert(name: string): unknown {
 }
 
 /**
+ * Bringt die aus IndexedDB geholten Datensätze in **dieselbe Reihenfolge**, die
+ * die Liste vor der Migration hatte.
+ *
+ * Warum das nötig ist: `getAll()` liefert nach Schlüssel sortiert, die alte
+ * Liste stand in Einfügereihenfolge. Die Summen ändern sich dadurch nicht —
+ * aber die Anzeige: Buchungen mit gleichem Datum tauschten die Plätze. Gefunden
+ * hat das der Finanz-Beleg, weil er die **angezeigten** Beträge der Reihe nach
+ * vergleicht statt nur ihre Summe.
+ *
+ * Datensätze, die es vor der Migration noch nicht gab, kommen ans Ende — genau
+ * dorthin, wo ein `push` sie auch abgelegt hätte.
+ */
+export function ordneWieOriginal<T extends Satz>(name: string, saetze: readonly T[]): T[] {
+  const original = eingefroren.get(name);
+  if (!Array.isArray(original)) return [...saetze];
+  const rang = new Map<string, number>();
+  original.forEach((satz, i) => {
+    if (satz && typeof (satz as Satz).id === "string") rang.set((satz as Satz).id, i);
+  });
+  // `sort` ist stabil: Neue behalten ihre Reihenfolge aus dem Zielspeicher.
+  return [...saetze].sort((a, b) => {
+    const ra = rang.get(a.id);
+    const rb = rang.get(b.id);
+    if (ra !== undefined && rb !== undefined) return ra - rb;
+    if (ra !== undefined) return -1;
+    if (rb !== undefined) return 1;
+    return 0;
+  });
+}
+
+/**
  * Setzt vor dem Serialisieren die eingefrorenen Werte ein und gibt die
  * verdrängten Live-Werte zurück. Der Aufrufer MUSS `tauscheZurueck` in einem
  * `finally` aufrufen — dazwischen darf nichts Asynchrones passieren, sonst
@@ -173,6 +205,26 @@ export function tauscheEingefrorenEin(db: DB): Array<[EingefrorenerBereich, unkn
 
 export function tauscheZurueck(db: DB, verdraengt: Array<[EingefrorenerBereich, unknown]>): void {
   for (const [bereich, live] of verdraengt) setze(db, bereich.pfad, live);
+}
+
+/**
+ * Entfernt die Migrationsmarker der eingefrorenen Bereiche aus einem Payload
+ * (Nr. 39). Nach dem Einspielen einer Sicherung ist der zurückgespielte Stand
+ * massgeblich — nicht der Zielspeicher, der noch andere Datensätze enthält.
+ * Ohne diesen Schritt zeigte die App nach dem Zurückspielen weiter die Daten aus
+ * IndexedDB, und die Wiederherstellung wäre wirkungslos gewesen.
+ */
+export function loescheMarkerFuerEingefrorene(payload: string): string {
+  let daten: unknown;
+  try { daten = JSON.parse(payload); } catch { return payload; }
+  if (!daten || typeof daten !== "object") return payload;
+  const marker = (daten as { migrationen?: Record<string, unknown> }).migrationen;
+  if (!marker || typeof marker !== "object") return payload;
+  let geaendert = false;
+  for (const bereich of EINGEFRORENE_BEREICHE) {
+    if (bereich.name in marker) { delete marker[bereich.name]; geaendert = true; }
+  }
+  return geaendert ? JSON.stringify(daten) : payload;
 }
 
 /** Bewusst hier dupliziert statt aus `migrationRunner` importiert: Der Store
