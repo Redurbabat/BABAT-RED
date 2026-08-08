@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~16:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 9 Commits)
-| sw: `app/public/sw.js` **v98** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~16:35 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 10 Commits)
+| sw: `app/public/sw.js` **v99** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–29 (16 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–30 (17 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,15 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 30 — erster Bereich migriert: Dokument-Metadaten** (`3cb168479`). Die Dateiinhalte
+  lagen längst in IndexedDB, nur die Metadaten steckten in der localStorage-DB. Jetzt neuer
+  Objektspeicher `meta` (`files` unangetastet); `useDokumenteMeta.ts` ist die **einzige**
+  Stelle, die entscheidet, welche Seite massgeblich ist. **Widerspruch in der Aufgabe
+  aufgelöst:** Schritt 4 will die alten Daten stehen lassen, FERTIG WENN will eine kleinere
+  Haupt-DB — beides geht nicht. Entschieden für Schritt 4 (Sicherheitszusage). Gemessen
+  wurde stattdessen, was jetzt schon gilt: **ein Upload lässt die Haupt-DB um 0 Zeichen
+  wachsen** (6005 → 6005). Browser-Beleg ohne Demo-Modus **15/15 grün**
+  (`tools/perf/dokumente-migration-beleg.mjs`). SW **v99**.
 - **Nr. 27 + 28 — Migrationsverfahren + Werkzeug** (`dab3662ad`).
   `docs/audit/MIGRATIONSVERFAHREN.md`: **Eine Migration ist ein Kopiervorgang, kein Umzug.**
   Snapshot → Kopie → Zählvergleich → Id-Vergleich → Marker; Original bleibt, Bereinigung ist
@@ -43,22 +52,22 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 30** — der erste echte Bereich: Dokument-Metadaten nach IndexedDB. Bewusst der
-kleinste denkbare Schritt, weil die Dateiinhalte dort **bereits** liegen; nur die Metadaten
-fehlen. Werkzeug und Verfahren stehen, es fehlt der Ziel-Adapter (`MigrationsZiel`) und der
-Leser, der den Marker auswertet. Danach Nr. 31 (Gym-Logs) und Nr. 32 (Kalender).
+**Nr. 31** — zweiter Bereich: `redOs.gym.logs`. Erster echter Dauerwachser (jeder
+Trainingssatz), abgegrenzt und gut getestet. Das Muster steht jetzt und ist an Nr. 30
+belegt: Ziel-Adapter + ein Hook, der als einzige Stelle den Marker auswertet. Danach
+Nr. 32 (Kalender, braucht einen Datums-Index).
 
 ## Wo ich genau stand
-Alle sechzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Phase 2 ist damit **entscheidungsreif**: gemessen, klassifiziert, Verfahren
-festgelegt, Werkzeug gebaut und getestet — aber **noch kein Byte migriert**.
+Alle siebzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Phase 2 läuft: gemessen, klassifiziert, Verfahren festgelegt, Werkzeug gebaut —
+und der erste Bereich ist migriert, ohne dass ein einziges Original angefasst wurde.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 9 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 10 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -66,6 +75,9 @@ festgelegt, Werkzeug gebaut und getestet — aber **noch kein Byte migriert**.
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Ein Auftrag kann sich widersprechen.** Nr. 30 verlangte gleichzeitig „Original stehen
+  lassen" und „Haupt-DB messbar kleiner". Nicht stillschweigend eine Hälfte wählen —
+  benennen, entscheiden, begründen, und die *erfüllbare* Zusage messen.
 - **Ein Test kann sich selbst belügen.** Der erste Abbruchtest verglich zwei *frisch
   gebaute* Quellen miteinander — er hätte auch bei zerstörten Daten bestanden. Geprüft
   werden muss **dieselbe Instanz**, die der Lauf bekommen hat.
