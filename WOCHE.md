@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~20:35 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 13 Commits)
-| sw: `app/public/sw.js` **v102** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~20:50 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 14 Commits)
+| sw: `app/public/sw.js` **v103** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 39 (21 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 36 (teilw.), 39 (22 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,15 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 36 Stufe 6 — Notizen migriert** (`dc01bc828`). Grösster Fall bisher: **176
+  Lesestellen in 39 Dateien**. Speicher `babatred-notizen`, Index auf `geaendert`.
+  **Der Fund war ein Zeitfenster:** Der Beleg meldete mehr Notizen im Ziel als
+  eingespielt → nachgesehen statt geraten → die Wissen-Ansicht legt beim Öffnen selbst
+  zwei Vorlagen und die Tagesnotiz an. Korrektes Verhalten, aber es zeigte: Die App
+  schreibt bereits, während der Marker steht und der Zielspeicher **noch nicht angemeldet**
+  ist — dort hätte das Spiegeln den frischen Datensatz **weggeworfen**. Behoben mit
+  `mitNachzueglern()` + Anmeldung des **Ziel**-Stands. Gilt für alle vier Bereiche.
+  Beleg **9/9 grün**. SW **v103**.
 - **Nr. 33 + 39 — Buchungen migriert, Sicherung repariert** (`93e24974a`).
   **Nr. 33:** 32 Lesestellen in 18 Dateien → eingefrorener Bereich, Index auf `date`.
   Beträge **nicht angefasst** (Rappen bleibt Nr. 47). Belegt: 240 Buchungen, die **243
@@ -88,22 +97,25 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 34** — Lernkarten-Verlauf (`flashcards` + `redOs.lexis.*`). ⚠️ Achtung: Die
-Nutzer-Sperre vom 31.07. betrifft **Sprachen/LEXIS-Inhalte**, nicht den Speicherort —
-im Zweifel vorher fragen. Sonst wäre Nr. 36 (übrige Sammlungen) der unstrittige
-nächste Schritt.
+**Nr. 36 Stufe 7** — `baustelle` + `autoTracking`. Laut Klassifizierung „rechtlich
+relevante Zeiten, besondere Sorgfalt beim Vergleich" → der Beleg muss die **summierten
+Stunden** vergleichen, nicht nur Anzahlen. Danach bleibt in Phase 2 nur noch Nr. 35
+(Tagebuch, bewusst zuletzt) und das gesperrte Nr. 34.
 
 ## Wo ich genau stand
-Einundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Vier Bereiche migriert, kein Original angefasst, Sicherung und
-Wiederherstellung wieder vollständig.
+Zweiundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Fünf Bereiche migriert (Dokumente, Gym, Kalender, Finanzen, Notizen), kein
+Original angefasst, Sicherung und Wiederherstellung vollständig.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 13 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- **Nr. 34 (Lernkarten/LEXIS) `BLOCKIERT`** — deine Sperre vom 31.07. sagt „Learning/
+  Sprachen nicht anfassen". Gilt das auch für einen reinen **Speicherortwechsel** ohne
+  Inhaltsänderung? Solange unklar: nicht angefasst.
+- 14 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -111,6 +123,9 @@ Wiederherstellung wieder vollständig.
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Wenn eine Zahl nicht stimmt, erst nachsehen — dann anpassen.** Der Notizen-Beleg
+  zeigte 123 statt 120. Die Zahl einfach hochzusetzen hätte einen echten Fehler
+  zugedeckt; das Nachsehen (welche Notizen sind es?) legte das Zeitfenster offen.
 - **Eine Migration kann die Sicherung mitreissen.** Drei Wellen lang sicherte das
   Auto-Backup den eingefrorenen Stand — also ohne die neuen Daten. Niemand hätte es
   gemerkt, bis jemand ein Backup gebraucht hätte. Wer den Speicherort ändert, muss im
