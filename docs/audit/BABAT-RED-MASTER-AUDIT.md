@@ -158,7 +158,7 @@ der ihn abdeckt; fehlt er, gehört das als eigene Aufgabe in Phase 3.
 
 ---
 
-### 4. Domänen- und Verantwortungskarte gegen den Code abgleichen · `OFFEN`
+### 4. Domänen- und Verantwortungskarte gegen den Code abgleichen · `FERTIG` (2026-08-04)
 
 **WARUM** — `APP_MAP.md` ordnet Module Domänen zu. Bei 217 Modulen driftet so
 eine Karte schnell ab; ein Agent legt neue Module dann am falschen Ort an und
@@ -185,7 +185,7 @@ weil sie geprüft werden.
 
 ---
 
-### 5. Abgleich Karte ↔ Code automatisieren · `OFFEN`
+### 5. Abgleich Karte ↔ Code automatisieren · `FERTIG` (2026-08-04)
 
 **WARUM** — Eine handgepflegte Karte driftet garantiert wieder ab. Nur eine
 Prüfung hält sie dauerhaft korrekt.
@@ -446,7 +446,21 @@ mit Exit-Code ≠ 0 abbrechen.
 
 ---
 
-### 14. Toten Dashboard-Altcode entfernen · `OFFEN`
+### 14. Toten Dashboard-Altcode entfernen · `BLOCKIERT — braucht Nutzer-Ansage`
+
+> ⛔ **Harter Stopp (2026-08-04):** Diese Aufgabe entfernt Dateien. Nach
+> CLAUDE.md §4 Regel 4 und den harten Stopps des Dauerlaufs ist Löschen **nur auf
+> ausdrückliche Nutzer-Ansage** erlaubt. Vorprüfung ist erfolgt: Es gibt **keinen
+> externen Importeur** (die beiden Dateien referenzieren nur einander; die drei
+> Treffer in `schema.ts`, `DashboardWidgets50.tsx` und `RedOsDashboard.tsx` sind ein
+> DB-Feldname, ein Kommentar und ein localStorage-Schlüssel). **Offen bleibt** der
+> fachliche Abgleich: Von 25 Widget-Kennungen des Altcodes tauchen 16 im
+> Live-Dashboard nicht unter demselben Namen auf (`arena`, `atlasglobus`, `backup`,
+> `ceo`, `countdown`, `entscheidungen`, `loop`, `path`, `schnell`, `stats`,
+> `termine`, `universum`, `wetter`, `wortdestages`, `ziele`, `zitat`). Mehrere davon
+> existieren vermutlich unter anderem Namen (`termine` → `NaechsterTerminWidget`,
+> `aufgaben` → `FokusAufgabenWidget`). Vor dem Löschen muss jede der 16 einzeln
+> belegt abgedeckt sein.
 
 **WARUM** — `WowDashboard.tsx` (19,5 kB) und `dashboardWidgets.ts` (5,9 kB)
 werden von nichts importiert. Sie erscheinen aber in Suchergebnissen und führen
@@ -506,7 +520,7 @@ einzigen Falschmeldung ist der Graph unvollständig.
 
 ---
 
-### 16. Verwaiste Dateien in Wellen entfernen · `OFFEN`
+### 16. Verwaiste Dateien in Wellen entfernen · `BLOCKIERT — braucht Nutzer-Ansage`
 
 **WARUM** — Auf einmal löschen ist riskant; in Wellen bleibt jeder Schritt
 zurückrollbar.
