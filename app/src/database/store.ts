@@ -9,6 +9,7 @@ import {
   sanitizeFitnessState,
 } from "../apps/health/fitness/persistence/sanitizeFitnessState";
 import { aktiverStorageKey, istDemoModus } from "./demoModus";
+import { friereEin, tauscheEingefrorenEin, tauscheZurueck } from "./eingefroreneBereiche";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 export const LAST_LOCAL_WRITE_KEY = "babatred_db_last_write_v1";
@@ -194,6 +195,11 @@ export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
+/** JSON lesen, ohne bei Schrott zu werfen — der Aufrufer behandelt `null`. */
+function sicherGeparst(raw: string): unknown {
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 type Listener = () => void;
 
 /* Scout S-034: Zwei offene Tabs teilen sich denselben localStorage und
@@ -229,6 +235,7 @@ class DBStore {
   private ladeVonAnderemTab() {
     const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
     if (!raw) return;
+    friereEin(sicherGeparst(raw));
     try {
       this.state = readStoredDb(raw);
       this.listeners.forEach((l) => l());
@@ -239,6 +246,8 @@ class DBStore {
 
   private load() {
     const raw = localStorage.getItem(aktiverStorageKey(STORAGE_KEY));
+    // Der GESPEICHERTE Stand ist der eingefrorene — nicht der geheilte.
+    friereEin(raw ? sicherGeparst(raw) : null);
     if (!raw) {
       // Demo-Modus ohne vorhandene Beispieldaten: einmalig befüllen. Der
       // Import laeuft bewusst nachgelagert (dynamisch), damit die
@@ -264,6 +273,21 @@ class DBStore {
     }
   }
 
+  /**
+   * Serialisiert für localStorage. Für migrierte Bereiche wird der eingefrorene
+   * Originalwert eingesetzt (Nr. 31) — die im Arbeitsspeicher gewachsene Liste
+   * lebt in IndexedDB weiter. Der Tausch ist rein synchron und wird im
+   * `finally` zurückgenommen; dazwischen sieht kein Leser den falschen Stand.
+   */
+  private serialisiere(zustand: DB): string {
+    const verdraengt = tauscheEingefrorenEin(zustand);
+    try {
+      return JSON.stringify(zustand);
+    } finally {
+      tauscheZurueck(zustand, verdraengt);
+    }
+  }
+
   getSnapshot = (): DB => this.state;
 
   subscribe = (listener: Listener): (() => void) => {
@@ -275,7 +299,7 @@ class DBStore {
     if (externerRestoreAktiv) return; // Restore angewendet → alter In-Memory-State darf nicht mehr schreiben
     let payload: string;
     try {
-      payload = JSON.stringify(this.state);
+      payload = this.serialisiere(this.state);
     } catch (e) {
       console.error("Daten konnten nicht serialisiert werden:", e);
       this.listeners.forEach((l) => l());
@@ -283,6 +307,18 @@ class DBStore {
     }
     const gespeichert = schreibePayload(payload);
     if (gespeichert) tabKanal?.postMessage("changed");
+    this.listeners.forEach((l) => l());
+  }
+
+  /**
+   * Ändert den Arbeitsspeicher-Stand OHNE zu speichern (Nr. 31): Beim Laden der
+   * Gym-Logs aus IndexedDB in `db.redOs.gym.logs` gibt es nichts zu sichern —
+   * die Daten stehen bereits an ihrem endgültigen Ort. Ein voller
+   * Schreibvorgang bei jedem Start (bei 2 MB ~92 ms, Nr. 23) wäre reine Last.
+   */
+  aktualisiereOhneSpeichern(mutator: (draft: DB) => void) {
+    mutator(this.state);
+    this.state = { ...this.state };
     this.listeners.forEach((l) => l());
   }
 
@@ -318,7 +354,7 @@ class DBStore {
         : this.state;
       kandidat = JSON.parse(JSON.stringify(basis)) as DB;
       mutator(kandidat);
-      payload = JSON.stringify(kandidat);
+      payload = this.serialisiere(kandidat);
     } catch (e) {
       console.error("Kritische Datenänderung konnte nicht vorbereitet werden:", e);
       return false;

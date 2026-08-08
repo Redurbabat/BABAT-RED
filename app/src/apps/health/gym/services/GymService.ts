@@ -2,6 +2,8 @@ import type { DB, GymLog, GymState } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
+import { istKopiert } from "../../../../database/migrationRunner";
+import { GYM_LOG_BEREICH, gymLogLoeschen, gymLogSchreiben } from "./gymLogSpeicher";
 
 /* 🏋️ RED Gym — Trainings-Log (Nachtschicht Block 5). Rein lokal in
  * DB.redOs.gym (additiv, selbstheilend). Lesen über leseRedOs-KOPIE,
@@ -31,6 +33,22 @@ function logsInPlace(db: DB): GymLog[] {
   return gymInPlace(db).logs;
 }
 
+/* Nach der Migration (Nr. 31) liegt die Wahrheit in IndexedDB; die Liste im
+ * Arbeitsspeicher bleibt der Spiegel, aus dem alle 22 Lesestellen lesen. Der
+ * Mutator pflegt deshalb BEIDE Seiten. Der IndexedDB-Schreibvorgang ist
+ * asynchron und läuft absichtlich nebenher — der Mutator selbst bleibt
+ * synchron, damit sich am Aufrufmuster `update(addGymLog(...))` nichts ändert.
+ * Ein doppelt ausgeführter Mutator ist ungefährlich: `put` unter derselben Id
+ * überschreibt, statt zu verdoppeln. */
+function spiegelnNachIdb(db: DB, arbeit: () => Promise<void>): void {
+  if (!istKopiert(db, GYM_LOG_BEREICH)) return;
+  void arbeit().catch((e) => {
+    // Nicht still: Der Satz steht sichtbar in der Liste, aber nicht auf der
+    // Platte — das darf nicht wie ein gelungenes Speichern aussehen.
+    console.error("Trainingssatz konnte nicht dauerhaft gespeichert werden", e);
+  });
+}
+
 export function addGymLog(
   uebungId: string,
   gewicht: number,
@@ -39,7 +57,7 @@ export function addGymLog(
   kontext?: { sessionId?: string; planId?: string },
 ) {
   return (db: DB) => {
-    logsInPlace(db).push({
+    const log = {
       id: uid(),
       datum: iso(new Date()),
       uebungId,
@@ -48,7 +66,9 @@ export function addGymLog(
       saetze: Math.max(1, Math.round(saetze)),
       ...(kontext?.sessionId ? { sessionId: kontext.sessionId } : {}),
       ...(kontext?.planId ? { planId: kontext.planId } : {}),
-    });
+    };
+    logsInPlace(db).push(log);
+    spiegelnNachIdb(db, () => gymLogSchreiben(log));
   };
 }
 
@@ -57,6 +77,7 @@ export function loescheGymLog(id: string) {
     const arr = logsInPlace(db);
     const i = arr.findIndex((l) => l.id === id);
     if (i >= 0) arr.splice(i, 1);
+    spiegelnNachIdb(db, () => gymLogLoeschen(id));
   };
 }
 

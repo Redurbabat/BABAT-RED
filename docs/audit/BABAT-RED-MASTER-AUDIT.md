@@ -1043,7 +1043,7 @@ messbar kleiner.
 
 ---
 
-### 31. Zweiter Bereich: Gym-Trainingsprotokolle · `OFFEN`
+### 31. Zweiter Bereich: Gym-Trainingsprotokolle · `FERTIG` (2026-08-04)
 
 **WARUM** — Wachsende Liste, häufig geschrieben, gut abgegrenzt — der typische
 Kandidat, an dem sich der Nutzen zeigt.
@@ -1067,6 +1067,53 @@ Einheit vor, nie durch Zeitablauf.
 Ids vollständig; Anzahl identisch.
 
 **FERTIG WENN** — Ein Satz-Log schreibt messbar weniger Daten als vorher.
+
+> **Erledigt 2026-08-04 — mit einem anderen Lösungsweg als bei Nr. 30, aus einem
+> harten Grund:** Bei den Dokumenten las **eine** Ansicht die Daten, dort liess
+> sich der Lesepfad einfach auf IndexedDB umstellen. Die Trainingssätze haben
+> **22 Lesestellen in 6 Modulen** (Statistik, Progression, Rotation, Fitness,
+> Kalender-Brücke), alle synchron über `leseGymLogs(db)`. IndexedDB ist
+> asynchron — alle 22 umzubauen hiesse, genau die Rotationslogik anzufassen, die
+> diese Aufgabe als **NICHT ANFASSEN** markiert.
+>
+> **Gewählter Weg — „eingefrorener Bereich" (`database/eingefroreneBereiche.ts`):**
+> Die Liste lebt im Arbeitsspeicher weiter unter `db.redOs.gym.logs`; **alle 22
+> Lesestellen bleiben unverändert**, das Neuzeichnen ebenfalls. Nur beim
+> Schreiben nach `localStorage` setzt der Store für einen migrierten Bereich den
+> **eingefrorenen Originalwert** ein. Der Eingriff sitzt damit an **einer**
+> Stelle statt an 22 — und die Zusage „Original bleibt liegen" gilt sogar
+> wörtlicher als vorher: Der gespeicherte Stand ändert sich Zeichen für Zeichen
+> nicht mehr.
+>
+> **Gemessen** (`tools/perf/gym-migration-beleg.mjs`, echter Browser ohne
+> `?demo=1`, **9/9 grün**). Fünf Sätze nacheinander, Grösse des gespeicherten
+> Stands danach:
+>
+> | | Satz 1 | Satz 2 | Satz 3 | Satz 4 | Satz 5 |
+> |---|---:|---:|---:|---:|---:|
+> | vorher | 9 602 | 9 703 | 9 804 | 9 905 | 10 006 |
+> | nachher | 9 537 | 9 537 | 9 537 | 9 537 | 9 537 |
+>
+> **Wachstum über vier weitere Sätze: vorher +404 Zeichen, nachher +0.** Das ist
+> der eigentliche Gewinn — nicht ein einzelner Speichervorgang wird billiger,
+> sondern die Datenbank hört auf, mit dem Training zu wachsen. Damit hört auch
+> der in Nr. 23 gemessene Kostenanstieg auf.
+>
+> Der Vorher-Wert ist **am echten Code gemessen**, nicht geschätzt: Im
+> Vergleichslauf wird der Zielspeicher gesperrt, der Migrationslauf bricht
+> sauber ab, der Marker bleibt ungesetzt — und die App schreibt wie bisher alles
+> nach `localStorage`. Damit ist nebenbei belegt, dass ein fehlgeschlagener Lauf
+> auf den alten Weg zurückfällt, statt Daten zu verlieren.
+>
+> **Unverändert geblieben:** gleich viele Sätze im Verlauf sichtbar (31 in beiden
+> Zuständen), Rotationslogik nicht angefasst, alle Gym-, Fitness- und
+> Kalender-Tests grün.
+>
+> **Ein Risiko, das dabei sichtbar wurde und behandelt ist:** Steht der Marker,
+> lässt sich der Stand aus IndexedDB aber nicht laden, zeigt die App den
+> älteren, eingefrorenen Stand. Das sähe aus wie „nie trainiert". Deshalb
+> erscheint in dem Fall eine Warnung (`data-e2e="gym-lade-warnung"`) statt
+> stiller falscher Leere.
 
 ---
 

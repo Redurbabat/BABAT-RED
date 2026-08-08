@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Activity, ArrowLeft, Calculator, ChartNoAxesCombined, Check, CircleAlert, ClipboardList, Dumbbell, LayoutDashboard, Library, Lightbulb, ListPlus, Plus, Search, ShieldCheck } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
@@ -6,6 +6,7 @@ import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { planUebungIds, TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
 import { spieleErfolg } from "../../../settings/redSound";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
+import { beobachteGymLadeFehler, gymLadeFehler } from "./services/gymLogStart";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
 import { GymExerciseScene } from "./components/GymExerciseScene";
 import { GymActiveTraining } from "./components/GymActiveTraining";
@@ -325,6 +326,7 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
+      <GymLadeWarnung />
       <div style={{ fontSize: 11.5, opacity: 0.7 }} data-e2e="gym-cloud-status">
         {cloudAktiv
           ? "☁️ Cloud-Sync aktiv — jede Einheit wird verschlüsselt auf Supabase gesichert."
@@ -449,6 +451,22 @@ function PausenTimer() {
           </span>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Konnten die Sätze nicht aus IndexedDB geholt werden (Nr. 31), zeigt die
+ * Liste den älteren, eingefrorenen Stand. Das darf nicht still passieren —
+ * sonst sieht fehlende Historie wie „nie trainiert" aus. */
+function GymLadeWarnung() {
+  const fehler = useSyncExternalStore(beobachteGymLadeFehler, gymLadeFehler, () => null);
+  if (!fehler) return null;
+  return (
+    <div className="wow-card" role="alert" data-e2e="gym-lade-warnung"
+      style={{ padding: "10px 14px", borderLeft: "3px solid #c9a227" }}>
+      ⚠️ Die Trainingssätze konnten nicht vollständig geladen werden — angezeigt wird ein
+      älterer Stand. Nichts ist verloren; lade die Seite neu.
+      <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{fehler}</div>
     </div>
   );
 }
