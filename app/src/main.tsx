@@ -30,6 +30,7 @@ void Promise.allSettled([
   import('./apps/projects/kalender/services/kalenderStart').then((m) => m.starteKalenderSpeicher()),
   import('./apps/finance/finanzen/services/finanzStart').then((m) => m.starteFinanzSpeicher()),
   import('./apps/brain/wissen/services/notizStart').then((m) => m.starteNotizSpeicher()),
+  import('./apps/projects/baustelle/services/arbeitszeitStart').then((m) => m.starteArbeitszeitSpeicher()),
 ]).then(() => sichereHeuteAutomatisch())
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)

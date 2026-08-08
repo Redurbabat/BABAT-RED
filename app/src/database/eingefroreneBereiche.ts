@@ -34,6 +34,8 @@ export const EINGEFRORENE_BEREICHE: readonly EingefrorenerBereich[] = [
   { name: "kalender", pfad: ["kalender"] },
   { name: "finanzEintraege", pfad: ["finanzen", "eintraege"] },
   { name: "notizen", pfad: ["redOs", "notizen"] },
+  { name: "baustelle", pfad: ["baustelle"] },
+  { name: "autoTracking", pfad: ["autoTracking", "eintraege"] },
 ];
 
 /* ---- Abgleich mit dem Zielspeicher -------------------------------------
