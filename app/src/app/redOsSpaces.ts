@@ -318,6 +318,7 @@ export type TabId =
   | "schaltsim"
   | "voltarena"
   | "music"
+  | "mediastudio"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -603,6 +604,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   conductor: "council",
   redos: "council",
   redmax: "council",
+  mediastudio: "council",
   skills: "council",
   toolcall: "council",
 };

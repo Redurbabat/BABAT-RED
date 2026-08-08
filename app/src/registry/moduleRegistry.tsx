@@ -157,6 +157,7 @@ const RedCrawl = lazy(() => import("../apps/tools/sidecars/RedCrawl").then((m) =
 const RedPdfTools = lazy(() => import("../apps/documents/pdftools/RedPdfTools").then((m) => ({ default: m.RedPdfTools })));
 const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then((m) => ({ default: m.RedWebAgent })));
 const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
+const RedMediaStudio = lazy(() => import("../apps/ai/mediastudio/RedMediaStudio").then((m) => ({ default: m.RedMediaStudio })));
 const RedRechner = lazy(() => import("../apps/tools/rechner/RedRechner").then((m) => ({ default: m.RedRechner })));
 const RedZufall = lazy(() => import("../apps/tools/zufall/RedZufall").then((m) => ({ default: m.RedZufall })));
 const RedText = lazy(() => import("../apps/tools/text/RedText").then((m) => ({ default: m.RedText })));
@@ -349,6 +350,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   pdftools: (c) => <RedPdfTools showToast={c.showToast} onNavigate={c.navigate} />,
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
   redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
+  mediastudio: (c) => <RedMediaStudio showToast={c.showToast} onNavigate={c.navigate} />,
   rechner: () => <RedRechner />,
   zufall: () => <RedZufall />,
   texttools: () => <RedText />,
@@ -593,6 +595,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "entscheidung", label: "Decision Sim", icon: "🎲" },
       { tab: "simulator", label: "Simulator", icon: "🔮" },
       { tab: "creator", label: "Creator", icon: "🎨" },
+      { tab: "mediastudio", label: "Media Studio", icon: "🎬" },
     ]} />
   ),
 
