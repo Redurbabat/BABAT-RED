@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~03:00 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 6 Commits)
+Zuletzt: 2026-08-04 ~16:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 9 Commits)
 | sw: `app/public/sw.js` **v98** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23, 25, 29 (12 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–29 (16 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -21,21 +21,44 @@ Auf `team-codec-ultra`:
   Datenverlust. Das Schreiben dominiert (86 von 92 ms), nicht das Serialisieren.
 - **Nr. 29 — gescheitertes Speichern wird sichtbar** (`b1f60ae60`). Bisher nur Konsole,
   jetzt bleibende Warnung mit konkretem nächstem Schritt. 4 Tests. SW **v98**.
+- **Nr. 24 + 26 — Schreibvorgänge gemessen, Speicherorte festgelegt** (`134adf19c`).
+  Die Frage „wie oft schreibt ein Bereich pro Tag" ist nicht objektiv messbar; gemessen
+  wurde stattdessen: **wie viele Voll-Schreibvorgänge löst EINE Nutzeraktion aus?**
+  Ergebnis **1** bei Trade, Trainingssatz und Notiz — **kein** verstecktes Mehrfachschreiben.
+  Die Kosten kommen allein aus der Vollschreib-Strategie (Nr. 38). Werkzeug
+  `tools/perf/schreib-haeufigkeit.mjs` misst von aussen (kein Rückbau nötig) und meldet
+  ausdrücklich, wenn eine Aktion **nicht** ausgeführt wurde — sonst läse man „0" als gutes
+  Ergebnis; genau das passierte im ersten Lauf (Gym-Reiter heisst „Verlauf", nicht „Log").
+  Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
+  **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
+  Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 27 + 28 — Migrationsverfahren + Werkzeug** (`dab3662ad`).
+  `docs/audit/MIGRATIONSVERFAHREN.md`: **Eine Migration ist ein Kopiervorgang, kein Umzug.**
+  Snapshot → Kopie → Zählvergleich → Id-Vergleich → Marker; Original bleibt, Bereinigung ist
+  NICHT Teil davon (Nr. 42). Zwei Ergänzungen zum Entwurf: (a) es ist festgelegt, wer wann
+  die massgebliche Quelle ist (ohne Marker `localStorage`, mit Marker IndexedDB) und dass
+  beide Seiten **nie** gemischt werden; (b) der Id-Vergleich läuft in **beide** Richtungen —
+  ein Waise im Ziel wäre nach dem Markerwechsel ein wiederauferstandener Eintrag.
+  Als Code: `app/src/database/migrationRunner.ts` + 13 Tests. Neu in `schema.ts` nur
+  `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 24** (Schreibhäufigkeit je Bereich messen) — die letzte offene Messung, danach ist
-Phase 2 entscheidungsreif. Dann **Nr. 26** (Klassifizierung) und **Nr. 27** (Migrations-
-verfahren festlegen, bevor migriert wird).
+**Nr. 30** — der erste echte Bereich: Dokument-Metadaten nach IndexedDB. Bewusst der
+kleinste denkbare Schritt, weil die Dateiinhalte dort **bereits** liegen; nur die Metadaten
+fehlen. Werkzeug und Verfahren stehen, es fehlt der Ziel-Adapter (`MigrationsZiel`) und der
+Leser, der den Marker auswertet. Danach Nr. 31 (Gym-Logs) und Nr. 32 (Kalender).
 
 ## Wo ich genau stand
-Alle zwölf Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles gepusht.
+Alle sechzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Phase 2 ist damit **entscheidungsreif**: gemessen, klassifiziert, Verfahren
+festgelegt, Werkzeug gebaut und getestet — aber **noch kein Byte migriert**.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 6 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 9 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -43,6 +66,9 @@ Alle zwölf Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, al
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Ein Test kann sich selbst belügen.** Der erste Abbruchtest verglich zwei *frisch
+  gebaute* Quellen miteinander — er hätte auch bei zerstörten Daten bestanden. Geprüft
+  werden muss **dieselbe Instanz**, die der Lauf bekommen hat.
 - **jsdom:** Ein Mock auf `Storage.prototype` greift nicht — die `localStorage`-Instanz
   abfangen. Und `vi.restoreAllMocks()` innerhalb eines Tests stellt einen Spion nicht
   zurück; `spion.mockRestore()` nutzen.
