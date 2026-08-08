@@ -100,7 +100,7 @@ noch Treffer im Historie-Abschnitt.
 
 ---
 
-### 2. CLAUDE.md §2: die Zwei-App-Behauptung korrigieren · `OFFEN`
+### 2. CLAUDE.md §2: die Zwei-App-Behauptung korrigieren · `FERTIG` (2026-08-04)
 
 **WARUM** — CLAUDE.md ist die erste Datei, die jeder Agent liest. Sie behauptet,
 es gäbe eine zweite, „eingefrorene“ Vanilla-App unter `index.html` und `js/*.js`,
