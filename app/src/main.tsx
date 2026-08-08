@@ -22,6 +22,8 @@ void sichereHeuteAutomatisch()
 // 🏋️ Trainingssätze aus IndexedDB spiegeln (Master-Audit Nr. 31). Nachgelagert
 // geladen, damit der Speicher nicht im Start-Chunk landet.
 void import('./apps/health/gym/services/gymLogStart').then((m) => m.starteGymLogSpeicher())
+// 📅 Termine aus IndexedDB spiegeln (Master-Audit Nr. 32) — ebenfalls nachgelagert.
+void import('./apps/projects/kalender/services/kalenderStart').then((m) => m.starteKalenderSpeicher())
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(

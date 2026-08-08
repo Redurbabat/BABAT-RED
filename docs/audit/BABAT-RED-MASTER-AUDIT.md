@@ -1117,7 +1117,7 @@ Ids vollständig; Anzahl identisch.
 
 ---
 
-### 32. Dritter Bereich: Kalender-Historie · `OFFEN`
+### 32. Dritter Bereich: Kalender-Historie · `FERTIG — mit begründeter Abweichung` (2026-08-04)
 
 **WARUM** — Grösster Dauerwachser; jeder Termin bleibt für immer.
 
@@ -1141,6 +1141,54 @@ UTC-Fehler darf nicht zurückkehren.
 Serientermin, dessen Start vor dem geladenen Fenster liegt.
 
 **FERTIG WENN** — Monatsansicht lädt spürbar schneller, alle Termine korrekt.
+
+> **Erledigt 2026-08-04 — Schritt 3 wurde bewusst NICHT umgesetzt, und das ist
+> der wichtigste Teil dieses Eintrags.**
+>
+> **Warum kein zeitraumbezogenes Laden:** `db.kalender` wird an **54 Stellen in
+> über 30 Dateien** synchron gelesen. Darunter sind mindestens acht Module, die
+> die **gesamte** Historie auswerten — Jahresrückblick (`WrappedService`),
+> Zeitmaschine (`LifeReplayService`), Statistik, Atlas, Energie, Discover,
+> Missionen, Datenpaket-Export. Ein Speicher, der nur einen Monat liefert, würde
+> genau diese Funktionen kaputtmachen. Das ZIEL der Aufgabe („nur der benötigte
+> Zeitraum wird geladen") steht damit im Widerspruch zu Regel 4 („keine
+> Funktionalität entfernen"). Aufgelöst zugunsten von Regel 4.
+>
+> **Was stattdessen umgesetzt ist** — dasselbe Muster wie Nr. 31: Der
+> Speicherort wechselt nach IndexedDB, der Lesepfad bleibt. Der **Index auf
+> `date` ist trotzdem angelegt** und mit `termineImZeitraum()` nutzbar, damit ein
+> späterer, gezielter Schritt (etwa nur für die Monatsansicht, ohne die
+> Voll-Auswertungen anzufassen) ohne weiteren Umbau möglich ist.
+>
+> **Die Persistenz wurde dabei umgebaut — der erste Entwurf war eine Falle.**
+> Bei Nr. 31 spiegelte jeder Mutator seinen Datensatz selbst nach IndexedDB. Beim
+> Kalender gibt es **acht Schreibstellen in vier Modulen** (KalenderService,
+> ErnaehrungBridge, FitnessTrainingService, FitnessMealPrepService) — eine
+> übersehene hiesse: Der Termin erscheint sichtbar und ist beim nächsten Start
+> weg. Jetzt gleicht der Store **nach jedem Speichervorgang** den Zielspeicher an
+> den Arbeitsspeicher an (neu/geändert schreiben, verschwundene löschen). Damit
+> ist **jeder** Schreiber erfasst, auch die, die ich nicht gefunden habe. Gym
+> wurde auf denselben Weg umgestellt.
+>
+> **Belegt** (`tools/perf/kalender-migration-beleg.mjs`, echter Browser ohne
+> `?demo=1`, **9/9 grün**), 301 Termine über drei Jahre:
+> Marker gesetzt · alle 301 im Ziel · Original unberührt · **Serientermin mit
+> Start 2024 ist in der heutigen Ansicht sichtbar** (die ausdrückliche
+> Testforderung) · Datums-Index liefert exakt die 100 Termine aus 2025 · drei neu
+> angelegte Termine landen im Ziel (302 → 303 → 304), während der gespeicherte
+> Stand **bei 301 Terminen und 53 800 Zeichen konstant** bleibt.
+>
+> **Zur Zusage „Monatsansicht lädt spürbar schneller":** Das wird hier **nicht**
+> behauptet. Die Ansicht liest weiterhin dieselbe Liste aus dem Arbeitsspeicher;
+> schneller wird sie erst mit dem zeitraumbezogenen Laden, das aus dem oben
+> genannten Grund nicht Teil dieser Aufgabe sein kann. Gewonnen ist etwas
+> anderes und Messbares: Der Kalender lässt die Haupt-Datenbank nicht mehr
+> wachsen.
+>
+> Zwei eigene Fehlversuche gehören zum Bild: Der Beleg meldete den Serientermin
+> zuerst als unsichtbar — die Testdaten nutzten `repeat` statt `recur`. Und der
+> Dialog fing den nächsten Klick ab, weil er nicht sauber geschlossen wurde. Beide
+> Male lag der Fehler im Messgerät, nicht in der App.
 
 ---
 

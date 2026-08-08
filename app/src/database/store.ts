@@ -9,7 +9,7 @@ import {
   sanitizeFitnessState,
 } from "../apps/health/fitness/persistence/sanitizeFitnessState";
 import { aktiverStorageKey, istDemoModus } from "./demoModus";
-import { friereEin, tauscheEingefrorenEin, tauscheZurueck } from "./eingefroreneBereiche";
+import { friereEin, synchronisiereBereiche, tauscheEingefrorenEin, tauscheZurueck } from "./eingefroreneBereiche";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 export const LAST_LOCAL_WRITE_KEY = "babatred_db_last_write_v1";
@@ -307,6 +307,9 @@ class DBStore {
     }
     const gespeichert = schreibePayload(payload);
     if (gespeichert) tabKanal?.postMessage("changed");
+    // Zielspeicher an den Arbeitsspeicher angleichen (Nr. 31/32) — erfasst
+    // JEDEN Schreiber, nicht nur die an den bekannten Stellen.
+    synchronisiereBereiche(this.state);
     this.listeners.forEach((l) => l());
   }
 
@@ -365,6 +368,7 @@ class DBStore {
     }
 
     this.state = { ...kandidat };
+    synchronisiereBereiche(this.state);
     tabKanal?.postMessage("changed");
     this.listeners.forEach((listener) => listener());
     return true;

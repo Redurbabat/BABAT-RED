@@ -31,7 +31,80 @@ export interface EingefrorenerBereich {
 
 export const EINGEFRORENE_BEREICHE: readonly EingefrorenerBereich[] = [
   { name: "gymLogs", pfad: ["redOs", "gym", "logs"] },
+  { name: "kalender", pfad: ["kalender"] },
 ];
+
+/* ---- Abgleich mit dem Zielspeicher -------------------------------------
+ * Die Datensätze werden NICHT an den einzelnen Schreibstellen nach IndexedDB
+ * gespiegelt. Das war der erste Entwurf und ist eine Falle: Beim Kalender gibt
+ * es acht Schreibstellen in vier Modulen — eine übersehene hiesse, dass ein
+ * Termin sichtbar erscheint, aber beim nächsten Start weg ist.
+ *
+ * Stattdessen wird nach JEDEM Speichervorgang der Zielspeicher an die Liste im
+ * Arbeitsspeicher angeglichen: neu/geändert schreiben, verschwundene löschen.
+ * Damit ist jeder Schreiber automatisch erfasst — auch die, die ich nicht
+ * gefunden habe. */
+
+export interface Satz { id: string }
+
+export interface BereichsPersistenz {
+  schreiben: (satz: Satz) => Promise<void>;
+  loeschen: (id: string) => Promise<void>;
+}
+
+const persistenzen = new Map<string, BereichsPersistenz>();
+/** Zuletzt in den Zielspeicher geschriebener Stand je Bereich (id → JSON). */
+const zuletzt = new Map<string, Map<string, string>>();
+
+/** Meldet den Zielspeicher an. Wird vom Start-Schritt des Bereichs aufgerufen,
+ * NACHDEM der Stand aus IndexedDB gespiegelt wurde — vorher wäre der Abgleich
+ * gegen eine noch leere Liste ein Löschbefehl für alles. */
+export function meldeBereichsPersistenz(
+  name: string,
+  persistenz: BereichsPersistenz,
+  vorhandeneIds: readonly Satz[],
+): void {
+  persistenzen.set(name, persistenz);
+  zuletzt.set(name, new Map(vorhandeneIds.map((s) => [s.id, JSON.stringify(s)])));
+}
+
+/** Nur für Tests. */
+export function vergissPersistenzen(): void {
+  persistenzen.clear();
+  zuletzt.clear();
+}
+
+/**
+ * Gleicht den Zielspeicher an den Arbeitsspeicher an. Läuft nach dem
+ * Speichervorgang und wirft nie — ein Fehler wird gemeldet, nicht verschluckt.
+ */
+export function synchronisiereBereiche(db: DB): void {
+  for (const bereich of EINGEFRORENE_BEREICHE) {
+    const persistenz = persistenzen.get(bereich.name);
+    if (!persistenz || !istMigriert(db, bereich.name)) continue;
+    const liste = lies(db, bereich.pfad);
+    if (!Array.isArray(liste)) continue;
+    const alt = zuletzt.get(bereich.name) ?? new Map<string, string>();
+    const neu = new Map<string, string>();
+
+    for (const satz of liste as Satz[]) {
+      if (!satz || typeof satz.id !== "string") continue;
+      const text = JSON.stringify(satz);
+      neu.set(satz.id, text);
+      if (alt.get(satz.id) === text) continue; // unverändert
+      void persistenz.schreiben(satz).catch((e) => {
+        console.error(`Bereich ${bereich.name}: Datensatz nicht gespeichert`, e);
+      });
+    }
+    for (const id of alt.keys()) {
+      if (neu.has(id)) continue;
+      void persistenz.loeschen(id).catch((e) => {
+        console.error(`Bereich ${bereich.name}: Datensatz nicht gelöscht`, e);
+      });
+    }
+    zuletzt.set(bereich.name, neu);
+  }
+}
 
 /** Werte, wie sie beim Start im gespeicherten Payload standen. */
 const eingefroren = new Map<string, unknown>();

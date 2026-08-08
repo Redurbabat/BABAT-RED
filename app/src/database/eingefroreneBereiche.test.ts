@@ -3,9 +3,12 @@ import type { DB } from "./schema";
 import {
   eingefrorenerWert,
   friereEin,
+  meldeBereichsPersistenz,
+  synchronisiereBereiche,
   taueAuf,
   tauscheEingefrorenEin,
   tauscheZurueck,
+  vergissPersistenzen,
 } from "./eingefroreneBereiche";
 
 /* ============================================================
@@ -25,7 +28,7 @@ function dbMit(logs: unknown, marker = true): DB {
   } as unknown as DB;
 }
 
-afterEach(() => taueAuf());
+afterEach(() => { taueAuf(); vergissPersistenzen(); });
 
 describe("friereEin", () => {
   it("hält den gespeicherten Stand fest", () => {
@@ -92,5 +95,86 @@ describe("Tausch beim Serialisieren", () => {
       tauscheZurueck(db, v);
       expect(db.redOs!.gym!.logs).toHaveLength(2);
     }
+  });
+});
+
+describe("Abgleich mit dem Zielspeicher", () => {
+  /** Attrappe, die mitschreibt, WAS angewiesen wurde. */
+  function ziel() {
+    const geschrieben: string[] = [];
+    const geloescht: string[] = [];
+    return {
+      geschrieben, geloescht,
+      persistenz: {
+        schreiben: async (satz: { id: string }) => { geschrieben.push(satz.id); },
+        loeschen: async (id: string) => { geloescht.push(id); },
+      },
+    };
+  }
+
+  const warte = () => new Promise((f) => setTimeout(f, 0));
+
+  it("schreibt nur, was neu oder verändert ist", async () => {
+    const z = ziel();
+    const db = dbMit([log("a"), log("b")]);
+    meldeBereichsPersistenz("gymLogs", z.persistenz, [log("a"), log("b")]);
+
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geschrieben).toEqual([]); // nichts verändert
+
+    db.redOs!.gym!.logs.push(log("c"));
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geschrieben).toEqual(["c"]);
+  });
+
+  it("erkennt eine Änderung an einem vorhandenen Datensatz", async () => {
+    const z = ziel();
+    const db = dbMit([log("a")]);
+    meldeBereichsPersistenz("gymLogs", z.persistenz, [log("a")]);
+
+    db.redOs!.gym!.logs[0].gewicht = 90;
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geschrieben).toEqual(["a"]);
+  });
+
+  it("löscht im Ziel, was im Arbeitsspeicher verschwunden ist", async () => {
+    const z = ziel();
+    const db = dbMit([log("a"), log("b")]);
+    meldeBereichsPersistenz("gymLogs", z.persistenz, [log("a"), log("b")]);
+
+    db.redOs!.gym!.logs = [log("a")];
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geloescht).toEqual(["b"]);
+  });
+
+  it("fasst einen nicht migrierten Bereich nicht an", async () => {
+    const z = ziel();
+    const db = dbMit([log("a"), log("b")], false);
+    meldeBereichsPersistenz("gymLogs", z.persistenz, []);
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geschrieben).toEqual([]);
+    expect(z.geloescht).toEqual([]);
+  });
+
+  it("löscht nichts, solange kein Zielspeicher angemeldet ist", async () => {
+    // Der gefährlichste denkbare Fehler: Abgleich gegen eine leere Liste, bevor
+    // der Stand aus IndexedDB gespiegelt wurde — das wäre ein Löschbefehl für
+    // alles. Ohne Anmeldung passiert deshalb gar nichts.
+    const db = dbMit([log("a")]);
+    expect(() => synchronisiereBereiche(db)).not.toThrow();
+  });
+
+  it("überspringt Datensätze ohne Id, statt zu stolpern", async () => {
+    const z = ziel();
+    const db = dbMit([log("a"), { kaputt: true }]);
+    meldeBereichsPersistenz("gymLogs", z.persistenz, []);
+    synchronisiereBereiche(db);
+    await warte();
+    expect(z.geschrieben).toEqual(["a"]);
   });
 });

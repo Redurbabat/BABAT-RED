@@ -1,6 +1,10 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { GYM_LOG_BEREICH, gymLogMigration, gymLogsLesen } from "./gymLogSpeicher";
+import { meldeBereichsPersistenz } from "../../../../database/eingefroreneBereiche";
+import type { GymLog } from "../../../../database/schema";
+import {
+  GYM_LOG_BEREICH, gymLogLoeschen, gymLogMigration, gymLogSchreiben, gymLogsLesen,
+} from "./gymLogSpeicher";
 
 /* ============================================================
  * 🏋️ Start-Schritt für die Trainingssätze (Master-Audit Nr. 31)
@@ -56,6 +60,12 @@ export async function starteGymLogSpeicher(): Promise<void> {
       if (!db.redOs.gym) db.redOs.gym = { logs: [] };
       db.redOs.gym.logs = logs;
     });
+    // ERST spiegeln, DANN anmelden: Andersherum wäre der erste Abgleich ein
+    // Löschbefehl für alles, was noch nicht im Arbeitsspeicher steht.
+    meldeBereichsPersistenz(GYM_LOG_BEREICH, {
+      schreiben: (satz) => gymLogSchreiben(satz as GymLog),
+      loeschen: gymLogLoeschen,
+    }, logs);
     melde(null);
   } catch (e) {
     console.error("Gym-Logs konnten nicht geladen werden", e);
