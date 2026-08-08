@@ -1,196 +1,290 @@
 # BABAT RED — Architektur
 
-Diese Datei erklärt, **welche Datei wofür zuständig ist** und **welche Regeln** beim
-Weiterentwickeln gelten. Ziel: Auch in 5–10 Jahren noch wartbar.
+Diese Datei beschreibt, **wie BABAT RED heute wirklich gebaut ist** und **welche
+Regeln beim Weiterentwickeln gelten**.
 
-> Faustregel: **Eine Änderung = eine Datei.** Wenn du für eine kleine Änderung
-> mehrere Dateien anfassen musst, liegt etwas an der falschen Stelle.
+> **Stand: 2026-08-04.** Der Inhalt wurde aus dem Code erhoben, nicht aus älterer
+> Dokumentation übernommen. Die frühere Fassung beschrieb die Vanilla-JS-App, die
+> es seit `d268e6867` nicht mehr gibt — sie steht jetzt unten unter „Historie“.
+
+> Faustregel: **Eine Änderung = eine Datei.** Wenn eine kleine Änderung mehrere
+> Dateien braucht, liegt etwas an der falschen Stelle.
 
 ---
 
-## Die Schichten (von unten nach oben)
+## 1. Was BABAT RED ist
+
+Ein deutschsprachiger persönlicher Allround-Organizer („persönliches
+Betriebssystem“): Kalender, Schule und Lernen, Wissen, Projekte und Baustelle,
+Finanzen, Gesundheit und Fitness, Dokumente, KI-Werkzeuge.
+
+Zwei Eigenschaften prägen jede technische Entscheidung:
+
+- **Lokal-first.** Alle Nutzerdaten liegen im Browser des Geräts. Der Server
+  liefert nur die Anwendung aus. Ein Cloud-Abgleich ist optional und
+  standardmässig aus.
+- **Eine einzige App.** Es gibt genau eine Anwendung: die React-App unter
+  `/react/`. Die frühere Classic-/Vanilla-App wurde entfernt.
+
+---
+
+## 2. Technologie (geprüft am `app/package.json`)
+
+| Baustein | Version | Zweck |
+|---|---|---|
+| React | 19.2 | Oberfläche |
+| TypeScript | 7.0 | Typsicherheit; `tsc -b` läuft vor jedem Build |
+| Vite | 8.2 | Build und Entwicklungsserver |
+| Vitest | 4.1 | Unit-Tests (2917 Tests, 295 Dateien) |
+| oxlint | 1.76 | Lint |
+| Recharts | 3.10 | Diagramme — ausschliesslich über `chartTheme.ts` |
+| maplibre-gl | 6.1 | Karten (Atlas) |
+| three | 0.185 | 3D-Welten |
+| motion | 12.43 | Bewegung |
+| lucide-react | 1.28 | Symbole |
+| zod | 4.4 | Schema-Prüfung |
+| ts-fsrs | 5.4 | Wiederholungsalgorithmus fürs Lernen |
+
+Build-Konfiguration (`app/vite.config.ts`):
+
+- `base: '/react/'` — die App liegt unter diesem Pfad.
+- `outDir: '../react'`, `emptyOutDir: true` — der Build landet im Repo-Ordner
+  `react/`, der **nicht** eingecheckt wird (`.gitignore`).
+- `manualChunks` trennt schwere Bibliotheken in eigene Bundles.
+- Ein eigenes Plugin erzeugt das Offline-Manifest für den Service-Worker.
+
+---
+
+## 3. Verzeichnisstruktur
 
 ```
-state/        Daten (Single Source of Truth)
-services/     LOGIK — rechnen, validieren, speichern (KEIN DOM)
-components/   wiederverwendbare UI-Bausteine (Button, Card, Charts)
-pages/        RENDERN eines Bereichs (kein Rechnen)
-workspace.js  Navigation zwischen den 5 Bereichen
+app/                        Quellcode der React-App
+ ├─ index.html              Shell; enthält die Textfassung für Leser ohne JavaScript
+ ├─ vite.config.ts          Build, Chunks, Offline-Manifest
+ ├─ public/
+ │   ├─ sw.js               Service-Worker der App (Scope /react/)
+ │   ├─ manifest.json       PWA-Manifest
+ │   ├─ extern/<slug>/      sieben eingebettete Unter-Apps (fertige Builds)
+ │   └─ lernbilder/         Bildmaterial fürs Vokabellernen
+ └─ src/
+     ├─ main.tsx            Startpunkt
+     ├─ app/                Shell, Router, Dashboard-Rahmen, globale Kürzel
+     ├─ apps/<domäne>/<modul>/   ALLE Fachmodule (11 Domänen, 217 Module)
+     ├─ components/         gemeinsame Bausteine (wow, red-os, standard)
+     ├─ shared/ui/          Baukasten: Button, Card, Modal, EmptyState, StatusMessage
+     ├─ database/           Datenmodell, Store, Migrationen, Demo-Modus
+     ├─ registry/           Navigations- und Modul-Registry, Space-Registry
+     ├─ settings/           Look, Adaptivität, Auto-Backup, Service-Worker-Update
+     ├─ hooks/              useDB und weitere Hooks
+     └─ utils/              Datum, Formate, Portabilität
+
+react/                      Build-Ergebnis (nicht eingecheckt)
+dist/                       Auslieferungspaket für Cloudflare Pages
+sw.js                       Grabstein-Worker: meldet den alten Scope-/-Worker ab
+_headers / _redirects       Cloudflare-Regeln
+robots.txt sitemap.xml
+ai.txt llms.txt             Dateien für Crawler und KI-Dienste (echte Dateien!)
+tools/                      Build-, Prüf- und E2E-Skripte
+docs/                       Dokumentation
 ```
 
-**Datenfluss:** `pages` rufen `services` auf, `services` lesen/schreiben `state (DB)`.
-Eine Page rechnet **nicht** selbst und greift **nicht** direkt in fremde Bereiche ein.
+**Verbindlich:** Neue Fachmodule liegen **ausschliesslich** unter
+`app/src/apps/<domäne>/<modul>/`. Kein neuer Top-Level-Ordner, und ausdrücklich
+kein Ordner `features` unter `app/src/`. Der Struktur-Validator setzt das durch.
 
 ---
 
-## Design-Prinzipien (das WARUM)
+## 4. Die 11 Domänen
 
-Nicht nur *wo* etwas liegt, sondern *warum* BABAT RED so gebaut ist:
+| Domäne | Bezeichnung | Inhalt |
+|---|---|---|
+| `home` | Dein Start | Dashboard, Rückblick, Kompass, Countdowns, Unterhaltung |
+| `calendar` | Zeit & Fokus | Termine, Wochen-/Monatsansicht, Agenda |
+| `learning` | Lernen & Wissen | Schule, Noten, Karteikarten, Sprachen, Elektrotechnik |
+| `brain` | Zweites Gehirn | Notizen, Wissens-Graph, Gedächtnis |
+| `projects` | Alltag & Vorhaben | Vorhaben, Haushalt, Routinen, Arbeitszeit, Baustelle |
+| `finance` | Geld & Investment | Budget, Sparziele, Investitionen, Trading-Journal |
+| `health` | Körper & Wohl | Fitness, Gym, Ernährung, Werte, Recovery |
+| `documents` | Dateien & Datenschutz | Dateiablage, PDF-Werkzeuge, Datenschutz |
+| `universe` | Erkundbare Welten | 3D-Welten, Atlas, Wissensplaneten |
+| `ai` | Agenten & Reasoning | KI-Rat, Automatisierung, Werkzeuge |
+| `tools` | Werkzeug & Technik | Rechner, Text-/Code-Werkzeuge, Helfer |
+| `settings` | System & Look | Darstellung, Datenschutz, Sicherung, Leistung |
 
-1. **Eine Änderung bleibt lokal.** Eine Anpassung soll möglichst nur eine Datei
-   betreffen. Das senkt das Risiko, an einer Stelle etwas zu reparieren und an
-   einer anderen etwas zu zerstören.
-2. **Daten existieren nur einmal.** Es gibt genau ein `DB`-Objekt (state). Keine
-   zweite Kopie, kein „die Statistik hat eigene Zahlen". Alles liest dieselbe Quelle.
-3. **UI enthält keine Geschäftslogik.** Pages rendern nur. Rechnen/Validieren/Speichern
-   passiert im Service.
-4. **Services geben kein HTML aus.** Ein Service kennt kein `document`, kein `innerHTML`.
-   Dadurch ist er ohne Browser testbar (siehe financeService-Unittest).
-5. **Komponenten sind wiederverwendbar.** Button/Card/Modal liegen in `components/ui.js`.
-   Design 1× ändern → überall geändert.
-6. **Lose Kopplung.** Ein Bereich verändert keinen anderen direkt. Wenn Daten eines
-   anderen Bereichs gebraucht werden, läuft das über dessen Service, nicht über
-   direkten Zugriff auf fremde Render-Funktionen.
+Die Zuordnung Modul → Domäne steht in `docs/architecture/APP_MAP.md`.
 
 ---
 
-## Verzeichnisstruktur
+## 5. Datenfluss
 
 ```
-index.html              Lädt alle Scripts (Reihenfolge wichtig!)
-style.css               Gesamtes CSS
-sw.js                   Service Worker (Offline-Cache; CACHE-Version bei jeder Änderung erhöhen!)
-manifest.json           PWA-Manifest
+Komponente  →  useDB()  →  dbStore  →  localStorage ("meinOrganizer_v4")
+     │                        │
+     └── Service (Logik) ─────┘
+```
 
-js/
- ├─ db.js               DB-Objekt + save()/load()  ← Single Source of Truth
- ├─ lang.js             8 Sprachen (T-Objekt, t(), applyLang)
- ├─ auth.js             Login/Supabase, unlock/lock, Session
- ├─ utils.js            Allgemeine Helfer (iso, esc, fmtDate, uid …)
- │
- ├─ components/
- │   ├─ ui.js           UI.button/card/modal/input/toast/confirm  ← Design 1× ändern → überall
- │   └─ charts.js       drawPieChart (bereichsübergreifend)
- │
- ├─ services/
- │   └─ financeService.js   Finanz-LOGIK (totals, monthCompare, byCategory, add/remove)
- │                          ← VORLAGE für weitere Services
- │
- ├─ pages/              Eigenständige Bereiche (nur Rendern + eigene Events)
- │   ├─ passwort.js     Passwort-Tresor (AES-GCM, Master-Passwort)
- │   ├─ tagebuch.js
- │   ├─ rezepte.js
- │   ├─ notfall.js
- │   ├─ kontakte.js
- │   ├─ auto.js         Auto-/Kilometer-Tracker
- │   └─ erinnerungen.js
- │
- ├─ kalender.js         Bereich Kalender (Privat)
- ├─ schule.js           Bereich Schule (Noten, Hausaufgaben, Stundenplan)
- ├─ baustelle.js        Bereich Arbeit (Stunden, Timeline)
- ├─ gesundheit.js       Bereich Gesundheit (Gewicht, Schlaf, Wasser …)
- ├─ gewohnheiten.js     Habits
- ├─ einstellungen.js    Einstellungen, Theme, Profil
- ├─ sprachen.js         Sprachen-Lernmodul
- ├─ misc.js             Sammeldatei (Home-Dashboard, Widgets, Rest)  ← wird weiter verkleinert
- ├─ pro.js              Gekapseltes "Pro"-Modul (IIFE + window-Exports): XP, QR,
- │                      Voice, Heatmap, Trend-Charts, Biometrie, Auto-Backup, KI
- ├─ workspace.js        Die 5 Bereiche + Navigation + Bereichs-Dashboards
- └─ init.js             Startpunkt (ruft initGate())
+- **`app/src/database/schema.ts`** definiert das gesamte Datenmodell (`DB`) und
+  `createDefaultDB()`. `CURRENT_DB_VERSION = 2`.
+- **`app/src/database/store.ts`** hält den Zustand. `useDB()` liefert
+  `[db, update]`; Mutatoren sind Fabriken der Form `(db) => void`.
+- **Der Store mutiert in place.** Deshalb dürfen DB-Arrays **nie** als
+  `useMemo`-Abhängigkeit dienen — der Wert ändert sich, die Referenz nicht.
+- **`ros(db)`** (`redOsState.ts`) liefert den `redOs`-Teilbaum selbstheilend zum
+  **Schreiben**; `leseRedOs(db)` liefert eine Kopie zum **Lesen**.
+- **Ein Speichervorgang schreibt die gesamte Datenbank.** Das ist bekannt und
+  im Master-Audit (Phase 2) als Umbauthema erfasst.
+
+**Mehr-Tab-Sicherheit** — bewusst gebaut und nicht anzutasten:
+`BroadcastChannel` meldet Änderungen an andere Tabs; vor dem Schreiben wird die
+erwartete Fassung verglichen (Vergleichen-und-Setzen); nach einer
+Wiederherstellung sperrt `meldeExternenRestore()` veraltete Schreibzugriffe.
+
+**Weitere Speicher:** IndexedDB wird bereits genutzt für Auto-Backup,
+Dokumentinhalte, Medien und Fitness-Fotos. Der Demo-Modus (`?demo=1`) schreibt
+in einen **eigenen** Schlüssel und lässt echte Daten unberührt.
+
+---
+
+## 6. Navigation und Registries
+
+Ein neues Modul wird an sechs Stellen verdrahtet:
+
+1. `app/src/app/redOsSpaces.ts` → `TabId`-Union
+2. ebd. → `LEGACY_TAB_TO_SPACE`
+3. `app/src/registry/moduleRegistry.tsx` → lazy import + Render-Thunk
+4. `app/src/registry/navigationRegistry.ts` → Eintrag in der Domäne
+5. `app/src/app/redOsRouter.ts` → `VALID_TABS`
+6. `tools/e2e/smoke.mjs` → Route im Smoke-Test
+
+Die Adressen laufen über den Hash (`#/kalender`). Tab-Kennungen sind **stabil**:
+Sie stehen in Lesezeichen und dürfen nicht umbenannt werden.
+
+---
+
+## 7. Design-Prinzipien
+
+Diese Prinzipien haben den Technologiewechsel überdauert:
+
+1. **Eine Änderung bleibt lokal.** Möglichst nur eine Datei betroffen.
+2. **Daten existieren nur einmal.** Ein `DB`-Objekt, keine zweite Kopie.
+3. **UI enthält keine Geschäftslogik.** Rechnen, Validieren und Speichern
+   gehören in Services — die sind ohne Browser testbar.
+4. **Services kennen kein DOM.**
+5. **Bausteine sind wiederverwendbar.** `shared/ui` ist der Baukasten; Design
+   einmal ändern wirkt überall.
+6. **Lose Kopplung.** Eine Domäne greift nicht direkt in fremde Daten, sondern
+   über deren Service.
+7. **Chunk-Disziplin.** Schwere Dienste nie statisch in Start-, Dashboard- oder
+   Palette-Chunks — stattdessen rohe DB-Zugriffe oder `import()`.
+
+Für die Oberfläche gilt zusätzlich `docs/design/RED_VISUAL_STANDARD.md`.
+
+---
+
+## 8. Prüfen und Bauen
+
+**Immer aus dem richtigen Arbeitsverzeichnis** — sonst kommen Phantom-Fehler:
+
+```bash
+cd app
+npx tsc -b            # Typen
+npx oxlint src        # Lint (0 Fehler ist der Maßstab)
+npm run test:unit     # Vitest
+npm run build         # tsc -b && vite build → ../react
+
+cd ..
+npm run test:e2e              # Smoke über alle Tabs
+node tools/validators/check-structure.mjs
+npm run test:static-files     # robots/sitemap/ai/llms als echte Dateien
+npm run test:bundle-budgets
+npm run test:lazy-boundaries
+```
+
+**Service-Worker bumpen** bei jeder Änderung an ausgelieferten Dateien:
+`app/public/sw.js` → `CACHE_VERSION`. Sonst sehen Nutzer die alte Fassung.
+
+---
+
+## 9. Auslieferung
+
+Cloudflare Pages baut aus `main` mit `npm run build:cloudflare`
+(`tools/build-cloudflare.mjs`). Das Ergebnis liegt in `dist/`:
+
+- `react/` — die App
+- `index.html` — Auffangseite mit Beschreibung, leitet auf `/react/`
+- `_headers` — Sicherheits-Header und Content-Types
+- `_redirects` — `/` → `/react/`, `/demo` → `/react/?demo=1`
+- `robots.txt`, `sitemap.xml`, `ai.txt`, `llms.txt` — **echte Dateien**; fehlen
+  sie, liefert Pages HTML unter diesen Adressen aus, woran Crawler abbrechen
+- `sw.js` — Grabstein-Worker
+
+Ausführliche Beschreibung folgt in einer eigenen Deploy-Doku (Master-Audit Nr. 9;
+Datei noch nicht angelegt).
+
+---
+
+## 10. Entscheidungsprotokoll
+
+```
+2026-06-28  Bereichsbasierte Navigation statt einer langen Funktionsliste.
+            Grund: Übersicht, "fühlt sich an wie mehrere Apps".
+
+2026-06-28  Logik in Services, UI in Pages, Bausteine gemeinsam.
+            Grund: "Eine Änderung = eine Datei", Testbarkeit ohne Browser.
+
+2026-07-xx  Wechsel auf React + TypeScript + Vite.
+            Grund: Der Vanilla-Monolith war bei dieser Modulzahl nicht mehr
+            wartbar; Typsicherheit verhindert eine ganze Fehlerklasse.
+            Damit sind die drei Anti-Ziele aus dem Abschnitt "Historie"
+            bewusst aufgehoben.
+
+2026-07-xx  Classic-/Vanilla-App entfernt (d268e6867). Root-sw.js bleibt als
+            Grabstein, bis Bestandsnutzer den alten Worker abgemeldet haben.
+
+2026-08-01  Auslieferung ausschliesslich über Cloudflare Pages.
+            Grund: Vercel-Deploys schlugen fehl; Pages liefert denselben
+            Commit zuverlässig aus.
+
+2026-08-04  Diese Datei aus dem Code neu erhoben (Master-Audit Nr. 1).
+            Grund: Sie beschrieb noch die Vanilla-Architektur und hätte
+            Agenten zu falschen Entscheidungen verleitet.
 ```
 
 ---
 
-## Die 5 Bereiche (Workspaces)
+## 11. Offene Punkte
 
-Definiert in `workspace.js` → `WORKSPACES`. Jeder hat eigene Farbe + eigene Bottom-Nav.
+Diese sind **nicht** Fehler, sondern bewusste To-dos. Ausführlich mit Vorgehen,
+Tabus und Abnahme beschrieben in `docs/audit/BABAT-RED-MASTER-AUDIT.md`:
 
-| Bereich   | Farbe   | Funktionen |
-|-----------|---------|------------|
-| 🏠 Privat   | Pink   | Kalender, To-Dos, Ziele, Tagebuch, Kontakte |
-| 🎓 Schule   | Blau   | Noten, Hausaufgaben, Stundenplan, Prüfungen |
-| 🏗️ Arbeit  | Orange | Stunden, Statistik |
-| 📚 Lernen   | Lila   | Gewohnheiten, Lernkarten, Bücher, Gesundheit, Rezepte |
-| 💰 Finanzen | Grün   | Übersicht, Einkauf |
-
-Bereichswechsel: Profilbild **oder** Pille oben links → `openWorkspacePicker()`.
+- Ein Speichervorgang schreibt die gesamte Datenbank (Master-Audit Phase 2).
+- Grosse Datenblöcke liegen im Code statt als Asset (Nr. 20, 72).
+- Einzelne Komponenten sind über 2000 Zeilen lang (Nr. 55).
+- Der Web-Vitals-Prüfschritt ist wacklig und wird deshalb mal rot, mal grün
+  (Nr. 98).
 
 ---
 
-## Regeln für neue Änderungen
+## Historie (bis Juli 2026) — gilt nicht mehr
 
-1. **Logik → in einen Service** (`services/xyzService.js`), nicht in die Page.
-   Vorlage: `financeService.js`. Service hat KEIN `document.` / kein DOM.
-2. **Aussehen → in die Page** (`pages/xyz.js` oder Bereichs-Datei). Page rechnet nicht.
-3. **Wiederholt sich UI?** → Baustein in `components/ui.js`.
-4. **Daten** leben nur in `DB` (state/db.js). Keine zweite Kopie anlegen.
-5. **Neues Script** → in `index.html` einbinden **und** in `sw.js` (ASSETS) eintragen
-   **und** `CACHE`-Version in `sw.js` erhöhen (sonst sehen Nutzer die alte Version).
-6. **Keine Funktion doppelt definieren** — beim Laden gewinnt die letzte, die andere
-   wird still überschrieben (versteckte Bugs!). Prüfen mit:
-   `grep -rhoE '^(async )?function [a-zA-Z0-9_]+' js/ | sed 's/function //' | sort | uniq -d`
+> Der folgende Abschnitt beschreibt den **früheren** Aufbau. Er steht hier nur,
+> damit alte Commits und Kommentare verständlich bleiben. **Nichts davon ist
+> noch gültig.**
 
----
+BABAT RED war ursprünglich eine Vanilla-JavaScript-App ohne Build-Schritt:
+`index.html` lud alle Skripte per `<script>`-Tag, der Code lag in `js/` mit den
+Unterordnern `pages/`, `services/` und `components/`; `db.js` hielt den Zustand,
+`workspace.js` die Navigation über fünf Bereiche (Privat, Schule, Arbeit,
+Lernen, Finanzen). Als ausdrückliche Anti-Ziele galten damals: kein Framework,
+kein Build-Tool, kein TypeScript — mit der Begründung, das Projekt solle ohne
+Werkzeugkette lauffähig bleiben.
 
-## Sicheres Verschieben von Code (bewährtes Muster)
-
-1. Block-Grenzen + Abhängigkeiten finden.
-2. Per `sed -n 'X,Yp'` zeilengenau in neue Datei kopieren (kein Whitespace-Risiko).
-3. Block aus Quelle löschen (`sed 'X,Yc\Kommentar'`).
-4. `node --check datei.js` (Syntax) + „jede Funktion nur 1×" prüfen.
-5. Im Browser testen (alle Bereiche rendern, Konsole fehlerfrei).
-6. **Erst dann** committen. Nach JEDEM Schritt muss die App laufen.
+Diese Entscheidungen wurden mit dem Wechsel auf React/TypeScript/Vite bewusst
+revidiert (siehe Entscheidungsprotokoll). Die Vanilla-Dateien wurden in
+`d268e6867` entfernt.
 
 ---
 
-## Bewusst NICHT geplant (Anti-Ziele)
-
-Damit niemand (auch nicht das zukünftige Ich) in Versuchung gerät, alles umzubauen:
-
-- **Kein React / Vue / Framework.** BABAT RED ist bewusst Vanilla-JS. Läuft überall,
-  kein Lernaufwand für Fremde, kein Versions-Ballast.
-- **Kein Build-Tool / Bundler.** Dateien werden direkt per `<script>` geladen.
-  Einfaches Deploy (Dateien hochladen), einfaches Debuggen.
-- **Kein TypeScript** (vorerst). Würde einen Build-Schritt erzwingen.
-- **Single-File-PWA-Nähe beibehalten.** Eine überschaubare Zahl klar getrennter
-  Dateien — kein npm-Abhängigkeits-Dschungel.
-
-> Wenn das Projekt sehr viel größer wird, *kann* man diese Punkte neu bewerten.
-> Aber es ist eine **bewusste** Entscheidung, kein Versäumnis.
-
----
-
-## Entscheidungsprotokoll (kurz halten!)
-
-Wichtige Architektur-Entscheidungen — damit „warum habe ich das so gebaut?" beantwortbar bleibt.
-
-```
-2026-06-28  Bereichsbasierte Navigation (5 Workspaces) statt einer langen Funktionsliste.
-            Grund: Übersicht, "fühlt sich an wie 5 Apps".
-
-2026-06-28  Code aus Monolith in pages/ + components/ + services/ aufgeteilt.
-            Grund: "Eine Änderung = eine Datei", Wartbarkeit.
-
-2026-06-28  finanzen.js nutzt FinanceService statt direkter Rechnung im Render.
-            Grund: Lose Kopplung, Logik ohne DOM testbar.
-
-2026-06-28  pro.js bewusst NICHT aufgeteilt.
-            Grund: Schon sauber gekapselt (IIFE + window-Exports). Umbau = Risiko ohne Nutzen.
-
-2026-06-28  PILOT Feature-Ordner: js/finanzen/ buendelt finanzen.js + financeService.js.
-            Grund: "Eine Aenderung = ein Ordner". Wenn bewaehrt -> weitere Bereiche
-            (schule/, gesundheit/ ...) gleich strukturieren. services/-Layer wird dann
-            durch Feature-Ordner ersetzt. Nur EIN Pilot zuerst, kein Massen-Umbau.
-```
-
----
-
-## Bewusst offene Punkte (kein Bug, sondern To-do)
-
-- **`db.js` → `state/db.js`** verschieben (Ordner existiert schon, leer).
-- **`misc.js`** weiter verkleinern: Kalorien/Medikamente → `gesundheit.js`,
-  Schulden → `finanzen.js`, Semester/Lernzeit → `schule.js`.
-- **`showBiometricLoginBtn`** existiert doppelt (misc.js nutzt `biometricId`,
-  pro.js nutzt `biometricEnabled`) — doppeltes *Feature*, braucht bewusste Zusammenführung.
-- Weitere Services nach Bedarf: `healthService.js`, `schoolService.js`, `workService.js`.
-
----
-
-*Stand: Architektur-**Grundlage** geschaffen (Schritte 1–7, Browser-getestet nach jedem Schritt).
-Architektur ist nicht „fertig" — sie entwickelt sich mit dem Projekt weiter. Diese Datei
-mitpflegen: bei wichtigen Entscheidungen einen Eintrag ins Protokoll, bei erledigten
-To-dos den offenen Punkt streichen.*
-
-**Empfohlene Reihenfolge beim Weiterarbeiten:**
-1. 🏗️ Architektur sauber halten  2. 🐞 Bugs beheben  3. 🎨 UI verbessern
-4. ⚡ Geschwindigkeit  5. ✨ Erst danach neue Funktionen.
+*Diese Datei mitpflegen: bei wichtigen Entscheidungen einen Eintrag ins
+Protokoll, bei erledigten Punkten den offenen Punkt streichen. Bei Widersprüchen
+zwischen Dokumentation und Code gilt der Code.*

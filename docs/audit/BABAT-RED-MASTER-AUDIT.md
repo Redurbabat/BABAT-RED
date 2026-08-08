@@ -64,7 +64,7 @@ Dokumentation. Es wird **nichts** an der App geändert.
 
 ---
 
-### 1. Architekturdokumentation auf den realen Stand bringen · `OFFEN`
+### 1. Architekturdokumentation auf den realen Stand bringen · `FERTIG` (2026-08-04)
 
 **WARUM** — `docs/architecture/ARCHITECTURE.md` beschreibt eine Architektur, die
 es nicht mehr gibt. Ein Agent, der sie liest, wird React/TypeScript/Vite für

@@ -1,5 +1,44 @@
 # Dauerlauf — Stand
 
+Zuletzt: 2026-08-04 ~00:50 UTC | Branch: `team-codec-ultra` (enthält main `d45ecd930`)
+| sw: `app/public/sw.js` **v97** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+
+## Fertig in diesem Lauf
+- **Master-Audit Nr. 1 — Architekturdoku neu erhoben.** `ARCHITECTURE.md` beschrieb
+  noch die Vanilla-Architektur („Kein React / Kein Build-Tool / Kein TypeScript“,
+  Z. 140–144) und hätte Agenten zu falschen Entscheidungen verleitet. Jetzt aus dem
+  Code erhoben: Technologie mit Versionen, reale Verzeichnisstruktur, 11 Domänen,
+  Datenfluss (`useDB` → `dbStore` → localStorage, In-Place-Mutation, Mehr-Tab-Schutz),
+  6-Punkt-Verdrahtung, Prüfbefehle, Auslieferung. Alte Aussagen stehen nur noch im
+  klar markierten Abschnitt „Historie“.
+  Abnahme belegt: keine widersprüchliche Aussage mehr vor der Historie, alle
+  16 genannten Pfade existieren. Kadenz grün (tsc 0, oxlint 0, vitest **2938/2938**,
+  Build, E2E, Struktur, statische Dateien).
+
+## Als Nächstes
+Master-Audit Nr. 2 — CLAUDE.md §2 („Zwei Apps im selben Repo“) korrigieren; die
+Vanilla-App gibt es seit `d268e6867` nicht mehr, Root-`sw.js` ist nur ein Grabstein.
+Danach Nr. 3 (veraltete Befunde in §7) und Nr. 13 (wirkungsloser CI-Job).
+
+## Wo ich genau stand
+Aufgabe 1 abgeschlossen, im Audit als FERTIG markiert. Arbeitsbaum sauber.
+
+## Blockiert / für Redur
+- Alles liegt auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- Der Web-Vitals-Prüfschritt ist wacklig (gemessen: 8/7/2 Fehlschläge auf identischem
+  Stand). Behebung ist Master-Audit Nr. 98.
+
+## Gelernt (Fallen für die nächste Session)
+- `main` bewegt sich mehrmals täglich (Dependabot, parallele Sessions). Vor JEDER
+  Welle `git fetch origin main` + mergen, sonst ist der Push kein Fast-Forward.
+- Nach einem Merge mit Lockfile-Änderung `npm install` — aber die dabei entstehende
+  Lockfile-Änderung NICHT committen, wenn nur `libc`-Felder betroffen sind
+  (npm-Versionsrauschen, entfernt Plattform-Metadaten).
+- Das Arbeitsverzeichnis der Bash-Sitzung bleibt zwischen Aufrufen bestehen — `cd app`
+  zweimal hintereinander schlägt fehl.
+
+---
+
 **2026-08-02 ~00:40 UTC — Design-Welle C1–C4 auf `team-codec-ultra` (NICHT auf main):**
 Auftrag „weiter an die webseite design". Grundlage: Screenshot-Audit über 11 Bereiche
 (Desktop 1440 + Handy 390). Vier echte Defekte gefunden und behoben:
