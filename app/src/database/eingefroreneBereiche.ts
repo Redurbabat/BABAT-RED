@@ -33,6 +33,7 @@ export const EINGEFRORENE_BEREICHE: readonly EingefrorenerBereich[] = [
   { name: "gymLogs", pfad: ["redOs", "gym", "logs"] },
   { name: "kalender", pfad: ["kalender"] },
   { name: "finanzEintraege", pfad: ["finanzen", "eintraege"] },
+  { name: "notizen", pfad: ["redOs", "notizen"] },
 ];
 
 /* ---- Abgleich mit dem Zielspeicher -------------------------------------
@@ -152,6 +153,29 @@ export function taueAuf(): void {
 
 export function eingefrorenerWert(name: string): unknown {
   return eingefroren.get(name);
+}
+
+/**
+ * Nimmt die Datensätze aus dem Zielspeicher und **behält, was nur im
+ * Arbeitsspeicher steht**.
+ *
+ * Es gibt ein schmales Zeitfenster zwischen „Marker gesetzt" und „Zielspeicher
+ * angemeldet": Schreibt die App in diesem Moment (die Wissen-Ansicht sät zum
+ * Beispiel beim Öffnen zwei Vorlagen), landet der Datensatz nur im
+ * Arbeitsspeicher — der Abgleich läuft ja noch nicht. Würde das Spiegeln die
+ * Liste dann stumpf ersetzen, wäre dieser Datensatz weg.
+ *
+ * Deshalb ersetzt das Spiegeln nie blind: Was das Ziel nicht kennt, bleibt
+ * erhalten und wird beim ersten Abgleich nachgeschrieben.
+ */
+export function mitNachzueglern<T extends Satz>(
+  ausZiel: readonly T[],
+  imSpeicher: readonly T[] | undefined,
+): T[] {
+  if (!Array.isArray(imSpeicher) || !imSpeicher.length) return [...ausZiel];
+  const bekannt = new Set(ausZiel.map((s) => s.id));
+  const nachzuegler = imSpeicher.filter((s) => s && typeof s.id === "string" && !bekannt.has(s.id));
+  return nachzuegler.length ? [...ausZiel, ...nachzuegler] : [...ausZiel];
 }
 
 /**

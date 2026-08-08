@@ -4,6 +4,7 @@ import {
   eingefrorenerWert,
   friereEin,
   loescheMarkerFuerEingefrorene,
+  mitNachzueglern,
   meldeBereichsPersistenz,
   ordneWieOriginal,
   synchronisiereBereiche,
@@ -233,5 +234,32 @@ describe("loescheMarkerFuerEingefrorene (Master-Audit Nr. 39)", () => {
 
   it("verschluckt sich nicht an kaputtem JSON", () => {
     expect(loescheMarkerFuerEingefrorene("{kein json")).toBe("{kein json");
+  });
+});
+
+describe("mitNachzueglern (Master-Audit Nr. 36)", () => {
+  /* Zwischen „Marker gesetzt" und „Zielspeicher angemeldet" liegt ein schmales
+   * Zeitfenster. Die Wissen-Ansicht schreibt dort tatsächlich — sie legt beim
+   * Öffnen zwei Vorlagen und die Tagesnotiz an. Ohne diese Funktion würde das
+   * Spiegeln genau diese Datensätze wegwerfen. */
+  it("behält, was nur im Arbeitsspeicher steht", () => {
+    const ziel = [log("a"), log("b")];
+    const speicher = [log("a"), log("b"), log("frisch")];
+    expect(mitNachzueglern(ziel, speicher).map((s) => s.id)).toEqual(["a", "b", "frisch"]);
+  });
+
+  it("verdoppelt nichts, was das Ziel schon kennt", () => {
+    const ziel = [log("a"), log("b")];
+    expect(mitNachzueglern(ziel, [log("a"), log("b")]).map((s) => s.id)).toEqual(["a", "b"]);
+  });
+
+  it("kommt mit fehlendem oder leerem Arbeitsspeicher-Stand zurecht", () => {
+    expect(mitNachzueglern([log("a")], undefined).map((s) => s.id)).toEqual(["a"]);
+    expect(mitNachzueglern([log("a")], []).map((s) => s.id)).toEqual(["a"]);
+  });
+
+  it("überspringt Einträge ohne Id, statt sie mitzunehmen", () => {
+    const speicher = [{ kaputt: true }, log("frisch")] as unknown as { id: string }[];
+    expect(mitNachzueglern([log("a")], speicher).map((s) => s.id)).toEqual(["a", "frisch"]);
   });
 });

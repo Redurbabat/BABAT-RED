@@ -1,6 +1,6 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { meldeBereichsPersistenz, ordneWieOriginal } from "../../../../database/eingefroreneBereiche";
+import { meldeBereichsPersistenz, mitNachzueglern, ordneWieOriginal, synchronisiereBereiche } from "../../../../database/eingefroreneBereiche";
 import type { FinanzEintrag } from "../../../../database/schema";
 import {
   FINANZ_BEREICH, buchungLoeschen, buchungSchreiben, buchungenLesen, finanzMigration,
@@ -45,7 +45,13 @@ export async function starteFinanzSpeicher(): Promise<void> {
     }
     // Reihenfolge der alten Liste erhalten — IndexedDB liefert nach Schlüssel
     // sortiert, nicht in Einfügereihenfolge (Nr. 33).
-    const buchungen = ordneWieOriginal(FINANZ_BEREICH, await buchungenLesen());
+    const ausZiel = await buchungenLesen();
+    const buchungen = ordneWieOriginal(
+      FINANZ_BEREICH,
+      // Nichts verlieren, was im Zeitfenster vor der Anmeldung
+      // geschrieben wurde (z. B. beim Öffnen gesäte Vorlagen).
+      mitNachzueglern(ausZiel, dbStore.getSnapshot().finanzen?.eintraege),
+    );
     dbStore.aktualisiereOhneSpeichern((db) => {
       if (db.finanzen) db.finanzen.eintraege = buchungen;
     });
@@ -54,7 +60,11 @@ export async function starteFinanzSpeicher(): Promise<void> {
     meldeBereichsPersistenz(FINANZ_BEREICH, {
       schreiben: (satz) => buchungSchreiben(satz as FinanzEintrag),
       loeschen: buchungLoeschen,
-    }, buchungen);
+      // Angemeldet wird der Stand des ZIELS, nicht die gespiegelte Liste:
+      // Sonst gälten die Nachzügler als bereits geschrieben und würden nie
+      // dort ankommen. Der Abgleich schreibt sie gleich nach.
+    }, ausZiel);
+    synchronisiereBereiche(dbStore.getSnapshot());
     melde(null);
   } catch (e) {
     console.error("Buchungen konnten nicht geladen werden", e);

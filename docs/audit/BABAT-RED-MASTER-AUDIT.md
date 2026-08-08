@@ -1249,7 +1249,7 @@ Serientermin, dessen Start vor dem geladenen Fenster liegt.
 
 ---
 
-### 34. Fünfter Bereich: Lernkarten-Verlauf · `OFFEN`
+### 34. Fünfter Bereich: Lernkarten-Verlauf · `BLOCKIERT — Nutzer-Sperre`
 
 **WARUM** — Der Wiederholungsverlauf wächst mit jeder Lerneinheit und wird bei
 jeder Antwort geschrieben.
@@ -1304,7 +1304,7 @@ Tagebuch-Inhalt enthalten ist — vor **und** nach der Migration.
 
 ---
 
-### 36. Verbleibende Sammlungen migrieren · `OFFEN`
+### 36. Verbleibende Sammlungen migrieren · `TEILWEISE — Notizen fertig` (2026-08-04)
 
 **WARUM** — Nach den fünf erprobten Bereichen folgt der Rest nach demselben,
 bewährten Verfahren.
@@ -1325,6 +1325,35 @@ bewährten Verfahren.
 **TESTS** — Je Bereich: Anzahl, Ids, fachliche Kennzahl unverändert.
 
 **FERTIG WENN** — Klassifizierungsliste vollständig abgearbeitet.
+
+> **Stufe 6 der Klassifizierung erledigt 2026-08-04: `redOs.notizen`.**
+> Der bislang grösste Fall — **176 Lesestellen in 39 Dateien** (Graph,
+> Rückverweise, Suche, Denkpartner, Vault-Export, Dashboard-Widgets). Wieder der
+> eingefrorene Bereich; Speicher `babatred-notizen` mit Index auf `geaendert`.
+> `redOs.notizVersionen` liegt in einem **eigenen** localStorage-Schlüssel und
+> ist nicht betroffen (eigenes Thema: Nr. 44).
+>
+> **Der eigentliche Fund dieser Welle war ein Zeitfenster.** Der Beleg meldete
+> mehr Notizen im Ziel als eingespielt. Nachgesehen statt geraten: Die
+> Wissen-Ansicht legt beim Öffnen selbst an — zwei Vorlagen und die Tagesnotiz.
+> Korrektes Verhalten, aber es deckte auf, dass die App bereits schreibt, während
+> der Marker steht und der Zielspeicher **noch nicht angemeldet** ist. In diesem
+> Moment hätte das Spiegeln den frischen Datensatz **weggeworfen**. Behoben mit
+> `mitNachzueglern()`: Was das Ziel nicht kennt, bleibt erhalten und wird beim
+> ersten Abgleich nachgeschrieben. Ausserdem wird jetzt der **Ziel**-Stand
+> angemeldet (nicht die gespiegelte Liste) — sonst gälten die Nachzügler als
+> bereits geschrieben und kämen nie an. Gilt für **alle vier** migrierten Bereiche.
+>
+> **Belegt** (`tools/perf/notizen-migration-beleg.mjs`, **9/9 grün**): 120
+> Notizen mit Wikilinks und Tags · alle 120 im Ziel · Original unberührt · die
+> angezeigten Titel **inklusive Reihenfolge** identisch · gleich viele
+> Tag-Verknüpfungen sichtbar · zusätzlich im Ziel **genau** die von der App
+> selbst angelegten Notizen (zwei Vorlagen + einmal die Tagesnotiz). Geprüft wird
+> bewusst nicht eine Gesamtzahl, sondern **was** zusätzlich entsteht.
+>
+> **Noch offen in dieser Aufgabe:** `baustelle` + `autoTracking` (Stufe 7).
+> Stufe 5 (`flashcards` + `redOs.lexis.*`) ist über Nr. 34 **blockiert**,
+> Stufe 8 (`tagebuch`) ist Nr. 35.
 
 ---
 

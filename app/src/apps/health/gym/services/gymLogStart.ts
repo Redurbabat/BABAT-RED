@@ -1,6 +1,6 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { meldeBereichsPersistenz, ordneWieOriginal } from "../../../../database/eingefroreneBereiche";
+import { meldeBereichsPersistenz, mitNachzueglern, ordneWieOriginal, synchronisiereBereiche } from "../../../../database/eingefroreneBereiche";
 import type { GymLog } from "../../../../database/schema";
 import {
   GYM_LOG_BEREICH, gymLogLoeschen, gymLogMigration, gymLogSchreiben, gymLogsLesen,
@@ -55,7 +55,13 @@ export async function starteGymLogSpeicher(): Promise<void> {
     }
     // Reihenfolge der alten Liste erhalten — IndexedDB liefert nach Schlüssel
     // sortiert, nicht in Einfügereihenfolge (Nr. 33).
-    const logs = ordneWieOriginal(GYM_LOG_BEREICH, await gymLogsLesen());
+    const ausZiel = await gymLogsLesen();
+    const logs = ordneWieOriginal(
+      GYM_LOG_BEREICH,
+      // Nichts verlieren, was im Zeitfenster vor der Anmeldung
+      // geschrieben wurde (z. B. beim Öffnen gesäte Vorlagen).
+      mitNachzueglern(ausZiel, dbStore.getSnapshot().redOs?.gym?.logs),
+    );
     // Spiegeln statt Umbauen: Alle 22 Lesestellen bleiben unverändert.
     dbStore.aktualisiereOhneSpeichern((db) => {
       if (!db.redOs) return;
@@ -67,7 +73,11 @@ export async function starteGymLogSpeicher(): Promise<void> {
     meldeBereichsPersistenz(GYM_LOG_BEREICH, {
       schreiben: (satz) => gymLogSchreiben(satz as GymLog),
       loeschen: gymLogLoeschen,
-    }, logs);
+      // Angemeldet wird der Stand des ZIELS, nicht die gespiegelte Liste:
+      // Sonst gälten die Nachzügler als bereits geschrieben und würden nie
+      // dort ankommen. Der Abgleich schreibt sie gleich nach.
+    }, ausZiel);
+    synchronisiereBereiche(dbStore.getSnapshot());
     melde(null);
   } catch (e) {
     console.error("Gym-Logs konnten nicht geladen werden", e);

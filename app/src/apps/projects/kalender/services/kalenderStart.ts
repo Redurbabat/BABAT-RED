@@ -1,6 +1,6 @@
 import { dbStore } from "../../../../database/store";
 import { istKopiert, migriereBereich } from "../../../../database/migrationRunner";
-import { meldeBereichsPersistenz, ordneWieOriginal } from "../../../../database/eingefroreneBereiche";
+import { meldeBereichsPersistenz, mitNachzueglern, ordneWieOriginal, synchronisiereBereiche } from "../../../../database/eingefroreneBereiche";
 import type { KalenderEvent } from "../../../../database/schema";
 import {
   KALENDER_BEREICH, kalenderMigration, terminLoeschen, terminSchreiben, termineLesen,
@@ -48,14 +48,24 @@ export async function starteKalenderSpeicher(): Promise<void> {
     }
     // Reihenfolge der alten Liste erhalten — IndexedDB liefert nach Schlüssel
     // sortiert, nicht in Einfügereihenfolge (Nr. 33).
-    const events = ordneWieOriginal(KALENDER_BEREICH, await termineLesen());
+    const ausZiel = await termineLesen();
+    const events = ordneWieOriginal(
+      KALENDER_BEREICH,
+      // Nichts verlieren, was im Zeitfenster vor der Anmeldung
+      // geschrieben wurde (z. B. beim Öffnen gesäte Vorlagen).
+      mitNachzueglern(ausZiel, dbStore.getSnapshot().kalender),
+    );
     dbStore.aktualisiereOhneSpeichern((db) => { db.kalender = events; });
     // ERST spiegeln, DANN anmelden — sonst wäre der erste Abgleich ein
     // Löschbefehl für alles, was noch nicht im Arbeitsspeicher steht.
     meldeBereichsPersistenz(KALENDER_BEREICH, {
       schreiben: (satz) => terminSchreiben(satz as KalenderEvent),
       loeschen: terminLoeschen,
-    }, events);
+      // Angemeldet wird der Stand des ZIELS, nicht die gespiegelte Liste:
+      // Sonst gälten die Nachzügler als bereits geschrieben und würden nie
+      // dort ankommen. Der Abgleich schreibt sie gleich nach.
+    }, ausZiel);
+    synchronisiereBereiche(dbStore.getSnapshot());
     melde(null);
   } catch (e) {
     console.error("Termine konnten nicht geladen werden", e);
