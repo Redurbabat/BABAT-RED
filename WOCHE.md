@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~20:50 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 14 Commits)
-| sw: `app/public/sw.js` **v103** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~21:50 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 15 Commits)
+| sw: `app/public/sw.js` **v104** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 36 (teilw.), 39 (22 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 36, 39 (23 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,14 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 36 Stufe 7 — Arbeitstage + Fahrten migriert; Phase 2 durch** (`00d5d08b9`).
+  Getrennte Objektspeicher, getrennte Marker — ein Abbruch reisst den anderen nicht mit.
+  Weil die Klassifizierung hier „rechtlich relevante Zeiten" sagt, prüft der Beleg
+  **Summen statt Anzahlen**: **791,75 Stunden und CHF 4 413**, im Ziel identisch zum
+  Original — und zwar **zweimal gerechnet** statt als Sollwert hingeschrieben. Beleg
+  **12/12 grün**. SW **v104**.
+  Zwei eigene Messgerät-Fehler, beide von den Wächter-Prüfungen gefangen: falsche Route
+  (`#/alltag/auto`) und erfundene Feldnamen in den Testdaten.
 - **Nr. 36 Stufe 6 — Notizen migriert** (`dc01bc828`). Grösster Fall bisher: **176
   Lesestellen in 39 Dateien**. Speicher `babatred-notizen`, Index auf `geaendert`.
   **Der Fund war ein Zeitfenster:** Der Beleg meldete mehr Notizen im Ziel als
@@ -97,15 +105,18 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 36 Stufe 7** — `baustelle` + `autoTracking`. Laut Klassifizierung „rechtlich
-relevante Zeiten, besondere Sorgfalt beim Vergleich" → der Beleg muss die **summierten
-Stunden** vergleichen, nicht nur Anzahlen. Danach bleibt in Phase 2 nur noch Nr. 35
-(Tagebuch, bewusst zuletzt) und das gesperrte Nr. 34.
+**Nr. 35 (Tagebuch)** ist der letzte offene Bereich der Klassifizierung — bewusst
+zuletzt, weil der KI- und Export-Ausschluss mitwandern muss. Vor der Migration ist zu
+prüfen, **wo** der Ausschluss durchgesetzt wird; der Wächter-Test (Export enthält keinen
+Tagebuch-Inhalt) muss **vor und nach** grün sein. Alternativ Nr. 37/38 (Speicherzugriff
+kapseln, gezieltes Speichern) — die zahlen jetzt auf eine fertige Grundlage ein.
 
 ## Wo ich genau stand
-Zweiundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Fünf Bereiche migriert (Dokumente, Gym, Kalender, Finanzen, Notizen), kein
-Original angefasst, Sicherung und Wiederherstellung vollständig.
+Dreiundzwanzig Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. **Sieben Bereiche migriert** (Dokumente, Gym-Logs, Kalender, Finanzbuchungen,
+Notizen, Baustelle, Auto-Tracking), kein einziges Original angefasst, Sicherung und
+Wiederherstellung vollständig. Offen nur noch die gesperrte Stufe 5 (LEXIS) und
+Stufe 8 (Tagebuch).
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
@@ -115,7 +126,7 @@ Original angefasst, Sicherung und Wiederherstellung vollständig.
 - **Nr. 34 (Lernkarten/LEXIS) `BLOCKIERT`** — deine Sperre vom 31.07. sagt „Learning/
   Sprachen nicht anfassen". Gilt das auch für einen reinen **Speicherortwechsel** ohne
   Inhaltsänderung? Solange unklar: nicht angefasst.
-- 14 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 15 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -123,6 +134,11 @@ Original angefasst, Sicherung und Wiederherstellung vollständig.
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Jede Vergleichsprüfung braucht einen Wächter daneben.** „Vorher gleich nachher" ist
+  wertlos, wenn beide Seiten leer sind. Zweimal in einer Welle hat genau der Wächter
+  („überhaupt etwas sichtbar?") einen kaputten Messaufbau entlarvt.
+- **Sollwerte nicht hinschreiben, sondern zweimal rechnen.** Eine selbst eingetragene
+  Zahl prüft nur das eigene Kopfrechnen; Ziel gegen Original geprüft prüft die Migration.
 - **Wenn eine Zahl nicht stimmt, erst nachsehen — dann anpassen.** Der Notizen-Beleg
   zeigte 123 statt 120. Die Zahl einfach hochzusetzen hätte einen echten Fehler
   zugedeckt; das Nachsehen (welche Notizen sind es?) legte das Zeitfenster offen.

@@ -1275,7 +1275,7 @@ jeder Antwort geschrieben.
 
 ---
 
-### 35. Sechster Bereich: Tagebuch · `OFFEN`
+### 35. Sechster Bereich: Tagebuch · `SCHRITT 1 FERTIG — Wächter steht` (2026-08-04)
 
 **WARUM** — Wächst, ist aber besonders schutzbedürftig — hier gelten
 Datenschutz-Grenzen ohne Ausnahme.
@@ -1302,9 +1302,36 @@ Tagebuch-Inhalt enthalten ist — vor **und** nach der Migration.
 
 **FERTIG WENN** — Wächter-Test grün, Inhalte vollständig.
 
+> **Schritt 1 erledigt 2026-08-04 — die Prüfung, WO der Ausschluss greift.**
+> Das Ergebnis ist beruhigender als erwartet, und zwar aus einem strukturellen
+> Grund:
+>
+> 1. **`darfAnKi()`** (`ConsentService.ts:53`) gibt für `tagebuch`, `tresor` und
+>    `intima` **als allererstes** `false` zurück — noch bevor irgendein Schalter
+>    gelesen wird. Kein Consent-Wert kann das aufheben.
+> 2. **`baueDatenpaket()`** ist eine **Positivliste**: Es zählt auf, *was*
+>    exportiert wird. Das Tagebuch steht dort schlicht nicht. Das ist deutlich
+>    stärker als ein Ausschlussfilter — ein Filter kann man vergessen zu pflegen,
+>    eine Aufzählung nicht.
+>
+> **Beides hängt nicht am Speicherort.** Ein Umzug des Tagebuchs nach IndexedDB
+> kann den Schutz daher nicht aufweichen. Damit das nicht Behauptung bleibt,
+> steht der Wächter-Test jetzt als Code:
+> `DatenpaketExport.test.ts` (**7 Tests**) — ein Tagebuch- und ein
+> Tresor-Geheimnis tauchen in **keiner** exportierten Datei auf, auch nicht mit
+> allen Opt-ins; keine Datei trägt „tagebuch"/„passwo" im Namen; `darfAnKi`
+> verweigert selbst dann, wenn man erfundene Schalter setzt. Plus ein **Wächter
+> zum Wächter**: Das Datenpaket muss überhaupt Dateien enthalten — sonst enthielte
+> es trivialerweise kein Geheimnis.
+>
+> **Der Test läuft ab jetzt bei jeder Änderung mit.** Die eigentliche Migration
+> (Schritte 2–3) bleibt offen; sie ist der letzte Schritt der Klassifizierung und
+> soll erst laufen, wenn das Verfahren an den sieben harmlosen Bereichen getragen
+> hat — was es inzwischen hat.
+
 ---
 
-### 36. Verbleibende Sammlungen migrieren · `TEILWEISE — Notizen fertig` (2026-08-04)
+### 36. Verbleibende Sammlungen migrieren · `FERTIG — bis auf gesperrte Stufen` (2026-08-04)
 
 **WARUM** — Nach den fünf erprobten Bereichen folgt der Rest nach demselben,
 bewährten Verfahren.
@@ -1351,7 +1378,36 @@ bewährten Verfahren.
 > selbst angelegten Notizen (zwei Vorlagen + einmal die Tagesnotiz). Geprüft wird
 > bewusst nicht eine Gesamtzahl, sondern **was** zusätzlich entsteht.
 >
-> **Noch offen in dieser Aufgabe:** `baustelle` + `autoTracking` (Stufe 7).
+> **Stufe 7 erledigt 2026-08-04: `baustelle` + `autoTracking`.** Beide in einer
+> IndexedDB `babatred-arbeitszeit`, aber in **getrennten** Objektspeichern mit
+> **getrennten** Markern — bricht der eine ab, bleibt der andere unberührt
+> (`Promise.allSettled` im Start-Schritt). Je Speicher ein Index auf `datum`.
+>
+> Die Klassifizierung nennt diese Stufe „rechtlich relevante Zeiten, besondere
+> Sorgfalt beim Vergleich". Der Beleg
+> (`tools/perf/arbeitszeit-migration-beleg.mjs`, **12/12 grün**) prüft deshalb
+> nicht Anzahlen, sondern **Summen**: 90 Arbeitstage mit krummen Zeiten und
+> Pausen, 60 Fahrzeug-Einträge. **791,75 Stunden und CHF 4 413 — im Zielspeicher
+> identisch zum Original.** Die Sollwerte sind bewusst **nicht** eingetragen,
+> sondern zweimal gerechnet (Ziel und Original); eine selbst hingeschriebene Zahl
+> prüft nur das eigene Kopfrechnen. Zusätzlich sind je 60 angezeigte Zahlen aus
+> beiden Ansichten Zeichen für Zeichen gleich.
+>
+> **Zwei eigene Fehler im Messgerät gehören dazu** — beide von den
+> Wächter-Prüfungen gefangen, nicht vom Zufall:
+> 1. Die Fahrten-Ansicht lag unter `#/alltag/auto`, nicht `#/auto`. Die Prüfung
+>    „Zahlen identisch" wäre als **leer gegen leer** durchgegangen; gefangen hat
+>    es die Prüfung „überhaupt Zahlen sichtbar".
+> 2. Meine Testdaten erfanden die Felder `{km, zweck, von, nach}` — der echte
+>    `AutoEintrag` hat `{typ, datum, kmStand, kosten, liter, notiz}`.
+>
+> **Nebenbefund (nicht Teil dieser Aufgabe):** `AutoView` stürzt bei einem
+> Eintrag ohne `typ` ab (`e.typ.charAt(0)`, `AutoView.tsx:120`). Der
+> Bereichs-Fehlerfang fängt es sauber ab, die App läuft weiter. Aus der App
+> heraus kann so ein Eintrag nicht entstehen — aus einem fremden Import schon.
+> Gehört zu Nr. 46 (Selbstheilung überprüfbar machen).
+
+> **Noch offen in dieser Aufgabe:** nichts mehr ausser den gesperrten Stufen.
 > Stufe 5 (`flashcards` + `redOs.lexis.*`) ist über Nr. 34 **blockiert**,
 > Stufe 8 (`tagebuch`) ist Nr. 35.
 
