@@ -899,7 +899,7 @@ Abbruch; doppelter Lauf → keine Duplikate; Abbruch mitten im Kopieren.
 
 ---
 
-### 29. Speicherplatz-Grenzen behandeln · `OFFEN`
+### 29. Speicherplatz-Grenzen behandeln · `FERTIG (Teil 1: sichtbare Warnung)` (2026-08-04)
 
 **WARUM** — `localStorage` ist auf ~5 MB begrenzt; IndexedDB hat Kontingente, die
 der Browser jederzeit entziehen kann. Ohne Behandlung erscheint ein

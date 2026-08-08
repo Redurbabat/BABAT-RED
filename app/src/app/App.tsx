@@ -4,6 +4,7 @@ import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { OfflineBanner } from "../components/OfflineBanner";
 import { DemoBanner } from "../components/DemoBanner";
+import { SpeicherWarnung } from "../components/SpeicherWarnung";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { emit } from "../core/kernel";
@@ -207,6 +208,7 @@ function App() {
       <Toast message={message} />
       <OfflineBanner />
       <DemoBanner />
+      <SpeicherWarnung />
       <AdaptiveExperience />
       <UiAccessibilityGuardrails />
       <PwaInstallHint />

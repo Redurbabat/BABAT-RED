@@ -57,6 +57,7 @@ function schreibePayload(
     alterZeitstempel = localStorage.getItem(LAST_LOCAL_WRITE_KEY);
     localStorage.setItem(LAST_LOCAL_WRITE_KEY, String(Date.now()));
     localStorage.setItem(schluessel, payload);
+    speicherFehlerAufheben();
     return true;
   } catch (e) {
     try {
@@ -64,8 +65,49 @@ function schreibePayload(
       else localStorage.setItem(LAST_LOCAL_WRITE_KEY, alterZeitstempel);
     } catch { /* Metadaten-Rollback bleibt best effort. */ }
     console.error("Speicher voll:", e);
+    meldeSpeicherFehler(e);
     return false;
   }
+}
+
+/* ============================================================
+ * Speicherfehler sichtbar machen (Master-Audit Nr. 29).
+ * Gemessen (Nr. 23): Ab ~5 MB lehnt localStorage den Schreibvorgang ab. Bisher
+ * landete das nur auf der Konsole — für den Nutzer sah es aus, als wäre alles
+ * gespeichert, während die Änderung nur im Arbeitsspeicher stand. Das ist der
+ * gefährlichste Zustand überhaupt: stiller Datenverlust.
+ * Der Zustand bleibt bestehen, bis ein Speichervorgang wieder gelingt.
+ * ============================================================ */
+export interface SpeicherFehler {
+  zeit: number;
+  meldung: string;
+}
+
+let speicherFehler: SpeicherFehler | null = null;
+const speicherHoerer = new Set<() => void>();
+
+function meldeSpeicherFehler(e: unknown): void {
+  speicherFehler = {
+    zeit: Date.now(),
+    meldung: e instanceof Error ? e.message : String(e),
+  };
+  speicherHoerer.forEach((h) => h());
+}
+
+/** Nach einem gelungenen Schreibvorgang: Warnung wieder zurücknehmen. */
+function speicherFehlerAufheben(): void {
+  if (!speicherFehler) return;
+  speicherFehler = null;
+  speicherHoerer.forEach((h) => h());
+}
+
+export function leseSpeicherFehler(): SpeicherFehler | null {
+  return speicherFehler;
+}
+
+export function beobachteSpeicherFehler(hoerer: () => void): () => void {
+  speicherHoerer.add(hoerer);
+  return () => speicherHoerer.delete(hoerer);
 }
 
 /**
