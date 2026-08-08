@@ -1,61 +1,57 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~01:20 UTC | Branch: `team-codec-ultra` (enthält main `d45ecd930`)
+Zuletzt: 2026-08-04 ~02:10 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 3 Commits)
 | sw: `app/public/sw.js` **v97** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig in diesem Lauf — Master-Audit Nr. 1, 2, 3, 4, 5, 13 (6 Aufgaben, 5 Commits)
+## Fertig in diesem Lauf — Master-Audit Nr. 1–7, 13, 25 (9 Aufgaben)
 
-- **Nr. 1 — Architekturdoku neu erhoben** (`a5af7c80a`). `ARCHITECTURE.md` beschrieb
-  noch die Vanilla-Architektur („Kein React / Kein Build-Tool / Kein TypeScript“,
-  Z. 140–144). Jetzt aus dem Code erhoben: Technologie mit Versionen, reale Struktur,
-  11 Domänen, Datenfluss, 6-Punkt-Verdrahtung, Prüfbefehle, Auslieferung. Altes steht
-  im markierten Abschnitt „Historie“. Abnahme: kein Widerspruch mehr ausserhalb der
-  Historie, alle 16 genannten Pfade existieren.
-- **Nr. 2 — CLAUDE.md §2 auf eine App korrigiert** (`40d9ef9b9`). Drei Fehler:
-  die Vanilla-App ist seit `d268e6867` entfernt; „Build committet nach `react/`“ war
-  falsch (der Ordner ist gitignored); SW-Version stand auf v82 statt v97. Regel 1
-  („Vanilla-App nie kaputt machen“) schützt jetzt den Grabstein-Worker.
-- **Nr. 3 — veraltete Befunde in §7 bereinigt** (`21700cb45`). Der expandEvents-
-  UTC-Fehler stand als offen mit „Fix = eigener PR“; er ist behoben **und** durch
-  `expandEvents.tz.test.ts` abgesichert. Boot-Chunk 368 → 385 kB. Dauerlauf-Stand
-  zeigt jetzt auf das Master-Audit. Abschnitt trägt ein Prüfdatum.
-- **Nr. 13 — blinden CI-Wächter repariert** (`c804cb49e`). Der Job „node --check (js/)“
-  lief `find js` auf ein nicht existierendes Verzeichnis und wurde trotzdem grün.
-  Jetzt heisst er nach seinem realen Zweck und erzwingt die Existenz von `sw.js`.
-  Gegentest: Normalfall 0, Datei fehlt 1, Syntaxfehler 1.
-- **Nr. 4 + 5 — Domänenkarte erzeugt und abgesichert** (`e2a37e14a`). In `APP_MAP.md`
-  fehlten **117 von 218 Modulen**. Karte aus `app/src/apps/` neu erzeugt;
-  `check-structure.mjs` vergleicht sie jetzt in beide Richtungen. Gegentest in beide
-  Richtungen bestanden.
+Erste Wellen (bereits über PR #506 auf main): **Nr. 1** Architekturdoku neu erhoben ·
+**Nr. 2** CLAUDE.md §2 auf eine App korrigiert · **Nr. 3** veraltete §7-Befunde bereinigt ·
+**Nr. 13** blinden CI-Wächter repariert · **Nr. 4+5** Domänenkarte erzeugt und abgesichert
+(117 von 218 Modulen hatten gefehlt).
+
+Danach auf `team-codec-ultra`:
+- **Nr. 6 + 7 — Datenmodell und Speicher-Schlüssel erhoben** (`3bda68dca`).
+  `DATENMODELL.md`: alle 52 DB-Felder mit Wachstum, Schreibhäufigkeit und Schutzstufe;
+  sieben Felder tragen die Hauptlast. `SPEICHER-SCHLUESSEL.md`: **163 Schlüssel**
+  maschinell erhoben. **Zentraler Befund: 51 Schlüssel enthalten echte Nutzerinhalte
+  und liegen in KEINER Sicherung** — darunter `redOs.papierkorb` (die Rettungsleine
+  selbst), `redOs.notizVersionen`, `redOs.arbeitszeit` samt laufender Stempeluhr,
+  neun Sprachpaket-Schlüssel und der Gym-Zirkel. Im Code ist das als *bewusste*
+  Entscheidung vermerkt; die Folge (Verlust beim Gerätewechsel) dürfte trotzdem nicht
+  gewollt sein → Entscheidung liegt beim Nutzer (Nr. 44).
+- **Nr. 25 — Tipp-Verhalten gemessen, Verdacht widerlegt** (`18ba2f62e`).
+  42 getippte Zeichen = **1** Schreibvorgang, nicht 42. Die Schnell-Notiz nutzt `onBlur`.
+  Bestätigt aber: jeder Speichervorgang schreibt die **ganze** Datenbank (Nr. 38).
 
 ## Als Nächstes
-Master-Audit **Nr. 6** (Datenmodell dokumentieren) — Eingangsgrösse für die
-Speicher-Klassifizierung in Phase 2. Danach Nr. 7 (Verzeichnis der Speicher-Schlüssel)
-und Nr. 8/9 (Prüf- und Deploy-Doku). Aufgabe 15 (verwaiste Dateien inventarisieren)
-ist erlaubt, weil sie nur berichtet.
+**Nr. 23** (synthetische Datenbanken 0,5–10 MB messen) und **Nr. 24**
+(Schreibhäufigkeit je Bereich) — danach ist Phase 2 entscheidungsreif. Beides ist
+in `docs/audit/STORAGE-PERFORMANCE.md` bereits als offen vorgemerkt.
 
 ## Wo ich genau stand
-Alle sechs Aufgaben abgeschlossen und im Audit als FERTIG markiert. Arbeitsbaum sauber,
+Alle neun Aufgaben abgeschlossen und im Audit als FERTIG markiert. Arbeitsbaum sauber,
 alles gepusht.
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → im Audit als `BLOCKIERT` markiert. Löschen
   braucht nach CLAUDE.md §4 Regel 4 deine ausdrückliche Ansage. Vorprüfung liegt vor:
-  `WowDashboard.tsx`/`dashboardWidgets.ts` haben **keinen externen Importeur**, aber
-  von 25 Widget-Kennungen tauchen 16 im Live-Dashboard nicht unter gleichem Namen auf.
-  Vor dem Löschen muss jede einzeln als abgedeckt belegt werden.
-- Alles liegt auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
-- Der Web-Vitals-Prüfschritt ist wacklig (gemessen: 8/7/2 Fehlschläge auf identischem
-  Stand). Behebung ist Master-Audit Nr. 98.
+  kein externer Importeur, aber 16 von 25 Widget-Kennungen sind im Live-Dashboard
+  nicht unter gleichem Namen belegt.
+- **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — welche davon in
+  die Datenbank sollen, ist deine Entscheidung.
+- 3 Commits liegen auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- Der Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
-- `main` bewegt sich mehrmals täglich (Dependabot, parallele Sessions). Vor JEDER
-  Welle `git fetch origin main` + mergen, sonst ist der Push kein Fast-Forward.
-- Nach einem Merge mit Lockfile-Änderung `npm install` — aber die dabei entstehende
-  Lockfile-Änderung NICHT committen, wenn nur `libc`-Felder betroffen sind
-  (npm-Versionsrauschen, entfernt Plattform-Metadaten).
-- Das Arbeitsverzeichnis der Bash-Sitzung bleibt zwischen Aufrufen bestehen — `cd app`
-  zweimal hintereinander schlägt fehl.
+- **Jede Messung braucht eine Gegenprobe.** Zweimal zeigte mein Zähler „0
+  Schreibvorgänge“ — einmal war der Editor gar nicht offen, einmal beobachtete er den
+  falschen Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`). Beide Male sah
+  das Ergebnis wie „kein Problem“ aus.
+- `main` bewegt sich mehrmals täglich. Vor JEDER Welle `git fetch origin main`.
+- Lockfile-Änderungen nach `npm install`, die nur `libc`-Felder betreffen, **nicht**
+  committen — reines npm-Versionsrauschen.
+- Das Arbeitsverzeichnis der Bash-Sitzung bleibt bestehen; `cd app` zweimal schlägt fehl.
 
 ---
 
