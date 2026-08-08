@@ -1,9 +1,9 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~16:35 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 10 Commits)
-| sw: `app/public/sw.js` **v99** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-08-04 ~16:55 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 11 Commits)
+| sw: `app/public/sw.js` **v100** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
-## Fertig — Master-Audit Nr. 1–7, 13, 23–30 (17 von 100)
+## Fertig — Master-Audit Nr. 1–7, 13, 23–31 (18 von 100)
 
 Auf main (PR #506): **Nr. 1** Architekturdoku · **Nr. 2** CLAUDE.md §2 · **Nr. 3** §7-Befunde ·
 **Nr. 4+5** Domänenkarte (117 von 218 Modulen hatten gefehlt) · **Nr. 13** blinder CI-Wächter.
@@ -32,6 +32,17 @@ Auf `team-codec-ultra`:
   Daraus `docs/audit/SPEICHER-KLASSIFIZIERUNG.md`: **8 Felder wandern**, sortiert nach
   **steigendem Risiko** (1. `dokumente` … 8. `tagebuch` als Privates zuletzt); technische
   Protokolle wandern **nicht**, sie bekommen einen Deckel (Nr. 51).
+- **Nr. 31 — Trainingssätze migriert, ohne 22 Umbauten** (`d037f211f`). Anderer Weg als
+  Nr. 30, aus hartem Grund: `leseGymLogs(db)` wird an **22 Stellen in 6 Modulen** synchron
+  gelesen (Statistik, Progression, Rotation, Fitness, Kalender-Brücke) — alle auf async
+  umzubauen hiesse, die als **NICHT ANFASSEN** markierte Rotationslogik anzufassen.
+  Stattdessen **eingefrorene Bereiche** (`database/eingefroreneBereiche.ts`): Die Liste
+  lebt im Arbeitsspeicher weiter unter `db.redOs.gym.logs`, **alle 22 Lesestellen bleiben
+  unverändert**; nur beim Schreiben nach `localStorage` setzt der Store den eingefrorenen
+  Originalwert ein. Ein Eingriff statt 22. Gemessen (9/9 grün, echter Browser): gespeicherter
+  Stand nach je 5 Sätzen **vorher 9602→10006, nachher 9537→9537** — Wachstum **+404 vs. +0**.
+  Der Vorher-Wert ist am echten Code gemessen (Zielspeicher gesperrt → Lauf bricht ab →
+  alter Pfad), nicht geschätzt. SW **v100**.
 - **Nr. 30 — erster Bereich migriert: Dokument-Metadaten** (`3cb168479`). Die Dateiinhalte
   lagen längst in IndexedDB, nur die Metadaten steckten in der localStorage-DB. Jetzt neuer
   Objektspeicher `meta` (`files` unangetastet); `useDokumenteMeta.ts` ist die **einzige**
@@ -52,22 +63,22 @@ Auf `team-codec-ultra`:
   `migrationen?: Record<string, "kopiert">`. **Kein Bereich angeschlossen.**
 
 ## Als Nächstes
-**Nr. 31** — zweiter Bereich: `redOs.gym.logs`. Erster echter Dauerwachser (jeder
-Trainingssatz), abgegrenzt und gut getestet. Das Muster steht jetzt und ist an Nr. 30
-belegt: Ziel-Adapter + ein Hook, der als einzige Stelle den Marker auswertet. Danach
-Nr. 32 (Kalender, braucht einen Datums-Index).
+**Nr. 32** — Kalender-Historie. Grösster Wachser, braucht laut Klassifizierung einen
+Index auf das Datum; wiederkehrende Termine sorgfältig behandeln. Es gibt jetzt **zwei
+erprobte Muster**, und die Wahl hängt allein an der Zahl der Lesestellen:
+wenige → Lesepfad umstellen (Nr. 30), viele → eingefrorener Bereich (Nr. 31).
 
 ## Wo ich genau stand
-Alle siebzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
-gepusht. Phase 2 läuft: gemessen, klassifiziert, Verfahren festgelegt, Werkzeug gebaut —
-und der erste Bereich ist migriert, ohne dass ein einziges Original angefasst wurde.
+Alle achtzehn Aufgaben abgeschlossen und im Audit markiert. Arbeitsbaum sauber, alles
+gepusht. Zwei Bereiche migriert, kein Original angefasst; der Kostenanstieg aus Nr. 23
+ist für die Trainingssätze messbar gestoppt (+0 Zeichen je Satz).
 
 ## Blockiert / für Redur
 - **Nr. 14 und 16 entfernen Dateien** → `BLOCKIERT`. Löschen braucht deine Ansage
   (CLAUDE.md §4 Regel 4). Vorprüfung liegt bei: kein externer Importeur, aber 16 von 25
   Widget-Kennungen im Live-Dashboard nicht unter gleichem Namen belegt.
 - **51 Schlüssel mit Nutzerdaten ausserhalb der Sicherung** (Nr. 44) — deine Entscheidung.
-- 10 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
+- 11 Commits auf `team-codec-ultra`. **Wartet auf deine Ansage für main.**
 - Web-Vitals-Prüfschritt bleibt wacklig (Nr. 98).
 
 ## Gelernt (Fallen für die nächste Session)
@@ -75,6 +86,9 @@ und der erste Bereich ist migriert, ohne dass ein einziges Original angefasst wu
   Messgerät wie ein gutes Ergebnis aus: Editor gar nicht offen · Zähler auf falschem
   Schlüssel (Demo-Modus schreibt nach `meinOrganizer_demo_v1`) · abgelehnte
   Schreibvorgänge erschienen als „schnell", weil ein `try/catch` sie verschluckte.
+- **Erst die Lesestellen zählen, dann den Weg wählen.** Nr. 31 sah aus wie Nr. 30 und war
+  es nicht: 1 Leser gegen 22. Hätte ich das Muster blind übernommen, wäre der Umbau
+  mitten in die geschützte Rotationslogik gelaufen.
 - **Ein Auftrag kann sich widersprechen.** Nr. 30 verlangte gleichzeitig „Original stehen
   lassen" und „Haupt-DB messbar kleiner". Nicht stillschweigend eine Hälfte wählen —
   benennen, entscheiden, begründen, und die *erfüllbare* Zusage messen.
