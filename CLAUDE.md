@@ -145,6 +145,9 @@ Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Scr
 ## 8. Wo weiterlesen
 
 - Laufender Stand: `WOCHE.md` · Warteschlange: `BACKLOG-500.md`
+- **Master-Audit (100 Aufgaben, ausführbares Format):** `docs/audit/BABAT-RED-MASTER-AUDIT.md`
+  — enthält im Kopf „Vorab geprüft“ fünf belegte Abweichungen dieser Datei und von
+  `ARCHITECTURE.md` vom realen Code. Bei Widersprüchen gilt der Code, nicht die Doku.
 - Architektur: `docs/architecture/ARCHITECTURE.md` + `APP_MAP.md` · Vision/Roadmap: `docs/vision/`, `docs/roadmap/`
 - Fitness: `docs/fitness/` · Design: `docs/design/RED_VISUAL_STANDARD.md`
 - Voll-Chronik bis 2026-07-25: `docs/archiv/CLAUDE-2026-07-25-vollchronik.md`
