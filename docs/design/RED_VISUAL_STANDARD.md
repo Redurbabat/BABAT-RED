@@ -230,7 +230,7 @@ Akzent der aktiven Domäne.
   Oberflächen-, Text-, Kontur- und Fokusfarben.
 - Große dekorative Einstiegsflächen werden zugunsten von Aufgaben, Status und
   echten Daten kompakter gehalten.
-- Das Profil ist ein fester Bedienanker unten rechts. Bereichswechsel liegen nur dort.
+- Das Profil ist im globalen App-Header verankert: mobil in der Brand-Zeile, auf Desktop in der Topbar. Der Bereichswechsel bleibt dort gebündelt; es gibt keinen zweiten schwebenden Profil-FAB.
 - Im Einzel-App-Modus bleibt die interne Navigation der aktiven Domäne vollständig
   sichtbar; globale Bereiche werden ausgeblendet und durch den Route-Guard gesperrt.
 - Favorisierte Bereichs-Apps stehen im Wechsler immer vor Verlauf und Gesamtkatalog.

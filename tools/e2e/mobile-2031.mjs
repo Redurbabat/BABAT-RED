@@ -47,13 +47,13 @@ async function main() {
     await page.goto(`${base}#/dashboard`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".red-os-shell");
     await page.getByRole("button", { name: "Schnellerfassung öffnen" }).waitFor({ state: "visible" });
-    await page.getByRole("button", { name: "Profil und Bereichswechsel öffnen" }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Benachrichtigungen" }).waitFor({ state: "visible" });
 
     const mobileNav = page.locator(".red-mobile-nav > button");
     check(await visibleLabels(mobileNav).then((labels) => JSON.stringify(labels) === JSON.stringify(["Home", "Zeit", "Wissen", "Körper", "Mehr"])), "Bottom Navigation hat exakt fünf lesbare Ziele");
     check(await page.getByRole("button", { name: "Schnellerfassung öffnen" }).isVisible(), "Quick Capture ist global sichtbar");
-    check(await page.getByRole("button", { name: "Profil und Bereichswechsel öffnen" }).isVisible(), "Profilanker ist unten rechts erreichbar");
+    check(await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).isVisible(), "Profil ist im App-Header erreichbar");
     check(await page.getByRole("button", { name: "Benachrichtigungen" }).isVisible(), "Notification Center ist global erreichbar");
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Home hat keinen horizontalen Overflow");
 
@@ -83,16 +83,27 @@ async function main() {
     await page.waitForSelector('.red-mobile-domain-navigation[aria-label="Zeit Bereiche"]');
     const sections = page.locator(".red-mobile-domain-sections > button");
     check(await visibleLabels(sections).then((labels) => JSON.stringify(labels) === JSON.stringify(["Heute", "Kalender", "Aufgaben", "Plan"])), "Zeit zeigt nur die konsolidierten App-Abschnitte");
+    await page.getByRole("button", { name: "Aufgaben", exact: true }).click();
+    check(new URL(page.url()).hash === "#/time/tasks", "Zeit/Aufgaben schreibt den kanonischen Produktpfad");
+    check(await page.getByRole("button", { name: "Zeit", exact: true }).last().getAttribute("aria-current") === "page", "Zeit bleibt bei gemeinsamem Legacy-Task-Renderer aktiv");
 
     await page.getByRole("button", { name: "Mehr", exact: true }).click();
     check(await page.getByRole("dialog", { name: "Mehr" }).isVisible(), "Mehr öffnet den OS-App-Launcher");
-    for (const app of ["Finanzen", "Projekte", "Dateien", "Universe", "KI"]) {
+    for (const app of ["Finanzen", "Projekte", "Dateien", "Universe", "KI", "Werkzeuge"]) {
       check(await page.getByRole("button", { name: app, exact: true }).isVisible(), `${app} ist im App-Launcher sichtbar`);
     }
     await page.getByRole("button", { name: "Diagnose", exact: true }).click();
     await page.waitForSelector('[data-e2e="kernel-diagnostics"]');
     check(await page.getByText("RED Kernel 2031", { exact: true }).isVisible(), "Systemdiagnose zeigt den Kernel-Status");
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Diagnose hat keinen horizontalen Overflow");
+
+    await page.goto(`${base}#/system/modules`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-e2e="module-manager-2031"]');
+    check(await page.locator(".red-module-app-card").count() === 11, "Module Manager startet mit exakt elf Apps");
+    check(await page.locator(".red-module-feature-row").count() === 0, "Module Manager zeigt vor Drill-down keine flache Feature-Liste");
+    await page.getByRole("button", { name: /Werkzeuge/ }).first().click();
+    check(await page.locator(".red-module-feature-row").count() > 0, "App-Drill-down zeigt erst danach die Werkzeug-Funktionen");
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Module Manager hat keinen horizontalen Overflow");
     check(errors.length === 0, "keine JavaScript-Laufzeitfehler im Mobile-Kernflow");
     await context.close();
   } finally {

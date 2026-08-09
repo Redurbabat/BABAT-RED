@@ -1,10 +1,12 @@
 import "fake-indexeddb/auto";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createEntityBase } from "../core/entity";
 import { RedDatabase } from "../database/RedDatabase";
 import { KernelSearchService, searchScore } from "./KernelSearchService";
+import { setModuleVisibility } from "../../apps/settings/module/services/ModulFlagService";
 
 const databases: RedDatabase[] = [];
+beforeEach(() => localStorage.clear());
 afterEach(async () => {
   for (const database of databases.splice(0)) {
     database.close();
@@ -40,7 +42,7 @@ describe("KernelSearchService", () => {
       folder: "privat",
       pinned: false,
       template: false,
-      privacyClass: "neverAi",
+      privacyClass: "normal",
     });
     await database.noteBlocks.add({
       ...createEntityBase("block-1", now),
@@ -48,7 +50,7 @@ describe("KernelSearchService", () => {
       position: 0,
       kind: "text",
       content: "Termin in Basel",
-      privacyClass: "neverAi",
+      privacyClass: "normal",
     });
     await database.workouts.add({
       ...createEntityBase("workout-1", now),
@@ -63,10 +65,34 @@ describe("KernelSearchService", () => {
     expect(results.find((result) => result.group === "Notizen")?.id).toBe("note-1");
   });
 
+  it("schliesst private und neverAi Inhalte aus dem globalen Index aus", async () => {
+    const database = new RedDatabase(`search-private-${crypto.randomUUID()}`);
+    databases.push(database);
+    const now = "2026-08-09T12:00:00.000Z";
+    await database.notes.add({
+      ...createEntityBase("private-note", now),
+      title: "Geheimes Basel",
+      folder: "privat",
+      pinned: false,
+      template: false,
+      privacyClass: "neverAi",
+    });
+    expect(await new KernelSearchService(database).search("Basel")).toEqual([]);
+  });
+
   it("liefert Registry-Ziele als lokale Tools-Treffer", async () => {
     const database = new RedDatabase(`search-tools-${crypto.randomUUID()}`);
     databases.push(database);
     const results = await new KernelSearchService(database).search("Finanzen öffnen");
     expect(results.some((result) => result.group === "Tools" && result.route === "/finance")).toBe(true);
+  });
+
+  it("findet searchOnly Features per Alias und ignoriert deaktivierte Features", async () => {
+    const database = new RedDatabase(`search-registry-${crypto.randomUUID()}`);
+    databases.push(database);
+    setModuleVisibility("timer", "searchOnly");
+    expect((await new KernelSearchService(database).search("Timer")).some((result) => result.legacyTab === "timer")).toBe(true);
+    setModuleVisibility("timer", "disabled");
+    expect((await new KernelSearchService(database).search("Timer")).some((result) => result.legacyTab === "timer")).toBe(false);
   });
 });

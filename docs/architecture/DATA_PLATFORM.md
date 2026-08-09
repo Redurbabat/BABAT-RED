@@ -10,7 +10,7 @@ Die bestehende Quelle `meinOrganizer_v4` wird nicht gelöscht. Beim Start warten
 4. Datensätze per `put` schreiben; Wiederholung erzeugt keine Duplikate.
 5. Mengen und kritische Inhalte vergleichen.
 6. Erst danach `completed` und `legacyMigrationReady` markieren.
-7. Legacy-Speicher bis zum späteren Umschalt-Gate autoritativ behalten.
+7. Legacy-Speicher pro Datengruppe bis zum expliziten Umschalt-Gate autoritativ behalten.
 
 Fehler lassen keinen stillen Source-of-Truth-Wechsel zu. Die Shell zeigt Wiederholen, Diagnose und Sicherungsexport.
 
@@ -19,6 +19,8 @@ Fehler lassen keinen stillen Source-of-Truth-Wechsel zu. Die Shell zeigt Wiederh
 Produktivität: `tasks`, `calendarEvents`, `projects`, `contacts`, `reminders`. Wissen: `notes`, `noteBlocks`, `learningCards`, `learningReviews`, `learningSessions`, `entities`, `relations`. Gesundheit: `healthMetrics`, `workouts`, `workoutExercises`, `workoutSets`, `foods`, `meals`, `mealEntries`. Finanzen: `financeAccounts`, `transactions`, `budgets`. Dateien: `documents`, `fileMetadata`, `fileBlobs`. Plattform: `meta`, `settings`, `events`, `aiThreads`, `aiMessages`, `automationRules`, `automationRuns`, `notifications`, `operations`, `syncState`, `auditEntries`, `migrations`, `legacyBackups`. Hochprivate Bereiche bleiben getrennt in `vaultEntries`, `journalEntries`, `intimaRecords` und tragen `neverAi`.
 
 Neue UI liest gezielt über Repositories. `useDB()` bleibt während der Migration für nicht migrierte Altmodule bestehen; es ist nicht mehr die Zielarchitektur.
+
+Der formale Source-of-Truth-Wechsel wird in `database/cutover/DataCutoverRegistry.ts` pro Datengruppe verwaltet. Details und aktueller ehrlicher Stand stehen in `DATA_CUTOVER_MATRIX.md`. Ein erfolgreicher Kopierlauf allein aktiviert keinen Cutover.
 
 ## Reaktive Abfragen
 

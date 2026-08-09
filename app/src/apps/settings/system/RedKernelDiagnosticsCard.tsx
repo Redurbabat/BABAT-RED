@@ -48,6 +48,7 @@ export function RedKernelDiagnosticsCard() {
       {loading && !report ? <div style={{ marginTop: 10, opacity: 0.65 }}>Kernel wird geprüft …</div> : report && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 8, marginTop: 12 }}>
           <Metric label="Migration" value={report.migrationStatus} />
+          <Metric label="Daten-Autoritaet" value={`${report.dataAuthority.kernel.length} Kernel · ${report.dataAuthority.legacy.length} Legacy`} warning={report.dataAuthority.legacy.length > 0} />
           <Metric label="Datenbank" value={`v${report.databaseVersion} · ${report.structuredRecords} Einträge`} />
           <Metric label="Strukturierter Speicher" value={report.storage ? megabytes(report.storage.usage) : "Nicht verfügbar"} />
           <Metric label="Dateien" value={megabytes(report.fileStorageBytes)} />

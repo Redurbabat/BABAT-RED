@@ -35,43 +35,48 @@ if (!existsSync(join(ROOT, "react", "index.html"))) {
 
 const { chromium, executablePath } = await ladeChromium();
 const { server, base } = await starteReactServer();
-const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
 const failures = [];
 const results = [];
 try {
   for (const area of routes) {
+    // Jeder Bereich bekommt einen eigenen Browserprozess. So werden Long Tasks
+    // nicht durch GC oder Worker-Reste der zuvor gemessenen 3D-/Chart-App verfälscht.
+    const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, colorScheme: "dark", reducedMotion: "no-preference" });
-    const page = await context.newPage();
-    await setzeAuditSpeicher(page, { appRoute: area.route });
-    await page.addInitScript(observerScript);
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${base}?vitals=${area.id}#/${area.route}`, { waitUntil: "domcontentloaded", timeout: 20_000 });
-    await page.waitForSelector(".red-os-shell", { timeout: 10_000 });
-    await page.waitForTimeout(650);
-    const profile = page.locator(".red-profile-corner-button");
-    if (await profile.isVisible()) {
-      await profile.click();
-      await page.keyboard.press("Escape");
+    try {
+      const page = await context.newPage();
+      await setzeAuditSpeicher(page, { appRoute: area.route });
+      await page.addInitScript(observerScript);
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(`${base}?vitals=${area.id}#/${area.route}`, { waitUntil: "domcontentloaded", timeout: 20_000 });
+      await page.waitForSelector(".red-os-shell", { timeout: 10_000 });
+      await page.waitForTimeout(650);
+      const profile = page.locator(".red-profile-header-button");
+      if (await profile.isVisible()) {
+        await profile.click();
+        await page.keyboard.press("Escape");
+      }
+      await page.waitForTimeout(250);
+      const metrics = await page.evaluate(() => {
+        const fcp = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0;
+        const vitals = window.__redVitals;
+        const tbt = vitals.longTasks.filter((task) => task.start >= fcp).reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0);
+        const running = document.getAnimations().filter((animation) => animation.playState === "running");
+        const infiniteAnimations = running.filter((animation) => animation.effect?.getTiming().iterations === Infinity).length;
+        return { fcp, lcp: vitals.lcp, cls: vitals.cls, inp: vitals.inp, tbt, animations: running.length, infiniteAnimations };
+      });
+      results.push({ area: area.id, ...metrics });
+      for (const metric of ["fcp", "lcp", "cls", "inp", "tbt", "animations", "infiniteAnimations"]) {
+        if (metrics[metric] > BUDGET[metric]) failures.push(`${area.id} ${metric.toUpperCase()}: ${metrics[metric].toFixed(metric === "cls" ? 3 : 0)} > ${BUDGET[metric]}`);
+      }
+      if (errors.length) failures.push(`${area.id}: JavaScript-Fehler: ${[...new Set(errors)].join(" | ")}`);
+    } finally {
+      await context.close();
+      await browser.close();
     }
-    await page.waitForTimeout(250);
-    const metrics = await page.evaluate(() => {
-      const fcp = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0;
-      const vitals = window.__redVitals;
-      const tbt = vitals.longTasks.filter((task) => task.start >= fcp).reduce((sum, task) => sum + Math.max(0, task.duration - 50), 0);
-      const running = document.getAnimations().filter((animation) => animation.playState === "running");
-      const infiniteAnimations = running.filter((animation) => animation.effect?.getTiming().iterations === Infinity).length;
-      return { fcp, lcp: vitals.lcp, cls: vitals.cls, inp: vitals.inp, tbt, animations: running.length, infiniteAnimations };
-    });
-    results.push({ area: area.id, ...metrics });
-    for (const metric of ["fcp", "lcp", "cls", "inp", "tbt", "animations", "infiniteAnimations"]) {
-      if (metrics[metric] > BUDGET[metric]) failures.push(`${area.id} ${metric.toUpperCase()}: ${metrics[metric].toFixed(metric === "cls" ? 3 : 0)} > ${BUDGET[metric]}`);
-    }
-    if (errors.length) failures.push(`${area.id}: JavaScript-Fehler: ${[...new Set(errors)].join(" | ")}`);
-    await context.close();
   }
 } finally {
-  await browser.close();
   server.close();
 }
 

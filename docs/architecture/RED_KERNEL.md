@@ -16,8 +16,9 @@ Stand: 2026-08-09. Der Kernel unter `app/src/kernel/` ist die gemeinsame lokale 
 | AI | `ai/AiGateway.ts` | Provider-Abstraktion, Scope-Prüfung, bestätigte Writes |
 | Backup | `backup/BackupV2.ts` | `.redbackup`, Manifest, NDJSON, atomarer Restore |
 | Sync | `sync/SyncOutbox.ts` | lokale Outbox; Cloud bleibt optional |
-| Registry | `registry/domainRegistry.ts` | Domänen, Navigation und Launcher |
+| Registry | `registry/domainRegistry.ts`, `featureRegistry.ts` | elf Apps, Sections, Feature-Metadaten, Privacy, Suche und Launcher |
 | Diagnostics | `diagnostics/DiagnosticsService.ts` | Bericht ohne private Inhalte |
+| Data Cutover | `database/cutover/DataCutoverRegistry.ts` | Autorität pro Datengruppe nur nach vollständigem Nachweis |
 
 Fachbereiche importieren einander nicht für neue Integrationen. Sie schreiben über Repositories und kommunizieren über Kernel-Events. Legacy-Direktimporte bleiben nur bis zur geprüften Domänenmigration bestehen.
 

@@ -38,6 +38,7 @@ import {
   fitnessViewAusPfad,
   fitnessViewMeta,
 } from "../apps/health/fitness/fitnessNavigation";
+import type { DomainId } from "../kernel/registry/domainRegistry";
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -65,6 +66,8 @@ function App() {
   const [tab, setTab] = useState<TabId>(initialRoute.tab);
   const [space, setSpace] = useState<SpaceId>(initialRoute.space);
   const [routePath, setRoutePath] = useState<string[]>(initialRoute.path ?? []);
+  const [routeDomainId, setRouteDomainId] = useState<DomainId | undefined>(initialRoute.domainId);
+  const [routeSectionId, setRouteSectionId] = useState<string | undefined>(initialRoute.sectionId);
   const { message, showToast } = useToast();
 
   useEffect(() => {
@@ -108,6 +111,8 @@ function App() {
       }
       setSpace(next.space);
       setTab(next.tab);
+      setRouteDomainId(next.domainId);
+      setRouteSectionId(next.sectionId);
       const path = next.path ?? [];
       setRoutePath((aktuell) => (
         aktuell.length === path.length && aktuell.every((teil, i) => teil === path[i])
@@ -168,12 +173,14 @@ function App() {
       .catch(() => {});
   }, []);
 
-  const navigate = (nextTab: TabId) => {
-    const next = routeImAppModus(routeForTab(nextTab), getAktiveApp());
+  const navigate = (nextTab: TabId, domainId?: DomainId) => {
+    const next = routeImAppModus(routeForTab(nextTab, [], domainId), getAktiveApp());
     markStart(next.tab); // ⏱ #48
     setTab(next.tab);
     setSpace(next.space);
     setRoutePath(next.path ?? []);
+    setRouteDomainId(next.domainId);
+    setRouteSectionId(next.sectionId);
     writeRoute(next);
     emit("tab.gewechselt", next.tab);
   };
@@ -184,12 +191,21 @@ function App() {
     setSpace(next.space);
     setTab(next.tab);
     setRoutePath(next.path ?? []);
+    setRouteDomainId(next.domainId);
+    setRouteSectionId(next.sectionId);
     writeRoute(next);
   };
 
   return (
     <>
-    <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
+    <RedOsShell
+      activeSpace={space}
+      activeTab={tab}
+      activeDomainId={routeDomainId}
+      activeSectionId={routeSectionId}
+      onSpaceChange={changeSpace}
+      onNavigate={navigate}
+    >
       <MotionPage motionKey={tab}>
         <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>
           <Suspense fallback={<ViewLoader />}>

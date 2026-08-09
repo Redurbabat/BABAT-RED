@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
 import type { Entdeckung } from "../apps/home/discover/services/entdeckungTypes";
 import { leseZuletztTabs } from "./zuletztTabs";
@@ -17,7 +16,10 @@ import { toggleDark } from "../apps/settings/einstellungen/services/Einstellunge
 import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
 import { fitnessViewPfad } from "../apps/health/fitness/fitnessNavigation";
 import { routeForTab, writeRoute } from "./redOsRouter";
-import { tabForCanonicalPath } from "../kernel/routing/canonicalRoutes";
+import { routeContextForCanonicalPath } from "../kernel/routing/canonicalRoutes";
+import { domainRegistry, type DomainId } from "../kernel/registry/domainRegistry";
+import { featureForTab, featureRegistry, searchableTerms } from "../kernel/registry/featureRegistry";
+import { moduleVisibility, moduleVisibleInSearch } from "../apps/settings/module/services/ModulFlagService";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -54,12 +56,15 @@ type Command = {
 };
 
 /** Akzentfarbe der Domäne, zu der ein Tab gehört (für den Farbpunkt). */
-const tabFarbe = (tab: TabId): string => domainVonTab(tab).accent;
+const tabFarbe = (tab: TabId): string => {
+  const feature = featureForTab(tab);
+  return feature ? domainRegistry[feature.domainId].accent : domainVonTab(tab).accent;
+};
 
 type CommandPaletteProps = {
   open: boolean;
   onClose: () => void;
-  onNavigate: (tab: TabId) => void;
+  onNavigate: (tab: TabId, domainId?: DomainId) => void;
   onSpaceChange: (space: SpaceId) => void;
   /** Im Einzel-App-Modus werden ausschliesslich Ziele dieser Domaene angeboten. */
   scopeDomainId?: string;
@@ -103,33 +108,37 @@ export function RedOsCommandPalette({
     // 500er #27: zuletzt besuchte Tabs zuerst
     const meta = alleTabsMitMeta();
     if (scopeDomainId) {
-      const scopeDomain = DOMAINS.find((domain) => domain.id === scopeDomainId);
-      if (!scopeDomain) return [];
-      const gehoertZumScope = (tab: TabId) => domainVonTab(tab).id === scopeDomainId;
-      const letzteTabs = leseZuletztTabs().filter(gehoertZumScope).slice(0, 4);
+      const scopeDomain = domainRegistry[scopeDomainId as DomainId];
+      const scopedFeatures = scopeDomain
+        ? featureRegistry.filter((feature) => feature.domainId === scopeDomain.id)
+        : featureRegistry.filter((feature) => feature.legacyDomainId === scopeDomainId);
+      if (scopedFeatures.length === 0) return [];
+      const productDomain = scopeDomain ?? domainRegistry[scopedFeatures[0]!.domainId];
+      const gehoertZumScope = (tab: TabId) => scopedFeatures.some((feature) => feature.legacyTab === tab);
+      const letzteTabs = leseZuletztTabs().filter((tab) => gehoertZumScope(tab) && moduleVisibleInSearch(tab)).slice(0, 4);
       const letzteIds = new Set(letzteTabs);
       const lokaleLetzte: Command[] = letzteTabs.flatMap((tab) => {
         const modul = meta[tab];
         return modul ? [{
           id: `lokal-zuletzt:${tab}`,
           label: modul.label,
-          detail: `${scopeDomain.label} · zuletzt besucht`,
+          detail: `${productDomain.label} · zuletzt besucht`,
           icon: modul.icon || "🕘",
           keywords: `zuletzt ${modul.label}`,
           farbe: tabFarbe(tab),
-          run: () => onNavigate(tab),
+          run: () => onNavigate(tab, productDomain.id),
         }] : [];
       });
-      const lokaleModule: Command[] = scopeDomain.module
-        .filter((modul) => !modul.versteckt && !letzteIds.has(modul.tab))
-        .map((modul) => ({
-          id: `lokal-modul:${modul.tab}`,
-          label: modul.label,
-          detail: `${scopeDomain.label} · Modul`,
-          icon: modul.icon,
-          keywords: `${scopeDomain.label} ${modul.label}`,
-          farbe: scopeDomain.accent,
-          run: () => onNavigate(modul.tab),
+      const lokaleModule: Command[] = scopedFeatures
+        .filter((feature) => moduleVisibleInSearch(feature.legacyTab) && !letzteIds.has(feature.legacyTab))
+        .map((feature) => ({
+          id: `lokal-modul:${feature.id}`,
+          label: feature.label,
+          detail: `${productDomain.label} · ${feature.sectionId}`,
+          icon: feature.icon,
+          keywords: searchableTerms(feature).join(" "),
+          farbe: productDomain.accent,
+          run: () => onNavigate(feature.legacyTab, productDomain.id),
         }));
       const lokaleSignale: Command[] = redSignals
         .filter((signal) => gehoertZumScope(signal.zielTab))
@@ -143,7 +152,7 @@ export function RedOsCommandPalette({
           run: () => onNavigate(signal.zielTab),
         }));
       const lokaleInhalte: Command[] = sucheInhalte(db)
-        .filter((inhalt) => gehoertZumScope(inhalt.tab))
+        .filter((inhalt) => gehoertZumScope(inhalt.tab) && moduleVisibleInSearch(inhalt.tab))
         .map((inhalt, index) => ({
           id: `lokal-inhalt:${inhalt.tab}:${index}`,
           label: inhalt.label,
@@ -155,7 +164,7 @@ export function RedOsCommandPalette({
         }));
       return [...lokaleLetzte, ...lokaleSignale, ...lokaleModule, ...lokaleInhalte];
     }
-    const zuletztCommands: Command[] = leseZuletztTabs().slice(0, 4).flatMap((tab) => {
+    const zuletztCommands: Command[] = leseZuletztTabs().filter((tab) => moduleVisibleInSearch(tab)).slice(0, 4).flatMap((tab) => {
       const m = meta[tab];
       return m ? [{
         id: `zuletzt:${tab}`,
@@ -168,29 +177,28 @@ export function RedOsCommandPalette({
       }] : [];
     });
 
-    const spaceCommands = SPACES.map((space) => ({
-      id: `space:${space.id}`,
-      label: space.label,
-      detail: `Space öffnen · ${space.tone}`,
-      icon: space.icon,
-      keywords: `${space.label} ${space.shortLabel} ${space.summary} ${space.tone}`,
-      farbe: space.tab ? tabFarbe(space.tab as TabId) : undefined,
-      run: () => onSpaceChange(space.id),
+    const domainCommands: Command[] = Object.values(domainRegistry).map((domain) => ({
+      id: `domain:${domain.id}`,
+      label: domain.label,
+      detail: "App öffnen",
+      icon: "▦",
+      keywords: `${domain.label} ${domain.shortLabel} app bereich`,
+      farbe: domain.accent,
+      run: () => onNavigate(domain.legacyEntryTab as TabId, domain.id),
     }));
 
-    const navCommands = SPACES.flatMap((space) =>
-      space.nav
-        .filter((item) => item.tab)
-        .map((item) => ({
-          id: `nav:${space.id}:${item.id}`,
-          label: item.label,
-          detail: `${space.label} · Unterseite`,
-          icon: item.icon,
-          keywords: `${space.label} ${item.label} ${item.description ?? ""}`,
-          farbe: tabFarbe(item.tab as TabId),
-          run: () => onNavigate(item.tab as TabId),
-        }))
-    );
+    const featureCommands: Command[] = featureRegistry
+      .filter((feature) => moduleVisibleInSearch(feature.legacyTab))
+      .map((feature) => ({
+        id: `feature:${feature.id}`,
+        label: feature.label,
+        detail: `${domainRegistry[feature.domainId].label} · ${feature.sectionId}`,
+        icon: feature.icon,
+        keywords: searchableTerms(feature).join(" "),
+        farbe: domainRegistry[feature.domainId].accent,
+        group: moduleVisibility(feature.legacyTab),
+        run: () => onNavigate(feature.legacyTab, feature.domainId),
+      }));
 
     const actionCommands: Command[] = [
       {
@@ -321,7 +329,7 @@ export function RedOsCommandPalette({
       })),
     ];
 
-    const inhaltCommands: Command[] = sucheInhalte(db).map((h, i) => ({
+    const inhaltCommands: Command[] = sucheInhalte(db).filter((item) => moduleVisibleInSearch(item.tab)).map((h, i) => ({
       id: `inhalt:${h.tab}:${i}`,
       label: h.label,
       detail: h.detail,
@@ -344,7 +352,7 @@ export function RedOsCommandPalette({
     }));
 
     // 500er #27: Zuletzt-Besuchtes ganz nach vorn; RED-Empfehlungen gleich danach
-    return [...zuletztCommands, ...redSignalCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
+    return [...zuletztCommands, ...redSignalCommands, ...domainCommands, ...actionCommands, ...featureCommands, ...inhaltCommands];
   }, [open, db, update, onNavigate, onSpaceChange, redSignals, scopeDomainId]);
 
   useEffect(() => {
@@ -361,8 +369,15 @@ export function RedOsCommandPalette({
           group: result.group,
           keywords: `${result.group} ${result.title} ${result.detail ?? ""}`,
           run: () => {
-            const target = tabForCanonicalPath(result.route);
-            if (target) onNavigate(target.tab);
+            const target = routeContextForCanonicalPath(result.route);
+            if (target) {
+              writeRoute({
+                ...routeForTab(target.tab, target.path, target.domainId),
+                sectionId: target.sectionId,
+              });
+            } else if (result.legacyTab) {
+              onNavigate(result.legacyTab, result.domainId);
+            }
           },
         })));
       }).catch(() => setKernelCommands([]));
@@ -374,7 +389,7 @@ export function RedOsCommandPalette({
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
     if (!needle) return commands
-      .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:"))
+      .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:") && command.group !== "searchOnly")
       .slice(0, 12);
     const legacyMatches = commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))

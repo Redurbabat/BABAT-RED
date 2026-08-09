@@ -24,16 +24,20 @@ type IconProps = {
 const DOMAIN_ICONS: Record<string, ComponentType<IconProps>> = {
   home: House,
   calendar: CalendarDays,
+  time: CalendarDays,
   learning: GraduationCap,
   brain: BrainCircuit,
+  knowledge: BrainCircuit,
   projects: FolderKanban,
   finance: Landmark,
   health: HeartPulse,
   documents: Files,
+  files: Files,
   universe: Orbit,
   ai: Bot,
   tools: Wrench,
   settings: Settings,
+  system: Settings,
 };
 
 export function RedDomainIcon({

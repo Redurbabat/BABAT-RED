@@ -2,6 +2,7 @@ import type { RedDatabase } from "../database/RedDatabase";
 import { RED_DATABASE_VERSION, RED_DATABASE_NAME } from "../database/RedDatabase";
 import { getRedDatabase } from "../database/databaseInstance";
 import { getKernelStartupSnapshot } from "../startup/kernelStartupState";
+import { DataCutoverRegistry, type DataGroup } from "../database/cutover/DataCutoverRegistry";
 
 export interface DiagnosticReport {
   generatedAt: string; appVersion: string; databaseName: string; databaseVersion: number;
@@ -9,6 +10,7 @@ export interface DiagnosticReport {
   pendingOperations: number; failedOperations: number; failedMigrations: number; serviceWorker: boolean;
   serviceWorkerVersion?: string; structuredRecords: number; fileStorageBytes: number;
   localDevice?: { deviceId: string; deviceName: string }; notificationCount: number;
+  dataAuthority: { kernel: DataGroup[]; legacy: DataGroup[] };
 }
 export class DiagnosticsService {
   private readonly database: RedDatabase;
@@ -38,10 +40,15 @@ export class DiagnosticsService {
       ? { deviceId: identityValue.deviceId, deviceName: identityValue.deviceName }
       : undefined;
     const serviceWorkerVersion = cacheNames.find((name) => name.startsWith("babat-red-react-"));
+    const cutover = await new DataCutoverRegistry(this.database).list();
     return { generatedAt: new Date().toISOString(), appVersion, databaseName: RED_DATABASE_NAME, databaseVersion: RED_DATABASE_VERSION, migrationStatus: getKernelStartupSnapshot().status,
       storage: estimate ? { usage: estimate.usage ?? 0, quota: estimate.quota ?? 0 } : undefined,
       lastBackup: typeof backup?.value === "string" ? backup.value : undefined, pendingOperations: pending, failedOperations: failed, failedMigrations: migrations,
       serviceWorker: "serviceWorker" in navigator, serviceWorkerVersion, structuredRecords: structuredCounts.reduce((total, count) => total + count, 0),
-      fileStorageBytes, localDevice, notificationCount };
+      fileStorageBytes, localDevice, notificationCount,
+      dataAuthority: {
+        kernel: cutover.filter((state) => state.authority === "kernel").map((state) => state.group),
+        legacy: cutover.filter((state) => state.authority === "legacy").map((state) => state.group),
+      } };
   }
 }

@@ -1,6 +1,12 @@
 import type { RedDatabase } from "../database/RedDatabase";
 import { getRedDatabase } from "../database/databaseInstance";
 import { commandRegistry } from "../registry/commandRegistry";
+import type { TabId } from "../../app/redOsSpaces";
+import type { DomainId } from "../registry/domainRegistry";
+import { domainRegistry } from "../registry/domainRegistry";
+import { featureRegistry, searchableTerms } from "../registry/featureRegistry";
+import { moduleVisibleInSearch } from "../../apps/settings/module/services/ModulFlagService";
+import type { PrivacyClass } from "../privacy/privacy";
 
 export type SearchResultGroup = "Aufgaben" | "Kalender" | "Projekte" | "Kontakte" | "Notizen" | "Dokumente" | "Fitness" | "Finanzen" | "Lernen" | "Einstellungen" | "Tools";
 
@@ -14,7 +20,13 @@ export interface KernelSearchResult {
   title: string;
   detail?: string;
   route: string;
+  legacyTab?: TabId;
+  domainId?: DomainId;
   score: number;
+}
+
+export function mayIndexInGlobalSearch(privacyClass: PrivacyClass): boolean {
+  return privacyClass === "public" || privacyClass === "normal" || privacyClass === "sensitive";
 }
 
 export function searchScore(query: string, ...values: Array<string | undefined>): number {
@@ -34,18 +46,18 @@ export class KernelSearchService {
   async search(query: string, limitPerGroup = 12): Promise<KernelSearchResult[]> {
     if (query.trim().length < 2) return [];
     const [tasks, events, projects, contacts, notes, noteBlocks, documents, workouts, meals, transactions, cards, settings] = await Promise.all([
-      this.database.tasks.filter((item) => !item.deletedAt).toArray(),
-      this.database.calendarEvents.filter((item) => !item.deletedAt).toArray(),
-      this.database.projects.filter((item) => !item.deletedAt).toArray(),
-      this.database.contacts.filter((item) => !item.deletedAt).toArray(),
-      this.database.notes.filter((item) => !item.deletedAt).toArray(),
-      this.database.noteBlocks.filter((item) => !item.deletedAt).toArray(),
-      this.database.documents.filter((item) => !item.deletedAt).toArray(),
-      this.database.workouts.filter((item) => !item.deletedAt).toArray(),
-      this.database.meals.filter((item) => !item.deletedAt).toArray(),
-      this.database.transactions.filter((item) => !item.deletedAt).toArray(),
-      this.database.learningCards.filter((item) => !item.deletedAt).toArray(),
-      this.database.settings.toArray(),
+      this.database.tasks.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.calendarEvents.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.projects.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.contacts.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.notes.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.noteBlocks.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.documents.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.workouts.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.meals.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.transactions.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.learningCards.filter((item) => !item.deletedAt && mayIndexInGlobalSearch(item.privacyClass)).toArray(),
+      this.database.settings.filter((item) => mayIndexInGlobalSearch(item.privacyClass)).toArray(),
     ]);
     const noteContent = new Map<string, string>();
     for (const block of noteBlocks) {
@@ -65,6 +77,16 @@ export class KernelSearchService {
       ...cards.map((item) => ({ id: item.id, group: "Lernen" as const, title: item.front, detail: item.tags.join(", "), route: "/knowledge", score: searchScore(query, item.front, item.back, item.tags.join(" ")) })),
       ...settings.map((item) => ({ id: item.key, group: "Einstellungen" as const, title: item.key, route: "/system", score: searchScore(query, item.key) })),
       ...commandRegistry.filter((command) => command.route).map((command) => ({ id: command.id, group: "Tools" as const, title: command.label, route: command.route!, score: searchScore(query, command.label, command.keywords.join(" ")) })),
+      ...featureRegistry.filter((feature) => moduleVisibleInSearch(feature.legacyTab)).map((feature) => ({
+        id: `feature:${feature.id}`,
+        group: "Tools" as const,
+        title: feature.label,
+        detail: domainRegistry[feature.domainId].label,
+        route: feature.route,
+        legacyTab: feature.legacyTab,
+        domainId: feature.domainId,
+        score: searchScore(query, ...searchableTerms(feature)),
+      })),
     ].filter((result) => result.score > 0);
 
     return GROUP_ORDER.flatMap((group) => results

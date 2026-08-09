@@ -17,9 +17,9 @@ export interface ModuleCtx {
 
 // — Space-/Dashboard-Übersichten (liegen unter app/) —
 const NexusDashboard = lazy(() => import("../apps/home/home/components/RedHome2031"));
-const CouncilOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
-const FinanceOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
-const LearningOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
+const CouncilOverview = lazy(() => import("../apps/ai/overview/CouncilOverview").then((m) => ({ default: m.CouncilOverview })));
+const FinanceOsOverview = lazy(() => import("../apps/finance/overview/FinanceOsOverview").then((m) => ({ default: m.FinanceOsOverview })));
+const LearningOsOverview = lazy(() => import("../apps/learning/overview/LearningOsOverview").then((m) => ({ default: m.LearningOsOverview })));
 const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.AlltagSpaceDashboard })));
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));

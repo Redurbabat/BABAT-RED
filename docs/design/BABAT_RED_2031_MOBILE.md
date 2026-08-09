@@ -10,6 +10,6 @@ Verbindliche Richtung: **Living Graphite Mobile**. Primärzustand ist warmes, se
 - Bottom Sheets für mobile Create/Edit/Filter-Aktionen, sichere Fokusfalle und Fokuswiederherstellung.
 - Keine dekorativen Dauerschleifen, kein Neon, kein Cyberpunk, keine Marketing-Heroes im Arbeitsfluss.
 
-Home zeigt Favoriten, Heute, maximal drei Fokusaufgaben, vier Statuswerte und einen explizit lokalen Insight. Karten sind verschiebbar, ausblendbar und wiederherstellbar. Sensible Bereiche tauchen nie automatisch auf.
+Home zeigt Favoriten, Heute, maximal drei Fokusaufgaben, vier Statuswerte und einen explizit lokalen Insight. Karten sind verschiebbar, ausblendbar und wiederherstellbar. Sensible Bereiche tauchen nie automatisch auf. Der Header enthält Brand, Profil, Suche und Benachrichtigungen; es gibt keinen zweiten schwebenden Profilanker.
 
-Die mobile Abnahme wird durch `npm run test:mobile-2031` auf 428 × 926 automatisiert. Das Gate prüft die fünf Hauptziele, alle zehn Quick-Capture-Aktionen samt direkter IndexedDB-Speicherung, Profilanker, Notification Center, konsolidierte Zeit-Navigation, Mehr-Launcher, Kernel-Diagnose, horizontalen Overflow und JavaScript-Laufzeitfehler.
+Die mobile Abnahme wird durch `npm run test:mobile-2031` auf 428 × 926 automatisiert. Das Gate prüft die fünf Hauptziele, alle zehn Quick-Capture-Aktionen samt direkter IndexedDB-Speicherung, Header-Profil, Notification Center, kontexttreue Zeit-Routen, Werkzeuge im Mehr-Launcher, den app-basierten Module Manager, Kernel-Diagnose, horizontalen Overflow und JavaScript-Laufzeitfehler.
