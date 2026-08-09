@@ -14,7 +14,6 @@ import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
 import { weltVorschau } from "../settings/domainAtmos";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
-import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
@@ -48,6 +47,7 @@ import "../components/red-os/RedOsShellMobile.css";
 import "../components/red-os/RedLivingGraphite.css";
 
 const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
+const RedOsCommandPalette = lazy(() => import("./RedOsCommandPalette").then((module) => ({ default: module.RedOsCommandPalette })));
 const RedQuickCapture = lazy(() => import("./shell/RedQuickCapture").then((module) => ({ default: module.RedQuickCapture })));
 const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner").then((module) => ({ default: module.RedKernelStatusBanner })));
 const RedNotificationCenter = lazy(() => import("./shell/RedNotificationCenter").then((module) => ({ default: module.RedNotificationCenter })));
@@ -615,14 +615,18 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           reduceMotion={!!reduceMotion}
         />
       )}
-      <RedOsCommandPalette
-        open={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        onNavigate={oeffne}
-        onSpaceChange={onSpaceChange}
-        scopeDomainId={appModus ? domain.id : undefined}
-        scopeDomainLabel={appModus ? immersionsDomainLabel(domain.id, domain.label) : undefined}
-      />
+      <Suspense fallback={null}>
+        {commandOpen && (
+          <RedOsCommandPalette
+            open
+            onClose={() => setCommandOpen(false)}
+            onNavigate={oeffne}
+            onSpaceChange={onSpaceChange}
+            scopeDomainId={appModus ? domain.id : undefined}
+            scopeDomainLabel={appModus ? immersionsDomainLabel(domain.id, domain.label) : undefined}
+          />
+        )}
+      </Suspense>
       <RedShortcutsOverlay open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <RedUndoSnackbar />
     </div>

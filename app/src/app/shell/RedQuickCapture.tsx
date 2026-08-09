@@ -30,12 +30,12 @@ const actions = [
   { id: "note", label: "Neue Notiz", icon: NotebookPen },
   { id: "event", label: "Neuer Termin", icon: CalendarPlus },
   { id: "expense", label: "Ausgabe", icon: ReceiptText },
-  { id: "meal", label: "Mahlzeit", icon: Soup, tab: "ernaehrung" },
+  { id: "meal", label: "Mahlzeit", icon: Soup },
   { id: "weight", label: "Gewicht", icon: Scale },
   { id: "water", label: "Wasser", icon: GlassWater },
-  { id: "workout", label: "Workout", icon: Dumbbell, tab: "fitness" },
-  { id: "file", label: "Foto / Dokument", icon: FilePlus2, tab: "documents" },
-  { id: "voice", label: "Sprachmemo", icon: Mic, tab: "audionotiz" },
+  { id: "workout", label: "Workout", icon: Dumbbell },
+  { id: "file", label: "Foto / Dokument", icon: FilePlus2 },
+  { id: "voice", label: "Sprachmemo", icon: Mic },
 ] as const;
 
 const labels: Record<QuickCaptureActionId, string> = Object.fromEntries(actions.map((action) => [action.id, action.label])) as Record<QuickCaptureActionId, string>;
@@ -50,6 +50,7 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const [time, setTime] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Sonstiges");
+  const [file, setFile] = useState<File>();
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -61,6 +62,7 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
     setContent("");
     setAmount("");
     setTime("");
+    setFile(undefined);
     setStatus("");
     setError("");
   };
@@ -108,8 +110,14 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
       else if (selected === "note") command = { type: "note", title, content };
       else if (selected === "event") command = { type: "event", title, date, time: time || undefined };
       else if (selected === "expense") command = { type: "expense", amountMajor: Number(amount.replace(",", ".")), category, note: content, date };
+      else if (selected === "meal") command = { type: "meal", title, date, time: time || undefined };
       else if (selected === "weight") command = { type: "weight", kilograms: Number(amount.replace(",", ".")), date };
-      else command = { type: "water", millilitres: Number(amount.replace(",", ".")), date };
+      else if (selected === "water") command = { type: "water", millilitres: Number(amount.replace(",", ".")), date };
+      else if (selected === "workout") command = { type: "workout", title, date, time: time || undefined };
+      else {
+        if (!file) throw new Error("Bitte zuerst eine Datei auswählen.");
+        command = { type: selected, file };
+      }
       const { QuickCaptureService } = await import("../../kernel/capture/QuickCaptureService");
       const result = await new QuickCaptureService().capture(command);
       setStatus(result.message);
@@ -122,8 +130,9 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
     }
   };
 
-  const titleAction = selected === "task" || selected === "note" || selected === "event";
+  const titleAction = selected === "task" || selected === "note" || selected === "event" || selected === "meal" || selected === "workout";
   const numericAction = selected === "expense" || selected === "weight" || selected === "water";
+  const datedAction = titleAction || numericAction;
 
   return (
     <>
@@ -167,7 +176,7 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
             )}
             {titleAction && (
               <label>
-                <span>{selected === "note" ? "Titel der Notiz" : selected === "event" ? "Titel des Termins" : "Aufgabe"}</span>
+                <span>{selected === "note" ? "Titel der Notiz" : selected === "event" ? "Titel des Termins" : selected === "meal" ? "Mahlzeit" : selected === "workout" ? "Workout" : "Aufgabe"}</span>
                 <input value={title} onChange={(event) => setTitle(event.target.value)} autoFocus required maxLength={240} />
               </label>
             )}
@@ -177,13 +186,13 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
                 <textarea value={content} onChange={(event) => setContent(event.target.value)} rows={6} maxLength={20_000} />
               </label>
             )}
-            {(selected === "task" || selected === "event" || numericAction) && (
+            {datedAction && selected !== "note" && (
               <label>
                 <span>Datum</span>
                 <input type="date" value={date} onChange={(event) => setDate(localDate(event.target.value))} required />
               </label>
             )}
-            {selected === "event" && (
+            {(selected === "event" || selected === "meal" || selected === "workout") && (
               <label>
                 <span>Uhrzeit (optional)</span>
                 <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
@@ -206,6 +215,20 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
                   <textarea value={content} onChange={(event) => setContent(event.target.value)} rows={3} />
                 </label>
               </>
+            )}
+            {(selected === "file" || selected === "voice") && (
+              <label>
+                <span>{selected === "voice" ? "Audioaufnahme oder Audiodatei" : "Foto oder Dokument"}</span>
+                <input
+                  type="file"
+                  accept={selected === "voice" ? "audio/*" : "image/*,.pdf,.txt,.md,.doc,.docx,.xls,.xlsx"}
+                  capture={selected === "voice" ? true : undefined}
+                  onChange={(event) => setFile(event.target.files?.[0])}
+                  required
+                  autoFocus
+                />
+                {file && <small>{file.name} · {Math.max(1, Math.round(file.size / 1024))} KB</small>}
+              </label>
             )}
             {error && <p className="red-capture-error" role="alert">{error}</p>}
             {status && <p className="red-capture-success" role="status">{status}</p>}

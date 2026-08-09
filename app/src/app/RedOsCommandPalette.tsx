@@ -1,6 +1,6 @@
 import type React from "react";
 import { panikSperren } from "../settings/panik";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
@@ -49,6 +49,7 @@ type Command = {
   keywords: string;
   /** 🎭 Bereichsfarbe des Ziels — kleiner Farbpunkt, zeigt zu welcher Welt der Treffer gehört. */
   farbe?: string;
+  group?: string;
   run: () => void;
 };
 
@@ -78,6 +79,7 @@ export function RedOsCommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [kernelCommands, setKernelCommands] = useState<Command[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
 
   // 🤝 RED-Empfehlungen: DiscoverService LAZY nachladen (nur wenn die Palette
@@ -356,6 +358,7 @@ export function RedOsCommandPalette({
           label: result.title,
           detail: `${result.group}${result.detail ? ` · ${result.detail}` : ""}`,
           icon: "⌕",
+          group: result.group,
           keywords: `${result.group} ${result.title} ${result.detail ?? ""}`,
           run: () => {
             const target = tabForCanonicalPath(result.route);
@@ -381,9 +384,11 @@ export function RedOsCommandPalette({
 
   useEffect(() => {
     if (!open) return;
+    lastFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setQuery("");
     setActiveIndex(0);
     window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => lastFocusRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -414,6 +419,13 @@ export function RedOsCommandPalette({
     if (event.key === "Enter" && filtered[activeIndex]) {
       event.preventDefault();
       runCommand(filtered[activeIndex]);
+    }
+    if (event.key === "Tab") {
+      const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
   };
 
@@ -449,6 +461,7 @@ export function RedOsCommandPalette({
               aria-activedescendant={filtered[activeIndex] ? `red-cmd-opt-${activeIndex}` : undefined}
             />
             <RedBadge>Ctrl K</RedBadge>
+            <button type="button" className="red-command-close" aria-label="Suche schließen" onClick={onClose}>×</button>
           </div>
           {/* 500er #34: letzte Suchen als Chips (nur ohne aktiven Suchbegriff) */}
           {!query.trim() && leseLetzteSuchen(scopeDomainId).length > 0 && (
@@ -464,8 +477,11 @@ export function RedOsCommandPalette({
           <div className="red-command-results" id="red-command-listbox" role="listbox" aria-label="Ergebnisse">
             {filtered.length ? (
               filtered.map((command, index) => (
+                <Fragment key={command.id}>
+                {command.group && command.group !== filtered[index - 1]?.group && (
+                  <div className="red-command-group" role="presentation">{command.group}</div>
+                )}
                 <button
-                  key={command.id}
                   id={`red-cmd-opt-${index}`}
                   role="option"
                   aria-selected={activeIndex === index}
@@ -480,6 +496,7 @@ export function RedOsCommandPalette({
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>
                 </button>
+                </Fragment>
               ))
             ) : (
               <div className="red-command-empty" role="status">Keine Aktion gefunden.</div>

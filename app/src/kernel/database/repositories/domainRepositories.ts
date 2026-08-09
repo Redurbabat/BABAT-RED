@@ -4,7 +4,7 @@ import { announceKernelTablesChanged } from "../changeChannel";
 import { getRedDatabase } from "../databaseInstance";
 import type { FileMetadataRecord } from "../models/files";
 import type { TransactionRecord } from "../models/finance";
-import type { HealthMetricRecord } from "../models/health";
+import type { HealthMetricRecord, MealRecord, WorkoutRecord } from "../models/health";
 import type { NoteRecord } from "../models/knowledge";
 import { EntityRepository } from "./EntityRepository";
 
@@ -25,6 +25,9 @@ export class HealthRepository extends EntityRepository<HealthMetricRecord> {
   }
 
   async logMetric(input: Pick<HealthMetricRecord, "kind" | "measuredAt" | "value" | "unit">): Promise<HealthMetricRecord> {
+    if (!Number.isFinite(input.value) || input.value <= 0) {
+      throw new Error("Der Messwert muss größer als null sein.");
+    }
     const record: HealthMetricRecord = {
       ...createEntityBase(createEntityId<string>()),
       ...input,
@@ -38,6 +41,38 @@ export class HealthRepository extends EntityRepository<HealthMetricRecord> {
         measuredAt: record.measuredAt,
       }, "HealthRepository");
     }
+    return record;
+  }
+
+  async logMeal(input: { title: string; eatenAt: string }): Promise<MealRecord> {
+    const title = input.title.trim();
+    if (!title) throw new Error("Eine Mahlzeit braucht einen Namen.");
+    if (input.eatenAt.length < 10) throw new Error("Die Mahlzeit braucht ein gültiges Datum.");
+    const record: MealRecord = {
+      ...createEntityBase(createEntityId<string>()),
+      title,
+      eatenAt: input.eatenAt,
+      privacyClass: "sensitive",
+    };
+    await getRedDatabase().meals.add(record);
+    announceKernelTablesChanged(["meals"]);
+    kernelEventBus.emit("meal.logged", { mealId: record.id, loggedAt: record.eatenAt }, "HealthRepository");
+    return record;
+  }
+
+  async startWorkout(input: { title: string; startedAt: string }): Promise<WorkoutRecord> {
+    const title = input.title.trim();
+    if (!title) throw new Error("Ein Workout braucht einen Namen.");
+    if (input.startedAt.length < 10) throw new Error("Das Workout braucht ein gültiges Datum.");
+    const record: WorkoutRecord = {
+      ...createEntityBase(createEntityId<string>()),
+      title,
+      startedAt: input.startedAt,
+      privacyClass: "sensitive",
+    };
+    await getRedDatabase().workouts.add(record);
+    announceKernelTablesChanged(["workouts"]);
+    kernelEventBus.emit("workout.started", { workoutId: record.id, startedAt: record.startedAt }, "HealthRepository");
     return record;
   }
 }

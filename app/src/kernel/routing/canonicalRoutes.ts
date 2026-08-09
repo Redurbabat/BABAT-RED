@@ -6,7 +6,7 @@ const CANONICAL_ROUTES: Record<string, TabId> = {
   "/knowledge": "knowledge", "/knowledge/notes": "knowledge", "/knowledge/brain": "wissensgraph",
   "/health": "health", "/health/training": "fitness", "/health/body": "gesundheit", "/health/nutrition": "ernaehrung", "/health/recovery": "wohl",
   "/finance": "finance", "/finance/transactions": "finance", "/finance/budgets": "budget",
-  "/projects": "projects", "/files": "documents", "/universe": "universum", "/ai": "aichat", "/system": "settings",
+  "/projects": "projects", "/projects/contacts": "kontakte", "/files": "documents", "/universe": "universum", "/ai": "aichat", "/system": "settings",
 };
 
 export function tabForCanonicalPath(path: string): { tab: TabId; path: string[] } | undefined {

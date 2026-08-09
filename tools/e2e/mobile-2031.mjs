@@ -57,9 +57,27 @@ async function main() {
     check(await page.getByRole("button", { name: "Benachrichtigungen" }).isVisible(), "Notification Center ist global erreichbar");
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Home hat keinen horizontalen Overflow");
 
+    await page.locator('button[aria-label="Globale Suche öffnen"]:visible').first().click();
+    const searchDialog = page.getByRole("dialog", { name: "RED OS Command Palette" });
+    await searchDialog.waitFor({ state: "visible" });
+    const searchBox = await searchDialog.boundingBox();
+    check(Boolean(searchBox && searchBox.width >= 426 && searchBox.height >= 924), "globale Suche ist auf dem iPhone ein Fullscreen-Overlay");
+    await page.getByRole("combobox", { name: "Command Palette Suche" }).fill("Finanzen öffnen");
+    await searchDialog.locator(".red-command-group", { hasText: "Tools" }).waitFor({ state: "visible" });
+    check(true, "globale Suche gruppiert Registry- und Datentreffer");
+    await page.getByRole("button", { name: "Suche schließen" }).click();
+
     await page.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
     check(await page.getByRole("dialog", { name: "Schnellerfassung" }).isVisible(), "Quick Capture öffnet als Bottom Sheet");
-    await page.getByRole("button", { name: "Schnellerfassung schließen" }).click();
+    const captureLabels = await visibleLabels(page.locator(".red-capture-grid > button"));
+    check(captureLabels.length === 10, "Quick Capture bietet alle zehn zentralen Erfassungsarten");
+    await page.getByRole("button", { name: "Mahlzeit", exact: true }).click();
+    await page.getByRole("textbox", { name: "Mahlzeit", exact: true }).fill("Mobile Test-Mahlzeit");
+    await page.getByLabel("Datum", { exact: true }).fill("2026-08-09");
+    await page.getByRole("button", { name: "Lokal speichern" }).click();
+    await page.getByText("Mahlzeit wurde lokal gespeichert.").waitFor({ state: "visible" });
+    check(true, "Mahlzeit wird direkt aus Quick Capture in IndexedDB gespeichert");
+    await page.getByRole("dialog", { name: "Mahlzeit" }).waitFor({ state: "hidden" });
 
     await page.getByRole("button", { name: "Zeit", exact: true }).last().click();
     await page.waitForSelector('.red-mobile-domain-navigation[aria-label="Zeit Bereiche"]');

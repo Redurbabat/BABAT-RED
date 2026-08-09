@@ -6,7 +6,7 @@ Stand: 2026-08-09. Der Kernel unter `app/src/kernel/` ist die gemeinsame lokale 
 |---|---|---|
 | Database | `database/RedDatabase.ts` | Dexie/IndexedDB; UI greift über Repositories zu |
 | Events | `events/eventBus.ts` | vollständig typisierte `KernelEventMap` |
-| Search | `search/KernelSearchService.ts` | gruppierte lokale Suche, keine privaten Tresordaten |
+| Search | `search/KernelSearchService.ts` | gruppierte lokale Suche über Aufgaben, Kalender, Projekte, Kontakte, Notizinhalte, Dokumente, Fitness, Finanzen, Lernen, Einstellungen und Registry-Tools; keine Tresor-, Intima- oder Journaldaten |
 | Files | `files/FileStorageService.ts` | OPFS, IndexedDB-Fallback, SHA-256-Deduplizierung |
 | Identity | `identity/IdentityService.ts` | lokale Geräteidentität, kein Konto nötig |
 | Permissions | `permissions/PermissionService.ts` | standardmässig `ask`, private Scopes immer `deny` |

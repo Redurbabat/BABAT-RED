@@ -1,7 +1,9 @@
 import { createEntityBase } from "../core/entity";
 import type { RedDatabase } from "../database/RedDatabase";
 import { getRedDatabase } from "../database/databaseInstance";
-import type { FileMetadataRecord } from "../database/models/files";
+import type { DocumentRecord, FileMetadataRecord } from "../database/models/files";
+import { announceKernelTablesChanged } from "../database/changeChannel";
+import { kernelEventBus } from "../events/eventBus";
 
 async function sha256(blob: Blob): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
@@ -19,8 +21,8 @@ export class FileStorageService {
     const base = createEntityBase();
     let storageKind: FileMetadataRecord["storageKind"] = "indexedDb";
     let storageRef: string = base.id;
-    const storage = navigator.storage as StorageManager & { getDirectory?: () => Promise<FileSystemDirectoryHandle> };
-    if (storage.getDirectory) {
+    const storage = navigator.storage as (StorageManager & { getDirectory?: () => Promise<FileSystemDirectoryHandle> }) | undefined;
+    if (storage?.getDirectory) {
       const root = await storage.getDirectory();
       const handle = await root.getFileHandle(hash, { create: true });
       const writable = await handle.createWritable();
@@ -33,6 +35,22 @@ export class FileStorageService {
     }
     const metadata: FileMetadataRecord = { ...base, name: file.name, mimeType: file.type || "application/octet-stream", size: file.size, sha256: hash, storageRef, storageKind, tags: [], privacyClass };
     await this.database.fileMetadata.add(metadata);
+    announceKernelTablesChanged(["fileMetadata", ...(storageKind === "indexedDb" ? ["fileBlobs"] : [])]);
     return metadata;
+  }
+
+  async storeDocument(file: File, documentType = "document"): Promise<DocumentRecord> {
+    const metadata = await this.store(file, "sensitive");
+    const document: DocumentRecord = {
+      ...createEntityBase(),
+      fileId: metadata.id,
+      title: metadata.name,
+      documentType,
+      privacyClass: "sensitive",
+    };
+    await this.database.documents.add(document);
+    announceKernelTablesChanged(["documents"]);
+    kernelEventBus.emit("document.added", { documentId: document.id, name: document.title }, "FileStorageService");
+    return document;
   }
 }

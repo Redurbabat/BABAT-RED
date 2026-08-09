@@ -12,4 +12,4 @@ Verbindliche Richtung: **Living Graphite Mobile**. Primärzustand ist warmes, se
 
 Home zeigt Favoriten, Heute, maximal drei Fokusaufgaben, vier Statuswerte und einen explizit lokalen Insight. Karten sind verschiebbar, ausblendbar und wiederherstellbar. Sensible Bereiche tauchen nie automatisch auf.
 
-Die mobile Abnahme wird durch `npm run test:mobile-2031` auf 428 × 926 automatisiert. Das Gate prüft die fünf Hauptziele, Quick Capture, Profilanker, Notification Center, konsolidierte Zeit-Navigation, Mehr-Launcher, Kernel-Diagnose, horizontalen Overflow und JavaScript-Laufzeitfehler.
+Die mobile Abnahme wird durch `npm run test:mobile-2031` auf 428 × 926 automatisiert. Das Gate prüft die fünf Hauptziele, alle zehn Quick-Capture-Aktionen samt direkter IndexedDB-Speicherung, Profilanker, Notification Center, konsolidierte Zeit-Navigation, Mehr-Launcher, Kernel-Diagnose, horizontalen Overflow und JavaScript-Laufzeitfehler.

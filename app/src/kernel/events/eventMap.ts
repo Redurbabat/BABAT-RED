@@ -6,6 +6,7 @@ export interface KernelEventEnvelope<TPayload> {
 }
 
 export interface KernelEventMap {
+  "workout.started": { workoutId: string; startedAt: string };
   "workout.completed": { workoutId: string; completedAt: string };
   "task.created": { taskId: string; title: string };
   "task.completed": { taskId: string; completedAt: string };
