@@ -10,12 +10,12 @@
 Diese Datei beschreibt, **wie BABAT RED heute wirklich gebaut ist** und **welche
 Regeln beim Weiterentwickeln gelten**.
 
-> **Stand: 2026-08-04.** Der Inhalt wurde aus dem Code erhoben, nicht aus älterer
+> **Stand: 2026-08-09.** Der Inhalt wurde aus dem Code erhoben, nicht aus älterer
 > Dokumentation übernommen. Die frühere Fassung beschrieb die Vanilla-JS-App, die
 > es seit `d268e6867` nicht mehr gibt — sie steht jetzt unten unter „Historie“.
 
-> Faustregel: **Eine Änderung = eine Datei.** Wenn eine kleine Änderung mehrere
-> Dateien braucht, liegt etwas an der falschen Stelle.
+> Faustregel: **Eine Änderung bleibt innerhalb einer klaren Modul- oder Domänengrenze.**
+> Komponenten, Services, Schemas und Tests dürfen getrennte Dateien haben.
 
 ---
 
@@ -76,7 +76,8 @@ app/                        Quellcode der React-App
  └─ src/
      ├─ main.tsx            Startpunkt
      ├─ app/                Shell, Router, Dashboard-Rahmen, globale Kürzel
-     ├─ apps/<domäne>/<modul>/   ALLE Fachmodule (11 Domänen, 217 Module)
+     ├─ apps/<domäne>/<modul>/   ALLE Fachmodule (11 Quell-Domänen, 218 Module)
+     ├─ kernel/             Datenplattform, Events, Suche, Registry V3 und Plattformdienste
      ├─ components/         gemeinsame Bausteine (wow, red-os, standard)
      ├─ shared/ui/          Baukasten: Button, Card, Modal, EmptyState, StatusMessage
      ├─ database/           Datenmodell, Store, Migrationen, Demo-Modus
@@ -101,7 +102,13 @@ kein Ordner `features` unter `app/src/`. Der Struktur-Validator setzt das durch.
 
 ---
 
-## 4. Die 11 Domänen
+## 4. Die elf Produkt-Apps und die Quell-Domänen
+
+Die Produktoberfläche zeigt elf Apps: Home, Zeit, Wissen, Körper, Finanzen,
+Projekte, Dateien, Universe, KI, Werkzeuge und System. Die folgende Tabelle
+beschreibt die historische/physische Quellstruktur; Learning und Brain werden
+im Produkt zu Wissen konsolidiert, Zeit verwendet unter anderem Kalender- und
+Task-Renderer aus Projects.
 
 | Domäne | Bezeichnung | Inhalt |
 |---|---|---|
@@ -125,10 +132,15 @@ Die Zuordnung Modul → Domäne steht in `docs/architecture/APP_MAP.md`.
 ## 5. Datenfluss
 
 ```
-Komponente  →  useDB()  →  dbStore  →  localStorage ("meinOrganizer_v4")
-     │                        │
-     └── Service (Logik) ─────┘
+2031 UI → Domain Hook → Repository → Dexie/IndexedDB → gezielte Live Query
+
+Legacy UI → useDB() → dbStore → localStorage ("meinOrganizer_v4")
 ```
+
+Der erste Pfad ist die Ziel- und Plattformarchitektur. Der zweite Pfad bleibt
+für noch nicht vollständig umgeschaltete CRUD-Bereiche erhalten. Die Autorität
+wird pro Datengruppe über `DataCutoverRegistry` erst nach Backup, Mengen-,
+Werte-, Idempotenz-, Rollback-, Multi-Tab- und Drei-Starts-Nachweis aktiviert.
 
 - **`app/src/database/schema.ts`** definiert das gesamte Datenmodell (`DB`) und
   `createDefaultDB()`. `CURRENT_DB_VERSION = 2`.
@@ -154,7 +166,13 @@ in einen **eigenen** Schlüssel und lässt echte Daten unberührt.
 
 ## 6. Navigation und Registries
 
+Registry V3 unter `app/src/kernel/registry/` ist die Produktquelle für elf Apps,
+Sections, Routen, Launcher, Suche, Module Manager und Privacy-Metadaten. Die
+historische Registry bleibt während des Cutovers Renderer-Inventar.
+
 Ein neues Modul wird an sechs Stellen verdrahtet:
+
+Für ein bestehendes Legacy-Modul gilt weiterhin die kompatible Verdrahtung:
 
 1. `app/src/app/redOsSpaces.ts` → `TabId`-Union
 2. ebd. → `LEGACY_TAB_TO_SPACE`
@@ -172,8 +190,8 @@ Sie stehen in Lesezeichen und dürfen nicht umbenannt werden.
 
 Diese Prinzipien haben den Technologiewechsel überdauert:
 
-1. **Eine Änderung bleibt lokal.** Möglichst nur eine Datei betroffen.
-2. **Daten existieren nur einmal.** Ein `DB`-Objekt, keine zweite Kopie.
+1. **Eine Änderung bleibt innerhalb einer klaren Grenze.** UI, Service, Schema und Test dürfen getrennt sein.
+2. **Pro Datengruppe existiert genau eine Autorität.** Migration ist kein dauerhafter Dual-Write-Vertrag.
 3. **UI enthält keine Geschäftslogik.** Rechnen, Validieren und Speichern
    gehören in Services — die sind ohne Browser testbar.
 4. **Services kennen kein DOM.**

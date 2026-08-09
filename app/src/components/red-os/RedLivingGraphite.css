@@ -44,7 +44,7 @@
   --shell-panel: #eee8dc;
   --shell-raised: #e3dacb;
   --shell-text: #292b29;
-  --shell-muted: #6c6962;
+  --shell-muted: #53514b;
   --shell-border: rgba(59, 57, 52, 0.18);
   background:
     radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--active-accent) 12%, transparent), transparent 35%),
@@ -200,6 +200,18 @@
   --red-off-white: #eee8dc;
   --red-border: rgba(220, 201, 169, 0.18);
   --red-glass: rgba(238, 232, 220, 0.055);
+  --red-bg-0: #0f1517;
+  --red-bg-1: #12191b;
+  --red-bg-2: #171e20;
+  --red-bg-3: #20282a;
+  --red-border-soft: rgba(238, 232, 220, 0.09);
+  --red-border-strong: rgba(238, 232, 220, 0.2);
+  --red-text: #f4f1ea;
+  --red-text-secondary: #c8c1b6;
+  --red-text-muted: #a9a398;
+  --red-brand: #f6535b;
+  --red-brand-hover: #ff646b;
+  --red-brand-soft: rgba(242, 59, 68, 0.15);
   --wow-glass: rgba(238, 232, 220, 0.055);
   --wow-glass-strong: rgba(238, 232, 220, 0.09);
   --wow-stroke: rgba(220, 201, 169, 0.18);
@@ -594,7 +606,7 @@
 }
 
 .red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
-  --shell-muted: #5d5a54;
+  --shell-muted: #53514b;
 }
 
 .red-os-shell[data-shell-version="2"] .red-section-badge {
@@ -620,7 +632,7 @@
     --shell-panel: #eee8dc;
     --shell-raised: #e3dacb;
     --shell-text: #292b29;
-    --shell-muted: #6c6962;
+    --shell-muted: #53514b;
     --shell-border: rgba(59, 57, 52, 0.18);
     background: linear-gradient(145deg, #d7cfc1, #eee7dc 48%, #dcd3c6);
     color-scheme: light;
@@ -664,6 +676,10 @@
   }
 
   .red-os-shell[data-shell-version="2"] .red-topbar-actions {
+    display: flex;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-topbar-actions :is(.red-local-status, .red-fokus-knopf) {
     display: none;
   }
 

@@ -34,17 +34,19 @@ import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
 import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
-import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
+import { RedDesktopDomainNavigation } from "./shell/RedDesktopDomainNavigation";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import {
   domainForLegacyDomain,
   domainRegistry,
   primaryMobileNavigation,
+  type DomainId,
   type LegacyDomainId,
 } from "../kernel/registry/domainRegistry";
 import "../components/red-os/RedOsShellV2.css";
 import "../components/red-os/RedOsShellMobile.css";
 import "../components/red-os/RedLivingGraphite.css";
+import "./shell/red-shell-2031.css";
 
 const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
 const RedOsCommandPalette = lazy(() => import("./RedOsCommandPalette").then((module) => ({ default: module.RedOsCommandPalette })));
@@ -58,8 +60,10 @@ const FpsOverlay = lazy(() => import("../apps/settings/system/FpsOverlay").then(
 type RedOsShellProps = {
   activeSpace: SpaceId;
   activeTab: TabId;
+  activeDomainId?: DomainId;
+  activeSectionId?: string;
   onSpaceChange: (space: SpaceId) => void;
-  onNavigate: (tab: TabId) => void;
+  onNavigate: (tab: TabId, domainId?: DomainId) => void;
   children: React.ReactNode;
 };
 
@@ -75,7 +79,7 @@ function leseSektionZu(): Record<string, boolean> {
   }
 }
 
-export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
+export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSectionId, onSpaceChange, onNavigate, children }: RedOsShellProps) {
   const [collapsed, setCollapsed] = useState(() => {
     const saved = localStorage.getItem(COLLAPSE_KEY);
     return saved === null ? true : saved === "1";
@@ -192,7 +196,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     window.addEventListener(ATMO_EVENT, f);
     return () => window.removeEventListener(ATMO_EVENT, f);
   }, []);
-  const sectionCompact = !!sektionZu[domain.id];
+  const sectionCompact = !!sektionZu[activeDomainId ?? domain.id];
   const activeModule = domain.module.find((item) => item.tab === activeTab);
   const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
   const reduceMotion = useReducedMotion();
@@ -202,9 +206,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
   // Öffnen eines Tabs; UI-Sound nur bei Domänen-Wechsel (Standard aus).
-  const oeffne = (tab: TabId) => {
+  const oeffne = (tab: TabId, contextDomainId?: DomainId) => {
     if (domainVonTab(tab).id !== domain.id) spieleWechsel();
-    onNavigate(tab);
+    onNavigate(tab, contextDomainId);
   };
 
   useEffect(() => {
@@ -248,8 +252,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [appModus]);
 
-  const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
-  const activeKernelDomain = domainForLegacyDomain(domain.id as LegacyDomainId);
+  const activeKernelDomain = activeDomainId
+    ? domainRegistry[activeDomainId]
+    : domainForLegacyDomain(domain.id as LegacyDomainId);
+  const activeKernelSection = activeKernelDomain.sections.find((section) => (
+    section.id === activeSectionId || (!activeSectionId && section.legacyTab === activeTab)
+  ));
+  const shellStyle = { "--active-accent": activeKernelDomain.accent } as React.CSSProperties;
+  const productDomains = Object.values(domainRegistry);
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
   // Perf: Badge-Funktionen (heutePlan, budgetUebersicht …) einmal je db-Update
   // rechnen statt bei JEDEM Render — die Mobile-Nav ist auch auf Desktop gemountet.
@@ -268,7 +278,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       data-active-app={aktiveAppDomain?.id}
       data-theme-mode={db.theme.mode || "dunkel"}
       data-atmo={atmo !== "graphit" ? atmo : undefined}
-      data-domain={domain.id}
+      data-domain={activeKernelDomain.id}
       data-shell-version="2"
     >
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
@@ -333,6 +343,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             <Search size={16} />
           </button>
           <button
+            className="red-mobile-profile-button"
+            onClick={() => {
+              setSwitcherOpen(false);
+              setProfileOpen((open) => !open);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={profileOpen}
+            aria-label="Profil und App-Wechsel öffnen"
+            title="Profil und App-Wechsel"
+          >
+            <span>{db.profil.emoji || initials}</span>
+          </button>
+          <button
             className="red-collapse"
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
@@ -344,20 +367,20 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
 
         <div id="red-space-navigation" className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {DOMAINS.map((item) => (
+          {productDomains.map((item) => (
             <button
               key={item.id}
-              className={`red-space-item${domain.id === item.id ? " active" : ""}`}
+              className={`red-space-item${activeKernelDomain.id === item.id ? " active" : ""}`}
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               onClick={() => {
-                oeffne(domainHome(item));
+                oeffne(item.legacyEntryTab as TabId, item.id);
                 setMobileOpen(false);
               }}
               title={item.label}
             >
               <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
-              <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
+              <span className="red-space-label">{item.label}</span>
             </button>
           ))}
         </div>
@@ -384,10 +407,10 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         }}>
         <header className="red-topbar">
           <div className="red-topbar-context">
-            <span><RedDomainIcon domainId={domain.id} size={16} /></span>
+            <span><RedDomainIcon domainId={activeKernelDomain.id} size={16} /></span>
             <div>
-              <strong>{immersionsDomainLabel(domain.id, domain.label)}</strong>
-              <small title={`${domain.tone} · ${activeModuleLabel}`}>{domain.tone} · {activeModuleLabel}</small>
+              <strong>{activeKernelDomain.label}</strong>
+              <small title={activeKernelSection?.label ?? activeModuleLabel}>{activeKernelSection?.label ?? activeModuleLabel}</small>
             </div>
           </div>
           <button
@@ -404,26 +427,44 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
             <button className="red-fokus-knopf" onClick={() => setFokus(true)}
               aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
+            <button
+              className="red-profile-header-button"
+              onClick={() => {
+                setSwitcherOpen(false);
+                setProfileOpen((open) => !open);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={profileOpen}
+              aria-label="Profil und App-Wechsel öffnen"
+              title="Profil und App-Wechsel"
+            >
+              <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
+            </button>
           </div>
         </header>
 
         <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
           <div className="red-desktop-section-navigation">
-            <RedSectionNavigation
-              domain={domain}
+            <RedDesktopDomainNavigation
+              domain={activeKernelDomain}
               activeTab={activeTab}
-              db={db}
+              activeSectionId={activeSectionId}
               compact={sectionCompact}
-              onNavigate={oeffne}
+              onNavigate={(tab) => oeffne(tab, activeKernelDomain.id)}
               onToggleCompact={() => {
-                const next = { ...sektionZu, [domain.id]: !sectionCompact };
+                const next = { ...sektionZu, [activeKernelDomain.id]: !sectionCompact };
                 setSektionZu(next);
                 try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
               }}
             />
           </div>
           <Suspense fallback={null}>
-            <RedMobileDomainNavigation domain={activeKernelDomain} activeTab={activeTab} onNavigate={oeffne} />
+            <RedMobileDomainNavigation
+              domain={activeKernelDomain}
+              activeTab={activeTab}
+              activeSectionId={activeSectionId}
+              onNavigate={(tab) => oeffne(tab, activeKernelDomain.id)}
+            />
           </Suspense>
 
           <motion.main
@@ -475,19 +516,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 <small>Wähle einen Bereich</small>
               </div>
               <div className="red-appgrid-raster" onClick={(e) => e.stopPropagation()}>
-                {DOMAINS.map((item) => (
+                {productDomains.map((item) => (
                   <button
                     key={item.id}
-                    className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
-                    style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.id) } as React.CSSProperties}
+                    className={`red-appgrid-kachel${activeKernelDomain.id === item.id ? " active" : ""}`}
+                    style={{ "--space-accent": item.accent, "--welt-vorschau": weltVorschau(item.legacyDomainIds[0]) } as React.CSSProperties}
                     onClick={() => {
-                      oeffne(domainHome(item));
+                      oeffne(item.legacyEntryTab as TabId, item.id);
                       setGridOpen(false);
                     }}
                   >
                     <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
-                    <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
-                    <small>{item.tone}</small>
+                    <strong>{item.shortLabel}</strong>
+                    <small>{item.sections.length} Bereiche</small>
                   </button>
                 ))}
               </div>
@@ -497,14 +538,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       {look.nav === "dock" && (
         <nav className="red-dock" aria-label="RED OS Dock">
-          {DOMAINS.map((item) => (
+          {productDomains.map((item) => (
             <button
               key={item.id}
-              className={domain.id === item.id ? "active" : ""}
+              className={activeKernelDomain.id === item.id ? "active" : ""}
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               title={item.label}
-              onClick={() => oeffne(domainHome(item))}
+              onClick={() => oeffne(item.legacyEntryTab as TabId, item.id)}
             >
               <span><RedDomainIcon domainId={item.id} size={20} /></span>
             </button>
@@ -519,7 +560,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         {primaryMobileNavigation.map((item) => {
           const target = item.domainId ? domainRegistry[item.domainId] : undefined;
           const active = item.id === "more"
-            ? moreOpen || ["finance", "projects", "files", "universe", "ai", "system"].includes(activeKernelDomain.id)
+            ? moreOpen || !["home", "time", "knowledge", "health"].includes(activeKernelDomain.id)
             : activeKernelDomain.id === item.domainId;
           const anz = target?.legacyDomainIds.reduce((sum, legacyId) => sum + (badgeSummen[legacyId] ?? 0), 0) ?? 0;
           const Icon = item.icon;
@@ -532,7 +573,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   setMoreOpen(true);
                   return;
                 }
-                if (target) oeffne(target.legacyEntryTab as TabId);
+                if (target) oeffne(target.legacyEntryTab as TabId, target.id);
               }}
               aria-current={active ? "page" : undefined}
               aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
@@ -559,25 +600,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         />
       </Suspense>
       {/* Fester Profil-Anker: Profil, Einstellungen und Bereichswechsel. */}
-      <div className="red-profile-corner">
-        <button
-          className="red-profile-corner-button"
-          onClick={() => {
-            setSwitcherOpen(false);
-            setProfileOpen((open) => !open);
-          }}
-          aria-haspopup="dialog"
-          aria-expanded={profileOpen}
-          aria-label="Profil und Bereichswechsel öffnen"
-          title="Profil und Bereichswechsel"
-        >
-          <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
-          <span className="red-profile-corner-copy">
-            <strong>{db.profil.name || "Profil"}</strong>
-            <small>{appModus && aktiveAppDomain ? immersionsDomainLabel(aktiveAppDomain.id, aktiveAppDomain.shortLabel) : "RED OS"}</small>
-          </span>
-        </button>
-      </div>
       <AnimatePresence>
         {profileOpen && (
           <RedProfilePopover
@@ -585,8 +607,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             emoji={db.profil.emoji}
             email={db.profil.email}
             role={db.profil.rolle || ""}
-            activeDomainId={domain.id}
-            activeDomainLabel={immersionsDomainLabel(domain.id, domain.label)}
+            activeDomainId={activeKernelDomain.id}
+            activeDomainLabel={activeKernelDomain.label}
             appMode={appModus}
             onSwitchApp={() => {
               setProfileOpen(false);

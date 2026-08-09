@@ -13,6 +13,7 @@ Der Bestand umfasst weiterhin alle 218 Module der `APP_MAP.md`. Für diesen Umba
 | documents | Files | KEEP |
 | universe | Universe | KEEP, schwere Module lazy |
 | ai | AI | KEEP, neue Zugriffe über Gateway |
-| tools + settings | System/Mehr | MERGE INTO |
+| tools | Tools/Werkzeuge | KEEP als eigenständige App, Features in Kategorien konsolidiert |
+| settings | System/Mehr | MERGE INTO |
 
-Alle Module sind derzeit `KEEP` oder `MERGE INTO`. `REMOVE AFTER PROOF` ist leer. Erst wenn Importnachweis, Routingnachweis, Registryprüfung, Funktionsvergleich und Tests vorliegen, darf ein Legacy-Modul entfernt werden.
+Alle 218 Implementierungsmodule beziehungsweise 263 navigierbaren Feature-IDs sind derzeit `KEEP` oder `MERGE INTO`. `REMOVE AFTER PROOF` ist leer. Die getypte Zuordnung steht in `featureRegistry.ts` und wird automatisch auf Eindeutigkeit und vollständige Abdeckung geprüft. Erst wenn Importnachweis, Routingnachweis, Registryprüfung, Funktionsvergleich und Tests vorliegen, darf ein Legacy-Modul entfernt werden.

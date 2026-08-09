@@ -27,6 +27,37 @@
   background: color-mix(in srgb, var(--active-accent) 8%, var(--panel));
 }
 
+.red-profile-header-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--active-accent) 30%, var(--red-border));
+  border-radius: 9px;
+  color: var(--text-c);
+  background: color-mix(in srgb, var(--active-accent) 7%, var(--panel-2));
+}
+
+.red-profile-header-button:hover,
+.red-profile-header-button[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--active-accent) 58%, var(--red-border));
+}
+
+.red-profile-header-button .red-profile-corner-avatar {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar-actions {
+  display: flex;
+}
+
+.red-mobile-profile-button { display: none; }
+
 .red-profile-corner-avatar {
   display: grid;
   width: 38px;
@@ -66,7 +97,8 @@
   position: fixed;
   left: auto !important;
   right: calc(16px + env(safe-area-inset-right, 0px));
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  top: calc(68px + env(safe-area-inset-top, 0px));
+  bottom: auto;
   z-index: 410;
   display: grid;
   width: min(370px, calc(100vw - 24px));
@@ -251,6 +283,20 @@
 }
 
 @media (max-width: 840px) {
+  .red-mobile-profile-button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--active-accent) 32%, var(--red-border));
+    border-radius: 9px;
+    color: var(--text-c);
+    background: color-mix(in srgb, var(--active-accent) 8%, var(--panel-2));
+  }
+
+  .red-mobile-profile-button > span { font-size: 16px; }
   .red-profile-corner {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
@@ -273,11 +319,23 @@
     left: 12px !important;
     right: 12px;
     width: auto;
-    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    top: calc(66px + env(safe-area-inset-top, 0px));
+    bottom: auto;
   }
 
   .red-os-shell[data-app-modus] .red-profile-popover {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    top: calc(66px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .red-os-shell[data-shell-version="2"] .red-topbar-actions {
+    display: flex;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-topbar-actions :is(.red-local-status, .red-fokus-knopf) {
+    display: none;
   }
 }
 

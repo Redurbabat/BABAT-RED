@@ -1,0 +1,50 @@
+.red-product-section-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  width: 204px;
+  min-width: 204px;
+  height: calc(100dvh - 58px);
+  padding: 10px 8px;
+  overflow: auto;
+  border-right: 1px solid var(--red-border-soft);
+  background: color-mix(in srgb, var(--red-bg-1) 95%, transparent);
+}
+
+.red-product-section-nav.is-compact { width: 56px; min-width: 56px; }
+.red-workspace[data-active-tab="dashboard"] :is(.red-product-section-nav, .red-mobile-domain-navigation) { display: none; }
+.red-product-section-title,
+.red-product-section-list > button,
+.red-product-section-favorites > button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  gap: 9px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--red-text-secondary);
+  text-align: left;
+  background: transparent;
+}
+.red-product-section-title { margin-bottom: 8px; color: var(--red-text); }
+.red-product-section-title strong { flex: 1; font-size: 12px; }
+.red-product-section-list { display: grid; gap: 3px; }
+.red-product-section-list > button strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.red-product-section-list > button:hover,
+.red-product-section-favorites > button:hover { color: var(--red-text); background: var(--red-bg-2); }
+.red-product-section-list > button.active,
+.red-product-section-favorites > button.active { border-color: color-mix(in srgb, var(--active-accent) 28%, transparent); color: var(--red-text); background: color-mix(in srgb, var(--active-accent) 10%, var(--red-bg-2)); }
+.red-product-section-favorites { display: grid; gap: 2px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--red-border-soft); }
+.red-product-section-favorites > span { display: flex; align-items: center; min-height: 26px; gap: 5px; padding: 0 9px; color: var(--active-accent); font-size: 9px; font-weight: 740; letter-spacing: .08em; text-transform: uppercase; }
+.red-product-section-favorites small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.red-product-section-nav.is-compact :is(.red-product-section-title, .red-product-section-list > button) { justify-content: center; padding-inline: 0; }
+
+@media (max-width: 840px) {
+  .red-product-section-nav { display: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .red-product-section-nav { background: var(--red-bg-1); }
+}

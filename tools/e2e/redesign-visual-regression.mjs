@@ -40,7 +40,7 @@ try {
         mode: shell.getAttribute("data-app-modus") === "1" ? shell.getAttribute("data-active-app") : "alle",
         theme: shell.getAttribute("data-theme-mode"),
         colors: { bg: css.getPropertyValue("--bg").trim(), text: css.getPropertyValue("--shell-text").trim(), accent: css.getPropertyValue("--active-accent").trim() },
-        shell: rect(".red-os-shell"), sidebar: rect(".red-sidebar"), topbar: rect(".red-topbar"), workspace: rect(".red-workspace"), dock: rect(".red-dock"), profile: rect(".red-profile-corner-button"),
+        shell: rect(".red-os-shell"), sidebar: rect(".red-sidebar"), topbar: rect(".red-topbar"), workspace: rect(".red-workspace"), mainContent: rect(".red-main-content"), primaryContent: rect(".red-home-2031, .space-command-view"), dock: rect(".red-dock"), profile: rect(".red-profile-header-button"),
         h1: document.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim() ?? null,
       };
     });

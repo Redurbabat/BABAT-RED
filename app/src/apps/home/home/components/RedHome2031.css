@@ -1,4 +1,4 @@
-.red-home-2031 { width: min(760px, 100%); margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 110px; color: var(--red-text, #f4f5f6); }
+.red-home-2031 { width: min(760px, 100%); margin: 0 auto; padding: max(82px, calc(70px + env(safe-area-inset-top))) 16px 110px; color: var(--red-text, #f4f5f6); }
 .red-home-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 8px 0 18px; }
 .red-home-header span { color: var(--red-text-secondary); font-size: 15px; }
 .red-home-header h1 { margin: 1px 0 3px; font-size: clamp(26px, 8vw, 34px); line-height: 1.05; letter-spacing: -.035em; }

@@ -5,18 +5,23 @@
     "colors": {
       "bg": "#151819",
       "text": "#eee8dc",
-      "accent": "#e0404d"
+      "accent": "#ef2d36"
     },
     "shell": {
       "visible": true,
       "x": 0,
       "y": 0,
-      "width": 1440
+      "right": 0,
+      "bottom": -21,
+      "width": 1440,
+      "height": 981
     },
     "sidebar": {
       "visible": true,
       "x": 0,
       "y": 0,
+      "right": 1364,
+      "bottom": 0,
       "width": 76,
       "height": 960
     },
@@ -24,23 +29,49 @@
       "visible": true,
       "x": 76,
       "y": 0,
+      "right": 0,
+      "bottom": 897,
       "width": 1364,
-      "height": 70
+      "height": 63
     },
     "workspace": {
       "visible": true,
       "x": 76,
       "y": 0,
-      "width": 1364
+      "right": 0,
+      "bottom": -21,
+      "width": 1364,
+      "height": 981
+    },
+    "mainContent": {
+      "visible": true,
+      "x": 76,
+      "y": 0,
+      "right": 0,
+      "bottom": -21,
+      "width": 1364,
+      "height": 981
+    },
+    "primaryContent": {
+      "visible": true,
+      "x": 378,
+      "y": 0,
+      "right": 302,
+      "bottom": -21,
+      "width": 760,
+      "height": 981
     },
     "dock": null,
     "profile": {
       "visible": true,
-      "right": 16,
-      "bottom": 16,
-      "height": 54
+      "x": 1376,
+      "y": 9,
+      "right": 20,
+      "bottom": 907,
+      "width": 44,
+      "height": 44
     },
-    "h1": "Dein Tag.Ein System."
+    "h1": "BABAT"
   },
   "app-learning": {
     "mode": "learning",
@@ -48,16 +79,23 @@
     "colors": {
       "bg": "#151819",
       "text": "#eee8dc",
-      "accent": "#62b6cb"
+      "accent": "#7d73e6"
     },
     "shell": {
       "visible": true,
       "x": 0,
       "y": 0,
-      "width": 1440
+      "right": 0,
+      "bottom": -585,
+      "width": 1440,
+      "height": 1545
     },
     "sidebar": {
       "visible": false,
+      "x": 0,
+      "y": 0,
+      "right": 1440,
+      "bottom": 960,
       "width": 0,
       "height": 0
     },
@@ -65,21 +103,47 @@
       "visible": true,
       "x": 0,
       "y": 0,
+      "right": 0,
+      "bottom": 897,
       "width": 1440,
-      "height": 70
+      "height": 63
     },
     "workspace": {
       "visible": true,
       "x": 0,
-      "y": 70,
-      "width": 1440
+      "y": 63,
+      "right": 0,
+      "bottom": -585,
+      "width": 1440,
+      "height": 1482
+    },
+    "mainContent": {
+      "visible": true,
+      "x": 216,
+      "y": 63,
+      "right": 0,
+      "bottom": -585,
+      "width": 1224,
+      "height": 1482
+    },
+    "primaryContent": {
+      "visible": true,
+      "x": 252,
+      "y": 113,
+      "right": 36,
+      "bottom": -491,
+      "width": 1152,
+      "height": 1339
     },
     "dock": null,
     "profile": {
       "visible": true,
-      "right": 16,
-      "bottom": 16,
-      "height": 54
+      "x": 1376,
+      "y": 9,
+      "right": 20,
+      "bottom": 907,
+      "width": 44,
+      "height": 44
     },
     "h1": "Heute lernen"
   }

@@ -2,7 +2,7 @@
 
 ## BABAT RED 2031 (verbindlich)
 
-Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale mobile Navigation: Home, Zeit, Wissen, Körper, Mehr. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt während der idempotenten Migration erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.
+Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale mobile Navigation: Home, Zeit, Wissen, Körper, Mehr. Registry V3 definiert elf Produkt-Apps inklusive eigenständiger Tools-App. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt pro Datengruppe bis zum geprüften Cutover erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md`, `REGISTRY_V3.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.
 
 > Claude Code liest diese Datei beim Start automatisch. Neu geschrieben am 2026-07-25
 > (Nutzer-Auftrag „alles Alte löschen, CLAUDE.md neu schreiben"). Die vollständige
@@ -16,7 +16,7 @@ BABAT RED ist ein deutschsprachiger persönlicher Allround-Organizer („persön
 Betriebssystem": Kalender, Schule, Baustelle, Finanzen, Gesundheit/Fitness, Lernen/
 Elektriker, Brain/Notizen u. v. m.), lokal-first mit E2E-Verschlüsselung
 (Passwort-Tresor: PBKDF2 250 000 Iter. + AES-GCM, Prüfwert `BABAT_RED_VAULT_V1`),
-optionalem Supabase-Cloud-Sync. Daten in `localStorage` (Key `meinOrganizer_v4`).
+optionalem Supabase-Cloud-Sync. Strukturierte 2031-Daten liegen in Dexie/IndexedDB; noch nicht umgeschaltete Legacy-Gruppen bleiben im `localStorage`-Key `meinOrganizer_v4` autoritativ.
 
 ## 2. Eine App — und ein Grabstein
 
@@ -33,7 +33,7 @@ selbst ab und löscht dessen Caches. **Deshalb muss er bleiben**, bis niemand
 mehr den alten Worker hat.
 
 **Ein Service-Worker:** Bei jeder Änderung an ausgelieferten Dateien
-`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v97**). Nach dem Deploy
+`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v107**). Nach dem Deploy
 muss der Nutzer **hart neu laden**.
 
 ## 3. Deployment (Cloudflare Pages)
@@ -73,7 +73,7 @@ Cloudflare-Version im Browser geprüft.
    funktionale Motion, 3D nur mit Informationswert (`docs/design/RED_VISUAL_STANDARD.md`;
    §13: 11 feste Bereichs-Identitäten). Keine zweite Designsprache einführen.
 10. **Zwei parallele Sessions möglich:** vor jedem Feature `git fetch origin main`;
-    Arbeits-Branch aktuell: **`team-codec-ultra`**. main kann sich parallel bewegen
+    Arbeits-Branch dieser Umbauwelle: **`codex/babat-red-2031-completion`**. main kann sich parallel bewegen
     (Nutzer merged PRs/Dependabot) → vor FF-Push immer `merge-base --is-ancestor` prüfen,
     bei Divergenz origin/main in den Branch mergen und NEU verifizieren.
 

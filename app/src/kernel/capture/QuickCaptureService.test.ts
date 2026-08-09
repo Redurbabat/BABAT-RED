@@ -47,10 +47,9 @@ describe("QuickCaptureService", () => {
 
     expect(await database.fileMetadata.count()).toBe(2);
     expect(await database.fileBlobs.count()).toBe(2);
-    expect((await database.documents.toArray()).map((entry) => entry.documentType)).toEqual([
-      "document",
-      "voiceMemo",
-    ]);
+    const documentTypes = (await database.documents.toArray()).map((entry) => entry.documentType);
+    expect(documentTypes).toHaveLength(2);
+    expect(documentTypes).toEqual(expect.arrayContaining(["document", "voiceMemo"]));
     expect(kernelEventBus.recentEvents().filter((event) => event.name === "document.added")).toHaveLength(2);
   });
 

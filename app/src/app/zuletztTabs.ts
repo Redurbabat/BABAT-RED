@@ -30,6 +30,57 @@ export function wurdeBesucht(tab: TabId): boolean {
 /* 📊 500er #40: Öffnungen je Tab in der AKTUELLEN Woche (Ausblende-Hilfe
  * im Modul-Manager). Nur die laufende Woche wird gehalten — winzig. */
 const NUTZUNG_KEY = "redOs.tabNutzung";
+const NUTZUNG_V3_KEY = "redOs.tabUsage.v3";
+const NINETY_DAYS_MS = 90 * 86_400_000;
+
+type UsageEvent = { tab: TabId; usedAt: string };
+
+export interface TabUsageStats {
+  count7Days: number;
+  count30Days: number;
+  count90Days: number;
+  lastUsedAt?: string;
+}
+
+function readUsageEvents(now = Date.now()): UsageEvent[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(NUTZUNG_V3_KEY) ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is UsageEvent => {
+      if (!item || typeof item !== "object") return false;
+      const candidate = item as Partial<UsageEvent>;
+      const timestamp = typeof candidate.usedAt === "string" ? Date.parse(candidate.usedAt) : Number.NaN;
+      return typeof candidate.tab === "string" && Number.isFinite(timestamp) && now - timestamp <= NINETY_DAYS_MS;
+    });
+  } catch {
+    return [];
+  }
+}
+
+function recordUsageEvent(tab: TabId, now = new Date()): void {
+  try {
+    const events = readUsageEvents(now.getTime());
+    events.push({ tab, usedAt: now.toISOString() });
+    localStorage.setItem(NUTZUNG_V3_KEY, JSON.stringify(events));
+  } catch { /* local usage telemetry is optional and never leaves the device */ }
+}
+
+export function tabUsageStats(tab: TabId, now = new Date()): TabUsageStats {
+  const nowMs = now.getTime();
+  const events = readUsageEvents(nowMs).filter((event) => event.tab === tab);
+  const within = (days: number) => events.filter((event) => nowMs - Date.parse(event.usedAt) <= days * 86_400_000).length;
+  return {
+    count7Days: within(7),
+    count30Days: within(30),
+    count90Days: events.length,
+    lastUsedAt: events.at(-1)?.usedAt,
+  };
+}
+
+export function allTabUsageStats(now = new Date()): Partial<Record<TabId, TabUsageStats>> {
+  const tabs = new Set(readUsageEvents(now.getTime()).map((event) => event.tab));
+  return Object.fromEntries([...tabs].map((tab) => [tab, tabUsageStats(tab, now)]));
+}
 
 function wochenKey(d = new Date()): string {
   // ISO-Woche (Do-basiert), reicht als stabiler Wochen-Schlüssel
@@ -59,6 +110,7 @@ function zaehleTabNutzung(tab: TabId): void {
 
 export function merkeTabBesuch(tab: TabId): void {
   zaehleTabNutzung(tab); // 500er #40
+  recordUsageEvent(tab);
   try {
     const besucht = leseBesuchte();
     if (!besucht.has(tab)) {

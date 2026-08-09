@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   Orbit,
   Settings,
+  Wrench,
 } from "lucide-react";
 
 export type DomainId =
@@ -23,6 +24,7 @@ export type DomainId =
   | "files"
   | "universe"
   | "ai"
+  | "tools"
   | "system";
 
 export type LegacyDomainId =
@@ -220,6 +222,27 @@ export const domainRegistry: Record<DomainId, DomainDefinition> = {
       { id: "permissions", label: "Berechtigungen", legacyTab: "trust" },
     ],
   },
+  tools: {
+    id: "tools",
+    label: "Werkzeuge",
+    shortLabel: "Tools",
+    route: "/tools",
+    accent: "#7387a8",
+    icon: Wrench,
+    legacyEntryTab: "werkstaetten",
+    legacyDomainIds: ["tools"],
+    launcher: "apps",
+    sections: [
+      { id: "overview", label: "Übersicht", legacyTab: "werkstaetten" },
+      { id: "calculate", label: "Rechnen", legacyTab: "toolrechner" },
+      { id: "engineering", label: "Technik", legacyTab: "techlabs" },
+      { id: "textCode", label: "Text & Code", legacyTab: "tooltext" },
+      { id: "everyday", label: "Alltag", legacyTab: "werkzeugkasten" },
+      { id: "audio", label: "Audio", legacyTab: "audionotiz" },
+      { id: "web", label: "Web", legacyTab: "vernetzt" },
+      { id: "games", label: "Spiele & Helfer", legacyTab: "toolspiele" },
+    ],
+  },
   system: {
     id: "system",
     label: "System",
@@ -228,7 +251,7 @@ export const domainRegistry: Record<DomainId, DomainDefinition> = {
     accent: "#9aa2aa",
     icon: Settings,
     legacyEntryTab: "settings",
-    legacyDomainIds: ["tools", "settings"],
+    legacyDomainIds: ["settings"],
     launcher: "system",
     sections: [
       { id: "settings", label: "Einstellungen", legacyTab: "settings" },

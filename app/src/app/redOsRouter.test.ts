@@ -62,6 +62,21 @@ describe("RED OS route registry", () => {
     });
   });
 
+  it("round-trips canonical product context independently from legacy ownership", () => {
+    const timeTasks = routeForTab("fokus", [], "time");
+    const projectTasks = routeForTab("fokus", [], "projects");
+    expect(routeHash(timeTasks)).toBe("#/time/tasks");
+    expect(routeHash(projectTasks)).toBe("#/projects/tasks");
+    expect(parseRedRoute("#/time/tasks")).toEqual(timeTasks);
+    expect(parseRedRoute("#/projects/tasks")).toEqual(projectTasks);
+  });
+
+  it("supports the independent Tools app home", () => {
+    const tools = routeForTab("werkstaetten", [], "tools");
+    expect(routeHash(tools)).toBe("#/tools");
+    expect(parseRedRoute("#/tools")).toMatchObject({ domainId: "tools", tab: "werkstaetten" });
+  });
+
   it("guards foreign routes in app mode and preserves same-domain routes", () => {
     expect(routeImAppModus(routeForTab("finance"), "fitness")).toEqual(
       routeForTab("fitness"),

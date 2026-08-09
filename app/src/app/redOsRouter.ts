@@ -1,10 +1,15 @@
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, spaceFromTab } from "./redOsSpaces";
 import { domainVonTab } from "../registry/navigationRegistry";
+import { domainRegistry, type DomainId } from "../kernel/registry/domainRegistry";
+import { canonicalPathForContext, routeContextForCanonicalPath } from "../kernel/routing/canonicalRoutes";
 
 export type RedRoute = {
   space: SpaceId;
   tab: TabId;
+  /** Product context is independent from the legacy renderer ownership. */
+  domainId?: DomainId;
+  sectionId?: string;
   /** Optionale modulinterne Route, z. B. `["plan"]` bei RED Fitness. */
   path?: string[];
 };
@@ -350,13 +355,20 @@ function isTabId(value: string | undefined): value is TabId {
   return !!value && VALID_TABS.includes(value as TabId);
 }
 
+function containsControlCharacters(value: string): boolean {
+  return Array.from(value).some((character) => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint <= 31 || codePoint === 127;
+  });
+}
+
 function dekodierePfad(teile: readonly string[]): string[] | null {
   const pfad: string[] = [];
   for (const teil of teile) {
     if (!teil) return null;
     try {
       const dekodiert = decodeURIComponent(teil);
-      if (!dekodiert || /[\u0000-\u001f\u007f]/u.test(dekodiert)) return null;
+      if (!dekodiert || containsControlCharacters(dekodiert)) return null;
       pfad.push(dekodiert);
     } catch {
       return null;
@@ -370,7 +382,7 @@ export function parseRedRoute(hash = window.location.hash): RedRoute | null {
   if (!raw) return null;
 
   const [spacePart, tabPart, ...rest] = raw.split("/");
-  if (isSpaceId(spacePart)) {
+  if (isSpaceId(spacePart) && (tabPart === undefined || isTabId(tabPart))) {
     const fallbackTab = getSpace(spacePart).tab;
     const tab = isTabId(tabPart) ? tabPart : fallbackTab;
     const path = isTabId(tabPart) ? dekodierePfad(rest) : [];
@@ -381,6 +393,17 @@ export function parseRedRoute(hash = window.location.hash): RedRoute | null {
       space: spaceFromTab(tab),
       tab,
       ...(path.length ? { path } : {}),
+    };
+  }
+
+  const canonical = routeContextForCanonicalPath(raw);
+  if (canonical) {
+    return {
+      space: spaceFromTab(canonical.tab),
+      tab: canonical.tab,
+      domainId: canonical.domainId,
+      sectionId: canonical.sectionId,
+      ...(canonical.path.length ? { path: canonical.path } : {}),
     };
   }
 
@@ -398,10 +421,14 @@ export function parseRedRoute(hash = window.location.hash): RedRoute | null {
   return null;
 }
 
-export function routeForTab(tab: TabId, path: readonly string[] = []): RedRoute {
+export function routeForTab(tab: TabId, path: readonly string[] = [], domainId?: DomainId): RedRoute {
+  const section = domainId
+    ? domainRegistry[domainId].sections.find((candidate) => candidate.legacyTab === tab)
+    : undefined;
   return {
     space: spaceFromTab(tab),
     tab,
+    ...(domainId && section ? { domainId, sectionId: section.id } : {}),
     ...(path.length ? { path: [...path] } : {}),
   };
 }
@@ -411,9 +438,13 @@ export function routeForSpace(space: SpaceId): RedRoute {
 }
 
 export function routeHash(route: RedRoute): string {
+  if (route.domainId && route.sectionId) {
+    const canonical = canonicalPathForContext(route.domainId, route.sectionId, route.path);
+    if (canonical) return `#${canonical}`;
+  }
   const spaceHome = getSpace(route.space).tab;
   const path = (route.path ?? []).map((segment) => {
-    if (!segment || /[\u0000-\u001f\u007f]/u.test(segment)) {
+    if (!segment || containsControlCharacters(segment)) {
       throw new Error("Ungültiges internes Routensegment.");
     }
     return encodeURIComponent(segment);
