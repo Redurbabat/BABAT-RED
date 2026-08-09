@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { RedButton, RedIconButton, RedPanel, RedBadge, RedSearchInput, RedTabs } from "../../components/red-os/RedOsUi";
 import { CountUp } from "../../components/CountUp";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
+export { BottomSheet } from "./BottomSheet";
 
 /* ============================================================
  * 🎨 shared/ui — die EINE Quelle für wiederverwendbare UI-Primitive.

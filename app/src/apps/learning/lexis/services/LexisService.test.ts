@@ -28,6 +28,7 @@ import {
   lexisCoach,
   lexisPausenInfo,
 } from "./LexisService";
+import { iso } from "../../../../utils/date";
 import { createDefaultDB } from "../../../../database/schema";
 import type { DB, LexisWort } from "../../../../database/schema";
 import { ros } from "../../../brain/wissen/services/WissenService";
@@ -250,7 +251,9 @@ describe("wortAntwort (SM-2 + XP + Streak + Verlauf)", () => {
   });
 
   it("setzt die Streak fort, wenn zuletzt gestern gelernt wurde", () => {
-    const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const gesternDatum = new Date();
+    gesternDatum.setDate(gesternDatum.getDate() - 1);
+    const gestern = iso(gesternDatum);
     const db = makeDb([mkWort("w1")]);
     const s = lex(db).sprachen["kurmanci"];
     s.streak = 5;

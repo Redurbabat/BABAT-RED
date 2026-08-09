@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planeToolAktion, pruefeToolAktion, fuehreToolAktionAus, fuehreLeseWerkzeug } from "../ToolExecutor";
 import { dbStore } from "../../../../../database/store";
 import type { RedToolCall } from "../ToolSchema";
+import { iso } from "../../../../../utils/date";
 
 /* Tests für den Werkzeug-Ausführer: Planung (Argument→Aktion), das Verify-Gate
  * (Leak blockiert, gültige Aktion angewendet) und das Lese-Werkzeug. */
@@ -138,7 +139,7 @@ describe("fuehreLeseWerkzeug", () => {
   });
 
   it("gewohnheit_lesen zeigt eine heute abgehakte Gewohnheit als erledigt", () => {
-    const heute = new Date().toISOString().slice(0, 10);
+    const heute = iso(new Date());
     dbStore.update((db) => {
       db.gewohnheiten = [...(db.gewohnheiten ?? []), { id: `g_test_${heute}`, name: "MaschinenraumRoutine", ico: "💧", checks: [heute] }];
     });

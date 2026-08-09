@@ -1,5 +1,9 @@
 # RED App-Map — Domänen & Module
 
+## Nutzerstruktur 2031
+
+Die Oberfläche präsentiert nicht mehr 218 Einzelmodule als globale Navigation. Die kanonische Hierarchie ist Home, Time, Knowledge, Health, Finance, Projects, Files, Universe, AI und System. `kernel/registry/domainRegistry.ts` ordnet diese Apps ihren Sections und bestehenden Feature-IDs zu. Auf iPhone sind nur Home, Zeit, Wissen, Körper und Mehr global sichtbar. Die nachstehende Liste bleibt das technische Inventar und verhindert Funktionsverlust.
+
 Die React-App ist in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/`
 gegliedert. Ein Ordner `features` unter `app/src/` existiert nicht — jedes Modul
 lebt unter genau einer Domäne.
@@ -35,9 +39,9 @@ lebt unter genau einer Domäne.
 
 - `app/src/app/RedOsShell.tsx` stellt die globale Shell bereit; die V2-Tokens und
   responsiven Regeln liegen gekapselt in `components/red-os/RedOsShellV2.css`.
-- `apps/home/nexus/NexusDashboard.tsx` ist das zentrale Home-Modul. Es liest nur
-  über `NexusDashboardService` aus bestehenden lokalen Datenquellen und verändert
-  beim Erstellen des Lagebilds keine Nutzerdaten.
+- `apps/home/home/components/RedHome2031.tsx` ist die mobile-first Startseite. Das
+  frühere Nexus-Dashboard bleibt als Legacy-Implementierung im Code, wird aber nicht
+  mehr als iPhone-Startseite geladen.
 - Die 3D-Karte ist ein lazy geladenes, optionales Navigationssystem. Reduced
   Motion, Performance-Modus und abgeschaltetes 3D müssen ohne Funktionsverlust
   unterstützt bleiben.

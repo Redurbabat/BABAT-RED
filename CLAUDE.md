@@ -1,5 +1,9 @@
 # CLAUDE.md — Projekt-Gedächtnis für BABAT RED
 
+## BABAT RED 2031 (verbindlich)
+
+Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale mobile Navigation: Home, Zeit, Wissen, Körper, Mehr. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt während der idempotenten Migration erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.
+
 > Claude Code liest diese Datei beim Start automatisch. Neu geschrieben am 2026-07-25
 > (Nutzer-Auftrag „alles Alte löschen, CLAUDE.md neu schreiben"). Die vollständige
 > Session-Chronik 2026-07-01…25 liegt in `docs/archiv/CLAUDE-2026-07-25-vollchronik.md`

@@ -1,5 +1,12 @@
 # BABAT RED — Architektur
 
+> **2031-Plattformstand (2026-08-09):** Der additive RED Kernel unter
+> `app/src/kernel/` führt Dexie/IndexedDB, Repositories, typisierte Events, Suche,
+> Personal Graph, Permission-/AI-Gateway, Backup V2, Sync-Outbox und zentrale
+> Plattformdienste ein. `meinOrganizer_v4` bleibt bis zum vollständig geprüften
+> Umschalt-Gate erhalten und autoritativ. Details: `RED_KERNEL.md` und
+> `DATA_PLATFORM.md`.
+
 Diese Datei beschreibt, **wie BABAT RED heute wirklich gebaut ist** und **welche
 Regeln beim Weiterentwickeln gelten**.
 

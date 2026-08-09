@@ -1,6 +1,6 @@
 import type React from "react";
 import { panikSperren } from "../settings/panik";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
@@ -17,6 +17,7 @@ import { toggleDark } from "../apps/settings/einstellungen/services/Einstellunge
 import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
 import { fitnessViewPfad } from "../apps/health/fitness/fitnessNavigation";
 import { routeForTab, writeRoute } from "./redOsRouter";
+import { tabForCanonicalPath } from "../kernel/routing/canonicalRoutes";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -48,6 +49,7 @@ type Command = {
   keywords: string;
   /** 🎭 Bereichsfarbe des Ziels — kleiner Farbpunkt, zeigt zu welcher Welt der Treffer gehört. */
   farbe?: string;
+  group?: string;
   run: () => void;
 };
 
@@ -75,7 +77,9 @@ export function RedOsCommandPalette({
   const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [kernelCommands, setKernelCommands] = useState<Command[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
 
   // 🤝 RED-Empfehlungen: DiscoverService LAZY nachladen (nur wenn die Palette
@@ -343,22 +347,48 @@ export function RedOsCommandPalette({
     return [...zuletztCommands, ...redSignalCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
   }, [open, db, update, onNavigate, onSpaceChange, redSignals, scopeDomainId]);
 
+  useEffect(() => {
+    if (!open || scopeDomainId || query.trim().length < 2) { setKernelCommands([]); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void import("../kernel/search/KernelSearchService").then(({ KernelSearchService }) => new KernelSearchService().search(query)).then((results) => {
+        if (!active) return;
+        setKernelCommands(results.map((result) => ({
+          id: `kernel:${result.group}:${result.id}`,
+          label: result.title,
+          detail: `${result.group}${result.detail ? ` · ${result.detail}` : ""}`,
+          icon: "⌕",
+          group: result.group,
+          keywords: `${result.group} ${result.title} ${result.detail ?? ""}`,
+          run: () => {
+            const target = tabForCanonicalPath(result.route);
+            if (target) onNavigate(target.tab);
+          },
+        })));
+      }).catch(() => setKernelCommands([]));
+    }, 120);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [open, onNavigate, query, scopeDomainId]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
     if (!needle) return commands
       .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:"))
       .slice(0, 12);
-    return commands
+    const legacyMatches = commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
-      .slice(0, 20);
-  }, [commands, query]);
+      .slice(0, 14);
+    return [...kernelCommands, ...legacyMatches].slice(0, 24);
+  }, [commands, kernelCommands, query]);
 
   useEffect(() => {
     if (!open) return;
+    lastFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setQuery("");
     setActiveIndex(0);
     window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => lastFocusRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -389,6 +419,13 @@ export function RedOsCommandPalette({
     if (event.key === "Enter" && filtered[activeIndex]) {
       event.preventDefault();
       runCommand(filtered[activeIndex]);
+    }
+    if (event.key === "Tab") {
+      const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }
   };
 
@@ -424,6 +461,7 @@ export function RedOsCommandPalette({
               aria-activedescendant={filtered[activeIndex] ? `red-cmd-opt-${activeIndex}` : undefined}
             />
             <RedBadge>Ctrl K</RedBadge>
+            <button type="button" className="red-command-close" aria-label="Suche schließen" onClick={onClose}>×</button>
           </div>
           {/* 500er #34: letzte Suchen als Chips (nur ohne aktiven Suchbegriff) */}
           {!query.trim() && leseLetzteSuchen(scopeDomainId).length > 0 && (
@@ -439,8 +477,11 @@ export function RedOsCommandPalette({
           <div className="red-command-results" id="red-command-listbox" role="listbox" aria-label="Ergebnisse">
             {filtered.length ? (
               filtered.map((command, index) => (
+                <Fragment key={command.id}>
+                {command.group && command.group !== filtered[index - 1]?.group && (
+                  <div className="red-command-group" role="presentation">{command.group}</div>
+                )}
                 <button
-                  key={command.id}
                   id={`red-cmd-opt-${index}`}
                   role="option"
                   aria-selected={activeIndex === index}
@@ -455,6 +496,7 @@ export function RedOsCommandPalette({
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>
                 </button>
+                </Fragment>
               ))
             ) : (
               <div className="red-command-empty" role="status">Keine Aktion gefunden.</div>

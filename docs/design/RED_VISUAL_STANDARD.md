@@ -1,5 +1,10 @@
 # RED Visual Standard
 
+> **2031-Erweiterung:** Für neue und migrierte mobile Oberflächen gilt zusätzlich
+> `BABAT_RED_2031_MOBILE.md`. BABAT-Rot ist die globale Brand-Farbe; iPhone-first,
+> fünfteilige Bottom Navigation, Quick Capture, Bottom Sheets und hohe mobile
+> Informationsdichte sind verbindlich.
+
 > Status: verbindlich seit 2026-07-13.
 > Gilt fuer jede visuelle Aenderung an BABAT RED.
 

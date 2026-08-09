@@ -1,0 +1,119 @@
+.red-notification-trigger {
+  position: fixed;
+  top: 8px;
+  right: 56px;
+  z-index: 72;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 10px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  cursor: pointer;
+}
+
+.red-notification-trigger > span {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 2px solid var(--red-bg-1);
+  border-radius: 999px;
+  color: white;
+  background: var(--red-brand);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 12px;
+}
+
+.red-notification-sheet { max-width: 560px; }
+
+.red-notification-read-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  gap: 8px;
+  border: 0;
+  color: var(--red-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.red-notification-list { display: grid; gap: 8px; }
+
+.red-notification-list > button {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  width: 100%;
+  min-height: 68px;
+  padding: 12px;
+  gap: 10px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 12px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.red-notification-list > button:hover,
+.red-notification-list > button:focus-visible {
+  border-color: var(--red-border-strong);
+  background: var(--red-bg-3);
+}
+
+.red-notification-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--red-brand);
+}
+
+.red-notification-list button[data-notification-type="success"] .red-notification-dot { background: var(--red-success); }
+.red-notification-list button[data-notification-type="warning"] .red-notification-dot { background: var(--red-warning); }
+.red-notification-list button[data-notification-type="sync"] .red-notification-dot { background: var(--red-info); }
+
+.red-notification-list button > span:last-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.red-notification-list strong,
+.red-notification-list small { overflow-wrap: anywhere; }
+
+.red-notification-list small,
+.red-notification-list time {
+  color: var(--red-text-secondary);
+  font-size: 12px;
+}
+
+.red-notification-list time { color: var(--red-text-muted); }
+
+.red-notification-empty {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 32px 16px;
+  color: var(--red-text-secondary);
+  text-align: center;
+}
+
+.red-notification-empty strong { margin-top: 12px; color: var(--red-text); }
+.red-notification-empty p { max-width: 260px; margin: 6px 0 0; font-size: 13px; }
+
+@media (max-width: 767px) {
+  .red-notification-trigger {
+    top: calc(8px + env(safe-area-inset-top));
+    right: 54px;
+    width: 44px;
+    height: 44px;
+  }
+}

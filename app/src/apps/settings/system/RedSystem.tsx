@@ -23,6 +23,7 @@ import {
   type SpeicherInfo, type AkkuInfo, type NetzInfo, type Ampel, type SystemBericht,
   type CheckVerlaufEintrag, type SpeicherProbe,
 } from "./services/SystemDiagnose";
+import { RedKernelDiagnosticsCard } from "./RedKernelDiagnosticsCard";
 
 /* ============================================================
  * 📊 RED System (Team Control — Seite B) — Live-Diagnose-Cockpit.
@@ -233,6 +234,8 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             {pruefe ? "⏳ Prüfe…" : "🩺 System prüfen"}
           </button>
         </div>
+
+        <RedKernelDiagnosticsCard />
 
         {/* #74 Wartungs-Erinnerung */}
         {wartungNoetig && (

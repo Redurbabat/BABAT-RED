@@ -65,6 +65,7 @@ const BEREICHE = (ALLE_TABS ? registrierteTabs() : HAUPT_BEREICHE)
 const ANSICHTEN = [
   { id: "desktop", width: 1440, height: 960 },
   { id: "mobile-320", width: 320, height: 720 },
+  { id: "iphone-428", width: 428, height: 926, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
   ...(!CI && !ALLE_TABS ? [
     { id: "iphone-390", width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 },
     { id: "querformat", width: 844, height: 390 },
