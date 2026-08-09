@@ -19,3 +19,7 @@ Fehler lassen keinen stillen Source-of-Truth-Wechsel zu. Die Shell zeigt Wiederh
 Produktivität: `tasks`, `calendarEvents`, `projects`, `contacts`, `reminders`. Wissen: `notes`, `noteBlocks`, `learningCards`, `learningReviews`, `learningSessions`, `entities`, `relations`. Gesundheit: `healthMetrics`, `workouts`, `workoutExercises`, `workoutSets`, `foods`, `meals`, `mealEntries`. Finanzen: `financeAccounts`, `transactions`, `budgets`. Dateien: `documents`, `fileMetadata`, `fileBlobs`. Plattform: `meta`, `settings`, `events`, `aiThreads`, `aiMessages`, `automationRules`, `automationRuns`, `notifications`, `operations`, `syncState`, `auditEntries`, `migrations`, `legacyBackups`. Hochprivate Bereiche bleiben getrennt in `vaultEntries`, `journalEntries`, `intimaRecords` und tragen `neverAi`.
 
 Neue UI liest gezielt über Repositories. `useDB()` bleibt während der Migration für nicht migrierte Altmodule bestehen; es ist nicht mehr die Zielarchitektur.
+
+## Reaktive Abfragen
+
+`kernel/database/hooks/useKernelQueries.ts` verbindet `dexie-react-hooks` mit den Domänen-Repositories. Komponenten abonnieren nur benötigte Datensätze, unter anderem offene Aufgaben, heutige Termine, Health-Snapshot, aktive Projekte, letzte Transaktionen, Notizen, Profil und ungelesene Benachrichtigungen. Die 2031-Startseite verwendet diese Hooks und hängt nicht mehr am Mega-`useDB()`.

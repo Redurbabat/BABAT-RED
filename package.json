@@ -16,6 +16,7 @@
     "graph:callflow": "uvx --from graphifyy graphify export callflow-html",
     "test:e2e": "node tools/e2e/smoke.mjs",
     "test:redesign-quality": "node tools/e2e/redesign-quality.mjs",
+    "test:mobile-2031": "node tools/e2e/mobile-2031.mjs",
     "test:bundle-budgets": "node tools/validators/check-bundle-budgets.mjs",
     "test:lazy-boundaries": "node tools/validators/check-lazy-boundaries.mjs",
     "test:web-vitals": "node tools/e2e/redesign-web-vitals.mjs",

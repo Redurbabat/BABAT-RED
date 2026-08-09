@@ -50,6 +50,30 @@ describe("SW-Update-Banner", () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it("schließt eine aktive Eingabe vor dem Update per blur ab", async () => {
+    const worker = Object.assign(new EventTarget(), {
+      postMessage: vi.fn(),
+      state: "installed",
+    }) as unknown as ServiceWorker;
+    serviceWorkerAttr(Object.assign(new EventTarget(), { controller: {} }));
+    const reg = Object.assign(new EventTarget(), {
+      active: worker,
+      installing: null,
+      waiting: worker,
+    }) as unknown as ServiceWorkerRegistration;
+    const input = document.createElement("input");
+    const blur = vi.spyOn(input, "blur");
+    document.body.appendChild(input);
+    input.focus();
+
+    const { ueberwacheSwUpdate } = await import("./swUpdate");
+    ueberwacheSwUpdate(reg);
+    document.querySelector<HTMLButtonElement>(".red-sw-laden")?.click();
+
+    expect(blur).toHaveBeenCalledOnce();
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
+  });
+
   it("zeigt beim Erstbesuch ohne aktiven Controller kein Update an", async () => {
     const worker = Object.assign(new EventTarget(), {
       postMessage: vi.fn(),

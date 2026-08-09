@@ -6,3 +6,4 @@ export * from "./models/health";
 export * from "./models/finance";
 export * from "./models/files";
 export * from "./models/platform";
+export * from "./hooks/useKernelQueries";

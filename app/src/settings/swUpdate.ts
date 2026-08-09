@@ -16,7 +16,7 @@ function zeigeBanner(
   bar.id = "red-sw-update";
   bar.setAttribute("role", "status");
   const text = document.createElement("span");
-  text.textContent = "🔄 Neue Version von BABAT RED ist bereit.";
+  text.textContent = "Neue BABAT RED Version verfügbar.";
   const laden = document.createElement("button");
   laden.type = "button";
   laden.className = "red-sw-laden";
@@ -25,6 +25,12 @@ function zeigeBanner(
     const worker = reg.waiting ?? updateWorker;
     if (!worker) return;
     laden.disabled = true;
+    // Eingaben mit onBlur-Commit (Beträge, Messwerte, Settings) zuerst lokal
+    // abschließen. Passwort- und Dateifelder werden niemals angefasst.
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && !["password", "file"].includes(active.type)) active.blur();
+    else if (active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) active.blur();
+    window.dispatchEvent(new CustomEvent("red-before-app-update"));
     laden.textContent = "Wird geladen …";
     navigator.serviceWorker.addEventListener(
       "controllerchange",

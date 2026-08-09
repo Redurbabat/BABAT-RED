@@ -29,10 +29,8 @@ import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
-import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
 import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
 import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
-import { RedBoot } from "../components/red-os/RedBoot";
 import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
 import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
@@ -52,6 +50,10 @@ import "../components/red-os/RedLivingGraphite.css";
 const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
 const RedQuickCapture = lazy(() => import("./shell/RedQuickCapture").then((module) => ({ default: module.RedQuickCapture })));
 const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner").then((module) => ({ default: module.RedKernelStatusBanner })));
+const RedNotificationCenter = lazy(() => import("./shell/RedNotificationCenter").then((module) => ({ default: module.RedNotificationCenter })));
+const RedMobileDomainNavigation = lazy(() => import("./shell/RedMobileDomainNavigation").then((module) => ({ default: module.RedMobileDomainNavigation })));
+const RedBoot = lazy(() => import("../components/red-os/RedBoot").then((module) => ({ default: module.RedBoot })));
+const FpsOverlay = lazy(() => import("../apps/settings/system/FpsOverlay").then((module) => ({ default: module.FpsOverlay })));
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -276,7 +278,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         style={{ scaleX: reduceMotion ? scrollYProgress : smoothScrollProgress }}
         aria-hidden="true"
       />
-      <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+      <Suspense fallback={null}><RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
           const h = new Date();
@@ -288,7 +290,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             offen > 0 ? `${offen} offene Aufgabe${offen === 1 ? "" : "n"}` : "",
           ].filter(Boolean);
           return teile.length ? `Heute: ${teile.join(" · ")}` : "";
-        })()} />
+        })()} /></Suspense>
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
@@ -406,18 +408,23 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </header>
 
         <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
-          <RedSectionNavigation
-            domain={domain}
-            activeTab={activeTab}
-            db={db}
-            compact={sectionCompact}
-            onNavigate={oeffne}
-            onToggleCompact={() => {
-              const next = { ...sektionZu, [domain.id]: !sectionCompact };
-              setSektionZu(next);
-              try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
-            }}
-          />
+          <div className="red-desktop-section-navigation">
+            <RedSectionNavigation
+              domain={domain}
+              activeTab={activeTab}
+              db={db}
+              compact={sectionCompact}
+              onNavigate={oeffne}
+              onToggleCompact={() => {
+                const next = { ...sektionZu, [domain.id]: !sectionCompact };
+                setSektionZu(next);
+                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
+              }}
+            />
+          </div>
+          <Suspense fallback={null}>
+            <RedMobileDomainNavigation domain={activeKernelDomain} activeTab={activeTab} onNavigate={oeffne} />
+          </Suspense>
 
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
@@ -444,7 +451,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
       <MiniPlayer />
       {/* 📟 FPS-Overlay (Team Control #92) — nur sichtbar, wenn im System-Panel aktiviert */}
-      <FpsOverlay />
+      <Suspense fallback={null}><FpsOverlay /></Suspense>
       {/* 500er #488: Fokus-Modus verlassen */}
       {fokus && (
         <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
@@ -541,6 +548,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         })}
       </nav>
       <Suspense fallback={null}>
+        <RedNotificationCenter onNavigate={oeffne} />
         <RedQuickCapture onNavigate={oeffne} />
         <RedKernelStatusBanner onNavigate={oeffne} />
         <RedMoreLauncher

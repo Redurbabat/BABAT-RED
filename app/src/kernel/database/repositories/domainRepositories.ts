@@ -18,6 +18,12 @@ export class HealthRepository extends EntityRepository<HealthMetricRecord> {
       .then((records) => records.filter((record) => !record.deletedAt).slice(0, limit));
   }
 
+  listForLocalDate(kind: HealthMetricRecord["kind"], date: string): Promise<HealthMetricRecord[]> {
+    return this.table.where("kind").equals(kind)
+      .filter((record) => !record.deletedAt && record.measuredAt.slice(0, 10) === date)
+      .toArray();
+  }
+
   async logMetric(input: Pick<HealthMetricRecord, "kind" | "measuredAt" | "value" | "unit">): Promise<HealthMetricRecord> {
     const record: HealthMetricRecord = {
       ...createEntityBase(createEntityId<string>()),

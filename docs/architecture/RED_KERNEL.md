@@ -20,3 +20,5 @@ Stand: 2026-08-09. Der Kernel unter `app/src/kernel/` ist die gemeinsame lokale 
 | Diagnostics | `diagnostics/DiagnosticsService.ts` | Bericht ohne private Inhalte |
 
 Fachbereiche importieren einander nicht für neue Integrationen. Sie schreiben über Repositories und kommunizieren über Kernel-Events. Legacy-Direktimporte bleiben nur bis zur geprüften Domänenmigration bestehen.
+
+Die System-App rendert die Kernel-Diagnose mit DB-Version, Migration, strukturierten Datensatzmengen, Datei-Metadaten-Grösse, Backup, Sync-Outbox, Service Worker, lokalem Gerät und Notifications. Der exportierbare Bericht enthält weder Titel noch Dateinamen, Transaktionsinhalte oder andere private Nutzdaten.

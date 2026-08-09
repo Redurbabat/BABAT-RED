@@ -9,6 +9,15 @@ export class ProjectRepository extends EntityRepository<ProjectRecord> {
     super(getRedDatabase().projects, "projects");
   }
 
+  listActive(limit = 30): Promise<ProjectRecord[]> {
+    return this.table
+      .where("status")
+      .anyOf(["active", "paused"])
+      .filter((project) => !project.deletedAt)
+      .limit(limit)
+      .toArray();
+  }
+
   async create(title: string): Promise<ProjectRecord> {
     const normalized = title.trim();
     if (!normalized) throw new Error("Ein Projekt braucht einen Namen.");
