@@ -5,6 +5,7 @@ import { AutoSicherungPanel } from "../../cloud/components/AutoSicherungPanel";
 import { DatenpaketExport } from "./DatenpaketExport";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
 import { ATMOSPHAEREN, leseAtmosphaere, setzeAtmosphaere } from "../../../../settings/atmosphaere";
+import { INTENSITAETEN, setzeIntensitaet, useVisualIntensity } from "../../../../settings/visualIntensity";
 import { weltVorschau } from "../../../../settings/domainAtmos";
 import { DOMAINS } from "../../../../registry/navigationRegistry";
 import { WowOverview } from "../../../../components/wow/WowOverview";
@@ -53,6 +54,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
   const [email, setEmail] = useState(db.profil.email || "");
   const [editProfil, setEditProfil] = useState(false);
   const [atmoAktiv, setAtmoAktiv] = useState(() => leseAtmosphaere());
+  const intensitaet = useVisualIntensity();
 
   const fontSize = s.fontSize || "mittel";
   const [toastPos, setToastPos] = useState(toastPosition()); // 500er #489
@@ -125,6 +127,36 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       )}
 
       <Gruppe label="🎨 Aussehen" />
+
+      {/* 🎚️ Eine Intensität für alle Effekt-Ebenen. Sie stellt Animation, 3D und
+        * Atmosphäre gemeinsam — vorher konkurrierten diese Systeme unabhängig. */}
+      <WowSection title="Visuelle Intensität — wie ruhig RED auftritt" icon="🎚️">
+        <div style={{ padding: "12px 16px 16px" }}>
+          <p className="red-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+            Ein Regler für alle Ebenen: Hintergrund, Bewegung, Signaturen und Tiefe.
+            Die Feineinstellungen darunter bleiben erhalten und lassen sich weiter einzeln ändern.
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 8 }} data-e2e="intensitaet-picker">
+            {INTENSITAETEN.map((stufe) => (
+              <button key={stufe.id} type="button"
+                onClick={() => {
+                  setzeIntensitaet(stufe.id);
+                  setAtmoAktiv(leseAtmosphaere()); // die Stufe kann die Atmosphäre mitstellen
+                  showToast(`Intensität: ${stufe.label}`);
+                }}
+                aria-pressed={intensitaet === stufe.id}
+                style={{
+                  display: "grid", gap: 3, padding: 12, borderRadius: 12, textAlign: "left", cursor: "pointer",
+                  border: intensitaet === stufe.id ? "1px solid var(--accent-c)" : "1px solid rgba(255,255,255,0.1)",
+                  background: "rgba(255,255,255,0.03)",
+                }}>
+                <strong style={{ fontSize: 13 }}>{stufe.label}</strong>
+                <small style={{ opacity: 0.65, fontSize: 11.5 }}>{stufe.desc}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </WowSection>
 
       {/* 🌌 Atmosphäre (Nutzer-Auftrag 2026-07-18): Farbwelt hinter den Glas-Karten */}
       <WowSection title="Atmosphäre — der Hintergrund deiner Welt" icon="🌌">

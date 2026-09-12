@@ -9,16 +9,9 @@ import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { ATMO_EVENT, leseAtmosphaere } from "../settings/atmosphaere";
-import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
-import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
 import { weltVorschau } from "../settings/domainAtmos";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
-import { AuroraBackground } from "../components/wow/AuroraBackground";
-import { Gargantua } from "../components/wow/Gargantua";
-import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
-import { SpaceSignatur } from "../components/wow/SpaceSignatur";
-import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus";
 import { merkeApp } from "../settings/appVerlauf";
@@ -35,6 +28,14 @@ import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
 import { RedDesktopDomainNavigation } from "./shell/RedDesktopDomainNavigation";
+import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
+import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
+import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
+import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
+import { navigationGroups } from "./shell/navigationGroups";
+import { BRAND_SLOT_NOTIFICATIONS, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
+import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import {
   domainForLegacyDomain,
@@ -47,6 +48,7 @@ import "../components/red-os/RedOsShellV2.css";
 import "../components/red-os/RedOsShellMobile.css";
 import "../components/red-os/RedLivingGraphite.css";
 import "./shell/red-shell-2031.css";
+import "./shell/red-design-system.css";
 
 const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
 const RedOsCommandPalette = lazy(() => import("./RedOsCommandPalette").then((module) => ({ default: module.RedOsCommandPalette })));
@@ -55,6 +57,15 @@ const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner")
 const RedNotificationCenter = lazy(() => import("./shell/RedNotificationCenter").then((module) => ({ default: module.RedNotificationCenter })));
 const RedMobileDomainNavigation = lazy(() => import("./shell/RedMobileDomainNavigation").then((module) => ({ default: module.RedMobileDomainNavigation })));
 const RedBoot = lazy(() => import("../components/red-os/RedBoot").then((module) => ({ default: module.RedBoot })));
+/* 🎚️ Nur die SCHWEREN Ambient-Ebenen sind lazy: Gargantua und die
+ * Space-Signatur sind Canvas-Szenen und laufen nur in „cinematic".
+ *
+ * Die leichten CSS-Ebenen (Bereichs-Atmosphäre & Co.) bleiben statisch.
+ * Gemessen: werden sie lazy geladen, suspendiert die Shell im Standardpfad,
+ * rendert erneut — und der 3D-Bereichsstart baut seinen WebGL-Kontext jedes
+ * Mal neu auf (12 Kontexte statt 1, rund +800 ms Total Blocking Time). */
+const Gargantua = lazy(() => import("../components/wow/Gargantua").then((module) => ({ default: module.Gargantua })));
+const SpaceSignatur = lazy(() => import("../components/wow/SpaceSignatur").then((module) => ({ default: module.SpaceSignatur })));
 const FpsOverlay = lazy(() => import("../apps/settings/system/FpsOverlay").then((module) => ({ default: module.FpsOverlay })));
 
 type RedOsShellProps = {
@@ -203,6 +214,12 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   const { scrollYProgress } = useScroll();
   const smoothScrollProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.25 });
   const look = useRedLook();
+  // 🎚️ Eine Intensität steuert alle Ambient-Ebenen (settings/visualIntensity.ts).
+  const intensitaet = useVisualIntensity();
+  /* Reduced Motion nimmt Bewegung, nicht die Farbwelt: die Bereichs-Ebene ist
+   * CSS-only und pausiert selbst (RED_VISUAL_STANDARD §13). */
+  const ambienteAn = intensitaet !== "minimal";
+  const gruppen = useMemo(() => navigationGroups(), []);
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
   // Öffnen eines Tabs; UI-Sound nur bei Domänen-Wechsel (Standard aus).
@@ -279,6 +296,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       data-theme-mode={db.theme.mode || "dunkel"}
       data-atmo={atmo !== "graphit" ? atmo : undefined}
       data-domain={activeKernelDomain.id}
+      data-red-effects={intensitaet}
       data-shell-version="2"
     >
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
@@ -301,23 +319,28 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           ].filter(Boolean);
           return teile.length ? `Heute: ${teile.join(" · ")}` : "";
         })()} /></Suspense>
-      <ParallaxTiefe />
-      {medium ? (
-        <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
-      ) : atmo === "bereiche" ? (
-        /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
-        <DomainAtmosphaere domainId={domain.id} />
-      ) : atmo !== "graphit" ? (
-        <AtmosphaereHintergrund id={atmo} />
-      ) : gargantuaAn(look) ? (
-        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
-      ) : (
-        <AuroraBackground accent={domain.accent} />
-      )}
-      <div className="red-background" aria-hidden="true" />
-      {!appModus && !reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
-        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={domain.accent} />
-      )}
+      {/* 🎚️ Genau EINE Ambient-Ebene (RED_VISUAL_STANDARD §18). Welche, entscheidet
+        * die Intensität: „minimal" rendert keine, „red" die ruhige Bereichs-Welt,
+        * „cinematic" zusätzlich Signatur und Parallax. */}
+      <Suspense fallback={null}>
+        {intensitaet === "cinematic" && <ParallaxTiefe />}
+        {ambienteAn && (medium ? (
+          <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+        ) : atmo === "bereiche" ? (
+          /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
+          <DomainAtmosphaere domainId={domain.id} />
+        ) : atmo !== "graphit" ? (
+          <AtmosphaereHintergrund id={atmo} />
+        ) : gargantuaAn(look) ? (
+          <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
+        ) : (
+          <AuroraBackground accent={domain.accent} />
+        ))}
+        {intensitaet === "cinematic" && !appModus && !reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
+          <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={domain.accent} />
+        )}
+      </Suspense>
+      {intensitaet !== "minimal" && <div className="red-background" aria-hidden="true" />}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
           <button
@@ -342,6 +365,8 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           >
             <Search size={16} />
           </button>
+          {/* Mobile: Hinweise sitzen in der Brand-Zeile (Slot), nicht darüber. */}
+          <span className="red-brand-slot" id={BRAND_SLOT_NOTIFICATIONS} />
           <button
             className="red-mobile-profile-button"
             onClick={() => {
@@ -366,22 +391,31 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           </button>
         </div>
 
+        {/* 🧭 Elf Produkt-Apps in fünf lesbaren Gruppen (shell/navigationGroups.ts).
+          * Die technische Domänen-Struktur bleibt unverändert — nur die sichtbare
+          * Last sinkt. Jede Domäne steht in genau einer Gruppe (Test deckt das ab). */}
         <div id="red-space-navigation" className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {productDomains.map((item) => (
-            <button
-              key={item.id}
-              className={`red-space-item${activeKernelDomain.id === item.id ? " active" : ""}`}
-              style={{ "--space-accent": item.accent } as React.CSSProperties}
-              aria-label={item.label}
-              onClick={() => {
-                oeffne(item.legacyEntryTab as TabId, item.id);
-                setMobileOpen(false);
-              }}
-              title={item.label}
-            >
-              <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
-              <span className="red-space-label">{item.label}</span>
-            </button>
+          {gruppen.map((gruppe) => (
+            <div className="red-space-group" key={gruppe.id} role="group" aria-label={gruppe.label}>
+              <p className="red-space-group-label" aria-hidden="true">{gruppe.label}</p>
+              {gruppe.domains.map((item) => (
+                <button
+                  key={item.id}
+                  className={`red-space-item${activeKernelDomain.id === item.id ? " active" : ""}`}
+                  style={{ "--space-accent": item.accent } as React.CSSProperties}
+                  aria-label={item.label}
+                  aria-current={activeKernelDomain.id === item.id ? "page" : undefined}
+                  onClick={() => {
+                    oeffne(item.legacyEntryTab as TabId, item.id);
+                    setMobileOpen(false);
+                  }}
+                  title={item.label}
+                >
+                  <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
+                  <span className="red-space-label">{item.label}</span>
+                </button>
+              ))}
+            </div>
           ))}
         </div>
 
@@ -422,8 +456,13 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
+          {/* Topbar bleibt auf vier Aufgaben: Suche, Schnellerfassung, Hinweise, Profil.
+            * Schnellerfassung und Hinweise hängen sich per Portal in ihre Slots
+            * (shell/shellSlots.ts) — auf Mobile bleiben sie schwebend. */}
           <div className="red-topbar-actions">
-            <span className="red-local-status">{appModus ? `${activeModuleLabel} aktiv` : "Lokal bereit"}</span>
+            {appModus && <span className="red-local-status">{activeModuleLabel} aktiv</span>}
+            <span className="red-topbar-slot" id={TOPBAR_SLOT_CAPTURE} />
+            <span className="red-topbar-slot" id={TOPBAR_SLOT_NOTIFICATIONS} />
             {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
             <button className="red-fokus-knopf" onClick={() => setFokus(true)}
               aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>

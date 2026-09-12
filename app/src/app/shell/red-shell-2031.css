@@ -1,21 +1,34 @@
+/* Nocturne — die Flächen aus Redion (Nutzerauftrag 2026-09-12).
+ *
+ * Näher an Schwarz, ruhigere Flächen, Ränder aus Licht statt aus Grau.
+ * Ein fester Grauwert stimmt auf genau einer Fläche; derselbe Rand auf
+ * einer Karte ist dann zu dunkel oder zu hell. `rgba` über Weiss
+ * verhält sich auf jeder Fläche gleich.
+ *
+ * Der Akzent bleibt BABAT-Rot — das ist der Unterschied zu Redion und
+ * die Entscheidung des Nutzers. Rot ist Akzent UND Gefahr; damit
+ * „Speichern" nicht aussieht wie „Löschen", trägt Gefahr zusätzlich
+ * immer Text oder Symbol (RED_VISUAL_STANDARD §16). */
 :root {
-  --red-bg-0: #070809;
-  --red-bg-1: #0b0d0f;
-  --red-bg-2: #111418;
-  --red-bg-3: #171b20;
-  --red-border-soft: rgba(255, 255, 255, 0.07);
-  --red-border: rgba(255, 255, 255, 0.11);
+  --red-bg-0: #0f1012;
+  --red-bg-1: #141414;
+  --red-bg-2: #1a1a1a;
+  --red-bg-3: #202020;
+  --red-bg-hover: #2d2d2d;
+  --red-bg-press: #343434;
+  --red-border-soft: rgba(255, 255, 255, 0.08);
+  --red-border: rgba(255, 255, 255, 0.12);
   --red-border-strong: rgba(255, 255, 255, 0.18);
-  --red-text: #f4f5f6;
-  --red-text-secondary: #b6bbc2;
-  --red-text-muted: #91979e;
+  --red-text: #f2f2f2;
+  --red-text-secondary: #a7a7a7;
+  --red-text-muted: #8c8c8c;
   --red-brand: #f23b44;
-  --red-brand-hover: #ff3942;
-  --red-brand-soft: rgba(239, 45, 54, 0.15);
-  --red-success: #48b990;
-  --red-warning: #d8a34d;
-  --red-danger: #ee5e66;
-  --red-info: #6d9fd1;
+  --red-brand-hover: #ff5159;
+  --red-brand-soft: rgba(242, 59, 68, 0.16);
+  --red-success: #22c55e;
+  --red-warning: #f59e0b;
+  --red-danger: #ef4444;
+  --red-info: #38bdf8;
   --red-space-1: 4px;
   --red-space-2: 8px;
   --red-space-3: 12px;
@@ -25,22 +38,29 @@
   --red-space-8: 32px;
   --red-space-10: 40px;
   --red-space-12: 48px;
+  /* Radien nach Zweck, nicht nach Zahl (Redion grund.css). Kleine Radien
+   * sind Teil der ruhigen Haltung: 6 für Marken und Chips, 8 für Knöpfe
+   * und Felder, 12 für Karten und Tafeln. */
+  --red-radius-chip: 6px;
   --red-radius-control: 8px;
   --red-radius-card: 12px;
-  --red-radius-panel: 14px;
+  --red-radius-panel: 12px;
+  --red-radius-sheet: 16px;
 }
 
 .red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
-  --red-bg-0: #d8d0c3;
-  --red-bg-1: #e2d9cc;
-  --red-bg-2: #eee7dc;
-  --red-bg-3: #f4ede3;
-  --red-border-soft: rgba(45, 43, 39, 0.09);
-  --red-border: rgba(45, 43, 39, 0.16);
-  --red-border-strong: rgba(45, 43, 39, 0.24);
-  --red-text: #242725;
-  --red-text-secondary: #555853;
-  --red-text-muted: #5b5d58;
+  --red-bg-0: #f4f4f2;
+  --red-bg-1: #fbfbfa;
+  --red-bg-2: #ffffff;
+  --red-bg-3: #f7f7f5;
+  --red-bg-hover: #efefee;
+  --red-bg-press: #e6e6e4;
+  --red-border-soft: #f1f1ef;
+  --red-border: #e9e9e7;
+  --red-border-strong: rgba(15, 15, 15, 0.22);
+  --red-text: #37352f;
+  --red-text-secondary: #55534d;
+  --red-text-muted: #66655f;
   --red-brand: #b31824;
   --red-brand-hover: #c5222d;
   --red-brand-soft: rgba(200, 30, 43, 0.1);
@@ -48,16 +68,18 @@
 
 @media (prefers-color-scheme: light) {
   .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
-    --red-bg-0: #d8d0c3;
-    --red-bg-1: #e2d9cc;
-    --red-bg-2: #eee7dc;
-    --red-bg-3: #f4ede3;
-    --red-border-soft: rgba(45, 43, 39, 0.09);
-    --red-border: rgba(45, 43, 39, 0.16);
-    --red-border-strong: rgba(45, 43, 39, 0.24);
-    --red-text: #242725;
-    --red-text-secondary: #555853;
-    --red-text-muted: #5b5d58;
+    --red-bg-0: #f4f4f2;
+    --red-bg-1: #fbfbfa;
+    --red-bg-2: #ffffff;
+    --red-bg-3: #f7f7f5;
+    --red-bg-hover: #efefee;
+    --red-bg-press: #e6e6e4;
+    --red-border-soft: #f1f1ef;
+    --red-border: #e9e9e7;
+    --red-border-strong: rgba(15, 15, 15, 0.22);
+    --red-text: #37352f;
+    --red-text-secondary: #55534d;
+    --red-text-muted: #66655f;
     --red-brand: #b31824;
     --red-brand-hover: #c5222d;
     --red-brand-soft: rgba(200, 30, 43, 0.1);

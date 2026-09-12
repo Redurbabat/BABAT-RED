@@ -1,17 +1,26 @@
-import type React from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
 import { gradeColor } from "../../../learning/schule/services/SchuleService";
 import { greeting, zitatDesTages, computeHome, saveSchnellNotiz, timeline } from "../services/HomeService";
 import { FinanceMotionCard, LearningMotionCard } from "../../../../components/motion/PremiumMotionCards";
-import { MotionCard } from "../../../../components/motion/MotionShell";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
+import {
+  RedPage,
+  RedPageGrid,
+  RedPageMetric,
+  RedPagePanel,
+  RedPageSection,
+} from "../../../../components/standard/RedPage";
+import "./HomeView.css";
 
+/* Migriert auf die gemeinsamen Seiten-Grundtypen (components/standard/RedPage):
+ * Variante „overview", Abschnitte statt Inline-Panels, Tokens statt Hex-Werte.
+ * Die eigene Aurora-Ebene ist entfallen — die Shell rendert genau eine
+ * Ambient-Ebene (RED_VISUAL_STANDARD §18). Daten und Logik sind unverändert. */
 export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const [db, update] = useDB();
   const h = computeHome(db);
   const today = iso(new Date());
-  const morgen = iso(new Date(Date.now() + 86400000));
+  const morgen = iso(new Date(Date.now() + 86_400_000));
 
   const dateLabel = (d: string) => (d === today ? "Heute" : d === morgen ? "Morgen" : fmtDate(d));
 
@@ -24,7 +33,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
       val: `${h.monat.bilanz >= 0 ? "+" : ""}${h.monat.bilanz.toFixed(0)} €`,
       lbl: "Monats-Bilanz",
       tab: "finanzen",
-      col: h.monat.bilanz >= 0 ? "#3fb950" : "#e5534b",
+      col: h.monat.bilanz >= 0 ? "var(--red-success)" : "var(--red-danger)",
     },
   ];
 
@@ -39,168 +48,137 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
     { ico: "📊", lbl: "Statistik", tab: "statistik" },
   ];
 
-  const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
-  const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
-
   return (
-    <div className="wow-view">
-      <AuroraBackground accent="#e0404d" />
-      {/* Kopf */}
-      <section className="wow-hero wow-scene">
-        <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">{greeting()} · {fmtDate(today)}</p>
-          <h1>{db.profil.emoji || "🙂"} {db.profil.name || "Ich"}</h1>
-          <p style={{ fontStyle: "italic" }}>„{zitatDesTages()}"</p>
-        </div>
-      </section>
-
-      <div className="motion-os-grid" style={{ marginBottom: 14 }}>
+    <RedPage
+      variant="overview"
+      kicker={`${greeting()} · ${fmtDate(today)}`}
+      title={`${db.profil.emoji || "🙂"} ${db.profil.name || "Ich"}`}
+      lead={`„${zitatDesTages()}“`}
+    >
+      <RedPageGrid min="300px">
         <FinanceMotionCard onClick={() => onNavigate("finanzen")} />
         <LearningMotionCard onClick={() => onNavigate("elektriker")} />
-      </div>
+      </RedPageGrid>
 
-      {/* Kennzahlen */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
-        {stats.map((s) => (
-          <MotionCard
-            key={s.lbl}
-            onClick={() => onNavigate(s.tab)}
-            style={{ ...panel, padding: "14px 16px", cursor: "pointer" }}
-          >
-            <div style={{ fontSize: 22, fontWeight: 650, color: s.col, letterSpacing: "-0.01em" }}>{s.val}</div>
-            <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 2 }}>{s.lbl}</div>
-          </MotionCard>
-        ))}
-      </div>
+      <RedPageSection title="Kennzahlen">
+        <RedPageGrid min="160px">
+          {stats.map((s) => (
+            <RedPageMetric
+              key={s.lbl}
+              value={s.val}
+              label={s.lbl}
+              onClick={() => onNavigate(s.tab)}
+            />
+          ))}
+        </RedPageGrid>
+      </RedPageSection>
 
-      {/* Timeline: nächste 7 Tage */}
-      <TimelineWidget onNavigate={onNavigate} panel={panel} panelTitle={panelTitle} dateLabel={dateLabel} />
+      <TimelineWidget onNavigate={onNavigate} dateLabel={dateLabel} />
 
-      {/* Widget-Raster */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
-        {/* Nächste Termine */}
-        <div style={panel}>
-          <div style={panelTitle}>📅 Nächste Termine</div>
-          {h.upcoming.length ? (
-            h.upcoming.map((e, i) => (
-              <div
-                key={i}
-                onClick={() => onNavigate("kalender")}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("kalender"); } }}
-                aria-label={`${e.title} — im Kalender öffnen`}
-                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.upcoming.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
-              >
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.title}</span>
-                <span style={{ color: "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</span>
-              </div>
-            ))
-          ) : (
-            <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Keine Termine in den nächsten 7 Tagen.</div>
+      <RedPageSection title="Anstehend">
+        <RedPageGrid min="290px">
+          <RedPagePanel title="📅 Nächste Termine">
+            {h.upcoming.length ? (
+              <ul className="home-view-list">
+                {h.upcoming.map((e, i) => (
+                  <li key={i}>
+                    <button type="button" onClick={() => onNavigate("kalender")} aria-label={`${e.title} — im Kalender öffnen`}>
+                      <span>{e.title}</span>
+                      <small>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="home-view-empty">Keine Termine in den nächsten 7 Tagen.</p>
+            )}
+          </RedPagePanel>
+
+          <RedPagePanel title="📚 Offene Hausaufgaben">
+            {h.hausaufgaben.length ? (
+              <ul className="home-view-list">
+                {h.hausaufgaben.map((ha) => (
+                  <li key={ha.id}>
+                    <button type="button" onClick={() => onNavigate("schule")} aria-label={`Hausaufgabe ${ha.titel} — in Schule öffnen`}>
+                      <span>{ha.titel} <em>· {ha.fachName}</em></span>
+                      <small data-warn={ha.ueberfaellig ? "1" : undefined}>
+                        {ha.ueberfaellig ? "überfällig · " : ""}{ha.faellig ? dateLabel(ha.faellig) : "—"}
+                      </small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="home-view-empty">Alles erledigt.</p>
+            )}
+          </RedPagePanel>
+
+          {h.pruefungen.length > 0 && (
+            <RedPagePanel title="✏️ Anstehende Prüfungen">
+              <ul className="home-view-list">
+                {h.pruefungen.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => onNavigate("schule")} aria-label={`Prüfung ${p.titel} — in Schule öffnen`}>
+                      <span>{p.titel} <em>· {p.fachName}</em></span>
+                      <small data-warn={p.inTagen <= 3 ? "1" : undefined}>
+                        {p.inTagen === 0 ? "Heute" : p.inTagen === 1 ? "Morgen" : `in ${p.inTagen} Tagen`}
+                      </small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </RedPagePanel>
           )}
-        </div>
 
-        {/* Offene Hausaufgaben */}
-        <div style={panel}>
-          <div style={panelTitle}>📚 Offene Hausaufgaben</div>
-          {h.hausaufgaben.length ? (
-            h.hausaufgaben.map((ha, i) => (
-              <div
-                key={ha.id}
-                onClick={() => onNavigate("schule")}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
-                aria-label={`Hausaufgabe ${ha.titel} — in Schule öffnen`}
-                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.hausaufgaben.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
-              >
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {ha.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {ha.fachName}</span>
-                </span>
-                <span style={{ color: ha.ueberfaellig ? "#e5534b" : "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>
-                  {ha.faellig ? dateLabel(ha.faellig) : "—"}
-                </span>
-              </div>
-            ))
-          ) : (
-            <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Alles erledigt. ✅</div>
-          )}
-        </div>
+          <RedPagePanel title="Produktiv-Score">
+            <p className="home-view-score">
+              {h.produktiv.score} <span>/ 100</span> {h.produktiv.emoji}
+            </p>
+            <div
+              className="home-view-bar"
+              role="progressbar"
+              aria-valuenow={Math.round(h.produktiv.score)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Produktivität"
+            >
+              <i style={{ width: `${h.produktiv.score}%` }} />
+            </div>
+            <small className="home-view-empty">{h.habitsDone} von {h.habitsTotal} Gewohnheiten heute erledigt</small>
+          </RedPagePanel>
 
-        {/* Anstehende Prüfungen */}
-        {h.pruefungen.length > 0 && (
-          <div style={panel}>
-            <div style={panelTitle}>✏️ Anstehende Prüfungen</div>
-            {h.pruefungen.map((p, i) => (
-              <div
-                key={p.id}
-                onClick={() => onNavigate("schule")}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
-                aria-label={`Prüfung ${p.titel} — in Schule öffnen`}
-                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.pruefungen.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
-              >
-                <span>{p.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {p.fachName}</span></span>
-                <span style={{ color: p.inTagen <= 3 ? "#e5534b" : "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>
-                  {p.inTagen === 0 ? "Heute" : p.inTagen === 1 ? "Morgen" : `in ${p.inTagen} Tagen`}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+          <RedPagePanel title="📝 Schnell-Notiz">
+            <textarea
+              defaultValue={db.schnellNotiz || ""}
+              placeholder="Gedanken, Ideen, To-Do…"
+              aria-label="Schnell-Notiz"
+              className="home-view-notiz"
+              onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
+            />
+          </RedPagePanel>
 
-        {/* Produktiv-Score */}
-        <div style={panel}>
-          <div style={panelTitle}>Produktiv-Score</div>
-          <div style={{ fontSize: 26, fontWeight: 650 }}>
-            {h.produktiv.score} <span style={{ color: "var(--muted-c)", fontSize: 15, fontWeight: 500 }}>/ 100</span> {h.produktiv.emoji}
-          </div>
-          <div role="progressbar" aria-valuenow={Math.round(h.produktiv.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Produktivität" style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
-            <div style={{ height: 6, width: `${h.produktiv.score}%`, background: "var(--accent-c)", borderRadius: 99, transition: "width .4s ease" }} />
-          </div>
-          <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
-        </div>
-
-        {/* Schnell-Notiz */}
-        <div style={panel}>
-          <div style={panelTitle}>📝 Schnell-Notiz</div>
-          <textarea
-            defaultValue={db.schnellNotiz || ""}
-            placeholder="Gedanken, Ideen, To-Do…" aria-label="Schnell-Notiz"
-            style={{ width: "100%", minHeight: 84, resize: "vertical" }}
-            onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
-          />
-        </div>
-
-        {/* Schnellzugriff */}
-        <div style={panel}>
-          <div style={panelTitle}>Schnellzugriff</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-            {quickAccess.map((q) => (
-              <button key={q.tab} onClick={() => onNavigate(q.tab)} style={{ padding: "10px 4px", textAlign: "center" }}>
-                <div style={{ fontSize: 18 }}>{q.ico}</div>
-                <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 3 }}>{q.lbl}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+          <RedPagePanel title="Schnellzugriff">
+            <div className="home-view-quick">
+              {quickAccess.map((q) => (
+                <button type="button" key={q.tab} onClick={() => onNavigate(q.tab)}>
+                  <span aria-hidden="true">{q.ico}</span>
+                  <small>{q.lbl}</small>
+                </button>
+              ))}
+            </div>
+          </RedPagePanel>
+        </RedPageGrid>
+      </RedPageSection>
+    </RedPage>
   );
 }
 
 /* Chronologischer 7-Tage-Strom aus Terminen, Hausaufgaben, Prüfungen & Erinnerungen. */
 function TimelineWidget({
   onNavigate,
-  panel,
-  panelTitle,
   dateLabel,
 }: {
   onNavigate: (tab: string) => void;
-  panel: React.CSSProperties;
-  panelTitle: React.CSSProperties;
   dateLabel: (d: string) => string;
 }) {
   const [db] = useDB();
@@ -208,34 +186,25 @@ function TimelineWidget({
   if (!tage.length) return null;
 
   return (
-    <div style={{ ...panel, marginBottom: 14 }}>
-      <div style={panelTitle}>🗓️ Nächste 7 Tage</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <RedPageSection title="Nächste 7 Tage">
+      <div className="home-view-timeline">
         {tage.map((t) => (
-          <div key={t.date} style={{ display: "flex", gap: 14, padding: "6px 0" }}>
-            <div style={{ width: 86, flexShrink: 0, fontSize: 12, fontWeight: 600, color: dateLabel(t.date) === "Heute" ? "var(--text-c)" : "var(--muted-c)", paddingTop: 2 }}>
-              {dateLabel(t.date)}
-            </div>
-            <div style={{ flex: 1, minWidth: 0, borderLeft: "2px solid var(--border-c)", paddingLeft: 14, display: "flex", flexDirection: "column", gap: 4 }}>
+          <div key={t.date}>
+            <p data-heute={dateLabel(t.date) === "Heute" ? "1" : undefined}>{dateLabel(t.date)}</p>
+            <ul>
               {t.items.map((it, i) => (
-                <div
-                  key={i}
-                  onClick={() => onNavigate(it.tab)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate(it.tab); } }}
-                  aria-label={`${it.text} öffnen`}
-                  style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: "pointer", fontSize: 13 }}
-                >
-                  <span style={{ flexShrink: 0 }}>{it.icon}</span>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.text}</span>
-                  {it.sub && <span style={{ color: "var(--muted-c)", fontSize: 12, flexShrink: 0 }}>{it.sub}</span>}
-                </div>
+                <li key={i}>
+                  <button type="button" onClick={() => onNavigate(it.tab)} aria-label={`${it.text} öffnen`}>
+                    <span aria-hidden="true">{it.icon}</span>
+                    <strong>{it.text}</strong>
+                    {it.sub && <small>{it.sub}</small>}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
-    </div>
+    </RedPageSection>
   );
 }

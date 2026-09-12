@@ -1,0 +1,554 @@
+/* RED Design System — eine Quelle für Flächen, Text, Status, Motion und Fokus.
+ *
+ * Die Basiswerte (--red-bg-*, --red-text-*, --red-brand) stehen in
+ * red-shell-2031.css. Diese Datei ergänzt sie um die semantischen Rollen,
+ * die im ganzen OS gebraucht werden, und verankert die drei verbindlichen
+ * Effekt-Intensitäten (minimal · red · cinematic).
+ *
+ * Regel: Module lesen Tokens, nie Hex-Werte. Rot ist Akzent, keine Fläche. */
+
+:root {
+  /* Motion — Dauer und Kurve nach RED_VISUAL_STANDARD §18. */
+  --red-dur-instant: 140ms;
+  --red-dur-fast: 180ms;
+  --red-dur-base: 220ms;
+  --red-dur-slow: 280ms;
+  --red-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Fokus — überall derselbe sichtbare Ring. */
+  --red-focus-ring: 2px solid var(--red-brand);
+  --red-focus-offset: 2px;
+
+  /* Touch — Mindestgröße für Bedienelemente. */
+  --red-touch: 44px;
+
+  /* Inhaltsbreiten — Desktop-Layout statt Mobile-Spalte. */
+  --red-content-max: 1360px;
+  --red-prose-max: 68ch;
+
+  /* Tiefe — sparsam, nie als Dekoration. */
+  --red-elev-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --red-elev-2: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --red-elev-3: 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+/* Heller Modus: nur die Rollen, die sich wirklich umkehren. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --red-elev-1: 0 1px 2px rgba(40, 36, 30, 0.12);
+  --red-elev-2: 0 8px 24px rgba(40, 36, 30, 0.14);
+  --red-elev-3: 0 18px 48px rgba(40, 36, 30, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
+    --red-elev-1: 0 1px 2px rgba(40, 36, 30, 0.12);
+    --red-elev-2: 0 8px 24px rgba(40, 36, 30, 0.14);
+    --red-elev-3: 0 18px 48px rgba(40, 36, 30, 0.18);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Effekt-Intensitäten
+ * Genau drei Stufen, gesetzt als data-red-effects an der Shell. Welche
+ * Ambient-Ebene überhaupt gerendert wird, entscheidet die Shell in React
+ * (visualIntensity.ts) — hier steht nur, wie ruhig die verbleibende Ebene
+ * und das Shell-Chrome auftreten dürfen.
+ * ------------------------------------------------------------------ */
+
+.red-os-shell[data-red-effects="minimal"] {
+  background: var(--red-bg-0) !important;
+}
+
+.red-os-shell[data-red-effects="minimal"] :is(
+  .wow-aurora,
+  .red-atmo,
+  .wow-medienbg,
+  .wow-signatur,
+  .wow-gargantua,
+  .red-background
+) {
+  display: none !important;
+}
+
+.red-os-shell[data-red-effects="minimal"] :is(.red-topbar, .red-sidebar, .red-product-section-nav, .red-mobile-nav, .wow-card) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Standardstufe: genau eine ruhige Ambient-Ebene hinter dem Inhalt.
+ *
+ * Seit der Umstellung auf den Redion-Stil ist sie ein Hauch statt eines
+ * Schleiers: Die Bereichs-Welt bleibt erhalten (Nutzerentscheidung), darf
+ * die fast schwarze Grundfläche aber nicht mehr einfärben. Wer die volle
+ * Welt will, wählt „cinematic"; wer gar keine, „minimal". */
+.red-os-shell[data-red-effects="red"] .red-background { display: none; }
+.red-os-shell[data-red-effects="red"] :is(.red-atmo, .wow-aurora) { opacity: 0.16; }
+.red-os-shell[data-red-effects="red"] .red-atmo-korn { display: none; }
+.red-os-shell[data-red-effects="red"] .red-atmo-scrim { opacity: 1; }
+
+/* ------------------------------------------------------------------
+ * Barrierefreiheit: ein Fokusring für die ganze Shell.
+ * ------------------------------------------------------------------ */
+.red-os-shell :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: var(--red-focus-offset);
+  border-radius: max(4px, var(--red-radius-control));
+}
+
+@media (max-width: 840px) {
+  .red-os-shell :is(button, a[role="button"], [role="tab"]):not(.red-inline-action) {
+    min-height: var(--red-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell *,
+  .red-os-shell *::before,
+  .red-os-shell *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Sidebar: fünf ruhige Gruppen statt elf gleichwertiger Einträge.
+ * ------------------------------------------------------------------ */
+.red-os-shell[data-shell-version="2"] .red-space-nav {
+  gap: 12px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.red-space-group {
+  display: grid;
+  gap: 2px;
+}
+
+.red-space-group + .red-space-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--red-border-soft);
+}
+
+.red-space-group-label {
+  margin: 0 0 2px;
+  padding: 0 9px;
+  color: var(--red-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-space-group-label {
+  display: none;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-space-group + .red-space-group {
+  margin-top: 2px;
+  padding-top: 8px;
+}
+
+/* ------------------------------------------------------------------
+ * Topbar: eine Zeile, vier Aufgaben.
+ * ------------------------------------------------------------------ */
+.red-topbar-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.red-topbar-slot:empty {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  /* Mobil bleibt die Gruppenfolge einspaltig; die Bereiche darin stehen zu zweit. */
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open .red-space-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open .red-space-group-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * RED Today bestimmt seine eigene Breite und Ränder.
+ * Die Shell-Wanne hätte sonst zweimal Innenabstand und eine zu enge
+ * Maximalbreite — genau das liess die Startseite auf dem Desktop wie
+ * eine Mobile-Spalte wirken.
+ * ------------------------------------------------------------------ */
+.red-os-shell .red-main-content[data-active-tab="dashboard"] {
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+/* Der Brand-Slot existiert nur mobil; auf Desktop sitzen die Hinweise
+ * in der Topbar, damit es nie zwei gleiche Auslöser gibt. */
+.red-brand-slot { display: none; }
+
+@media (max-width: 840px) {
+  .red-brand-slot { display: inline-flex; align-items: center; margin-left: auto; }
+  .red-os-shell[data-shell-version="2"] .red-brand-search { margin-left: 0 !important; }
+}
+
+/* Die Startseite bekommt dieselbe ruhige Topbar wie jeder andere Bereich,
+ * statt einer halbtransparenten Ebene über dem Inhalt. */
+.red-os-shell[data-shell-version="2"][data-red-effects] .red-main-frame[data-active-tab="dashboard"] .red-topbar {
+  position: sticky;
+  background: color-mix(in srgb, var(--shell-panel) 92%, transparent);
+}
+
+/* ------------------------------------------------------------------
+ * Weniger Chrome in der Brand-Zeile.
+ * Der Menü-Knopf öffnet die mobile Schublade; auf Desktop ist die
+ * Bereichsliste ohnehin offen, dort war er wirkungslos und hat den
+ * Produktnamen in drei Zeilen gedrückt.
+ * ------------------------------------------------------------------ */
+@media (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"] .red-mobile-trigger { display: none; }
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy {
+  min-width: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy :is(strong, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+ * REDION-STIL (Nutzerauftrag 2026-09-12)
+ * ----------------------------------------------------------------------------
+ * Die Haltung kommt aus Redion: ruhig, textlastig, feine Linien statt Kästen,
+ * fast keine Schatten, kleine Radien, viel Weissraum am Rand und wenig
+ * innerhalb dichter Flächen. Keine Farbverläufe — nirgends.
+ *
+ * Was NICHT von Redion kommt: der Akzent. Redion ist violett mit goldener
+ * Schale; BABAT RED bleibt rot und behält seine elf Bereichs-Welten. Das ist
+ * die ausdrückliche Entscheidung des Nutzers und der Punkt, an dem die beiden
+ * Produkte verschieden bleiben sollen.
+ *
+ * Diese Datei lädt nach der Shell-V2 und dem Living Graphite und ersetzt
+ * deren warme Graphit-Flächen und Verläufe.
+ * ==========================================================================*/
+
+.red-os-shell[data-shell-version="2"] {
+  /* Flächen: die Shell liest dieselben Werte wie die Module. */
+  --shell-ink: var(--red-bg-1);
+  --shell-panel: var(--red-bg-2);
+  --shell-raised: var(--red-bg-3);
+  --shell-text: var(--red-text);
+  --shell-muted: var(--red-text-secondary);
+  --shell-border: var(--red-border);
+  --bg: var(--red-bg-1);
+  --panel: var(--red-bg-2);
+  --panel-2: var(--red-bg-3);
+  --border-c: var(--red-border);
+  --text-c: var(--red-text);
+  --muted-c: var(--red-text-secondary);
+  --red-deep-space: var(--red-bg-0);
+  --red-graphite: var(--red-bg-2);
+  --red-graphite-2: var(--red-bg-3);
+  --red-off-white: var(--red-text);
+  --red-border: var(--red-border);
+  --red-glass: rgba(255, 255, 255, 0.04);
+
+  /* Kein Verlauf. Eine Fläche ist eine Fläche. */
+  background: var(--red-bg-1);
+  background-image: none;
+}
+
+/* Bewegung: vier Stufen, EINE Kurve. Zwei Beschleunigungen nebeneinander
+ * wirken wie zwei verschiedene Programme (Redion grund.css, E259). */
+:root {
+  --red-dur-instant: 80ms;
+  --red-dur-fast: 140ms;
+  --red-dur-base: 200ms;
+  --red-dur-slow: 320ms;
+  --red-ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- Schale */
+@media (min-width: 841px) {
+  /* 240 statt 232: Redions Mass, und genug für zwei Wörter plus Symbol.
+   * Nur auf Desktop — mobil ist die Leiste die obere Brand-Zeile. */
+  .red-os-shell[data-shell-version="2"] {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .red-os-shell[data-shell-version="2"].is-collapsed {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+}
+
+.red-os-shell[data-shell-version="2"] .red-sidebar {
+  gap: 4px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--red-border);
+  background: var(--red-bg-2);
+  backdrop-filter: none;
+}
+
+.red-os-shell[data-shell-version="2"] .red-topbar {
+  min-height: 54px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--red-border-soft);
+  background: var(--red-bg-1);
+  backdrop-filter: none;
+}
+
+@media (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"] .red-workspace {
+    min-height: calc(100vh - 54px);
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar {
+    top: 54px;
+    height: calc(100vh - 54px);
+    background: var(--red-bg-2);
+    backdrop-filter: none;
+  }
+}
+
+/* Bereichszeilen: 14px, kleiner Radius, gedämpfte Schrift, Fläche erst beim
+ * Berühren. Kein Rahmen, kein Schatten, kein Farbstreifen. */
+.red-os-shell[data-shell-version="2"] .red-space-item {
+  min-height: 30px;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--red-radius-chip, 6px);
+  color: var(--red-text-secondary);
+  background: transparent;
+  box-shadow: none;
+  transition: background var(--red-dur-fast) var(--red-ease), color var(--red-dur-fast) var(--red-ease);
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item:hover {
+  color: var(--red-text);
+  background: var(--red-bg-hover);
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item.active {
+  color: var(--red-text);
+  border: 0;
+  background: var(--red-bg-hover);
+  box-shadow: none;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-item.active .red-space-icon {
+  color: var(--accent-c, var(--red-brand));
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: var(--red-text-muted);
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] .red-space-label {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Gruppentitel: klein, gedämpft, KEINE Versalien — Redion schreibt
+ * Abschnittsnamen normal, das ist ruhiger als gesperrte Grossbuchstaben. */
+.red-space-group-label {
+  padding: 10px 8px 2px;
+  color: var(--red-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+}
+
+.red-space-group + .red-space-group {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ------------------------------------------------------- Ruhe statt Effekt */
+.red-os-shell[data-shell-version="2"] :is(.red-brand-search, .red-collapse, .red-fokus-knopf, .red-notification-trigger[data-placement="topbar"]) {
+  border: 0;
+  border-radius: var(--red-radius-chip, 6px);
+  color: var(--red-text-secondary);
+  background: transparent;
+}
+
+.red-os-shell[data-shell-version="2"] :is(.red-brand-search, .red-collapse, .red-fokus-knopf):hover {
+  color: var(--red-text);
+  border: 0;
+  background: var(--red-bg-hover);
+}
+
+.red-os-shell[data-shell-version="2"] .red-command-search {
+  min-height: 32px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-muted);
+  background: var(--red-bg-2);
+  font-size: 13.5px;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-mark {
+  border: 0;
+  border-radius: var(--red-radius-chip, 6px);
+  color: #fff;
+  background: var(--red-brand);
+  box-shadow: none;
+}
+
+/* Der Fortschrittsbalken war ein Verlauf mit Leuchten — jetzt eine Linie. */
+.red-os-shell[data-shell-version="2"] .red-scroll-progress {
+  height: 2px;
+  background: var(--accent-c, var(--red-brand));
+  box-shadow: none;
+}
+
+/* Rollbalken dezent wie in Notion. */
+.red-os-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+.red-os-shell ::-webkit-scrollbar-thumb {
+  border: 2px solid var(--red-bg-1);
+  border-radius: 5px;
+  background: var(--red-border);
+}
+.red-os-shell ::-webkit-scrollbar-thumb:hover { background: var(--red-text-muted); }
+.red-os-shell ::-webkit-scrollbar-track { background: transparent; }
+
+/* Zweite Navigationsebene im selben Ton wie die erste: einfache Zeilen,
+ * Fläche erst beim Berühren, Akzent nur im Symbol der aktiven Zeile. */
+.red-product-section-nav {
+  width: 220px;
+  min-width: 220px;
+  padding: 8px;
+  border-right: 1px solid var(--red-border);
+  background: var(--red-bg-2);
+}
+
+.red-product-section-nav.is-compact { width: 52px; min-width: 52px; }
+
+.red-product-section-title,
+.red-product-section-list > button,
+.red-product-section-favorites > button {
+  min-height: 30px;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--red-radius-chip, 6px);
+  color: var(--red-text-secondary);
+  background: transparent;
+  transition: background var(--red-dur-fast) var(--red-ease), color var(--red-dur-fast) var(--red-ease);
+}
+
+.red-product-section-title { margin-bottom: 4px; color: var(--red-text); }
+.red-product-section-title strong { font-size: 14px; font-weight: 600; }
+.red-product-section-list { gap: 1px; }
+.red-product-section-list > button strong { font-size: 14px; font-weight: 400; }
+
+.red-product-section-list > button:hover,
+.red-product-section-favorites > button:hover,
+.red-product-section-title:hover {
+  color: var(--red-text);
+  background: var(--red-bg-hover);
+}
+
+.red-product-section-list > button.active,
+.red-product-section-favorites > button.active {
+  border: 0;
+  color: var(--red-text);
+  background: var(--red-bg-hover);
+}
+
+.red-product-section-list > button.active svg,
+.red-product-section-favorites > button.active svg {
+  color: var(--accent-c, var(--red-brand));
+}
+
+.red-product-section-list > button svg,
+.red-product-section-favorites > button svg { color: var(--red-text-muted); }
+
+.red-product-section-favorites > span {
+  padding: 10px 8px 2px;
+  color: var(--red-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+}
+
+/* Der Pfad über dem Inhalt ist Beiwerk, kein Titel. */
+.red-shell-breadcrumb { padding: 2px 2px 10px; color: var(--red-text-muted); font-size: 12px; }
+
+/* Mobile Bereichsleiste ebenfalls flach. */
+@media (max-width: 840px) {
+  .red-os-shell[data-shell-version="2"] .red-section-sidebar,
+  .red-os-shell[data-shell-version="2"] .red-mobile-domain-navigation {
+    border-bottom: 1px solid var(--red-border);
+    background: var(--red-bg-2);
+    backdrop-filter: none;
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-mobile-nav {
+    border-top: 1px solid var(--red-border);
+    background: var(--red-bg-2);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Hellmodus
+ * Redions Hellmodus ist Notion-Weiss, nicht warmes Elfenbein. Living Graphite
+ * setzt dort eigene warme Flächen samt Verlauf; die Regeln hier tragen dieselbe
+ * Genauigkeit plus eine Stelle und ersetzen sie. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"],
+.wow-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --shell-ink: var(--red-bg-1);
+  --shell-panel: var(--red-bg-2);
+  --shell-raised: var(--red-bg-3);
+  --shell-text: var(--red-text);
+  --shell-muted: var(--red-text-secondary);
+  --shell-border: var(--red-border);
+  --bg: var(--red-bg-1);
+  --panel: var(--red-bg-2);
+  --panel-2: var(--red-bg-3);
+  --border-c: var(--red-border);
+  --text-c: var(--red-text);
+  --muted-c: var(--red-text-secondary);
+  --red-deep-space: var(--red-bg-0);
+  --red-graphite: var(--red-bg-2);
+  --red-graphite-2: var(--red-bg-3);
+  --red-off-white: var(--red-text);
+  --red-glass: rgba(15, 15, 15, 0.03);
+  background: var(--red-bg-1);
+  background-image: none;
+}
+
+.wow-shell[data-atmo="bereiche"][data-shell-version="2"][data-theme-mode="hell"] .red-workspace,
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-workspace {
+  background: var(--red-bg-1) !important;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] :is(.red-sidebar, .red-section-sidebar, .red-product-section-nav) {
+  background: var(--red-bg-1);
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-topbar {
+  background: var(--red-bg-2);
+}
+
+/* Im Hellmodus bleibt die Bereichs-Welt aus: ein dunkler Farbschleier über
+ * Weiss macht die Fläche grau und den Text unleserlich — genau der Fehler,
+ * den das Kontrast-Gate schon einmal gefunden hat. */
+.red-os-shell[data-theme-mode="hell"] :is(.red-atmo, .wow-aurora, .red-background) {
+  display: none;
+}

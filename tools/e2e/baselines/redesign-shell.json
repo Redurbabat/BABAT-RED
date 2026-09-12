@@ -3,8 +3,8 @@
     "mode": "alle",
     "theme": "dunkel",
     "colors": {
-      "bg": "#151819",
-      "text": "#eee8dc",
+      "bg": "#141414",
+      "text": "#f2f2f2",
       "accent": "#ef2d36"
     },
     "shell": {
@@ -12,62 +12,62 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": -21,
+      "bottom": -54,
       "width": 1440,
-      "height": 981
+      "height": 1014
     },
     "sidebar": {
       "visible": true,
       "x": 0,
       "y": 0,
-      "right": 1364,
+      "right": 1380,
       "bottom": 0,
-      "width": 76,
+      "width": 60,
       "height": 960
     },
     "topbar": {
       "visible": true,
-      "x": 76,
+      "x": 60,
       "y": 0,
       "right": 0,
-      "bottom": 897,
-      "width": 1364,
-      "height": 63
+      "bottom": 906,
+      "width": 1380,
+      "height": 54
     },
     "workspace": {
       "visible": true,
-      "x": 76,
-      "y": 0,
+      "x": 60,
+      "y": 54,
       "right": 0,
-      "bottom": -21,
-      "width": 1364,
-      "height": 981
+      "bottom": -54,
+      "width": 1380,
+      "height": 960
     },
     "mainContent": {
       "visible": true,
-      "x": 76,
-      "y": 0,
+      "x": 60,
+      "y": 54,
       "right": 0,
-      "bottom": -21,
-      "width": 1364,
-      "height": 981
+      "bottom": -54,
+      "width": 1380,
+      "height": 960
     },
     "primaryContent": {
       "visible": true,
-      "x": 378,
-      "y": 0,
-      "right": 302,
-      "bottom": -21,
-      "width": 760,
-      "height": 981
+      "x": 70,
+      "y": 54,
+      "right": 10,
+      "bottom": -32,
+      "width": 1360,
+      "height": 938
     },
     "dock": null,
     "profile": {
       "visible": true,
-      "x": 1376,
-      "y": 9,
-      "right": 20,
-      "bottom": 907,
+      "x": 1384,
+      "y": 5,
+      "right": 12,
+      "bottom": 912,
       "width": 44,
       "height": 44
     },
@@ -77,8 +77,8 @@
     "mode": "learning",
     "theme": "dunkel",
     "colors": {
-      "bg": "#151819",
-      "text": "#eee8dc",
+      "bg": "#141414",
+      "text": "#f2f2f2",
       "accent": "#7d73e6"
     },
     "shell": {
@@ -86,9 +86,9 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": -585,
+      "bottom": -581,
       "width": 1440,
-      "height": 1545
+      "height": 1541
     },
     "sidebar": {
       "visible": false,
@@ -104,44 +104,44 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": 897,
+      "bottom": 906,
       "width": 1440,
-      "height": 63
+      "height": 54
     },
     "workspace": {
       "visible": true,
       "x": 0,
-      "y": 63,
+      "y": 54,
       "right": 0,
-      "bottom": -585,
+      "bottom": -581,
       "width": 1440,
-      "height": 1482
+      "height": 1487
     },
     "mainContent": {
       "visible": true,
       "x": 216,
-      "y": 63,
+      "y": 54,
       "right": 0,
-      "bottom": -585,
+      "bottom": -581,
       "width": 1224,
-      "height": 1482
+      "height": 1487
     },
     "primaryContent": {
       "visible": true,
       "x": 252,
-      "y": 113,
+      "y": 109,
       "right": 36,
-      "bottom": -491,
+      "bottom": -487,
       "width": 1152,
       "height": 1339
     },
     "dock": null,
     "profile": {
       "visible": true,
-      "x": 1376,
-      "y": 9,
-      "right": 20,
-      "bottom": 907,
+      "x": 1384,
+      "y": 5,
+      "right": 12,
+      "bottom": 912,
       "width": 44,
       "height": 44
     },

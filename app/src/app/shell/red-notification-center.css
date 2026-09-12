@@ -1,4 +1,22 @@
-.red-notification-trigger {
+/* Desktop: der Auslöser sitzt in der Topbar (Slot, im Fluss).
+ * Mobile: schwebend oben rechts über der Brand-Zeile. */
+.red-notification-trigger[data-placement="brand"],
+.red-notification-trigger[data-placement="topbar"] {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-secondary);
+  background: transparent;
+}
+
+.red-notification-trigger[data-placement="brand"]:hover,
+.red-notification-trigger[data-placement="topbar"]:hover {
+  color: var(--red-text);
+  background: color-mix(in srgb, var(--red-text) 7%, transparent);
+}
+
+.red-notification-trigger[data-placement="floating"] {
   position: fixed;
   top: 8px;
   right: 56px;
@@ -110,10 +128,24 @@
 .red-notification-empty p { max-width: 260px; margin: 6px 0 0; font-size: 13px; }
 
 @media (max-width: 767px) {
-  .red-notification-trigger {
+  .red-notification-trigger[data-placement="floating"] {
     top: calc(8px + env(safe-area-inset-top));
     right: 54px;
     width: 44px;
     height: 44px;
   }
+}
+
+
+/* Genau ein sichtbarer Auslöser je Breite. */
+@media (min-width: 841px) {
+  .red-notification-trigger[data-placement="floating"] { display: none; }
+}
+
+@media (max-width: 840px) {
+  .red-notification-trigger[data-placement="topbar"] { display: none; }
+}
+
+@media (min-width: 841px) {
+  .red-notification-trigger[data-placement="brand"] { display: none; }
 }

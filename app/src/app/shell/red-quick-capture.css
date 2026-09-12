@@ -1,4 +1,25 @@
-.red-quick-capture-fab {
+/* Desktop: Auslöser in der Topbar. Mobile: schwebender Aktionsknopf. */
+.red-quick-capture-fab[data-placement="topbar"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--red-brand) 34%, transparent);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-brand);
+  background: color-mix(in srgb, var(--red-brand) 11%, transparent);
+  box-shadow: none;
+  transform: none;
+}
+
+.red-quick-capture-fab[data-placement="topbar"]:hover {
+  color: #fff;
+  background: var(--red-brand);
+  transform: none;
+}
+
+.red-quick-capture-fab[data-placement="floating"] {
   position: fixed;
   z-index: 860;
   left: 50%;
@@ -15,8 +36,8 @@
   transform: translateX(-50%);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
-.red-quick-capture-fab:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 15px 34px rgba(239, 45, 54, 0.34); }
-.red-quick-capture-fab:active { transform: translateX(-50%) scale(0.96); }
+.red-quick-capture-fab[data-placement="floating"]:hover { transform: translateX(-50%) translateY(-2px); box-shadow: 0 15px 34px rgba(239, 45, 54, 0.34); }
+.red-quick-capture-fab[data-placement="floating"]:active { transform: translateX(-50%) scale(0.96); }
 .red-quick-capture-fab:focus-visible { outline: 3px solid var(--red-text); outline-offset: 3px; }
 
 .red-capture-grid {
@@ -82,9 +103,11 @@
 .red-capture-actions button:disabled { opacity: 0.54; cursor: wait; }
 
 @media (min-width: 841px) {
-  .red-quick-capture-fab { right: 26px; left: auto; bottom: 26px; transform: none; }
-  .red-quick-capture-fab:hover { transform: translateY(-2px); }
-  .red-quick-capture-fab:active { transform: scale(0.96); }
+  .red-quick-capture-fab[data-placement="floating"] { display: none; }
+}
+
+@media (max-width: 840px) {
+  .red-quick-capture-fab[data-placement="topbar"] { display: none; }
 }
 
 @media (max-width: 360px) {
