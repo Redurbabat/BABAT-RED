@@ -1792,7 +1792,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           {wochenKnoten.length > 0 && (
             <button className={`wow-chip${tourAktiv ? " active" : ""}`} aria-pressed={tourAktiv}
               data-e2e="woche-tour" onClick={tourWoche}
-              style={tourAktiv ? { borderColor: "#e0404d", color: "#f2a7ab" } : undefined}
+              style={tourAktiv ? { borderColor: "#e0404d", color: "var(--red-ink-marke)" } : undefined}
               title={`Kamera-Tour zu den ${wochenKnoten.length} Knoten der letzten 7 Tage`}
               aria-label="Meine Woche — Kamera-Tour der letzten 7 Tage">
               {tourAktiv ? "⏹ Woche" : "🎥 Woche"}

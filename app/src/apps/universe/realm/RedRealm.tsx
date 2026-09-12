@@ -551,7 +551,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
     <div className="wow-view">
       <section className="wow-hero wow-scene" style={{ marginBottom: 12 }}>
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#e8b339" }}>🏙 RED REALM · DEIN OS ALS WELT</p>
+          <p className="wow-hero-eyebrow" style={{ color: "var(--red-gold-ink)" }}>🏙 RED REALM · DEIN OS ALS WELT</p>
           <h1 style={{ margin: 0 }}>Betritt dein System</h1>
           <p style={{ margin: "6px 0 0" }}>
             {welt.distrikte.length} Distrikte · {welt.gebaeude.length} Gebäude aus deinen echten Daten ·

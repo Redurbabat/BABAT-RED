@@ -129,7 +129,7 @@ function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate
         >
           <div style={{ fontSize: 24 }}>{empf.icon}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: 0.3 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "var(--red-gold-ink)", letterSpacing: 0.3 }}>
               {lektionStatus(db, empf) === "angefangen" ? "▸ WEITER LERNEN" : "▸ ALS NÄCHSTES"}
             </div>
             <div style={{ fontWeight: 700, fontSize: 14.5, marginTop: 1 }}>{empf.titel}</div>

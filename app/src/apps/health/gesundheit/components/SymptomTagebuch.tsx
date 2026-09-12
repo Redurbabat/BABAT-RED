@@ -34,7 +34,7 @@ export function SymptomTagebuch() {
           📊 Letzte 28 Tage:{" "}
           {muster.slice(0, 5).map((m) => `${m.tag} ${m.anzahl}×`).join(" · ")}
           {muster[0] && muster[0].anzahl >= 7 && (
-            <div style={{ color: "#e8b339", marginTop: 4 }}>
+            <div style={{ color: "var(--red-gold-ink)", marginTop: 4 }}>
               ⚠️ „{muster[0].tag}" tritt häufig auf — bei anhaltenden Beschwerden ärztlich abklären.
             </div>
           )}

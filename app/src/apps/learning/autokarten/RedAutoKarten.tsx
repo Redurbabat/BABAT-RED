@@ -50,10 +50,10 @@ export function RedAutoKarten({ showToast, onNavigate }: {
           </p>
           {uebersicht.karten > 0 && (
             <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-              <span className="wow-chip" style={{ cursor: "default", borderColor: "#f08b95", color: "#f08b95" }}>
+              <span className="wow-chip" style={{ cursor: "default", borderColor: "#f08b95", color: "var(--red-ink-rose)" }}>
                 {uebersicht.notizen} Notiz(en)
               </span>
-              <span className="wow-chip" style={{ cursor: "default", borderColor: "#f2a7ab", color: "#f2a7ab" }}>
+              <span className="wow-chip" style={{ cursor: "default", borderColor: "#f2a7ab", color: "var(--red-ink-marke)" }}>
                 {uebersicht.karten} Karte(n){gefiltert ? ` / ${gesamtRoh}` : ""}
               </span>
               <span className="wow-chip" style={{ cursor: "default", borderColor: "#8fa5ae", color: "#8fa5ae" }}>
@@ -156,7 +156,7 @@ export function RedAutoKarten({ showToast, onNavigate }: {
                 <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
                   {g.karten.map((k, i) => (
                     <div key={i} className="atlas-ceo-zeile" style={{ padding: "10px 12px", borderRadius: 10, flexDirection: "column", alignItems: "flex-start", gap: 3 }}>
-                      <strong style={{ color: "#f2a7ab", fontSize: 13.5 }}>{k.front}</strong>
+                      <strong style={{ color: "var(--red-ink-marke)", fontSize: 13.5 }}>{k.front}</strong>
                       <span style={{ color: "var(--wow-muted)", fontSize: 13 }}>{k.back}</span>
                     </div>
                   ))}

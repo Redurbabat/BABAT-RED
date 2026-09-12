@@ -335,7 +335,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
             <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-c)" }}>console.anthropic.com</a>
           </div>
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
-            API-Schlüssel <span style={{ color: "#e8b339" }}>· nur lokal gespeichert</span>
+            API-Schlüssel <span style={{ color: "var(--red-gold-ink)" }}>· nur lokal gespeichert</span>
             <input
               type="password"
               value={r.anthropicKey || ""}
@@ -398,7 +398,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
             <input value={r.openaiUrl || ""} onChange={(e) => setzen({ openaiUrl: e.target.value })} placeholder="https://api.groq.com/openai/v1" style={{ width: "100%", marginTop: 3 }} />
           </label>
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
-            API-Schlüssel <span style={{ color: "#e8b339" }}>· nur lokal gespeichert</span>
+            API-Schlüssel <span style={{ color: "var(--red-gold-ink)" }}>· nur lokal gespeichert</span>
             <input
               type="password"
               value={r.openaiKey || ""}

@@ -130,7 +130,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
             <div key={p.id} style={{ padding: "7px 0", borderBottom: "1px solid var(--border-c)", fontSize: 13 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                 <span>{p.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {p.fachName}</span></span>
-                <b style={{ color: p.inTagen <= 3 ? "#e5534b" : p.inTagen <= 7 ? "#e8b339" : "var(--muted-c)" }}>
+                <b style={{ color: p.inTagen <= 3 ? "#e5534b" : p.inTagen <= 7 ? "var(--red-gold-ink)" : "var(--muted-c)" }}>
                   {p.inTagen === 0 ? "Heute!" : p.inTagen === 1 ? "Morgen" : `in ${p.inTagen} Tagen`}
                 </b>
               </div>
@@ -409,7 +409,7 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
         ) : (
           <>
             <button onClick={() => bewerte(0)} style={{ borderColor: "#e5534b", color: "#e5534b" }}>✖ Nochmal</button>
-            <button onClick={() => bewerte(1)} style={{ color: "#e8b339" }}>😅 Schwer</button>
+            <button onClick={() => bewerte(1)} style={{ color: "var(--red-gold-ink)" }}>😅 Schwer</button>
             <button onClick={() => bewerte(2)} style={{ color: "#3fb950" }}>👍 Gut</button>
             <button onClick={() => bewerte(3)} style={{ color: "#8fa5ae" }}>⚡ Einfach</button>
           </>

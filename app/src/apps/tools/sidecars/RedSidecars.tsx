@@ -303,7 +303,7 @@ npm start`}</pre>
           )}
         </div>
 
-        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, margin: "6px 0 8px", color: AKZENT }}>⚡ Capability-Engines — direkt in RED nutzbar</div>
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, margin: "6px 0 8px", color: "var(--red-text-secondary)" }}>⚡ Capability-Engines — direkt in RED nutzbar</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 10 }}>
           {engines.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} container={statusMap[s.id]} bridgeOk={!!bridgeOk} dockerOk={dockerOk} onChanged={laden} />)}
         </div>

@@ -167,7 +167,7 @@ export function RedJass() {
                 style={eingabeStil}
               />
             </label>
-            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: tinteAuf(AKZENT) }}>
+            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: tinteAuf("#465a77") }}>
               Runde eintragen
             </button>
           </div>
@@ -209,7 +209,7 @@ export function RedJass() {
             style={{
               ...knopfStil,
               background: "transparent",
-              border: "1px solid rgba(255,255,255,0.18)",
+              border: "1px solid var(--red-border)",
               opacity: spiel.runden.length === 0 ? 0.4 : 1,
             }}
           >
@@ -221,7 +221,7 @@ export function RedJass() {
             style={{
               ...knopfStil,
               background: "transparent",
-              border: "1px solid rgba(255,255,255,0.18)",
+              border: "1px solid var(--red-border)",
             }}
           >
             ✦ Neues Spiel
@@ -248,7 +248,7 @@ const knopfStil: React.CSSProperties = {
   padding: "10px 16px",
   borderRadius: 9,
   border: "none",
-  color: tinteAuf(AKZENT),
+  color: "var(--red-text)",
   fontSize: 14,
   fontWeight: 600,
   cursor: "pointer",

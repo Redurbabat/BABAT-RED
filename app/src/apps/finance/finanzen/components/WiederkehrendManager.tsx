@@ -51,7 +51,7 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           🔁 Wiederkehrende Buchungen
-          {faellige.length > 0 && <span style={{ color: "#e8b339", marginLeft: 8 }}>⏰ {faellige.length} fällig</span>}
+          {faellige.length > 0 && <span style={{ color: "var(--red-gold-ink)", marginLeft: 8 }}>⏰ {faellige.length} fällig</span>}
         </div>
         <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
@@ -83,7 +83,7 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                     {w.kat} · am {w.tagImMonat}.
                     {w.kontoId && <> · {aktiveKonten.find((k) => k.id === w.kontoId)?.name ?? ""}</>}
                   </span>
-                  {faellig && <strong style={{ color: "#e8b339", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
+                  {faellig && <strong style={{ color: "var(--red-gold-ink)", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
                 </div>
                 {faellig && <button onClick={() => handleBuchen(w.id, w.name)} style={{ fontWeight: 700 }}>Jetzt buchen</button>}
                 <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"} aria-label={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>

@@ -352,7 +352,7 @@ export function RedArena({ showToast, onNavigate }: {
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🎮 RED Arena</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "#f08b95", fontWeight: 600 }}>
+              <span title={`Rang ${rang.stufe} von ${RANG_STUFEN.length - 1}`} style={{ color: "var(--red-ink-rose)", fontWeight: 600 }}>
                 {rang.emoji} {rang.titel}
               </span>
               {" · "}Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
@@ -400,7 +400,7 @@ export function RedArena({ showToast, onNavigate }: {
                   {abzeichen.map((e) => (
                     <span key={e.text} title={e.erreicht ? `Freigeschaltet: ${e.text}` : `Gesperrt: ${e.text}`}
                       className="wow-chip"
-                      style={{ fontSize: 11.5, opacity: e.erreicht ? 1 : 0.4, color: e.erreicht ? "#f2a7ab" : undefined, filter: e.erreicht ? undefined : "grayscale(1)" }}>
+                      style={{ fontSize: 11.5, opacity: e.erreicht ? 1 : 0.4, color: e.erreicht ? "var(--red-ink-marke)" : undefined, filter: e.erreicht ? undefined : "grayscale(1)" }}>
                       {e.emoji} {e.text}
                     </span>
                   ))}
@@ -432,7 +432,7 @@ export function RedArena({ showToast, onNavigate }: {
                   <div aria-label={`Bewertung: ${fazit.sterne} von 5 Sternen`} style={{ fontSize: 20, letterSpacing: 2, color: "#e0404d" }}>
                     {"★".repeat(fazit.sterne)}<span style={{ color: "rgba(255,255,255,0.22)" }}>{"★".repeat(5 - fazit.sterne)}</span>
                   </div>
-                  <div style={{ fontWeight: 700, color: fazit.rekord ? "#3fb950" : "#f2a7ab", fontSize: 14 }}>{fazit.note}</div>
+                  <div style={{ fontWeight: 700, color: fazit.rekord ? "#3fb950" : "var(--red-ink-marke)", fontSize: 14 }}>{fazit.note}</div>
                 </>
               )}
               <p style={{ opacity: 0.8, fontSize: 15 }}>
@@ -463,7 +463,7 @@ function Overlay({ children }: { children: ReactNode }) {
     <div style={{
       position: "absolute", inset: 0, display: "flex", flexDirection: "column",
       alignItems: "center", justifyContent: "center", gap: 4,
-      background: "rgba(8,8,16,0.72)", backdropFilter: "blur(3px)", borderRadius: 16, padding: 16,
+      background: "var(--wow-flaeche)", backdropFilter: "blur(3px)", borderRadius: 16, padding: 16,
     }}>
       {children}
     </div>

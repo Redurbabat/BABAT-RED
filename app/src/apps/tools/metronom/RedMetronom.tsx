@@ -195,7 +195,7 @@ export function RedMetronom() {
               aria-label={laeuft ? "Metronom stoppen" : "Metronom starten"}
               onClick={() => setLaeuft((v) => !v)}
               className="wow-btn"
-              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: tinteAuf(AKZENT) }}
+              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: tinteAuf(laeuft ? "#8f2d38" : "#315c3b") }}
             >
               {laeuft ? "⏹ Stop" : "▶ Start"}
             </button>

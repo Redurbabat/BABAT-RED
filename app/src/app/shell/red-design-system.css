@@ -1025,6 +1025,45 @@
   }
 }
 
+/* ----------------------------------------------------------------------------
+ * Bereichsfarbe als SCHRIFT: im Hellmodus nicht lesbar
+ * ----------------------------------------------------------------------------
+ * Viele Module färben kleine Marken in ihrer Bereichsfarbe — #f08b95, #f2a7ab,
+ * #e0404d. Auf dunklem Grund trägt das; auf weissem ergibt es gemessene
+ * 1,72 : 1 (Auto-Karten) und 1,90 : 1 (Tutor). Die Farbe steht dort als
+ * Inline-Stil, deshalb braucht es hier `!important`: anders kommt die Regel
+ * nicht an den Wert heran. Die Kante behält ihre Bereichsfarbe — nur die
+ * Schrift wird lesbar.
+ *
+ * Marken (`.wow-chip`) tragen immer eine getönte, also helle Fläche — sie
+ * bekommen die Schrift der Seite, auch wenn die Tönung im Inline-Stil steht.
+ * Knöpfe (`.wow-btn`) bringen dagegen manchmal eine EIGENE, dunkle Fläche mit
+ * (Metronom-Start auf Dunkelgrün); dort gilt ihre eigene Schrift. Ohne diese
+ * Unterscheidung schrieb die Regel Dunkel auf Dunkel — gemessene 1,59 : 1,
+ * schlechter als vorher.
+ * -------------------------------------------------------------------------- */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content
+  .wow-chip:not(.active) {
+  color: var(--red-text) !important;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content
+  .wow-btn:not(.primary):not([style*="background"]) {
+  color: var(--red-text) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] .red-main-content
+    .wow-chip:not(.active) {
+    color: var(--red-text) !important;
+  }
+
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] .red-main-content
+    .wow-btn:not(.primary):not([style*="background"]) {
+    color: var(--red-text) !important;
+  }
+}
+
 /* ============================================================================
  * DER UNTERE BEREICH BLEIBT, WIE ER IST
  * ----------------------------------------------------------------------------

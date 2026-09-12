@@ -6,6 +6,7 @@ import { abfahrten, stationenVon, toggleFavorit, leseAtlas } from "../services/A
 import { sucheStationen, type LiveStation } from "../services/TransportApi";
 import { BAHN_LINIEN, ROSTER_BUSSE, ROSTER_TRAMS } from "../data/bvbLinien";
 import type { LinienTyp } from "../types/atlasTypes";
+import { tinteAuf } from "../../../../utils/kontrast";
 
 /* RED Atlas — ÖV-Bereich: Linien (Tram/Bus/Zug/S-Bahn), Stationen,
  * Mock-Fahrpläne mit Linienfarben. Phase 6: Live-Stations-Suche über
@@ -76,7 +77,7 @@ export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
             <span className="red-muted">🚋 Tram</span>
             <div className="atlas-linien-chips">
               {ROSTER_TRAMS.map((l) => (
-                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
+                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe, color: tinteAuf(l.farbe) }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
                   {l.nr}
                 </button>
               ))}
@@ -86,7 +87,7 @@ export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
             <span className="red-muted">🚌 Bus</span>
             <div className="atlas-linien-chips">
               {ROSTER_BUSSE.map((l) => (
-                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
+                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe, color: tinteAuf(l.farbe) }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
                   {l.nr}
                 </button>
               ))}
@@ -96,7 +97,7 @@ export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
             <span className="red-muted">🚆 Bahn</span>
             <div className="atlas-linien-chips">
               {BAHN_LINIEN.map((b) => (
-                <span key={b.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: b.farbe, cursor: "default" }} title={b.label}>
+                <span key={b.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: b.farbe, color: tinteAuf(b.farbe), cursor: "default" }} title={b.label}>
                   {b.nr}
                 </span>
               ))}
@@ -120,7 +121,7 @@ export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
           {linien.map((l) => (
             <div key={l.id} className="atlas-linie-karte">
               <button className="atlas-linie-kopf" onClick={() => setOffen(offen === l.id ? null : l.id)} aria-expanded={offen === l.id}>
-                <span className="atlas-linien-badge" style={{ background: l.farbe }}>{l.name}</span>
+                <span className="atlas-linien-badge" style={{ background: l.farbe, color: tinteAuf(l.farbe) }}>{l.name}</span>
                 <span className="atlas-linie-titel">{l.von} → {l.nach}</span>
                 <span className="red-muted">alle {l.taktMin} min</span>
                 <span
@@ -138,7 +139,7 @@ export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
                   <div className="atlas-linien-strang" style={{ borderColor: l.farbe }}>
                     {stationenVon(l).map((s) => (
                       <button key={s.id} className="atlas-strang-halt" onClick={() => onStation(s.id)}>
-                        <span className="atlas-strang-punkt" style={{ background: l.farbe }} />
+                        <span className="atlas-strang-punkt" style={{ background: l.farbe, color: tinteAuf(l.farbe) }} />
                         {s.name}
                       </button>
                     ))}

@@ -7,6 +7,7 @@ import { ladeOsmStrecke, osmPunkte, type OsmStrecke } from "../services/Overpass
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
 import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
 import type { LinienTyp } from "../types/atlasTypes";
+import { tinteAuf } from "../../../../utils/kontrast";
 
 /* RED Atlas — eigene Seite pro Linie (Nutzer-Vision „hochwertigste Lösung"):
  * Farbe, komplette Strecke + Haltestellen, Umsteigemöglichkeiten, Live-
@@ -55,7 +56,7 @@ export function AtlasLinie({ nr, onZurueck, onStation, onKarte }: {
     <div className="atlas-stack">
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <RedButton onClick={onZurueck}>← Zurück</RedButton>
-        <span className="atlas-linien-badge" style={{ background: farbe, fontSize: 15, padding: "3px 11px" }}>{ico} {nr}</span>
+        <span className="atlas-linien-badge" style={{ background: farbe, color: tinteAuf(farbe), fontSize: 15, padding: "3px 11px" }}>{ico} {nr}</span>
         <h2 style={{ margin: 0 }}>{linie ? `${linie.von} → ${linie.nach}` : `Linie ${nr}`}</h2>
         <RedButton onClick={() => update(toggleFavorit(favId))}>{favorit ? "★ Favorit" : "☆ Merken"}</RedButton>
       </div>

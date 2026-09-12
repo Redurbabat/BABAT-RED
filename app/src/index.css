@@ -720,8 +720,10 @@ body {
 .red-stat-card small,
 .red-space-card small,
 .red-agent-card small,
+/* Gedämpfter Lauftext. #95a0b2 war ein reiner Dunkel-Wert und ergab im
+ * Hellmodus 2,55 : 1 — die Marke hat für beide Themen eine Fassung. */
 .red-muted {
-  color: #95a0b2;
+  color: var(--red-text-secondary, #95a0b2);
   font-size: 13px;
   line-height: 1.45;
 }

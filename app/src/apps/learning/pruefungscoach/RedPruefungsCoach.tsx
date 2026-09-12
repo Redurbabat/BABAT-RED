@@ -41,7 +41,7 @@ export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => vo
             >
               <span style={{ fontSize: 15 }} aria-hidden="true">⚖️</span>
               <span style={{ fontSize: 12.5, lineHeight: 1.35 }}>
-                <strong style={{ color: "#f2a7ab" }}>{last.proTag} Karten/Tag</strong>
+                <strong style={{ color: "var(--red-ink-marke)" }}>{last.proTag} Karten/Tag</strong>
                 <span style={{ color: "var(--wow-muted)" }}> · {last.hinweis}</span>
               </span>
             </div>

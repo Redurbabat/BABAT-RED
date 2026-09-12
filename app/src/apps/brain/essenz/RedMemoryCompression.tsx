@@ -89,7 +89,7 @@ function Ebene({ breite, ton, label, sub, children }: {
     <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
       <div className="wow-card" style={{
         width: breite, minWidth: 260, padding: 14, textAlign: "center",
-        background: `color-mix(in srgb, ${AKZENT} ${Math.round(ton * 100)}%, rgba(10,12,20,0.7))`,
+        background: `color-mix(in srgb, ${AKZENT} ${Math.round(ton * 100)}%, var(--wow-flaeche))`,
         borderColor: `color-mix(in srgb, ${AKZENT} ${Math.round(20 + ton * 60)}%, transparent)`,
       }}>
         <div style={{ fontWeight: 800, fontSize: 15 }}>{label}</div>

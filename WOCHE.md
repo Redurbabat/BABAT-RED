@@ -541,7 +541,25 @@ Helligkeit, ob Weiss oder Dunkel auf einer Akzentfläche lesbar ist. Weiss auf
 `#7686a2` ergab 3,68 : 1 — jetzt korrekt in Bruch, Jass und Metronom.
 Fünf Tests decken die Funktion ab.
 
-**Offen:** Der vollständige Schlusslauf über alle 520 Ansichten steht noch aus;
-die Stichprobe über 30 Module war danach sauber. Restliche bekannte Funde sind
-Beschriftungen in Illustrationen (Werkstatt, Labor, Garage, Elektro-Schaltbild,
-5–8 px) und Kartenbeschriftungen im Atlas.
+**Schlusslauf: grün.** 520 Ansichten, keine Textstelle unter WCAG AA — in hell
+und dunkel. Der Weg dorthin waren 27 Funde in mehreren Runden:
+
+| Ursache | betroffen | Reparatur |
+|---|---|---|
+| `.wow-card` mit fest verdrahtetem Dunkel | Jass 1,04 · Arena 1,44 · Essenz 1,65 | Marke `--wow-flaeche` |
+| Bereichsfarbe als Schrift | Tutor, Auto-Karten, Museum, Toolcall, Volt-Arena | Marken `--red-ink-rose`, `--red-ink-marke`, `--red-gold-ink` |
+| Statusfarbe als Schrift | Diagnose, Modul-Manager, Life-Score | `--red-ink-gut/warn/schlecht/info` |
+| `.red-module-group` dunkel in beiden Themen | Vorhaben u. a. | an das Thema gebunden |
+| `.red-muted` mit Dunkel-Wert | Rückblick, Statistik | an `--red-text-secondary` |
+| Weiss auf heller Akzentfläche | Bruch, Metronom, Jass | `tinteAuf()` |
+| Liniennummern im Atlas | 6 Stellen | `tinteAuf(linienfarbe)` |
+
+Zwei Ausnahmen sind bewusst gesetzt und stehen im Code, nicht in einer Liste:
+Text in Zeichnungen (SVG) steht auf gemalter Geometrie, die der DOM nicht
+lesen kann; und die Farbprobe im Modul „Farben" SOLL schlechte Kombinationen
+zeigen — sie trägt `data-kontrast-probe`.
+
+Dabei zweimal selbst danebengegriffen und beides gemessen zurückgenommen:
+eine zu breite Regel schrieb im Metronom Dunkel auf Dunkelgrün (1,59 : 1,
+schlechter als vorher), und ein zu grober Codemod setzte in Jass die Tinte
+des Akzents auf eine ganz andere Fläche (1,00 : 1).

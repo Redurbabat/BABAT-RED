@@ -1,4 +1,5 @@
 import type { AtlasAbfahrt } from "../types/atlasTypes";
+import { tinteAuf } from "../../../../utils/kontrast";
 
 /* RED Atlas — Abfahrtstafel im SBB-Mobile-Stil (eine Wahrheit für
  * Dashboard, Stations- und Linien-Seite): Kopfzeile „Ab | Richtung",
@@ -27,7 +28,7 @@ export function AtlasAbfahrtstafel({ liste, jetzt = new Date() }: {
         const spaet = a.status === "verspaetet";
         return (
           <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
-            <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
+            <span className="atlas-linien-badge" style={{ background: a.farbe, color: tinteAuf(a.farbe) }}>{a.linieName}</span>
             <span className={`atlas-abfahrt-ab${spaet ? " spaet" : ""}`}>
               {abZeit(a.inMin, jetzt)}
               {spaet && <span className="atlas-abfahrt-plus">+{a.verspaetungMin}′</span>}

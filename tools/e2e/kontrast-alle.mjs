@@ -16,6 +16,12 @@
  *      Zahlen laufen von 0 bis 1, nicht von 0 bis 255.
  *   3. Emoji tragen ihre eigene Farbe. Für sie sagt der Kontrastwert der
  *      Textfarbe nichts aus.
+ *   4. Text INNERHALB einer Zeichnung (SVG) steht auf gemalter Geometrie.
+ *      Der DOM-Weg nach oben findet dort die Seitenfarbe statt der Fläche
+ *      darunter und meldet Fehlalarme.
+ *   5. Farbproben, die absichtlich auch schlechte Kombinationen zeigen, sind
+ *      mit `data-kontrast-probe` markiert und werden übersprungen. Das ist die
+ *      EINZIGE Ausnahme — und sie steht im Code, nicht in einer Liste hier.
  *
  * Aufruf:
  *   node tools/e2e/kontrast-alle.mjs                  (alle Module, beide Themen)
@@ -78,6 +84,13 @@ function messeSeite() {
     const t = (el.textContent || "").trim();
     if (!t || el.children.length > 0) continue;
     if (!/[\p{L}\p{N}]/u.test(t)) continue; // reine Emoji/Zeichen
+    // Beschriftungen INNERHALB einer Zeichnung: ihr Grund ist gemalte Geometrie,
+    // keine CSS-Fläche. Der DOM-Weg nach oben findet dort die Seitenfarbe und
+    // meldet einen Fehlalarm — geprüft an Werkstatt, Garage, Labor, Schaltbild.
+    if (el.closest("svg")) continue;
+    // Farbproben, die absichtlich auch schlechte Kombinationen zeigen
+    // (Modul „Farben" ist ein Kontrastprüfer — dort ist Rot auf Rot der Zweck).
+    if (el.closest("[data-kontrast-probe]")) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4 || r.top > 1400) continue;
     const cs = getComputedStyle(el);

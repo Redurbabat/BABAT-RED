@@ -65,6 +65,11 @@
   --red-ink-warn: #fbbf24;
   --red-ink-schlecht: #f87171;
   --red-ink-info: #60a5fa;
+  /* Zwei Tönungen, die Module gern als SCHRIFT benutzen: das Rosé aus der
+   * Markenfamilie und das Marken-Rot selbst. Auf Weiss brauchen beide eine
+   * tiefere Fassung — #f08b95 ergab gemessene 1,90 : 1. */
+  --red-ink-rose: #f08b95;
+  --red-ink-marke: #f2a7ab;
 
   /* Die Schattenleiter. Auf dunklem Grund braucht ein Schatten mehr
    * Deckkraft, um überhaupt eine Kante zu setzen. */
@@ -115,12 +120,14 @@
   --red-on-brand: #ffffff;
   /* Gold kann im Hellmodus nicht sich selbst sein: #d8b767 auf Weiss ergibt
    * 2,26:1. Als Tinte geht es eine Stufe tiefer. */
-  --red-gold-ink: #8a6a2e;
+  --red-gold-ink: #7a5c23;
   /* Die hellen Statusfarben: alle vier über 4,5 : 1 auf #fbfbfa gemessen. */
   --red-ink-gut: #0b7a55;
   --red-ink-warn: #8a5a00;
   --red-ink-schlecht: #b42318;
   --red-ink-info: #1f5fbf;
+  --red-ink-rose: #a33244;
+  --red-ink-marke: #9c2f3c;
   --red-gold-glass: color-mix(in srgb, var(--red-gold) 18%, transparent);
   --red-shadow-1: 0 1px 2px rgba(15, 15, 15, 0.04), 0 2px 6px rgba(15, 15, 15, 0.03);
   --red-shadow-2: 0 2px 6px rgba(15, 15, 15, 0.05), 0 8px 20px rgba(15, 15, 15, 0.06);
@@ -147,11 +154,13 @@
     --red-brand-hover: #6d4aff;
     --red-brand-ink: #5a3fd6;
     --red-brand-soft: rgba(109, 74, 255, 0.1);
-    --red-gold-ink: #8a6a2e;
+    --red-gold-ink: #7a5c23;
     --red-ink-gut: #0b7a55;
     --red-ink-warn: #8a5a00;
     --red-ink-schlecht: #b42318;
     --red-ink-info: #1f5fbf;
+    --red-ink-rose: #a33244;
+    --red-ink-marke: #9c2f3c;
   }
 }
 

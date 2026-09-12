@@ -73,7 +73,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
               <div style={{ fontSize: 12, color: "var(--muted-c)", margin: "2px 0 4px" }}>
                 Sparplan {formatCHF(z.monatlich)}/Monat
                 {restMonate !== null && <> · noch ~{restMonate} Monat{restMonate === 1 ? "" : "e"}</>}
-                {faellig && <strong style={{ color: "#e8b339", marginLeft: 6 }}>⏰ Rate für diesen Monat offen</strong>}
+                {faellig && <strong style={{ color: "var(--red-gold-ink)", marginLeft: 6 }}>⏰ Rate für diesen Monat offen</strong>}
               </div>
             )}
             <div role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Sparziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>

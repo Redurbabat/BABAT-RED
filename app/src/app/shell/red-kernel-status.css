@@ -16,7 +16,7 @@
   box-shadow: 0 18px 54px rgba(0, 0, 0, 0.42);
   transform: translateX(-50%);
 }
-.red-kernel-status > svg { color: var(--red-warning); }
+.red-kernel-status > svg { color: var(--red-ink-warn); }
 .red-kernel-status > div { display: grid; gap: 3px; }
 .red-kernel-status span { color: var(--red-text-secondary); font-size: 13px; }
 .red-kernel-status-actions { display: flex !important; flex-wrap: wrap; gap: 6px !important; }

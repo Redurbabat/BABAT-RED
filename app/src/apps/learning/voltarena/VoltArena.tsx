@@ -101,7 +101,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Alle {EL_THEMEN.length} Themen als Bosse — inkl. 📐 Fachzeichnen. Boss-Training:
             jeden Boss direkt anwählbar. Alle 5 Siege ein Herz zurück.
           </div>
-          <div style={{ fontSize: 12, color: "#a78bfa", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-brand-ink)", marginTop: 6 }}>
             🏆 Beste Serie: {s.bossBest ?? "—"}/{EL_THEMEN.length} Bosse
           </div>
         </button>
@@ -121,7 +121,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Überlebens-Blitz: jede Frage hat ihre eigene 5-Sekunden-Uhr. Je schneller die richtige
             Antwort, desto mehr Punkte. Timeout oder Fehler kostet ein Leben — 3 Leben.
           </div>
-          <div style={{ fontSize: 12, color: "#f08b95", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-ink-rose)", marginTop: 6 }}>
             🏆 Bestwert: {leseReaktionBest() || "—"}
           </div>
         </button>

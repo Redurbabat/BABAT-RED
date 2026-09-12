@@ -77,7 +77,7 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         {(Object.keys(FORMAT_LABEL) as BulkFormat[]).map((k) => (
           <button key={k} className="wow-chip" onClick={() => setFormat(k)} aria-pressed={format === k}
             aria-label={`Format ${FORMAT_LABEL[k]}`}
-            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "#f2a7ab", fontWeight: 700 } : undefined) }}>
+            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "var(--red-ink-marke)", fontWeight: 700 } : undefined) }}>
             {FORMAT_LABEL[k]}
           </button>
         ))}

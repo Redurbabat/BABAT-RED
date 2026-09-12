@@ -545,10 +545,18 @@
 /* Modulgruppen besitzen in ihrem historischen Stylesheet feste helle
  * Schriftfarben. Eine farbige Graphitflaeche macht sie in beiden Shell-Themes
  * verlaesslich lesbar und kennzeichnet sie zugleich als eigenstaendige App. */
+/* ⚠️ Fläche UND Schrift sind hier Dunkel-Werte — deshalb die Bedingung.
+ * Ohne sie stand im Hellmodus helles Elfenbein auf hellem Grund. */
 .red-os-shell[data-shell-version="2"] .red-module-group {
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
+  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, var(--red-border));
   border-radius: 12px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+}
+
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group {
+  border-color: color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
   color: #eee8dc;
   background:
     radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--active-accent) 14%, transparent), transparent 34%),

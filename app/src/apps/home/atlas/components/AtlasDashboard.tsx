@@ -7,6 +7,7 @@ import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
 import { AtlasAiPanel } from "./AtlasAiPanel";
 import { AtlasMap } from "./AtlasMap";
 import type { AtlasBereich } from "./AtlasPage";
+import { tinteAuf } from "../../../../utils/kontrast";
 
 /* RED Atlas — Dashboard: Karte, Wetter, ÖV-Status, Favoriten,
  * nächste Abfahrten, RED-CEO-Empfehlung. Alles aus AtlasService. */
@@ -56,7 +57,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
             {liveGestoert
               ? (liveGestoert.length ? liveGestoert : (liveSbb ?? [])).slice(0, 4).map((a, i) => (
                   <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
-                    <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
+                    <span className="atlas-linien-badge" style={{ background: a.farbe, color: tinteAuf(a.farbe) }}>{a.linieName}</span>
                     <span className={`atlas-abfahrt-ziel${a.status === "verspaetet" ? " spaet" : ""}`}>
                       → {a.ziel}{a.status === "verspaetet" ? ` · +${a.verspaetungMin} min` : " · pünktlich"}
                     </span>
@@ -64,7 +65,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
                 ))
               : (gestoert.length ? gestoert : status.slice(0, 4)).map((s) => (
                   <div key={s.linie.id} className="atlas-abfahrt-zeile">
-                    <span className="atlas-linien-badge" style={{ background: s.linie.farbe }}>{s.linie.name}</span>
+                    <span className="atlas-linien-badge" style={{ background: s.linie.farbe, color: tinteAuf(s.linie.farbe) }}>{s.linie.name}</span>
                     <span className={`atlas-abfahrt-ziel${s.status === "verspaetet" ? " spaet" : ""}`}>{s.text}</span>
                   </div>
                 ))}
@@ -89,7 +90,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
               if (linie) {
                 return (
                   <button key={id} className="red-list-row" onClick={() => onBereich("transit")}>
-                    <span className="atlas-linien-badge" style={{ background: linie.farbe }}>{linie.name}</span>
+                    <span className="atlas-linien-badge" style={{ background: linie.farbe, color: tinteAuf(linie.farbe) }}>{linie.name}</span>
                     <strong>{linie.von} → {linie.nach}</strong>
                   </button>
                 );
@@ -129,7 +130,7 @@ function FavAbfahrten({ name, aktiv, onOeffnen }: { name: string; aktiv: boolean
       {status === "aus" && <p className="red-muted" style={{ margin: "4px 0 0" }}>Live-Daten aus</p>}
       {daten && daten.slice(0, 3).map((a, i) => (
         <div key={i} className="atlas-abf-zeile" style={{ marginTop: 4 }}>
-          <span className="atlas-abf-linie" style={{ background: a.farbe }}>{a.linieName}</span>
+          <span className="atlas-abf-linie" style={{ background: a.farbe, color: tinteAuf(a.farbe) }}>{a.linieName}</span>
           <span className="atlas-abf-ziel">{a.ziel}</span>
           <span className={`atlas-abf-min${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin === 0 ? "jetzt" : `${a.inMin}′`}</span>
         </div>

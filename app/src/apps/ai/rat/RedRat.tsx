@@ -102,7 +102,7 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <span style={{ fontSize: 26 }}>👑</span>
               <div>
-                <p className="wow-hero-eyebrow" style={{ color: "#e8b339", margin: 0 }}>RED COMMANDER · SYNTHESE</p>
+                <p className="wow-hero-eyebrow" style={{ color: "var(--red-gold-ink)", margin: 0 }}>RED COMMANDER · SYNTHESE</p>
                 <strong>Die Empfehlung des Rats</strong>
               </div>
             </div>
@@ -135,7 +135,7 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <span style={{ fontSize: 26 }}>👑</span>
               <div>
-                <p className="wow-hero-eyebrow" style={{ color: "#e8b339", margin: 0 }}>RED COMMANDER · SYNTHESE</p>
+                <p className="wow-hero-eyebrow" style={{ color: "var(--red-gold-ink)", margin: 0 }}>RED COMMANDER · SYNTHESE</p>
                 <strong>Ergebnis der Debatte</strong>
               </div>
             </div>
