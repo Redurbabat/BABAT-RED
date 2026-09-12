@@ -46,7 +46,7 @@
   min-height: 38px;
   gap: 7px;
   padding: 0 12px;
-  border: 1px solid var(--red-line);
+  border: 1px solid var(--red-border-soft);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
   background: transparent;
@@ -56,7 +56,7 @@
 
 .red-home-header > button:hover {
   color: var(--red-text);
-  border-color: var(--red-line-strong);
+  border-color: var(--red-border);
 }
 
 /* ---------------------------------------------- RED Insight */
@@ -65,15 +65,15 @@
   gap: 6px;
   margin-bottom: 20px;
   padding: 18px 20px;
-  border: 1px solid var(--red-line);
+  border: 1px solid var(--red-border-soft);
   border-left: 3px solid var(--red-brand);
   border-radius: var(--red-radius-card, 12px);
-  background: color-mix(in srgb, var(--red-surface-2) 88%, transparent);
+  background: color-mix(in srgb, var(--red-bg-2) 88%, transparent);
 }
 
 .red-home-insight[data-tone="achtung"] {
   border-left-color: var(--red-warning, #d8a34d);
-  background: color-mix(in srgb, var(--red-warning, #d8a34d) 7%, var(--red-surface-2));
+  background: color-mix(in srgb, var(--red-warning, #d8a34d) 7%, var(--red-bg-2));
 }
 
 .red-home-insight-kicker {
@@ -139,7 +139,7 @@
   min-height: var(--red-touch, 44px);
   gap: 9px;
   padding: 0 13px;
-  border: 1px solid var(--red-line);
+  border: 1px solid var(--red-border-soft);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
   background: transparent;
@@ -149,7 +149,7 @@
 
 .red-home-favorites button:hover {
   color: var(--red-text);
-  border-color: var(--red-line-strong);
+  border-color: var(--red-border);
   background: color-mix(in srgb, var(--red-text) 4%, transparent);
 }
 
@@ -177,7 +177,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 9px;
-  border-bottom: 1px solid var(--red-line-strong);
+  border-bottom: 1px solid var(--red-border);
 }
 
 .red-home-section h2 {
@@ -209,7 +209,7 @@
 }
 
 .red-home-agenda > li + li,
-.red-home-tasks > li + li { border-top: 1px solid var(--red-line); }
+.red-home-tasks > li + li { border-top: 1px solid var(--red-border-soft); }
 
 .red-home-agenda button,
 .red-home-tasks button {
@@ -259,7 +259,7 @@
   width: 22px;
   height: 22px;
   place-items: center;
-  border: 1px solid var(--red-line-strong);
+  border: 1px solid var(--red-border);
   border-radius: 50%;
   color: var(--red-text-muted);
   font-style: normal;
@@ -277,7 +277,7 @@
   min-height: 46px;
   padding: 8px 0;
 }
-.red-home-metrics > div + div { border-top: 1px solid var(--red-line); }
+.red-home-metrics > div + div { border-top: 1px solid var(--red-border-soft); }
 .red-home-metrics dt {
   display: flex;
   align-items: center;
@@ -323,7 +323,7 @@
   min-height: var(--red-touch, 44px);
   gap: 6px;
   padding: 0 13px;
-  border: 1px solid var(--red-line);
+  border: 1px solid var(--red-border-soft);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text);
   background: transparent;
@@ -337,9 +337,9 @@
   gap: 6px;
   margin-bottom: 22px;
   padding: 14px;
-  border: 1px solid var(--red-line-strong);
+  border: 1px solid var(--red-border);
   border-radius: var(--red-radius-card, 12px);
-  background: var(--red-surface-2);
+  background: var(--red-bg-2);
 }
 .red-home-editor > div {
   display: grid;
@@ -349,10 +349,10 @@
 }
 .red-home-editor button {
   min-height: 40px;
-  border: 1px solid var(--red-line);
+  border: 1px solid var(--red-border-soft);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
-  background: var(--red-surface-3);
+  background: var(--red-bg-3);
   font-size: 12.5px;
 }
 .red-home-editor button:disabled { opacity: 0.45; }
@@ -361,7 +361,7 @@
   width: 100%;
   min-height: var(--red-touch, 44px);
   margin-top: 26px;
-  border: 1px dashed var(--red-line-strong);
+  border: 1px dashed var(--red-border);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
   background: transparent;

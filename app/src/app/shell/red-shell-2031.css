@@ -39,8 +39,10 @@
   --red-border: rgba(45, 43, 39, 0.16);
   --red-border-strong: rgba(45, 43, 39, 0.24);
   --red-text: #242725;
-  --red-text-secondary: #555853;
-  --red-text-muted: #5b5d58;
+  /* Gemessen auf der echten hellen Arbeitsfläche (nicht auf reinem Weiss):
+   * die vorherigen Werte erreichten dort nur 3,7:1 und fielen unter WCAG AA. */
+  --red-text-secondary: #3f423d;
+  --red-text-muted: #4a4d47;
   --red-brand: #b31824;
   --red-brand-hover: #c5222d;
   --red-brand-soft: rgba(200, 30, 43, 0.1);
@@ -56,8 +58,8 @@
     --red-border: rgba(45, 43, 39, 0.16);
     --red-border-strong: rgba(45, 43, 39, 0.24);
     --red-text: #242725;
-    --red-text-secondary: #555853;
-    --red-text-muted: #5b5d58;
+    --red-text-secondary: #3f423d;
+    --red-text-muted: #4a4d47;
     --red-brand: #b31824;
     --red-brand-hover: #c5222d;
     --red-brand-soft: rgba(200, 30, 43, 0.1);

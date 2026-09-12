@@ -337,3 +337,64 @@ Verbindliche Motion-Tokens:
   dürfen eager laden, wenn sie den LCP bilden.
 - Externe Medien brauchen einen sichtbaren Offline-/Fehlerzustand und dürfen die
   Grundnavigation nie blockieren.
+
+## 21. Effekt-Intensitäten, Seiten-Grundtypen und Topbar (Nutzerauftrag 2026-09-12)
+
+Der Auftrag „komplette UX/UI-Verbesserung" hat drei Festlegungen ergänzt. Sie
+ersetzen keine bestehende Regel, sondern machen sie durchsetzbar.
+
+### 21.1 Drei Intensitäten statt konkurrierender Effekt-Systeme
+
+Atmosphäre, Aurora, Parallax, Signaturen und Bereichs-Szenen wurden bisher
+unabhängig geschaltet und konkurrierten um Aufmerksamkeit. Verbindlich sind
+jetzt genau drei Stufen, gesetzt als `data-red-effects` an der Shell:
+
+| Stufe | Wirkung |
+|---|---|
+| `minimal` | keine Ambient-Ebene, kein Backdrop-Blur, maximale Lesbarkeit |
+| `red` | eine ruhige Bereichs-Ebene, dezente Tiefe — **Standard** |
+| `cinematic` | volle Atmosphäre inklusive Signatur und Parallax |
+
+Die Stufe ist keine neue Einstellungsquelle: `app/src/settings/visualIntensity.ts`
+leitet sie aus `redLook` und `atmosphaere` ab und schreibt in dieselben Quellen
+zurück. Der Nutzer wählt sie unter Einstellungen → Aussehen → Visuelle Intensität;
+die Feineinstellungen bleiben erhalten.
+
+Es wird immer **höchstens eine** Ambient-Ebene gerendert (§18). Ambient-Komponenten
+sind lazy und dürfen nie im Boot-Chunk landen. `prefers-reduced-motion` nimmt
+Bewegung, nicht die Farbwelt: CSS-only-Szenen bleiben sichtbar und pausieren.
+
+### 21.2 Fünf Seiten-Grundtypen
+
+Neue und angefasste Modulseiten verwenden `components/standard/RedPage`:
+`overview` · `workspace` · `detail` · `data` · `immersive`. Breite, Rhythmus,
+Kopfzeile und Abschnittslogik kommen von der Variante. Dazu gehören
+`RedPageSection` (Überschrift + Linie, kein Rahmen), `RedPageGrid`,
+`RedPagePanel` (genau ein Objekt, nie geschachtelt) und `RedPageMetric`.
+Kein Modul erfindet dafür eine eigene Layout-Sprache.
+
+### 21.3 Topbar und Sidebar
+
+- Die Topbar hat vier Aufgaben: Suche, Schnellerfassung, Hinweise, Profil.
+  Keine zweite Hauptnavigation, kein Dauerstatus-Text.
+- Die Sidebar zeigt die elf Produkt-Apps in fünf Gruppen
+  (`app/src/app/shell/navigationGroups.ts`). Die technische Domänen-Struktur
+  bleibt unverändert; jede Domäne steht in genau einer Gruppe.
+- Unterfunktionen erscheinen erst im jeweiligen Bereich.
+
+### 21.4 Token-Regel (wichtige Falle)
+
+Eine Custom Property mit `var()` wird dort aufgelöst, **wo sie deklariert ist**.
+Ein Alias wie `--red-surface-2: var(--red-bg-2)` auf `:root` friert deshalb den
+dunklen Wert ein und bricht im hellen Theme und in jedem Block, der `--red-bg-*`
+tiefer im Baum neu setzt (z. B. der Einzel-App-Modus). Module verwenden deshalb
+`--red-bg-*`, `--red-text-*` und `--red-border*` **direkt**. Neue Tokens sind nur
+erlaubt, wenn sie themeunabhängig sind (Motion, Fokus, Touch, Breiten, Tiefe).
+
+### 21.5 Kontrast wird gemessen, nicht geschätzt
+
+Kontraste werden an echten Bildschirmpixeln geprüft, nicht aus CSS abgeleitet:
+halbtransparente Ebenen über dunklem Grund ergeben sonst falsche Werte. Im hellen
+Theme lagen Sekundär- und Metatexte dadurch bei 3,7:1; die Tokens
+`--red-text-secondary`/`--red-text-muted` wurden entsprechend nachgezogen.
+Laufendes Gate: `npm run test:ux` sowie `npm run test:redesign-quality`.

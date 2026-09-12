@@ -1,7 +1,49 @@
 # Dauerlauf — Stand
 
-Zuletzt: 2026-08-04 ~21:50 UTC | Branch: `team-codec-ultra` (= main `831f43dc6` + 15 Commits)
-| sw: `app/public/sw.js` **v104** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+Zuletzt: 2026-09-12 | Branch: `claude/babat-red-ux-redesign-iy1bs8` (= main `c6f08580` + UX-Welle)
+| sw: `app/public/sw.js` **v110** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+
+## UX-/UI-Überarbeitung 2026-09-12 (Nutzerauftrag „komplette UX/UI-Verbesserung")
+
+Keine Architektur-, Daten- oder Registry-Änderung. Bestand: React/TS/Vite,
+Repositories/Dexie, Registry V3, local-first. Verändert wurde die Oberfläche.
+
+- **Designsystem** `app/src/app/shell/red-design-system.css` — Motion-Dauern, Tiefe,
+  Fokusring, Touch-Mindestgröße, Inhaltsbreiten. **Falle dokumentiert:** Alias-Tokens
+  wie `--red-surface-2: var(--red-bg-2)` auf `:root` frieren den dunklen Wert ein
+  (Custom Properties lösen sich dort auf, wo sie deklariert sind) → Module lesen
+  `--red-bg-*`/`--red-text-*` direkt. Siehe RED_VISUAL_STANDARD §21.4.
+- **Effekt-Intensitäten** `app/src/settings/visualIntensity.ts` — drei Stufen
+  (minimal · red · cinematic), abgeleitet aus `redLook` + `atmosphaere`, keine vierte
+  Quelle. Shell rendert höchstens EINE Ambient-Ebene; alle Ambient-Komponenten lazy.
+  **Shell-JS 728,1 KB → 721,7 KB** — das Budget (725 KB) war auf main bereits gerissen.
+- **Navigation** — Sidebar bündelt die elf Produkt-Apps in fünf Gruppen
+  (`shell/navigationGroups.ts`, Test sichert Vollständigkeit). Topbar auf vier Aufgaben
+  reduziert; Schnellerfassung und Hinweise hängen per Portal in Slots, mobil bleiben
+  sie am gewohnten Platz.
+- **RED Today** — Desktop-Raster 7/5 bis 1360px statt 760px-Mobilspalte; Abschnitte
+  statt Kartenwand; Block Finanzen ergänzt; der irreführende Fokus-Score
+  (`100 - offene Aufgaben * 12`) ist **entfernt**. Neuer `RedInsightService` (9 Tests)
+  rechnet überfällige Aufgaben, nahe Termine, freie Zeitfenster mit Uhrzeiten, Schlaf
+  und Trinkrückstand aus lokalen Daten und bietet EINE konkrete Handlung an.
+- **Command Palette** — echte Erfassung (Aufgabe, Termin, Ausgabe, Gewicht) über die
+  bestehende Schnellerfassung, dazu Lexis-Training, RED fragen, Einstellungen.
+  Gruppen jetzt deutsch; vorher standen `visible`/`searchOnly` in der Oberfläche.
+- **Seiten-Grundtypen** `components/standard/RedPage` — fünf Varianten (overview,
+  workspace, detail, data, immersive) plus Section/Grid/Panel/Metric. Erste Migration:
+  Start-Übersicht (`apps/home/home` HomeView), 30 Inline-Styles entfernt.
+- **Barrierefreiheit — gemessen, nicht geschätzt:** Kontrast an echten Bildschirmpixeln
+  geprüft (PNG dekodiert). Befund im hellen Theme: Sekundär-/Metatext bei **3,70:1**
+  (unter WCAG AA). Ursache: eine 80-%-Ebene über dunklem Grund ergab eine milchige
+  Arbeitsfläche. Behoben über Tokens (`--red-text-secondary` `#555853` → `#3f423d`,
+  `--red-text-muted` `#5b5d58` → `#4a4d47`) und 94 % statt 80 %. Jetzt 4,68–9,45:1.
+- **Neues Gate** `npm run test:ux` (`tools/e2e/ux-redesign.mjs`, 25 Prüfungen) sichert
+  Topbar, Gruppen, Raster, Palette, Ambient-Ebenen, Fokusring und Mobile ab.
+  Visual-Regression-Baseline neu gesetzt (Startseite 760 → 1360px breit).
+
+Verifikation dieser Welle: tsc · oxlint src · **3063 Unit-Tests** · E2E-Smoke
+(144 Tabs, 0 Exceptions) · UX-Gate · Redesign-Gate (120 Ansichten, hell+dunkel) ·
+mobile-2031 · Visual-Regression · Bundle-, Lazy-, Struktur- und Static-File-Validator.
 
 ## Fertig — Master-Audit Nr. 1–7, 13, 23–33, 36, 39 (23 von 100)
 

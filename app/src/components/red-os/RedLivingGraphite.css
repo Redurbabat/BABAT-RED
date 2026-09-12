@@ -100,7 +100,9 @@
  * Shell stattdessen eine warme, helle Ebene; die eigentlichen Cockpit-Module
  * behalten weiter unten ihre eigenstaendigen dunklen Flaechen. */
 .wow-shell[data-atmo="bereiche"][data-shell-version="2"][data-theme-mode="hell"] .red-workspace {
-  background: color-mix(in srgb, var(--shell-ink) 80%, transparent) !important;
+  /* 80% liessen die dunkle Bereichs-Szene durchschlagen: die Arbeitsfläche
+   * wurde milchig-grau und Sekundärtext verlor den nötigen Kontrast. */
+  background: color-mix(in srgb, var(--shell-ink) 94%, transparent) !important;
 }
 
 .red-os-shell[data-shell-version="2"] .red-topbar-context strong,

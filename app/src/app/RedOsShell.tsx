@@ -211,7 +211,9 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   const look = useRedLook();
   // 🎚️ Eine Intensität steuert alle Ambient-Ebenen (settings/visualIntensity.ts).
   const intensitaet = useVisualIntensity();
-  const ambienteAn = intensitaet !== "minimal" && !reduceMotion;
+  /* Reduced Motion nimmt Bewegung, nicht die Farbwelt: die Bereichs-Ebene ist
+   * CSS-only und pausiert selbst (RED_VISUAL_STANDARD §13). */
+  const ambienteAn = intensitaet !== "minimal";
   const gruppen = useMemo(() => navigationGroups(), []);
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
@@ -318,14 +320,14 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       <Suspense fallback={null}>
         {intensitaet === "cinematic" && <ParallaxTiefe />}
         {ambienteAn && (medium ? (
-          <SpaceHintergrund medium={medium} bewegt={look.anim !== "off"} />
+          <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
         ) : atmo === "bereiche" ? (
           /* 🎭 Standard seit 2026-07-20: jeder Bereich hat seine eigene Welt */
           <DomainAtmosphaere domainId={domain.id} />
         ) : atmo !== "graphit" ? (
           <AtmosphaereHintergrund id={atmo} />
         ) : gargantuaAn(look) ? (
-          <Gargantua bewegt={look.anim !== "off"} akzent={domain.accent} />
+          <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
         ) : (
           <AuroraBackground accent={domain.accent} />
         ))}

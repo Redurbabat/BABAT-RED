@@ -8,30 +8,12 @@
  * Regel: Module lesen Tokens, nie Hex-Werte. Rot ist Akzent, keine Fläche. */
 
 :root {
-  /* Flächen — semantische Namen über der bestehenden Skala. */
-  --red-canvas: var(--red-bg-0);
-  --red-surface-1: var(--red-bg-1);
-  --red-surface-2: var(--red-bg-2);
-  --red-surface-3: var(--red-bg-3);
-
-  /* Text — vier Stufen reichen für jede Hierarchie. */
-  --red-text-strong: color-mix(in srgb, var(--red-text) 100%, white 6%);
-
-  /* Kontur — eine ruhige, eine tragende Linie. */
-  --red-line: var(--red-border-soft);
-  --red-line-strong: var(--red-border);
-
   /* Motion — Dauer und Kurve nach RED_VISUAL_STANDARD §18. */
   --red-dur-instant: 140ms;
   --red-dur-fast: 180ms;
   --red-dur-base: 220ms;
   --red-dur-slow: 280ms;
   --red-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Tiefe — sparsam, nie als Dekoration. */
-  --red-elev-1: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --red-elev-2: 0 8px 24px rgba(0, 0, 0, 0.32);
-  --red-elev-3: 0 18px 48px rgba(0, 0, 0, 0.42);
 
   /* Fokus — überall derselbe sichtbare Ring. */
   --red-focus-ring: 2px solid var(--red-brand);
@@ -43,14 +25,26 @@
   /* Inhaltsbreiten — Desktop-Layout statt Mobile-Spalte. */
   --red-content-max: 1360px;
   --red-prose-max: 68ch;
+
+  /* Tiefe — sparsam, nie als Dekoration. */
+  --red-elev-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --red-elev-2: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --red-elev-3: 0 18px 48px rgba(0, 0, 0, 0.42);
 }
 
 /* Heller Modus: nur die Rollen, die sich wirklich umkehren. */
 .red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
-  --red-text-strong: color-mix(in srgb, var(--red-text) 100%, black 8%);
   --red-elev-1: 0 1px 2px rgba(40, 36, 30, 0.12);
   --red-elev-2: 0 8px 24px rgba(40, 36, 30, 0.14);
   --red-elev-3: 0 18px 48px rgba(40, 36, 30, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
+    --red-elev-1: 0 1px 2px rgba(40, 36, 30, 0.12);
+    --red-elev-2: 0 8px 24px rgba(40, 36, 30, 0.14);
+    --red-elev-3: 0 18px 48px rgba(40, 36, 30, 0.18);
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -62,7 +56,7 @@
  * ------------------------------------------------------------------ */
 
 .red-os-shell[data-red-effects="minimal"] {
-  background: var(--red-canvas) !important;
+  background: var(--red-bg-0) !important;
 }
 
 .red-os-shell[data-red-effects="minimal"] :is(
@@ -127,7 +121,7 @@
 
 .red-space-group + .red-space-group {
   padding-top: 10px;
-  border-top: 1px solid var(--red-line);
+  border-top: 1px solid var(--red-border-soft);
 }
 
 .red-space-group-label {

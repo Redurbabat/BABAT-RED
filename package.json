@@ -21,6 +21,7 @@
     "test:lazy-boundaries": "node tools/validators/check-lazy-boundaries.mjs",
     "test:web-vitals": "node tools/e2e/redesign-web-vitals.mjs",
     "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs",
-    "test:static-files": "node tools/validators/check-static-files.mjs"
+    "test:static-files": "node tools/validators/check-static-files.mjs",
+    "test:ux": "node tools/e2e/ux-redesign.mjs"
   }
 }
