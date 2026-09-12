@@ -1,7 +1,7 @@
 # Dauerlauf — Stand
 
 Zuletzt: 2026-09-12 | Branch: `claude/babat-red-ux-redesign-iy1bs8` (= main `c6f08580` + UX-Welle)
-| sw: `app/public/sw.js` **v110** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+| sw: `app/public/sw.js` **v111** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
 ## UX-/UI-Überarbeitung 2026-09-12 (Nutzerauftrag „komplette UX/UI-Verbesserung")
 
@@ -15,8 +15,16 @@ Repositories/Dexie, Registry V3, local-first. Verändert wurde die Oberfläche.
   `--red-bg-*`/`--red-text-*` direkt. Siehe RED_VISUAL_STANDARD §21.4.
 - **Effekt-Intensitäten** `app/src/settings/visualIntensity.ts` — drei Stufen
   (minimal · red · cinematic), abgeleitet aus `redLook` + `atmosphaere`, keine vierte
-  Quelle. Shell rendert höchstens EINE Ambient-Ebene; alle Ambient-Komponenten lazy.
-  **Shell-JS 728,1 KB → 721,7 KB** — das Budget (725 KB) war auf main bereits gerissen.
+  Quelle. Shell rendert höchstens EINE Ambient-Ebene.
+  **Shell-JS 728,1 KB → 724,1 KB** — das Budget (725 KB) war auf main bereits gerissen.
+- **Performance-Falle (gemessen, nicht vermutet):** Erst waren ALLE Ambient-Ebenen
+  lazy. Folge: Die Shell suspendiert im Standardpfad und rendert erneut; der
+  3D-Bereichsstart (`NexusUniverse`) baut seinen WebGL-Kontext bei jedem Durchlauf
+  neu auf — gemessen **12 Kontexte statt 1** und **+800 ms TBT** (verschränkter
+  A/B-Vergleich gegen main: 1360-1514 ms gegen 532-622 ms). Jetzt sind nur noch
+  Gargantua und die Space-Signatur lazy (Canvas, nur „cinematic"); die leichten
+  CSS-Ebenen bleiben statisch. Danach wieder 1 Kontext und 601-636 ms gegen
+  553-575 ms auf main.
 - **Navigation** — Sidebar bündelt die elf Produkt-Apps in fünf Gruppen
   (`shell/navigationGroups.ts`, Test sichert Vollständigkeit). Topbar auf vier Aufgaben
   reduziert; Schnellerfassung und Hinweise hängen per Portal in Slots, mobil bleiben

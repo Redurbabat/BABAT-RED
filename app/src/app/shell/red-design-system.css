@@ -196,3 +196,23 @@
   position: sticky;
   background: color-mix(in srgb, var(--shell-panel) 92%, transparent);
 }
+
+/* ------------------------------------------------------------------
+ * Weniger Chrome in der Brand-Zeile.
+ * Der Menü-Knopf öffnet die mobile Schublade; auf Desktop ist die
+ * Bereichsliste ohnehin offen, dort war er wirkungslos und hat den
+ * Produktnamen in drei Zeilen gedrückt.
+ * ------------------------------------------------------------------ */
+@media (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"] .red-mobile-trigger { display: none; }
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy {
+  min-width: 0;
+}
+
+.red-os-shell[data-shell-version="2"] .red-brand-copy :is(strong, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

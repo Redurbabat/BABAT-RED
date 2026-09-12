@@ -360,9 +360,16 @@ leitet sie aus `redLook` und `atmosphaere` ab und schreibt in dieselben Quellen
 zurück. Der Nutzer wählt sie unter Einstellungen → Aussehen → Visuelle Intensität;
 die Feineinstellungen bleiben erhalten.
 
-Es wird immer **höchstens eine** Ambient-Ebene gerendert (§18). Ambient-Komponenten
-sind lazy und dürfen nie im Boot-Chunk landen. `prefers-reduced-motion` nimmt
-Bewegung, nicht die Farbwelt: CSS-only-Szenen bleiben sichtbar und pausieren.
+Es wird immer **höchstens eine** Ambient-Ebene gerendert (§18).
+`prefers-reduced-motion` nimmt Bewegung, nicht die Farbwelt: CSS-only-Szenen
+bleiben sichtbar und pausieren.
+
+**Lazy nur für schwere Ebenen.** Canvas-Szenen (Gargantua, Space-Signatur) werden
+lazy geladen; die leichten CSS-Ebenen bleiben statisch. Grund ist gemessen: Sind
+auch sie lazy, suspendiert die Shell im Standardpfad und rendert erneut — der
+3D-Bereichsstart baut seinen WebGL-Kontext dann bei jedem Durchlauf neu auf
+(12 Kontexte statt 1, rund +800 ms Total Blocking Time). Wer hier etwas lazy macht,
+prüft danach `npm run test:web-vitals` im verschränkten A/B gegen `main`.
 
 ### 21.2 Fünf Seiten-Grundtypen
 

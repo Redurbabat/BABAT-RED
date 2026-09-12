@@ -28,6 +28,11 @@ import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
 import { RedDesktopDomainNavigation } from "./shell/RedDesktopDomainNavigation";
+import { AtmosphaereHintergrund } from "../components/wow/AtmosphaereHintergrund";
+import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
+import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
+import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { navigationGroups } from "./shell/navigationGroups";
 import { BRAND_SLOT_NOTIFICATIONS, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
@@ -52,15 +57,15 @@ const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner")
 const RedNotificationCenter = lazy(() => import("./shell/RedNotificationCenter").then((module) => ({ default: module.RedNotificationCenter })));
 const RedMobileDomainNavigation = lazy(() => import("./shell/RedMobileDomainNavigation").then((module) => ({ default: module.RedMobileDomainNavigation })));
 const RedBoot = lazy(() => import("../components/red-os/RedBoot").then((module) => ({ default: module.RedBoot })));
-/* 🎚️ Ambient-Ebenen sind optional und gehören nicht in den Boot-Chunk.
- * Sie werden erst geladen, wenn die gewählte Intensität sie wirklich rendert. */
-const AtmosphaereHintergrund = lazy(() => import("../components/wow/AtmosphaereHintergrund").then((module) => ({ default: module.AtmosphaereHintergrund })));
-const DomainAtmosphaere = lazy(() => import("../components/wow/DomainAtmosphaere").then((module) => ({ default: module.DomainAtmosphaere })));
-const AuroraBackground = lazy(() => import("../components/wow/AuroraBackground").then((module) => ({ default: module.AuroraBackground })));
+/* 🎚️ Nur die SCHWEREN Ambient-Ebenen sind lazy: Gargantua und die
+ * Space-Signatur sind Canvas-Szenen und laufen nur in „cinematic".
+ *
+ * Die leichten CSS-Ebenen (Bereichs-Atmosphäre & Co.) bleiben statisch.
+ * Gemessen: werden sie lazy geladen, suspendiert die Shell im Standardpfad,
+ * rendert erneut — und der 3D-Bereichsstart baut seinen WebGL-Kontext jedes
+ * Mal neu auf (12 Kontexte statt 1, rund +800 ms Total Blocking Time). */
 const Gargantua = lazy(() => import("../components/wow/Gargantua").then((module) => ({ default: module.Gargantua })));
-const ParallaxTiefe = lazy(() => import("../components/wow/ParallaxTiefe").then((module) => ({ default: module.ParallaxTiefe })));
 const SpaceSignatur = lazy(() => import("../components/wow/SpaceSignatur").then((module) => ({ default: module.SpaceSignatur })));
-const SpaceHintergrund = lazy(() => import("../components/wow/SpaceHintergrund").then((module) => ({ default: module.SpaceHintergrund })));
 const FpsOverlay = lazy(() => import("../apps/settings/system/FpsOverlay").then((module) => ({ default: module.FpsOverlay })));
 
 type RedOsShellProps = {
