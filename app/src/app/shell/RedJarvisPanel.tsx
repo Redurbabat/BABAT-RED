@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { TabId } from "../redOsSpaces";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { KernelSearchService, type KernelSearchResult } from "../../kernel/search/KernelSearchService";
-import { openQuickCapture } from "./shellSlots";
-import { JARVIS_VORSCHLAEGE, absichtFuer } from "./jarvisIntents";
+import { JarvisGateway, type JarvisErgebnis } from "../../kernel/jarvis/JarvisGateway";
+import { registriereLokaleTools } from "../../kernel/jarvis/tools/lokaleTools";
+import { JARVIS_VORSCHLAEGE, absichtFuer, type JarvisAbsicht } from "./jarvisIntents";
 import "./red-jarvis.css";
 
 /* ============================================================
@@ -14,12 +15,14 @@ import "./red-jarvis.css";
  * mit Eingabe und Vorschlägen — kein kompliziertes Dashboard.
  *
  * Was RED hier kann, kann es wirklich:
- *   · erkannte Absicht  → Seite öffnen oder Schnellerfassung
+ *   · erkannte Absicht  → über das JARVIS-Gateway ausgeführt
  *   · alles andere      → lokale Suche über den KernelSearchService
  *   · offene Frage      → auf Klick an die bestehende KI-Oberfläche
  *
- * Was RED hier NICHT tut: so tun, als verstünde es mehr als es
- * versteht, oder am Berechtigungs-Gateway vorbei handeln.
+ * Das Panel handelt NICHT selbst. Es schickt jede Absicht durch
+ * `JarvisGateway` — dort hängen Schema-Prüfung, Berechtigung,
+ * Rückfrage und Protokoll. Ein zweiter Weg daran vorbei wäre genau
+ * die Lücke, die der Auftrag ausschliesst.
  * ============================================================ */
 
 interface RedJarvisPanelProps {
@@ -34,6 +37,7 @@ type Zustand =
   | { art: "leer" }
   | { art: "laedt" }
   | { art: "antwort"; text: string }
+  | { art: "rueckfrage"; frage: string; absicht: JarvisAbsicht }
   | { art: "treffer"; treffer: KernelSearchResult[] };
 
 export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJarvisPanelProps) {
@@ -42,6 +46,7 @@ export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJar
   const trapRef = useFocusTrap<HTMLDivElement>(open);
   const feldRef = useRef<HTMLInputElement>(null);
   const suche = useMemo(() => new KernelSearchService(), []);
+  const gateway = useMemo(() => { registriereLokaleTools(); return new JarvisGateway(); }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -55,16 +60,29 @@ export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJar
 
   if (!open) return null;
 
-  const ausfuehren = async (text: string) => {
-    const absicht = absichtFuer(text);
-    if (absicht) {
-      setZustand({ art: "antwort", text: absicht.antwort });
-      window.setTimeout(() => {
-        if (absicht.wirkung.art === "oeffnen") { onNavigate(absicht.wirkung.tab); onClose(); }
-        else if (absicht.wirkung.art === "erfassen") { openQuickCapture(absicht.wirkung.aktion); onClose(); }
-      }, 260);
+  /** Schickt eine erkannte Absicht durch das Gateway und deutet die Antwort. */
+  const ueberGateway = async (absicht: JarvisAbsicht, bestaetigt: boolean) => {
+    const ergebnis: JarvisErgebnis = await gateway.fuehreAus({
+      tool: absicht.wirkung.tool,
+      eingabe: absicht.wirkung.eingabe,
+      bestaetigt,
+      kontext: { ausloeser: "nutzer", oeffne: (tab) => onNavigate(tab as TabId) },
+    });
+    if (ergebnis.art === "bestaetigung") {
+      setZustand({ art: "rueckfrage", frage: ergebnis.frage, absicht });
       return;
     }
+    if (ergebnis.art === "erledigt") {
+      setZustand({ art: "antwort", text: absicht.antwort });
+      window.setTimeout(onClose, 240);
+      return;
+    }
+    setZustand({ art: "antwort", text: ergebnis.grund });
+  };
+
+  const ausfuehren = async (text: string) => {
+    const absicht = absichtFuer(text);
+    if (absicht) { await ueberGateway(absicht, false); return; }
     setZustand({ art: "laedt" });
     try {
       const treffer = await suche.search(text, 5);
@@ -121,6 +139,18 @@ export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJar
         )}
 
         {zustand.art === "laedt" && <p className="red-jarvis-status" role="status">Ich sehe in deinen Daten nach …</p>}
+
+        {zustand.art === "rueckfrage" && (
+          <section className="red-jarvis-rueckfrage" aria-label="Bestätigung">
+            <p className="red-jarvis-status">{zustand.frage}</p>
+            <div className="red-jarvis-wahl">
+              <button type="button" className="red-jarvis-ja" onClick={() => { void ueberGateway(zustand.absicht, true); }}>
+                Ja, machen
+              </button>
+              <button type="button" onClick={() => setZustand({ art: "leer" })}>Abbrechen</button>
+            </div>
+          </section>
+        )}
 
         {zustand.art === "antwort" && <p className="red-jarvis-status" role="status">{zustand.text}</p>}
 

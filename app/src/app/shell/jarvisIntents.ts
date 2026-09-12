@@ -1,6 +1,3 @@
-import type { TabId } from "../redOsSpaces";
-import type { QuickCaptureActionId } from "../../kernel/capture/quickCapturePreferences";
-
 /* ============================================================
  * ◉ JARVIS — Absichten, die RED sicher versteht
  *
@@ -9,17 +6,26 @@ import type { QuickCaptureActionId } from "../../kernel/capture/quickCapturePref
  * Dashboard und keine Aktion an den Kernel-Regeln vorbei.
  *
  * Diese Datei ist deshalb eine ehrliche Absichtstabelle: was RED
- * hier erkennt, führt es aus; alles andere geht in die lokale
- * Suche und — auf ausdrücklichen Klick — an die bestehende
- * KI-Oberfläche, die über den Berechtigungs-Gateway läuft.
+ * hier erkennt, zeigt auf ein Werkzeug; alles andere geht in die
+ * lokale Suche und — auf ausdrücklichen Klick — an die bestehende
+ * KI-Oberfläche.
+ *
+ * Ausgeführt wird nichts hier. Jede Absicht läuft über
+ * `kernel/jarvis/JarvisGateway`: Schema, Berechtigung, Rückfrage
+ * und Protokoll liegen dort, an einer Stelle.
  *
  * Reine Funktion, keine Seiteneffekte: so ist sie testbar.
  * ============================================================ */
 
-export type JarvisWirkung =
-  | { art: "oeffnen"; tab: TabId }
-  | { art: "erfassen"; aktion: QuickCaptureActionId }
-  | { art: "suchen" };
+/**
+ * Eine Absicht zeigt auf ein WERKZEUG — sie handelt nicht selbst. Ausgeführt
+ * wird ausschliesslich über `JarvisGateway`: Schema, Berechtigung, Rückfrage
+ * und Protokoll hängen dort, und nur dort.
+ */
+export interface JarvisWirkung {
+  tool: string;
+  eingabe: Record<string, unknown>;
+}
 
 export interface JarvisAbsicht {
   id: string;
@@ -34,73 +40,73 @@ export const JARVIS_ABSICHTEN: readonly JarvisAbsicht[] = [
   {
     id: "heute",
     antwort: "Dein Tag steht auf der Startseite.",
-    wirkung: { art: "oeffnen", tab: "dashboard" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "dashboard" } },
     woerter: ["was steht heute an", "heute", "mein tag", "tagesplan", "was habe ich heute"],
   },
   {
     id: "kalender",
     antwort: "Ich öffne deinen Kalender.",
-    wirkung: { art: "oeffnen", tab: "kalender" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "kalender" } },
     woerter: ["kalender", "termine", "termin ansehen", "nächster termin"],
   },
   {
     id: "aufgaben",
     antwort: "Hier sind deine offenen Aufgaben.",
-    wirkung: { art: "oeffnen", tab: "fokus" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "fokus" } },
     woerter: ["aufgaben", "todo", "to-do", "offene aufgaben", "was ist offen"],
   },
   {
     id: "lernkarten",
     antwort: "Ich öffne deine Lernkarten.",
-    wirkung: { art: "oeffnen", tab: "flashcards" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "flashcards" } },
     woerter: ["lernkarten", "karten", "flashcards", "vokabeln lernen", "wiederholen"],
   },
   {
     id: "training",
     antwort: "Dein Training liegt im Gym-Bereich.",
-    wirkung: { art: "oeffnen", tab: "gym" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "gym" } },
     woerter: ["training", "gym", "workout", "trainieren", "mein training"],
   },
   {
     id: "notizen",
     antwort: "Ich öffne deine Notizen.",
-    wirkung: { art: "oeffnen", tab: "notizen" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "notizen" } },
     woerter: ["notizen", "notiz öffnen", "meine notizen"],
   },
   {
     id: "finanzen",
     antwort: "Ich öffne deine Finanzen.",
-    wirkung: { art: "oeffnen", tab: "finanzen" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "finanzen" } },
     woerter: ["finanzen", "budget", "ausgaben", "konto", "geld"],
   },
   {
     id: "dokumente",
     antwort: "Ich öffne deine Dokumente.",
-    wirkung: { art: "oeffnen", tab: "dokumente" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "dokumente" } },
     woerter: ["dokumente", "unterlagen", "pdf", "rechnung", "meine dateien"],
   },
   {
     id: "neue-aufgabe",
     antwort: "Ich öffne die Schnellerfassung für eine Aufgabe.",
-    wirkung: { art: "erfassen", aktion: "task" as QuickCaptureActionId },
+    wirkung: { tool: "erfassen.aufgabe", eingabe: {} },
     woerter: ["neue aufgabe", "aufgabe erstellen", "aufgabe anlegen", "merke dir"],
   },
   {
     id: "neue-notiz",
     antwort: "Ich öffne die Schnellerfassung für eine Notiz.",
-    wirkung: { art: "erfassen", aktion: "note" as QuickCaptureActionId },
+    wirkung: { tool: "erfassen.notiz", eingabe: {} },
     woerter: ["neue notiz", "notiz erstellen", "notiz anlegen", "notier"],
   },
   {
     id: "neuer-termin",
     antwort: "Ich öffne die Schnellerfassung für einen Termin.",
-    wirkung: { art: "erfassen", aktion: "event" as QuickCaptureActionId },
+    wirkung: { tool: "erfassen.termin", eingabe: {} },
     woerter: ["neuer termin", "termin erstellen", "termin anlegen", "eintragen im kalender"],
   },
   {
     id: "einstellungen",
     antwort: "Ich öffne die Einstellungen.",
-    wirkung: { art: "oeffnen", tab: "settings" as TabId },
+    wirkung: { tool: "app.oeffnen", eingabe: { tab: "settings" } },
     woerter: ["einstellungen", "settings", "konfiguration"],
   },
 ];

@@ -168,3 +168,35 @@
   .red-jarvis-backdrop,
   .red-jarvis { animation: none; }
 }
+
+/* Die Rückfrage: sie steht mitten im Panel und lässt sich nicht überlesen.
+ * „Ja, machen" ist beschriftet wie das, was passiert — nicht „OK". */
+.red-jarvis-rueckfrage { margin-top: 14px; }
+
+.red-jarvis-wahl {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.red-jarvis-wahl button {
+  min-height: var(--red-touch, 44px);
+  padding: 0 14px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.red-jarvis-wahl button:hover { background: var(--red-bg-hover); }
+.red-jarvis-wahl button:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-brand)); outline-offset: 2px; }
+
+.red-jarvis-ja {
+  border-color: transparent !important;
+  background: var(--red-brand) !important;
+  color: #fff !important;
+}

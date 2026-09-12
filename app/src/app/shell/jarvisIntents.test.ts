@@ -1,16 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { JARVIS_ABSICHTEN, JARVIS_VORSCHLAEGE, absichtFuer } from "./jarvisIntents";
 import { parseRedRoute } from "../redOsRouter";
+import { toolFuer } from "../../kernel/jarvis/toolRegistry";
+import { registriereLokaleTools } from "../../kernel/jarvis/tools/lokaleTools";
 
 describe("JARVIS — versteht, was er versteht", () => {
-  it("führt jede Absicht auf eine echte Route oder eine echte Erfassung", () => {
+  it("zeigt auf ein registriertes Werkzeug — und auf eine echte Route, wo sie eine öffnet", () => {
+    registriereLokaleTools();
     for (const absicht of JARVIS_ABSICHTEN) {
-      if (absicht.wirkung.art === "oeffnen") {
-        expect(parseRedRoute(`#/${absicht.wirkung.tab}`)?.tab, absicht.id).toBe(absicht.wirkung.tab);
-      } else if (absicht.wirkung.art === "erfassen") {
-        expect(["task", "note", "event", "expense", "meal", "weight", "water", "workout", "file", "voice"])
-          .toContain(absicht.wirkung.aktion);
+      const werkzeug = toolFuer(absicht.wirkung.tool);
+      expect(werkzeug, `${absicht.id} zeigt auf ${absicht.wirkung.tool}`).toBeTruthy();
+      /* Die Eingabe muss durch das Schema des Werkzeugs passen — sonst wäre die
+       * Absicht eine Sackgasse, die erst zur Laufzeit auffällt. */
+      expect(werkzeug!.eingabe.safeParse(absicht.wirkung.eingabe).success, absicht.id).toBe(true);
+      const tab = absicht.wirkung.eingabe.tab;
+      if (typeof tab === "string") {
+        expect(parseRedRoute(`#/${tab}`)?.tab, absicht.id).toBe(tab);
       }
+    }
+  });
+
+  it("handelt nie selbst — jede Absicht nennt nur ein Werkzeug", () => {
+    for (const absicht of JARVIS_ABSICHTEN) {
+      expect(Object.keys(absicht.wirkung).sort()).toEqual(["eingabe", "tool"]);
     }
   });
 

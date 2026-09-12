@@ -563,3 +563,29 @@ Dabei zweimal selbst danebengegriffen und beides gemessen zurückgenommen:
 eine zu breite Regel schrieb im Metronom Dunkel auf Dunkelgrün (1,59 : 1,
 schlechter als vorher), und ein zu grober Codemod setzte in Jass die Tinte
 des Akzents auf eine ganz andere Fläche (1,00 : 1).
+
+## Welle: Stufe B — JARVIS Foundation — 2026-09-12
+
+`app/src/kernel/jarvis/` — Werkzeug-Registry, Gateway, Risikostufen, Protokoll.
+JARVIS führt keinen beliebigen Code mehr aus (und hat es nie getan): Er kennt
+Werkzeuge mit Eingabe- und Ausgabe-Schema, und der Weg dorthin ist EINER.
+
+Ablauf (Master-Auftrag §13): Absicht → Eingabe-Schema → Berechtigung →
+Rückfrage nach Risiko → Werkzeug → Ausgabe-Schema → Protokoll.
+
+Erste Werkzeuge, alle lokal: `app.oeffnen` und `suche.lokal` (niedrig),
+`erfassen.aufgabe/notiz/termin` (mittel). „Erfassen" schreibt nicht selbst —
+es öffnet die bestehende Schnellerfassung. Das Formular ist die Bestätigung,
+und es bleibt bei genau einem Schreibweg in die Daten.
+
+Im Browser durchgespielt: „neue aufgabe" hält an und fragt „Eine Aufgabe
+anlegen — Formular öffnen?"; erst nach „Ja, machen" öffnet das Formular.
+„zeig mir mein training" läuft ohne Rückfrage durch (niedriges Risiko).
+
+18 neue Tests. Darunter die zwei, die wirklich zählen:
+die Eingabe landet NIE im Protokoll, und Tresor/Intima/Tagebuch sind für
+jeden Auslöser gesperrt — auch für den Nutzer selbst.
+
+**Noch nicht gebaut und bewusst offen:** Stufe C (DeviceRegistry, Pairing,
+Presence, Device Center) und alles danach. Das Gerüst trägt die Gruppen
+`geraet`, `dateien` und `medien` bereits im Typ — implementiert ist keine.

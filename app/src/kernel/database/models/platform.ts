@@ -75,7 +75,7 @@ export interface NotificationRecord extends EntityBase {
 }
 
 export interface AuditEntryRecord extends EntityBase {
-  action: "backup.restore" | "migration" | "data.cutover" | "ai.write" | "sync.conflict" | "delete" | "bulk.edit" | "permission.change";
+  action: "backup.restore" | "migration" | "data.cutover" | "ai.write" | "sync.conflict" | "delete" | "bulk.edit" | "permission.change" | "jarvis.tool";
   entityType?: string;
   entityId?: string;
   status: "started" | "completed" | "failed";
