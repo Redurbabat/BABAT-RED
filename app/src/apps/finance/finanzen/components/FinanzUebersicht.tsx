@@ -244,7 +244,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                 <tr key={e.id}>
                   <td>{fmtDate(e.date)}</td>
                   <td>{e.kat}</td>
-                  <td style={{ color: e.typ === "ein" ? "#22c55e" : "#ef4444" }}>
+                  <td style={{ color: e.typ === "ein" ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
                     {e.typ === "ein" ? "+" : "-"}
                     {formatCHF(e.betrag)}
                   </td>

@@ -337,5 +337,7 @@ const btnStil: React.CSSProperties = {
 
 const overlayStil: React.CSSProperties = {
   position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
-  background: "rgba(6,10,18,0.86)", backdropFilter: "blur(2px)", zIndex: 2,
+  // Die Auflage über der Karte bleibt bewusst dunkel — die Karte darunter ist
+  // es auch. Dann muss die Schrift darauf hell sein, in beiden Themen.
+  background: "rgba(6,10,18,0.86)", color: "#eee8dc", backdropFilter: "blur(2px)", zIndex: 2,
 };

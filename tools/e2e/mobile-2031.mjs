@@ -51,7 +51,10 @@ async function main() {
     await page.getByRole("button", { name: "Benachrichtigungen" }).waitFor({ state: "visible" });
 
     const mobileNav = page.locator(".red-mobile-nav > button");
-    check(await visibleLabels(mobileNav).then((labels) => JSON.stringify(labels) === JSON.stringify(["Home", "Zeit", "Wissen", "Körper", "Mehr"])), "Bottom Navigation hat exakt fünf lesbare Ziele");
+    /* 🤫 Quiet Shell (Master-Auftrag §7): unten dieselben fünf Wege wie in der
+     * Seitenleiste. Aussehen, Masse und Bewegung der Leiste bleiben unverändert
+     * — nur die Ziele heissen jetzt wie oben. */
+    check(await visibleLabels(mobileNav).then((labels) => JSON.stringify(labels) === JSON.stringify(["Heute", "Lernen", "Wissen", "Körper", "Mehr"])), "Bottom Navigation hat exakt fünf lesbare Ziele");
     check(await page.getByRole("button", { name: "Schnellerfassung öffnen" }).isVisible(), "Quick Capture ist global sichtbar");
     check(await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).isVisible(), "Profil ist im App-Header erreichbar");
     check(await page.getByRole("button", { name: "Benachrichtigungen" }).isVisible(), "Notification Center ist global erreichbar");
@@ -63,7 +66,9 @@ async function main() {
     const searchBox = await searchDialog.boundingBox();
     check(Boolean(searchBox && searchBox.width >= 426 && searchBox.height >= 924), "globale Suche ist auf dem iPhone ein Fullscreen-Overlay");
     await page.getByRole("combobox", { name: "Command Palette Suche" }).fill("Finanzen öffnen");
-    await searchDialog.locator(".red-command-group", { hasText: "Tools" }).waitFor({ state: "visible" });
+    /* Registry-Treffer heissen im Suchfenster jetzt „Funktionen" — eine
+     * Kalenderansicht ist kein Werkzeug. */
+    await searchDialog.locator(".red-command-group", { hasText: "Funktionen" }).waitFor({ state: "visible" });
     check(true, "globale Suche gruppiert Registry- und Datentreffer");
     await page.getByRole("button", { name: "Suche schließen" }).click();
 
@@ -79,17 +84,26 @@ async function main() {
     check(true, "Mahlzeit wird direkt aus Quick Capture in IndexedDB gespeichert");
     await page.getByRole("dialog", { name: "Mahlzeit" }).waitFor({ state: "hidden" });
 
-    await page.getByRole("button", { name: "Zeit", exact: true }).last().click();
-    await page.waitForSelector('.red-mobile-domain-navigation[aria-label="Zeit Bereiche"]');
+    /* 🤫 Quiet Shell: „Zeit" ist als eigener Weg verschwunden — Kalender, Aufgaben
+     * und Plan wohnen jetzt unter „Heute". Geprüft wird an „Lernen", weil die
+     * Startseite bewusst randlos ohne zweite Ebene bleibt. */
+    await page.getByRole("button", { name: "Lernen", exact: true }).last().click();
+    await page.waitForSelector('.red-mobile-domain-navigation[aria-label="Lernen Bereiche"]');
     const sections = page.locator(".red-mobile-domain-sections > button");
-    check(await visibleLabels(sections).then((labels) => JSON.stringify(labels) === JSON.stringify(["Heute", "Kalender", "Aufgaben", "Plan"])), "Zeit zeigt nur die konsolidierten App-Abschnitte");
-    await page.getByRole("button", { name: "Aufgaben", exact: true }).click();
-    check(new URL(page.url()).hash === "#/time/tasks", "Zeit/Aufgaben schreibt den kanonischen Produktpfad");
-    check(await page.getByRole("button", { name: "Zeit", exact: true }).last().getAttribute("aria-current") === "page", "Zeit bleibt bei gemeinsamem Legacy-Task-Renderer aktiv");
+    check(
+      await visibleLabels(sections).then((labels) => JSON.stringify(labels) === JSON.stringify(["Übersicht", "Heute fällig", "Schule", "Elektriker", "Sprachen", "Karten", "Prüfung"])),
+      "Lernen zeigt seine sieben Abschnitte statt 32 Module",
+    );
+    await page.getByRole("button", { name: "Schule", exact: true }).click();
+    const schulHash = new URL(page.url()).hash;
+    check(schulHash.length > 2 && schulHash.startsWith("#/"), `Lernen/Schule schreibt eine gültige Route (${schulHash})`);
+    check(await page.getByRole("button", { name: "Lernen", exact: true }).last().getAttribute("aria-current") === "page", "Lernen bleibt beim Wechsel in ein Modul aktiv");
 
-    await page.getByRole("button", { name: "Mehr", exact: true }).click();
+    /* Vorgelesen heisst der Weg „Mehr — alle Apps": „Mehr" allein sagt nicht,
+     * was passiert (Regel aus dem Redesign-Gate). */
+    await page.getByRole("button", { name: "Mehr — alle Apps", exact: true }).click();
     check(await page.getByRole("dialog", { name: "Mehr" }).isVisible(), "Mehr öffnet den OS-App-Launcher");
-    for (const app of ["Finanzen", "Projekte", "Dateien", "Universe", "KI", "Werkzeuge"]) {
+    for (const app of ["Finanzen", "Projekte", "Dokumente", "Universe", "KI-Rat", "Werkzeuge"]) {
       check(await page.getByRole("button", { name: app, exact: true }).isVisible(), `${app} ist im App-Launcher sichtbar`);
     }
     await page.getByRole("button", { name: "Diagnose", exact: true }).click();
@@ -101,7 +115,9 @@ async function main() {
     await page.waitForSelector('[data-e2e="module-manager-2031"]');
     check(await page.locator(".red-module-app-card").count() === 11, "Module Manager startet mit exakt elf Apps");
     check(await page.locator(".red-module-feature-row").count() === 0, "Module Manager zeigt vor Drill-down keine flache Feature-Liste");
-    await page.getByRole("button", { name: /Werkzeuge/ }).first().click();
+    /* Genau die Karte im Module Manager — seit der Quiet Shell trägt auch die
+     * zweite Navigationsebene ein „Werkzeuge". */
+    await page.locator(".red-module-app-card", { hasText: "Werkzeuge" }).first().click();
     check(await page.locator(".red-module-feature-row").count() > 0, "App-Drill-down zeigt erst danach die Werkzeug-Funktionen");
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Module Manager hat keinen horizontalen Overflow");
     check(errors.length === 0, "keine JavaScript-Laufzeitfehler im Mobile-Kernflow");

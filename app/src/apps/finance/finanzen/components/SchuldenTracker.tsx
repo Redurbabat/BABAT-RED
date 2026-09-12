@@ -47,11 +47,11 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
       <h2 style={{ marginTop: 0 }}>💸 Schulden-Tracker</h2>
       <div style={{ display: "flex", gap: 16, marginBottom: 12 }}>
         <div>
-          <div style={{ fontWeight: 800, color: "#ef4444" }}>-{formatCHF(ichSchulde)}</div>
+          <div style={{ fontWeight: 800, color: "var(--red-ink-schlecht)" }}>-{formatCHF(ichSchulde)}</div>
           <div>Ich schulde</div>
         </div>
         <div>
-          <div style={{ fontWeight: 800, color: "#22c55e" }}>+{formatCHF(mirGeschuldet)}</div>
+          <div style={{ fontWeight: 800, color: "var(--red-ink-gut)" }}>+{formatCHF(mirGeschuldet)}</div>
           <div>Mir geschuldet</div>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
         >
           <div style={{ flex: 1 }}>
             <strong>{x.name}</strong>{" "}
-            <span style={{ color: x.typ === "mir" ? "#22c55e" : "#ef4444" }}>
+            <span style={{ color: x.typ === "mir" ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
               {x.typ === "mir" ? "+" : "-"}
               {formatCHF(x.betrag)}
             </span>

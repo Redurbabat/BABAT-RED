@@ -117,7 +117,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
         {quelle === "foto" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {!vision && (
-              <div style={{ fontSize: 12.5, color: "#fbbf24", background: "rgba(251,191,36,.08)", borderRadius: 8, padding: "8px 10px" }}>
+              <div style={{ fontSize: 12.5, color: "var(--red-ink-warn)", background: "rgba(251,191,36,.08)", borderRadius: 8, padding: "8px 10px" }}>
                 ⚠️ Foto-Erkennung braucht ein Vision-Modell. Stelle in <button className="wow-chip" onClick={() => onNavigate("redai")}>RED AI</button> Claude (Anthropic) oder GPT-4o ein.
               </div>
             )}

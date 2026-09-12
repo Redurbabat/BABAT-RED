@@ -163,7 +163,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
     <div style={{ position: "relative", minHeight: "60vh" }} data-akzent={akzent}>
       <AuroraBackground accent={akzent} />
       {s?.klang && <PulsAmbient farbe={akzent} />}
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14, display: "flex", alignItems: "flex-start", gap: 8 }}>
           <div style={{ flex: 1 }}>
             <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>

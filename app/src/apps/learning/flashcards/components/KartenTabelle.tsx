@@ -298,7 +298,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
         <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--muted-c)" }} role="status">
           {gefiltert.length} Karte{gefiltert.length === 1 ? "" : "n"}
           {faelligAnzahl > 0 && <> · <strong style={{ color: GOLD }}>{faelligAnzahl} fällig</strong></>}
-          {deckHealth.leeches > 0 && <> · <span title="Oft geübt, aber Stabilität bleibt niedrig — gezielt neu formulieren/aufteilen." style={{ color: "#b5675f" }}>🩺 {deckHealth.leeches} Problemkarten</span></>}
+          {deckHealth.leeches > 0 && <> · <span title="Oft geübt, aber Stabilität bleibt niedrig — gezielt neu formulieren/aufteilen." style={{ color: "var(--red-ink-schlecht)" }}>🩺 {deckHealth.leeches} Problemkarten</span></>}
           {deckHealth.ohneTags > 0 && <> · <span style={{ opacity: 0.7 }}>{deckHealth.ohneTags} ohne Tag</span></>}
         </span>
         <button className="ghost" onClick={exportCsv} title="Aktuelle Auswahl als CSV exportieren">⬇ CSV</button>

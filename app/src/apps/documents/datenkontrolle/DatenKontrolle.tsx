@@ -153,13 +153,13 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
                 <button className="wow-btn" style={{ fontWeight: 600 }} onClick={anwenden}>Anwenden</button>
               </div>
               {modus === "ersetzen" && (
-                <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 6, color: "#e8b339" }}>
+                <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 6, color: "var(--red-gold-ink)" }}>
                   ⚠️ „Ersetzen" überschreibt deine aktuellen Daten vollständig mit dem Backup.
                 </div>
               )}
             </>
           ) : (
-            <div style={{ fontSize: 13, color: "#f87171" }}>✗ {befund.fehler}</div>
+            <div style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>✗ {befund.fehler}</div>
           )}
         </div>
       )}

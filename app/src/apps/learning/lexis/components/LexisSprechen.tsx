@@ -136,7 +136,7 @@ export function LexisSprechen({ showToast, sprache }: Props) {
   }
 
   return (
-    <div style={{ display: "grid", gap: 14, maxWidth: 480, margin: "0 auto" }}>
+    <div style={{ display: "grid", gap: 14, maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       <div className="wow-card" style={{ padding: "10px 14px", fontSize: 12.5, opacity: 0.85 }}>
         ℹ️ Das ist ein reines Selbst-Vergleichs-Werkzeug: du hörst die TTS-Aussprache, nimmst
         dich selbst auf und vergleichst per Ohr. Es gibt <strong>keine automatische
@@ -172,7 +172,7 @@ export function LexisSprechen({ showToast, sprache }: Props) {
               <button onClick={() => void aufnahmeStarten()} style={{ fontSize: 22 }} aria-label="Aufnahme starten" title="Aufnahme starten">🎙</button>
             ) : (
               <>
-                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "#ef4444" }} aria-label="Aufnahme stoppen" title="Aufnahme stoppen">⏹</button>
+                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "var(--red-ink-schlecht)" }} aria-label="Aufnahme stoppen" title="Aufnahme stoppen">⏹</button>
                 <button onClick={aufnahmeAbbrechen} style={{ fontSize: 13 }}>Abbrechen</button>
               </>
             )}
@@ -180,8 +180,8 @@ export function LexisSprechen({ showToast, sprache }: Props) {
           {!ttsVerfuegbar() && (
             <span style={{ fontSize: 12, opacity: 0.65 }}>Sprachausgabe in diesem Browser nicht verfügbar.</span>
           )}
-          {nimmtAuf && <span style={{ fontSize: 13, color: "#ef4444" }}>● nimmt auf …</span>}
-          {mikroFehler && <span style={{ fontSize: 12.5, color: "#ef4444" }}>{mikroFehler}</span>}
+          {nimmtAuf && <span style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>● nimmt auf …</span>}
+          {mikroFehler && <span style={{ fontSize: 12.5, color: "var(--red-ink-schlecht)" }}>{mikroFehler}</span>}
 
           {aktuelleUrl && (
             <div style={{ display: "grid", gap: 6 }}>

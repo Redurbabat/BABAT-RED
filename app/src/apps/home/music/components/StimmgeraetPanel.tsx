@@ -97,7 +97,7 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
 
       {/* Note groß */}
       <div style={{ textAlign: "center", padding: "14px 0 6px" }}>
-        <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1, color: gestimmt ? "#22c55e" : akzent }} data-e2e="stimm-note">
+        <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1, color: gestimmt ? "var(--red-ink-gut)" : akzent }} data-e2e="stimm-note">
           {note ? `${note}` : "—"}
           {note && <span style={{ fontSize: 22, opacity: 0.6 }}>{oktave}</span>}
         </div>

@@ -1,5 +1,14 @@
 # Dauerlauf — Stand
 
+## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
+
+Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
+Gerätenamen/Typen, getrennte Datei-/Bildschirmfreigaben, direkte Browser-Kopplung,
+Foto-/Videovorschau, Widerruf und mobiler JARVIS-Zugang ergänzt. Keine Windows-
+Fernsteuerung, keine automatische Internet-Geräteerkennung. Abnahme/Limitierungen:
+`docs/architecture/JARVIS_GERAETEFREIGABE.md`. Dies ist ein Arbeitsstand, keine
+vollständige Produktivfreigabe. Ältere Angaben unten bleiben als Verlauf erhalten.
+
 Zuletzt: 2026-09-12 | Branch: `claude/babat-red-ux-redesign-iy1bs8` (= main `c6f08580` + UX-Welle)
 | sw: `app/public/sw.js` **v112** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
@@ -464,3 +473,128 @@ Branch gepusht. Keine halbe Welle offen.
   blockierende Google-Fonts-`@import`s entfernen.
 - Dashboard-/Memory-Chunks: NIE FitnessState/MealPrepService statisch importieren.
 - JSX/Test-Strings: „…"-Konstrukte mit geradem `"` brechen den String — typografisches `“` nutzen.
+
+## Welle: RED Quiet Shell (Master-Auftrag Stufe A) — 2026-09-12
+
+**Fünf Wege statt zwölf Bereichen.** `quietAreas.ts` bündelt die gewachsenen
+Bereiche zu Heute · Lernen · Wissen · Körper · Mehr — auf Desktop und mobil
+dieselben fünf. Die Seitenleiste ist offen voreingestellt (vorher zusammen-
+geklappt, weil dort sechzehn Zeilen standen). Nichts gelöscht: Test prüft, dass
+jeder Bereich in genau einem Weg wohnt und jedes der 263 Module einen Weg hat.
+
+**„Mehr" ist eine App-Bibliothek** mit Kategorien, Suche über alle 263
+Funktionen und Favoriten (`RedAppBibliothek.tsx`).
+
+**JARVIS** als Layer: Band-Zugang, `Strg/⌘ + J`, Panel mit Eingabe und
+Vorschlägen. Erkannte Absicht führt aus, alles andere geht in die lokale Suche
+(`KernelSearchService`), Unverstandenes wird als solches gesagt.
+
+**Zwei Funde nebenbei — beide gemessen, nicht vermutet:**
+
+1. `starteCloudAutoSync` zog über CloudService → backupEnvelope → validate die
+   komplette Zod-Laufzeit in den Boot-Chunk. Nachgeladen statt statisch:
+   **Shell JS roh 725,6 → 628,6 KB, gzip 228,0 → 199,7 KB.** Die Budgets wurden
+   daraufhin HERUNTERgesetzt (725 → 650, 230 → 210).
+2. `wow.css` hatte keine helle Palette. Im Hellmodus stand fast weisse Schrift
+   auf weissem Grund (1,05 : 1 in Finanzen). Behoben über helle Marken-Fassungen,
+   vier neue Status-Marken und die Bindung der Dunkel-Farbregeln an ihr Thema.
+   Nachgemessen: **30 Module in beiden Themen ohne eine Stelle unter WCAG AA.**
+
+Gates: tsc, oxlint, 3077 Unit-Tests (320 Dateien), Build, E2E-Smoke, UX-Gate,
+Mobile-2031, Redesign-Gate (120 Ansichten), Struktur-, Bundle- und
+Lazy-Validator — alle grün. SW v114 → v115.
+
+**Offen (bewusst, nicht vergessen):** Stufe B (JARVIS Tool-Registry,
+Permission-Level, Approval, Audit) und Stufe C (Device Registry, Pairing,
+Device Center) beginnen erst, wenn diese Oberfläche im Alltag steht.
+
+### Nachtrag zur Quiet Shell: Heute-Seite und Suche
+
+**Heute** hat jetzt fünf Blöcke — Heute, Fokus, **Lernen** (neu), Körper,
+Finanzen — und darüber eine **JARVIS-Zeile** („Was möchtest du machen?"), die
+das Panel öffnet, ohne es zu kennen (Signal über `shellSlots.openJarvis`).
+Die fälligen Lernkarten kommen aus einem rohen Store-Lesezugriff; ein
+Lern-Service hätte FSRS und seinen Datenblock in den Startpfad gezogen.
+
+**Globale Suche:** die Command Palette lief schon über den
+`KernelSearchService` — sie findet Aufgaben, Termine, Projekte, Kontakte,
+Notizen, Dokumente, Fitness, Finanzen, Lerninhalte, Einstellungen und die
+Registry. Geändert wurde nur die Beschriftung: Registry-Treffer hiessen
+„Tools", eine Kalenderansicht ist aber kein Werkzeug — jetzt „Funktionen".
+
+Offen und bewusst nicht behoben: Das Redesign-Gate meldet für „Wasser
+eintragen" im Hellmodus eine AA-Warnung mit 3,33 : 1. Eigene Messung: Weiss
+auf #5b3ce0 ergibt **6,63 : 1**. Die Warnung ist ein Fehlalarm des Gates,
+kein Kontrastproblem.
+
+### Kontrast-Gate: warum der Hellmodus so lange kaputt war
+
+Das Redesign-Gate prüft zwölf Produktrouten. Der Hellmodus war an den
+Legacy-Modulen kaputt — dort hat nie jemand gemessen. Neues Gate
+`npm run test:kontrast` (`tools/e2e/kontrast-alle.mjs`) misst **alle 263
+Module in hell und dunkel**, 520 Ansichten.
+
+Drei Fallen, an denen naive Kontrastmessungen scheitern, sind dort gelöst:
+halbtransparente Flächen müssen überlagert werden; `color-mix()` liefert in
+Chromium `color(srgb 0.51 …)` mit Werten von 0 bis 1; Emoji tragen ihre eigene
+Farbe und sagen über die Textfarbe nichts aus.
+
+Erster Lauf: 26 Stellen unter AA. Der grösste Block hatte eine gemeinsame
+Ursache — `.wow-card` trug eine fest verdrahtete dunkle Fläche
+(`rgba(12,14,22,.6)`) ohne helle Fassung. Im Hellmodus sass dunkler Text auf
+fast schwarzer Karte: 1,04 : 1 in Jass, 1,44 : 1 in Arena, 1,65 : 1 in Essenz.
+Behoben mit einer Marke (`--wow-flaeche`) statt eines festen Werts.
+
+Dazu `app/src/utils/kontrast.ts`: `tinteAuf()` entscheidet nach echter
+Helligkeit, ob Weiss oder Dunkel auf einer Akzentfläche lesbar ist. Weiss auf
+`#7686a2` ergab 3,68 : 1 — jetzt korrekt in Bruch, Jass und Metronom.
+Fünf Tests decken die Funktion ab.
+
+**Schlusslauf: grün.** 520 Ansichten, keine Textstelle unter WCAG AA — in hell
+und dunkel. Der Weg dorthin waren 27 Funde in mehreren Runden:
+
+| Ursache | betroffen | Reparatur |
+|---|---|---|
+| `.wow-card` mit fest verdrahtetem Dunkel | Jass 1,04 · Arena 1,44 · Essenz 1,65 | Marke `--wow-flaeche` |
+| Bereichsfarbe als Schrift | Tutor, Auto-Karten, Museum, Toolcall, Volt-Arena | Marken `--red-ink-rose`, `--red-ink-marke`, `--red-gold-ink` |
+| Statusfarbe als Schrift | Diagnose, Modul-Manager, Life-Score | `--red-ink-gut/warn/schlecht/info` |
+| `.red-module-group` dunkel in beiden Themen | Vorhaben u. a. | an das Thema gebunden |
+| `.red-muted` mit Dunkel-Wert | Rückblick, Statistik | an `--red-text-secondary` |
+| Weiss auf heller Akzentfläche | Bruch, Metronom, Jass | `tinteAuf()` |
+| Liniennummern im Atlas | 6 Stellen | `tinteAuf(linienfarbe)` |
+
+Zwei Ausnahmen sind bewusst gesetzt und stehen im Code, nicht in einer Liste:
+Text in Zeichnungen (SVG) steht auf gemalter Geometrie, die der DOM nicht
+lesen kann; und die Farbprobe im Modul „Farben" SOLL schlechte Kombinationen
+zeigen — sie trägt `data-kontrast-probe`.
+
+Dabei zweimal selbst danebengegriffen und beides gemessen zurückgenommen:
+eine zu breite Regel schrieb im Metronom Dunkel auf Dunkelgrün (1,59 : 1,
+schlechter als vorher), und ein zu grober Codemod setzte in Jass die Tinte
+des Akzents auf eine ganz andere Fläche (1,00 : 1).
+
+## Welle: Stufe B — JARVIS Foundation — 2026-09-12
+
+`app/src/kernel/jarvis/` — Werkzeug-Registry, Gateway, Risikostufen, Protokoll.
+JARVIS führt keinen beliebigen Code mehr aus (und hat es nie getan): Er kennt
+Werkzeuge mit Eingabe- und Ausgabe-Schema, und der Weg dorthin ist EINER.
+
+Ablauf (Master-Auftrag §13): Absicht → Eingabe-Schema → Berechtigung →
+Rückfrage nach Risiko → Werkzeug → Ausgabe-Schema → Protokoll.
+
+Erste Werkzeuge, alle lokal: `app.oeffnen` und `suche.lokal` (niedrig),
+`erfassen.aufgabe/notiz/termin` (mittel). „Erfassen" schreibt nicht selbst —
+es öffnet die bestehende Schnellerfassung. Das Formular ist die Bestätigung,
+und es bleibt bei genau einem Schreibweg in die Daten.
+
+Im Browser durchgespielt: „neue aufgabe" hält an und fragt „Eine Aufgabe
+anlegen — Formular öffnen?"; erst nach „Ja, machen" öffnet das Formular.
+„zeig mir mein training" läuft ohne Rückfrage durch (niedriges Risiko).
+
+18 neue Tests. Darunter die zwei, die wirklich zählen:
+die Eingabe landet NIE im Protokoll, und Tresor/Intima/Tagebuch sind für
+jeden Auslöser gesperrt — auch für den Nutzer selbst.
+
+**Noch nicht gebaut und bewusst offen:** Stufe C (DeviceRegistry, Pairing,
+Presence, Device Center) und alles danach. Das Gerüst trägt die Gruppen
+`geraet`, `dateien` und `medien` bereits im Typ — implementiert ist keine.

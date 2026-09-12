@@ -41,7 +41,7 @@ export function RedDecisionSim({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>⚖️ Decision Simulator</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -86,7 +86,7 @@ export function RedDecisionSim({ showToast, onNavigate }: {
                     <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #e0404d)` }} />
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "#8ef0b0" }}>✓ {d}</span>)}
+                    {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "var(--red-ink-gut)" }}>✓ {d}</span>)}
                     {a.pruefen.map((d, k) => <span key={"p" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(244,114,182,0.12)", color: "#f7a8cf" }}>? {d}</span>)}
                   </div>
                 </div>

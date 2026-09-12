@@ -51,7 +51,7 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
       <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "transparent", zIndex: 2 }}>
         <div data-e2e="lese-fortschritt" style={{ height: "100%", width: `${scroll}%`, background: "var(--accent-c)", transition: "width .1s linear" }} />
       </div>
-      <div style={{ maxWidth: 700, margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
+      <div style={{ maxWidth: "var(--red-b-schmal)", margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>{notiz.titel}</h1>
           <button onClick={onClose} aria-label="Lesemodus schließen" title="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
@@ -271,7 +271,7 @@ export function DailyStreakKalender({ notizen, onTag }: {
     <div className="panel" style={{ padding: 10, marginBottom: 10 }} data-e2e="daily-streak">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
         <strong style={{ fontSize: 12.5 }}>📅 Daily-Serie</strong>
-        <span style={{ fontSize: 12, color: streak > 0 ? "#f59e0b" : "var(--muted-c)" }}>
+        <span style={{ fontSize: 12, color: streak > 0 ? "var(--red-ink-warn)" : "var(--muted-c)" }}>
           {streak > 0 ? `🔥 ${streak} Tag${streak === 1 ? "" : "e"} in Folge` : "noch keine Serie"}
         </span>
       </div>

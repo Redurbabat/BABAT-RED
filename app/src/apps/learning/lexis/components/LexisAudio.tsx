@@ -79,7 +79,7 @@ export function LexisAudio({ showToast, sprache }: Props) {
   }
 
   return (
-    <div style={{ display: "grid", gap: 14, maxWidth: 480, margin: "0 auto" }}>
+    <div style={{ display: "grid", gap: 14, maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       {!stimmeDa && (
         <div className="wow-card" style={{ padding: "10px 14px", fontSize: 12.5, opacity: 0.85 }}>
           ⚠️ Für diese Sprache ist auf deinem Gerät keine Sprachstimme installiert — die Aussprache

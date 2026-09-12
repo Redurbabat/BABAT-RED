@@ -87,14 +87,14 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
           {/* 📊 LX-067: Häufigkeits-Chip — nur für wirklich häufige Wörter (Top 3000) */}
           {e.rang !== undefined && e.rang <= 3000 && (
             <span title={`Platz ${e.rang} der häufigsten ${richtung === "tr" ? "türkischen" : "deutschen"} Wörter (OpenSubtitles-Korpus)`}
-              style={{ fontSize: 10, fontWeight: 700, color: "#34d399", opacity: 0.85 }}>
+              style={{ fontSize: 10, fontWeight: 700, color: "var(--red-ink-gut)", opacity: 0.85 }}>
               Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
             </span>
           )}
           {/* 500er #72: Altbestand ohne DE-Übersetzung ehrlich kennzeichnen */}
           {e.ue.length === 0 && (e.en?.length ?? 0) > 0 && (
             <span title="Für diesen Eintrag gibt es bisher nur eine englische Glosse — deutsche Übersetzung fehlt noch."
-              style={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(96,165,250,.16)", color: "#60a5fa" }}
+              style={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(96,165,250,.16)", color: "var(--red-ink-info)" }}
               data-e2e="nur-en">nur EN</span>
           )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
@@ -149,13 +149,13 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaeh
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <h2 style={{ margin: 0 }}>{eintrag.gen ? `${GEN_LABEL[eintrag.gen] ?? ""} ` : ""}{eintrag.w}</h2>
-            {eintrag.niveau && <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "#f59e0b" }}>{eintrag.niveau}</span>}
+            {eintrag.niveau && <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "var(--red-ink-warn)" }}>{eintrag.niveau}</span>}
             <span style={{ fontSize: 12, opacity: 0.6 }}>
               📚 Basis-Lexikon{eintrag.art ? ` · ${eintrag.art}` : ""}{eintrag.thema ? ` · ${eintrag.thema}` : ""}
             </span>
             {eintrag.rang !== undefined && (
               <span title="Platz in der Häufigkeitsliste der deutschen Alltagssprache (OpenSubtitles-Korpus, CC-BY)"
-                style={{ fontSize: 11, fontWeight: 700, color: "#34d399" }}>
+                style={{ fontSize: 11, fontWeight: 700, color: "var(--red-ink-gut)" }}>
                 📊 Häufigkeit: Platz {eintrag.rang.toLocaleString("de-CH")}
               </span>
             )}
@@ -167,7 +167,7 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaeh
             ) : null}
             {/* 500er #72: ehrlicher Hinweis, wenn nur die englische Glosse existiert */}
             {eintrag.ue.length === 0 && (eintrag.en?.length ?? 0) > 0 && (
-              <div style={{ fontSize: 12, color: "#60a5fa" }} data-e2e="nur-en-hinweis">
+              <div style={{ fontSize: 12, color: "var(--red-ink-info)" }} data-e2e="nur-en-hinweis">
                 🇬🇧 Für dieses Wort gibt es bisher nur die englische Glosse — die deutsche Übersetzung fehlt im Quell-Wörterbuch.
               </div>
             )}
@@ -202,7 +202,7 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaeh
 
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}>
         {schonDrin ? (
-          <span style={{ fontSize: 13, color: "#34d399" }}>✅ schon in deinem Wörterbuch</span>
+          <span style={{ fontSize: 13, color: "var(--red-ink-gut)" }}>✅ schon in deinem Wörterbuch</span>
         ) : (
           <>
             <button onClick={() => uebernehmen(false)} style={{ fontWeight: 600 }}>➕ In mein Wörterbuch</button>

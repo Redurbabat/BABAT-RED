@@ -334,8 +334,8 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
         )}
         {ebene === 2 && fokusThema && <strong>🏝 {fokusThema}</strong>}
         <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: "auto" }}>
-          <span style={{ color: "#34d399" }}>●</span> gelernt ·{" "}
-          <span style={{ color: "#f59e0b" }}>●</span> fällig ·{" "}
+          <span style={{ color: "var(--red-ink-gut)" }}>●</span> gelernt ·{" "}
+          <span style={{ color: "var(--red-ink-warn)" }}>●</span> fällig ·{" "}
           <span style={{ color: "#94a3b8" }}>●</span> neu ·{" "}
           <span style={{ color: "#5b6b84" }}>●</span> 📚 Basis
         </span>

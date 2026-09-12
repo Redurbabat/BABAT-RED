@@ -110,7 +110,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#f0a675" />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="📖 RED Reader"
           untertitel={`Lesen + Klick-Wörterbuch (${richtung === "ku" ? "Kurdisch→Deutsch" : "Deutsch→Kurdisch"}) — ${lexikonBereit ? "Lexikon bereit" : "Lexikon lädt …"}`}
           hilfe="Füge einen Text ein (oder lade eine .txt/.md-Datei), klicke ein Wort an und RED schlägt es im Basis-Lexikon nach. Mit einem Klick übernimmst du es als Vokabel in RED Lexis. Der Text bleibt nur auf diesem Gerät. EPUB geht auch (nur Text, ohne Bilder/DRM) — bei mehr als 5 Kapiteln wählst du ein Kapitel.">

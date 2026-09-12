@@ -30,15 +30,15 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#f59f00" />
+      <AuroraBackground accent="var(--red-ink-warn)" />
 
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f59f00" }}>🏆 RED MISSIONEN</p>
+          <p className="wow-hero-eyebrow" style={{ color: "var(--red-ink-warn)" }}>🏆 RED MISSIONEN</p>
           <h1>{evo.ico} {evo.titel} · Level {lvl.level}</h1>
           <p>
             RED macht dir aus deinen echten Daten tägliche Missionen. Erfüll sie, sammle XP und wachse.
-            {offen > 0 && <> <strong style={{ color: "#f59f00" }}> {offen} bereit zum Einsammeln!</strong></>}
+            {offen > 0 && <> <strong style={{ color: "var(--red-ink-warn)" }}> {offen} bereit zum Einsammeln!</strong></>}
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
             <span className="wow-chip" style={{ borderColor: "#e0404d" }}>🔥 {g.streak}-Tage-Streak</span>
@@ -49,7 +49,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
         <div className="wow-scene">
           <TiltCard className="wow-stat" style={{ width: 176, minHeight: 176 }} intensity={16}>
             <div style={{ display: "grid", placeItems: "center", padding: 6 }}>
-              <GlowRing value={lvl.imLevel} max={lvl.proLevel} color="#f59f00" size={144}
+              <GlowRing value={lvl.imLevel} max={lvl.proLevel} color="var(--red-ink-warn)" size={144}
                 label={`${g.xp}`} sub={`XP · Level ${lvl.level}`} />
             </div>
           </TiltCard>
@@ -76,14 +76,14 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
           const pct = Math.round((m.fortschritt / m.ziel) * 100);
           return (
             <TiltCard key={m.id} intensity={6} glow={false}
-              style={{ ["--wow-card-accent" as string]: m.erfuellt ? "#37b24d" : "#f59f00" }}>
+              style={{ ["--wow-card-accent" as string]: m.erfuellt ? "#37b24d" : "var(--red-ink-warn)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 26 }}>{m.ico}</span>
                 <div style={{ flex: 1 }}>
                   <strong style={{ fontSize: 15 }}>{m.titel}</strong>
                   <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>{m.detail}</p>
                 </div>
-                <span style={{ fontWeight: 800, color: "#f59f00", whiteSpace: "nowrap" }}>+{m.xp} XP</span>
+                <span style={{ fontWeight: 800, color: "var(--red-ink-warn)", whiteSpace: "nowrap" }}>+{m.xp} XP</span>
               </div>
               <div role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`Mission: ${m.titel}`} style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
                 <div style={{ width: `${Math.min(100, pct)}%`, height: "100%", background: m.erfuellt ? "#37b24d" : "linear-gradient(90deg,#f59f00,#fbbf24)" }} />
@@ -108,7 +108,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
       <div className="wow-grid cols-3 wow-scene">
         {abzeichen.map((b) => (
           <TiltCard key={b.id} intensity={5} glow={false}
-            style={{ ["--wow-card-accent" as string]: b.erreicht ? "#f59f00" : "#3a4150", opacity: b.erreicht ? 1 : 0.5 }}>
+            style={{ ["--wow-card-accent" as string]: b.erreicht ? "var(--red-ink-warn)" : "#3a4150", opacity: b.erreicht ? 1 : 0.5 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span style={{ fontSize: 30, filter: b.erreicht ? "none" : "grayscale(1)" }}>{b.erreicht ? b.ico : "🔒"}</span>
               <div>

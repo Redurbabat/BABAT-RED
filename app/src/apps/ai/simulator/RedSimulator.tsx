@@ -167,8 +167,8 @@ export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string)
                       </div>
                       {(o.pro.length > 0 || o.contra.length > 0) && (
                         <div style={{ display: "flex", gap: 18, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
-                          {o.pro.length > 0 && <span style={{ color: "#34d399" }}>＋ {o.pro.join(", ")}</span>}
-                          {o.contra.length > 0 && <span style={{ color: "#b5675f" }}>− {o.contra.join(", ")}</span>}
+                          {o.pro.length > 0 && <span style={{ color: "var(--red-ink-gut)" }}>＋ {o.pro.join(", ")}</span>}
+                          {o.contra.length > 0 && <span style={{ color: "var(--red-ink-schlecht)" }}>− {o.contra.join(", ")}</span>}
                         </div>
                       )}
                       {auf && o.szenarien && (
@@ -180,8 +180,8 @@ export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string)
                       )}
                       {auf && (o.chancen?.length || o.risiken?.length) ? (
                         <div style={{ display: "flex", gap: 18, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
-                          {o.chancen?.length ? <span style={{ color: "#34d399" }}>Chancen: {o.chancen.join(", ")}</span> : null}
-                          {o.risiken?.length ? <span style={{ color: "#b5675f" }}>Risiken: {o.risiken.join(", ")}</span> : null}
+                          {o.chancen?.length ? <span style={{ color: "var(--red-ink-gut)" }}>Chancen: {o.chancen.join(", ")}</span> : null}
+                          {o.risiken?.length ? <span style={{ color: "var(--red-ink-schlecht)" }}>Risiken: {o.risiken.join(", ")}</span> : null}
                         </div>
                       ) : null}
                     </div>

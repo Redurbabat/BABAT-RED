@@ -168,7 +168,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           )}
           {labor.synonyme.length > 0 && (
             <div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: "#34d399" }}>≈ Synonyme:</span>
+              <span style={{ fontSize: 12, color: "var(--red-ink-gut)" }}>≈ Synonyme:</span>
               {labor.synonyme.map((s) => {
                 const ziel = findeWort(s);
                 return ziel ? (
@@ -179,7 +179,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           )}
           {labor.antonyme.length > 0 && (
             <div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: "#f87171" }}>≠ Gegenteile:</span>
+              <span style={{ fontSize: 12, color: "var(--red-ink-schlecht)" }}>≠ Gegenteile:</span>
               {labor.antonyme.map((s) => {
                 const ziel = findeWort(s);
                 return ziel ? (

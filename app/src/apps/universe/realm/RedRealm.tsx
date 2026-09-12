@@ -551,7 +551,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
     <div className="wow-view">
       <section className="wow-hero wow-scene" style={{ marginBottom: 12 }}>
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#e8b339" }}>🏙 RED REALM · DEIN OS ALS WELT</p>
+          <p className="wow-hero-eyebrow" style={{ color: "var(--red-gold-ink)" }}>🏙 RED REALM · DEIN OS ALS WELT</p>
           <h1 style={{ margin: 0 }}>Betritt dein System</h1>
           <p style={{ margin: "6px 0 0" }}>
             {welt.distrikte.length} Distrikte · {welt.gebaeude.length} Gebäude aus deinen echten Daten ·
@@ -685,7 +685,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
                     <div style={{ fontSize: 13, fontWeight: 600 }}>{q.ico} {q.titel}</div>
                     <div style={{ fontSize: 11.5, opacity: 0.65 }}>{q.detail}</div>
                     {geholt ? (
-                      <div style={{ fontSize: 11.5, color: "#34d399", marginTop: 4 }}>✅ abgeschlossen (+{q.xp} XP)</div>
+                      <div style={{ fontSize: 11.5, color: "var(--red-ink-gut)", marginTop: 4 }}>✅ abgeschlossen (+{q.xp} XP)</div>
                     ) : q.erfuellt ? (
                       <button onClick={() => questEinsammeln(q)} style={{ marginTop: 6, fontSize: 12, fontWeight: 600, borderColor: "#e8b339" }}>
                         🏆 Einsammeln (+{q.xp} XP)

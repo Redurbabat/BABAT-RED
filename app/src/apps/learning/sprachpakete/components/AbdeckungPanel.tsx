@@ -26,7 +26,7 @@ export function AbdeckungPanel({ gesamt, code, akzent, woerter, alleCodes = [] }
       <div style={{ display: "flex", gap: 14, fontSize: 12, opacity: 0.75, marginTop: 6, flexWrap: "wrap" }}>
         <span>✓ {a.gelernt} gelernt ({a.prozent}%)</span>
         <span>★ {a.gemerkt} gemerkt</span>
-        <span style={{ color: a.schwer ? "#f87171" : undefined }}>✗ {a.schwer} schwer</span>
+        <span style={{ color: a.schwer ? "var(--red-ink-schlecht)" : undefined }}>✗ {a.schwer} schwer</span>
         <span style={{ opacity: 0.6 }}>von {a.gesamt}</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 12 }}>

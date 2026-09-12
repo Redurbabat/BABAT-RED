@@ -11,6 +11,7 @@ import {
   neuesSpiel,
   type JassSpiel,
 } from "./services/JassService";
+import { tinteAuf } from "../../../utils/kontrast";
 
 const AKZENT = "#7686a2";
 const ZIELE = [1000, 2500];
@@ -60,7 +61,7 @@ export function RedJass() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🃏 RED Jass-Zähler</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -166,7 +167,7 @@ export function RedJass() {
                 style={eingabeStil}
               />
             </label>
-            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: "#fff" }}>
+            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: tinteAuf("#465a77") }}>
               Runde eintragen
             </button>
           </div>
@@ -208,7 +209,7 @@ export function RedJass() {
             style={{
               ...knopfStil,
               background: "transparent",
-              border: "1px solid rgba(255,255,255,0.18)",
+              border: "1px solid var(--red-border)",
               opacity: spiel.runden.length === 0 ? 0.4 : 1,
             }}
           >
@@ -220,7 +221,7 @@ export function RedJass() {
             style={{
               ...knopfStil,
               background: "transparent",
-              border: "1px solid rgba(255,255,255,0.18)",
+              border: "1px solid var(--red-border)",
             }}
           >
             ✦ Neues Spiel
@@ -247,7 +248,7 @@ const knopfStil: React.CSSProperties = {
   padding: "10px 16px",
   borderRadius: 9,
   border: "none",
-  color: "#fff",
+  color: "var(--red-text)",
   fontSize: 14,
   fontWeight: 600,
   cursor: "pointer",

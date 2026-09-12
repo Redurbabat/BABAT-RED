@@ -211,7 +211,7 @@ export function FinanzenWidget({ onNavigate }: { onNavigate: (t: TabId) => void 
             {quote !== null && <span style={{ opacity: 0.7 }}> · Sparquote {quote}%</span>}
           </div>
           {faellig > 0 && (
-            <div style={{ fontSize: 12, color: "#e8b339", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "var(--red-gold-ink)", marginTop: 4 }}>
               ⏰ {faellig} geplante Buchung{faellig === 1 ? "" : "en"} fällig
             </div>
           )}

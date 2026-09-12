@@ -7,8 +7,6 @@ import { applyLook } from './settings/redLook'
 import { installiereFehlerFang } from './apps/settings/fehlerlog/services/FehlerLogService'
 import { starteAdaptiveUi } from './settings/adaptiveUi'
 import { immersionStufe, setzeImmersionStufe } from './settings/immersion'
-import { sichereHeuteAutomatisch } from './settings/autoBackup'
-import { starteCloudAutoSync } from './apps/settings/cloud/services/autoSync'
 import { ueberwacheSwUpdate } from './settings/swUpdate'
 import { starteWebVitals } from './settings/webVitals'
 import App from './app/App.tsx'
@@ -36,9 +34,19 @@ void Promise.allSettled([
   // IndexedDB-Brücken ihren vollständigen Stand in den Legacy-Snapshot gespiegelt
   // haben. Die Migration ist additiv: meinOrganizer_v4 bleibt als Recovery erhalten.
   await import('./kernel/startup/startRedKernel').then((m) => m.startRedKernel())
-  sichereHeuteAutomatisch()
+  /* 💾 Die Tagessicherung lädt ihre Prüfschicht (Zod, 78 KB) jetzt ERST HIER
+   * nach. Statisch importiert lag sie im Boot-Chunk, obwohl sie erst nach dem
+   * Start gebraucht wird — die Sicherung selbst läuft unverändert. */
+  await import('./settings/autoBackup').then((m) => m.sichereHeuteAutomatisch())
 })
-starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
+/* ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10) — jetzt nachgeladen.
+ * Der statische Import zog über CloudService -> backupEnvelope -> validate die
+ * komplette Zod-Laufzeit (78 KB) in den Boot-Chunk, obwohl der Sync erst nach
+ * dem Start arbeitet. `starteCloudAutoSync` abonniert nur den Store und
+ * synchronisiert nichts sofort — eine Umdrehung später ist wirkungsgleich.
+ * Gemessene Wirkung: Shell JS roh 725,6 -> 628,6 KB, gzip 228,0 -> 199,7 KB.
+ * Der Sync selbst startet unverändert, nur eine Umdrehung später. */
+void import('./apps/settings/cloud/services/autoSync').then((m) => m.starteCloudAutoSync())
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

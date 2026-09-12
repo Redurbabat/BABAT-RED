@@ -260,7 +260,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 920, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🔌 RED Sidecars</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>RED bleibt Browser-App und betreibt <b>keinen Server</b>. Über die lokale <b>RED Bridge</b> kann RED Docker-Dienste installieren/starten — die Bridge führt nur feste Befehle aus (localhost, Secret). Alle URLs/Token bleiben lokal.</div>
@@ -276,7 +276,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
             {bridgeOk === null && <span style={{ fontSize: 12, opacity: 0.6 }}>prüfe…</span>}
             {bridgeOk === false && <span style={{ fontSize: 12, color: "#fca5a5" }}>🔴 Bridge nicht erreichbar</span>}
             {bridgeOk && diag && (
-              <span style={{ fontSize: 12, color: dockerOk ? "#8ef0b0" : "#fbbf24" }}>
+              <span style={{ fontSize: 12, color: dockerOk ? "var(--red-ink-gut)" : "var(--red-ink-warn)" }}>
                 {dockerOk ? `🟢 Docker bereit (${diag.version || ""})` : `🟡 ${diag.zustand}`}
               </span>
             )}
@@ -295,7 +295,7 @@ npm install
 # .env mit RED_BRIDGE_SECRET=<geheim> anlegen
 npm start`}</pre>
               Danach in RED AI → KI-Anbieter → Ollama die Bridge-URL (http://localhost:8787) + dasselbe Secret eintragen.
-              {!secretGesetzt && <div style={{ marginTop: 4, color: "#fbbf24" }}>⚠️ In RED ist noch kein Bridge-Secret gesetzt — die Docker-Steuerung braucht es zwingend.</div>}
+              {!secretGesetzt && <div style={{ marginTop: 4, color: "var(--red-ink-warn)" }}>⚠️ In RED ist noch kein Bridge-Secret gesetzt — die Docker-Steuerung braucht es zwingend.</div>}
             </div>
           )}
           {bridgeOk && diag && !dockerOk && diag.hinweis && (
@@ -303,7 +303,7 @@ npm start`}</pre>
           )}
         </div>
 
-        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, margin: "6px 0 8px", color: AKZENT }}>⚡ Capability-Engines — direkt in RED nutzbar</div>
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, margin: "6px 0 8px", color: "var(--red-text-secondary)" }}>⚡ Capability-Engines — direkt in RED nutzbar</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 10 }}>
           {engines.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} container={statusMap[s.id]} bridgeOk={!!bridgeOk} dockerOk={dockerOk} onChanged={laden} />)}
         </div>

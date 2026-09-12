@@ -34,7 +34,7 @@ export function RedBudget({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>💰 RED Budget</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -125,14 +125,14 @@ export function RedBudget({ showToast, onNavigate }: {
                     <div style={{ width: 10, height: `${Math.round((m.ein / maxBil) * 100)}px`, background: "#4ade80", borderRadius: "3px 3px 0 0" }} />
                     <div style={{ width: 10, height: `${Math.round((m.aus / maxBil) * 100)}px`, background: "#f87171", borderRadius: "3px 3px 0 0" }} />
                   </div>
-                  <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4, color: m.bilanz >= 0 ? "#4ade80" : "#f87171" }}>{m.bilanz >= 0 ? "+" : ""}{m.bilanz}</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4, color: m.bilanz >= 0 ? "#4ade80" : "var(--red-ink-schlecht)" }}>{m.bilanz >= 0 ? "+" : ""}{m.bilanz}</div>
                   <div style={{ fontSize: 10, opacity: 0.6 }}>{m.ym.slice(5)}</div>
                 </div>
               ))}
             </div>
             <div style={{ display: "flex", gap: 12, fontSize: 11, opacity: 0.6, marginTop: 8 }}>
               <span><span style={{ color: "#4ade80" }}>■</span> Einnahmen</span>
-              <span><span style={{ color: "#f87171" }}>■</span> Ausgaben</span>
+              <span><span style={{ color: "var(--red-ink-schlecht)" }}>■</span> Ausgaben</span>
             </div>
           </div>
         )}

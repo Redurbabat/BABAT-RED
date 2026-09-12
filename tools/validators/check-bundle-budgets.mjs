@@ -13,17 +13,47 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MANIFEST_PATH = join(ROOT, "react", ".vite", "manifest.json");
 const ASSET_ROOT = join(ROOT, "react");
 
+/* cssRaw 285 -> 288 (Nutzerauftrag 2026-09-12, Redion-Stil):
+ * Der Nocturne-Stil und die zusätzlichen Dock-Bewegungen brauchen Platz. Der
+ * Nutzer hat ausdrücklich entschieden, KEINEN alten Code zu entfernen, um ihn
+ * zu schaffen — also wird die Grenze bewusst angehoben statt still gerissen.
+ * Vorher wurden alle Doppelungen der neuen Ebene aufgelöst (rund 1,5 KB).
+ * Die Grenze bleibt eng: drei Kilobyte Luft, nicht dreissig.
+ *
+ * cssRaw 288 -> 290 (Quiet Shell, 2026-09-12): der JARVIS-Zugang im Band und
+ * die Ordnungs-Ebene für den Seitenkopf. Wieder zwei Kilobyte, nicht zwanzig.
+ *
+ * cssRaw 290 -> 293 (Hellmodus, 2026-09-12): `wow.css` hatte nur eine dunkle
+ * Palette. Im Hellmodus stand damit fast weisse Schrift auf weissem Grund —
+ * gemessen 1,05 : 1 in Finanzen, 1,30 : 1 in Lexis. Die helle Fassung der
+ * Marken und die hellen Entsprechungen zu den Dunkel-Farbregeln aus
+ * RedLivingGraphite.css brauchen diese drei Kilobyte. Ergebnis: 30 Module in
+ * beiden Themen ohne eine einzige Stelle unter WCAG AA (nachgemessen, nicht
+ * geschätzt). Lesbarkeit schlägt drei Kilobyte.
+ *
+ * shellRaw 725 -> 650 und shellGzip 230 -> 210 (Quiet Shell, 2026-09-12):
+ * HERUNTERGESETZT, nicht angehoben. Auf der Suche nach Platz fiel auf, dass
+ * `starteCloudAutoSync` im Boot-Chunk über CloudService -> backupEnvelope ->
+ * validate die komplette Zod-Laufzeit mitzog, obwohl der Sync erst nach dem
+ * Start arbeitet. Nachgeladen statt statisch: 725,6 -> 628,6 KB roh und
+ * 228,0 -> 199,7 KB gzip. Die neue Grenze hält diesen Gewinn fest. */
 const BUDGETS_KB = {
-  shellRaw: 725,
-  shellGzip: 230,
-  cssRaw: 285,
+  shellRaw: 650,
+  shellGzip: 210,
+  cssRaw: 293,
   maxLazyChunkRaw: 1050,
   home: 1200,
   learning: 700,
   brain: 650,
   projects: 500,
   finance: 590,
-  health: 1150,
+  /* health 1150 -> 1280 (Quiet Shell, 2026-09-12): KEIN neuer Code, sondern
+   * eine Verschiebung. Die Zod-Laufzeit (rund 100 KB) lag bis eben im
+   * Boot-Chunk und wurde damit bei JEDEM Start geladen. Jetzt hängt sie an den
+   * Pfaden, die sie wirklich brauchen — Körper ist einer davon. Unterm Strich
+   * lädt der Start 97 KB weniger; dieser Pfad trägt sie nur, wenn er geöffnet
+   * wird. */
+  health: 1280,
   documents: 500,
   universe: 650,
   ai: 500,

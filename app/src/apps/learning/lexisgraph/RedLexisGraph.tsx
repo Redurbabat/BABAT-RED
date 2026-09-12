@@ -127,7 +127,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🕸 Lern-Graph" untertitel="Wissensnetz mit Voraussetzungen & Lernpfaden — lokal, ohne KI."
           hilfe="Jeder Knoten ist ein Micro-Topic (Konzept, Grammatik, Lernziel …). Kanten sagen, was wofür Voraussetzung ist (hart = Pflicht, weich = hilfreich). Der Lernpfad ordnet alle Voraussetzungen in lernbarer Reihenfolge. Mastery ≥ 80 % gilt als gemeistert; Wort-Knoten leiten ihren Stand aus dem Lexis-Training ab.">
           {!nodes.some((n) => n.id.startsWith("lgn_seed_") && !n.id.startsWith("lgn_seed_de_")) && (

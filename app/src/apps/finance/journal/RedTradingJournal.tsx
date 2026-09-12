@@ -23,7 +23,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="📓 Trading-Journal"
           untertitel={`${stats.gesamt} Trades · Trefferquote ${stats.trefferquote} % · P&L ${chf(stats.pnlSumme)} · ${stats.offen} offen`}
           hilfe="Halte jeden Trade fest: Warum bist du eingestiegen, wo bist du raus, was hast du gelernt? Bewusst ohne Live-Kurse — das Journal trainiert Disziplin, nicht FOMO. Alles bleibt lokal.">
@@ -76,7 +76,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                       <span style={{ fontSize: 12, opacity: 0.65 }}> · {t.menge} × {chf(t.einstieg)}{t.ausstieg !== null ? ` → ${chf(t.ausstieg)}` : ""}</span>
                       <div style={{ fontSize: 11.5, opacity: 0.6 }}>
                         {t.datum}{t.datumAusstieg ? ` – ${t.datumAusstieg}` : " · offen"}
-                        {pnl !== null && <span style={{ color: pnl >= 0 ? "#34d399" : "#f87171", fontWeight: 700 }}> · {pnl >= 0 ? "+" : ""}{chf(pnl)}</span>}
+                        {pnl !== null && <span style={{ color: pnl >= 0 ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)", fontWeight: 700 }}> · {pnl >= 0 ? "+" : ""}{chf(pnl)}</span>}
                       </div>
                       {t.grund && <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 2 }}>💭 {t.grund}</div>}
                       {t.lektion && <div style={{ fontSize: 11.5, color: AKZENT, marginTop: 2 }}>🎓 {t.lektion}</div>}

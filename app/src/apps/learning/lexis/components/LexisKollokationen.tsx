@@ -82,7 +82,7 @@ export function LexisKollokationen({ sprache }: { sprache: string }) {
 
             {labor.synonyme.length > 0 && (
               <div style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: 12, color: "#34d399" }}>≈ Synonyme</div>
+                <div style={{ fontSize: 12, color: "var(--red-ink-gut)" }}>≈ Synonyme</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
                   {passendeWoerter(labor.synonyme).map((w) => (
                     <button key={w.id} onClick={() => setGewaehlt(w)} style={{ fontSize: 12.5, borderColor: "#34d399" }}>{w.wort}</button>
@@ -96,7 +96,7 @@ export function LexisKollokationen({ sprache }: { sprache: string }) {
 
             {labor.antonyme.length > 0 && (
               <div style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: 12, color: "#f87171" }}>≠ Gegenteile</div>
+                <div style={{ fontSize: 12, color: "var(--red-ink-schlecht)" }}>≠ Gegenteile</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
                   {passendeWoerter(labor.antonyme).map((w) => (
                     <button key={w.id} onClick={() => setGewaehlt(w)} style={{ fontSize: 12.5, borderColor: "#f87171" }}>{w.wort}</button>

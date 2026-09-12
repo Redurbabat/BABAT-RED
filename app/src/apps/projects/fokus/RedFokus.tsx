@@ -25,7 +25,7 @@ export function RedFokus({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
           <GlowRing value={stats.gesamt === 0 ? 100 : Math.max(0, 100 - stats.ueberfaellig * 20)} size={54} color={AKZENT} />
           <div>

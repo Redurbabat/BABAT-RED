@@ -61,7 +61,7 @@ export function SchnellWidget() {
             onKeyDown={(e) => e.key === "Enter" && terminAnlegen()}
             style={{ flex: 1 }} aria-label="Schneller Termin" />
         </div>
-        <div style={{ fontSize: 10.5, opacity: feedback ? 0.9 : 0.45, color: feedback ? "#34d399" : "inherit" }}>{feedback || "Enter = speichern. Notiz → Inbox · Aufgabe → Fokus · Ausgabe → Finanzen · Termin → Kalender."}</div>
+        <div style={{ fontSize: 10.5, opacity: feedback ? 0.9 : 0.45, color: feedback ? "var(--red-ink-gut)" : "inherit" }}>{feedback || "Enter = speichern. Notiz → Inbox · Aufgabe → Fokus · Ausgabe → Finanzen · Termin → Kalender."}</div>
       </div>
     </div>
   );

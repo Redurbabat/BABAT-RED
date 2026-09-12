@@ -48,7 +48,7 @@ export function RedPath({ onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#8fa5ae" />
-      <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
           <GlowRing value={Math.min(100, status.schritte * 25)} size={54} color="#8fa5ae" />
           <div>
@@ -88,7 +88,7 @@ export function RedPath({ onNavigate }: {
               <div style={{ fontSize: 13.5, flex: 1, minWidth: 0 }}>{motivation}</div>
               {dauerMin > 0 && (
                 <div
-                  style={{ fontSize: 12.5, fontWeight: 700, color: "#f2a7ab", whiteSpace: "nowrap" }}
+                  style={{ fontSize: 12.5, fontWeight: 700, color: "var(--red-ink-marke)", whiteSpace: "nowrap" }}
                   title="Grobe Zeitschätzung für die ganze Session"
                 >
                   ⏱ ca. {formatiereDauer(dauerMin)}

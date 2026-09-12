@@ -19,6 +19,11 @@
   --wow-ink: #f4f6fb;
   /* 500er #460: von #9aa3b2 angehoben — erreicht auf dunklem Grund WCAG AA (≈6:1) */
   --wow-muted: #aab4c4;
+  /* 🩹 Die Kartenfläche war fest verdrahtetes Dunkel: rgba(12,14,22,.6). Im
+   * Hellmodus sass dunkler Text darauf — gemessen 1,65 : 1 in Essenz,
+   * 1,44 : 1 in Arena, 1,04 : 1 in Jass. Jetzt eine Marke, zwei Fassungen. */
+  --wow-flaeche: rgba(12, 14, 22, 0.6);
+  --wow-flaeche-still: rgba(12, 14, 22, 0.55);
   --wow-radius: 22px;
   --wow-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.05) inset;
 }
@@ -76,7 +81,7 @@
   border-radius: var(--wow-radius);
   background:
     linear-gradient(160deg, var(--wow-glass-strong), var(--wow-glass) 60%),
-    rgba(12, 14, 22, 0.6);
+    var(--wow-flaeche);
   border: 1px solid var(--wow-stroke);
   box-shadow: var(--wow-shadow);
   backdrop-filter: blur(18px) saturate(140%);
@@ -185,7 +190,20 @@
 .wow-ring { position: relative; display: grid; place-items: center; }
 .wow-ring svg { position: absolute; inset: 0; }
 .wow-ring-center { text-align: center; z-index: 1; }
-.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: 0; }
+.wow-ring-center strong {
+  font-size: 26px; font-weight: 800; display: block; letter-spacing: 0;
+  color: var(--ring-farbe, inherit);
+}
+/* Im Hellmodus wandert die Ringfarbe eine Stufe tiefer, damit die Zahl lesbar
+ * bleibt. Der Ring selbst behält seine Farbe — er ist die Marke, nicht die Zahl. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .wow-ring-center strong {
+  color: color-mix(in srgb, var(--ring-farbe, currentColor) 52%, #000);
+}
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] .wow-ring-center strong {
+    color: color-mix(in srgb, var(--ring-farbe, currentColor) 52%, #000);
+  }
+}
 .wow-ring-center small { font-size: 11px; color: var(--wow-muted); }
 
 /* ---------- iOS-Toggle ---------- */
@@ -211,7 +229,7 @@
 }
 .wow-section-body {
   border-radius: 18px; overflow: hidden;
-  background: linear-gradient(160deg, var(--wow-glass-strong), var(--wow-glass) 60%), rgba(12, 14, 22, 0.55);
+  background: linear-gradient(160deg, var(--wow-glass-strong), var(--wow-glass) 60%), var(--wow-flaeche-still);
   border: 1px solid var(--wow-stroke);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

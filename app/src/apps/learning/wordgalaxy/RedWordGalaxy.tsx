@@ -125,7 +125,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
-      <div style={{ maxWidth: 960, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🌌 Word-Galaxy</h1>
@@ -228,7 +228,7 @@ function Chip({ aktiv, onClick, label, aria }: { aktiv: boolean; onClick: () => 
         whiteSpace: "nowrap",
         border: `1px solid ${aktiv ? "rgba(224,64,77,0.7)" : "rgba(143,165,174,0.3)"}`,
         background: aktiv ? "rgba(224,64,77,0.16)" : "rgba(255,255,255,0.03)",
-        color: aktiv ? "#f2a7ab" : "inherit",
+        color: aktiv ? "var(--red-ink-marke)" : "inherit",
       }}
     >
       {label}

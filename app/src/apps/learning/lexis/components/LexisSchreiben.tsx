@@ -91,19 +91,19 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
       ) : (
         <div className="wow-card" style={{ padding: 12, textAlign: "center" }} data-e2e="diktat-ergebnis">
           {ergebnis === "richtig" && (
-            <div style={{ color: "#34d399", fontWeight: 600 }}>
+            <div style={{ color: "var(--red-ink-gut)", fontWeight: 600 }}>
               ✅ Richtig!
               {/* 500er #81: Groß/Klein zählt nicht als Fehler — aber ehrlicher Hinweis */}
               {eingabe.trim() !== aktuelles.wort.trim() &&
                 eingabe.trim().toLowerCase() === aktuelles.wort.trim().toLowerCase() && (
-                <span style={{ display: "block", fontSize: 11.5, color: "#fbbf24", fontWeight: 400 }} data-e2e="gross-klein-hinweis">
+                <span style={{ display: "block", fontSize: 11.5, color: "var(--red-ink-warn)", fontWeight: 400 }} data-e2e="gross-klein-hinweis">
                   ✏️ Schreibweise: „{aktuelles.wort}“ (Groß/Klein)
                 </span>
               )}
             </div>
           )}
-          {ergebnis === "fast" && <div style={{ color: "#fbbf24", fontWeight: 600 }}>🟡 Fast — richtig ist: {aktuelles.wort}</div>}
-          {ergebnis === "falsch" && <div style={{ color: "#f87171", fontWeight: 600 }}>❌ Richtig wäre: {aktuelles.wort}</div>}
+          {ergebnis === "fast" && <div style={{ color: "var(--red-ink-warn)", fontWeight: 600 }}>🟡 Fast — richtig ist: {aktuelles.wort}</div>}
+          {ergebnis === "falsch" && <div style={{ color: "var(--red-ink-schlecht)", fontWeight: 600 }}>❌ Richtig wäre: {aktuelles.wort}</div>}
           <button onClick={weiter} data-e2e="diktat-weiter" style={{ marginTop: 8, fontWeight: 600 }}>Weiter →</button>
         </div>
       )}
@@ -166,8 +166,8 @@ export function SatzTraining({ onFertig }: { onFertig: () => void }) {
       <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
         {f.optionen.map((o) => {
           const stil = gewaehlt === null ? {}
-            : o === f.wort.wort ? { borderColor: "#34d399", color: "#34d399" }
-              : o === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+            : o === f.wort.wort ? { borderColor: "#34d399", color: "var(--red-ink-gut)" }
+              : o === gewaehlt ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : { opacity: 0.5 };
           return (
             <button key={o} disabled={gewaehlt !== null} data-e2e="satz-option" style={{ padding: "10px 6px", fontWeight: 600, ...stil }}
               onClick={() => { setGewaehlt(o); if (o === f.wort.wort) setRichtig((r) => r + 1); }}>

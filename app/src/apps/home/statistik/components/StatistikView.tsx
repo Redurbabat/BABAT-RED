@@ -17,7 +17,7 @@ export function StatistikView() {
       <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">Insights · Analytics</p>
+          <p className="wow-hero-eyebrow">Einblicke · Auswertung</p>
           <h1>📊 Statistik</h1>
           <p>Life Score, Monatsverlauf und Notenverteilung auf einen Blick.</p>
         </div>

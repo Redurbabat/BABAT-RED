@@ -635,7 +635,7 @@ function ResetAllesBtn({ onReset }: { onReset: () => void }) {
   return (
     <span className="wow-row-right">
       <button className="wow-chip" data-e2e="reset-alles"
-        style={scharf ? { borderColor: "#f87171", color: "#f87171" } : undefined}
+        style={scharf ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : undefined}
         onClick={() => { if (scharf) { onReset(); setScharf(false); } else { setScharf(true); setTimeout(() => setScharf(false), 4000); } }}>
         {scharf ? "Wirklich? Nochmal tippen" : "♻️ Zurücksetzen"}
       </button>

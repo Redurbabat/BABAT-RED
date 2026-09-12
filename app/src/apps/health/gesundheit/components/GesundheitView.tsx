@@ -172,7 +172,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           </button>
         </div>
         {streak > 0 && (
-          <div style={{ marginTop: 8, fontSize: 12, color: "#22c55e", fontWeight: 600 }}>
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--red-ink-gut)", fontWeight: 600 }}>
             🔥 {streak} Tag{streak === 1 ? "" : "e"} Streak
           </div>
         )}
@@ -350,7 +350,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
                   Vorrat: {m.vorrat} Stück
                   {bis && (
-                    <span style={{ color: knapp ? "#f87171" : "#34d399", fontWeight: 600 }} data-e2e="medi-reicht">
+                    <span style={{ color: knapp ? "var(--red-ink-schlecht)" : "var(--red-ink-gut)", fontWeight: 600 }} data-e2e="medi-reicht">
                       {" "}· reicht bis {fmtDate(bis)}{knapp ? " ⚠️" : ""}
                     </span>
                   )}

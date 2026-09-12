@@ -8,23 +8,26 @@ import {
 import { featureForTab } from "../../kernel/registry/featureRegistry";
 import { moduleVisibleInNavigation } from "../../apps/settings/module/services/ModulFlagService";
 import { RedModuleIcon } from "../../components/red-os/RedModuleIcon";
+import type { QuietArea } from "./quietAreas";
 import "./red-mobile-domain-navigation.css";
 
 interface RedMobileDomainNavigationProps {
   domain: DomainDefinition;
+  /* 🤫 Quiet Shell: mobil dieselbe zweite Ebene wie auf Desktop. */
+  weg?: QuietArea;
   activeTab: TabId;
   activeSectionId?: string;
   onNavigate: (tab: TabId) => void;
 }
 
-export function RedMobileDomainNavigation({ domain, activeTab, activeSectionId, onNavigate }: RedMobileDomainNavigationProps) {
+export function RedMobileDomainNavigation({ domain, weg, activeTab, activeSectionId, onNavigate }: RedMobileDomainNavigationProps) {
   const metadata = alleTabsMitMeta();
   const favorites = leseFavoriten().filter((tab) => (
     featureForTab(tab)?.domainId === domain.id && moduleVisibleInNavigation(tab)
   ));
 
   return (
-    <nav className="red-mobile-domain-navigation" aria-label={`${domain.label} Bereiche`}>
+    <nav className="red-mobile-domain-navigation" aria-label={`${weg?.label ?? domain.label} Bereiche`}>
       {favorites.length > 0 && (
         <div className="red-mobile-domain-favorites" aria-label={`${domain.label} Favoriten`}>
           <span><Star size={12} fill="currentColor" /> Favoriten</span>
@@ -42,7 +45,17 @@ export function RedMobileDomainNavigation({ domain, activeTab, activeSectionId, 
         </div>
       )}
       <div className="red-mobile-domain-sections">
-        {domain.sections.map((section) => (
+        {weg ? weg.entries.map((entry) => (
+          <button
+            type="button"
+            key={entry.tab}
+            className={activeTab === entry.tab ? "active" : ""}
+            aria-current={activeTab === entry.tab ? "page" : undefined}
+            onClick={() => onNavigate(entry.tab)}
+          >
+            {entry.label}
+          </button>
+        )) : domain.sections.map((section) => (
           <button
             type="button"
             key={section.id}

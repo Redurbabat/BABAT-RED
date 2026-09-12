@@ -57,7 +57,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 880, margin: "0 auto", padding: "4px 2px 28px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 28px" }}>
         <header style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎛 RED Werkzeuge</h1>
           <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>
@@ -173,7 +173,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
           <div style={{ display: "grid", gap: 8 }}>
             {WERKZEUGE.map((w) => (
               <div key={w.name} style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
-                <code style={{ fontSize: 12.5, color: AKZENT, whiteSpace: "nowrap" }}>{w.name}</code>
+                <code style={{ fontSize: 12.5, color: "var(--red-ink-rose)", whiteSpace: "nowrap" }}>{w.name}</code>
                 <span style={{ fontSize: 12.5, opacity: 0.8 }}>
                   {w.beschreibung.split(".")[0]}. {w.schreibt ? "🔒 braucht Bestätigung" : "👁 nur lesend"}
                 </span>
@@ -203,7 +203,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
 }
 
 const karte: React.CSSProperties = {
-  background: "rgba(20,20,22,0.55)", border: "1px solid rgba(224,64,77,0.18)",
+  background: "var(--wow-flaeche)", border: "1px solid rgba(224,64,77,0.18)",
   borderRadius: 14, padding: "16px 18px", marginBottom: 14, backdropFilter: "blur(6px)",
 };
 const unterKarte: React.CSSProperties = {
@@ -216,5 +216,5 @@ const knopf: React.CSSProperties = {
   background: "rgba(224,64,77,0.16)", color: "inherit", cursor: "pointer", fontSize: 13.5, fontWeight: 600,
 };
 const linkKnopf: React.CSSProperties = {
-  background: "none", border: "none", color: AKZENT, cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit",
+  background: "none", border: "none", color: "var(--red-ink-rose)", cursor: "pointer", padding: 0, textDecoration: "underline", fontSize: "inherit",
 };

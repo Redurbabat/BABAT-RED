@@ -36,7 +36,7 @@ function VerbDrill({ konjFuer }: { konjFuer: Konjugation[] }) {
       <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 8 }}>🎯 KONJUGATIONS-DRILL</div>
       <div style={{ textAlign: "center", padding: "6px 0" }}>
         <div style={{ fontSize: 13, opacity: 0.7 }}><b>{k.lemma}</b> · <span style={{ textTransform: "capitalize" }}>{k.tempus}</span> · {k.person}</div>
-        <div style={{ fontSize: 26, fontWeight: 800, margin: "8px 0", color: offen ? "#22c55e" : "inherit", letterSpacing: offen ? 0 : 2 }}>
+        <div style={{ fontSize: 26, fontWeight: 800, margin: "8px 0", color: offen ? "var(--red-ink-gut)" : "inherit", letterSpacing: offen ? 0 : 2 }}>
           {offen ? k.form : baueLueckentext(k.form).maske}
         </div>
         <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
@@ -105,7 +105,7 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, 
               style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 600, fontSize: 14, textAlign: "left", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <span>{auf ? "▾" : "▸"} {t.titel}</span>
               <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                {prozent > 0 && <span style={{ fontSize: 10, opacity: 0.6, color: prozent === 100 ? "#22c55e" : undefined }}>{prozent}%</span>}
+                {prozent > 0 && <span style={{ fontSize: 10, opacity: 0.6, color: prozent === 100 ? "var(--red-ink-gut)" : undefined }}>{prozent}%</span>}
                 <span style={{ opacity: 0.5, fontSize: 12 }}>{woerter.length}</span>
               </span>
             </button>

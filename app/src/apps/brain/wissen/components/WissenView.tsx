@@ -308,7 +308,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                     const done = (n.inhalt.match(/^\s*[-*] \[x\]/gim) ?? []).length;
                     const offen = (n.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
                     const total = done + offen;
-                    return total > 0 ? <span style={{ marginLeft: 6, color: done === total ? "#34d399" : "inherit" }} data-e2e="checkbox-stand">☑ {done}/{total}</span> : null;
+                    return total > 0 ? <span style={{ marginLeft: 6, color: done === total ? "var(--red-ink-gut)" : "inherit" }} data-e2e="checkbox-stand">☑ {done}/{total}</span> : null;
                   })()}
                 </div>
               </div>
@@ -543,7 +543,7 @@ function NotizEditor({ onNavigate,
 
       {/* 500er #222: Duplikat-Warnung bei gleichem Titel */}
       {bearbeiten && alle.some((n) => n.id !== notiz.id && !n.vorlage && n.titel.trim().toLowerCase() === notiz.titel.trim().toLowerCase()) && (
-        <div style={{ fontSize: 12, color: "#fbbf24", marginBottom: 6 }} data-e2e="titel-duplikat">
+        <div style={{ fontSize: 12, color: "var(--red-ink-warn)", marginBottom: 6 }} data-e2e="titel-duplikat">
           ⚠️ Es gibt schon eine Notiz mit diesem Titel — Wikilinks treffen dann die falsche.
         </div>
       )}

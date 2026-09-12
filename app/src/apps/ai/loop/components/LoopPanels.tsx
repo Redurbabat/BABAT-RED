@@ -27,7 +27,7 @@ export function LoopTracePanel({ trace }: { trace: LoopTraceEintrag[] }) {
           {t.agent && <span className="wow-chip" style={{ fontSize: 10.5, padding: "1px 6px", flexShrink: 0 }}>{t.agent}</span>}
           {t.model && <span style={{ opacity: 0.6, fontSize: 11, flexShrink: 0 }}>{t.model}</span>}
           <span style={{ opacity: 0.85, overflowWrap: "anywhere" }}>{t.text}</span>
-          {t.ok === false && <span style={{ color: "#f87171", flexShrink: 0 }}>✗</span>}
+          {t.ok === false && <span style={{ color: "var(--red-ink-schlecht)", flexShrink: 0 }}>✗</span>}
         </div>
       ))}
     </div>

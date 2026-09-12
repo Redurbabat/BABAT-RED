@@ -124,7 +124,7 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ color: "var(--muted-c)" }}>{current + 1} / {fragen.length}</div>
         {sekProFrage ? (
-          <div style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: restSek <= 5 ? "#b5675f" : "var(--muted-c)" }}>
+          <div style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: restSek <= 5 ? "var(--red-ink-schlecht)" : "var(--muted-c)" }}>
             ⏱️ {restSek} s
           </div>
         ) : null}

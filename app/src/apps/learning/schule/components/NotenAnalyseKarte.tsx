@@ -81,7 +81,7 @@ export function NotenAnalyseKarte() {
           <div style={{ fontSize: 11, color: "var(--muted-c)" }}>Fächer ≥ 4</div>
         </div>
         <div style={{ padding: "8px 14px", borderRadius: 8, background: "var(--panel-2)", borderLeft: `3px solid ${risiko.length ? "#b5675f" : "#8fa5ae"}` }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: risiko.length ? "#b5675f" : "#8fa5ae" }}>{risiko.length}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: risiko.length ? "var(--red-ink-schlecht)" : "#8fa5ae" }}>{risiko.length}</div>
           <div style={{ fontSize: 11, color: "var(--muted-c)" }}>Risiko-Fächer</div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function NotenAnalyseKarte() {
           <span>bekommt:</span>
         </div>
         <div style={{ marginTop: 8, fontSize: 14 }}>
-          Neuer Schnitt: <strong style={{ color: wwNeu >= 4 ? "#3fb950" : "#b5675f" }}>{wwNeu.toFixed(2)}</strong>
+          Neuer Schnitt: <strong style={{ color: wwNeu >= 4 ? "#3fb950" : "var(--red-ink-schlecht)" }}>{wwNeu.toFixed(2)}</strong>
           <span style={{ color: "var(--muted-c)", marginLeft: 8, fontSize: 12.5 }}>
             (aktuell {wwAlt.toFixed(2)}, {wwNeu >= wwAlt ? "+" : ""}{(wwNeu - wwAlt).toFixed(2)})
           </span>

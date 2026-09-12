@@ -204,7 +204,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     const g = leseGeraet();
     const txt = [
       "RED System-Report", new Date().toLocaleString("de-CH"),
-      `Health-Score: ${bericht?.score ?? "–"}/100 (${bericht?.kurz ?? "kein Check"})`,
+      `Systemwert: ${bericht?.score ?? "–"}/100 (${bericht?.kurz ?? "kein Check"})`,
       `FPS: ${fps} · Gerät: ${g.browser}/${g.os}${g.kerne ? " · " + g.kerne + " Kerne" : ""}`,
       `DB: ${(((r.speicher as SpeicherInfo).dbBytes) / 1048576).toFixed(2)} MB · Fehler(24h/gesamt): ${(bericht?.zeilen.find((z) => z.text.includes("Fehler")) ? "s. Check" : "0")}/${leseFehlerLog().length}`,
       `Module rot: ${ampeln.filter((m) => m.ampel === "rot").map((m) => m.label).join(", ") || "keine"}`,
@@ -222,7 +222,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#8fa5ae" />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 28px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 28px" }}>
 
         {/* Kopf + Ein-Klick-Check */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
@@ -259,7 +259,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
           {hilfeOffen && (
             <div style={{ marginTop: 8, fontSize: 12, opacity: 0.82, display: "flex", flexDirection: "column", gap: 4 }}>
               <div>🟢 alles ok · 🟡 kleine Warnung (kein Grund zur Sorge) · 🔴 sollte behoben werden.</div>
-              <div><b>Health-Score</b> fasst alle Checks zu einer Zahl 0–100 zusammen — je höher, desto gesünder.</div>
+              <div><b>Systemwert</b> fasst alle Prüfungen zu einer Zahl 0–100 zusammen — je höher, desto gesünder.</div>
               <div><b>FPS</b> = Bilder pro Sekunde: 50+ ist flüssig, unter 30 ruckelt es → Animation/3D reduzieren.</div>
               <div><b>Modul-Ampel</b> zeigt je Bereich, ob Daten da sind. <b>„System prüfen"</b> macht den Rundum-Check.</div>
             </div>
@@ -281,7 +281,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <div style={{ minWidth: 0, flex: 1 }}>
                 <b style={{ fontSize: 14 }}>{bericht.rot ? "🔴" : bericht.gelb ? "🟡" : "🟢"} {bericht.kurz}</b>
                 {trend !== null && (
-                  <div style={{ fontSize: 12, marginTop: 2, color: trend > 0 ? "#34d399" : trend < 0 ? "#f87171" : undefined, opacity: trend === 0 ? 0.6 : 1 }}>
+                  <div style={{ fontSize: 12, marginTop: 2, color: trend > 0 ? "var(--red-ink-gut)" : trend < 0 ? "var(--red-ink-schlecht)" : undefined, opacity: trend === 0 ? 0.6 : 1 }}>
                     {trend > 0 ? `↑ +${trend}` : trend < 0 ? `↓ ${trend}` : "→ 0"} Punkte seit letztem Check
                   </div>
                 )}
@@ -327,7 +327,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <Zeile label="Verbindung" wert={netz.online ? `🟢 online${netz.typ ? " · " + netz.typ : ""}` : "🔴 offline"} />
               {netz.downlink !== undefined && <Zeile label="Downlink" wert={`${netz.downlink} Mbit/s`} />}
               {akku && <Zeile label={akku.laedt ? "🔌 Akku (lädt)" : "🔋 Akku"} wert={`${Math.round(akku.level * 100)} %`} />}
-              {akku && akku.level < 0.2 && !akku.laedt && <div style={{ color: "#fbbf24", fontSize: 11.5 }}>⚠️ Unter 20 % — 3D/Animation reduzieren</div>}
+              {akku && akku.level < 0.2 && !akku.laedt && <div style={{ color: "var(--red-ink-warn)", fontSize: 11.5 }}>⚠️ Unter 20 % — 3D/Animation reduzieren</div>}
             </div>
           </Kachel>
 
@@ -371,11 +371,11 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                 <WachstumGraph proben={wachstum} />
                 <div style={{ fontSize: 12.5, marginTop: 8, display: "flex", justifyContent: "space-between" }}>
                   <span style={{ opacity: 0.7 }}>{wachstum.length} Tage · aktuell {wachstum[wachstum.length - 1].dbKB} KB</span>
-                  <b style={{ color: gewachsen > 500 ? "#fbbf24" : gewachsen < 0 ? "#34d399" : undefined }}>
+                  <b style={{ color: gewachsen > 500 ? "var(--red-ink-warn)" : gewachsen < 0 ? "var(--red-ink-gut)" : undefined }}>
                     {gewachsen >= 0 ? "+" : ""}{gewachsen} KB
                   </b>
                 </div>
-                {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
+                {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "var(--red-ink-warn)", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
               </>
             )}
           </div>

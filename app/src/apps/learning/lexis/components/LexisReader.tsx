@@ -175,7 +175,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
         <p style={{ opacity: 0.7, padding: 20, textAlign: "center" }}>Text konnte nicht geladen werden (Browser-Speicher geleert?).</p>
       ) : (
         <div className="wow-card" data-e2e="lese-flaeche" style={{
-          padding: 20, lineHeight: 1.8, maxWidth: 720, margin: "0 auto",
+          padding: 20, lineHeight: 1.8, maxWidth: "var(--red-b-standard)", margin: "0 auto",
           fontSize: look.gr,
           fontFamily: look.serif ? "Georgia, 'Times New Roman', serif" : undefined,
           letterSpacing: look.abstand ? "0.08em" : undefined,

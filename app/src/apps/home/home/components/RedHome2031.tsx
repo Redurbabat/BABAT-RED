@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CalendarClock,
   ChevronRight,
+  GraduationCap,
   Droplets,
   Moon,
   Move,
@@ -23,6 +24,8 @@ import {
 import { todayLocalDate } from "../../../../shared/platform/dates";
 import { formatCHF } from "../../../../utils/format";
 import { redInsight } from "../services/RedInsightService";
+import { useDB } from "../../../../hooks/useDB";
+import { openJarvis } from "../../../../app/shell/shellSlots";
 import "./RedHome2031.css";
 
 interface RedHome2031Props {
@@ -30,14 +33,15 @@ interface RedHome2031Props {
   onSpace?: (space: SpaceId) => void;
 }
 
-type HomeBlock = "today" | "focus" | "status" | "money";
+type HomeBlock = "today" | "focus" | "lernen" | "status" | "money";
 
 const ORDER_KEY = "redOs.home2031.order";
 const HIDDEN_KEY = "redOs.home2031.hidden";
-const defaults: HomeBlock[] = ["today", "focus", "status", "money"];
+const defaults: HomeBlock[] = ["today", "focus", "lernen", "status", "money"];
 const blockLabels: Record<HomeBlock, string> = {
   today: "Heute",
   focus: "Fokus",
+  lernen: "Lernen",
   status: "Körper",
   money: "Finanzen",
 };
@@ -45,6 +49,7 @@ const blockLabels: Record<HomeBlock, string> = {
 const blockColumn: Record<HomeBlock, "primary" | "secondary"> = {
   today: "primary",
   focus: "primary",
+  lernen: "primary",
   status: "secondary",
   money: "secondary",
 };
@@ -78,6 +83,14 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const now = new Date();
   const today = todayLocalDate(now);
   const profile = useKernelProfile();
+  /* 🎓 Fällige Lernkarten: roher Lesezugriff auf den Legacy-Store. KEIN
+   * Lern-Service — der zöge FSRS und seinen Datenblock in den Startpfad
+   * (Chunk-Disziplin, CLAUDE.md §7). Eine Zählung reicht hier. */
+  const [db] = useDB();
+  const faelligeKarten = useMemo(
+    () => db.flashcards.filter((karte: { srsFaellig?: string }) => !karte.srsFaellig || karte.srsFaellig <= today).length,
+    [db.flashcards, today],
+  );
   const liveEvents = useTodayEvents(today);
   const openTasks = useOpenTasks(20);
   const health = useHealthSnapshot(today);
@@ -212,6 +225,27 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
         )}
       </section>
     ),
+    lernen: (
+      <section className="red-home-section" aria-labelledby="red-home-lernen">
+        <header>
+          <h2 id="red-home-lernen">Lernen</h2>
+          <button type="button" onClick={() => onNavigate("learning")}>Lernen öffnen <ChevronRight size={15} /></button>
+        </header>
+        {faelligeKarten > 0 ? (
+          <div className="red-home-empty" data-gefuellt="1">
+            <GraduationCap size={18} aria-hidden="true" />
+            <p>{faelligeKarten === 1 ? "1 Lernkarte ist heute fällig." : `${faelligeKarten} Lernkarten sind heute fällig.`}</p>
+            <button type="button" onClick={() => onNavigate("flashcards")}>Jetzt üben <ArrowRight size={15} /></button>
+          </div>
+        ) : (
+          <div className="red-home-empty">
+            <GraduationCap size={18} aria-hidden="true" />
+            <p>Heute ist keine Karte fällig.</p>
+            <button type="button" onClick={() => onNavigate("learning")}>Lernplan ansehen <ChevronRight size={15} /></button>
+          </div>
+        )}
+      </section>
+    ),
     status: (
       <section className="red-home-section" aria-labelledby="red-home-status">
         <header>
@@ -300,6 +334,14 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
           </button>
         )}
       </section>
+
+      {/* ◉ Die JARVIS-Zeile aus dem Master-Auftrag §8: eine Zeile, kein Block.
+        * Sie kennt das Panel nicht — sie sendet nur ein Signal an die Shell. */}
+      <button type="button" className="red-home-jarvis" onClick={() => openJarvis()}>
+        <Sparkles size={16} aria-hidden="true" />
+        <span>Was möchtest du machen?</span>
+        <kbd>Strg J</kbd>
+      </button>
 
       <nav className="red-home-favorites" aria-label="Schnellzugriff">
         <button type="button" onClick={() => onNavigate("kalender")}><CalendarClock size={17} aria-hidden="true" /> Zeit</button>

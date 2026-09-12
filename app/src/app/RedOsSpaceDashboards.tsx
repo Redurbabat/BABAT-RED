@@ -343,7 +343,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
           { label: "Recovery", tab: "tagebuch", icon: Moon },
         ]}
         stats={[
-          { label: "Today's Score", value: `${todayScore}`, detail: `Recovery: ${recoveryMode}`, accent: "#a87b72", icon: HeartPulse, tab: "gesundheit" },
+          { label: "Tageswert", value: `${todayScore}`, detail: `Recovery: ${recoveryMode}`, accent: "#a87b72", icon: HeartPulse, tab: "gesundheit" },
           { label: "Hydration", value: `${waterScore}%`, detail: `${waterToday} ml heute`, accent: "#8fa5ae", icon: Droplets, tab: "gesundheit" },
           { label: "Sleep", value: `${sleepScore}%`, detail: "aktuelles Schlafsignal", accent: "#e0404d", icon: Moon, tab: "gesundheit" },
           { label: "Habits", value: `${habitScore}%`, detail: `${offeneHabits.length} heute offen`, accent: "#34d399", icon: Target, tab: "gewohnheiten" },

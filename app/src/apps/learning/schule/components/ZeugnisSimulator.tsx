@@ -36,7 +36,7 @@ export function ZeugnisSimulator() {
         <h3 style={{ margin: 0 }}>🎓 Zeugnis-Simulator</h3>
         <span style={{ fontSize: 13, color: "var(--muted-c)" }}>
           Prognose-Schnitt <strong style={{ color: gradeColor(gesamt) }}>{gesamt.toFixed(2)}</strong>
-          {ungenuegend > 0 && <span style={{ color: "#b5675f", fontWeight: 700 }}> · {ungenuegend} ungenügend</span>}
+          {ungenuegend > 0 && <span style={{ color: "var(--red-ink-schlecht)", fontWeight: 700 }}> · {ungenuegend} ungenügend</span>}
         </span>
       </div>
       <p style={{ fontSize: 12, color: "var(--muted-c)", margin: "4px 0 10px" }}>
@@ -66,7 +66,7 @@ export function ZeugnisSimulator() {
                 <td style={z}>
                   {r.erreicht === null ? <span style={{ opacity: 0.4 }}>—</span>
                     : r.erreicht ? <span style={{ color: "#3fb950", fontWeight: 700 }}>✓ erreicht</span>
-                      : <span style={{ color: "#b5675f", fontWeight: 700 }}>−{(r.wunsch! - r.zeugnis).toFixed(1)}</span>}
+                      : <span style={{ color: "var(--red-ink-schlecht)", fontWeight: 700 }}>−{(r.wunsch! - r.zeugnis).toFixed(1)}</span>}
                 </td>
               </tr>
             ))}

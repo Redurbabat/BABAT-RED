@@ -40,7 +40,7 @@ export function RedDatenbank({ showToast, onNavigate }: {
   );
 
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "4px 2px 28px" }}>
+    <div style={{ maxWidth: "var(--red-b-weit)", margin: "0 auto", padding: "4px 2px 28px" }}>
       <ModulKopf titel="🗃 RED Datenbank"
         untertitel="Deine Alltag-Daten als Notion-artige Datenbanken — Tabelle, Board, Galerie, Kalender."
         hilfe="Wähle eine Sammlung, dann eine Ansicht. Filtere, sortiere, gruppiere und exportiere. Klick auf einen Eintrag öffnet den Schnell-Editor; die volle Bearbeitung (z. B. Angebote, Packlisten) liegt im jeweiligen Modul. Es wird nichts kopiert — du bearbeitest dieselben Daten wie in den Modulen." />

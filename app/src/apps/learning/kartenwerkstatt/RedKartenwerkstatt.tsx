@@ -23,7 +23,7 @@ export function RedKartenwerkstatt({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🛠 RED Kartenwerkstatt</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Karten schnell erzeugen — und im Prüfungs-Trainer testen.</div>
@@ -77,7 +77,7 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         {(Object.keys(FORMAT_LABEL) as BulkFormat[]).map((k) => (
           <button key={k} className="wow-chip" onClick={() => setFormat(k)} aria-pressed={format === k}
             aria-label={`Format ${FORMAT_LABEL[k]}`}
-            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "#f2a7ab", fontWeight: 700 } : undefined) }}>
+            style={{ fontSize: 11.5, padding: "3px 9px", ...(format === k ? { borderColor: "#e0404d", color: "var(--red-ink-marke)", fontWeight: 700 } : undefined) }}>
             {FORMAT_LABEL[k]}
           </button>
         ))}
@@ -95,7 +95,7 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         {onNavigate && <button className="wow-chip" onClick={() => onNavigate("flashcards")}>Zu den Karten →</button>}
       </div>
       {warnungen.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 12, color: "#b5675f" }} role="status">
+        <div style={{ marginTop: 10, fontSize: 12, color: "var(--red-ink-schlecht)" }} role="status">
           ⚠ {warnungen.join(" · ")}
         </div>
       )}

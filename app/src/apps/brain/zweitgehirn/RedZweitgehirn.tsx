@@ -165,7 +165,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Zweitgehirn</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -285,7 +285,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                         style={{ padding: "8px 10px", opacity: q.verwendet ? 1 : 0.55, cursor: "pointer", textAlign: "left", border: "1px solid rgba(255,255,255,0.08)", width: "100%" }}
                         title="Dazu fragen">
                         <div style={{ fontSize: 13, fontWeight: 600 }}>
-                          <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "#22c55e" }}>✓ zitiert</span>}
+                          <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "var(--red-ink-gut)" }}>✓ zitiert</span>}
                         </div>
                         <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{q.beleg}</div>
                       </button>

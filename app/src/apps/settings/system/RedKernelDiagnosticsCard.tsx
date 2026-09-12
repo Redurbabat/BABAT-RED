@@ -74,7 +74,7 @@ function Metric({ label, value, warning = false }: { label: string; value: strin
   return (
     <div style={{ minWidth: 0, padding: 10, border: "1px solid var(--red-border-soft)", borderRadius: 10, background: "var(--red-bg-2)" }}>
       <small style={{ display: "block", color: "var(--red-text-secondary)" }}>{label}</small>
-      <strong style={{ display: "block", marginTop: 3, color: warning ? "var(--red-warning)" : "var(--red-text)", overflowWrap: "anywhere" }}>{value}</strong>
+      <strong style={{ display: "block", marginTop: 3, color: warning ? "var(--red-ink-warn)" : "var(--red-text)", overflowWrap: "anywhere" }}>{value}</strong>
     </div>
   );
 }

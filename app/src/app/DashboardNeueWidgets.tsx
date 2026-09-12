@@ -134,7 +134,7 @@ export function LoopWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   return (
     <TiltCard intensity={6} glow={false}>
       <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>🔄 Loop OS</h3>
-      {l.notAus && <p style={{ color: "#f87171", fontWeight: 600, margin: "0 0 8px" }}>⛔ Not-Aus aktiv — alle Loops angehalten.</p>}
+      {l.notAus && <p style={{ color: "var(--red-ink-schlecht)", fontWeight: 600, margin: "0 0 8px" }}>⛔ Not-Aus aktiv — alle Loops angehalten.</p>}
       {gates > 0 ? (
         <button className="wow-row tappable" onClick={() => onNavigate("loop")} style={{ borderRadius: 12 }}>
           <span className="wow-row-ico">✋</span>

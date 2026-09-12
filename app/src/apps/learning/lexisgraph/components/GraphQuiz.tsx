@@ -53,8 +53,8 @@ export function GraphQuiz({ nodes, onSchliessen }: { nodes: LexisGraphNode[]; on
       <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
         {f.optionen.map((o) => {
           const stil = gewaehlt === null ? {}
-            : o === f.richtig.title ? { borderColor: "#34d399", color: "#34d399" }
-              : o === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+            : o === f.richtig.title ? { borderColor: "#34d399", color: "var(--red-ink-gut)" }
+              : o === gewaehlt ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : { opacity: 0.5 };
           return (
             <button key={o} disabled={gewaehlt !== null} data-e2e="graphquiz-option" style={{ padding: "10px 8px", fontWeight: 600, ...stil }}
               onClick={() => { setGewaehlt(o); if (o === f.richtig.title) setRichtig((r) => r + 1); }}>

@@ -29,7 +29,7 @@ export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
       {/* Leerzustand MIT Aktion (Nachtschicht Block 4): 0/14 bekommt einen klaren Start */}
       {gelernt === 0 && (
         <button onClick={() => onGo("theorie")} data-e2e="elektro-start"
-          style={{ marginBottom: 14, fontWeight: 600, borderColor: "#f59e0b", color: "#f59e0b" }}>
+          style={{ marginBottom: 14, fontWeight: 600, borderColor: "#f59e0b", color: "var(--red-ink-warn)" }}>
           🚀 Erstes Thema starten — jedes Thema hat jetzt ein 10-Fragen-Quiz
         </button>
       )}

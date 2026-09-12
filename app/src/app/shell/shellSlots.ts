@@ -44,3 +44,19 @@ export function openQuickCapture(action?: QuickCaptureActionId): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent<QuickCaptureActionId | undefined>(QUICK_CAPTURE_EVENT, { detail: action }));
 }
+
+/* ============================================================
+ * ◉ JARVIS von überall öffnen
+ *
+ * Gleiches Muster wie die Schnellerfassung: wer JARVIS braucht,
+ * sendet ein Signal — die Shell hält den Zustand. So kann auch die
+ * Startseite eine Eingabezeile anbieten, ohne das Panel zu kennen.
+ * ============================================================ */
+
+export const JARVIS_EVENT = "red-jarvis-open";
+
+/** Öffnet JARVIS, optional mit vorbelegtem Text. */
+export function openJarvis(text?: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<string | undefined>(JARVIS_EVENT, { detail: text }));
+}

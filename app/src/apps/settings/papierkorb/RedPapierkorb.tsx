@@ -15,7 +15,7 @@ export function RedPapierkorb({ showToast }: { showToast: (m: string) => void })
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 860, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🗑 Papierkorb"
           untertitel={`${eintraege.length} gelöschte Einträge — 30 Tage aufbewahrt, nur auf diesem Gerät.`}
           hilfe="Gelöschte Einträge aus Inventar, Challenges, Reisen, Business, Prompts, Content-Plan und Trading-Journal landen hier und können 30 Tage lang wiederhergestellt werden. Notizen haben ihr eigenes Archiv im Wissens-Bereich.">

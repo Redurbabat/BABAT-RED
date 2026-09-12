@@ -56,7 +56,7 @@ export function RedCreatorStudio({ showToast }: { showToast: (m: string) => void
       <AuroraBackground accent={a1} />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f2a7ab" }}>🏗 CREATOR STUDIO</p>
+          <p className="wow-hero-eyebrow" style={{ color: "var(--red-ink-marke)" }}>🏗 CREATOR STUDIO</p>
           <h1>Bau dir dein RED</h1>
           <p>Gestalte eigene Farb-Themes für die ganze App und stecke dir eigene Widgets aus deinen Daten zusammen — ohne Code.</p>
         </div>

@@ -245,7 +245,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {(g.tage?.length ?? 0) > 0 && (
                   <div style={{ fontSize: 10, opacity: 0.7 }} data-e2e="tage-label">
                     📅 {[1, 2, 3, 4, 5, 6, 0].filter((t) => g.tage?.includes(t)).map((t) => TAGE_KURZ[t]).join(" ")}
-                    {heuteFrei && <span style={{ color: "#34d399" }}> · heute frei</span>}
+                    {heuteFrei && <span style={{ color: "var(--red-ink-gut)" }}> · heute frei</span>}
                   </div>
                 )}
                 <div style={{ fontSize: 24 }}>{istGeskippt(g, today) ? "⏭" : heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>

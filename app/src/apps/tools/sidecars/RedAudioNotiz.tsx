@@ -83,7 +83,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#e0404d" />
-      <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🎙 RED Audio-Notiz"
           untertitel="Sprechen oder Audio laden → Text → Notiz. Audio geht NUR an deinen eigenen Whisper-Server."
           hilfe="Nimm eine Sprachnotiz direkt im Browser auf oder lade eine Audio-Datei. Dein selbst gehosteter Whisper-Sidecar wandelt sie in Text um — nichts davon geht an eine Cloud-KI. Das Transkript kannst du prüfen und als Wissens-Notiz speichern." />
@@ -102,7 +102,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
               {!laeuft ? (
                 <button className="wow-btn" onClick={starteAufnahme} disabled={beschaeftigt}>🔴 Aufnahme starten</button>
               ) : (
-                <button className="wow-btn" style={{ borderColor: "#f87171", color: "#f87171" }}
+                <button className="wow-btn" style={{ borderColor: "#f87171", color: "var(--red-ink-schlecht)" }}
                   onClick={() => { recRef.current?.stop(); setLaeuft(false); }}>⏹ Stopp &amp; transkribieren</button>
               )}
               <label className="wow-btn" style={{ cursor: "pointer" }}>
@@ -130,7 +130,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
                 </select>
               </label>
               {beschaeftigt && <span style={{ fontSize: 12.5, opacity: 0.7 }}>⏳ Whisper transkribiert …</span>}
-              {laeuft && <span style={{ fontSize: 12.5, color: "#f87171" }}>● Aufnahme läuft …</span>}
+              {laeuft && <span style={{ fontSize: 12.5, color: "var(--red-ink-schlecht)" }}>● Aufnahme läuft …</span>}
             </div>
 
             {transkript && (

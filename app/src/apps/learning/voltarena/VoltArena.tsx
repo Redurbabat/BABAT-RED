@@ -82,7 +82,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
       <h2>🕹 Volt Arena</h2>
       <div style={{ color: "var(--muted-c)", marginBottom: 12, fontSize: 14 }}>
         Elektro-Wissen als Spiel — jede richtige Antwort bringt XP ins Elektriker-Konto (aktuell ⚡ {d.xp || 0} XP).
-        {bonusOffen && <span style={{ color: "#fbbf24" }}> 🏁 Tages-Bonus offen: der erste Lauf heute bringt +15 Extra-XP!</span>}
+        {bonusOffen && <span style={{ color: "var(--red-ink-warn)" }}> 🏁 Tages-Bonus offen: der erste Lauf heute bringt +15 Extra-XP!</span>}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 10 }}>
         <button onClick={() => setSpiel("runner")} style={{ textAlign: "left", padding: 14 }} data-e2e="arena-runner">
@@ -91,7 +91,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Endless-Runner auf der Stromtrasse: Hindernissen ausweichen, an Quiz-Toren
             die Spur mit der RICHTIGEN Antwort nehmen. 3 Leben.
           </div>
-          <div style={{ fontSize: 12, color: "#fbbf24", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-ink-warn)", marginTop: 6 }}>
             🏆 Bestwert: {s.runnerBest ?? "—"}
           </div>
         </button>
@@ -101,7 +101,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Alle {EL_THEMEN.length} Themen als Bosse — inkl. 📐 Fachzeichnen. Boss-Training:
             jeden Boss direkt anwählbar. Alle 5 Siege ein Herz zurück.
           </div>
-          <div style={{ fontSize: 12, color: "#a78bfa", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-brand-ink)", marginTop: 6 }}>
             🏆 Beste Serie: {s.bossBest ?? "—"}/{EL_THEMEN.length} Bosse
           </div>
         </button>
@@ -111,7 +111,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             60 Sekunden, so viele Fragen wie möglich. 🔥 Serien zählen doppelt und dreifach.
             🎯 Auch gezielt EIN Thema trainierbar.
           </div>
-          <div style={{ fontSize: 12, color: "#fbbf24", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-ink-warn)", marginTop: 6 }}>
             🏆 Bestwert: {s.blitzBest ?? "—"}
           </div>
         </button>
@@ -121,7 +121,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
             Überlebens-Blitz: jede Frage hat ihre eigene 5-Sekunden-Uhr. Je schneller die richtige
             Antwort, desto mehr Punkte. Timeout oder Fehler kostet ein Leben — 3 Leben.
           </div>
-          <div style={{ fontSize: 12, color: "#f08b95", marginTop: 6 }}>
+          <div style={{ fontSize: 12, color: "var(--red-ink-rose)", marginTop: 6 }}>
             🏆 Bestwert: {leseReaktionBest() || "—"}
           </div>
         </button>

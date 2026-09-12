@@ -36,7 +36,7 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
             <p style={{ marginTop: 8, fontSize: 13 }}>
               Wochenschnitt <strong>{lage.wochenSchnitt}/100</strong>{" "}
               {lage.trend && <span style={{ color: trendFarbe, fontWeight: 700 }}>{trendIco} {lage.trend}</span>}
-              {lage.dringend > 0 && <span style={{ color: "#fb7185", marginLeft: 10 }}>· {lage.dringend} Baustelle{lage.dringend === 1 ? "" : "n"}</span>}
+              {lage.dringend > 0 && <span style={{ color: "var(--red-ink-schlecht)", marginLeft: 10 }}>· {lage.dringend} Baustelle{lage.dringend === 1 ? "" : "n"}</span>}
             </p>
           )}
           {/* 500er #241: Erklär-Karte — was ist das hier eigentlich? */}
@@ -113,7 +113,7 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
             onClick={() => onNavigate(s.tab as TabId)}
           >
             <span className="wow-stat-spark" aria-hidden="true">{s.emoji}</span>
-            <span className="wow-stat-label" style={{ color: s.dringlich ? "#fb7185" : s.farbe }}>
+            <span className="wow-stat-label" style={{ color: s.dringlich ? "var(--red-ink-schlecht)" : s.farbe }}>
               {s.dringlich ? "⚠️ " : ""}{s.name}
             </span>
             <span className="wow-stat-detail" style={{ marginTop: 6 }}>{s.text}</span>

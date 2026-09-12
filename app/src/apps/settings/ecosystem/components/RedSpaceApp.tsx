@@ -90,7 +90,7 @@ export function RedSpaceApp({
                       onClick={() => removeItem(spaceId, i.id)}
                       aria-label="Löschen"
                       title="Löschen"
-                      style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16 }}
+                      style={{ background: "none", border: "none", color: "var(--red-ink-schlecht)", cursor: "pointer", fontSize: 16 }}
                     >
                       ✕
                     </button>
@@ -131,7 +131,7 @@ export function RedSpaceApp({
                         onClick={() => removeTracker(spaceId, t.id)}
                         aria-label="Zähler löschen"
                         title="Zähler löschen"
-                        style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer" }}
+                        style={{ background: "none", border: "none", color: "var(--red-ink-schlecht)", cursor: "pointer" }}
                       >✕</button>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

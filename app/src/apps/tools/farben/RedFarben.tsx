@@ -47,7 +47,7 @@ export function RedFarben() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 680, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎨 RED Farben</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Farbwähler, HEX/RGB/HSL, WCAG-Kontrast-Prüfer und harmonische Paletten — alles lokal.</div>
@@ -74,7 +74,9 @@ export function RedFarben() {
             <span style={{ fontSize: 12, color: "var(--muted-c)" }}>Hintergrund:</span>
             <input type="color" value={parseHex(bg) ? bg : "#000000"} onChange={(e) => setBg(e.target.value)} aria-label="Hintergrundfarbe" style={{ width: 40, height: 40, padding: 0, border: "none", background: "transparent" }} />
             <input value={bg} onChange={(e) => setBg(e.target.value)} aria-label="Hintergrund-HEX" spellCheck={false} style={{ width: 110, fontFamily: "monospace" }} />
-            <span style={{ padding: "8px 14px", borderRadius: 8, background: parseHex(bg) ? bg : "#000", color: norm ?? "#fff", fontWeight: 700 }}>Beispieltext</span>
+            {/* Diese Probe SOLL auch schlechte Kombinationen zeigen — das ist der Zweck
+              des Moduls. Die Markierung nimmt sie aus der Kontrastprüfung heraus. */}
+            <span data-kontrast-probe="1" style={{ padding: "8px 14px", borderRadius: 8, background: parseHex(bg) ? bg : "#000", color: norm ?? "#fff", fontWeight: 700 }}>Beispieltext</span>
           </div>
           {k != null && kb ? (
             <div>

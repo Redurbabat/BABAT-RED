@@ -72,7 +72,7 @@ export function RedCryptoApp({ spaceId, onBack }: { spaceId: string; onBack: () 
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <strong style={{ fontSize: 16, color: farbe }}>{String(c.fields.symbol)}</strong>
                         <span style={{ fontSize: 14, fontWeight: 700 }}>CHF {wert.toLocaleString("de-CH", { maximumFractionDigits: 2 })}</span>
-                        <button onClick={() => removeRecord(spaceId, c.id)} aria-label="Löschen" title="Löschen" style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16 }}>✕</button>
+                        <button onClick={() => removeRecord(spaceId, c.id)} aria-label="Löschen" title="Löschen" style={{ background: "none", border: "none", color: "var(--red-ink-schlecht)", cursor: "pointer", fontSize: 16 }}>✕</button>
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                         <label style={{ fontSize: 12, opacity: 0.7 }}>Bestand
@@ -84,7 +84,7 @@ export function RedCryptoApp({ spaceId, onBack }: { spaceId: string; onBack: () 
                         {tg > 0 && (
                           <span style={{ fontSize: 12, opacity: 0.8 }}>
                             Ziel CHF {tg}{distanz !== null && (
-                              <span style={{ color: distanz >= 0 ? "#34d399" : "#fb7185", marginLeft: 6 }}>
+                              <span style={{ color: distanz >= 0 ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)", marginLeft: 6 }}>
                                 {distanz >= 0 ? "▲" : "▼"} {Math.abs(distanz).toFixed(1)}%
                               </span>
                             )}

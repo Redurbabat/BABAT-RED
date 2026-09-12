@@ -23,13 +23,13 @@ export function RedMuseum({ onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 860, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
           <GlowRing value={Math.min(100, ((m.punkte % 40) / 40) * 100)} size={54} color={AKZENT} />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🏛 RED Museum</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              Rang: <strong style={{ color: AKZENT }}>{m.rang}</strong> · {m.punkte} Sammelpunkte
+              Rang: <strong style={{ color: "var(--red-gold-ink)" }}>{m.rang}</strong> · {m.punkte} Sammelpunkte
               {m.exponate.length > 0 ? ` · noch ${naechsterRang} bis zum nächsten Rang` : ""}
             </div>
           </div>
@@ -49,7 +49,7 @@ export function RedMuseum({ onNavigate }: {
             {m.exponate.map((e) => (
               <div key={e.titel} className="wow-card" style={{ padding: 16, textAlign: "center" }}>
                 <div style={{ fontSize: 30 }}>{e.icon}</div>
-                <div style={{ fontSize: 28, fontWeight: 800, color: AKZENT, lineHeight: 1.1, marginTop: 4 }}>{e.wert}</div>
+                <div style={{ fontSize: 28, fontWeight: 800, color: "var(--red-gold-ink)", lineHeight: 1.1, marginTop: 4 }}>{e.wert}</div>
                 <div style={{ fontSize: 12, opacity: 0.85, fontWeight: 600 }}>{e.titel}</div>
                 <div style={{ fontSize: 11, opacity: 0.55, marginTop: 4 }}>{e.beschreibung}</div>
               </div>

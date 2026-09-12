@@ -461,11 +461,11 @@
   background: linear-gradient(90deg, #0d1315 0%, rgba(13, 19, 21, 0.98) 34%, rgba(13, 19, 21, 0.72) 58%, rgba(13, 19, 21, 0.04) 100%);
 }
 
-.red-os-shell[data-shell-version="2"] .space-signal-cell .space-signal-index {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .space-signal-cell .space-signal-index {
   color: #aaa397 !important;
 }
 
-.red-os-shell[data-shell-version="2"] .space-command-readout :is(small, em) {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .space-command-readout :is(small, em) {
   color: #a7b0b4;
 }
 
@@ -494,7 +494,7 @@
   background-color: #e5d8c8;
 }
 
-.red-os-shell[data-shell-version="2"] .wow-hero-eyebrow {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .wow-hero-eyebrow {
   color: #ded6ca !important;
 }
 
@@ -502,7 +502,7 @@
   color: #f3eee5;
 }
 
-.red-os-shell[data-shell-version="2"] .red-main-content .wow-stat-label {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-main-content .wow-stat-label {
   color: #e4ddd2 !important;
 }
 
@@ -545,26 +545,34 @@
 /* Modulgruppen besitzen in ihrem historischen Stylesheet feste helle
  * Schriftfarben. Eine farbige Graphitflaeche macht sie in beiden Shell-Themes
  * verlaesslich lesbar und kennzeichnet sie zugleich als eigenstaendige App. */
+/* ⚠️ Fläche UND Schrift sind hier Dunkel-Werte — deshalb die Bedingung.
+ * Ohne sie stand im Hellmodus helles Elfenbein auf hellem Grund. */
 .red-os-shell[data-shell-version="2"] .red-module-group {
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
+  border: 1px solid color-mix(in srgb, var(--active-accent) 24%, var(--red-border));
   border-radius: 12px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+}
+
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group {
+  border-color: color-mix(in srgb, var(--active-accent) 24%, rgba(220, 201, 169, 0.16));
   color: #eee8dc;
   background:
     radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--active-accent) 14%, transparent), transparent 34%),
     #111718;
 }
 
-.red-os-shell[data-shell-version="2"] .red-module-group-heading h1 {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group-heading h1 {
   color: #f2ede4 !important;
 }
 
-.red-os-shell[data-shell-version="2"] .red-module-group-heading span,
-.red-os-shell[data-shell-version="2"] .red-module-group-tab {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group-heading span,
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group-tab {
   color: #aaa397 !important;
 }
 
-.red-os-shell[data-shell-version="2"] .red-module-group-tab:is(:hover, [aria-selected="true"]) {
+.red-os-shell[data-shell-version="2"]:not([data-theme-mode="hell"]) .red-module-group-tab:is(:hover, [aria-selected="true"]) {
   color: #f2ede4 !important;
 }
 

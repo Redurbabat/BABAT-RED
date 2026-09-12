@@ -66,7 +66,7 @@ export function RedLeistung() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#94a3b8" />
-      <div style={{ position: "relative", maxWidth: 860, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>📉 Leistung &amp; Speicher</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Wo dein Speicher hingeht — rein lesend, alles lokal.</div>
@@ -110,7 +110,7 @@ export function RedLeistung() {
             <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="boot-zeit">
               <b style={{ fontSize: 12.5 }}>🚀 App-Startzeit (bis zum ersten Bild)</b>
               <div style={{ marginTop: 8, fontSize: 12.5 }}>
-                Letzter Start: <b style={{ color: letzte.ms > 3000 ? "#f87171" : letzte.ms > 1500 ? "#fbbf24" : "#34d399" }}>{letzte.ms} ms</b>
+                Letzter Start: <b style={{ color: letzte.ms > 3000 ? "var(--red-ink-schlecht)" : letzte.ms > 1500 ? "var(--red-ink-warn)" : "var(--red-ink-gut)" }}>{letzte.ms} ms</b>
                 <span style={{ opacity: 0.6 }}> · Ø der letzten {zeiten.length}: {schnitt} ms</span>
               </div>
             </div>

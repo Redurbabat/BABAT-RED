@@ -35,7 +35,7 @@ export function RedVerbunden({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🌌 RED Verbunden</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Alles ist verbunden — folge der Kette von der Schraube bis zur Geschichte.</div>

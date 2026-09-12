@@ -97,7 +97,7 @@ export function ThemaDetail({ themaId, showToast, onZurueck, onQuiz }: { themaId
       <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
         {/* 🎓 Nachtschicht Block 3: 10-Fragen-Quiz macht das Thema real absolvierbar */}
         {onQuiz && (
-          <button onClick={onQuiz} data-e2e="themenquiz-start" style={{ fontWeight: 600, borderColor: "#f59e0b", color: "#f59e0b" }}>
+          <button onClick={onQuiz} data-e2e="themenquiz-start" style={{ fontWeight: 600, borderColor: "#f59e0b", color: "var(--red-ink-warn)" }}>
             🎓 Themen-Quiz (10 Fragen)
           </button>
         )}

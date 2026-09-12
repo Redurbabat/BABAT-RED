@@ -64,7 +64,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
         <div style={{ fontSize: 20, opacity: 0.5 }}>→</div>
         <div>
           <div style={{ fontSize: 11, opacity: 0.6 }}>in {prognose.tage} Tagen ohne Üben</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: prognose.spaeter < 70 ? "#b5675f" : "#e0404d" }}>{prognose.spaeter}%</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: prognose.spaeter < 70 ? "var(--red-ink-schlecht)" : "#e0404d" }}>{prognose.spaeter}%</div>
         </div>
         <div style={{ flex: 1, minWidth: 140, fontSize: 11.5, opacity: 0.65 }}>
           {prognose.jetzt - prognose.spaeter >= 10

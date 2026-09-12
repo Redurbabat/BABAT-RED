@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { bpmZuIntervallMs, istBetont, klemmeBpm, tapTempo } from "./services/MetronomService";
+import { tinteAuf } from "../../../utils/kontrast";
 
 const AKZENT = "#7686a2";
 const TAKTARTEN = [2, 3, 4, 6] as const;
@@ -87,7 +88,7 @@ export function RedMetronom() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 640, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎼 RED Metronom</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Takt halten: BPM, Taktart, Tap-Tempo — mit hörbarem Klick. Alles lokal.</div>
@@ -194,7 +195,7 @@ export function RedMetronom() {
               aria-label={laeuft ? "Metronom stoppen" : "Metronom starten"}
               onClick={() => setLaeuft((v) => !v)}
               className="wow-btn"
-              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: "#fff" }}
+              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: tinteAuf(laeuft ? "#8f2d38" : "#315c3b") }}
             >
               {laeuft ? "⏹ Stop" : "▶ Start"}
             </button>

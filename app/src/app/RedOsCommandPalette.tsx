@@ -415,13 +415,17 @@ export function RedOsCommandPalette({
     const timer = window.setTimeout(() => {
       void import("../kernel/search/KernelSearchService").then(({ KernelSearchService }) => new KernelSearchService().search(query)).then((results) => {
         if (!active) return;
+        /* Der Kernel nennt Registry-Treffer „Tools". Im Suchfenster ist das
+         * irreführend: eine Kalenderansicht ist kein Werkzeug, sondern eine
+         * Funktion. Nur die Beschriftung wandert — die Gruppe im Dienst bleibt. */
+        const gruppe = (name: string) => (name === "Tools" ? "Funktionen" : name);
         setKernelCommands(results.map((result) => ({
           id: `kernel:${result.group}:${result.id}`,
           label: result.title,
-          detail: `${result.group}${result.detail ? ` · ${result.detail}` : ""}`,
+          detail: `${gruppe(result.group)}${result.detail ? ` · ${result.detail}` : ""}`,
           icon: "⌕",
-          group: result.group,
-          keywords: `${result.group} ${result.title} ${result.detail ?? ""}`,
+          group: gruppe(result.group),
+          keywords: `${result.group} ${gruppe(result.group)} ${result.title} ${result.detail ?? ""}`,
           run: () => {
             const target = routeContextForCanonicalPath(result.route);
             if (target) {

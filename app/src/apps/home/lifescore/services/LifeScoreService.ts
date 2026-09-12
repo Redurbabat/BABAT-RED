@@ -36,12 +36,15 @@ export interface LifeScoreErgebnis {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
+/* Die Farbe steht als SCHRIFT in der Oberfläche. Fest verdrahtete Töne fielen
+ * im Hellmodus durch (gemessene 2,94 : 1 für #f76707 auf Weiss) — deshalb die
+ * Marken, die je eine helle und eine dunkle Fassung haben. */
 export function lifeScoreStufe(score: number | null) {
-  if (score === null) return { label: "Noch keine Daten", farbe: "#868e96", ico: "🌱" };
-  if (score >= 80) return { label: "Ausgezeichnet", farbe: "#37b24d", ico: "🏆" };
-  if (score >= 65) return { label: "Stark", farbe: "#74b816", ico: "💪" };
-  if (score >= 50) return { label: "Solide", farbe: "#f59f00", ico: "🙂" };
-  return { label: "Aufbau-Tag", farbe: "#f76707", ico: "🌱" };
+  if (score === null) return { label: "Noch keine Daten", farbe: "var(--red-text-muted)", ico: "🌱" };
+  if (score >= 80) return { label: "Ausgezeichnet", farbe: "var(--red-ink-gut)", ico: "🏆" };
+  if (score >= 65) return { label: "Stark", farbe: "var(--red-ink-gut)", ico: "💪" };
+  if (score >= 50) return { label: "Solide", farbe: "var(--red-ink-warn)", ico: "🙂" };
+  return { label: "Aufbau-Tag", farbe: "var(--red-ink-schlecht)", ico: "🌱" };
 }
 
 /* ===== Bereichs-Berechnungen (alle: DB rein, Teil raus) ===== */

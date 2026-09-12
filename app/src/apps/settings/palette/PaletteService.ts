@@ -105,10 +105,15 @@ export function wendePaletteAn(p: Palette | null) {
  * es kennt und im Mix-Modus --accent-c NICHT überschreibt (die Domäne setzt es). */
 export const MIX_KEY = "redOs.paletteMix";
 
-/* 🎭 Seit 2026-07-20 (Nutzer-Auftrag „jeder Bereich eine eigene App") ist der
- * Gemischt-Modus STANDARD: nur ein explizit gespeichertes "0" schaltet ihn aus. */
+/* 🎭 2026-07-20 war der Gemischt-Modus Standard („jeder Bereich eine eigene App").
+ * Seit dem Redion-Auftrag 2026-09-12 ist er es NICHT mehr: Redions Akzent ist
+ * EIN Violett über die ganze App, und eine Farbe je Bereich wäre das Gegenteil.
+ *
+ * Der Modus ist NICHT entfernt — er bleibt in den Einstellungen wählbar und
+ * behält seine Bereichsfarben. Nur der Vorgabewert ist umgedreht: jetzt
+ * schaltet ein gespeichertes "1" ihn EIN. */
 export function istMix(): boolean {
-  try { return typeof localStorage === "undefined" || localStorage.getItem(MIX_KEY) !== "0"; } catch { return true; }
+  try { return typeof localStorage !== "undefined" && localStorage.getItem(MIX_KEY) === "1"; } catch { return false; }
 }
 export function setzeMix(an: boolean) {
   try { if (an) localStorage.setItem(MIX_KEY, "1"); else localStorage.setItem(MIX_KEY, "0"); } catch { /* Speicher voll */ }

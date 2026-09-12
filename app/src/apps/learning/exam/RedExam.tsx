@@ -180,7 +180,7 @@ export function RedExam({
             <span style={{ fontSize: 12.5, display: "flex", gap: 10, alignItems: "baseline" }}>
               <span style={{ opacity: 0.8 }}>🏅 Bestwert {examBest}%</span>
               {examTr && (
-                <span style={{ color: examTr.richtung === "auf" ? "#3fb950" : examTr.richtung === "ab" ? "#b5675f" : "#8fa5ae", fontWeight: 600 }}>
+                <span style={{ color: examTr.richtung === "auf" ? "#3fb950" : examTr.richtung === "ab" ? "var(--red-ink-schlecht)" : "#8fa5ae", fontWeight: 600 }}>
                   {examTr.richtung === "auf" ? "▲" : examTr.richtung === "ab" ? "▼" : "▬"} {examTr.richtung === "gleich" ? "stabil" : `${examTr.delta > 0 ? "+" : ""}${examTr.delta}%`}
                 </span>
               )}
@@ -192,7 +192,7 @@ export function RedExam({
               return (
                 <div key={q.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "5px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
                   <span style={{ opacity: 0.75 }}>{fmtDate(q.datum)}</span>
-                  <span style={{ fontWeight: 700, color: pct >= 70 ? "#3fb950" : pct >= 50 ? "#e0404d" : "#b5675f" }}>{pct}%</span>
+                  <span style={{ fontWeight: 700, color: pct >= 70 ? "#3fb950" : pct >= 50 ? "#e0404d" : "var(--red-ink-schlecht)" }}>{pct}%</span>
                 </div>
               );
             })}
@@ -284,13 +284,13 @@ export function RedExam({
 
           {schwach.length > 0 && (
             <div style={{ marginTop: 16 }}>
-              <strong style={{ fontSize: 13.5, color: "#b5675f" }}>🔁 Schwaechste Fragen</strong>
+              <strong style={{ fontSize: 13.5, color: "var(--red-ink-schlecht)" }}>🔁 Schwaechste Fragen</strong>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
                 {schwach.map((w) => (
                   <div key={w.frage.id} style={{ padding: "7px 10px", borderRadius: 8, background: "var(--panel-2)", fontSize: 12.5 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
                       <span style={{ opacity: 0.85 }}>{w.frage.prompt}</span>
-                      <span style={{ fontWeight: 700, color: "#b5675f", fontVariantNumeric: "tabular-nums" }}>{w.score}%</span>
+                      <span style={{ fontWeight: 700, color: "var(--red-ink-schlecht)", fontVariantNumeric: "tabular-nums" }}>{w.score}%</span>
                     </div>
                     {w.fehlBegriffe.length > 0 && (
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 5 }}>

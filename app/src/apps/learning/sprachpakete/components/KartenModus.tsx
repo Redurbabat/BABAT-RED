@@ -93,7 +93,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (heute / ziel) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Tagesziel" style={{ flex: 1, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
           <div style={{ width: `${Math.min(100, (heute / ziel) * 100)}%`, height: "100%", background: heute >= ziel ? "#22c55e" : akzent, transition: "width 200ms" }} />
         </div>
-        {heute >= ziel && <span style={{ fontSize: 11, color: "#22c55e" }}>✓ erreicht</span>}
+        {heute >= ziel && <span style={{ fontSize: 11, color: "var(--red-ink-gut)" }}>✓ erreicht</span>}
       </div>
 
       <button onClick={() => setOffen((o) => !o)} data-e2e="karte"
@@ -109,7 +109,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
 
       <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "center" }}>
         {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(karte.w, code)}>🔊 Aussprache</button>}
-        <button className="wow-chip" style={{ cursor: "pointer", color: "#f87171" }} data-e2e="karte-schwer"
+        <button className="wow-chip" style={{ cursor: "pointer", color: "var(--red-ink-schlecht)" }} data-e2e="karte-schwer"
           onClick={() => { toggleSchwer(code, karte.w); leitnerReset(code, karte.w); setSchwer(schwerSet(code).size); weiter(); }} title="Als schwierig markieren (Box 1, kommt zuerst)">✗ Nochmal</button>
         <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="karte-gelernt"
           onClick={() => { leitnerPromote(code, karte.w); const neu = markiereGelernt(code, karte.w); if (neu > gelernt) { setHeute(verbucheGelernt()); setSitzung((s) => ({ ...s, gelernt: s.gelernt + 1 })); } setGelernt(neu); weiter(); }}>✓ Kann ich</button>

@@ -83,7 +83,7 @@ export function RedKonjugation({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 620, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🔤 RED Konjugation</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Kurmancî-Verben üben (Gegenwart) · {KONJUGATIONEN.length} Verben.</div>
@@ -116,7 +116,7 @@ export function RedKonjugation({ showToast, onNavigate }: {
             </div>
             {gewaehlt && (
               <div style={{ marginTop: 12 }}>
-                {gewaehlt !== runde.richtig && <div style={{ color: "#f87171", fontSize: 13, marginBottom: 8 }}>Richtig: <b>{runde.richtig}</b></div>}
+                {gewaehlt !== runde.richtig && <div style={{ color: "var(--red-ink-schlecht)", fontSize: 13, marginBottom: 8 }}>Richtig: <b>{runde.richtig}</b></div>}
                 {runde.verb.inf && <div style={{ fontSize: 12, opacity: 0.6 }}>{runde.verb.transitiv ? "Transitiv (Ergativ in der Vergangenheit)" : "Intransitiv"}</div>}
                 <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => { setGewaehlt(null); setN(n + 1); }}>Weiter →</button>
               </div>

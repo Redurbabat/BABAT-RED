@@ -366,7 +366,7 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
             placeholder="Übersetzung tippen + Enter"
             style={{ width: "min(360px, 90%)", padding: "10px 12px", fontSize: 15, textAlign: "center" }} />
           {tippErgebnis !== "" && (
-            <div style={{ fontSize: 13, color: tippErgebnis === "richtig" ? "#34d399" : "#f87171" }}>
+            <div style={{ fontSize: 13, color: tippErgebnis === "richtig" ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
               {tippErgebnis === "richtig" ? "✅ Richtig!" : `❌ Richtig wäre: ${f.richtig}`}
             </div>
           )}

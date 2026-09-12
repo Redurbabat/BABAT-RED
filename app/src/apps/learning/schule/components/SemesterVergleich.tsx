@@ -85,14 +85,14 @@ export function SemesterVergleich() {
               {t && (
                 <span
                   title={`Trend im Semester: ${t.richtung === "auf" ? "besser" : t.richtung === "ab" ? "schlechter" : "stabil"} (${t.delta >= 0 ? "+" : ""}${t.delta.toFixed(2)})`}
-                  style={{ fontWeight: 700, color: t.richtung === "auf" ? "#3fb950" : t.richtung === "ab" ? "#b5675f" : "var(--muted-c)" }}
+                  style={{ fontWeight: 700, color: t.richtung === "auf" ? "#3fb950" : t.richtung === "ab" ? "var(--red-ink-schlecht)" : "var(--muted-c)" }}
                 >
                   {t.richtung === "auf" ? "↗" : t.richtung === "ab" ? "↘" : "→"}
                 </span>
               )}
               {delta !== null && Math.abs(delta) >= 0.005 && (
                 <span
-                  style={{ fontSize: 12, fontWeight: 700, color: delta > 0 ? "#3fb950" : "#b5675f" }}
+                  style={{ fontSize: 12, fontWeight: 700, color: delta > 0 ? "#3fb950" : "var(--red-ink-schlecht)" }}
                   title="Veränderung gegenüber dem vorigen Semester"
                 >
                   {delta > 0 ? "▲ +" : "▼ "}{delta.toFixed(2)} ggü. Vorsemester

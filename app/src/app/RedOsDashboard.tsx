@@ -510,7 +510,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
                   onClick={() => onNavigate("redai")}
                 >
                   <span className="wow-stat-spark" aria-hidden="true">{agent.emoji}</span>
-                  <span className="wow-stat-label" style={{ color: b?.dringlich ? "#b5675f" : agent.farbe }}>
+                  <span className="wow-stat-label" style={{ color: b?.dringlich ? "var(--red-ink-schlecht)" : agent.farbe }}>
                     {b?.dringlich ? "⚠️ " : ""}{agent.name}
                   </span>
                   <span className="wow-stat-detail" style={{ marginTop: 6 }}>{b ? b.text : agent.rolle.split(".")[0] + "."}</span>

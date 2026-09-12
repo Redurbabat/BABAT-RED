@@ -445,16 +445,27 @@ Gesperrte Grossbuchstaben sind lauter als der Inhalt darunter.
 (80 · 140 · 200 · 320 ms) mit **einer** Kurve `cubic-bezier(.2,.8,.3,1)`:
 zwei Beschleunigungen nebeneinander wirken wie zwei Programme.
 
-### 22.2 Was NICHT übernommen wird
+### 22.2 Akzent und Schale (Nachtrag: vollständige Übernahme)
 
-Redions Akzent ist Violett mit goldener Schale. **BABAT RED bleibt rot**, und
-die elf Bereichs-Welten aus §13 bleiben — das ist die ausdrückliche Entscheidung
-des Nutzers und die Stelle, an der die beiden Produkte verschieden bleiben.
+Der erste Schritt behielt BABAT-Rot als Akzent. Auf ausdrückliche Nachforderung
+(„mache komplett wie Redion") ist jetzt auch die Farblogik übernommen:
 
-Daraus folgt eine Pflicht, die Redion sich mit dem violetten Akzent erspart:
-Rot ist hier Akzent **und** Gefahr. Damit „Speichern" nicht aussieht wie
-„Löschen", trägt eine unwiderrufliche Aktion immer zusätzlich Text oder Symbol
-(§16, Farbe ist nie das einzige Signal).
+- **Violett ist der Akzent des INHALTS.** Zwei Rollen, zwei Werte: Fläche
+  `#6d4aff` (3,57:1, reicht für ein Bedienelement), Tinte `#9b87ff`
+  (6,41 auf dem Grund, 5,67 auf der Karte). Wer für Text `--red-brand`
+  statt `--red-brand-ink` nimmt, fällt auf der Karte auf 3,16 zurück.
+- **Gold ist die Farbe der SCHALE.** Reiter, Kanten, Fokusringe.
+  `--red-gold` #d8b767 als Fläche und Tinte, `--red-gold-bright` als
+  Hervorhebung, `--red-gold-deep` als Rahmen. Im Hellmodus kann Gold nicht
+  sich selbst sein (2,26:1 auf Weiss) — dort gilt `--red-gold-ink`.
+- **Rot ist wieder frei für das Unwiderrufliche.** Genau das war Redions
+  Begründung: Ist Rot Akzent und Gefahr zugleich, sieht „Speichern" aus wie
+  „Löschen".
+
+Die elf Bereichs-Welten aus §13 sind **nicht entfernt**. Der Gemischt-Modus
+bleibt in den Einstellungen wählbar und behält seine Bereichsfarben; nur der
+Vorgabewert ist umgedreht, weil Redions Akzent EIN Violett über die ganze App
+ist. Die Bereichsfarben je Symbol im Dock bleiben unverändert sichtbar.
 
 ### 22.3 Die Bereichs-Welten in der neuen Grundsprache
 
@@ -469,3 +480,120 @@ kostet den Text seinen Kontrast. Wer die volle Welt will, wählt „cinematic".
 `app/src/app/shell/red-design-system.css` die Haltung, die Masse und die
 Überschreibungen der älteren Graphit-Flächen. Beide laden nach
 `RedOsShellV2.css` und `RedLivingGraphite.css`.
+
+
+## 23. Der untere Bereich ist geschützt (Nutzerauftrag 2026-09-12)
+
+Dock und Bottom-Navigation haben eine eigene, gewachsene Bewegungssprache:
+Anheben auf `-9px` mit Skalierung `1.22`, der leuchtende Punkt unter dem
+aktiven Symbol, die Glasfläche, und je Symbol die Farbe seines Bereichs.
+
+**Diese Bewegung wird nicht ersetzt.** Ausdrückliche Ansage des Nutzers. Neue
+Bewegungen dürfen dort ergänzt werden, müssen sich aber mit der bestehenden
+VERBINDEN — der Hub bleibt in jedem Zustand enthalten:
+
+| Ergänzung | wie sie sich verbindet |
+|---|---|
+| Druckpunkt | `translateY(-9px) scale(1.08)` — federt im Hub, statt ihn aufzugeben |
+| Nachbarschaft | Nachbarn des berührten Symbols heben auf `-4px` mit |
+| Einzug | die Leiste kommt beim Erscheinen von unten herein |
+| Atmender Punkt | der aktive Punkt pulst langsam, statt still zu stehen |
+
+Eine allgemeine Regel, die `button` in der ganzen Shell trifft, überschreibt
+den Dock sonst still — gemessen hat ein globaler Übergang seine 0,18 s auf
+0,08 s heruntergezogen. Der Schutzblock steht deshalb am **Ende** von
+`red-design-system.css`: Wer dort oben etwas Globales ergänzt, sieht unten
+nach, ob der untere Bereich getroffen wird.
+
+## 24. Ordnung: ein Maß für jede Seite (Welle „klare Ordnung")
+
+Vor dieser Welle wurde über 63 Module gemessen, wie eine Modulseite beginnt.
+Das Ergebnis war der Beleg für die Unruhe:
+
+| Merkmal | vorher | jetzt |
+|---|---|---|
+| Titelgrößen | 7 (16/20/24/38/40/44/60 px) | 2 (Seitentitel 24, Abschnitt 18) |
+| Schriften im Titel | 2 (Inter + Georgia) | 1 (Inter) |
+| Strichstärken | 5 (500/600/650/680/800) | 2 (650 / 620) |
+| Titel-Oberkante | 120…234 px | 120…209 px |
+| Inhaltsbreiten | 23 (420…1180 px, je Modul frei) | 3 (schmal 640 · standard 880 · weit 1120) |
+
+**Die drei Breiten** stehen als Token in `red-design-system.css`
+(`--red-b-schmal`, `--red-b-standard`, `--red-b-weit`) und werden von den
+Modulseiten über den Inline-Stil `maxWidth: "var(--red-b-…)"` gezogen. Wer eine
+vierte Breite braucht, ändert den Token — nicht das Modul.
+
+**Keine Karte in der Karte.** Es gibt genau eine Kartenebene. Was darin liegt,
+ist Inhalt: kein zweiter Rahmen mit eigenem Schatten und eigenem Verlauf. Die
+innere Karte bleibt sichtbar und anklickbar, sie hört nur auf, sich als eigene
+Ebene auszugeben.
+
+**Diese Ebene entfernt nichts.** Kein Titel, kein Hero, keine Grafik und kein
+Text verschwindet — nur Größe, Schrift, Strichstärke, Abstand und Kante werden
+überall dieselben.
+
+## 25. RED Quiet Shell — fünf Wege (Master-Auftrag Stufe A)
+
+Die permanente Navigation zeigt **fünf** Wege, auf Desktop wie mobil:
+
+```
+Heute · Lernen · Wissen · Körper · Mehr
+```
+
+`app/src/app/shell/quietAreas.ts` ist die einzige Quelle. Jeder der zwölf
+gewachsenen Bereiche wohnt in genau **einem** Weg (Test deckt das ab):
+
+| Weg | gewachsene Bereiche |
+|---|---|
+| Heute | home, calendar |
+| Lernen | learning |
+| Wissen | brain, documents, projects |
+| Körper | health |
+| Mehr | finance, universe, ai, tools, settings |
+
+**Es verschwindet nichts.** Alle 263 Module bleiben erreichbar: über ihren Weg,
+über „Mehr" (App-Bibliothek mit Kategorien, Suche und Favoriten), über die
+globale Suche und über ihren alten Deep-Link. Routing, TabIds und Registry sind
+unangetastet — die Quiet Shell ist eine Anzeigeschicht.
+
+**Schrittweise Offenlegung:** „Mehr" hat selbst keine zweite Ebene. Wer von dort
+eine App öffnet, sieht deren eigene Abschnitte und deren Namen im Pfad.
+
+**JARVIS** sitzt als fünfter Platz im Band und öffnet mit `Strg/⌘ + J` ein
+Panel — kein Bereich, kein Dashboard. Er führt aus, was er versteht
+(`jarvisIntents.ts`), sucht sonst lokal über den `KernelSearchService` und sagt
+ehrlich, wenn er etwas nicht versteht. Tresor, Intima und das private Tagebuch
+bleiben ausgeschlossen.
+
+## 26. Der Hellmodus ist kein Nachgedanke
+
+`wow.css` trug bis zu dieser Welle nur eine dunkle Palette: `--wow-ink` #f4f6fb
+und `--wow-muted` #aab4c4 — zwei Werte, die die Schrift von über 47 Modulen
+tragen. Im Hellmodus stand damit fast weisse Schrift auf weissem Grund.
+Gemessen, nicht geschätzt:
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| Finanzen „Geldfluss im Blick" | 1,05 : 1 | über AA |
+| Finanzen Reiter „Tabelle" | 1,16 : 1 | über AA |
+| Lexis „Heute fällig" | 1,30 : 1 | über AA |
+| Lexis Ringzahl | 2,07 : 1 | über AA |
+
+Drei Regeln daraus:
+
+1. **Jede Marke, die Schrift färbt, braucht eine helle und eine dunkle
+   Fassung.** Eine Farbe ohne Gegenstück ist ein Fehler, der erst im anderen
+   Thema sichtbar wird.
+2. **Status ist Schrift, nicht Fläche.** `--red-ink-gut`, `--red-ink-warn`,
+   `--red-ink-schlecht`, `--red-ink-info` stehen an EINER Stelle. Vorher waren
+   dieselben vier Bedeutungen als feste Hex-Werte in 86 Dateien verstreut
+   (176 Stellen).
+3. **Farbregeln mit `!important` müssen ihr Thema nennen.** Die Dunkel-Regeln in
+   `RedLivingGraphite.css` tragen jetzt `:not([data-theme-mode="hell"])`; die
+   hellen Entsprechungen stehen in `red-design-system.css`.
+
+Nachgewiesen an **30 Modulen in beiden Themen**: keine Stelle unter WCAG AA.
+Messung durch echte Pixel/Computed-Styles mit Alpha-Überlagerung — `color-mix()`
+liefert `color(srgb 0.51 …)` mit Werten von 0 bis 1, nicht 0 bis 255, und
+halbtransparente Flächen müssen überlagert werden. Wer das übersieht, misst
+Fehlalarme statt Fehler.

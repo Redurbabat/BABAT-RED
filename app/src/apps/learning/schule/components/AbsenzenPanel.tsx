@@ -28,7 +28,7 @@ export function AbsenzenPanel() {
     <div style={{ border: "1px solid var(--border-c)", borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
         <strong style={{ fontSize: 15 }}>🚪 Absenzen</strong>
-        <span style={{ fontSize: 13, color: gesamt > 0 ? "#b5675f" : "var(--muted-c)" }}>{gesamt} verpasste Lektion{gesamt === 1 ? "" : "en"}</span>
+        <span style={{ fontSize: 13, color: gesamt > 0 ? "var(--red-ink-schlecht)" : "var(--muted-c)" }}>{gesamt} verpasste Lektion{gesamt === 1 ? "" : "en"}</span>
       </div>
 
       {faecher.length === 0 ? (

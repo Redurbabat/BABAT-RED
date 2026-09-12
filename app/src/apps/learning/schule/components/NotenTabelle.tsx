@@ -298,7 +298,7 @@ export function NotenTabelle() {
               <div role="status" style={{ fontSize: 12.5, color: "var(--muted-c)", display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <span><strong style={{ color: "#3fb950" }}>{zumImportieren.length}</strong> neu</span>
                 {dupAnzahl > 0 && <span>{dupAnzahl} Duplikat{dupAnzahl === 1 ? "" : "e"} übersprungen</span>}
-                {unbekanntAnzahl > 0 && <span style={{ color: "#b5675f" }}>{unbekanntAnzahl} unbekannte{unbekanntAnzahl === 1 ? "s Fach" : " Fächer"} übersprungen</span>}
+                {unbekanntAnzahl > 0 && <span style={{ color: "var(--red-ink-schlecht)" }}>{unbekanntAnzahl} unbekannte{unbekanntAnzahl === 1 ? "s Fach" : " Fächer"} übersprungen</span>}
               </div>
               <div style={{ maxHeight: 240, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 460 }}>
