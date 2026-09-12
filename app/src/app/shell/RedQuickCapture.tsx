@@ -11,7 +11,7 @@ import {
   Soup,
   X,
 } from "lucide-react";
-import { useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import type { TabId } from "../redOsSpaces";
 import type { QuickCaptureCommand } from "../../kernel/capture/QuickCaptureService";
@@ -20,7 +20,7 @@ import { useKernelStartup } from "../../kernel/startup/useKernelStartup";
 import { localDate, todayLocalDate } from "../../shared/platform/dates";
 import { lightHaptic } from "../../shared/platform/haptics";
 import { BottomSheet } from "../../shared/ui/BottomSheet";
-import { TOPBAR_SLOT_CAPTURE, useTopbarSlot } from "./shellSlots";
+import { QUICK_CAPTURE_EVENT, TOPBAR_SLOT_CAPTURE, useTopbarSlot } from "./shellSlots";
 import "./red-quick-capture.css";
 
 interface RedQuickCaptureProps {
@@ -88,6 +88,21 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
     setSelected(id);
     setError("");
   };
+
+  /* Signal von aussen (Command Palette, Kürzel): öffnen, optional mit Aktion. */
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const gewuenscht = (event as CustomEvent<QuickCaptureActionId | undefined>).detail;
+      setOpen(true);
+      if (gewuenscht && actions.some((action) => action.id === gewuenscht)) {
+        setLastQuickCaptureAction(gewuenscht);
+        setSelected(gewuenscht);
+        setError("");
+      }
+    };
+    window.addEventListener(QUICK_CAPTURE_EVENT, onOpen);
+    return () => window.removeEventListener(QUICK_CAPTURE_EVENT, onOpen);
+  }, []);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse") return;

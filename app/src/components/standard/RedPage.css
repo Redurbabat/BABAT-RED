@@ -1,0 +1,143 @@
+/* RED Page — Grundtypen für Modulseiten.
+ * Breite und Rhythmus kommen von der Variante, Farbe aus den Tokens. */
+
+.red-page {
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(22px, 3vw, 34px);
+  align-content: start;
+}
+
+.red-page[data-variant="overview"] { max-width: 1360px; }
+.red-page[data-variant="workspace"] { max-width: 1560px; }
+.red-page[data-variant="detail"] { max-width: 940px; }
+.red-page[data-variant="data"] { max-width: none; }
+.red-page[data-variant="immersive"] { max-width: none; gap: 16px; }
+
+/* ---------------------------------------------- Kopf */
+.red-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.red-page-kicker {
+  margin: 0 0 4px;
+  color: var(--red-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.red-page-head h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 660;
+  line-height: 1.16;
+}
+
+.red-page-lead {
+  max-width: var(--red-prose-max, 68ch);
+  margin: 7px 0 0;
+  color: var(--red-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.red-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------------------------------------- Abschnitt */
+.red-page-section { display: grid; gap: 14px; }
+
+.red-page-section > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--red-line-strong);
+}
+
+.red-page-section h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------- Raster und Flächen */
+.red-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--red-grid-min, 260px), 100%), 1fr));
+  gap: 12px;
+}
+
+.red-page-panel {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 15px 16px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-card, 12px);
+  color: var(--red-text);
+  background: color-mix(in srgb, var(--red-surface-2) 88%, transparent);
+  text-align: left;
+}
+
+button.red-page-panel { transition: border-color var(--red-dur-fast, 180ms) var(--red-ease); }
+button.red-page-panel:hover { border-color: color-mix(in srgb, var(--accent-c, var(--red-brand)) 42%, var(--red-line)); }
+
+/* Keine Karten in Karten (RED_VISUAL_STANDARD §4). */
+.red-page-panel .red-page-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.red-page-panel-title {
+  margin: 0;
+  color: var(--red-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.red-page-metric {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  justify-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-card, 12px);
+  color: var(--red-text);
+  background: color-mix(in srgb, var(--red-surface-2) 88%, transparent);
+  text-align: left;
+}
+
+.red-page-metric strong {
+  font-size: 24px;
+  font-weight: 640;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.red-page-metric span { color: var(--red-text-secondary); font-size: 12.5px; }
+.red-page-metric small { color: var(--red-text-muted); font-size: 11.5px; }
+button.red-page-metric:hover { border-color: color-mix(in srgb, var(--accent-c, var(--red-brand)) 42%, var(--red-line)); }
+
+@media (max-width: 640px) {
+  .red-page { gap: 22px; }
+  .red-page-head { flex-wrap: wrap; }
+  .red-page-actions { width: 100%; }
+}

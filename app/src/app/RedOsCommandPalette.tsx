@@ -20,6 +20,7 @@ import { routeContextForCanonicalPath } from "../kernel/routing/canonicalRoutes"
 import { domainRegistry, type DomainId } from "../kernel/registry/domainRegistry";
 import { featureForTab, featureRegistry, searchableTerms } from "../kernel/registry/featureRegistry";
 import { moduleVisibility, moduleVisibleInSearch } from "../apps/settings/module/services/ModulFlagService";
+import { openQuickCapture } from "./shell/shellSlots";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";
@@ -54,6 +55,10 @@ type Command = {
   group?: string;
   run: () => void;
 };
+
+/* Startansicht der Palette: erst das zuletzt Genutzte, dann echte Erfassung,
+ * dann Navigation. So ist die Palette schneller als jedes Menü. */
+const START_GRUPPEN = ["Zuletzt", "Erfassen", "RED empfiehlt", "Bereiche", "Aktionen", "Module"];
 
 /** Akzentfarbe der Domäne, zu der ein Tab gehört (für den Farbpunkt). */
 const tabFarbe = (tab: TabId): string => {
@@ -173,6 +178,7 @@ export function RedOsCommandPalette({
         icon: m.icon || "🕘",
         keywords: `zuletzt ${m.label}`,
         farbe: tabFarbe(tab),
+        group: "Zuletzt",
         run: () => onNavigate(tab),
       }] : [];
     });
@@ -184,6 +190,7 @@ export function RedOsCommandPalette({
       icon: "▦",
       keywords: `${domain.label} ${domain.shortLabel} app bereich`,
       farbe: domain.accent,
+      group: "Bereiche",
       run: () => onNavigate(domain.legacyEntryTab as TabId, domain.id),
     }));
 
@@ -196,11 +203,39 @@ export function RedOsCommandPalette({
         icon: feature.icon,
         keywords: searchableTerms(feature).join(" "),
         farbe: domainRegistry[feature.domainId].accent,
-        group: moduleVisibility(feature.legacyTab),
+        // Rohwerte der Modul-Sichtbarkeit sind Technik; die Palette zeigt Deutsch.
+        group: moduleVisibility(feature.legacyTab) === "searchOnly" ? "Nur über Suche" : "Module",
         run: () => onNavigate(feature.legacyTab, feature.domainId),
       }));
 
     const actionCommands: Command[] = [
+      /* ✍️ Erfassen — die Palette legt echte Einträge an. Sie ruft dafür die
+       * bestehende Schnellerfassung auf, statt die Speicherlogik zu kopieren. */
+      {
+        id: "action:neue-aufgabe", label: "Aufgabe erstellen", detail: "Erfassen · lokal gespeichert", icon: "✚",
+        keywords: "aufgabe todo task neu anlegen erstellen erfassen",
+        group: "Erfassen", farbe: tabFarbe("fokus"), run: () => openQuickCapture("task"),
+      },
+      {
+        id: "action:neuer-termin", label: "Termin erstellen", detail: "Erfassen · Kalender", icon: "📅",
+        keywords: "termin event kalender neu anlegen erstellen erfassen",
+        group: "Erfassen", farbe: tabFarbe("kalender"), run: () => openQuickCapture("event"),
+      },
+      {
+        id: "action:neue-ausgabe", label: "Ausgabe erfassen", detail: "Erfassen · Finanzen", icon: "🧾",
+        keywords: "ausgabe beleg kosten geld buchung erfassen erstellen",
+        group: "Erfassen", farbe: tabFarbe("finance"), run: () => openQuickCapture("expense"),
+      },
+      {
+        id: "action:neues-gewicht", label: "Gewicht eintragen", detail: "Erfassen · Körper", icon: "⚖️",
+        keywords: "gewicht waage kilo körper erfassen eintragen",
+        group: "Erfassen", farbe: tabFarbe("gesundheit"), run: () => openQuickCapture("weight"),
+      },
+      {
+        id: "action:schnellerfassung", label: "Schnellerfassung öffnen", detail: "Erfassen · alle zehn Arten", icon: "⚡",
+        keywords: "schnellerfassung capture erfassen aufnehmen sheet alles",
+        group: "Erfassen", run: () => openQuickCapture(),
+      },
       {
         id: "action:dashboard",
         label: "Zurück zum Dashboard",
@@ -314,6 +349,21 @@ export function RedOsCommandPalette({
         keywords: "kalender heute termine tag agenda aktion",
         farbe: tabFarbe("kalenderheute"), run: () => onNavigate("kalenderheute"),
       },
+      {
+        id: "action:lexis-training", label: "Lexis-Training starten", detail: "Sprachtraining mit fälligen Wörtern", icon: "🗣",
+        keywords: "lexis sprache training vokabeln lernen starten üben",
+        farbe: tabFarbe("lexis"), run: () => onNavigate("lexis"),
+      },
+      {
+        id: "action:red-fragen", label: "RED fragen", detail: "Assistent — Berechtigungen gelten weiter", icon: "💬",
+        keywords: "red fragen ki assistent chat hilfe frage ai",
+        farbe: tabFarbe("aichat"), run: () => onNavigate("aichat"),
+      },
+      {
+        id: "action:einstellungen", label: "Einstellungen öffnen", detail: "Darstellung, Daten und System", icon: "⚙️",
+        keywords: "einstellungen settings optionen konfiguration system darstellung",
+        farbe: tabFarbe("settings"), run: () => onNavigate("settings"),
+      },
       // RED Fitness: interne Views direkt anspringen.
       ...([
         ["heute", "Fitness: Heute", "Makros, Mahlzeiten abhaken", "🍽", "fitness heute mahlzeit makro kalorien essen"],
@@ -327,7 +377,9 @@ export function RedOsCommandPalette({
           writeRoute(routeForTab("fitness", fitnessViewPfad(view)));
         },
       })),
-    ];
+    // Jede Aktion landet unter einer lesbaren Überschrift; eigene Gruppen
+    // (z. B. „Erfassen") bleiben erhalten.
+    ].map((command) => ({ group: "Aktionen", ...command }));
 
     const inhaltCommands: Command[] = sucheInhalte(db).filter((item) => moduleVisibleInSearch(item.tab)).map((h, i) => ({
       id: `inhalt:${h.tab}:${i}`,
@@ -336,6 +388,7 @@ export function RedOsCommandPalette({
       icon: h.icon,
       keywords: h.keywords,
       farbe: tabFarbe(h.tab),
+      group: "Inhalte",
       run: () => onNavigate(h.tab),
     }));
 
@@ -348,6 +401,7 @@ export function RedOsCommandPalette({
       icon: e.icon,
       keywords: `red mitarbeiter empfehlung ${e.titel} ${e.detail}`,
       farbe: tabFarbe(e.zielTab),
+      group: "RED empfiehlt",
       run: () => onNavigate(e.zielTab),
     }));
 
@@ -388,9 +442,18 @@ export function RedOsCommandPalette({
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
-    if (!needle) return commands
-      .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:") && command.group !== "searchOnly")
-      .slice(0, 12);
+    if (!needle) {
+      const rang = (command: Command) => {
+        const index = START_GRUPPEN.indexOf(command.group ?? "");
+        return index === -1 ? START_GRUPPEN.length : index;
+      };
+      return commands
+        .filter((command) => !command.id.startsWith("inhalt:") && !command.id.startsWith("lokal-inhalt:") && command.group !== "Nur über Suche")
+        .map((command, index) => ({ command, index }))
+        .sort((a, b) => rang(a.command) - rang(b.command) || a.index - b.index)
+        .map((eintrag) => eintrag.command)
+        .slice(0, 24);
+    }
     const legacyMatches = commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
       .slice(0, 14);
