@@ -388,7 +388,7 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
   };
 
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto" }}>
+    <div style={{ maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>🔁 Wiederholen</h2>
         <span style={{ fontSize: 12, color: "var(--muted-c)" }}>{faellig.length} übrig · {fachName(karte.fachId)}</span>
@@ -468,7 +468,7 @@ function Quiz({ fachId, quelle, onFertig, showToast }: { fachId: string | null; 
   };
 
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto" }}>
+    <div style={{ maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>❓ Quiz</h2>
         <span style={{ fontSize: 12, color: "var(--muted-c)" }}>Frage {index + 1}/{fragen.length}</span>

@@ -33,7 +33,7 @@ export function RedText() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 700, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🔤 RED Text-Werkzeuge</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Zählen, Gross/Klein, sortieren, Duplikate entfernen, suchen &amp; ersetzen, Slug, Häufigkeiten — alles lokal.</div>

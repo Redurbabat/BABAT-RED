@@ -699,7 +699,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   };
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto" }}>
+    <div style={{ maxWidth: "var(--red-b-standard)", margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
         <button onClick={onZurueck} aria-label="Zurück" title="Zurück">←</button>
         <div style={{ fontSize: 22 }}>{agent.emoji}</div>

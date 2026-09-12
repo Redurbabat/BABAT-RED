@@ -504,3 +504,30 @@ den Dock sonst still — gemessen hat ein globaler Übergang seine 0,18 s auf
 0,08 s heruntergezogen. Der Schutzblock steht deshalb am **Ende** von
 `red-design-system.css`: Wer dort oben etwas Globales ergänzt, sieht unten
 nach, ob der untere Bereich getroffen wird.
+
+## 24. Ordnung: ein Maß für jede Seite (Welle „klare Ordnung")
+
+Vor dieser Welle wurde über 63 Module gemessen, wie eine Modulseite beginnt.
+Das Ergebnis war der Beleg für die Unruhe:
+
+| Merkmal | vorher | jetzt |
+|---|---|---|
+| Titelgrößen | 7 (16/20/24/38/40/44/60 px) | 2 (Seitentitel 24, Abschnitt 18) |
+| Schriften im Titel | 2 (Inter + Georgia) | 1 (Inter) |
+| Strichstärken | 5 (500/600/650/680/800) | 2 (650 / 620) |
+| Titel-Oberkante | 120…234 px | 120…209 px |
+| Inhaltsbreiten | 23 (420…1180 px, je Modul frei) | 3 (schmal 640 · standard 880 · weit 1120) |
+
+**Die drei Breiten** stehen als Token in `red-design-system.css`
+(`--red-b-schmal`, `--red-b-standard`, `--red-b-weit`) und werden von den
+Modulseiten über den Inline-Stil `maxWidth: "var(--red-b-…)"` gezogen. Wer eine
+vierte Breite braucht, ändert den Token — nicht das Modul.
+
+**Keine Karte in der Karte.** Es gibt genau eine Kartenebene. Was darin liegt,
+ist Inhalt: kein zweiter Rahmen mit eigenem Schatten und eigenem Verlauf. Die
+innere Karte bleibt sichtbar und anklickbar, sie hört nur auf, sich als eigene
+Ebene auszugeben.
+
+**Diese Ebene entfernt nichts.** Kein Titel, kein Hero, keine Grafik und kein
+Text verschwindet — nur Größe, Schrift, Strichstärke, Abstand und Kante werden
+überall dieselben.

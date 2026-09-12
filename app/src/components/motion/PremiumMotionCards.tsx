@@ -15,9 +15,9 @@ export function FinanceMotionCard({ onClick }: MotionCardProps) {
       whileTap={{ scale: 0.99 }}
     >
       <div className="motion-showcase-copy">
-        <span>Finance OS</span>
-        <strong>Cashflow cockpit</strong>
-        <small>Budget, import, reports, targets</small>
+        <span>RED Finanzen</span>
+        <strong>Geldfluss im Blick</strong>
+        <small>Budget, Import, Berichte, Ziele</small>
       </div>
       <div className="finance-orbit" aria-hidden="true">
         <span />
@@ -53,9 +53,9 @@ export function LearningMotionCard({ onClick }: MotionCardProps) {
       whileTap={{ scale: 0.99 }}
     >
       <div className="motion-showcase-copy">
-        <span>Learning Space</span>
-        <strong>Grade 6 trajectory</strong>
-        <small>Electrician modules, exams, flashcards</small>
+        <span>RED Lernen</span>
+        <strong>Kurs auf die Note 6</strong>
+        <small>Elektro-Module, Prüfungen, Lernkarten</small>
       </div>
       <div className="learning-grid" aria-hidden="true">
         {["L1", "N", "PE", "Q1", "M1", "NIV"].map((item, index) => (

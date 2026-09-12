@@ -140,7 +140,7 @@ export function RedErnaehrung({ showToast, onNavigate }: { showToast: (m: string
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 28px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 28px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🍽 Ernährungsplan</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>4000-kcal-Meal-Prep-Plan · noch <strong>{rest}</strong> Tage bis 31.12.2026 · 14-Tage-Zyklus fortlaufend</div>

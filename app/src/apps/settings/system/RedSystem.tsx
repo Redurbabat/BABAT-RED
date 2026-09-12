@@ -222,7 +222,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#8fa5ae" />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 28px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 28px" }}>
 
         {/* Kopf + Ein-Klick-Check */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>

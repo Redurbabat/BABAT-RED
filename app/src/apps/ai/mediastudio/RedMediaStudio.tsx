@@ -54,7 +54,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
   return (
     <div style={{ position: "relative", minHeight: "60vh" }} data-mediastudio="1">
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 980, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-weit)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎬 RED Media Studio</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>

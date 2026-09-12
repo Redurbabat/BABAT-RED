@@ -372,7 +372,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 1180, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-weit)", margin: "0 auto", padding: "4px 2px 24px" }}>
         {/* 🦁 RED Lexis OS — das Dach: Code · Sprache · Wissen (ein Betriebssystem, drei Säulen) */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.3, opacity: 0.8 }}>🦁 RED LEXIS OS</span>

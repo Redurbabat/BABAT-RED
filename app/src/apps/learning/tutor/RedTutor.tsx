@@ -50,7 +50,7 @@ export function RedTutor({ onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 780, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 10 }}>
           <GlowRing value={gesamt.gesamt ? Math.round((gesamt.fertige / gesamt.gesamt) * 100) : 0} size={56} color={AKZENT} />
           <div>

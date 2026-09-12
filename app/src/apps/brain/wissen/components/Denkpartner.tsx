@@ -91,7 +91,7 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
   };
 
   return (
-    <div className="wow-view" style={{ maxWidth: 820, margin: "0 auto" }}>
+    <div className="wow-view" style={{ maxWidth: "var(--red-b-standard)", margin: "0 auto" }}>
       <AuroraBackground accent="#e0404d" />
 
       <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>

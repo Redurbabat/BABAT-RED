@@ -29,7 +29,7 @@ export function RedErfolge({ onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
           <GlowRing value={lvl.proLevel ? Math.round((lvl.imLevel / lvl.proLevel) * 100) : 0} size={58} color={AKZENT} label={`Lvl ${lvl.level}`} />
           <div>

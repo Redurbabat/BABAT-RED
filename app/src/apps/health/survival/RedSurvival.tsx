@@ -10,7 +10,7 @@ export function RedSurvival({ showToast, onNavigate }: { showToast: (m: string) 
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <WeltView titel="🧭 RED Survival" sub="Szenarien — Erste Hilfe, Orientierung, Wasser & Feuer. Antippen und Grundwissen lernen." modell={modell} showToast={showToast} onNavigate={onNavigate} />
       {/* Team-Apps-Integration (500er #288): praktische, abhakbare Vorsorge-Listen unter dem Explorer */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
+      <div style={{ maxWidth: "var(--red-b-weit)", margin: "0 auto", width: "100%" }}>
         <SurvivalChecklisten />
       </div>
     </div>

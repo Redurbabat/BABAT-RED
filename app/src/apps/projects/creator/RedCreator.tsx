@@ -32,7 +32,7 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 1100, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-weit)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎥 RED Creator</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Content-Pipeline: Idee → geplant → produziert → veröffentlicht. {gesamt} Beitrag/Beiträge, ohne KI.</div>

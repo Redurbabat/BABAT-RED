@@ -55,7 +55,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
   const ablehnen = (v: PflegeVorschlag) => { lehneVorschlagAb(v.key); neuScan(); };
 
   return (
-    <div className="wow-view" style={{ maxWidth: 920, margin: "0 auto" }}>
+    <div className="wow-view" style={{ maxWidth: "var(--red-b-standard)", margin: "0 auto" }}>
       <AuroraBackground accent="#e0404d" />
       <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>
         <div className="wow-hero-copy">

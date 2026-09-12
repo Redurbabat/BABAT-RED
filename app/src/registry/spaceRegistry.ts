@@ -74,7 +74,7 @@ export const SPACES: SpaceDefinition[] = [
     shortLabel: "Finance",
     icon: "CHF",
     accent: "#e8b339",
-    tone: "Cashflow cockpit",
+    tone: "Geldfluss im Blick",
     summary: "Budget, Konten, Ausgaben, Ziele und Analyse.",
     tab: "finance",
     nav: [

@@ -62,7 +62,7 @@ function AltersGate({ onOk }: { onOk: () => void }) {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 520, margin: "0 auto", padding: "40px 8px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "40px 8px" }}>
         <div className="wow-card" style={{ padding: 26, textAlign: "center" }}>
           <div style={{ fontSize: 44 }}>❤️</div>
           <h1 style={{ margin: "8px 0 0" }}>RED Intima</h1>
@@ -109,7 +109,7 @@ function IntimaInhalt({ db, update, showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
           <GlowRing value={status.gesamt ? Math.round((status.gelesen / status.gesamt) * 100) : 0} size={54} color={AKZENT} />
           <div>

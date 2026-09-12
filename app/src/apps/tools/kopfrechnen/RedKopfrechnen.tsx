@@ -49,7 +49,7 @@ export function RedKopfrechnen() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 520, margin: "0 auto", padding: "4px 2px 24px", textAlign: "center" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px", textAlign: "center" }}>
         <div style={{ marginBottom: 14, textAlign: "left" }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🧮 RED Kopfrechnen</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Trainiere Kopfrechnen — wähle eine Stufe und löse so viele Aufgaben wie möglich. Serie gibt Bonuspunkte.</div>

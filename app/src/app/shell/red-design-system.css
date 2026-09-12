@@ -730,6 +730,138 @@
 }
 
 /* ============================================================================
+ * ORDNUNG: EIN SEITENKOPF FÜR ALLE MODULE
+ * ----------------------------------------------------------------------------
+ * Gemessen an 63 Modulen VOR dieser Ebene:
+ *   · 7 Titelgrößen  16 / 20 / 24 / 38 / 40 / 44 / 60 px
+ *   · 2 Schriften    Inter und Georgia
+ *   · 5 Strichstärken 500 / 600 / 650 / 680 / 800
+ *   · Titel-Oberkante zwischen 120 px und 234 px
+ *   · 25 verschiedene linke Kanten zwischen 110 px und 600 px
+ * Jede Seite las sich wie eine eigene App.
+ *
+ * Diese Ebene vereinheitlicht die MASSE des Seitenkopfs. Sie entfernt nichts:
+ * kein Titel, kein Hero, keine Grafik verschwindet — nur Größe, Schrift,
+ * Strichstärke, Abstand und Kante werden überall dieselben.
+ * ==========================================================================*/
+
+:root {
+  /* 24 px ist die Größe, die 41 der 63 Module ohnehin schon hatten —
+   * die Ordnung holt die 22 Ausreißer dorthin, statt alle umzustellen. */
+  --red-titel: clamp(20px, 0.55vw + 16px, 24px);
+  --red-titel-weight: 650;
+  --red-abschnitt: clamp(16px, 0.2vw + 15px, 18px);
+  --red-kicker: 11px;
+  --red-kopf-oben: 26px;
+  --red-kopf-unten: 20px;
+  --red-kopf-innen: 28px;
+
+  /* Drei Inhaltsbreiten statt 23. Gemessen: 147 Module setzten ihre Breite
+   * frei per Inline-Stil zwischen 420 px und 1180 px — deshalb begann jeder
+   * Seitentitel an einer anderen Kante. Jetzt gilt:
+   *   schmal   = ein Werkzeug, eine Aufgabe   (vorher 420…700)
+   *   standard = die normale Modulseite        (vorher 720…960)
+   *   weit     = Tabellen, Boards, Übersichten (vorher 980…1180)
+   * Die Werte stehen hier EINMAL — wer sie ändert, ändert sie überall. */
+  --red-b-schmal: 640px;
+  --red-b-standard: 880px;
+  --red-b-weit: 1120px;
+}
+
+/* ------------------------------------------------- 1 · Abschnittsüberschrift */
+.red-os-shell[data-shell-version="2"] .red-main-content h2 {
+  font-family: inherit;
+  font-size: var(--red-abschnitt);
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+/* -------------------------------------------------------- 2 · Seitentitel
+ * Ein Maß, egal in welchem Hero er steckt. Der Verlauf im Text (weiß → rosa →
+ * Akzent) fällt weg: Redion schreibt Titel in EINER Farbe. */
+.red-os-shell[data-shell-version="2"] .red-main-content h1,
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-hero, .space-command-copy, .calendar-command-copy,
+  .red-fitness-hero, .gym-app-identity, .red-module-group-heading
+) :is(h1, h2) {
+  font-family: inherit;
+  font-size: var(--red-titel);
+  font-weight: var(--red-titel-weight);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--red-text);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  text-wrap: balance;
+  margin-block: 0 6px;
+}
+
+/* ------------------------------------------------------------- 3 · Kicker
+ * Die kleine Zeile über dem Titel: überall dieselbe Größe, dieselbe Sperrung,
+ * dieselbe gedämpfte Farbe. Sie ordnet ein — sie schreit nicht. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-hero-eyebrow, .space-command-eyebrow, .calendar-command-eyebrow,
+  .red-fitness-hero-kicker, .gym-app-kicker
+) {
+  font-size: var(--red-kicker) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red-text-muted) !important;
+  margin-block: 0 8px;
+}
+
+/* --------------------------------------------------------- 4 · Kopfgeometrie
+ * Ein Innenabstand für jeden bekannten Kopfbereich: gleiche Oberkante,
+ * gleiche linke Kante. Vorher lagen zwischen den Höhen 114 px Unterschied. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .wow-hero, .calendar-command-stage, .red-fitness-hero,
+  .space-command-copy, .gym-app-header, .red-module-group-heading
+) {
+  padding-block: var(--red-kopf-oben) var(--red-kopf-unten);
+  padding-inline: var(--red-kopf-innen);
+  min-height: 0;
+}
+
+/* Der Lauftext im Kopf bleibt lesbar breit und in einer Farbe. */
+.red-os-shell[data-shell-version="2"] .red-main-content :is(.wow-hero, .space-command-copy) p:not([class]) {
+  max-width: var(--red-prose-max, 68ch);
+  color: var(--red-text-secondary);
+}
+
+/* ============================================================================
+ * ORDNUNG: KEINE KARTE IN DER KARTE
+ * ----------------------------------------------------------------------------
+ * Eine Fläche auf einer Fläche auf einer Fläche liest sich als Unruhe, nicht
+ * als Struktur. Redion kennt genau eine Kartenebene: was darin liegt, ist
+ * Inhalt — kein zweiter Rahmen mit eigenem Schatten und eigenem Verlauf.
+ *
+ * Auch hier verschwindet nichts: die innere Karte bleibt sichtbar und
+ * anklickbar, sie hört nur auf, sich als eigene Ebene auszugeben.
+ * ==========================================================================*/
+.red-os-shell[data-shell-version="2"] .red-main-content
+  :is(.wow-card, .wow-hero, .red-ui-panel, .panel, .red-card)
+  :is(.wow-card, .red-ui-panel, .panel, .red-card, .motion-showcase-card) {
+  box-shadow: none;
+  background-image: none;
+  background-color: var(--red-bg-2);
+  border: 1px solid var(--red-border-soft);
+}
+
+/* Verläufe als Kartenfläche gibt es nur noch auf der OBERSTEN Ebene und auch
+ * dort ruhig — der Hero war ein Farbverlauf mit Leuchten im Leuchten. */
+.red-os-shell[data-shell-version="2"] .red-main-content .wow-hero {
+  background-image: none;
+  background-color: var(--red-bg-1);
+  border: 1px solid var(--red-border-soft);
+  box-shadow: none;
+  border-radius: var(--red-radius-card, 12px);
+}
+
+/* ============================================================================
  * DER UNTERE BEREICH BLEIBT, WIE ER IST
  * ----------------------------------------------------------------------------
  * Ausdrückliche Ansage des Nutzers: Dock und Bottom-Navigation und ihre

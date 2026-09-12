@@ -337,6 +337,13 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   const activeKernelSection = activeKernelDomain.sections.find((section) => (
     section.id === activeSectionId || (!activeSectionId && section.legacyTab === activeTab)
   ));
+  /* Zweite Pfadstufe: null, sobald sie nur den Bereichsnamen wiederholt.
+   * Vergleich ohne Gross-/Kleinschreibung, damit auch "FINANZEN" greift. */
+  const pfadStufe = (() => {
+    const label = activeKernelSection?.label ?? activeModuleLabel;
+    if (!label) return null;
+    return label.trim().toLowerCase() === activeKernelDomain.label.trim().toLowerCase() ? null : label;
+  })();
   const shellStyle = { "--active-accent": activeKernelDomain.accent } as React.CSSProperties;
   const productDomains = Object.values(domainRegistry);
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
@@ -421,7 +428,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           aria-label={appModus ? `${activeModuleLabel} und diesen Bereich durchsuchen` : "RED OS durchsuchen"}
         >
           <span><Search size={15} /></span>
-          {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
+          {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "RED durchsuchen")}
           <kbd>Ctrl K</kbd>
         </button>
         {/* Topbar bleibt auf vier Aufgaben: Suche, Schnellerfassung, Hinweise, Profil.
@@ -550,11 +557,15 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             <nav className="red-pfad" aria-label="Pfad">
               <RedDomainIcon domainId={activeKernelDomain.id} size={13} />
               <span>{activeKernelDomain.label}</span>
-              {activeModule && activeModule.tab !== domain.module[0]?.tab && (
+              {/* Die zweite Stufe erscheint NUR, wenn sie etwas Neues sagt:
+                * gleicher Text wie der Bereich ("Finanzen \u203a Finanzen") ist
+                * keine Ordnung, sondern Rauschen. */}
+              {activeModule && activeModule.tab !== domain.module[0]?.tab
+                && pfadStufe !== null && (
                 <>
                   <i aria-hidden="true">›</i>
                   <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={13} />
-                  <strong>{activeKernelSection?.label ?? activeModuleLabel}</strong>
+                  <strong>{pfadStufe}</strong>
                 </>
               )}
             </nav>

@@ -57,7 +57,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 880, margin: "0 auto", padding: "4px 2px 28px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 28px" }}>
         <header style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎛 RED Werkzeuge</h1>
           <p style={{ margin: "6px 0 0", opacity: 0.8, fontSize: 14 }}>

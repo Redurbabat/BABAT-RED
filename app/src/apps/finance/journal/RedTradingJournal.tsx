@@ -23,7 +23,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-standard)", margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="📓 Trading-Journal"
           untertitel={`${stats.gesamt} Trades · Trefferquote ${stats.trefferquote} % · P&L ${chf(stats.pnlSumme)} · ${stats.offen} offen`}
           hilfe="Halte jeden Trade fest: Warum bist du eingestiegen, wo bist du raus, was hast du gelernt? Bewusst ohne Live-Kurse — das Journal trainiert Disziplin, nicht FOMO. Alles bleibt lokal.">

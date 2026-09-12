@@ -136,7 +136,7 @@ export function LexisSprechen({ showToast, sprache }: Props) {
   }
 
   return (
-    <div style={{ display: "grid", gap: 14, maxWidth: 480, margin: "0 auto" }}>
+    <div style={{ display: "grid", gap: 14, maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       <div className="wow-card" style={{ padding: "10px 14px", fontSize: 12.5, opacity: 0.85 }}>
         ℹ️ Das ist ein reines Selbst-Vergleichs-Werkzeug: du hörst die TTS-Aussprache, nimmst
         dich selbst auf und vergleichst per Ohr. Es gibt <strong>keine automatische

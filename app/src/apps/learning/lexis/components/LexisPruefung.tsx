@@ -118,7 +118,7 @@ export function LexisPruefung({ showToast, sprache }: Props) {
     const prozent = Math.round((richtigAnzahl / fragen.length) * 100);
     const bestanden = prozent >= 70;
     return (
-      <div className="wow-card" style={{ padding: 24, textAlign: "center", display: "grid", gap: 10, maxWidth: 420, margin: "0 auto" }}>
+      <div className="wow-card" style={{ padding: 24, textAlign: "center", display: "grid", gap: 10, maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
         <span style={{ fontSize: 40 }}>{bestanden ? "🎉" : "📘"}</span>
         <strong style={{ fontSize: 20 }}>{bestanden ? "Bestanden!" : "Noch nicht bestanden"}</strong>
         <p style={{ margin: 0 }}>{richtigAnzahl}/{fragen.length} richtig ({prozent}%) · {sekunden}s · Niveau {niveau}</p>
@@ -129,7 +129,7 @@ export function LexisPruefung({ showToast, sprache }: Props) {
 
   if (!frage) return null;
   return (
-    <div style={{ display: "grid", gap: 14, maxWidth: 520, margin: "0 auto" }}>
+    <div style={{ display: "grid", gap: 14, maxWidth: "var(--red-b-schmal)", margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, opacity: 0.7 }}>
         <span>Frage {idx + 1}/{fragen.length} · {niveau}</span>
         <span>⏱ {sekunden}s</span>

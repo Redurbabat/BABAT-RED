@@ -56,7 +56,7 @@ export function RedAtem() {
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
-      <div style={{ position: "relative", maxWidth: 560, margin: "0 auto", padding: "4px 2px 24px", textAlign: "center" }}>
+      <div style={{ position: "relative", maxWidth: "var(--red-b-schmal)", margin: "0 auto", padding: "4px 2px 24px", textAlign: "center" }}>
         <div style={{ marginBottom: 14, textAlign: "left" }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🧘 RED Atem</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Geführte Atem-Übungen für Ruhe, Fokus und Entspannung — alles lokal.</div>
