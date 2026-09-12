@@ -34,7 +34,7 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { QUIET_AREAS, areaForTab, wegBeschriftung } from "./shell/quietAreas";
-import { BRAND_SLOT_NOTIFICATIONS, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
+import { BRAND_SLOT_NOTIFICATIONS, JARVIS_EVENT, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import {
@@ -169,6 +169,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   const [commandOpen, setCommandOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [jarvisOpen, setJarvisOpen] = useState(false);
+  const [jarvisText, setJarvisText] = useState("");
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
   const aktiveApp = useAktiveApp();
   const appModus = aktiveApp !== "alle";
@@ -307,6 +308,18 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
     wendeDomaenenMix(domain.id);
   }, [domain.id]);
 
+  /* ◉ Signal aus dem Inhalt: die Startseite bietet eine JARVIS-Zeile an,
+   * ohne das Panel zu kennen (gleiches Muster wie die Schnellerfassung). */
+  useEffect(() => {
+    const onJarvis = (event: Event) => {
+      setJarvisText(typeof (event as CustomEvent<string | undefined>).detail === "string"
+        ? (event as CustomEvent<string>).detail : "");
+      setJarvisOpen(true);
+    };
+    window.addEventListener(JARVIS_EVENT, onJarvis);
+    return () => window.removeEventListener(JARVIS_EVENT, onJarvis);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -318,6 +331,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       /* ◉ Strg/⌘ + J öffnet JARVIS von überall (Master-Auftrag §11). */
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
         event.preventDefault();
+        setJarvisText("");
         setJarvisOpen((open) => !open);
       }
       if (event.key === "Escape") {
@@ -468,7 +482,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             * Zugang zu allem — deshalb steht er sichtbar und nicht in einem Menü. */}
           <button
             className="red-jarvis-knopf"
-            onClick={() => setJarvisOpen(true)}
+            onClick={() => { setJarvisText(""); setJarvisOpen(true); }}
             aria-haspopup="dialog"
             aria-expanded={jarvisOpen}
             aria-label="JARVIS öffnen"
@@ -732,7 +746,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         <RedNotificationCenter onNavigate={oeffne} />
         <RedQuickCapture onNavigate={oeffne} />
         <RedKernelStatusBanner onNavigate={oeffne} />
-        <RedJarvisPanel open={jarvisOpen} onClose={() => setJarvisOpen(false)} onNavigate={oeffne} />
+        <RedJarvisPanel open={jarvisOpen} start={jarvisText} onClose={() => setJarvisOpen(false)} onNavigate={oeffne} />
         <RedAppBibliothek
           open={moreOpen}
           onClose={() => setMoreOpen(false)}

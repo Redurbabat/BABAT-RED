@@ -388,3 +388,52 @@
   .red-home-editor > div > button:last-child { grid-column: 1 / -1; }
   .red-home-agenda button { grid-template-columns: 60px minmax(0, 1fr); gap: 10px; }
 }
+
+/* ◉ Die JARVIS-Zeile: eine Zeile, kein Block. Sie sieht aus wie ein Feld und
+ * verhält sich wie ein Knopf — sie öffnet das Panel, statt selbst eines zu sein. */
+.red-home-jarvis {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--red-touch, 44px);
+  margin-bottom: 18px;
+  padding: 0 12px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-2);
+  color: var(--red-text-secondary);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--red-dur-fast, 140ms) var(--red-ease, ease),
+              background var(--red-dur-fast, 140ms) var(--red-ease, ease);
+}
+
+.red-home-jarvis:hover {
+  border-color: color-mix(in srgb, var(--red-brand) 45%, var(--red-border));
+  background: var(--red-bg-hover);
+}
+
+.red-home-jarvis:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-brand)); outline-offset: 2px; }
+.red-home-jarvis > span { flex: 1; min-width: 0; }
+.red-home-jarvis > kbd {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-chip, 6px);
+  color: var(--red-text-muted);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+@media (max-width: 840px) {
+  .red-home-jarvis > kbd { display: none; }
+}
+
+/* Ein gefüllter Hinweis ist kein leerer Zustand — er darf Kontur zeigen. */
+.red-home-empty[data-gefuellt="1"] {
+  border-left: 2px solid var(--red-brand);
+  padding-left: 12px;
+}

@@ -66,7 +66,9 @@ async function main() {
     const searchBox = await searchDialog.boundingBox();
     check(Boolean(searchBox && searchBox.width >= 426 && searchBox.height >= 924), "globale Suche ist auf dem iPhone ein Fullscreen-Overlay");
     await page.getByRole("combobox", { name: "Command Palette Suche" }).fill("Finanzen öffnen");
-    await searchDialog.locator(".red-command-group", { hasText: "Tools" }).waitFor({ state: "visible" });
+    /* Registry-Treffer heissen im Suchfenster jetzt „Funktionen" — eine
+     * Kalenderansicht ist kein Werkzeug. */
+    await searchDialog.locator(".red-command-group", { hasText: "Funktionen" }).waitFor({ state: "visible" });
     check(true, "globale Suche gruppiert Registry- und Datentreffer");
     await page.getByRole("button", { name: "Suche schließen" }).click();
 

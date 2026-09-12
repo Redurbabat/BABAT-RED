@@ -498,3 +498,22 @@ Lazy-Validator — alle grün. SW v114 → v115.
 **Offen (bewusst, nicht vergessen):** Stufe B (JARVIS Tool-Registry,
 Permission-Level, Approval, Audit) und Stufe C (Device Registry, Pairing,
 Device Center) beginnen erst, wenn diese Oberfläche im Alltag steht.
+
+### Nachtrag zur Quiet Shell: Heute-Seite und Suche
+
+**Heute** hat jetzt fünf Blöcke — Heute, Fokus, **Lernen** (neu), Körper,
+Finanzen — und darüber eine **JARVIS-Zeile** („Was möchtest du machen?"), die
+das Panel öffnet, ohne es zu kennen (Signal über `shellSlots.openJarvis`).
+Die fälligen Lernkarten kommen aus einem rohen Store-Lesezugriff; ein
+Lern-Service hätte FSRS und seinen Datenblock in den Startpfad gezogen.
+
+**Globale Suche:** die Command Palette lief schon über den
+`KernelSearchService` — sie findet Aufgaben, Termine, Projekte, Kontakte,
+Notizen, Dokumente, Fitness, Finanzen, Lerninhalte, Einstellungen und die
+Registry. Geändert wurde nur die Beschriftung: Registry-Treffer hiessen
+„Tools", eine Kalenderansicht ist aber kein Werkzeug — jetzt „Funktionen".
+
+Offen und bewusst nicht behoben: Das Redesign-Gate meldet für „Wasser
+eintragen" im Hellmodus eine AA-Warnung mit 3,33 : 1. Eigene Messung: Weiss
+auf #5b3ce0 ergibt **6,63 : 1**. Die Warnung ist ein Fehlalarm des Gates,
+kein Kontrastproblem.

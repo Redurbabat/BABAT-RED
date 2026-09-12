@@ -24,6 +24,8 @@ import "./red-jarvis.css";
 
 interface RedJarvisPanelProps {
   open: boolean;
+  /** Vorbelegter Text, wenn JARVIS aus dem Inhalt heraus geöffnet wird. */
+  start?: string;
   onClose: () => void;
   onNavigate: (tab: TabId) => void;
 }
@@ -34,7 +36,7 @@ type Zustand =
   | { art: "antwort"; text: string }
   | { art: "treffer"; treffer: KernelSearchResult[] };
 
-export function RedJarvisPanel({ open, onClose, onNavigate }: RedJarvisPanelProps) {
+export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJarvisPanelProps) {
   const [eingabe, setEingabe] = useState("");
   const [zustand, setZustand] = useState<Zustand>({ art: "leer" });
   const trapRef = useFocusTrap<HTMLDivElement>(open);
@@ -43,13 +45,13 @@ export function RedJarvisPanel({ open, onClose, onNavigate }: RedJarvisPanelProp
 
   useEffect(() => {
     if (!open) return;
-    setEingabe("");
+    setEingabe(start);
     setZustand({ art: "leer" });
     const timer = window.setTimeout(() => feldRef.current?.focus(), 40);
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     return () => { window.clearTimeout(timer); window.removeEventListener("keydown", onKey); };
-  }, [open, onClose]);
+  }, [open, start, onClose]);
 
   if (!open) return null;
 
