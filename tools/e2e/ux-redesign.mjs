@@ -95,6 +95,26 @@ try {
   await page.waitForTimeout(900);
   check(await page.getByRole("dialog", { name: "Neue Aufgabe" }).isVisible(), "Aufgabe erstellen oeffnet die Schnellerfassung");
   await page.keyboard.press("Escape");
+  /* 🔗 Die Quiet Shell darf keinen alten Link brechen. Geprüft werden Module
+   * aus allen fünf Wegen plus die drei kanonischen Aliasse (home -> dashboard,
+   * universe -> universum, system -> settings). Der volle Durchlauf über alle
+   * 263 Module läuft im E2E-Smoke. */
+  const linkPruefungen = [
+    ["kalender", "kalender"], ["fokus", "fokus"], ["lexis", "lexis"], ["gym", "gym"],
+    ["baustelle", "baustelle"], ["notizen", "notizen"], ["finanzen", "finanzen"],
+    ["schule", "schule"], ["dokumente", "dokumente"],
+    ["home", "dashboard"], ["universe", "universum"], ["system", "settings"],
+  ];
+  let gebrochen = [];
+  for (const [link, ziel] of linkPruefungen) {
+    await page.evaluate((l) => { location.hash = `#/${l}`; }, link);
+    const erreicht = await page
+      .waitForFunction((z) => document.querySelector(".red-main-content")?.getAttribute("data-active-tab") === z, ziel, { timeout: 5000 })
+      .then(() => true).catch(() => false);
+    if (!erreicht) gebrochen.push(`#/${link}`);
+  }
+  check(gebrochen.length === 0, `Alte Deep-Links führen weiterhin ans Ziel${gebrochen.length ? ` — gebrochen: ${gebrochen.join(", ")}` : ""}`);
+
   await desktop.close();
 
   /* ---------------------------------------------- Mobile */

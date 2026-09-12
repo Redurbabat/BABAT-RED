@@ -204,7 +204,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     const g = leseGeraet();
     const txt = [
       "RED System-Report", new Date().toLocaleString("de-CH"),
-      `Health-Score: ${bericht?.score ?? "–"}/100 (${bericht?.kurz ?? "kein Check"})`,
+      `Systemwert: ${bericht?.score ?? "–"}/100 (${bericht?.kurz ?? "kein Check"})`,
       `FPS: ${fps} · Gerät: ${g.browser}/${g.os}${g.kerne ? " · " + g.kerne + " Kerne" : ""}`,
       `DB: ${(((r.speicher as SpeicherInfo).dbBytes) / 1048576).toFixed(2)} MB · Fehler(24h/gesamt): ${(bericht?.zeilen.find((z) => z.text.includes("Fehler")) ? "s. Check" : "0")}/${leseFehlerLog().length}`,
       `Module rot: ${ampeln.filter((m) => m.ampel === "rot").map((m) => m.label).join(", ") || "keine"}`,
@@ -259,7 +259,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
           {hilfeOffen && (
             <div style={{ marginTop: 8, fontSize: 12, opacity: 0.82, display: "flex", flexDirection: "column", gap: 4 }}>
               <div>🟢 alles ok · 🟡 kleine Warnung (kein Grund zur Sorge) · 🔴 sollte behoben werden.</div>
-              <div><b>Health-Score</b> fasst alle Checks zu einer Zahl 0–100 zusammen — je höher, desto gesünder.</div>
+              <div><b>Systemwert</b> fasst alle Prüfungen zu einer Zahl 0–100 zusammen — je höher, desto gesünder.</div>
               <div><b>FPS</b> = Bilder pro Sekunde: 50+ ist flüssig, unter 30 ruckelt es → Animation/3D reduzieren.</div>
               <div><b>Modul-Ampel</b> zeigt je Bereich, ob Daten da sind. <b>„System prüfen"</b> macht den Rundum-Check.</div>
             </div>
