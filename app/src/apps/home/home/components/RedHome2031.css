@@ -1,31 +1,388 @@
-.red-home-2031 { width: min(760px, 100%); margin: 0 auto; padding: max(82px, calc(70px + env(safe-area-inset-top))) 16px 110px; color: var(--red-text, #f4f5f6); }
-.red-home-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 8px 0 18px; }
-.red-home-header span { color: var(--red-text-secondary); font-size: 15px; }
-.red-home-header h1 { margin: 1px 0 3px; font-size: clamp(26px, 8vw, 34px); line-height: 1.05; letter-spacing: -.035em; }
-.red-home-header p { margin: 0; color: var(--red-text-muted); font-size: 13px; text-transform: capitalize; }
-.red-home-header > button, .red-home-card header button { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; border: 0; color: var(--red-text-secondary); background: transparent; font-size: 12px; }
-.red-home-favorites { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 18px; overflow-x: auto; }
-.red-home-favorites button { display: grid; min-width: 72px; min-height: 62px; place-items: center; gap: 4px; border: 1px solid var(--red-border-soft); border-radius: 10px; color: var(--red-text-secondary); background: var(--red-bg-2); font-size: 11px; }
-.red-home-favorites svg { width: 18px; color: var(--red-brand); }
-.red-home-blocks { display: grid; gap: 12px; }
-.red-home-card { padding: 14px; border: 1px solid var(--red-border-soft); border-radius: 12px; background: color-mix(in srgb, var(--red-bg-2) 94%, transparent); }
-.red-home-card > header { display: flex; align-items: center; justify-content: space-between; min-height: 34px; margin-bottom: 8px; }
-.red-home-card > header > span { color: var(--red-text); font-size: 16px; font-weight: 760; text-transform: uppercase; letter-spacing: .04em; }
-.red-home-agenda, .red-home-focus { display: grid; }
-.red-home-agenda > button, .red-home-focus > button { display: grid; min-height: 58px; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 2px; border: 0; border-top: 1px solid var(--red-border-soft); color: var(--red-text); background: transparent; text-align: left; }
-.red-home-agenda time { color: var(--red-brand); font-size: 13px; font-weight: 750; }
-.red-home-agenda strong, .red-home-agenda small { display: block; }
-.red-home-agenda small, .red-home-focus small { color: var(--red-text-muted); font-size: 12px; }
-.red-home-focus > button { grid-template-columns: 28px minmax(0, 1fr) auto; }
-.red-home-focus i { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--red-border); border-radius: 50%; color: var(--red-brand); font-style: normal; font-size: 11px; }
-.red-home-focus span { display: grid; gap: 3px; }
-.red-home-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.red-home-metrics button { display: grid; min-height: 82px; place-items: start; gap: 3px; padding: 10px; border: 1px solid var(--red-border-soft); border-radius: 9px; color: var(--red-text-secondary); background: var(--red-bg-1); text-align: left; }
-.red-home-metrics svg { width: 17px; color: var(--red-brand); }.red-home-metrics span { font-size: 11px; }.red-home-metrics strong { color: var(--red-text); font-size: 16px; }
-.red-home-insight { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 14px; border: 1px solid color-mix(in srgb, var(--red-brand) 24%, var(--red-border-soft)); border-radius: 12px; background: var(--red-brand-soft); }
-.red-home-insight svg, .red-home-insight span { color: var(--red-brand); }.red-home-insight span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }.red-home-insight p { margin: 4px 0 0; color: var(--red-text); line-height: 1.48; }
-.red-home-empty { display: flex; min-height: 74px; align-items: center; gap: 9px; color: var(--red-text-muted); }.red-home-empty button { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; gap: 5px; border: 0; color: var(--red-brand); background: transparent; }
-.red-home-editor { display: grid; gap: 6px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--red-border); border-radius: 12px; background: var(--red-bg-2); }.red-home-editor > div { display: grid; grid-template-columns: 1fr 40px 40px 90px; align-items: center; gap: 4px; }.red-home-editor button { min-height: 40px; border: 1px solid var(--red-border-soft); border-radius: 7px; color: var(--red-text-secondary); background: var(--red-bg-3); }
-.red-home-restore { width: 100%; min-height: 44px; margin-top: 12px; border: 1px dashed var(--red-border); border-radius: 9px; color: var(--red-text-secondary); background: transparent; }
-@media (max-width: 380px) { .red-home-metrics { grid-template-columns: repeat(2, 1fr); }.red-home-favorites { grid-template-columns: repeat(4, 78px); }.red-home-header > button { font-size: 0; }.red-home-header > button svg { margin: auto; } }
-@media (prefers-reduced-motion: reduce) { .red-home-2031 * { scroll-behavior: auto !important; transition: none !important; } }
+/* RED Today — die persönliche Tagesansicht.
+ *
+ * Desktop: zwei Spalten (7/5) innerhalb von 1360px. Mobile: eine Spalte.
+ * Struktur entsteht durch Typografie, Linien und Abstand — Karten nur dort,
+ * wo wirklich gruppiert wird (RED Insight). Keine Karten in Karten. */
+
+.red-home-2031 {
+  width: 100%;
+  max-width: var(--red-content-max, 1360px);
+  margin: 0 auto;
+  padding: max(28px, calc(18px + env(safe-area-inset-top))) clamp(16px, 3vw, 40px) 110px;
+  color: var(--red-text);
+}
+
+/* ---------------------------------------------- Kopf */
+.red-home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 22px;
+}
+
+.red-home-header > div > span {
+  color: var(--red-text-secondary);
+  font-size: 15px;
+}
+
+.red-home-header h1 {
+  margin: 2px 0 6px;
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 680;
+  line-height: 1.05;
+}
+
+.red-home-header p {
+  margin: 0;
+  color: var(--red-text-muted);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.red-home-header > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-secondary);
+  background: transparent;
+  font-size: 12.5px;
+  transition: color var(--red-dur-fast, 180ms) var(--red-ease), border-color var(--red-dur-fast, 180ms) var(--red-ease);
+}
+
+.red-home-header > button:hover {
+  color: var(--red-text);
+  border-color: var(--red-line-strong);
+}
+
+/* ---------------------------------------------- RED Insight */
+.red-home-insight {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--red-line);
+  border-left: 3px solid var(--red-brand);
+  border-radius: var(--red-radius-card, 12px);
+  background: color-mix(in srgb, var(--red-surface-2) 88%, transparent);
+}
+
+.red-home-insight[data-tone="achtung"] {
+  border-left-color: var(--red-warning, #d8a34d);
+  background: color-mix(in srgb, var(--red-warning, #d8a34d) 7%, var(--red-surface-2));
+}
+
+.red-home-insight-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--red-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.red-home-insight h2 {
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 640;
+  line-height: 1.28;
+}
+
+.red-home-insight > p:not(.red-home-insight-kicker) {
+  max-width: var(--red-prose-max, 68ch);
+  margin: 0;
+  color: var(--red-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.red-home-insight > button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--red-touch, 44px);
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--red-brand) 48%, transparent);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-brand);
+  background: color-mix(in srgb, var(--red-brand) 10%, transparent);
+  font-size: 13.5px;
+  font-weight: 620;
+  transition: color var(--red-dur-fast, 180ms) var(--red-ease), background var(--red-dur-fast, 180ms) var(--red-ease);
+}
+
+.red-home-insight > button:hover {
+  color: #fff;
+  background: var(--red-brand);
+}
+
+/* ---------------------------------------------- Schnellzugriff */
+.red-home-favorites {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.red-home-favorites button {
+  display: flex;
+  align-items: center;
+  min-height: var(--red-touch, 44px);
+  gap: 9px;
+  padding: 0 13px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-secondary);
+  background: transparent;
+  font-size: 13px;
+  transition: color var(--red-dur-fast, 180ms) var(--red-ease), border-color var(--red-dur-fast, 180ms) var(--red-ease);
+}
+
+.red-home-favorites button:hover {
+  color: var(--red-text);
+  border-color: var(--red-line-strong);
+  background: color-mix(in srgb, var(--red-text) 4%, transparent);
+}
+
+.red-home-favorites svg { color: var(--red-text-muted); }
+.red-home-favorites button:hover svg { color: var(--red-brand); }
+
+/* ---------------------------------------------- Layout */
+.red-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+
+.red-home-column {
+  display: grid;
+  gap: 30px;
+  min-width: 0;
+}
+
+/* ---------------------------------------------- Abschnitte */
+.red-home-section > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--red-line-strong);
+}
+
+.red-home-section h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.red-home-section > header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  color: var(--red-text-muted);
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.red-home-section > header button:hover { color: var(--red-brand); }
+
+.red-home-agenda,
+.red-home-tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.red-home-agenda > li + li,
+.red-home-tasks > li + li { border-top: 1px solid var(--red-line); }
+
+.red-home-agenda button,
+.red-home-tasks button {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 2px;
+  border: 0;
+  color: var(--red-text);
+  background: transparent;
+  text-align: left;
+}
+
+.red-home-agenda button { grid-template-columns: 68px minmax(0, 1fr); }
+.red-home-tasks button { grid-template-columns: 26px minmax(0, 1fr) auto; }
+
+.red-home-agenda button:hover strong,
+.red-home-tasks button:hover strong { color: var(--red-brand); }
+
+.red-home-agenda time {
+  color: var(--red-text);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.red-home-agenda span,
+.red-home-tasks span { display: grid; gap: 3px; min-width: 0; }
+
+.red-home-agenda strong,
+.red-home-tasks strong {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.red-home-agenda small,
+.red-home-tasks small { color: var(--red-text-muted); font-size: 12px; }
+.red-home-tasks small[data-priority="high"] { color: var(--red-brand); }
+
+.red-home-tasks i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid var(--red-line-strong);
+  border-radius: 50%;
+  color: var(--red-text-muted);
+  font-style: normal;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------- Kennzahlen */
+.red-home-metrics { display: grid; gap: 0; margin: 0; }
+.red-home-metrics > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 0;
+}
+.red-home-metrics > div + div { border-top: 1px solid var(--red-line); }
+.red-home-metrics dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red-text-secondary);
+  font-size: 13px;
+}
+.red-home-metrics dt svg { color: var(--red-text-muted); }
+.red-home-metrics dd {
+  margin: 0;
+  color: var(--red-text);
+  font-size: 17px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.red-home-metrics-wide dd { font-size: 19px; }
+
+.red-home-inline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 6px;
+  margin-top: 6px;
+  border: 0;
+  color: var(--red-text-muted);
+  background: transparent;
+  font-size: 12.5px;
+}
+.red-home-inline:hover { color: var(--red-brand); }
+
+/* ---------------------------------------------- Leerzustände */
+.red-home-empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 20px 0 8px;
+}
+.red-home-empty svg { color: var(--red-text-muted); }
+.red-home-empty p { margin: 0; color: var(--red-text-muted); font-size: 13.5px; }
+.red-home-empty button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--red-touch, 44px);
+  gap: 6px;
+  padding: 0 13px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text);
+  background: transparent;
+  font-size: 13px;
+}
+.red-home-empty button:hover { border-color: var(--red-brand); color: var(--red-brand); }
+
+/* ---------------------------------------------- Anpassen */
+.red-home-editor {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 14px;
+  border: 1px solid var(--red-line-strong);
+  border-radius: var(--red-radius-card, 12px);
+  background: var(--red-surface-2);
+}
+.red-home-editor > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px 106px;
+  align-items: center;
+  gap: 6px;
+}
+.red-home-editor button {
+  min-height: 40px;
+  border: 1px solid var(--red-line);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-secondary);
+  background: var(--red-surface-3);
+  font-size: 12.5px;
+}
+.red-home-editor button:disabled { opacity: 0.45; }
+
+.red-home-restore {
+  width: 100%;
+  min-height: var(--red-touch, 44px);
+  margin-top: 26px;
+  border: 1px dashed var(--red-line-strong);
+  border-radius: var(--red-radius-control, 8px);
+  color: var(--red-text-secondary);
+  background: transparent;
+}
+
+/* ---------------------------------------------- Responsive */
+@media (max-width: 1023px) {
+  .red-home-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .red-home-column { gap: 30px; }
+}
+
+@media (max-width: 840px) {
+  .red-home-2031 { padding: 18px 16px 116px; }
+  .red-home-favorites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .red-home-header { padding-bottom: 18px; }
+  .red-home-header > button { flex: 0 0 auto; }
+  .red-home-header h1 { font-size: clamp(26px, 8vw, 34px); }
+}
+
+@media (max-width: 420px) {
+  .red-home-editor > div { grid-template-columns: minmax(0, 1fr) 44px 44px; }
+  .red-home-editor > div > button:last-child { grid-column: 1 / -1; }
+  .red-home-agenda button { grid-template-columns: 60px minmax(0, 1fr); gap: 10px; }
+}

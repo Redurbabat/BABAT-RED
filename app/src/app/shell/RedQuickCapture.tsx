@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 import type { TabId } from "../redOsSpaces";
 import type { QuickCaptureCommand } from "../../kernel/capture/QuickCaptureService";
 import { getLastQuickCaptureAction, setLastQuickCaptureAction, type QuickCaptureActionId } from "../../kernel/capture/quickCapturePreferences";
@@ -19,6 +20,7 @@ import { useKernelStartup } from "../../kernel/startup/useKernelStartup";
 import { localDate, todayLocalDate } from "../../shared/platform/dates";
 import { lightHaptic } from "../../shared/platform/haptics";
 import { BottomSheet } from "../../shared/ui/BottomSheet";
+import { TOPBAR_SLOT_CAPTURE, useTopbarSlot } from "./shellSlots";
 import "./red-quick-capture.css";
 
 interface RedQuickCaptureProps {
@@ -42,6 +44,7 @@ const labels: Record<QuickCaptureActionId, string> = Object.fromEntries(actions.
 
 export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const kernel = useKernelStartup();
+  const topbarSlot = useTopbarSlot(TOPBAR_SLOT_CAPTURE);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<QuickCaptureActionId>();
   const [title, setTitle] = useState("");
@@ -134,21 +137,29 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const numericAction = selected === "expense" || selected === "weight" || selected === "water";
   const datedAction = titleAction || numericAction;
 
+  /* Ein Auslöser je Umgebung: in der Topbar (Desktop) oder schwebend (Mobile).
+   * Immer nur einer davon ist sichtbar — die Topbar ist unter 841px ausgeblendet. */
+  const trigger = (platzierung: "topbar" | "floating") => (
+    <button
+      type="button"
+      className="red-quick-capture-fab"
+      data-placement={platzierung}
+      aria-label="Schnellerfassung öffnen"
+      title="Schnellerfassung"
+      onClick={() => { setOpen(true); lightHaptic(); }}
+      onPointerDown={onPointerDown}
+      onPointerUp={clearLongPress}
+      onPointerCancel={clearLongPress}
+      onPointerLeave={clearLongPress}
+    >
+      <Plus size={platzierung === "topbar" ? 18 : 24} />
+    </button>
+  );
+
   return (
     <>
-      <button
-        type="button"
-        className="red-quick-capture-fab"
-        aria-label="Schnellerfassung öffnen"
-        title="Schnellerfassung"
-        onClick={() => { setOpen(true); lightHaptic(); }}
-        onPointerDown={onPointerDown}
-        onPointerUp={clearLongPress}
-        onPointerCancel={clearLongPress}
-        onPointerLeave={clearLongPress}
-      >
-        <Plus size={24} />
-      </button>
+      {topbarSlot ? createPortal(trigger("topbar"), topbarSlot) : null}
+      {trigger("floating")}
 
       <BottomSheet
         open={open}

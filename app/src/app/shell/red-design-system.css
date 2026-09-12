@@ -1,0 +1,204 @@
+/* RED Design System — eine Quelle für Flächen, Text, Status, Motion und Fokus.
+ *
+ * Die Basiswerte (--red-bg-*, --red-text-*, --red-brand) stehen in
+ * red-shell-2031.css. Diese Datei ergänzt sie um die semantischen Rollen,
+ * die im ganzen OS gebraucht werden, und verankert die drei verbindlichen
+ * Effekt-Intensitäten (minimal · red · cinematic).
+ *
+ * Regel: Module lesen Tokens, nie Hex-Werte. Rot ist Akzent, keine Fläche. */
+
+:root {
+  /* Flächen — semantische Namen über der bestehenden Skala. */
+  --red-canvas: var(--red-bg-0);
+  --red-surface-1: var(--red-bg-1);
+  --red-surface-2: var(--red-bg-2);
+  --red-surface-3: var(--red-bg-3);
+
+  /* Text — vier Stufen reichen für jede Hierarchie. */
+  --red-text-strong: color-mix(in srgb, var(--red-text) 100%, white 6%);
+
+  /* Kontur — eine ruhige, eine tragende Linie. */
+  --red-line: var(--red-border-soft);
+  --red-line-strong: var(--red-border);
+
+  /* Motion — Dauer und Kurve nach RED_VISUAL_STANDARD §18. */
+  --red-dur-instant: 140ms;
+  --red-dur-fast: 180ms;
+  --red-dur-base: 220ms;
+  --red-dur-slow: 280ms;
+  --red-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Tiefe — sparsam, nie als Dekoration. */
+  --red-elev-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --red-elev-2: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --red-elev-3: 0 18px 48px rgba(0, 0, 0, 0.42);
+
+  /* Fokus — überall derselbe sichtbare Ring. */
+  --red-focus-ring: 2px solid var(--red-brand);
+  --red-focus-offset: 2px;
+
+  /* Touch — Mindestgröße für Bedienelemente. */
+  --red-touch: 44px;
+
+  /* Inhaltsbreiten — Desktop-Layout statt Mobile-Spalte. */
+  --red-content-max: 1360px;
+  --red-prose-max: 68ch;
+}
+
+/* Heller Modus: nur die Rollen, die sich wirklich umkehren. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+  --red-text-strong: color-mix(in srgb, var(--red-text) 100%, black 8%);
+  --red-elev-1: 0 1px 2px rgba(40, 36, 30, 0.12);
+  --red-elev-2: 0 8px 24px rgba(40, 36, 30, 0.14);
+  --red-elev-3: 0 18px 48px rgba(40, 36, 30, 0.18);
+}
+
+/* ------------------------------------------------------------------
+ * Effekt-Intensitäten
+ * Genau drei Stufen, gesetzt als data-red-effects an der Shell. Welche
+ * Ambient-Ebene überhaupt gerendert wird, entscheidet die Shell in React
+ * (visualIntensity.ts) — hier steht nur, wie ruhig die verbleibende Ebene
+ * und das Shell-Chrome auftreten dürfen.
+ * ------------------------------------------------------------------ */
+
+.red-os-shell[data-red-effects="minimal"] {
+  background: var(--red-canvas) !important;
+}
+
+.red-os-shell[data-red-effects="minimal"] :is(
+  .wow-aurora,
+  .red-atmo,
+  .wow-medienbg,
+  .wow-signatur,
+  .wow-gargantua,
+  .red-background
+) {
+  display: none !important;
+}
+
+.red-os-shell[data-red-effects="minimal"] :is(.red-topbar, .red-sidebar, .red-product-section-nav, .red-mobile-nav, .wow-card) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Standardstufe: genau eine ruhige Ambient-Ebene hinter dem Inhalt. */
+.red-os-shell[data-red-effects="red"] .red-background { opacity: 0.07; }
+.red-os-shell[data-red-effects="red"] :is(.red-atmo, .wow-aurora) { opacity: 0.46; }
+.red-os-shell[data-red-effects="red"] .red-atmo-korn { opacity: 0.25; }
+
+/* ------------------------------------------------------------------
+ * Barrierefreiheit: ein Fokusring für die ganze Shell.
+ * ------------------------------------------------------------------ */
+.red-os-shell :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: var(--red-focus-offset);
+  border-radius: max(4px, var(--red-radius-control));
+}
+
+@media (max-width: 840px) {
+  .red-os-shell :is(button, a[role="button"], [role="tab"]):not(.red-inline-action) {
+    min-height: var(--red-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell *,
+  .red-os-shell *::before,
+  .red-os-shell *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Sidebar: fünf ruhige Gruppen statt elf gleichwertiger Einträge.
+ * ------------------------------------------------------------------ */
+.red-os-shell[data-shell-version="2"] .red-space-nav {
+  gap: 12px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.red-space-group {
+  display: grid;
+  gap: 2px;
+}
+
+.red-space-group + .red-space-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--red-line);
+}
+
+.red-space-group-label {
+  margin: 0 0 2px;
+  padding: 0 9px;
+  color: var(--red-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-space-group-label {
+  display: none;
+}
+
+.red-os-shell[data-shell-version="2"].is-collapsed .red-space-group + .red-space-group {
+  margin-top: 2px;
+  padding-top: 8px;
+}
+
+/* ------------------------------------------------------------------
+ * Topbar: eine Zeile, vier Aufgaben.
+ * ------------------------------------------------------------------ */
+.red-topbar-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.red-topbar-slot:empty {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  /* Mobil bleibt die Gruppenfolge einspaltig; die Bereiche darin stehen zu zweit. */
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open .red-space-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .red-os-shell[data-shell-version="2"] .red-space-nav.mobile-open .red-space-group-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * RED Today bestimmt seine eigene Breite und Ränder.
+ * Die Shell-Wanne hätte sonst zweimal Innenabstand und eine zu enge
+ * Maximalbreite — genau das liess die Startseite auf dem Desktop wie
+ * eine Mobile-Spalte wirken.
+ * ------------------------------------------------------------------ */
+.red-os-shell .red-main-content[data-active-tab="dashboard"] {
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+/* Der Brand-Slot existiert nur mobil; auf Desktop sitzen die Hinweise
+ * in der Topbar, damit es nie zwei gleiche Auslöser gibt. */
+.red-brand-slot { display: none; }
+
+@media (max-width: 840px) {
+  .red-brand-slot { display: inline-flex; align-items: center; margin-left: auto; }
+  .red-os-shell[data-shell-version="2"] .red-brand-search { margin-left: 0 !important; }
+}
+
+/* Die Startseite bekommt dieselbe ruhige Topbar wie jeder andere Bereich,
+ * statt einer halbtransparenten Ebene über dem Inhalt. */
+.red-os-shell[data-shell-version="2"][data-red-effects] .red-main-frame[data-active-tab="dashboard"] .red-topbar {
+  position: sticky;
+  background: color-mix(in srgb, var(--shell-panel) 92%, transparent);
+}

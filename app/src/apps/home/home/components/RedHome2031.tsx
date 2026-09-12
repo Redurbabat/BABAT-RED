@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  ArrowRight,
   CalendarClock,
   ChevronRight,
   Droplets,
@@ -8,6 +9,7 @@ import {
   Plus,
   Sparkles,
   Target,
+  Wallet,
   Zap,
 } from "lucide-react";
 import type { SpaceId, TabId } from "../../../../app/redOsSpaces";
@@ -15,9 +17,12 @@ import {
   useHealthSnapshot,
   useKernelProfile,
   useOpenTasks,
+  useRecentTransactions,
   useTodayEvents,
 } from "../../../../kernel/database/hooks/useKernelQueries";
 import { todayLocalDate } from "../../../../shared/platform/dates";
+import { formatCHF } from "../../../../utils/format";
+import { redInsight } from "../services/RedInsightService";
 import "./RedHome2031.css";
 
 interface RedHome2031Props {
@@ -25,11 +30,25 @@ interface RedHome2031Props {
   onSpace?: (space: SpaceId) => void;
 }
 
-type HomeBlock = "today" | "focus" | "status" | "insight";
+type HomeBlock = "today" | "focus" | "status" | "money";
 
 const ORDER_KEY = "redOs.home2031.order";
 const HIDDEN_KEY = "redOs.home2031.hidden";
-const defaults: HomeBlock[] = ["today", "focus", "status", "insight"];
+const defaults: HomeBlock[] = ["today", "focus", "status", "money"];
+const blockLabels: Record<HomeBlock, string> = {
+  today: "Heute",
+  focus: "Fokus",
+  status: "Körper",
+  money: "Finanzen",
+};
+/** Spalte, in der ein Block auf Desktop steht — links die Arbeit, rechts der Status. */
+const blockColumn: Record<HomeBlock, "primary" | "secondary"> = {
+  today: "primary",
+  focus: "primary",
+  status: "secondary",
+  money: "secondary",
+};
+const WATER_GOAL_ML = 2_500;
 
 function readBlocks(key: string, fallback: HomeBlock[]): HomeBlock[] {
   try {
@@ -62,16 +81,17 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const liveEvents = useTodayEvents(today);
   const openTasks = useOpenTasks(20);
   const health = useHealthSnapshot(today);
+  const transactions = useRecentTransactions(80);
 
   const profileName = profile.name !== "Ich" ? profile.name : "BABAT";
   const events = useMemo(
-    () => liveEvents.filter((event) => !event.completedAt).slice(0, 3),
+    () => liveEvents.filter((event) => !event.completedAt).slice(0, 4),
     [liveEvents],
   );
   const tasks = useMemo(
     () => [...openTasks]
       .sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]))
-      .slice(0, 3),
+      .slice(0, 4),
     [openTasks],
   );
   const sleep = health.sleep;
@@ -85,13 +105,28 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
     return (((endHours! * 60 + endMinutes!) - (startHours! * 60 + startMinutes!) + 1_440) % 1_440) / 60;
   }, [sleep]);
 
-  const insight = events.length >= 3
-    ? `Dein Tag ist mit ${events.length} Terminen gut gefüllt. Plane zwischen den Blöcken bewusst Puffer ein.`
-    : tasks.length >= 3
-      ? "Drei wichtige Aufgaben sind offen. Beginne mit der Aufgabe mit hoher Priorität."
-      : sleepHours !== null && sleepHours < 7
-        ? "Dein letzter Schlaf liegt unter sieben Stunden. Halte den Tagesplan heute etwas ruhiger."
-        : "Dein Tag hat noch Luft. Ein klarer Fokusblock bringt dich heute am weitesten.";
+  /* Monatsausgaben aus den zuletzt gebuchten Transaktionen — exakt der
+   * Legacy-Betrag, wo er vorliegt (die Rappen-Migration läuft separat). */
+  const monat = useMemo(() => {
+    const praefix = today.slice(0, 7);
+    const imMonat = transactions.filter((entry) => entry.bookedAt.slice(0, 7) === praefix);
+    const summe = (richtung: "income" | "expense") => imMonat
+      .filter((entry) => entry.direction === richtung)
+      .reduce((total, entry) => total + (entry.legacyAmountMajor ?? entry.amountMinor / 100), 0);
+    return { ausgaben: summe("expense"), einnahmen: summe("income"), anzahl: imMonat.length };
+  }, [transactions, today]);
+
+  const insight = useMemo(() => redInsight({
+    now,
+    events: liveEvents.filter((event) => !event.completedAt),
+    tasks: openTasks.map((task) => ({ title: task.title, priority: task.priority, dueAt: task.dueAt })),
+    sleepHours,
+    waterMl: health.waterMl,
+    waterGoalMl: WATER_GOAL_ML,
+  // now ist bewusst kein Dep: die Startseite rendert ohnehin bei jedem Datenwechsel neu.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [liveEvents, openTasks, sleepHours, health.waterMl]);
+
   const dateLabel = new Intl.DateTimeFormat("de-CH", {
     weekday: "long",
     day: "numeric",
@@ -116,85 +151,172 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
 
   const blocks: Record<HomeBlock, ReactNode> = {
     today: (
-      <section className="red-home-card red-home-today">
-        <header><span>Heute</span><button onClick={() => onNavigate("kalender")}>Zeit öffnen <ChevronRight size={16} /></button></header>
-        <div className="red-home-agenda">
-          {events.length ? events.map((event) => (
-            <button key={event.id} onClick={() => onNavigate("kalender")}>
-              <time>{event.allDay ? "Ganztägig" : event.startsAt.slice(11, 16)}</time>
-              <strong>{event.title}</strong>
-              <small>{event.location || "Kalender"}</small>
-            </button>
-          )) : (
-            <div className="red-home-empty">
-              <CalendarClock />
-              <span>Keine Termine für heute.</span>
-              <button onClick={() => onNavigate("kalender")}><Plus size={16} /> Termin erstellen</button>
-            </div>
-          )}
-        </div>
+      <section className="red-home-section" aria-labelledby="red-home-today">
+        <header>
+          <h2 id="red-home-today">Heute</h2>
+          <button type="button" onClick={() => onNavigate("kalender")}>Zeit öffnen <ChevronRight size={15} /></button>
+        </header>
+        {events.length ? (
+          <ul className="red-home-agenda">
+            {events.map((event) => (
+              <li key={event.id}>
+                <button type="button" onClick={() => onNavigate("kalender")}>
+                  <time dateTime={event.startsAt}>{event.allDay ? "Ganztägig" : event.startsAt.slice(11, 16)}</time>
+                  <span>
+                    <strong>{event.title}</strong>
+                    <small>{event.location || "Kalender"}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="red-home-empty">
+            <CalendarClock size={18} aria-hidden="true" />
+            <p>Heute steht kein Termin im Kalender.</p>
+            <button type="button" onClick={() => onNavigate("kalender")}><Plus size={15} /> Termin erstellen</button>
+          </div>
+        )}
       </section>
     ),
     focus: (
-      <section className="red-home-card">
-        <header><span>Fokus</span><button onClick={() => onNavigate("fokus")}>Alle Aufgaben <ChevronRight size={16} /></button></header>
-        <div className="red-home-focus">
-          {tasks.length ? tasks.map((task, index) => (
-            <button key={task.id} onClick={() => onNavigate("fokus")}>
-              <i>{index + 1}</i>
-              <span><strong>{task.title}</strong><small>{task.priority === "high" ? "Hohe Priorität" : "Offene Aufgabe"}</small></span>
-              <ChevronRight size={16} />
-            </button>
-          )) : (
-            <div className="red-home-empty">
-              <Target />
-              <span>Keine offenen Aufgaben.</span>
-              <button onClick={() => onNavigate("fokus")}><Plus size={16} /> Aufgabe erstellen</button>
-            </div>
-          )}
-        </div>
+      <section className="red-home-section" aria-labelledby="red-home-focus">
+        <header>
+          <h2 id="red-home-focus">Fokus</h2>
+          <button type="button" onClick={() => onNavigate("fokus")}>Alle Aufgaben <ChevronRight size={15} /></button>
+        </header>
+        {tasks.length ? (
+          <ol className="red-home-tasks">
+            {tasks.map((task, index) => (
+              <li key={task.id}>
+                <button type="button" onClick={() => onNavigate("fokus")}>
+                  <i aria-hidden="true">{index + 1}</i>
+                  <span>
+                    <strong>{task.title}</strong>
+                    <small data-priority={task.priority}>
+                      {task.priority === "high" ? "Hohe Priorität" : task.priority === "medium" ? "Normal" : "Später"}
+                      {task.dueAt ? ` · fällig ${task.dueAt.slice(8, 10)}.${task.dueAt.slice(5, 7)}.` : ""}
+                    </small>
+                  </span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="red-home-empty">
+            <Target size={18} aria-hidden="true" />
+            <p>Keine offene Aufgabe — der Tag gehört dir.</p>
+            <button type="button" onClick={() => onNavigate("fokus")}><Plus size={15} /> Aufgabe erstellen</button>
+          </div>
+        )}
       </section>
     ),
     status: (
-      <section className="red-home-card">
-        <header><span>Status</span><button onClick={() => onNavigate("health")}>Körper öffnen <ChevronRight size={16} /></button></header>
-        <div className="red-home-metrics">
-          <button onClick={() => onNavigate("wohl")}><Moon /><span>Schlaf</span><strong>{sleepHours === null ? "–" : `${sleepHours.toFixed(1)} h`}</strong></button>
-          <button onClick={() => onNavigate("gesundheit")}><Droplets /><span>Wasser</span><strong>{(health.waterMl / 1_000).toFixed(1)} L</strong></button>
-          <button onClick={() => onNavigate("wohl")}><Zap /><span>Recovery</span><strong>{sleep ? `${sleep.value}/5` : "–"}</strong></button>
-          <button onClick={() => onNavigate("fokus")}><Target /><span>Fokus</span><strong>{tasks.length ? `${Math.max(35, 100 - tasks.length * 12)}%` : "100%"}</strong></button>
-        </div>
+      <section className="red-home-section" aria-labelledby="red-home-status">
+        <header>
+          <h2 id="red-home-status">Körper</h2>
+          <button type="button" onClick={() => onNavigate("health")}>Körper öffnen <ChevronRight size={15} /></button>
+        </header>
+        <dl className="red-home-metrics">
+          <div>
+            <dt><Moon size={15} aria-hidden="true" /> Schlaf</dt>
+            <dd>{sleepHours === null ? "–" : `${sleepHours.toFixed(1)} h`}</dd>
+          </div>
+          <div>
+            <dt><Droplets size={15} aria-hidden="true" /> Wasser</dt>
+            <dd>{(health.waterMl / 1_000).toFixed(1)} l</dd>
+          </div>
+          <div>
+            <dt><Zap size={15} aria-hidden="true" /> Erholung</dt>
+            <dd>{sleep ? `${sleep.value}/5` : "–"}</dd>
+          </div>
+        </dl>
+        <button type="button" className="red-home-inline" onClick={() => onNavigate("gesundheit")}>
+          Werte eintragen <ArrowRight size={14} aria-hidden="true" />
+        </button>
       </section>
     ),
-    insight: (
-      <section className="red-home-insight">
-        <Sparkles size={19} />
-        <div><span>RED Insight · lokal</span><p>{insight}</p></div>
+    money: (
+      <section className="red-home-section" aria-labelledby="red-home-money">
+        <header>
+          <h2 id="red-home-money">Finanzen</h2>
+          <button type="button" onClick={() => onNavigate("finance")}>Finanzen öffnen <ChevronRight size={15} /></button>
+        </header>
+        {monat.anzahl ? (
+          <dl className="red-home-metrics red-home-metrics-wide">
+            <div>
+              <dt><Wallet size={15} aria-hidden="true" /> Ausgaben diesen Monat</dt>
+              <dd>{formatCHF(monat.ausgaben)}</dd>
+            </div>
+            <div>
+              <dt>Einnahmen</dt>
+              <dd>{formatCHF(monat.einnahmen)}</dd>
+            </div>
+          </dl>
+        ) : (
+          <div className="red-home-empty">
+            <Wallet size={18} aria-hidden="true" />
+            <p>Diesen Monat ist noch nichts gebucht.</p>
+            <button type="button" onClick={() => onNavigate("finance")}><Plus size={15} /> Buchung erfassen</button>
+          </div>
+        )}
       </section>
     ),
   };
 
+  const sichtbar = order.filter((id) => !hidden.includes(id));
+  const spalte = (seite: "primary" | "secondary") => sichtbar
+    .filter((id) => blockColumn[id] === seite)
+    .map((id) => <div key={id}>{blocks[id]}</div>);
+
   return (
     <main className="red-home-2031" aria-labelledby="red-home-title">
       <header className="red-home-header">
-        <div><span>{greeting(now.getHours())},</span><h1 id="red-home-title">{profileName}</h1><p>{dateLabel}</p></div>
-        <button aria-pressed={editing} onClick={() => setEditing((value) => !value)}><Move size={18} /> Anpassen</button>
+        <div>
+          <span>{greeting(now.getHours())},</span>
+          <h1 id="red-home-title">{profileName}</h1>
+          <p>
+            {dateLabel}
+            <span aria-hidden="true"> · </span>
+            {events.length === 1 ? "1 Termin" : `${events.length} Termine`}
+            <span aria-hidden="true"> · </span>
+            {openTasks.length === 1 ? "1 offene Aufgabe" : `${openTasks.length} offene Aufgaben`}
+          </p>
+        </div>
+        <button type="button" aria-pressed={editing} onClick={() => setEditing((value) => !value)}>
+          <Move size={16} aria-hidden="true" /> Anpassen
+        </button>
       </header>
-      <nav className="red-home-favorites" aria-label="Favoriten">
-        <button onClick={() => onNavigate("kalender")}><CalendarClock /> Zeit</button>
-        <button onClick={() => onNavigate("knowledge")}><Sparkles /> Wissen</button>
-        <button onClick={() => onNavigate("fitness")}><Zap /> Training</button>
-        <button onClick={() => onNavigate("finance")}><Target /> Finanzen</button>
+
+      {/* 💡 RED Insight: eine konkrete nächste Handlung aus lokalen Daten. */}
+      <section className="red-home-insight" data-tone={insight.tone} aria-labelledby="red-home-insight-title">
+        <p className="red-home-insight-kicker"><Sparkles size={14} aria-hidden="true" /> RED Insight · lokal berechnet</p>
+        <h2 id="red-home-insight-title">{insight.headline}</h2>
+        <p>{insight.detail}</p>
+        {insight.action && (
+          <button type="button" onClick={() => onNavigate(insight.action!.tab)}>
+            {insight.action.label} <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        )}
+      </section>
+
+      <nav className="red-home-favorites" aria-label="Schnellzugriff">
+        <button type="button" onClick={() => onNavigate("kalender")}><CalendarClock size={17} aria-hidden="true" /> Zeit</button>
+        <button type="button" onClick={() => onNavigate("knowledge")}><Sparkles size={17} aria-hidden="true" /> Wissen</button>
+        <button type="button" onClick={() => onNavigate("fitness")}><Zap size={17} aria-hidden="true" /> Training</button>
+        <button type="button" onClick={() => onNavigate("finance")}><Wallet size={17} aria-hidden="true" /> Finanzen</button>
       </nav>
+
       {editing && (
-        <aside className="red-home-editor">
+        <aside className="red-home-editor" aria-label="Startseite anpassen">
           <strong>Startseite anpassen</strong>
           {defaults.map((id) => (
             <div key={id}>
-              <span>{({ today: "Heute", focus: "Fokus", status: "Status", insight: "Insight" })[id]}</span>
-              <button disabled={!order.includes(id) || order.indexOf(id) === 0} onClick={() => move(id, -1)}>↑</button>
-              <button disabled={!order.includes(id) || order.indexOf(id) === order.length - 1} onClick={() => move(id, 1)}>↓</button>
-              <button onClick={() => hidden.includes(id)
+              <span>{blockLabels[id]}</span>
+              <button type="button" disabled={!order.includes(id) || order.indexOf(id) === 0} onClick={() => move(id, -1)} aria-label={`${blockLabels[id]} nach oben`}>↑</button>
+              <button type="button" disabled={!order.includes(id) || order.indexOf(id) === order.length - 1} onClick={() => move(id, 1)} aria-label={`${blockLabels[id]} nach unten`}>↓</button>
+              <button type="button" onClick={() => hidden.includes(id)
                 ? persist([...order, id], hidden.filter((item) => item !== id))
                 : persist(order.filter((item) => item !== id), [...hidden, id])}
               >
@@ -204,11 +326,14 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
           ))}
         </aside>
       )}
-      <div className="red-home-blocks">
-        {order.filter((id) => !hidden.includes(id)).map((id) => <div key={id}>{blocks[id]}</div>)}
+
+      <div className="red-home-layout">
+        <div className="red-home-column">{spalte("primary")}</div>
+        <div className="red-home-column">{spalte("secondary")}</div>
       </div>
+
       {hidden.length > 0 && !editing && (
-        <button className="red-home-restore" onClick={() => persist(defaults, [])}>Versteckte Karten wiederherstellen</button>
+        <button type="button" className="red-home-restore" onClick={() => persist(defaults, [])}>Versteckte Bereiche wiederherstellen</button>
       )}
     </main>
   );
