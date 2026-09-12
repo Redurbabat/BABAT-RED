@@ -517,3 +517,31 @@ Offen und bewusst nicht behoben: Das Redesign-Gate meldet für „Wasser
 eintragen" im Hellmodus eine AA-Warnung mit 3,33 : 1. Eigene Messung: Weiss
 auf #5b3ce0 ergibt **6,63 : 1**. Die Warnung ist ein Fehlalarm des Gates,
 kein Kontrastproblem.
+
+### Kontrast-Gate: warum der Hellmodus so lange kaputt war
+
+Das Redesign-Gate prüft zwölf Produktrouten. Der Hellmodus war an den
+Legacy-Modulen kaputt — dort hat nie jemand gemessen. Neues Gate
+`npm run test:kontrast` (`tools/e2e/kontrast-alle.mjs`) misst **alle 263
+Module in hell und dunkel**, 520 Ansichten.
+
+Drei Fallen, an denen naive Kontrastmessungen scheitern, sind dort gelöst:
+halbtransparente Flächen müssen überlagert werden; `color-mix()` liefert in
+Chromium `color(srgb 0.51 …)` mit Werten von 0 bis 1; Emoji tragen ihre eigene
+Farbe und sagen über die Textfarbe nichts aus.
+
+Erster Lauf: 26 Stellen unter AA. Der grösste Block hatte eine gemeinsame
+Ursache — `.wow-card` trug eine fest verdrahtete dunkle Fläche
+(`rgba(12,14,22,.6)`) ohne helle Fassung. Im Hellmodus sass dunkler Text auf
+fast schwarzer Karte: 1,04 : 1 in Jass, 1,44 : 1 in Arena, 1,65 : 1 in Essenz.
+Behoben mit einer Marke (`--wow-flaeche`) statt eines festen Werts.
+
+Dazu `app/src/utils/kontrast.ts`: `tinteAuf()` entscheidet nach echter
+Helligkeit, ob Weiss oder Dunkel auf einer Akzentfläche lesbar ist. Weiss auf
+`#7686a2` ergab 3,68 : 1 — jetzt korrekt in Bruch, Jass und Metronom.
+Fünf Tests decken die Funktion ab.
+
+**Offen:** Der vollständige Schlusslauf über alle 520 Ansichten steht noch aus;
+die Stichprobe über 30 Module war danach sauber. Restliche bekannte Funde sind
+Beschriftungen in Illustrationen (Werkstatt, Labor, Garage, Elektro-Schaltbild,
+5–8 px) und Kartenbeschriftungen im Atlas.

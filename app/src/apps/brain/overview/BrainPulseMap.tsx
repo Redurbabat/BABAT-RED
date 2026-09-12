@@ -89,7 +89,7 @@ export function BrainPulseMap({ nodes, edges, onOpen }: { nodes: UniKnoten[]; ed
   return (
     <button className="brain-pulse-map" onClick={onOpen} aria-label="Brain Graph öffnen">
       <canvas ref={canvasRef} role="img" aria-label="Aktivitäts-Pulskarte deiner Notizen" />
-      <span><b>Live Knowledge Map</b><small>{nodes.length} Knoten · {edges.length} Verbindungen</small></span>
+      <span><b>Wissenskarte · live</b><small>{nodes.length} Knoten · {edges.length} Verbindungen</small></span>
       <em>Graph öffnen →</em>
     </button>
   );

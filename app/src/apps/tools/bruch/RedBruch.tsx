@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { alsDezimal, alsGemischt, alsProzent, kuerze, rechne } from "./services/BruchService";
+import { tinteAuf } from "../../../utils/kontrast";
 
 const AKZENT = "#7686a2";
 
@@ -118,7 +119,7 @@ export function RedBruch() {
               borderRadius: 8,
               border: "none",
               background: AKZENT,
-              color: "#fff",
+              color: tinteAuf(AKZENT),
               fontSize: 15,
               fontWeight: 700,
               cursor: "pointer",

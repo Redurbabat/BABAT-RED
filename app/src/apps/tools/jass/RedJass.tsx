@@ -11,6 +11,7 @@ import {
   neuesSpiel,
   type JassSpiel,
 } from "./services/JassService";
+import { tinteAuf } from "../../../utils/kontrast";
 
 const AKZENT = "#7686a2";
 const ZIELE = [1000, 2500];
@@ -166,7 +167,7 @@ export function RedJass() {
                 style={eingabeStil}
               />
             </label>
-            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: "#fff" }}>
+            <button type="button" onClick={eintragen} style={{ ...knopfStil, background: "#465a77", color: tinteAuf(AKZENT) }}>
               Runde eintragen
             </button>
           </div>
@@ -247,7 +248,7 @@ const knopfStil: React.CSSProperties = {
   padding: "10px 16px",
   borderRadius: 9,
   border: "none",
-  color: "#fff",
+  color: tinteAuf(AKZENT),
   fontSize: 14,
   fontWeight: 600,
   cursor: "pointer",

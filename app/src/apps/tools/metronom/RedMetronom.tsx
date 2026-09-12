@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { bpmZuIntervallMs, istBetont, klemmeBpm, tapTempo } from "./services/MetronomService";
+import { tinteAuf } from "../../../utils/kontrast";
 
 const AKZENT = "#7686a2";
 const TAKTARTEN = [2, 3, 4, 6] as const;
@@ -194,7 +195,7 @@ export function RedMetronom() {
               aria-label={laeuft ? "Metronom stoppen" : "Metronom starten"}
               onClick={() => setLaeuft((v) => !v)}
               className="wow-btn"
-              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: "#fff" }}
+              style={{ flex: 1, padding: "12px", fontWeight: 800, background: laeuft ? "#8f2d38" : "#315c3b", color: tinteAuf(AKZENT) }}
             >
               {laeuft ? "⏹ Stop" : "▶ Start"}
             </button>

@@ -90,7 +90,7 @@ export function BrainVaultConnection({ notes, showToast }: { notes: WissenNotiz[
 
   return (
     <section className={`brain-vault-link ${state}`} aria-label="Obsidian Vault Verbindung">
-      <div className="brain-vault-identity"><i /><span><b>Obsidian Memory Layer</b><small>{handle ? handle.name : "Noch kein Vault verbunden"}</small></span></div>
+      <div className="brain-vault-identity"><i /><span><b>Obsidian-Speicher</b><small>{handle ? handle.name : "Noch kein Vault verbunden"}</small></span></div>
       {handle ? (
         <>
           <div className="brain-vault-stats">

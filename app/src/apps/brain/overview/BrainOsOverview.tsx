@@ -79,7 +79,7 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
 
       <section className="brain-os-command">
         <div>
-          <span className="brain-kicker">BRAIN OS · COMMAND DECK</span>
+          <span className="brain-kicker">Brain · Kommandobrücke</span>
           <h1>Was möchtest du heute verstehen?</h1>
           <p>Erfassen, verbinden, verdichten und wiederfinden. Dein Wissen bleibt lokal und wächst als System.</p>
         </div>
@@ -92,8 +92,8 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
       <section className="brain-os-metrics" aria-label="Brain Status">
         <Metric value={notes.length} label="Notizen" detail={`${redOs.notizen.filter((note) => note.ordner === "inbox").length} in Inbox`} />
         <Metric value={links} label="Wikilinks" detail={`${tags.length} aktive Tags`} />
-        <Metric value={insights.score} suffix="%" label="Graph Health" detail={`${insights.components} Wissensinseln`} accent />
-        <Metric value={tasks.length} label="Offene Fäden" detail={`${streak} Tage Daily Streak`} warning={tasks.length > 0} />
+        <Metric value={insights.score} suffix="%" label="Netz-Zustand" detail={`${insights.components} Wissensinseln`} accent />
+        <Metric value={tasks.length} label="Offene Fäden" detail={`${streak} Tage in Folge`} warning={tasks.length > 0} />
       </section>
 
       <BrainVaultConnection notes={redOs.notizen} showToast={showToast} />
@@ -102,7 +102,7 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
         <BrainPulseMap nodes={graph.knoten} edges={graph.kanten} onOpen={() => onNavigate("wissensgraph")} />
         <article className="brain-os-briefing">
           <header><span className="brain-kicker">Dein Wissen heute</span><b>{insights.score >= 70 ? "Stabiles Wissensnetz" : "Brain wächst"}</b></header>
-          <div className="brain-briefing-score"><strong>{insights.score}</strong><span><b>Graph Health</b><small>{insights.crossSpace} Brücken zwischen Spaces</small></span></div>
+          <div className="brain-briefing-score"><strong>{insights.score}</strong><span><b>Netz-Zustand</b><small>{insights.crossSpace} Brücken zwischen Bereichen</small></span></div>
           <div className="brain-briefing-signals">
             {insights.opportunities.map((item, index) => <p key={item}><span>0{index + 1}</span>{item}</p>)}
           </div>

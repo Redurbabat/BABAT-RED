@@ -33,7 +33,7 @@ export function BrainGraphCockpit({
           <span className="brain-health-ring" style={{ "--score": `${insights.score * 3.6}deg` } as React.CSSProperties}>
             <strong>{insights.score}</strong>
           </span>
-          <span><small>Graph Health</small>{graphHealthLabel(insights.health)}</span>
+          <span><small>Netz-Zustand</small>{graphHealthLabel(insights.health)}</span>
         </div>
       </div>
 
