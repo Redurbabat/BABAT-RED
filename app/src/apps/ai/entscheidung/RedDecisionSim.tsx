@@ -86,7 +86,7 @@ export function RedDecisionSim({ showToast, onNavigate }: {
                     <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #e0404d)` }} />
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "#8ef0b0" }}>✓ {d}</span>)}
+                    {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "var(--red-ink-gut)" }}>✓ {d}</span>)}
                     {a.pruefen.map((d, k) => <span key={"p" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(244,114,182,0.12)", color: "#f7a8cf" }}>? {d}</span>)}
                   </div>
                 </div>

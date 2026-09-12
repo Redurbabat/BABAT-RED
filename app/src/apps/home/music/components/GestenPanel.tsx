@@ -68,7 +68,7 @@ export function GestenPanel({ showToast }: { showToast: (m: string) => void }) {
         )}
       </div>
 
-      {g.hinweis && <div style={{ fontSize: 11, color: "#fbbf24", marginTop: 8 }}>{g.hinweis}</div>}
+      {g.hinweis && <div style={{ fontSize: 11, color: "var(--red-ink-warn)", marginTop: 8 }}>{g.hinweis}</div>}
       <div style={{ fontSize: 10, opacity: 0.5, marginTop: 8 }}>
         🎙 B39: Das Mikrofon wird NUR lokal analysiert — nichts wird aufgenommen, gespeichert oder gesendet;
         beim Verlassen des Moduls geht es aus. 🔋 B40: unter 15 % Akku bleiben Gesten aus.

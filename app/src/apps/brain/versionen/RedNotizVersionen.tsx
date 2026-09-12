@@ -85,7 +85,7 @@ export function RedNotizVersionen({ showToast }: { showToast: (m: string) => voi
                   <div key={i} style={{
                     whiteSpace: "pre-wrap",
                     background: z.art === "hinzu" ? "rgba(52,211,153,0.12)" : z.art === "weg" ? "rgba(248,113,113,0.12)" : "transparent",
-                    color: z.art === "hinzu" ? "#34d399" : z.art === "weg" ? "#f87171" : "inherit",
+                    color: z.art === "hinzu" ? "var(--red-ink-gut)" : z.art === "weg" ? "var(--red-ink-schlecht)" : "inherit",
                     opacity: z.art === "gleich" ? 0.55 : 1,
                   }}>{z.art === "hinzu" ? "+ " : z.art === "weg" ? "- " : "  "}{z.text}</div>
                 )) : <pre style={{ whiteSpace: "pre-wrap", margin: 0 }}>{version.inhalt}</pre>}

@@ -1,0 +1,100 @@
+/* 📚 App-Bibliothek — die Ergänzungen gegenüber dem alten Launcher:
+ * ein Suchfeld über alle Funktionen und eine kompakte Trefferliste.
+ * Raster, Kacheln und Systemzeile erben bewusst aus red-shell-2031.css. */
+
+.red-bibliothek .red-bib-suche {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 0 12px;
+  min-height: var(--red-touch, 44px);
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-2);
+  color: var(--red-text-muted);
+}
+
+.red-bibliothek .red-bib-suche:focus-within {
+  border-color: var(--red-brand);
+}
+
+.red-bibliothek .red-bib-suche input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--red-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.red-bibliothek .red-bib-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+}
+
+.red-bibliothek .red-bib-liste button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--red-touch, 44px);
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--red-radius-control, 8px);
+  background: transparent;
+  color: var(--red-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.red-bibliothek .red-bib-liste button:hover {
+  background: var(--red-bg-hover);
+}
+
+.red-bibliothek .red-bib-liste button:focus-visible {
+  outline: var(--red-focus-ring, 2px solid var(--red-brand));
+  outline-offset: 2px;
+}
+
+.red-bibliothek .red-bib-liste strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.red-bibliothek .red-bib-liste small,
+.red-bibliothek .red-launcher-app small {
+  color: var(--red-text-muted);
+  font-size: 11.5px;
+}
+
+.red-bibliothek .red-bib-leer {
+  margin: 0;
+  color: var(--red-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.red-bibliothek .red-bib-textknopf {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-brand-ink, var(--red-brand));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.red-bibliothek .red-launcher-app {
+  align-items: flex-start;
+  text-align: left;
+}

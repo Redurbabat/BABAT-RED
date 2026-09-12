@@ -57,7 +57,7 @@ export function RedStudio({ showToast }: { showToast: ReturnType<typeof useToast
                   disabled={geschuetzt}
                   aria-pressed={sichtbar}
                   title={geschuetzt ? "Dieser Bereich ist geschützt" : sichtbar ? "Ausblenden" : "Einblenden"}
-                  style={{ fontSize: 12.5, ...(sichtbar ? {} : { borderColor: "#f87171", color: "#f87171" }) }}
+                  style={{ fontSize: 12.5, ...(sichtbar ? {} : { borderColor: "#f87171", color: "var(--red-ink-schlecht)" }) }}
                   onClick={() => {
                     update(setzeSpaceSichtbar(s.id, !sichtbar));
                     showToast(sichtbar ? `„${st?.label ?? s.label}" ausgeblendet.` : `„${st?.label ?? s.label}" wieder sichtbar.`);
@@ -82,7 +82,7 @@ export function RedStudio({ showToast }: { showToast: ReturnType<typeof useToast
                           aria-label={`Name für ${n.label}`}
                           onChange={(e) => update(setzeTabLabel(s.id, n.id, e.target.value))}
                           style={{ flex: 1, minWidth: 120, fontSize: 13 }} />
-                        <button aria-pressed={tabSichtbar} style={{ fontSize: 12, ...(tabSichtbar ? {} : { borderColor: "#f87171", color: "#f87171" }) }}
+                        <button aria-pressed={tabSichtbar} style={{ fontSize: 12, ...(tabSichtbar ? {} : { borderColor: "#f87171", color: "var(--red-ink-schlecht)" }) }}
                           onClick={() => update(setzeTabSichtbar(s.id, n.id, !tabSichtbar))}>
                           {tabSichtbar ? "👁" : "🚫"}
                         </button>

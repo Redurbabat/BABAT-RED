@@ -130,7 +130,7 @@ export function LexisHaertefaelle() {
                   </div>
                 </div>
                 <button className="wow-chip" style={{ fontSize: 11, cursor: "pointer", flexShrink: 0,
-                    borderColor: wort.drill ? "#b5675f" : undefined, color: wort.drill ? "#b5675f" : undefined }}
+                    borderColor: wort.drill ? "#b5675f" : undefined, color: wort.drill ? "var(--red-ink-schlecht)" : undefined }}
                   aria-pressed={!!wort.drill}
                   aria-label={wort.drill ? `${wort.wort} nicht mehr als Härtefall markieren` : `${wort.wort} als Härtefall markieren`}
                   title={wort.drill ? "Aus dem Extra-Drill nehmen" : "Für Extra-Drill markieren"}

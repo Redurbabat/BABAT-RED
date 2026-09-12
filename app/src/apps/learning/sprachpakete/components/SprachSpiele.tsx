@@ -61,7 +61,7 @@ function ClozeSpiel({ woerter, code, akzent }: { woerter: PaketWort[]; code: str
           : <button className="wow-btn" style={{ fontSize: 14, padding: "9px 18px" }} onClick={weiter}>Weiter →</button>}
       </div>
       {geprueft && (
-        <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "#22c55e" : "#f87171" }}>
+        <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
           {geprueft.korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${c.loesung}`}
           {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", marginLeft: 8, color: akzent }} onClick={() => sprich(aktuell!.w.bsp!.t, code)}>🔊 Satz</button>}
         </div>
@@ -116,7 +116,7 @@ function MemorySpiel({ woerter, akzent }: { woerter: PaketWort[]; akzent: string
       </div>
       {fertig && (
         <div style={{ textAlign: "center", marginTop: 14 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: "#22c55e" }}>🎉 Alle Paare in {zuege} Zügen!</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: "var(--red-ink-gut)" }}>🎉 Alle Paare in {zuege} Zügen!</div>
           <button className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 10 }} onClick={() => { setGefunden(new Set()); setOffen([]); setZuege(0); setRunde((r) => r + 1); }}>↻ Nochmal</button>
         </div>
       )}
@@ -157,7 +157,7 @@ function TippSpiel({ woerter, code, akzent }: { woerter: PaketWort[]; code: stri
           : <button className="wow-btn" style={{ fontSize: 14, padding: "9px 18px" }} onClick={weiter}>Weiter →</button>}
       </div>
       {geprueft && (
-        <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "#22c55e" : "#f87171" }}>
+        <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
           {geprueft.korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${wort.w}`}
           {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", marginLeft: 8, color: akzent }} onClick={() => sprich(wort.w, code)} aria-label="Vorlesen" title="Vorlesen">🔊</button>}
         </div>
@@ -311,7 +311,7 @@ function SatzPuzzle({ woerter, code, akzent }: { woerter: PaketWort[]; code: str
         ))}
       </div>
       {fertig && (
-        <div style={{ fontSize: 14, fontWeight: 700, color: korrekt ? "#22c55e" : "#f87171", marginBottom: 10 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: korrekt ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)", marginBottom: 10 }}>
           {korrekt ? "✓ Richtig!" : "✗ Noch nicht — vergleiche mit dem Original."}
           {!korrekt && <div style={{ fontSize: 12.5, fontWeight: 400, opacity: 0.8, marginTop: 4 }}>Original: {puzzle.woerter.join(" ")}</div>}
         </div>

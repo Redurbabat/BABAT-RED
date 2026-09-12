@@ -233,7 +233,11 @@ async function pruefeSeite(page) {
     const positiveTabindizes = interaktiv.filter((element) => Number(element.getAttribute("tabindex")) > 0)
       .map((element) => `${element.tagName.toLowerCase()}: ${kurz(element) || element.getAttribute("aria-label") || element.className}`).slice(0, 12);
     const unklareButtontexte = interaktiv.filter((element) => element.tagName === "BUTTON")
-      .filter((element) => /^(ok|weiter|mehr|los|aktion)$/i.test((element.textContent ?? "").replace(/\s+/g, " ").trim()))
+      /* Massgeblich ist, was vorgelesen wird: ein Knopf, der sichtbar „Mehr"
+       * heisst, aber als „Mehr — alle Apps" angesagt wird, ist eindeutig. */
+      .filter((element) => /^(ok|weiter|mehr|los|aktion)$/i.test(
+        (element.getAttribute("aria-label") || element.textContent || "").replace(/\s+/g, " ").trim(),
+      ))
       .map((element) => `${element.tagName.toLowerCase()}: ${kurz(element)}`).slice(0, 12);
 
     const root = document.getElementById("root");

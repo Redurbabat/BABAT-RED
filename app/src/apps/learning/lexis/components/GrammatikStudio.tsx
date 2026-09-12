@@ -44,7 +44,7 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
       <div className="wow-card" style={{ padding: 18, display: "grid", gap: 12 }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>{thema.ico} {thema.name}</h2>
-          <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "#f59e0b" }}>{niveau}</span>
+          <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "var(--red-ink-warn)" }}>{niveau}</span>
           <button disabled={imNetz} data-e2e="gramm-ins-netz" style={{ fontSize: 13, ...(imNetz ? { opacity: 0.55 } : {}) }}
             title={imNetz ? "Bereits im Lern-Graph" : "Als Grammatik-Knoten in den Lern-Graph aufnehmen"}
             onClick={() => {
@@ -79,8 +79,8 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {u.a.map((a, j) => {
                     const stil = gewaehlt === undefined ? {}
-                      : j === u.r ? { borderColor: "#34d399", color: "#34d399" }
-                        : j === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+                      : j === u.r ? { borderColor: "#34d399", color: "var(--red-ink-gut)" }
+                        : j === gewaehlt ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : { opacity: 0.5 };
                     return (
                       <button key={j} disabled={gewaehlt !== undefined}
                         onClick={() => antworte(i, j)} style={{ fontSize: 13, ...stil }}>

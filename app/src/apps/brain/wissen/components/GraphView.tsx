@@ -104,7 +104,7 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
         {(() => {
           const isoliert = knoten.filter((k) => k.ordner !== "ghost" && k.grad === 0).length;
           return isoliert > 0
-            ? <span data-e2e="graph-isoliert" style={{ marginLeft: "auto", color: "#fbbf24" }}>🏝️ {isoliert} isoliert</span>
+            ? <span data-e2e="graph-isoliert" style={{ marginLeft: "auto", color: "var(--red-ink-warn)" }}>🏝️ {isoliert} isoliert</span>
             : null;
         })()}
       </div>

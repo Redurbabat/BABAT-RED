@@ -281,7 +281,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <div style={{ minWidth: 0, flex: 1 }}>
                 <b style={{ fontSize: 14 }}>{bericht.rot ? "🔴" : bericht.gelb ? "🟡" : "🟢"} {bericht.kurz}</b>
                 {trend !== null && (
-                  <div style={{ fontSize: 12, marginTop: 2, color: trend > 0 ? "#34d399" : trend < 0 ? "#f87171" : undefined, opacity: trend === 0 ? 0.6 : 1 }}>
+                  <div style={{ fontSize: 12, marginTop: 2, color: trend > 0 ? "var(--red-ink-gut)" : trend < 0 ? "var(--red-ink-schlecht)" : undefined, opacity: trend === 0 ? 0.6 : 1 }}>
                     {trend > 0 ? `↑ +${trend}` : trend < 0 ? `↓ ${trend}` : "→ 0"} Punkte seit letztem Check
                   </div>
                 )}
@@ -327,7 +327,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <Zeile label="Verbindung" wert={netz.online ? `🟢 online${netz.typ ? " · " + netz.typ : ""}` : "🔴 offline"} />
               {netz.downlink !== undefined && <Zeile label="Downlink" wert={`${netz.downlink} Mbit/s`} />}
               {akku && <Zeile label={akku.laedt ? "🔌 Akku (lädt)" : "🔋 Akku"} wert={`${Math.round(akku.level * 100)} %`} />}
-              {akku && akku.level < 0.2 && !akku.laedt && <div style={{ color: "#fbbf24", fontSize: 11.5 }}>⚠️ Unter 20 % — 3D/Animation reduzieren</div>}
+              {akku && akku.level < 0.2 && !akku.laedt && <div style={{ color: "var(--red-ink-warn)", fontSize: 11.5 }}>⚠️ Unter 20 % — 3D/Animation reduzieren</div>}
             </div>
           </Kachel>
 
@@ -371,11 +371,11 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                 <WachstumGraph proben={wachstum} />
                 <div style={{ fontSize: 12.5, marginTop: 8, display: "flex", justifyContent: "space-between" }}>
                   <span style={{ opacity: 0.7 }}>{wachstum.length} Tage · aktuell {wachstum[wachstum.length - 1].dbKB} KB</span>
-                  <b style={{ color: gewachsen > 500 ? "#fbbf24" : gewachsen < 0 ? "#34d399" : undefined }}>
+                  <b style={{ color: gewachsen > 500 ? "var(--red-ink-warn)" : gewachsen < 0 ? "var(--red-ink-gut)" : undefined }}>
                     {gewachsen >= 0 ? "+" : ""}{gewachsen} KB
                   </b>
                 </div>
-                {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
+                {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "var(--red-ink-warn)", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
               </>
             )}
           </div>

@@ -1,7 +1,7 @@
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, Sparkles, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -33,14 +33,13 @@ import { DomainAtmosphaere } from "../components/wow/DomainAtmosphaere";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
-import { navigationGroups } from "./shell/navigationGroups";
+import { QUIET_AREAS, areaForTab, wegBeschriftung } from "./shell/quietAreas";
 import { BRAND_SLOT_NOTIFICATIONS, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import {
   domainForLegacyDomain,
   domainRegistry,
-  primaryMobileNavigation,
   type DomainId,
   type LegacyDomainId,
 } from "../kernel/registry/domainRegistry";
@@ -50,7 +49,12 @@ import "../components/red-os/RedLivingGraphite.css";
 import "./shell/red-shell-2031.css";
 import "./shell/red-design-system.css";
 
-const RedMoreLauncher = lazy(() => import("./shell/RedMoreLauncher").then((module) => ({ default: module.RedMoreLauncher })));
+/* 📚 „Mehr" öffnet die App-Bibliothek: Kategorien, Suche über alle Funktionen
+ * und Favoriten. Der frühere RedMoreLauncher bleibt als Datei erhalten. */
+const RedAppBibliothek = lazy(() => import("./shell/RedAppBibliothek").then((module) => ({ default: module.RedAppBibliothek })));
+/* ◉ JARVIS: ein Layer über allem, kein eigener Bereich. Lazy, damit der
+ * Boot-Pfad nicht wächst — geöffnet wird er ohnehin erst auf Wunsch. */
+const RedJarvisPanel = lazy(() => import("./shell/RedJarvisPanel").then((module) => ({ default: module.RedJarvisPanel })));
 const RedOsCommandPalette = lazy(() => import("./RedOsCommandPalette").then((module) => ({ default: module.RedOsCommandPalette })));
 const RedQuickCapture = lazy(() => import("./shell/RedQuickCapture").then((module) => ({ default: module.RedQuickCapture })));
 const RedKernelStatusBanner = lazy(() => import("./shell/RedKernelStatusBanner").then((module) => ({ default: module.RedKernelStatusBanner })));
@@ -153,14 +157,18 @@ function RedMarke({ variante, mobileOpen, onMobile, collapsed, onCollapse, profi
 }
 
 export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSectionId, onSpaceChange, onNavigate, children }: RedOsShellProps) {
+  /* 🤫 Quiet Shell: Die Leiste ist jetzt OFFEN voreingestellt. Zusammengeklappt
+   * war sie, als hier elf Bereiche in fünf Gruppen standen — sechzehn Zeilen.
+   * Fünf Wege dürfen lesbar dastehen. Eine gespeicherte Wahl gilt weiter. */
   const [collapsed, setCollapsed] = useState(() => {
     const saved = localStorage.getItem(COLLAPSE_KEY);
-    return saved === null ? true : saved === "1";
+    return saved === null ? false : saved === "1";
   });
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [jarvisOpen, setJarvisOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false); // ⌨ Welle 7: Kürzel-Overlay
   const aktiveApp = useAktiveApp();
   const appModus = aktiveApp !== "alle";
@@ -281,7 +289,6 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   /* Reduced Motion nimmt Bewegung, nicht die Farbwelt: die Bereichs-Ebene ist
    * CSS-only und pausiert selbst (RED_VISUAL_STANDARD §13). */
   const ambienteAn = intensitaet !== "minimal";
-  const gruppen = useMemo(() => navigationGroups(), []);
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
   // Öffnen eines Tabs; UI-Sound nur bei Domänen-Wechsel (Standard aus).
@@ -308,6 +315,11 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         // Der Wechsel in andere Bereiche bleibt exklusiv im Profil.
         setCommandOpen((open) => !open);
       }
+      /* ◉ Strg/⌘ + J öffnet JARVIS von überall (Master-Auftrag §11). */
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
+        event.preventDefault();
+        setJarvisOpen((open) => !open);
+      }
       if (event.key === "Escape") {
         setMobileOpen(false);
         setProfileOpen(false);
@@ -316,6 +328,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         setFokus(false);
         setShortcutsOpen(false);
         setMoreOpen(false);
+        setJarvisOpen(false);
       }
       // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
       // Alt+←/→ läuft deshalb einfach über die Browser-History.
@@ -337,12 +350,25 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
   const activeKernelSection = activeKernelDomain.sections.find((section) => (
     section.id === activeSectionId || (!activeSectionId && section.legacyTab === activeTab)
   ));
+  /* 🤫 Quiet Shell: welcher der fünf Wege ist gerade offen?
+   * Erst über die sichtbaren Einträge, dann über den gewachsenen Bereich. */
+  const aktiverWeg = areaForTab(activeTab, domain.id);
+  /* In „Mehr" wohnt keine eigene Ebene: „Mehr" ist die Bibliothek. Ist eine App
+   * von dort geöffnet, zeigt die zweite Ebene IHRE Abschnitte und der Pfad IHREN
+   * Namen — genau die schrittweise Offenlegung aus dem Auftrag (§9). */
+  const wegFuerZweiteEbene = aktiverWeg.entryTab === null ? undefined : aktiverWeg;
+  const pfadWurzel = aktiverWeg.entryTab === null
+    ? { label: activeKernelDomain.label, icon: activeKernelDomain.id as string }
+    : { label: aktiverWeg.label, icon: aktiverWeg.iconDomainId };
+
   /* Zweite Pfadstufe: null, sobald sie nur den Bereichsnamen wiederholt.
    * Vergleich ohne Gross-/Kleinschreibung, damit auch "FINANZEN" greift. */
   const pfadStufe = (() => {
     const label = activeKernelSection?.label ?? activeModuleLabel;
     if (!label) return null;
-    return label.trim().toLowerCase() === activeKernelDomain.label.trim().toLowerCase() ? null : label;
+    const gleichWieWeg = label.trim().toLowerCase() === pfadWurzel.label.trim().toLowerCase();
+    const gleichWieDomaene = label.trim().toLowerCase() === activeKernelDomain.label.trim().toLowerCase();
+    return gleichWieWeg || gleichWieDomaene ? null : label;
   })();
   const shellStyle = { "--active-accent": activeKernelDomain.accent } as React.CSSProperties;
   const productDomains = Object.values(domainRegistry);
@@ -438,6 +464,18 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           {appModus && <span className="red-local-status">{activeModuleLabel} aktiv</span>}
           <span className="red-topbar-slot" id={TOPBAR_SLOT_CAPTURE} />
           <span className="red-topbar-slot" id={TOPBAR_SLOT_NOTIFICATIONS} />
+          {/* ◉ JARVIS: der fünfte Platz im Band. Er ist kein Modul, sondern der
+            * Zugang zu allem — deshalb steht er sichtbar und nicht in einem Menü. */}
+          <button
+            className="red-jarvis-knopf"
+            onClick={() => setJarvisOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={jarvisOpen}
+            aria-label="JARVIS öffnen"
+            title="JARVIS (Strg/⌘ J)"
+          >
+            <Sparkles size={15} aria-hidden="true" /> <span>JARVIS</span>
+          </button>
           {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
           <button className="red-fokus-knopf" onClick={() => setFokus(true)}
             aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
@@ -470,32 +508,33 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           avatar={db.profil.emoji || initials}
         />
 
-        {/* 🧭 Elf Produkt-Apps in fünf lesbaren Gruppen (shell/navigationGroups.ts).
-          * Die technische Domänen-Struktur bleibt unverändert — nur die sichtbare
-          * Last sinkt. Jede Domäne steht in genau einer Gruppe (Test deckt das ab). */}
-        <div id="red-space-navigation" className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {gruppen.map((gruppe) => (
-            <div className="red-space-group" key={gruppe.id} role="group" aria-label={gruppe.label}>
-              <p className="red-space-group-label" aria-hidden="true">{gruppe.label}</p>
-              {gruppe.domains.map((item) => (
-                <button
-                  key={item.id}
-                  className={`red-space-item${activeKernelDomain.id === item.id ? " active" : ""}`}
-                  style={{ "--space-accent": item.accent } as React.CSSProperties}
-                  aria-label={item.label}
-                  aria-current={activeKernelDomain.id === item.id ? "page" : undefined}
-                  onClick={() => {
-                    oeffne(item.legacyEntryTab as TabId, item.id);
-                    setMobileOpen(false);
-                  }}
-                  title={item.label}
-                >
-                  <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
-                  <span className="red-space-label">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          ))}
+        {/* 🤫 RED Quiet Shell: FÜNF permanente Wege (shell/quietAreas.ts).
+          * Vorher standen hier elf Bereiche in fünf Gruppen — sechzehn Zeilen,
+          * bevor überhaupt Inhalt kam. Jetzt sind es fünf. Es verschwindet
+          * nichts: jeder der zwölf gewachsenen Bereiche wohnt in genau einem
+          * Weg, „Mehr" öffnet die App-Bibliothek, und jeder alte Deep-Link
+          * führt weiterhin genau dorthin, wo er vorher hinführte. */}
+        <div id="red-space-navigation" className={`red-space-nav red-quiet-nav${mobileOpen ? " mobile-open" : ""}`}>
+          {QUIET_AREAS.map((weg) => {
+            const aktiv = aktiverWeg.id === weg.id;
+            return (
+              <button
+                key={weg.id}
+                className={`red-space-item${aktiv ? " active" : ""}`}
+                aria-label={wegBeschriftung(weg)}
+                aria-current={aktiv ? "page" : undefined}
+                onClick={() => {
+                  if (weg.entryTab === null) { setMoreOpen(true); setMobileOpen(false); return; }
+                  oeffne(weg.entryTab, undefined);
+                  setMobileOpen(false);
+                }}
+                title={weg.hinweis}
+              >
+                <span className="red-space-icon"><RedDomainIcon domainId={weg.iconDomainId} size={16} /></span>
+                <span className="red-space-label">{weg.label}</span>
+              </button>
+            );
+          })}
         </div>
 
       </aside>
@@ -522,6 +561,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           <div className="red-desktop-section-navigation">
             <RedDesktopDomainNavigation
               domain={activeKernelDomain}
+              weg={wegFuerZweiteEbene}
               activeTab={activeTab}
               activeSectionId={activeSectionId}
               compact={sectionCompact}
@@ -536,6 +576,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           <Suspense fallback={null}>
             <RedMobileDomainNavigation
               domain={activeKernelDomain}
+              weg={wegFuerZweiteEbene}
               activeTab={activeTab}
               activeSectionId={activeSectionId}
               onNavigate={(tab) => oeffne(tab, activeKernelDomain.id)}
@@ -554,9 +595,11 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             <button type="button" onClick={() => history.forward()} aria-label="Vorwärts" title="Vorwärts (Alt+→)">
               <span aria-hidden="true">→</span>
             </button>
+            {/* Erste Stufe ist der WEG, nicht die technische Domäne — sonst
+              * stünde über „Lernen" plötzlich „Wissen". */}
             <nav className="red-pfad" aria-label="Pfad">
-              <RedDomainIcon domainId={activeKernelDomain.id} size={13} />
-              <span>{activeKernelDomain.label}</span>
+              <RedDomainIcon domainId={pfadWurzel.icon} size={13} />
+              <span>{pfadWurzel.label}</span>
               {/* Die zweite Stufe erscheint NUR, wenn sie etwas Neues sagt:
                 * gleicher Text wie der Bereich ("Finanzen \u203a Finanzen") ist
                 * keine Ordnung, sondern Rauschen. */}
@@ -653,31 +696,31 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           </button>
         </nav>
       )}
+      {/* 🤫 Unten dieselben fünf Wege wie in der Seitenleiste — ein Kopf, eine
+        * Ordnung. Aussehen, Masse und Bewegung dieser Leiste bleiben exakt wie
+        * sie waren; hier ändern sich nur die Ziele. */}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {primaryMobileNavigation.map((item) => {
-          const target = item.domainId ? domainRegistry[item.domainId] : undefined;
-          const active = item.id === "more"
-            ? moreOpen || !["home", "time", "knowledge", "health"].includes(activeKernelDomain.id)
-            : activeKernelDomain.id === item.domainId;
-          const anz = target?.legacyDomainIds.reduce((sum, legacyId) => sum + (badgeSummen[legacyId] ?? 0), 0) ?? 0;
-          const Icon = item.icon;
+        {QUIET_AREAS.map((weg) => {
+          const active = weg.entryTab === null ? moreOpen : !moreOpen && aktiverWeg.id === weg.id;
+          /* Kein Zähler auf „Mehr": eine Bibliothek hat nichts Fälliges.
+           * Eine Zahl dort wäre ein Alarm ohne Handlung. */
+          const anz = weg.entryTab === null
+            ? 0
+            : weg.legacyDomainIds.reduce((sum, legacyId) => sum + (badgeSummen[legacyId] ?? 0), 0);
           return (
             <button
-              key={item.id}
+              key={weg.id}
               className={active ? "active" : ""}
               onClick={() => {
-                if (item.id === "more") {
-                  setMoreOpen(true);
-                  return;
-                }
-                if (target) oeffne(target.legacyEntryTab as TabId, target.id);
+                if (weg.entryTab === null) { setMoreOpen(true); return; }
+                oeffne(weg.entryTab);
               }}
               aria-current={active ? "page" : undefined}
-              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
-              style={{ position: "relative", "--space-accent": target?.accent ?? "var(--red-brand)" } as React.CSSProperties}
+              aria-label={anz > 0 ? `${weg.label} — ${anz} fällig` : wegBeschriftung(weg)}
+              style={{ position: "relative", "--space-accent": weg.accent } as React.CSSProperties}
             >
-              <span><Icon size={20} strokeWidth={active ? 2.2 : 1.8} /></span>
-              <small>{item.label}</small>
+              <span><RedDomainIcon domainId={weg.iconDomainId} size={20} /></span>
+              <small>{weg.label}</small>
               {anz > 0 && (
                 <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #e0404d)", color: "#0a0a0a" }}>{anz}</span>
               )}
@@ -689,7 +732,8 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         <RedNotificationCenter onNavigate={oeffne} />
         <RedQuickCapture onNavigate={oeffne} />
         <RedKernelStatusBanner onNavigate={oeffne} />
-        <RedMoreLauncher
+        <RedJarvisPanel open={jarvisOpen} onClose={() => setJarvisOpen(false)} onNavigate={oeffne} />
+        <RedAppBibliothek
           open={moreOpen}
           onClose={() => setMoreOpen(false)}
           onNavigate={oeffne}

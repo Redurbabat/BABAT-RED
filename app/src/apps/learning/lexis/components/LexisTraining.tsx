@@ -224,7 +224,7 @@ export function LexisTraining({ startWortId, onFertig, onZumNetz }: {
         </button>
         <span style={{ opacity: 0.7 }}>⌨️ Space = aufdecken · 1–4 = bewerten</span>
         {/* 500er #93: sanfter Pausen-Hinweis nach 20 min */}
-        {Date.now() - start > 20 * 60_000 && <span style={{ color: "#fbbf24" }}>🧘 20 min — kurz strecken?</span>}
+        {Date.now() - start > 20 * 60_000 && <span style={{ color: "var(--red-ink-warn)" }}>🧘 20 min — kurz strecken?</span>}
       </div>
       <button className="wow-card"
         onClick={() => setOffen((v) => !v)}

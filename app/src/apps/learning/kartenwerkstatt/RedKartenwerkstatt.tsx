@@ -95,7 +95,7 @@ function BulkPanel({ update, showToast, onNavigate }: PanelProps) {
         {onNavigate && <button className="wow-chip" onClick={() => onNavigate("flashcards")}>Zu den Karten →</button>}
       </div>
       {warnungen.length > 0 && (
-        <div style={{ marginTop: 10, fontSize: 12, color: "#b5675f" }} role="status">
+        <div style={{ marginTop: 10, fontSize: 12, color: "var(--red-ink-schlecht)" }} role="status">
           ⚠ {warnungen.join(" · ")}
         </div>
       )}

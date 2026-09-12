@@ -27,9 +27,9 @@ export function RedContradiction({ showToast, onNavigate }: { showToast: (m: str
               <div key={i} className="wow-card" style={{ padding: 14 }}>
                 <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 6 }}>Thema #{x.thema} · {x.monate > 0 ? `${x.monate} Monat(e) auseinander` : "gleicher Zeitraum"}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                  <button className="wow-chip" onClick={() => { showToast(`„${x.a.titel}"`); onNavigate("wissen"); }} style={{ color: x.polA > 0 ? "#8ef0b0" : "#f7a8cf", fontWeight: 650 }}>{x.polA > 0 ? "👍" : "👎"} {x.a.titel}</button>
+                  <button className="wow-chip" onClick={() => { showToast(`„${x.a.titel}"`); onNavigate("wissen"); }} style={{ color: x.polA > 0 ? "var(--red-ink-gut)" : "#f7a8cf", fontWeight: 650 }}>{x.polA > 0 ? "👍" : "👎"} {x.a.titel}</button>
                   <span style={{ opacity: 0.5 }}>↔</span>
-                  <button className="wow-chip" onClick={() => { showToast(`„${x.b.titel}"`); onNavigate("wissen"); }} style={{ color: x.polB > 0 ? "#8ef0b0" : "#f7a8cf", fontWeight: 650 }}>{x.polB > 0 ? "👍" : "👎"} {x.b.titel}</button>
+                  <button className="wow-chip" onClick={() => { showToast(`„${x.b.titel}"`); onNavigate("wissen"); }} style={{ color: x.polB > 0 ? "var(--red-ink-gut)" : "#f7a8cf", fontWeight: 650 }}>{x.polB > 0 ? "👍" : "👎"} {x.b.titel}</button>
                 </div>
               </div>
             ))}

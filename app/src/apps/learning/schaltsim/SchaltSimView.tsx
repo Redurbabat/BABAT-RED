@@ -142,7 +142,7 @@ export function SchaltSimView({ showToast }: { showToast: (msg: string) => void 
             onClick={() => setStufe(n)}
             aria-pressed={stufe === n}
             aria-label={n === 0 ? "Alle Schwierigkeitsstufen" : `Nur Schwierigkeit Stufe ${n}`}
-            style={{ padding: "4px 10px", ...(stufe === n ? { borderColor: "#fbbf24", color: "#fbbf24" } : {}) }}
+            style={{ padding: "4px 10px", ...(stufe === n ? { borderColor: "#fbbf24", color: "var(--red-ink-warn)" } : {}) }}
           >
             {n === 0 ? "Alle Stufen" : SCHWIERIG[n]}
           </button>
@@ -151,7 +151,7 @@ export function SchaltSimView({ showToast }: { showToast: (msg: string) => void 
           onClick={() => setNurOffen((v) => !v)}
           aria-pressed={nurOffen}
           aria-label="Nur noch nicht erkundete Schaltungen anzeigen"
-          style={nurOffen ? { borderColor: "#fbbf24", color: "#fbbf24" } : undefined}
+          style={nurOffen ? { borderColor: "#fbbf24", color: "var(--red-ink-warn)" } : undefined}
         >
           {nurOffen ? "☑ nur offene" : "☐ nur offene"}
         </button>
@@ -191,7 +191,7 @@ export function SchaltSimView({ showToast }: { showToast: (msg: string) => void 
                   <div style={{ fontSize: 12.5, color: "var(--muted-c)", marginTop: 3 }}>
                     {x.kurz}
                   </div>
-                  <div style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 3 }}>
+                  <div style={{ fontSize: 11.5, color: "var(--red-ink-warn)", marginTop: 3 }}>
                     Stufe {SCHWIERIG[x.schwierigkeit]}
                   </div>
                 </button>

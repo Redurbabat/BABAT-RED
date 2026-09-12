@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 /* Wiederverwendbare „Wow"-Bausteine: iOS-Toggle, Instagram-Sektion,
@@ -55,7 +55,9 @@ export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", labe
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(1, value / max));
   return (
-    <div className="wow-ring" style={{ width: size, height: size }}>
+    /* Die Ringfarbe reicht als Marke weiter: die Zahl in der Mitte darf im
+     * Hellmodus nicht dieselbe helle Farbe tragen (gemessen 2,07 : 1). */
+    <div className="wow-ring" style={{ width: size, height: size, "--ring-farbe": color } as CSSProperties}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <defs>
           <linearGradient id={`wg-${label}`} x1="0" y1="0" x2="1" y2="1">
@@ -80,7 +82,7 @@ export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", labe
         />
       </svg>
       <div className="wow-ring-center">
-        <strong style={{ color }}>{label}</strong>
+        <strong>{label}</strong>
         {sub && <small>{sub}</small>}
       </div>
     </div>

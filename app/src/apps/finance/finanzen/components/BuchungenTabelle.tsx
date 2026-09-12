@@ -116,14 +116,14 @@ export function BuchungenTabelle() {
                 <Fragment key={g.kat}>
                   <tr style={{ background: "rgba(255,255,255,0.03)" }}>
                     <td colSpan={3} style={{ ...z, fontWeight: 700 }}>🗂 {g.kat} <span style={{ opacity: 0.55, fontWeight: 400 }}>· {g.eintr.length}</span></td>
-                    <td style={{ ...z, textAlign: "right", fontWeight: 700, whiteSpace: "nowrap", color: g.saldo >= 0 ? "#3fb950" : "#b5675f" }}>{chf(g.saldo)}</td>
+                    <td style={{ ...z, textAlign: "right", fontWeight: 700, whiteSpace: "nowrap", color: g.saldo >= 0 ? "#3fb950" : "var(--red-ink-schlecht)" }}>{chf(g.saldo)}</td>
                   </tr>
                   {g.eintr.map((e) => (
                     <tr key={e.id} style={{ borderBottom: "1px solid var(--border-c)" }}>
                       <td style={{ ...z, opacity: 0.8, whiteSpace: "nowrap", paddingLeft: 22 }}>{e.date ? fmtDate(e.date) : "—"}</td>
                       <td style={z}>{e.note || "—"}</td>
                       <td style={z}>{e.typ === "ein" ? "➕ Einnahme" : "➖ Ausgabe"}</td>
-                      <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "#b5675f", whiteSpace: "nowrap" }}>
+                      <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "var(--red-ink-schlecht)", whiteSpace: "nowrap" }}>
                         {e.typ === "ein" ? "+" : "−"}{chf(e.betrag)}
                       </td>
                     </tr>
@@ -135,7 +135,7 @@ export function BuchungenTabelle() {
                   <td style={{ ...z, opacity: 0.8, whiteSpace: "nowrap" }}>{e.date ? fmtDate(e.date) : "—"}</td>
                   <td style={z}>{e.kat || "—"}{e.note ? <span style={{ opacity: 0.5, fontSize: 11 }}> · {e.note}</span> : null}</td>
                   <td style={z}>{e.typ === "ein" ? "➕ Einnahme" : "➖ Ausgabe"}</td>
-                  <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "#b5675f", whiteSpace: "nowrap" }}>
+                  <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "var(--red-ink-schlecht)", whiteSpace: "nowrap" }}>
                     {e.typ === "ein" ? "+" : "−"}{chf(e.betrag)}
                   </td>
                 </tr>
@@ -147,7 +147,7 @@ export function BuchungenTabelle() {
               <tr style={{ borderTop: "2px solid var(--border-c)", background: "rgba(255,255,255,0.03)" }}>
                 <td style={{ ...z, fontWeight: 700 }} colSpan={2}>Σ {gefiltert.length} · Einnahmen {chf(summe.ein)} · Ausgaben {chf(summe.aus)}</td>
                 <td style={{ ...z, textAlign: "right", fontWeight: 700 }} colSpan={2} title="Saldo der Auswahl">
-                  Saldo <span style={{ color: summe.saldo >= 0 ? "#3fb950" : "#b5675f" }}>{chf(summe.saldo)}</span>
+                  Saldo <span style={{ color: summe.saldo >= 0 ? "#3fb950" : "var(--red-ink-schlecht)" }}>{chf(summe.saldo)}</span>
                 </td>
               </tr>
             </tfoot>

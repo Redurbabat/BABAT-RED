@@ -1887,7 +1887,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             {stats.top.map((k) => (
               <div key={k.id}>· {k.titel.length > 21 ? k.titel.slice(0, 20) + "…" : k.titel} ({k.grad})</div>
             ))}
-            <div style={{ marginTop: 5, color: stats.verwaist ? "#fbbf24" : "var(--wow-muted)" }}>
+            <div style={{ marginTop: 5, color: stats.verwaist ? "var(--red-ink-warn)" : "var(--wow-muted)" }}>
               {stats.verwaist} Notiz{stats.verwaist === 1 ? "" : "en"} ohne Querverbindung
             </div>
           </div>
@@ -2088,9 +2088,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             </div>
             {pfadInfo && (
               "fehler" in pfadInfo
-                ? <div style={{ fontSize: 12, color: "#fbbf24" }} data-e2e="pfad-ergebnis">{pfadInfo.fehler}</div>
+                ? <div style={{ fontSize: 12, color: "var(--red-ink-warn)" }} data-e2e="pfad-ergebnis">{pfadInfo.fehler}</div>
                 : <div style={{ fontSize: 12.5, color: "var(--wow-muted)", lineHeight: 1.5 }} data-e2e="pfad-ergebnis">
-                    <b style={{ color: "#fbbf24" }}>{pfadInfo.laenge} Schritt{pfadInfo.laenge === 1 ? "" : "e"}:</b>{" "}
+                    <b style={{ color: "var(--red-ink-warn)" }}>{pfadInfo.laenge} Schritt{pfadInfo.laenge === 1 ? "" : "e"}:</b>{" "}
                     {pfadInfo.titel.join("  →  ")}
                   </div>
             )}

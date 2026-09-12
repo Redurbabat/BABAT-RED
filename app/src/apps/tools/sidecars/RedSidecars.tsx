@@ -276,7 +276,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
             {bridgeOk === null && <span style={{ fontSize: 12, opacity: 0.6 }}>prüfe…</span>}
             {bridgeOk === false && <span style={{ fontSize: 12, color: "#fca5a5" }}>🔴 Bridge nicht erreichbar</span>}
             {bridgeOk && diag && (
-              <span style={{ fontSize: 12, color: dockerOk ? "#8ef0b0" : "#fbbf24" }}>
+              <span style={{ fontSize: 12, color: dockerOk ? "var(--red-ink-gut)" : "var(--red-ink-warn)" }}>
                 {dockerOk ? `🟢 Docker bereit (${diag.version || ""})` : `🟡 ${diag.zustand}`}
               </span>
             )}
@@ -295,7 +295,7 @@ npm install
 # .env mit RED_BRIDGE_SECRET=<geheim> anlegen
 npm start`}</pre>
               Danach in RED AI → KI-Anbieter → Ollama die Bridge-URL (http://localhost:8787) + dasselbe Secret eintragen.
-              {!secretGesetzt && <div style={{ marginTop: 4, color: "#fbbf24" }}>⚠️ In RED ist noch kein Bridge-Secret gesetzt — die Docker-Steuerung braucht es zwingend.</div>}
+              {!secretGesetzt && <div style={{ marginTop: 4, color: "var(--red-ink-warn)" }}>⚠️ In RED ist noch kein Bridge-Secret gesetzt — die Docker-Steuerung braucht es zwingend.</div>}
             </div>
           )}
           {bridgeOk && diag && !dockerOk && diag.hinweis && (

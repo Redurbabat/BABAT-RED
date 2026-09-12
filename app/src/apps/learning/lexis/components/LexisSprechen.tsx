@@ -172,7 +172,7 @@ export function LexisSprechen({ showToast, sprache }: Props) {
               <button onClick={() => void aufnahmeStarten()} style={{ fontSize: 22 }} aria-label="Aufnahme starten" title="Aufnahme starten">🎙</button>
             ) : (
               <>
-                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "#ef4444" }} aria-label="Aufnahme stoppen" title="Aufnahme stoppen">⏹</button>
+                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "var(--red-ink-schlecht)" }} aria-label="Aufnahme stoppen" title="Aufnahme stoppen">⏹</button>
                 <button onClick={aufnahmeAbbrechen} style={{ fontSize: 13 }}>Abbrechen</button>
               </>
             )}
@@ -180,8 +180,8 @@ export function LexisSprechen({ showToast, sprache }: Props) {
           {!ttsVerfuegbar() && (
             <span style={{ fontSize: 12, opacity: 0.65 }}>Sprachausgabe in diesem Browser nicht verfügbar.</span>
           )}
-          {nimmtAuf && <span style={{ fontSize: 13, color: "#ef4444" }}>● nimmt auf …</span>}
-          {mikroFehler && <span style={{ fontSize: 12.5, color: "#ef4444" }}>{mikroFehler}</span>}
+          {nimmtAuf && <span style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>● nimmt auf …</span>}
+          {mikroFehler && <span style={{ fontSize: 12.5, color: "var(--red-ink-schlecht)" }}>{mikroFehler}</span>}
 
           {aktuelleUrl && (
             <div style={{ display: "grid", gap: 6 }}>

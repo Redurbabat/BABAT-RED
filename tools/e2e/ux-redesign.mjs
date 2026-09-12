@@ -34,9 +34,12 @@ try {
   await page.waitForSelector(".red-os-shell");
   await page.waitForTimeout(1800);
 
-  check(await page.locator(".red-space-group").count() === 5, "Sidebar bündelt die Bereiche in fünf Gruppen");
-  check(await page.locator(".red-space-item").count() === 11, "Alle elf Produkt-Apps bleiben erreichbar");
-  check(await page.locator(".red-space-group-label").first().isVisible() || await page.evaluate(() => document.querySelector(".red-os-shell")?.classList.contains("is-collapsed")), "Gruppen sind beschriftet (oder die Sidebar ist eingeklappt)");
+  /* 🤫 Quiet Shell: höchstens fünf permanente Wege. Vorher standen hier elf
+   * Bereiche in fünf Gruppen — die Prüfung wandert mit dem Auftrag mit. */
+  const wege = await page.locator(".red-quiet-nav .red-space-item").allInnerTexts();
+  check(wege.length === 5, `Genau fünf permanente Wege (${wege.length})`);
+  check(wege.map((t) => t.trim()).join("|") === "Heute|Lernen|Wissen|Körper|Mehr", `Die Wege heißen Heute, Lernen, Wissen, Körper, Mehr (${wege.join(", ")})`);
+  check(await page.locator(".red-quiet-nav .red-space-label").first().isVisible(), "Die Wege sind beschriftet");
 
   const topbar = await page.evaluate(() => {
     const bar = document.querySelector(".red-topbar");
@@ -44,7 +47,10 @@ try {
     return { position: bar ? getComputedStyle(bar).position : null, actions };
   });
   check(topbar.position === "sticky", "Topbar liegt nicht als Ebene über der Startseite");
-  check(topbar.actions.length <= 4, `Topbar zeigt höchstens vier Aktionen (${topbar.actions.length})`);
+  /* Fünf statt vier: JARVIS ist der fünfte Platz — laut Master-Auftrag §11 ein
+   * global erreichbarer Layer, deshalb sichtbar und nicht in einem Menü. */
+  check(topbar.actions.length <= 5, `Topbar zeigt höchstens fünf Aktionen (${topbar.actions.length})`);
+  check(topbar.actions.some((label) => label === "JARVIS öffnen"), "JARVIS ist global über das Band erreichbar");
   check(topbar.actions.some((label) => label === "Schnellerfassung öffnen"), "Schnellerfassung sitzt in der Topbar");
   check(topbar.actions.some((label) => (label ?? "").includes("Benachrichtigungen") || (label ?? "").includes("ungelesene")), "Benachrichtigungen sitzen in der Topbar");
 

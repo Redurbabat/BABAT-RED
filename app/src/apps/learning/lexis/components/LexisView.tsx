@@ -199,7 +199,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       <AuroraBackground accent="#f59e0b" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#f59e0b" }}>📖 RED LEXIS · SPRACH-ÖKOSYSTEM</p>
+          <p className="wow-hero-eyebrow" style={{ color: "var(--red-ink-warn)" }}>📖 RED LEXIS · SPRACH-ÖKOSYSTEM</p>
           <h1 style={{ margin: 0 }}>Lernen. Verstehen. Denken. Leben.</h1>
           <p style={{ margin: "6px 0 0" }}>
             {meta.name} · {stats.gesamt} Wörter im Wörterbuch · {stats.gelernt} gelernt ·
@@ -403,7 +403,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               )}
               {basisStatus === "laedt" && <span style={{ fontSize: 13, opacity: 0.75 }}>Basis-Lexikon lädt …</span>}
               {basisStatus === "fehler" && (<>
-                <span style={{ fontSize: 13, color: "#f87171", flex: 1, minWidth: 220 }}>
+                <span style={{ fontSize: 13, color: "var(--red-ink-schlecht)", flex: 1, minWidth: 220 }}>
                   Basis-Lexikon konnte nicht geladen werden (offline? alter Cache?) — Seite hart neu laden oder:
                 </span>
                 <button style={{ fontSize: 12.5, fontWeight: 600 }} onClick={ladeBasis}>🔄 Neu laden</button>
@@ -426,7 +426,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   title={`${fest}/${imThema.length} gefestigt`}
                   style={{ fontSize: 13, ...(thema === t ? { outline: "2px solid #f59e0b" } : {}) }}>
                   {ico} {t}
-                  <span style={{ fontSize: 10, marginLeft: 4, color: pz >= 80 ? "#34d399" : pz > 0 ? "#fbbf24" : "inherit", opacity: pz > 0 ? 0.9 : 0.45 }}>{pz}%</span>
+                  <span style={{ fontSize: 10, marginLeft: 4, color: pz >= 80 ? "var(--red-ink-gut)" : pz > 0 ? "var(--red-ink-warn)" : "inherit", opacity: pz > 0 ? 0.9 : 0.45 }}>{pz}%</span>
                 </button>
               );
             })}
@@ -528,7 +528,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   {istKurmanci && w.dialekt?.sorani && <span style={{ fontSize: 10.5, opacity: 0.5 }} title="Soranî-Variante">so. {w.dialekt.sorani}</span>}
                   <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
                   {w.favorit && <span>⭐</span>}
-                  {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
+                  {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "var(--red-ink-gut)" }}>✓</span>}
                 </button>
               ))}
               {gefiltert.length > 120 && (

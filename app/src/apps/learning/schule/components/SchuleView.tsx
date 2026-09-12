@@ -211,7 +211,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
                   )}
                   {fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}
                   {ziel !== null && fach.noten.length > 0 && (
-                    <span style={{ color: avg >= ziel ? "#3fb950" : "#f87171", fontWeight: 700 }} data-e2e="fach-ziel">
+                    <span style={{ color: avg >= ziel ? "#3fb950" : "var(--red-ink-schlecht)", fontWeight: 700 }} data-e2e="fach-ziel">
                       {" "}· Ziel {ziel} {avg >= ziel ? "✓" : `(−${(ziel - avg).toFixed(2)})`}
                     </span>
                   )}

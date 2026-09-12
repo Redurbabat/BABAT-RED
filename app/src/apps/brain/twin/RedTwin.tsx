@@ -72,7 +72,7 @@ export function RedTwin({ showToast, onNavigate }: {
                       <span style={{ opacity: 0.6, flexShrink: 0 }}>{g.zug > 0 ? `${g.zug}× Zug` : "kein Zug"}</span>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4 }}>
-                      {g.gewohnheiten.map((h, k) => <span key={"h" + k} style={{ fontSize: 11, padding: "1px 7px", borderRadius: 6, background: "rgba(74,222,128,0.12)", color: "#8ef0b0" }}>{h}</span>)}
+                      {g.gewohnheiten.map((h, k) => <span key={"h" + k} style={{ fontSize: 11, padding: "1px 7px", borderRadius: 6, background: "rgba(74,222,128,0.12)", color: "var(--red-ink-gut)" }}>{h}</span>)}
                       {g.notizen.map((h, k) => <span key={"n" + k} style={{ fontSize: 11, padding: "1px 7px", borderRadius: 6, background: "rgba(167,139,250,0.14)" }}>📝 {h}</span>)}
                       {g.zug === 0 && <span style={{ fontSize: 11, opacity: 0.5 }}>— noch keine ausgerichtete Aktion</span>}
                     </div>

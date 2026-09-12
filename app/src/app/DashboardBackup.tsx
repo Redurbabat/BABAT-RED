@@ -82,7 +82,7 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
   return (
     <div>
       <h3 className="wow-section-title" style={{ marginTop: 0 }}>💾 Backup</h3>
-      <div style={{ fontSize: 12.5, marginBottom: 8, color: warnung ? "#fbbf24" : "inherit", opacity: warnung ? 1 : 0.7 }}>
+      <div style={{ fontSize: 12.5, marginBottom: 8, color: warnung ? "var(--red-ink-warn)" : "inherit", opacity: warnung ? 1 : 0.7 }}>
         {tage === null ? "⚠️ Noch nie gesichert — deine Daten leben nur in diesem Browser."
           : tage === 0 ? "🟢 Heute gesichert."
           : tage < 7 ? `🟢 Letztes Backup vor ${tage} Tag(en).`
@@ -117,7 +117,7 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
         />
       </div>
       {probe && (
-        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#b5675f" }}>
+        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
           {probe.text}
         </div>
       )}

@@ -111,7 +111,7 @@ export function RedCollectionApp({
                         onClick={() => removeRecord(spaceId, r.id)}
                         aria-label="Löschen"
                         title="Löschen"
-                        style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 16, flexShrink: 0 }}
+                        style={{ background: "none", border: "none", color: "var(--red-ink-schlecht)", cursor: "pointer", fontSize: 16, flexShrink: 0 }}
                       >✕</button>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>

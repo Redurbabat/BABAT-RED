@@ -185,7 +185,20 @@
 .wow-ring { position: relative; display: grid; place-items: center; }
 .wow-ring svg { position: absolute; inset: 0; }
 .wow-ring-center { text-align: center; z-index: 1; }
-.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: 0; }
+.wow-ring-center strong {
+  font-size: 26px; font-weight: 800; display: block; letter-spacing: 0;
+  color: var(--ring-farbe, inherit);
+}
+/* Im Hellmodus wandert die Ringfarbe eine Stufe tiefer, damit die Zahl lesbar
+ * bleibt. Der Ring selbst behält seine Farbe — er ist die Marke, nicht die Zahl. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .wow-ring-center strong {
+  color: color-mix(in srgb, var(--ring-farbe, currentColor) 52%, #000);
+}
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] .wow-ring-center strong {
+    color: color-mix(in srgb, var(--ring-farbe, currentColor) 52%, #000);
+  }
+}
 .wow-ring-center small { font-size: 11px; color: var(--wow-muted); }
 
 /* ---------- iOS-Toggle ---------- */

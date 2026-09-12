@@ -173,7 +173,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                     <div style={{ fontSize: 12, opacity: 0.7 }}>{p.beschreibung}</div>
                   </div>
                   {status.neu === 0 ? (
-                    <span style={{ fontSize: 12, color: "#34d399" }}>✅ komplett importiert</span>
+                    <span style={{ fontSize: 12, color: "var(--red-ink-gut)" }}>✅ komplett importiert</span>
                   ) : (
                     <button
                       onClick={() => {

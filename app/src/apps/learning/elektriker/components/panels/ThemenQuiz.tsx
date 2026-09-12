@@ -98,7 +98,7 @@ export function ThemenQuiz({ themaId, showToast, onZurueck }: {
             const istRichtig = i === f.richtig;
             const stil = gewaehlt === null ? {}
               : istRichtig ? { borderColor: "#4ade80", color: "#4ade80" }
-                : i === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+                : i === gewaehlt ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : { opacity: 0.5 };
             return (
               <button key={i} onClick={() => antworte(i)} disabled={gewaehlt !== null}
                 style={{ textAlign: "left", padding: "10px 12px", ...stil }}>
@@ -109,7 +109,7 @@ export function ThemenQuiz({ themaId, showToast, onZurueck }: {
         </div>
         {gewaehlt !== null && (
           <div style={{ marginTop: 12, fontSize: 13.5 }}>
-            <span style={{ color: gewaehlt === f.richtig ? "#4ade80" : "#f87171", fontWeight: 600 }}>
+            <span style={{ color: gewaehlt === f.richtig ? "#4ade80" : "var(--red-ink-schlecht)", fontWeight: 600 }}>
               {gewaehlt === f.richtig ? "✅ Richtig! " : "❌ Falsch. "}
             </span>
             {f.erkl}

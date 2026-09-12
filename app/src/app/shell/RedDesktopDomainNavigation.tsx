@@ -3,6 +3,7 @@ import type { TabId } from "../redOsSpaces";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
 import { RedModuleIcon } from "../../components/red-os/RedModuleIcon";
 import type { DomainDefinition } from "../../kernel/registry/domainRegistry";
+import type { QuietArea } from "./quietAreas";
 import { featureForTab } from "../../kernel/registry/featureRegistry";
 import { moduleVisibleInNavigation } from "../../apps/settings/module/services/ModulFlagService";
 import { leseFavoriten } from "../../settings/favoriten";
@@ -11,6 +12,9 @@ import "./red-desktop-domain-navigation.css";
 
 interface RedDesktopDomainNavigationProps {
   domain: DomainDefinition;
+  /* 🤫 Quiet Shell: Ist ein Weg gesetzt, zeigt die zweite Ebene SEINE Einträge.
+   * Ohne Weg bleibt es bei den Abschnitten der Domäne (alter Pfad, unverändert). */
+  weg?: QuietArea;
   activeTab: TabId;
   activeSectionId?: string;
   compact: boolean;
@@ -19,6 +23,7 @@ interface RedDesktopDomainNavigationProps {
 }
 export function RedDesktopDomainNavigation({
   domain,
+  weg,
   activeTab,
   activeSectionId,
   compact,
@@ -30,8 +35,11 @@ export function RedDesktopDomainNavigation({
     featureForTab(tab)?.domainId === domain.id && moduleVisibleInNavigation(tab)
   ));
 
+  const titel = weg?.label ?? domain.shortLabel;
+  const titelIcon = weg?.iconDomainId ?? domain.id;
+
   return (
-    <nav className={`red-product-section-nav${compact ? " is-compact" : ""}`} aria-label={`${domain.label} Bereiche`}>
+    <nav className={`red-product-section-nav${compact ? " is-compact" : ""}`} aria-label={`${titel} Bereiche`}>
       <button
         type="button"
         className="red-product-section-title"
@@ -39,8 +47,8 @@ export function RedDesktopDomainNavigation({
         onClick={onToggleCompact}
         title={compact ? "Bereiche ausklappen" : "Bereiche einklappen"}
       >
-        {compact ? <PanelLeftOpen size={16} /> : <RedDomainIcon domainId={domain.id} size={16} />}
-        <strong>{domain.shortLabel}</strong>
+        {compact ? <PanelLeftOpen size={16} /> : <RedDomainIcon domainId={titelIcon} size={16} />}
+        <strong>{titel}</strong>
         {!compact && <PanelLeftClose size={14} aria-hidden="true" />}
       </button>
 
@@ -57,7 +65,23 @@ export function RedDesktopDomainNavigation({
       )}
 
       <div className="red-product-section-list">
-        {domain.sections.map((section) => {
+        {weg ? weg.entries.map((entry) => {
+          const active = activeTab === entry.tab;
+          return (
+            <button
+              type="button"
+              key={entry.tab}
+              className={active ? "active" : ""}
+              aria-current={active ? "page" : undefined}
+              aria-label={compact ? entry.label : undefined}
+              title={compact ? entry.label : undefined}
+              onClick={() => onNavigate(entry.tab)}
+            >
+              <RedModuleIcon tab={entry.tab} domainId={entry.legacyDomainId} size={15} />
+              {!compact && <strong>{entry.label}</strong>}
+            </button>
+          );
+        }) : domain.sections.map((section) => {
           const active = activeSectionId === section.id || (!activeSectionId && activeTab === section.legacyTab);
           return (
             <button

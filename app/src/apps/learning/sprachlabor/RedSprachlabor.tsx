@@ -149,7 +149,7 @@ function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: 
         </>
       ) : (
         <div style={{ marginTop: 10 }}>
-          <div style={{ color: korrekt ? "#4ade80" : "#f87171", fontWeight: 600 }}>
+          <div style={{ color: korrekt ? "#4ade80" : "var(--red-ink-schlecht)", fontWeight: 600 }}>
             {korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${wort.wort}`}
           </div>
           <button className="wow-btn" style={{ marginTop: 8, fontWeight: 600 }} onClick={weiter}>Weiter →</button>

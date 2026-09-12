@@ -152,7 +152,7 @@ export function BlitzQuiz({ onZurueck, showToast }: { onZurueck: () => void; sho
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "4px 0 8px", fontSize: 14 }}>
-        <span data-e2e="blitz-zeit" style={{ fontWeight: 700, color: restZeit <= 10 ? "#ef4444" : "inherit" }}>⏱ {restZeit}s</span>
+        <span data-e2e="blitz-zeit" style={{ fontWeight: 700, color: restZeit <= 10 ? "var(--red-ink-schlecht)" : "inherit" }}>⏱ {restZeit}s</span>
         <span data-e2e="blitz-punkte">🏆 {punkte}</span>
         <span style={{ opacity: serie >= 3 ? 1 : 0.45 }} data-e2e="blitz-combo">🔥 {serie} {multi > 1 ? `(×${multi})` : ""}</span>
       </div>

@@ -285,7 +285,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                         style={{ padding: "8px 10px", opacity: q.verwendet ? 1 : 0.55, cursor: "pointer", textAlign: "left", border: "1px solid rgba(255,255,255,0.08)", width: "100%" }}
                         title="Dazu fragen">
                         <div style={{ fontSize: 13, fontWeight: 600 }}>
-                          <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "#22c55e" }}>✓ zitiert</span>}
+                          <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "var(--red-ink-gut)" }}>✓ zitiert</span>}
                         </div>
                         <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{q.beleg}</div>
                       </button>

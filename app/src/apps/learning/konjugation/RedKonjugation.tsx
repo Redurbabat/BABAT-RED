@@ -116,7 +116,7 @@ export function RedKonjugation({ showToast, onNavigate }: {
             </div>
             {gewaehlt && (
               <div style={{ marginTop: 12 }}>
-                {gewaehlt !== runde.richtig && <div style={{ color: "#f87171", fontSize: 13, marginBottom: 8 }}>Richtig: <b>{runde.richtig}</b></div>}
+                {gewaehlt !== runde.richtig && <div style={{ color: "var(--red-ink-schlecht)", fontSize: 13, marginBottom: 8 }}>Richtig: <b>{runde.richtig}</b></div>}
                 {runde.verb.inf && <div style={{ fontSize: 12, opacity: 0.6 }}>{runde.verb.transitiv ? "Transitiv (Ergativ in der Vergangenheit)" : "Intransitiv"}</div>}
                 <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => { setGewaehlt(null); setN(n + 1); }}>Weiter →</button>
               </div>

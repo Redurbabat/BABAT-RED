@@ -61,7 +61,7 @@ export function SchnellAusgabe() {
           </button>
         ))}
       </div>
-      {status && <div style={{ fontSize: 12.5, marginTop: 10, color: status.startsWith("✅") ? "#7CFC9A" : "#fbbf24" }} data-e2e="schnell-status">{status}</div>}
+      {status && <div style={{ fontSize: 12.5, marginTop: 10, color: status.startsWith("✅") ? "var(--red-ink-gut)" : "var(--red-ink-warn)" }} data-e2e="schnell-status">{status}</div>}
     </div>
   );
 }

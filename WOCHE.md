@@ -464,3 +464,37 @@ Branch gepusht. Keine halbe Welle offen.
   blockierende Google-Fonts-`@import`s entfernen.
 - Dashboard-/Memory-Chunks: NIE FitnessState/MealPrepService statisch importieren.
 - JSX/Test-Strings: „…"-Konstrukte mit geradem `"` brechen den String — typografisches `“` nutzen.
+
+## Welle: RED Quiet Shell (Master-Auftrag Stufe A) — 2026-09-12
+
+**Fünf Wege statt zwölf Bereichen.** `quietAreas.ts` bündelt die gewachsenen
+Bereiche zu Heute · Lernen · Wissen · Körper · Mehr — auf Desktop und mobil
+dieselben fünf. Die Seitenleiste ist offen voreingestellt (vorher zusammen-
+geklappt, weil dort sechzehn Zeilen standen). Nichts gelöscht: Test prüft, dass
+jeder Bereich in genau einem Weg wohnt und jedes der 263 Module einen Weg hat.
+
+**„Mehr" ist eine App-Bibliothek** mit Kategorien, Suche über alle 263
+Funktionen und Favoriten (`RedAppBibliothek.tsx`).
+
+**JARVIS** als Layer: Band-Zugang, `Strg/⌘ + J`, Panel mit Eingabe und
+Vorschlägen. Erkannte Absicht führt aus, alles andere geht in die lokale Suche
+(`KernelSearchService`), Unverstandenes wird als solches gesagt.
+
+**Zwei Funde nebenbei — beide gemessen, nicht vermutet:**
+
+1. `starteCloudAutoSync` zog über CloudService → backupEnvelope → validate die
+   komplette Zod-Laufzeit in den Boot-Chunk. Nachgeladen statt statisch:
+   **Shell JS roh 725,6 → 628,6 KB, gzip 228,0 → 199,7 KB.** Die Budgets wurden
+   daraufhin HERUNTERgesetzt (725 → 650, 230 → 210).
+2. `wow.css` hatte keine helle Palette. Im Hellmodus stand fast weisse Schrift
+   auf weissem Grund (1,05 : 1 in Finanzen). Behoben über helle Marken-Fassungen,
+   vier neue Status-Marken und die Bindung der Dunkel-Farbregeln an ihr Thema.
+   Nachgemessen: **30 Module in beiden Themen ohne eine Stelle unter WCAG AA.**
+
+Gates: tsc, oxlint, 3077 Unit-Tests (320 Dateien), Build, E2E-Smoke, UX-Gate,
+Mobile-2031, Redesign-Gate (120 Ansichten), Struktur-, Bundle- und
+Lazy-Validator — alle grün. SW v114 → v115.
+
+**Offen (bewusst, nicht vergessen):** Stufe B (JARVIS Tool-Registry,
+Permission-Level, Approval, Audit) und Stufe C (Device Registry, Pairing,
+Device Center) beginnen erst, wenn diese Oberfläche im Alltag steht.

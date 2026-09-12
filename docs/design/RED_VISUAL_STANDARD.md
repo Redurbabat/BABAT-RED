@@ -531,3 +531,69 @@ Ebene auszugeben.
 **Diese Ebene entfernt nichts.** Kein Titel, kein Hero, keine Grafik und kein
 Text verschwindet — nur Größe, Schrift, Strichstärke, Abstand und Kante werden
 überall dieselben.
+
+## 25. RED Quiet Shell — fünf Wege (Master-Auftrag Stufe A)
+
+Die permanente Navigation zeigt **fünf** Wege, auf Desktop wie mobil:
+
+```
+Heute · Lernen · Wissen · Körper · Mehr
+```
+
+`app/src/app/shell/quietAreas.ts` ist die einzige Quelle. Jeder der zwölf
+gewachsenen Bereiche wohnt in genau **einem** Weg (Test deckt das ab):
+
+| Weg | gewachsene Bereiche |
+|---|---|
+| Heute | home, calendar |
+| Lernen | learning |
+| Wissen | brain, documents, projects |
+| Körper | health |
+| Mehr | finance, universe, ai, tools, settings |
+
+**Es verschwindet nichts.** Alle 263 Module bleiben erreichbar: über ihren Weg,
+über „Mehr" (App-Bibliothek mit Kategorien, Suche und Favoriten), über die
+globale Suche und über ihren alten Deep-Link. Routing, TabIds und Registry sind
+unangetastet — die Quiet Shell ist eine Anzeigeschicht.
+
+**Schrittweise Offenlegung:** „Mehr" hat selbst keine zweite Ebene. Wer von dort
+eine App öffnet, sieht deren eigene Abschnitte und deren Namen im Pfad.
+
+**JARVIS** sitzt als fünfter Platz im Band und öffnet mit `Strg/⌘ + J` ein
+Panel — kein Bereich, kein Dashboard. Er führt aus, was er versteht
+(`jarvisIntents.ts`), sucht sonst lokal über den `KernelSearchService` und sagt
+ehrlich, wenn er etwas nicht versteht. Tresor, Intima und das private Tagebuch
+bleiben ausgeschlossen.
+
+## 26. Der Hellmodus ist kein Nachgedanke
+
+`wow.css` trug bis zu dieser Welle nur eine dunkle Palette: `--wow-ink` #f4f6fb
+und `--wow-muted` #aab4c4 — zwei Werte, die die Schrift von über 47 Modulen
+tragen. Im Hellmodus stand damit fast weisse Schrift auf weissem Grund.
+Gemessen, nicht geschätzt:
+
+| Stelle | vorher | jetzt |
+|---|---|---|
+| Finanzen „Geldfluss im Blick" | 1,05 : 1 | über AA |
+| Finanzen Reiter „Tabelle" | 1,16 : 1 | über AA |
+| Lexis „Heute fällig" | 1,30 : 1 | über AA |
+| Lexis Ringzahl | 2,07 : 1 | über AA |
+
+Drei Regeln daraus:
+
+1. **Jede Marke, die Schrift färbt, braucht eine helle und eine dunkle
+   Fassung.** Eine Farbe ohne Gegenstück ist ein Fehler, der erst im anderen
+   Thema sichtbar wird.
+2. **Status ist Schrift, nicht Fläche.** `--red-ink-gut`, `--red-ink-warn`,
+   `--red-ink-schlecht`, `--red-ink-info` stehen an EINER Stelle. Vorher waren
+   dieselben vier Bedeutungen als feste Hex-Werte in 86 Dateien verstreut
+   (176 Stellen).
+3. **Farbregeln mit `!important` müssen ihr Thema nennen.** Die Dunkel-Regeln in
+   `RedLivingGraphite.css` tragen jetzt `:not([data-theme-mode="hell"])`; die
+   hellen Entsprechungen stehen in `red-design-system.css`.
+
+Nachgewiesen an **30 Modulen in beiden Themen**: keine Stelle unter WCAG AA.
+Messung durch echte Pixel/Computed-Styles mit Alpha-Überlagerung — `color-mix()`
+liefert `color(srgb 0.51 …)` mit Werten von 0 bis 1, nicht 0 bis 255, und
+halbtransparente Flächen müssen überlagert werden. Wer das übersieht, misst
+Fehlalarme statt Fehler.

@@ -685,7 +685,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
                     <div style={{ fontSize: 13, fontWeight: 600 }}>{q.ico} {q.titel}</div>
                     <div style={{ fontSize: 11.5, opacity: 0.65 }}>{q.detail}</div>
                     {geholt ? (
-                      <div style={{ fontSize: 11.5, color: "#34d399", marginTop: 4 }}>✅ abgeschlossen (+{q.xp} XP)</div>
+                      <div style={{ fontSize: 11.5, color: "var(--red-ink-gut)", marginTop: 4 }}>✅ abgeschlossen (+{q.xp} XP)</div>
                     ) : q.erfuellt ? (
                       <button onClick={() => questEinsammeln(q)} style={{ marginTop: 6, fontSize: 12, fontWeight: 600, borderColor: "#e8b339" }}>
                         🏆 Einsammeln (+{q.xp} XP)

@@ -271,7 +271,7 @@ export function DailyStreakKalender({ notizen, onTag }: {
     <div className="panel" style={{ padding: 10, marginBottom: 10 }} data-e2e="daily-streak">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
         <strong style={{ fontSize: 12.5 }}>📅 Daily-Serie</strong>
-        <span style={{ fontSize: 12, color: streak > 0 ? "#f59e0b" : "var(--muted-c)" }}>
+        <span style={{ fontSize: 12, color: streak > 0 ? "var(--red-ink-warn)" : "var(--muted-c)" }}>
           {streak > 0 ? `🔥 ${streak} Tag${streak === 1 ? "" : "e"} in Folge` : "noch keine Serie"}
         </span>
       </div>

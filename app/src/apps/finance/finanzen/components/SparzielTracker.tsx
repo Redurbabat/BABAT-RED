@@ -66,7 +66,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
               <strong>{z.name}</strong>
               <span>
                 {formatCHF(z.aktuell)} / {formatCHF(z.ziel)}
-                {geschafft && <span style={{ marginLeft: 6, color: "#22c55e" }}>🎉 Ziel erreicht</span>}
+                {geschafft && <span style={{ marginLeft: 6, color: "var(--red-ink-gut)" }}>🎉 Ziel erreicht</span>}
               </span>
             </div>
             {z.monatlich && !geschafft && (

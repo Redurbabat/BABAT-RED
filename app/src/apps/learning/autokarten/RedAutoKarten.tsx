@@ -122,7 +122,7 @@ export function RedAutoKarten({ showToast, onNavigate }: {
       {kollisionen.length > 0 && (
         <p
           role="status"
-          style={{ marginTop: 14, color: "#b5675f", fontSize: 13 }}
+          style={{ marginTop: 14, color: "var(--red-ink-schlecht)", fontSize: 13 }}
         >
           ⚠️ {kollisionen.length} Frage(n) kommen in mehreren Notizen vor — bei gleicher Antwort
           wird jede Karte trotzdem nur einmal angelegt.

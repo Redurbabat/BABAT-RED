@@ -102,7 +102,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
               {!laeuft ? (
                 <button className="wow-btn" onClick={starteAufnahme} disabled={beschaeftigt}>🔴 Aufnahme starten</button>
               ) : (
-                <button className="wow-btn" style={{ borderColor: "#f87171", color: "#f87171" }}
+                <button className="wow-btn" style={{ borderColor: "#f87171", color: "var(--red-ink-schlecht)" }}
                   onClick={() => { recRef.current?.stop(); setLaeuft(false); }}>⏹ Stopp &amp; transkribieren</button>
               )}
               <label className="wow-btn" style={{ cursor: "pointer" }}>
@@ -130,7 +130,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
                 </select>
               </label>
               {beschaeftigt && <span style={{ fontSize: 12.5, opacity: 0.7 }}>⏳ Whisper transkribiert …</span>}
-              {laeuft && <span style={{ fontSize: 12.5, color: "#f87171" }}>● Aufnahme läuft …</span>}
+              {laeuft && <span style={{ fontSize: 12.5, color: "var(--red-ink-schlecht)" }}>● Aufnahme läuft …</span>}
             </div>
 
             {transkript && (

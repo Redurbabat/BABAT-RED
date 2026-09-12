@@ -89,7 +89,7 @@ export function RedMitarbeiter({ onNavigate }: { onNavigate?: (tab: TabId) => vo
         <div role="status" aria-live="polite">
           {dringend.length > 0 && (
             <div style={{ marginBottom: 18 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.7, marginBottom: 8, color: "#b5675f" }}>⚡ Jetzt dran</div>
+              <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", opacity: 0.7, marginBottom: 8, color: "var(--red-ink-schlecht)" }}>⚡ Jetzt dran</div>
               {dringend.map(Zeile)}
             </div>
           )}

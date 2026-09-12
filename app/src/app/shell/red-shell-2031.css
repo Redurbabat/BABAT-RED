@@ -57,6 +57,15 @@
   --red-danger: #ef4444;
   --red-info: #38bdf8;
 
+  /* ✍️ Status als SCHRIFT — nicht als Fläche. Dieselben vier Bedeutungen
+   * standen vorher als fest verdrahtete Hex-Werte in 86 Dateien (176
+   * Stellen). Im Hellmodus ergab das gemessene 2,07 : 1 für Bernstein auf
+   * Weiss. Jetzt gibt es sie EINMAL, mit dunkler und heller Fassung. */
+  --red-ink-gut: #34d399;
+  --red-ink-warn: #fbbf24;
+  --red-ink-schlecht: #f87171;
+  --red-ink-info: #60a5fa;
+
   /* Die Schattenleiter. Auf dunklem Grund braucht ein Schatten mehr
    * Deckkraft, um überhaupt eine Kante zu setzen. */
   --red-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.14);
@@ -107,6 +116,11 @@
   /* Gold kann im Hellmodus nicht sich selbst sein: #d8b767 auf Weiss ergibt
    * 2,26:1. Als Tinte geht es eine Stufe tiefer. */
   --red-gold-ink: #8a6a2e;
+  /* Die hellen Statusfarben: alle vier über 4,5 : 1 auf #fbfbfa gemessen. */
+  --red-ink-gut: #0b7a55;
+  --red-ink-warn: #8a5a00;
+  --red-ink-schlecht: #b42318;
+  --red-ink-info: #1f5fbf;
   --red-gold-glass: color-mix(in srgb, var(--red-gold) 18%, transparent);
   --red-shadow-1: 0 1px 2px rgba(15, 15, 15, 0.04), 0 2px 6px rgba(15, 15, 15, 0.03);
   --red-shadow-2: 0 2px 6px rgba(15, 15, 15, 0.05), 0 8px 20px rgba(15, 15, 15, 0.06);
@@ -134,6 +148,10 @@
     --red-brand-ink: #5a3fd6;
     --red-brand-soft: rgba(109, 74, 255, 0.1);
     --red-gold-ink: #8a6a2e;
+    --red-ink-gut: #0b7a55;
+    --red-ink-warn: #8a5a00;
+    --red-ink-schlecht: #b42318;
+    --red-ink-info: #1f5fbf;
   }
 }
 

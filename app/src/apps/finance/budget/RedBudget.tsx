@@ -125,14 +125,14 @@ export function RedBudget({ showToast, onNavigate }: {
                     <div style={{ width: 10, height: `${Math.round((m.ein / maxBil) * 100)}px`, background: "#4ade80", borderRadius: "3px 3px 0 0" }} />
                     <div style={{ width: 10, height: `${Math.round((m.aus / maxBil) * 100)}px`, background: "#f87171", borderRadius: "3px 3px 0 0" }} />
                   </div>
-                  <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4, color: m.bilanz >= 0 ? "#4ade80" : "#f87171" }}>{m.bilanz >= 0 ? "+" : ""}{m.bilanz}</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4, color: m.bilanz >= 0 ? "#4ade80" : "var(--red-ink-schlecht)" }}>{m.bilanz >= 0 ? "+" : ""}{m.bilanz}</div>
                   <div style={{ fontSize: 10, opacity: 0.6 }}>{m.ym.slice(5)}</div>
                 </div>
               ))}
             </div>
             <div style={{ display: "flex", gap: 12, fontSize: 11, opacity: 0.6, marginTop: 8 }}>
               <span><span style={{ color: "#4ade80" }}>■</span> Einnahmen</span>
-              <span><span style={{ color: "#f87171" }}>■</span> Ausgaben</span>
+              <span><span style={{ color: "var(--red-ink-schlecht)" }}>■</span> Ausgaben</span>
             </div>
           </div>
         )}

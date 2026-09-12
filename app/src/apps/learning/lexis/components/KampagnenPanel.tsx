@@ -31,7 +31,7 @@ export function KampagnenPanel({ showToast }: { showToast: ReturnType<typeof use
                 style={{ padding: 12, textAlign: "left", cursor: "pointer", display: "grid", gap: 4 }}>
                 <strong>{k.ico} {k.titel}</strong>
                 <span style={{ fontSize: 12, opacity: 0.65 }}>{k.ort} · Etappe {Math.min(stand + 1, k.etappen.length)}/{k.etappen.length}</span>
-                <span style={{ fontSize: 12, color: fertig ? "#34d399" : "#f59e0b" }}>
+                <span style={{ fontSize: 12, color: fertig ? "var(--red-ink-gut)" : "var(--red-ink-warn)" }}>
                   {fertig ? "✅ abgeschlossen" : `${"●".repeat(stand)}${"○".repeat(k.etappen.length - stand)} unterwegs`}
                 </span>
               </button>
@@ -87,7 +87,7 @@ export function KampagnenPanel({ showToast }: { showToast: ReturnType<typeof use
       </div>
 
       {komplettFertig ? (
-        <p style={{ margin: 0, color: "#34d399" }}>✅ Kampagne abgeschlossen — sehr stark! Übe die Dialoge unten im Chat weiter frei.</p>
+        <p style={{ margin: 0, color: "var(--red-ink-gut)" }}>✅ Kampagne abgeschlossen — sehr stark! Übe die Dialoge unten im Chat weiter frei.</p>
       ) : (
         <>
           <div>
@@ -120,8 +120,8 @@ export function KampagnenPanel({ showToast }: { showToast: ReturnType<typeof use
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {f.optionen.map((o, oi) => {
                         const stil = gew === undefined ? {}
-                          : oi === f.richtig ? { borderColor: "#34d399", color: "#34d399" }
-                            : oi === gew ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+                          : oi === f.richtig ? { borderColor: "#34d399", color: "var(--red-ink-gut)" }
+                            : oi === gew ? { borderColor: "#f87171", color: "var(--red-ink-schlecht)" } : { opacity: 0.5 };
                         return (
                           <button key={oi} disabled={gew !== undefined} style={{ fontSize: 12.5, ...stil }}
                             onClick={() => antworte(fi, oi)}>{o}</button>

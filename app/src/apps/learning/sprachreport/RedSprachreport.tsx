@@ -198,7 +198,7 @@ export function RedSprachreport({ onNavigate }: {
                 )}
               </div>
               <div>
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#b5675f", marginBottom: 6 }}>🧗 Schwerste (7 Tage)</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--red-ink-schlecht)", marginBottom: 6 }}>🧗 Schwerste (7 Tage)</div>
                 {rueckblick.schwerste.length === 0 ? (
                   <div style={{ fontSize: 12, opacity: 0.55 }}>Keine Fehler diese Woche 🎉</div>
                 ) : (

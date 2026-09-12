@@ -130,9 +130,9 @@ export function WortUniversum({ zentrum, orbit, onWaehle }: {
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
-        🪐 Wortuniversum — <span style={{ color: "#34d399" }}>Synonyme</span> ·{" "}
-        <span style={{ color: "#f87171" }}>Gegenteile</span> ·{" "}
-        <span style={{ color: "#f59e0b" }}>Thema</span> ·{" "}
+        🪐 Wortuniversum — <span style={{ color: "var(--red-ink-gut)" }}>Synonyme</span> ·{" "}
+        <span style={{ color: "var(--red-ink-schlecht)" }}>Gegenteile</span> ·{" "}
+        <span style={{ color: "var(--red-ink-warn)" }}>Thema</span> ·{" "}
         <span style={{ color: "#94a3b8" }}>Wortart</span> — Klick fliegt zum Wort
       </div>
       <canvas ref={canvasRef} role="img" aria-label="Wort-Universum: deine Wörter als Sterne" style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 12, background: "rgba(8,12,24,0.45)" }} />

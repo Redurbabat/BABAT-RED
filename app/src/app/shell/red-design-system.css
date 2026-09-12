@@ -862,6 +862,166 @@
 }
 
 /* ============================================================================
+ * ◉ DER JARVIS-ZUGANG IM BAND
+ * ----------------------------------------------------------------------------
+ * Der Stil steht hier und NICHT in red-jarvis.css: jene Datei hängt am lazy
+ * geladenen Panel und wäre erst da, wenn das Panel schon offen ist — der Knopf
+ * hätte bis dahin nackt dagestanden.
+ * ==========================================================================*/
+.red-jarvis-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-2);
+  color: var(--red-text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background var(--red-dur-fast, 140ms) var(--red-ease, ease),
+              color var(--red-dur-fast, 140ms) var(--red-ease, ease),
+              border-color var(--red-dur-fast, 140ms) var(--red-ease, ease);
+}
+
+.red-jarvis-knopf:hover {
+  border-color: color-mix(in srgb, var(--red-brand) 45%, var(--red-border));
+  background: var(--red-bg-hover);
+  color: var(--red-text);
+}
+
+.red-jarvis-knopf:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-brand)); outline-offset: 2px; }
+
+/* Mobil bleibt nur das Zeichen — die Leiste ist dort schmal. */
+@media (max-width: 840px) {
+  .red-jarvis-knopf span { display: none; }
+  .red-jarvis-knopf { min-width: var(--red-touch, 44px); justify-content: center; padding: 0; }
+}
+
+/* ============================================================================
+ * ORDNUNG IM HELLMODUS: die wow-Marken bekommen endlich eine helle Fassung
+ * ----------------------------------------------------------------------------
+ * Befund (gemessen, nicht geschätzt): `wow.css` definiert `--wow-ink` als
+ * #f4f6fb und `--wow-muted` als #aab4c4 — eine reine DUNKEL-Palette ohne helle
+ * Entsprechung. Diese zwei Werte tragen die Schrift von über 47 Modulen.
+ * Im Hellmodus stand damit fast weisse Schrift auf weissem Grund:
+ *
+ *   Finanzen  „Geldfluss im Blick"     1,05 : 1
+ *   Finanzen  Reiter „Tabelle"         1,16 : 1
+ *   Lexis     „Heute fällig"           1,30 : 1
+ *   Lexis     „Starter-Lexikon"        1,70 : 1
+ *
+ * Die Reparatur ist bewusst EINE Stelle: die Marken bekommen für den
+ * Hellmodus andere Werte. Kein Modul wird angefasst, keine Regel gelöscht —
+ * und alle Module, die diese Marken benutzen, sind auf einen Schlag lesbar.
+ * ==========================================================================*/
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"],
+.wow-shell[data-theme-mode="hell"] {
+  --wow-ink: #2c2a26;
+  --wow-muted: #55534d;
+  --wow-stroke: rgba(20, 20, 18, 0.14);
+  --wow-glass: rgba(20, 20, 18, 0.035);
+  --wow-glass-strong: rgba(20, 20, 18, 0.06);
+  --wow-shadow: 0 18px 46px -34px rgba(24, 22, 18, 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"],
+  .wow-shell[data-theme-mode="auto"] {
+    --wow-ink: #2c2a26;
+    --wow-muted: #55534d;
+    --wow-stroke: rgba(20, 20, 18, 0.14);
+    --wow-glass: rgba(20, 20, 18, 0.035);
+    --wow-glass-strong: rgba(20, 20, 18, 0.06);
+    --wow-shadow: 0 18px 46px -34px rgba(24, 22, 18, 0.45);
+  }
+}
+
+/* Flächen, die im Dunkeln mit weissem Schleier aufgehellt wurden, müssen im
+ * Hellmodus dunkler werden — sonst bleibt weiss auf weiss. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content
+  :is(.wow-chip, .wow-btn):not(.active):not(.primary) {
+  background: rgba(20, 20, 18, 0.04);
+  color: var(--red-text);
+}
+
+/* Der Verlauf im Text (weiss -> Akzent) ist im Hellmodus unsichtbar. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content .wow-stat-value {
+  background: none;
+  -webkit-text-fill-color: var(--red-text);
+  color: var(--red-text);
+}
+
+/* Die innen liegende Karte hat durch die Ordnungs-Ebene eine helle Fläche
+ * bekommen — ihre Schrift muss mitkommen, sonst schreibt sie weiss auf weiss. */
+.red-os-shell[data-shell-version="2"] .red-main-content
+  :is(.wow-card, .wow-hero, .red-ui-panel, .panel, .red-card)
+  :is(.wow-card, .red-ui-panel, .panel, .red-card, .motion-showcase-card) {
+  color: var(--red-text);
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content
+  .motion-showcase-card :is(span, strong, small) {
+  color: inherit;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content
+  .motion-showcase-card :is(span, small) {
+  color: var(--red-text-secondary);
+}
+
+/* Helle Entsprechungen zu den Dunkel-Farbregeln aus RedLivingGraphite.css.
+ * Jene tragen jetzt `:not([data-theme-mode="hell"])`; hier steht, was im
+ * Hellmodus an ihre Stelle tritt. Im Modus „auto" entscheidet das System —
+ * darum dieselbe Liste noch einmal unter prefers-color-scheme. */
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] :is(
+  .wow-hero-eyebrow,
+  .space-signal-cell .space-signal-index,
+  .red-module-group-heading span,
+  .red-module-group-tab
+) {
+  color: var(--red-text-muted) !important;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] .red-main-content .wow-stat-label {
+  color: var(--red-text-secondary) !important;
+}
+
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] :is(
+  .red-module-group-heading h1,
+  .red-module-group-tab:is(:hover, [aria-selected="true"])
+) {
+  color: var(--red-text) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] :is(
+    .wow-hero-eyebrow,
+    .space-signal-cell .space-signal-index,
+    .red-module-group-heading span,
+    .red-module-group-tab
+  ) {
+    color: var(--red-text-muted) !important;
+  }
+
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] .red-main-content .wow-stat-label {
+    color: var(--red-text-secondary) !important;
+  }
+
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] :is(
+    .red-module-group-heading h1,
+    .red-module-group-tab:is(:hover, [aria-selected="true"])
+  ) {
+    color: var(--red-text) !important;
+  }
+}
+
+/* ============================================================================
  * DER UNTERE BEREICH BLEIBT, WIE ER IST
  * ----------------------------------------------------------------------------
  * Ausdrückliche Ansage des Nutzers: Dock und Bottom-Navigation und ihre

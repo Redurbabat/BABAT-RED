@@ -222,7 +222,7 @@ function SyntheseBlock({ frage, stimmen, showToast }: {
           {/* Mehrheit / Konflikt */}
           <p style={{ margin: "0 0 10px", fontSize: 13 }}>
             {syn.konflikt
-              ? <span style={{ color: "#b5675f", fontWeight: 600 }}>⚖️ Konflikt — grüne und rote Stimmen. Abwägung nötig.</span>
+              ? <span style={{ color: "var(--red-ink-schlecht)", fontWeight: 600 }}>⚖️ Konflikt — grüne und rote Stimmen. Abwägung nötig.</span>
               : <span style={{ color: AMPEL_FARBE[syn.mehrheit] }}>Mehrheit: {AMPEL_EMOJI[syn.mehrheit]} {AMPEL_WORT[syn.mehrheit]}</span>}
           </p>
 
@@ -230,7 +230,7 @@ function SyntheseBlock({ frage, stimmen, showToast }: {
 
           {syn.roteSorgen.length > 0 && (
             <div style={{ marginTop: 8 }}>
-              <p className="wow-hero-eyebrow" style={{ color: "#b5675f", margin: "0 0 4px" }}>🔴 Entscheidende Sorgen</p>
+              <p className="wow-hero-eyebrow" style={{ color: "var(--red-ink-schlecht)", margin: "0 0 4px" }}>🔴 Entscheidende Sorgen</p>
               <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>
                 {syn.roteSorgen.map((s, i) => <li key={i} style={{ fontSize: 13 }}>{s}</li>)}
               </ul>

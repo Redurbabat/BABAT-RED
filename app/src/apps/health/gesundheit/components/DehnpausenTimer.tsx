@@ -59,7 +59,7 @@ export function DehnpausenTimer() {
         </div>
       ) : (
         <div>
-          <div style={{ fontWeight: 700, color: "#34d399", marginBottom: 6 }}>🧘 Zeit für die Dehnpause!</div>
+          <div style={{ fontWeight: 700, color: "var(--red-ink-gut)", marginBottom: 6 }}>🧘 Zeit für die Dehnpause!</div>
           <ul style={{ margin: "0 0 8px", paddingLeft: 18, fontSize: 13 }}>
             {UEBUNGEN.map((u) => <li key={u}>{u}</li>)}
           </ul>

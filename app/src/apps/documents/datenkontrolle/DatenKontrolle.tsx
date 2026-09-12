@@ -159,7 +159,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
               )}
             </>
           ) : (
-            <div style={{ fontSize: 13, color: "#f87171" }}>✗ {befund.fehler}</div>
+            <div style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>✗ {befund.fehler}</div>
           )}
         </div>
       )}
