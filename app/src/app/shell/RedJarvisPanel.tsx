@@ -7,6 +7,7 @@ import { JarvisGateway, type JarvisErgebnis } from "../../kernel/jarvis/JarvisGa
 import { registriereLokaleTools } from "../../kernel/jarvis/tools/lokaleTools";
 import { JARVIS_VORSCHLAEGE, absichtFuer, type JarvisAbsicht } from "./jarvisIntents";
 import "./red-jarvis.css";
+import { RedJarvisDevices } from "./RedJarvisDevices";
 
 /* ============================================================
  * ◉ JARVIS — ein Layer, keine App
@@ -42,6 +43,7 @@ type Zustand =
 
 export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJarvisPanelProps) {
   const [eingabe, setEingabe] = useState("");
+  const [bereich, setBereich] = useState<"assistenz" | "geraete">("assistenz");
   const [zustand, setZustand] = useState<Zustand>({ art: "leer" });
   const trapRef = useFocusTrap<HTMLDivElement>(open);
   const feldRef = useRef<HTMLInputElement>(null);
@@ -107,6 +109,11 @@ export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJar
           <button type="button" onClick={onClose} aria-label="JARVIS schließen"><X size={16} /></button>
         </header>
 
+        <nav className="red-jarvis-bereiche" aria-label="JARVIS-Bereich">
+          <button type="button" aria-pressed={bereich === "assistenz"} onClick={() => setBereich("assistenz")}>Assistenz</button>
+          <button type="button" aria-pressed={bereich === "geraete"} onClick={() => setBereich("geraete")}>Geräte und Freigaben</button>
+        </nav>
+        {bereich === "geraete" ? <RedJarvisDevices /> : <>
         <form
           className="red-jarvis-form"
           onSubmit={(event) => { event.preventDefault(); void ausfuehren(eingabe); }}
@@ -186,8 +193,9 @@ export function RedJarvisPanel({ open, start = "", onClose, onNavigate }: RedJar
           </section>
         )}
 
+        </>}
         <p className="red-jarvis-fuss">
-          JARVIS arbeitet lokal. Tresor, Intima und das private Tagebuch bleiben ausgeschlossen.
+          Die Assistenz arbeitet lokal. Gerätefreigaben brauchen deine eigene Auswahl. Tresor, Intima und das private Tagebuch werden nicht automatisch geteilt.
         </p>
       </div>
     </div>

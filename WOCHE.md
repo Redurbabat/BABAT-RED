@@ -1,5 +1,14 @@
 # Dauerlauf — Stand
 
+## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
+
+Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
+Gerätenamen/Typen, getrennte Datei-/Bildschirmfreigaben, direkte Browser-Kopplung,
+Foto-/Videovorschau, Widerruf und mobiler JARVIS-Zugang ergänzt. Keine Windows-
+Fernsteuerung, keine automatische Internet-Geräteerkennung. Abnahme/Limitierungen:
+`docs/architecture/JARVIS_GERAETEFREIGABE.md`. Dies ist ein Arbeitsstand, keine
+vollständige Produktivfreigabe. Ältere Angaben unten bleiben als Verlauf erhalten.
+
 Zuletzt: 2026-09-12 | Branch: `claude/babat-red-ux-redesign-iy1bs8` (= main `c6f08580` + UX-Welle)
 | sw: `app/public/sw.js` **v112** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 

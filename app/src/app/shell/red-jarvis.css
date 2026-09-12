@@ -4,7 +4,7 @@
 .red-jarvis-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 1200;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -15,7 +15,7 @@
 
 .red-jarvis {
   width: min(560px, 100%);
-  max-height: min(76vh, 640px);
+  max-height: min(82dvh, 840px);
   overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--red-border);
@@ -55,6 +55,17 @@
 }
 
 .red-jarvis-kopf button:hover { background: var(--red-bg-hover); color: var(--red-text); }
+
+.red-jarvis-bereiche { display: flex; gap: 4px; border-bottom: 1px solid var(--red-border); margin-bottom: 16px; }
+.red-jarvis-bereiche button { min-height: var(--red-touch, 44px); padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--red-text-secondary); font: inherit; cursor: pointer; }
+.red-jarvis-bereiche button[aria-pressed="true"] { color: var(--red-text); border-bottom-color: var(--red-gold); }
+.red-jarvis-bereiche button:hover { background: var(--red-bg-hover); }
+.red-jarvis-bereiche button:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-gold)); outline-offset: -2px; }
+
+@media (max-width: 640px) {
+  .red-jarvis-backdrop { align-items: flex-end; padding: env(safe-area-inset-top, 0px) 0 0; }
+  .red-jarvis { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+}
 
 .red-jarvis-form label {
   display: block;

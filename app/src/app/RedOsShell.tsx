@@ -34,7 +34,7 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { QUIET_AREAS, areaForTab, wegBeschriftung } from "./shell/quietAreas";
-import { BRAND_SLOT_NOTIFICATIONS, JARVIS_EVENT, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS } from "./shell/shellSlots";
+import { BRAND_SLOT_NOTIFICATIONS, JARVIS_EVENT, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS, openJarvis } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import {
@@ -130,6 +130,9 @@ function RedMarke({ variante, mobileOpen, onMobile, collapsed, onCollapse, profi
             <Search size={16} />
           </button>
           {/* Mobile: Hinweise sitzen in der Brand-Zeile (Slot), nicht darüber. */}
+          <button className="red-brand-search" onClick={() => openJarvis()} aria-label="JARVIS öffnen" aria-haspopup="dialog" title="JARVIS und Geräte">
+            <Sparkles size={16} aria-hidden="true" />
+          </button>
           <span className="red-brand-slot" id={BRAND_SLOT_NOTIFICATIONS} />
           <button
             className="red-mobile-profile-button"
