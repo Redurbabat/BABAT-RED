@@ -405,3 +405,67 @@ halbtransparente Ebenen über dunklem Grund ergeben sonst falsche Werte. Im hell
 Theme lagen Sekundär- und Metatexte dadurch bei 3,7:1; die Tokens
 `--red-text-secondary`/`--red-text-muted` wurden entsprechend nachgezogen.
 Laufendes Gate: `npm run test:ux` sowie `npm run test:redesign-quality`.
+
+## 22. Nocturne — der Redion-Stil als Grundsprache (Nutzerauftrag 2026-09-12)
+
+Ausdrücklicher Nutzerauftrag: BABAT RED soll aussehen wie **Redion**. Nach §12
+wird eine dauerhafte Richtungsänderung zuerst hier festgehalten — das ist dieser
+Abschnitt. Er ersetzt die warme Graphit-Elfenbein-Fläche als Grundsprache; die
+Abschnitte 13 (Bereichs-Welten) und 21 (Intensitäten, Grundtypen) gelten weiter.
+
+### 22.1 Was übernommen wird
+
+**Die Flächen (Nocturne).** Näher an Schwarz, ruhiger, Ränder aus Licht statt
+aus Grau:
+
+| Rolle | dunkel | hell |
+|---|---|---|
+| tiefer Grund | `#0f1012` | `#f4f4f2` |
+| Grundfläche | `#141414` | `#fbfbfa` |
+| Fläche | `#1a1a1a` | `#ffffff` |
+| gehobene Fläche | `#202020` | `#f7f7f5` |
+| berührt | `#2d2d2d` | `#efefee` |
+| Linie ruhig / tragend | `rgba(255,255,255,.08)` / `.12` | `#f1f1ef` / `#e9e9e7` |
+| Text / gedämpft / Beiwerk | `#f2f2f2` / `#a7a7a7` / `#8c8c8c` | `#37352f` / `#55534d` / `#66655f` |
+
+Durchscheinende Ränder statt fester Grauwerte: Ein Grauwert stimmt auf genau
+einer Fläche; dieselbe Linie auf einer Karte ist zu dunkel oder zu hell.
+
+**Die Haltung.** Ruhig, textlastig, feine Linien statt Kästen, fast keine
+Schatten, kleine Radien (6 · 8 · 12), viel Weissraum am Rand und wenig
+innerhalb dichter Flächen. **Keine Farbverläufe — nirgends.** Kein
+Backdrop-Blur in der Schale.
+
+**Die Schrift.** Abschnittsnamen werden **normal geschrieben**, nicht als
+gesperrte Versalien: 11,5–14px, Gewicht 600, `letter-spacing: .3px`.
+Gesperrte Grossbuchstaben sind lauter als der Inhalt darunter.
+
+**Die Masse.** Seitenleiste 240px (eingeklappt 60), Topbar 54px, Navigationszeile
+30px hoch mit 5px/8px Polster und Radius 6. Bewegung in vier Stufen
+(80 · 140 · 200 · 320 ms) mit **einer** Kurve `cubic-bezier(.2,.8,.3,1)`:
+zwei Beschleunigungen nebeneinander wirken wie zwei Programme.
+
+### 22.2 Was NICHT übernommen wird
+
+Redions Akzent ist Violett mit goldener Schale. **BABAT RED bleibt rot**, und
+die elf Bereichs-Welten aus §13 bleiben — das ist die ausdrückliche Entscheidung
+des Nutzers und die Stelle, an der die beiden Produkte verschieden bleiben.
+
+Daraus folgt eine Pflicht, die Redion sich mit dem violetten Akzent erspart:
+Rot ist hier Akzent **und** Gefahr. Damit „Speichern" nicht aussieht wie
+„Löschen", trägt eine unwiderrufliche Aktion immer zusätzlich Text oder Symbol
+(§16, Farbe ist nie das einzige Signal).
+
+### 22.3 Die Bereichs-Welten in der neuen Grundsprache
+
+Die Welten bleiben, treten aber zurück: In der Standardstufe „RED" liegt die
+Bereichs-Ebene bei 16 % statt 46 %, Korn und Raster sind aus. Im **Hellmodus
+ist sie ganz aus** — ein dunkler Schleier über Weiss macht die Fläche grau und
+kostet den Text seinen Kontrast. Wer die volle Welt will, wählt „cinematic".
+
+### 22.4 Wo der Stil steht
+
+`app/src/app/shell/red-shell-2031.css` trägt die Farbwerte,
+`app/src/app/shell/red-design-system.css` die Haltung, die Masse und die
+Überschreibungen der älteren Graphit-Flächen. Beide laden nach
+`RedOsShellV2.css` und `RedLivingGraphite.css`.

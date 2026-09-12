@@ -1,7 +1,7 @@
 # Dauerlauf — Stand
 
 Zuletzt: 2026-09-12 | Branch: `claude/babat-red-ux-redesign-iy1bs8` (= main `c6f08580` + UX-Welle)
-| sw: `app/public/sw.js` **v111** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
+| sw: `app/public/sw.js` **v112** | Warteschlange: **`docs/audit/BABAT-RED-MASTER-AUDIT.md`**
 
 ## UX-/UI-Überarbeitung 2026-09-12 (Nutzerauftrag „komplette UX/UI-Verbesserung")
 
@@ -48,6 +48,30 @@ Repositories/Dexie, Registry V3, local-first. Verändert wurde die Oberfläche.
 - **Neues Gate** `npm run test:ux` (`tools/e2e/ux-redesign.mjs`, 25 Prüfungen) sichert
   Topbar, Gruppen, Raster, Palette, Ambient-Ebenen, Fokusring und Mobile ab.
   Visual-Regression-Baseline neu gesetzt (Startseite 760 → 1360px breit).
+
+### Nocturne — Redion-Stil (Nutzerauftrag, gleicher Tag)
+
+Zweiter Auftrag: „genau wie im Redion Stil". Redion (`Redurbabat/Redion`) wurde
+dafür nur **gelesen** — geklont, lokal im Browser angesehen, `DESIGN-TABELLE.md`,
+`dunkel.css`, `hell.css`, `grund.css` und `aufbau.css` ausgewertet. Am Redion-Repo
+wurde nichts geändert.
+
+- **Nocturne-Palette** statt warmem Graphit: `#141414` Grund, `#1a1a1a` Fläche,
+  `#202020` gehoben, durchscheinende Linien (.08/.12/.18). Hellmodus auf Notion-
+  Weiss (`#fbfbfa` / `#ffffff` / `#f7f7f5`, Text `#37352f`).
+- **Keine Farbverläufe, kein Backdrop-Blur** in der Schale. Seitenleiste 240px,
+  Topbar 54px, Navigationszeilen 30px/Radius 6, Bewegung 80/140/200/320 ms mit
+  EINER Kurve.
+- **Abschnittsnamen normal geschrieben** statt gesperrter Versalien — in RED Today,
+  in den Seiten-Grundtypen und in beiden Navigationsebenen.
+- **Der Akzent bleibt BABAT-Rot** und die elf Bereichs-Welten bleiben
+  (Nutzerentscheidung). Die Welten treten auf 16 % zurück; im Hellmodus sind sie
+  aus, weil ein dunkler Schleier über Weiss den Kontrast frisst.
+- Gemessen nachgezogen: Der Abschnitts-Link kam im Hellmodus bei 12px nur auf
+  **4,11:1** — jetzt auf der sekundären Textstufe und 12,5px. Beide Themes liegen
+  über WCAG AA.
+- Festgehalten in RED_VISUAL_STANDARD **§22** (inkl. der Pflicht, dass Rot als
+  Akzent UND Gefahr jede unwiderrufliche Aktion zusätzlich beschriften muss).
 
 Verifikation dieser Welle: tsc · oxlint src · **3063 Unit-Tests** · E2E-Smoke
 (144 Tabs, 0 Exceptions) · UX-Gate · Redesign-Gate (120 Ansichten, hell+dunkel) ·

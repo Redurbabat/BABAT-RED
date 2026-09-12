@@ -64,16 +64,15 @@
   display: grid;
   gap: 6px;
   margin-bottom: 20px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   border: 1px solid var(--red-border-soft);
-  border-left: 3px solid var(--red-brand);
+  border-left: 2px solid var(--red-brand);
   border-radius: var(--red-radius-card, 12px);
-  background: color-mix(in srgb, var(--red-bg-2) 88%, transparent);
+  background: var(--red-bg-2);
 }
 
 .red-home-insight[data-tone="achtung"] {
-  border-left-color: var(--red-warning, #d8a34d);
-  background: color-mix(in srgb, var(--red-warning, #d8a34d) 7%, var(--red-bg-2));
+  border-left-color: var(--red-warning, #f59e0b);
 }
 
 .red-home-insight-kicker {
@@ -82,10 +81,10 @@
   gap: 6px;
   margin: 0;
   color: var(--red-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
 }
 
 .red-home-insight h2 {
@@ -107,23 +106,20 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  min-height: var(--red-touch, 44px);
+  min-height: 38px;
   gap: 8px;
   margin-top: 8px;
-  padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--red-brand) 48%, transparent);
+  padding: 0 14px;
+  border: 0;
   border-radius: var(--red-radius-control, 8px);
-  color: var(--red-brand);
-  background: color-mix(in srgb, var(--red-brand) 10%, transparent);
-  font-size: 13.5px;
-  font-weight: 620;
-  transition: color var(--red-dur-fast, 180ms) var(--red-ease), background var(--red-dur-fast, 180ms) var(--red-ease);
-}
-
-.red-home-insight > button:hover {
   color: #fff;
   background: var(--red-brand);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background var(--red-dur-fast) var(--red-ease);
 }
+
+.red-home-insight > button:hover { background: var(--red-brand-hover); }
 
 /* ---------------------------------------------- Schnellzugriff */
 .red-home-favorites {
@@ -181,11 +177,14 @@
 }
 
 .red-home-section h2 {
+  /* Redion schreibt Abschnittsnamen normal — gesperrte Versalien sind
+   * lauter als der Inhalt darunter. */
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: var(--red-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .red-home-section > header button {
@@ -193,9 +192,11 @@
   align-items: center;
   gap: 4px;
   border: 0;
-  color: var(--red-text-muted);
+  /* Sekundär statt gedämpft: gemessen kam die gedämpfte Stufe bei 12px im
+   * Hellmodus nur auf 4,11:1. Bedienbarer Text braucht 4,5:1. */
+  color: var(--red-text-secondary);
   background: transparent;
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -307,6 +308,7 @@
   font-size: 12.5px;
 }
 .red-home-inline:hover { color: var(--red-brand); }
+.red-home-inline { color: var(--red-text-secondary); }
 
 /* ---------------------------------------------- Leerzustände */
 .red-home-empty {
