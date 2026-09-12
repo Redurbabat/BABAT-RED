@@ -22,13 +22,51 @@
   --red-text: #f2f2f2;
   --red-text-secondary: #a7a7a7;
   --red-text-muted: #8c8c8c;
-  --red-brand: #f23b44;
-  --red-brand-hover: #ff5159;
-  --red-brand-soft: rgba(242, 59, 68, 0.16);
+  /* DER AKZENT IST VIOLETT (Redion E199). Zwei Rollen, zwei Werte:
+   * als FLÄCHE muss er 3,0:1 erreichen, als TINTE 4,5:1 — und zwar auf dem
+   * Grund UND auf einer Karte. #6d4aff als Text käme auf der Karte nur auf
+   * 3,16; die Tinte ist deshalb heller.
+   *
+   * Rot ist damit frei für seine eigentliche Rolle: das Unwiderrufliche.
+   * Vorher war es beides, und dann sieht „Speichern" aus wie „Löschen". */
+  --red-brand: #6d4aff;
+  --red-brand-hover: #7550ff;
+  --red-brand-ink: #9b87ff;
+  --red-brand-soft: rgba(109, 74, 255, 0.16);
+  --red-on-brand: #ffffff;
+
+  /* GOLD ist die Farbe der SCHALE (Redion E272). Violett färbt INHALT,
+   * Gold färbt, was die App ist: Reiter, Kanten, Fokusringe. Die Trennung
+   * ist nach Zuständigkeit — beides nebeneinander wäre bunt statt gestaltet.
+   * Drei Rollen, drei Werte: Fläche und Tinte, Hervorhebung, Rahmen. */
+  --red-gold: #d8b767;
+  --red-gold-bright: #f0d58d;
+  --red-gold-deep: #9e7c39;
+  --red-gold-ink: #d8b767;
+  --red-gold-glass: color-mix(in srgb, var(--red-gold) 13%, transparent);
+  --red-gold-line: color-mix(in srgb, var(--red-gold) 34%, transparent);
+
+  /* Die Schalenfläche ist in BEIDEN Themen dunkel — das ist Absicht und der
+   * Grund, warum diese Werte nicht im Modusblock stehen. */
+  --red-schale: #1b1d20;
+  --red-schale-text: #e8e8e6;
+  --red-schale-still: #9d9d9a;
+
   --red-success: #22c55e;
   --red-warning: #f59e0b;
   --red-danger: #ef4444;
   --red-info: #38bdf8;
+
+  /* Die Schattenleiter. Auf dunklem Grund braucht ein Schatten mehr
+   * Deckkraft, um überhaupt eine Kante zu setzen. */
+  --red-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.14);
+  --red-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.24), 0 8px 20px rgba(0, 0, 0, 0.22);
+  --red-shadow-3: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --red-shadow-4: 0 12px 40px rgba(0, 0, 0, 0.55);
+
+  /* Papier bleibt papierfarben, auch wenn die App dunkel ist — im Dunkeln
+   * warm gebrochen statt reinweiss, damit es nicht blendet. */
+  --red-paper: #f8f8f5;
   --red-space-1: 4px;
   --red-space-2: 8px;
   --red-space-3: 12px;
@@ -61,9 +99,20 @@
   --red-text: #37352f;
   --red-text-secondary: #55534d;
   --red-text-muted: #66655f;
-  --red-brand: #b31824;
-  --red-brand-hover: #c5222d;
-  --red-brand-soft: rgba(200, 30, 43, 0.1);
+  --red-brand: #5b3ce0;
+  --red-brand-hover: #6d4aff;
+  --red-brand-ink: #5a3fd6;
+  --red-brand-soft: rgba(109, 74, 255, 0.1);
+  --red-on-brand: #ffffff;
+  /* Gold kann im Hellmodus nicht sich selbst sein: #d8b767 auf Weiss ergibt
+   * 2,26:1. Als Tinte geht es eine Stufe tiefer. */
+  --red-gold-ink: #8a6a2e;
+  --red-gold-glass: color-mix(in srgb, var(--red-gold) 18%, transparent);
+  --red-shadow-1: 0 1px 2px rgba(15, 15, 15, 0.04), 0 2px 6px rgba(15, 15, 15, 0.03);
+  --red-shadow-2: 0 2px 6px rgba(15, 15, 15, 0.05), 0 8px 20px rgba(15, 15, 15, 0.06);
+  --red-shadow-3: 0 8px 28px rgba(15, 15, 15, 0.12);
+  --red-shadow-4: 0 12px 40px rgba(15, 15, 15, 0.16);
+  --red-paper: #ffffff;
 }
 
 @media (prefers-color-scheme: light) {
@@ -80,9 +129,11 @@
     --red-text: #37352f;
     --red-text-secondary: #55534d;
     --red-text-muted: #66655f;
-    --red-brand: #b31824;
-    --red-brand-hover: #c5222d;
-    --red-brand-soft: rgba(200, 30, 43, 0.1);
+    --red-brand: #5b3ce0;
+    --red-brand-hover: #6d4aff;
+    --red-brand-ink: #5a3fd6;
+    --red-brand-soft: rgba(109, 74, 255, 0.1);
+    --red-gold-ink: #8a6a2e;
   }
 }
 

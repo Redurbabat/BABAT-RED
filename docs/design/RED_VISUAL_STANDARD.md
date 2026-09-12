@@ -445,16 +445,27 @@ Gesperrte Grossbuchstaben sind lauter als der Inhalt darunter.
 (80 · 140 · 200 · 320 ms) mit **einer** Kurve `cubic-bezier(.2,.8,.3,1)`:
 zwei Beschleunigungen nebeneinander wirken wie zwei Programme.
 
-### 22.2 Was NICHT übernommen wird
+### 22.2 Akzent und Schale (Nachtrag: vollständige Übernahme)
 
-Redions Akzent ist Violett mit goldener Schale. **BABAT RED bleibt rot**, und
-die elf Bereichs-Welten aus §13 bleiben — das ist die ausdrückliche Entscheidung
-des Nutzers und die Stelle, an der die beiden Produkte verschieden bleiben.
+Der erste Schritt behielt BABAT-Rot als Akzent. Auf ausdrückliche Nachforderung
+(„mache komplett wie Redion") ist jetzt auch die Farblogik übernommen:
 
-Daraus folgt eine Pflicht, die Redion sich mit dem violetten Akzent erspart:
-Rot ist hier Akzent **und** Gefahr. Damit „Speichern" nicht aussieht wie
-„Löschen", trägt eine unwiderrufliche Aktion immer zusätzlich Text oder Symbol
-(§16, Farbe ist nie das einzige Signal).
+- **Violett ist der Akzent des INHALTS.** Zwei Rollen, zwei Werte: Fläche
+  `#6d4aff` (3,57:1, reicht für ein Bedienelement), Tinte `#9b87ff`
+  (6,41 auf dem Grund, 5,67 auf der Karte). Wer für Text `--red-brand`
+  statt `--red-brand-ink` nimmt, fällt auf der Karte auf 3,16 zurück.
+- **Gold ist die Farbe der SCHALE.** Reiter, Kanten, Fokusringe.
+  `--red-gold` #d8b767 als Fläche und Tinte, `--red-gold-bright` als
+  Hervorhebung, `--red-gold-deep` als Rahmen. Im Hellmodus kann Gold nicht
+  sich selbst sein (2,26:1 auf Weiss) — dort gilt `--red-gold-ink`.
+- **Rot ist wieder frei für das Unwiderrufliche.** Genau das war Redions
+  Begründung: Ist Rot Akzent und Gefahr zugleich, sieht „Speichern" aus wie
+  „Löschen".
+
+Die elf Bereichs-Welten aus §13 sind **nicht entfernt**. Der Gemischt-Modus
+bleibt in den Einstellungen wählbar und behält seine Bereichsfarben; nur der
+Vorgabewert ist umgedreht, weil Redions Akzent EIN Violett über die ganze App
+ist. Die Bereichsfarben je Symbol im Dock bleiben unverändert sichtbar.
 
 ### 22.3 Die Bereichs-Welten in der neuen Grundsprache
 
@@ -469,3 +480,27 @@ kostet den Text seinen Kontrast. Wer die volle Welt will, wählt „cinematic".
 `app/src/app/shell/red-design-system.css` die Haltung, die Masse und die
 Überschreibungen der älteren Graphit-Flächen. Beide laden nach
 `RedOsShellV2.css` und `RedLivingGraphite.css`.
+
+
+## 23. Der untere Bereich ist geschützt (Nutzerauftrag 2026-09-12)
+
+Dock und Bottom-Navigation haben eine eigene, gewachsene Bewegungssprache:
+Anheben auf `-9px` mit Skalierung `1.22`, der leuchtende Punkt unter dem
+aktiven Symbol, die Glasfläche, und je Symbol die Farbe seines Bereichs.
+
+**Diese Bewegung wird nicht ersetzt.** Ausdrückliche Ansage des Nutzers. Neue
+Bewegungen dürfen dort ergänzt werden, müssen sich aber mit der bestehenden
+VERBINDEN — der Hub bleibt in jedem Zustand enthalten:
+
+| Ergänzung | wie sie sich verbindet |
+|---|---|
+| Druckpunkt | `translateY(-9px) scale(1.08)` — federt im Hub, statt ihn aufzugeben |
+| Nachbarschaft | Nachbarn des berührten Symbols heben auf `-4px` mit |
+| Einzug | die Leiste kommt beim Erscheinen von unten herein |
+| Atmender Punkt | der aktive Punkt pulst langsam, statt still zu stehen |
+
+Eine allgemeine Regel, die `button` in der ganzen Shell trifft, überschreibt
+den Dock sonst still — gemessen hat ein globaler Übergang seine 0,18 s auf
+0,08 s heruntergezogen. Der Schutzblock steht deshalb am **Ende** von
+`red-design-system.css`: Wer dort oben etwas Globales ergänzt, sieht unten
+nach, ob der untere Bereich getroffen wird.

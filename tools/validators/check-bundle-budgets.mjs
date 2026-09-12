@@ -13,10 +13,16 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MANIFEST_PATH = join(ROOT, "react", ".vite", "manifest.json");
 const ASSET_ROOT = join(ROOT, "react");
 
+/* cssRaw 285 -> 288 (Nutzerauftrag 2026-09-12, Redion-Stil):
+ * Der Nocturne-Stil und die zusätzlichen Dock-Bewegungen brauchen Platz. Der
+ * Nutzer hat ausdrücklich entschieden, KEINEN alten Code zu entfernen, um ihn
+ * zu schaffen — also wird die Grenze bewusst angehoben statt still gerissen.
+ * Vorher wurden alle Doppelungen der neuen Ebene aufgelöst (rund 1,5 KB).
+ * Die Grenze bleibt eng: drei Kilobyte Luft, nicht dreissig. */
 const BUDGETS_KB = {
   shellRaw: 725,
   shellGzip: 230,
-  cssRaw: 285,
+  cssRaw: 288,
   maxLazyChunkRaw: 1050,
   home: 1200,
   learning: 700,

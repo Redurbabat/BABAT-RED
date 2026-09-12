@@ -12,52 +12,52 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": -54,
+      "bottom": -74,
       "width": 1440,
-      "height": 1014
+      "height": 1034
     },
     "sidebar": {
       "visible": true,
       "x": 0,
-      "y": 0,
+      "y": 54,
       "right": 1380,
       "bottom": 0,
       "width": 60,
-      "height": 960
+      "height": 906
     },
     "topbar": {
       "visible": true,
-      "x": 60,
+      "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": 906,
-      "width": 1380,
-      "height": 54
+      "bottom": 902,
+      "width": 1440,
+      "height": 58
     },
     "workspace": {
       "visible": true,
       "x": 60,
       "y": 54,
       "right": 0,
-      "bottom": -54,
+      "bottom": -74,
       "width": 1380,
-      "height": 960
+      "height": 980
     },
     "mainContent": {
       "visible": true,
       "x": 60,
-      "y": 54,
+      "y": 96,
       "right": 0,
-      "bottom": -54,
+      "bottom": -74,
       "width": 1380,
-      "height": 960
+      "height": 938
     },
     "primaryContent": {
       "visible": true,
       "x": 70,
-      "y": 54,
+      "y": 96,
       "right": 10,
-      "bottom": -32,
+      "bottom": -74,
       "width": 1360,
       "height": 938
     },
@@ -65,9 +65,9 @@
     "profile": {
       "visible": true,
       "x": 1384,
-      "y": 5,
+      "y": 7,
       "right": 12,
-      "bottom": 912,
+      "bottom": 909,
       "width": 44,
       "height": 44
     },
@@ -86,9 +86,9 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": -581,
+      "bottom": -682,
       "width": 1440,
-      "height": 1541
+      "height": 1642
     },
     "sidebar": {
       "visible": false,
@@ -104,44 +104,44 @@
       "x": 0,
       "y": 0,
       "right": 0,
-      "bottom": 906,
+      "bottom": 902,
       "width": 1440,
-      "height": 54
+      "height": 58
     },
     "workspace": {
       "visible": true,
-      "x": 0,
+      "x": 362,
       "y": 54,
       "right": 0,
-      "bottom": -581,
-      "width": 1440,
-      "height": 1487
+      "bottom": -682,
+      "width": 1078,
+      "height": 1588
     },
     "mainContent": {
       "visible": true,
-      "x": 216,
-      "y": 54,
+      "x": 578,
+      "y": 96,
       "right": 0,
-      "bottom": -581,
-      "width": 1224,
-      "height": 1487
+      "bottom": -682,
+      "width": 862,
+      "height": 1546
     },
     "primaryContent": {
       "visible": true,
-      "x": 252,
-      "y": 109,
+      "x": 614,
+      "y": 120,
       "right": 36,
-      "bottom": -487,
-      "width": 1152,
-      "height": 1339
+      "bottom": -588,
+      "width": 790,
+      "height": 1428
     },
     "dock": null,
     "profile": {
       "visible": true,
       "x": 1384,
-      "y": 5,
+      "y": 7,
       "right": 12,
-      "bottom": 912,
+      "bottom": 909,
       "width": 44,
       "height": 44
     },

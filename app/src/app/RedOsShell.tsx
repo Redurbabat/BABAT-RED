@@ -90,6 +90,68 @@ function leseSektionZu(): Record<string, boolean> {
   }
 }
 
+/* Die Marken-Zeile steht an zwei Stellen: im Band (Desktop) und in der
+ * Leiste (Mobile). Sie ist EINE Komponente — welche Fassung sichtbar ist,
+ * entscheidet die Breite im Stilblatt. */
+function RedMarke({ variante, mobileOpen, onMobile, collapsed, onCollapse, profileOpen, onProfile, onSuche, avatar }: {
+  variante: "topbar" | "mobil";
+  mobileOpen: boolean;
+  onMobile: () => void;
+  collapsed: boolean;
+  onCollapse: () => void;
+  profileOpen: boolean;
+  onProfile: () => void;
+  onSuche: () => void;
+  avatar: string;
+}) {
+  return (
+    <div className="red-brand" data-brand={variante}>
+      <button
+        className="red-mobile-trigger"
+        onClick={onMobile}
+        aria-label={mobileOpen ? "Navigation schließen" : "Navigation öffnen"}
+        aria-expanded={mobileOpen}
+        aria-controls="red-space-navigation"
+      >
+        {mobileOpen ? <X size={17} /> : <Menu size={17} />}
+      </button>
+      <div className="red-brand-mark">R</div>
+      <div className="red-brand-copy">
+        <strong>BABAT RED</strong>
+        <span>Personal OS</span>
+      </div>
+      {variante === "mobil" && (
+        <>
+          <button className="red-brand-search" onClick={onSuche} aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)">
+            <Search size={16} />
+          </button>
+          {/* Mobile: Hinweise sitzen in der Brand-Zeile (Slot), nicht darüber. */}
+          <span className="red-brand-slot" id={BRAND_SLOT_NOTIFICATIONS} />
+          <button
+            className="red-mobile-profile-button"
+            onClick={onProfile}
+            aria-haspopup="dialog"
+            aria-expanded={profileOpen}
+            aria-label="Profil und App-Wechsel öffnen"
+            title="Profil und App-Wechsel"
+          >
+            <span>{avatar}</span>
+          </button>
+        </>
+      )}
+      <button
+        className="red-collapse"
+        onClick={onCollapse}
+        aria-label={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
+        aria-expanded={!collapsed}
+        title={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
+      >
+        {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+      </button>
+    </div>
+  );
+}
+
 export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSectionId, onSpaceChange, onNavigate, children }: RedOsShellProps) {
   const [collapsed, setCollapsed] = useState(() => {
     const saved = localStorage.getItem(COLLAPSE_KEY);
@@ -341,55 +403,65 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         )}
       </Suspense>
       {intensitaet !== "minimal" && <div className="red-background" aria-hidden="true" />}
-      <aside className="red-sidebar" aria-label="RED OS Spaces">
-        <div className="red-brand">
+      <header className="red-topbar">
+        <RedMarke
+          variante="topbar"
+          mobileOpen={mobileOpen}
+          onMobile={() => setMobileOpen((open) => !open)}
+          collapsed={collapsed}
+          onCollapse={() => setCollapsed((value) => !value)}
+          profileOpen={profileOpen}
+          onProfile={() => { setSwitcherOpen(false); setProfileOpen((open) => !open); }}
+          onSuche={() => setCommandOpen(true)}
+          avatar={db.profil.emoji || initials}
+        />
+        <button
+          className="red-command-search"
+          onClick={() => setCommandOpen(true)}
+          aria-label={appModus ? `${activeModuleLabel} und diesen Bereich durchsuchen` : "RED OS durchsuchen"}
+        >
+          <span><Search size={15} /></span>
+          {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
+          <kbd>Ctrl K</kbd>
+        </button>
+        {/* Topbar bleibt auf vier Aufgaben: Suche, Schnellerfassung, Hinweise, Profil.
+          * Schnellerfassung und Hinweise hängen sich per Portal in ihre Slots
+          * (shell/shellSlots.ts) — auf Mobile bleiben sie schwebend. */}
+        <div className="red-topbar-actions">
+          {appModus && <span className="red-local-status">{activeModuleLabel} aktiv</span>}
+          <span className="red-topbar-slot" id={TOPBAR_SLOT_CAPTURE} />
+          <span className="red-topbar-slot" id={TOPBAR_SLOT_NOTIFICATIONS} />
+          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
           <button
-            className="red-mobile-trigger"
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-label={mobileOpen ? "Navigation schließen" : "Navigation öffnen"}
-            aria-expanded={mobileOpen}
-            aria-controls="red-space-navigation"
-          >
-            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
-          </button>
-          <div className="red-brand-mark">R</div>
-          <div className="red-brand-copy">
-            <strong>BABAT RED</strong>
-            <span>Personal OS</span>
-          </div>
-          <button
-            className="red-brand-search"
-            onClick={() => setCommandOpen(true)}
-            aria-label="Globale Suche öffnen"
-            title="Suche (Strg/⌘ K)"
-          >
-            <Search size={16} />
-          </button>
-          {/* Mobile: Hinweise sitzen in der Brand-Zeile (Slot), nicht darüber. */}
-          <span className="red-brand-slot" id={BRAND_SLOT_NOTIFICATIONS} />
-          <button
-            className="red-mobile-profile-button"
+            className="red-profile-header-button"
             onClick={() => {
-              setSwitcherOpen(false);
-              setProfileOpen((open) => !open);
+            setSwitcherOpen(false);
+            setProfileOpen((open) => !open);
             }}
             aria-haspopup="dialog"
             aria-expanded={profileOpen}
             aria-label="Profil und App-Wechsel öffnen"
             title="Profil und App-Wechsel"
           >
-            <span>{db.profil.emoji || initials}</span>
-          </button>
-          <button
-            className="red-collapse"
-            onClick={() => setCollapsed((value) => !value)}
-            aria-label={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
-            aria-expanded={!collapsed}
-            title={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
           </button>
         </div>
+      </header>
+
+      <aside className="red-sidebar" aria-label="RED OS Spaces">
+        <RedMarke
+          variante="mobil"
+          mobileOpen={mobileOpen}
+          onMobile={() => setMobileOpen((open) => !open)}
+          collapsed={collapsed}
+          onCollapse={() => setCollapsed((value) => !value)}
+          profileOpen={profileOpen}
+          onProfile={() => { setSwitcherOpen(false); setProfileOpen((open) => !open); }}
+          onSuche={() => setCommandOpen(true)}
+          avatar={db.profil.emoji || initials}
+        />
 
         {/* 🧭 Elf Produkt-Apps in fünf lesbaren Gruppen (shell/navigationGroups.ts).
           * Die technische Domänen-Struktur bleibt unverändert — nur die sichtbare
@@ -439,49 +511,6 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           const home = domainHome(domain);
           if (dx > 70 && dy < 60 && activeTab !== home) oeffne(home);
         }}>
-        <header className="red-topbar">
-          <div className="red-topbar-context">
-            <span><RedDomainIcon domainId={activeKernelDomain.id} size={16} /></span>
-            <div>
-              <strong>{activeKernelDomain.label}</strong>
-              <small title={activeKernelSection?.label ?? activeModuleLabel}>{activeKernelSection?.label ?? activeModuleLabel}</small>
-            </div>
-          </div>
-          <button
-            className="red-command-search"
-            onClick={() => setCommandOpen(true)}
-            aria-label={appModus ? `${activeModuleLabel} und diesen Bereich durchsuchen` : "RED OS durchsuchen"}
-          >
-            <span><Search size={15} /></span>
-            {appModus ? `${immersionsDomainLabel(domain.id, domain.shortLabel)} durchsuchen` : t("shell.suche", "Search RED OS")}
-            <kbd>Ctrl K</kbd>
-          </button>
-          {/* Topbar bleibt auf vier Aufgaben: Suche, Schnellerfassung, Hinweise, Profil.
-            * Schnellerfassung und Hinweise hängen sich per Portal in ihre Slots
-            * (shell/shellSlots.ts) — auf Mobile bleiben sie schwebend. */}
-          <div className="red-topbar-actions">
-            {appModus && <span className="red-local-status">{activeModuleLabel} aktiv</span>}
-            <span className="red-topbar-slot" id={TOPBAR_SLOT_CAPTURE} />
-            <span className="red-topbar-slot" id={TOPBAR_SLOT_NOTIFICATIONS} />
-            {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
-            <button className="red-fokus-knopf" onClick={() => setFokus(true)}
-              aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
-            <button
-              className="red-profile-header-button"
-              onClick={() => {
-                setSwitcherOpen(false);
-                setProfileOpen((open) => !open);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={profileOpen}
-              aria-label="Profil und App-Wechsel öffnen"
-              title="Profil und App-Wechsel"
-            >
-              <span className="red-profile-corner-avatar">{db.profil.emoji || initials}</span>
-            </button>
-          </div>
-        </header>
-
         <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
           <div className="red-desktop-section-navigation">
             <RedDesktopDomainNavigation
@@ -506,6 +535,31 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             />
           </Suspense>
 
+          {/* Pfadzeile und Inhalt bilden EINE Spalte rechts der Bereichsnavigation —
+            * sonst landet die Zeile in der nächsten Rasterzelle des Arbeitsbereichs. */}
+          <div className="red-inhalt-spalte">
+          <div className="red-pfadzeile">
+            {/* Pfeile als Zeichen statt als Icon-Modul: gleiche Funktion und
+              * Beschriftung, aber kein zusätzliches Bündel im Boot-Chunk. */}
+            <button type="button" onClick={() => history.back()} aria-label="Zurück" title="Zurück (Alt+←)">
+              <span aria-hidden="true">←</span>
+            </button>
+            <button type="button" onClick={() => history.forward()} aria-label="Vorwärts" title="Vorwärts (Alt+→)">
+              <span aria-hidden="true">→</span>
+            </button>
+            <nav className="red-pfad" aria-label="Pfad">
+              <RedDomainIcon domainId={activeKernelDomain.id} size={13} />
+              <span>{activeKernelDomain.label}</span>
+              {activeModule && activeModule.tab !== domain.module[0]?.tab && (
+                <>
+                  <i aria-hidden="true">›</i>
+                  <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={13} />
+                  <strong>{activeKernelSection?.label ?? activeModuleLabel}</strong>
+                </>
+              )}
+            </nav>
+          </div>
+
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
             className="red-main-content"
@@ -515,17 +569,10 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             animate={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* 🧭 Breadcrumb Domäne › Modul (500er #29) */}
-            {(() => {
-              return activeModule && activeModule.tab !== "dashboard" ? (
-                <div className="red-shell-breadcrumb" aria-label="Pfad">
-                  <RedDomainIcon domainId={domain.id} size={12} /> {immersionsDomainLabel(domain.id, domain.label)} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
-                </div>
-              ) : null;
-            })()}
             {children}
             <RedScrollTopButton />
           </motion.main>
+          </div>
         </div>
       </section>
       {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
