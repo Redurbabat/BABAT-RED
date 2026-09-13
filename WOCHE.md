@@ -749,3 +749,35 @@ sind kein Ersatz für diese Geräte. Der allgemeine E2E-Smoke-Lauf lieferte
 über mehrere Minuten kein Prüfergebnis und wurde kontrolliert abgebrochen;
 die vollständige Routen-Abnahme bleibt offen. Dies ist eine abgeschlossene Aufräumwelle
 der Gerätefläche, keine Vollabnahme sämtlicher BABAT-RED-Module.
+
+## UI zuerst: weniger gleichzeitig sichtbar — 2026-09-13
+
+Aktueller Nutzerauftrag: keine weitere Fernsteuerung, stattdessen Design,
+UI und UX aufräumen. GitHub während der Arbeit wiederholt abgeglichen:
+PR #524 übernahm die Startseiten-/Navigationswelle als `875cf4b5f`;
+main steht bei `664cb0ca5`. Der saubere lokale Baum hatte denselben Inhalt.
+Neue Lern-/Schulwelle auf `codex/babat-red-ui-ruhe` von origin/main.
+
+Bereits übernommene Welle: „Mein Tag“/„Überblick“, Kategorien in „Mehr“,
+mobile Bereichsauswahl und sichtbare Speicherfehler bei UI-Anpassungen.
+Verifikation: Build, 3137 Unit-Tests, UX-Gate, Mobile-2031 und vier
+Hell-/Dunkel-Szenarien mit Auswahl, Suche, Ausblenden/Wiederherstellen.
+
+Neue Welle: Lernübersicht mit einem Üben-Einstieg, Schule/Elektrotechnik
+als direkte Ziele. Statistik und Zusatzwege sind aufklappbar. Die komplette
+bisherige Raumansicht bleibt auswählbar. Schule bündelt neun Ansichten in
+einem nativen Wechsler; Fach-/Semesterformulare sind standardmässig
+zugeklappt. Gemeinsames RedDisclosure statt separater UI-Muster.
+
+Zusätzlich einen sichtbaren mobilen Rasterfehler behoben: Bei kurzen Seiten
+verteilte CSS Grid freie Höhe in die Kopfzeile (gemessen rund 157 px).
+`align-content: start` hält die Kopfzeile kompakt. Der Browser-Test fordert
+auf Tablet/Handy nach dem Schulwechsel höchstens 80 px ohne Safe-Area-Zuschlag.
+
+Geprüft: Produktionsbuild, 3137 Unit-Tests, UX-Gate, Struktur, Lint ohne
+Fehler (weiterhin Warnungen). `tools/e2e/quiet-learning.mjs` prüft sechs
+Desktop/Laptop/Tablet/Mobile-Ansichten in Hell/Dunkel, alle neun
+Schulansichten, echte lokale Fach-Erfassung, Lernnavigation, Tastatur und
+erhaltene Raumansicht. Screenshots: `artifacts/quiet-learning/`.
+Die physische Geräteabnahme, vollständige Modulabnahme und GitHub-CI
+sind damit nicht als grün erklärt. Keine Nutzerdateien oder Funktionen gelöscht.

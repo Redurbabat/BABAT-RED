@@ -36,12 +36,20 @@ import { StundenplanExportLeiste } from "./StundenplanExportLeiste";
 import { AbsenzenPanel } from "./AbsenzenPanel";
 import { FaecherTabelle } from "./FaecherTabelle";
 import { TodoTabelle } from "./TodoTabelle";
+import { RedPage } from "../../../../components/standard/RedPage";
+import { RedDisclosure } from "../../../../components/standard/RedDisclosure";
+import "./SchuleView.css";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
 type Mode = "faecher" | "notentabelle" | "board" | "kalender" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "pruefungen";
+const ANSICHTEN: Record<Mode, string> = {
+  faecher: "Fächer & Noten", notentabelle: "Notentabelle", board: "Fächerboard",
+  kalender: "Notenkalender", stundenplan: "Stundenplan", hausaufgaben: "Hausaufgaben",
+  todos: "To-do", bericht: "Bericht", pruefungen: "Prüfungen",
+};
 
 const TAGE = ["Mo", "Di", "Mi", "Do", "Fr"];
 const STUNDEN = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -73,29 +81,12 @@ export function SchuleView({ showToast }: SchuleViewProps) {
   const f = faecher.find((x) => x.id === openFach) || null;
 
   return (
-    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="red-school-calm">
       <AuroraBackground accent="#8fa5ae" />
-      <section className="wow-hero wow-scene">
-        <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">Learning</p>
-          <h1 style={{ margin: 0 }}>🎓 Schule</h1>
-        </div>
-      </section>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {(["faecher", "notentabelle", "board", "kalender", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
-          <button
-            key={m}
-            onClick={() => {
-              setMode(m);
-              setOpenFach(null);
-            }}
-            aria-pressed={mode === m}
-            style={{ fontWeight: mode === m ? 800 : 400 }}
-          >
-            {m === "faecher" ? "🏆 Noten" : m === "notentabelle" ? "📋 Tabelle" : m === "board" ? "🗂 Board" : m === "kalender" ? "📅 Kalender" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
-          </button>
-        ))}
-      </div>
+      <RedPage variant="workspace" title="Schule" lead="Deine Fächer und dein Schulalltag."
+        actions={<label className="red-school-view">Ansicht<select value={mode} onChange={(event) => {
+          setMode(event.target.value as Mode); setOpenFach(null);
+        }}>{Object.entries(ANSICHTEN).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>}>
 
       {mode === "faecher" && !f && <FaecherListe showToast={showToast} onOpen={setOpenFach} />}
       {mode === "faecher" && f && <FachDetail fach={f} showToast={showToast} onBack={() => setOpenFach(null)} />}
@@ -107,6 +98,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
       {mode === "todos" && <TodoTabelle showToast={showToast} />}
       {mode === "bericht" && <Bericht />}
       {mode === "pruefungen" && <PruefungenBoard showToast={showToast} />}
+      </RedPage>
     </div>
   );
 }
@@ -141,8 +133,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Semester</h2>
+      <RedDisclosure title="Semester verwalten" hint={db.semester.length ? `${db.semester.length} Semester` : "Optional: Fächer nach Semester ordnen"}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Semestername" aria-label="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
           <input placeholder="Klasse" aria-label="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />
@@ -154,10 +145,9 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
             {s.name} {s.klasse}
           </div>
         ))}
-      </div>
+      </RedDisclosure>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Fach hinzufügen</h3>
+      <RedDisclosure title="Fach hinzufügen" hint="Name, Farbe und Semester festlegen">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Fachname" aria-label="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Fachfarbe" />
@@ -179,10 +169,10 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
           </select>
           <button onClick={handleAddFach}>＋ Fach</button>
         </div>
-      </div>
+      </RedDisclosure>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {db.faecher.length === 0 && <p style={{ opacity: 0.7 }}>Noch keine Fächer. Lege oben dein erstes Fach an — Schnitt, Ziele und Trends erscheinen dann automatisch.</p>}
+        {db.faecher.length === 0 && <p className="red-school-empty">Noch keine Fächer. Öffne „Fach hinzufügen“, um dein erstes Fach anzulegen. Noten und Ziele erscheinen danach hier.</p>}
         {(() => {
           const fachKachel = (fach: Fach) => {
             const avg = fachSchnitt(fach);

@@ -1,0 +1,10 @@
+.red-school-view { display: grid; gap: 6px; font-size: 12px; color: var(--red-text-secondary); }
+.red-school-view select { min-height: 44px; min-width: 200px; max-width: 100%; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--red-text); background: var(--red-bg-2); border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); }
+.red-school-view select:focus-visible { outline: var(--red-focus-ring); outline-offset: 2px; }
+.red-school-empty { color: var(--red-text-secondary); font-size: 14px; line-height: 1.6; max-width: 60ch; }
+.red-school-calm .red-disclosure-content :is(input, select) { min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; }
+.red-school-calm .red-disclosure-content button { min-height: 44px; }
+@media (max-width: 640px) {
+  .red-school-calm .red-page-head { align-items: stretch; }
+  .red-school-view, .red-school-calm .red-page-actions { width: 100%; }
+}

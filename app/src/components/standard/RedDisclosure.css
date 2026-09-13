@@ -1,0 +1,15 @@
+.red-disclosure { min-width: 0; border-bottom: 1px solid var(--red-border); }
+.red-disclosure > summary {
+  display: flex; align-items: center; gap: 12px; min-height: var(--red-touch, 44px);
+  padding: 12px 0; list-style: none; cursor: pointer; color: var(--red-text);
+}
+.red-disclosure > summary::-webkit-details-marker { display: none; }
+.red-disclosure > summary > span { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.red-disclosure > summary strong { font-size: 14px; font-weight: 600; }
+.red-disclosure > summary small { color: var(--red-text-secondary); font-size: 13px; line-height: 1.5; }
+.red-disclosure > summary > svg { flex: 0 0 auto; transition: transform var(--red-dur-fast, 140ms) var(--red-ease); }
+.red-disclosure[open] > summary > svg { transform: rotate(180deg); }
+.red-disclosure > summary:hover { color: var(--red-brand-ink); }
+.red-disclosure > summary:focus-visible { outline: var(--red-focus-ring); outline-offset: 2px; }
+.red-disclosure-content { min-width: 0; padding: 4px 0 16px; }
+@media (prefers-reduced-motion: reduce) { .red-disclosure > summary > svg { transition: none; } }
