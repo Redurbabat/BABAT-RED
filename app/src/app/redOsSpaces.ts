@@ -309,6 +309,7 @@ export type TabId =
   | "papierkorb"
   | "kontrolle"
   | "diagnose"
+  | "geraete"
   | "board"
   | "datenbank"
   | "reader"
@@ -593,6 +594,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   papierkorb: "settings",
   kontrolle: "settings",
   diagnose: "settings",
+  geraete: "settings",
   reader: "learning",
   sprachpakete: "learning",
   fotovokabeln: "learning",

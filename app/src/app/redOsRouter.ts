@@ -337,6 +337,7 @@ const VALID_TABS: TabId[] = [
   "papierkorb",
   "kontrolle",
   "diagnose",
+  "geraete",
   "board",
   "datenbank",
   "reader",

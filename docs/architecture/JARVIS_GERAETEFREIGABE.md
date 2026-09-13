@@ -1,4 +1,14 @@
-# JARVIS – Gerätefreigabe (Arbeitsstand 2026-09-13)
+# Gerätefreigabe (Arbeitsstand 2026-09-13)
+
+> **Ortswechsel, 2026-09-13 (Nutzer-Entscheidung):** Die Gerätekontrolle geht
+> NICHT über JARVIS. Sie steht unter **Einstellungen › Geräte**
+> (`app/src/apps/settings/geraete/RedGeraete.tsx`) — zusammen mit der
+> dauerhaften Geräteliste aus `kernel/devices/`. Die hier beschriebene Fläche
+> ist unverändert; sie wird nur dort gerendert statt im JARVIS-Panel. JARVIS
+> enthält einen Verweis, keinen eigenen Bereich.
+>
+> Grund: zwei Geräteoberflächen nebeneinander sind zwei Türen für dieselbe
+> Sache. Eine Tür.
 
 Basis: `claude/babat-red-ux-redesign-iy1bs8`, Commit `8d2f49932`.
 Arbeitsbranch: `codex/jarvis-geraetefreigabe`. Keine Änderung an main oder dem alten Laptop-Checkout.

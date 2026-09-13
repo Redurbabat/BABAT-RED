@@ -56,12 +56,6 @@
 
 .red-jarvis-kopf button:hover { background: var(--red-bg-hover); color: var(--red-text); }
 
-.red-jarvis-bereiche { display: flex; gap: 4px; border-bottom: 1px solid var(--red-border); margin-bottom: 16px; }
-.red-jarvis-bereiche button { min-height: var(--red-touch, 44px); padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--red-text-secondary); font: inherit; cursor: pointer; }
-.red-jarvis-bereiche button[aria-pressed="true"] { color: var(--red-text); border-bottom-color: var(--red-gold); }
-.red-jarvis-bereiche button:hover { background: var(--red-bg-hover); }
-.red-jarvis-bereiche button:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-gold)); outline-offset: -2px; }
-
 @media (max-width: 640px) {
   .red-jarvis-backdrop { align-items: flex-end; padding: env(safe-area-inset-top, 0px) 0 0; }
   .red-jarvis { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
@@ -211,3 +205,17 @@
   background: var(--red-brand) !important;
   color: #fff !important;
 }
+
+/* Der Weg zu den Geräten: ein Verweis, kein zweiter Bereich. */
+.red-jarvis-verweis {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-brand-ink, var(--red-brand));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.red-jarvis-verweis:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-brand)); outline-offset: 2px; }

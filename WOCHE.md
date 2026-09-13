@@ -1,5 +1,41 @@
 # Dauerlauf — Stand
 
+## Arbeitsstand 2026-09-13 – Gerätekontrolle in den Einstellungen (Nutzer-Entscheidung)
+
+Branch `claude/babat-red-ux-redesign-iy1bs8`, Basis `origin/main` (`8f7b35e3`) |
+sw: `app/public/sw.js` **v122**
+
+Ansage des Nutzers: „Die Gerätekontrolle sollte nicht über JARVIS gehen, sondern es
+sollte in Einstellungen sein — lege das fest." Umgesetzt und **festgelegt**:
+
+- **Ein Ort für beide Hälften:** `app/src/apps/settings/geraete/RedGeraete.tsx` trägt
+  oben die Geräteliste mit Kopplung (6-stelliger Code, ausdrückliche Bestätigung mit
+  Name + Betriebssystem) und Widerruf, darunter unter „Freigaben" die Fläche der
+  Parallel-Session (`RedJarvisDevices`) **unverändert**. Erreichbar über
+  `Einstellungen › Geräte` und `#/geraete`.
+- **JARVIS verweist nur noch:** Die Bereichs-Umschaltung im Panel ist weg, der Fuss
+  trägt einen Verweis „Geräte und Freigaben stehen in den Einstellungen". Damit bleibt
+  JARVIS ein Layer mit Eingabe und Vorschlägen (Master-Auftrag §11) und wird nicht
+  zur Geräte-Verwaltung.
+- **Festgelegt heisst geprüft, nicht dokumentiert:** Die Regel steht in `CLAUDE.md`
+  *und* in `app/src/apps/settings/geraete/geraeteOrt.test.ts`. Der Test bricht, wenn
+  `RedJarvisPanel.tsx` je wieder `RedJarvisDevices`, `DeviceRegistry` oder
+  `DevicePairing` einbindet — die Begründung steht im Fehlertext. Gegenprobe gefahren:
+  Import testweise eingesetzt → Test rot, Import entfernt → Test grün.
+- Keine Funktion entfernt: Registry, Kopplung, Widerruf und Freigaben können
+  vollständig dasselbe wie vorher, nur an einer Stelle statt an zwei.
+- **Im Screenshot gefunden, nicht im Kopf:** Die Freigabe-Fläche brachte ihren eigenen
+  Seitenkopf „Deine Geräte. Klar geordnet.“ mit — unter einer Seite, die schon
+  „Deine Geräte“ heisst, stand die Überschrift zweimal und die Gliederung lief
+  h1 → h2 → h2 → h3. Gelöst **additiv**: `RedJarvisDevices` bekommt
+  `eingebettet?: boolean` (Standard `false`, alleinstehend also unverändert); die
+  Einstellungen-Seite setzt es. Jetzt h1 → h2 „Freigaben“ → h3.
+- `docs/architecture/JARVIS_GERAETEFREIGABE.md` trägt einen „Ortswechsel"-Vermerk;
+  `docs/architecture/APP_MAP.md` zählt settings jetzt mit 14 Modulen.
+
+**Offen für den Nutzer:** Darf JARVIS Geräte später *bedienen* (Master-Auftrag §37)
+oder nur die Liste lesen? Bis zur Ansage gilt die strengere Regel: nur lesen.
+
 ## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
 
 Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
