@@ -113,10 +113,23 @@ export function RedGeraete() {
             </>
           ) : (
             <>
-              <p className="red-geraete-kicker">Code auf dem anderen Gerät eintippen</p>
+              <p className="red-geraete-kicker">Kopplungscode — noch ohne Gegenstelle</p>
               <strong className="red-geraete-code">{offen.code.slice(0, 3)} {offen.code.slice(3)}</strong>
               <small>Gültig für fünf Minuten</small>
+              {/* Ehrlich bleiben: Eine kurze Zahl kann nur ein Vermittler zwischen zwei
+                * Geräten prüfen. RED hat bewusst keinen Server dafür, also gibt es heute
+                * keine Stelle, an der dieser Code eingetippt wird. Der Weg, der wirklich
+                * trägt, steht unten — direkt von Browser zu Browser. */}
+              <p className="red-geraete-hinweis">
+                Für diesen Code gibt es noch keine Eingabestelle: Eine sechsstellige Zahl
+                lässt sich nur über einen Vermittler prüfen, und RED hat bewusst keinen
+                Server dazwischen. <strong>Zum Verbinden nimm unten „Freigaben → Gerät
+                verbinden“</strong> — das läuft direkt von Browser zu Browser.
+              </p>
               <div className="red-geraete-wahl">
+                <button type="button" onClick={() => { document.querySelector(".red-geraete-freigaben")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                  Zu „Freigaben“ springen
+                </button>
                 <button type="button" onClick={() => void brichAb()}><X size={15} /> Abbrechen</button>
               </div>
             </>

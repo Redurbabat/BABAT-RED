@@ -33,7 +33,7 @@ selbst ab und löscht dessen Caches. **Deshalb muss er bleiben**, bis niemand
 mehr den alten Worker hat.
 
 **Ein Service-Worker:** Bei jeder Änderung an ausgelieferten Dateien
-`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v122**). Nach dem Deploy
+`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v123**). Nach dem Deploy
 muss der Nutzer **hart neu laden**.
 
 ## 3. Deployment (Cloudflare Pages)

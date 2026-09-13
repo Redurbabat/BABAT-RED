@@ -58,7 +58,9 @@
   text-transform: uppercase;
 }
 
-.red-geraete-kopplung strong { display: block; font-size: 18px; }
+.red-geraete-kopplung > strong { display: block; font-size: 18px; }
+/* Betonung im Fliesstext bleibt Fliesstext — nur kraeftiger, nicht groesser. */
+.red-geraete-hinweis strong { display: inline; font-size: inherit; font-weight: 650; color: var(--red-text); }
 
 .red-geraete-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

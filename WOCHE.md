@@ -36,6 +36,33 @@ sollte in Einstellungen sein — lege das fest." Umgesetzt und **festgelegt**:
 **Offen für den Nutzer:** Darf JARVIS Geräte später *bedienen* (Master-Auftrag §37)
 oder nur die Liste lesen? Bis zur Ansage gilt die strengere Regel: nur lesen.
 
+### Nachtrag: der Kopplungscode versprach etwas, das es nicht gibt
+
+Der Nutzer stand vor dem Bildschirm und fragte: „Wo soll ich den Code eingeben?"
+Richtige Frage — die Antwort war: nirgends. Im Code nachgeprüft statt geraten:
+
+- `DevicePairing.melde(code, name, os)` existiert, wird aber von **keiner**
+  Oberfläche aufgerufen (`grep "\.melde("` über `app/src` → leer).
+- `devices`/`devicePairings` liegen in Dexie/IndexedDB und werden nirgendwohin
+  synchronisiert. Ein zweites Gerät könnte den Code also gar nicht prüfen.
+- Damit war die Beschriftung „Code auf dem anderen Gerät eintippen" schlicht falsch.
+
+**Der Grund ist strukturell, nicht ein vergessenes Formular:** Eine sechsstellige
+Zahl trägt nur, wenn ein Vermittler beide Seiten kennt. RED hat bewusst keinen
+Server dazwischen (Master-Auftrag §23: kein Agent öffentlich im Netz). Kurze Codes
+sind ohne Relay nicht möglich — deshalb löst die vorhandene WebRTC-Fläche es mit
+einem langen Einladungscode zum Kopieren (`BrowserDeviceLink`, SDP-Austausch).
+
+Behoben ohne etwas zu entfernen: Der Block heisst jetzt „Kopplungscode — noch ohne
+Gegenstelle", erklärt in einem Satz warum, und ein Knopf springt zu
+`Freigaben → Gerät verbinden`, dem Weg, der wirklich trägt. CSS-Falle nebenbei:
+`.red-geraete-kopplung strong` (für die Code-Ziffern gedacht) griff auch auf die
+Betonung im Fliesstext → auf `> strong` eingegrenzt.
+
+**Offen:** Ob die sechsstellige Kopplung je echt werden soll, ist eine
+Architekturfrage an den Nutzer — sie bräuchte ein Relay, und das widerspräche
+der bisherigen Linie.
+
 ## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
 
 Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
