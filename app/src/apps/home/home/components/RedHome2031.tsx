@@ -45,14 +45,7 @@ const blockLabels: Record<HomeBlock, string> = {
   status: "Körper",
   money: "Finanzen",
 };
-/** Spalte, in der ein Block auf Desktop steht — links die Arbeit, rechts der Status. */
-const blockColumn: Record<HomeBlock, "primary" | "secondary"> = {
-  today: "primary",
-  focus: "primary",
-  lernen: "primary",
-  status: "secondary",
-  money: "secondary",
-};
+const dayBlocks: HomeBlock[] = ["today", "focus", "lernen"];
 const WATER_GOAL_ML = 2_500;
 
 function readBlocks(key: string, fallback: HomeBlock[]): HomeBlock[] {
@@ -80,6 +73,8 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const [order, setOrder] = useState<HomeBlock[]>(() => readBlocks(ORDER_KEY, defaults));
   const [hidden, setHidden] = useState<HomeBlock[]>(() => readBlocks(HIDDEN_KEY, []));
   const [editing, setEditing] = useState(false);
+  const [overview, setOverview] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const now = new Date();
   const today = todayLocalDate(now);
   const profile = useKernelProfile();
@@ -104,7 +99,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const tasks = useMemo(
     () => [...openTasks]
       .sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]))
-      .slice(0, 4),
+      .slice(0, 3),
     [openTasks],
   );
   const sleep = health.sleep;
@@ -147,10 +142,16 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   }).format(now);
 
   const persist = (nextOrder: HomeBlock[], nextHidden = hidden) => {
-    setOrder(nextOrder);
+    const uniqueOrder = [...new Set(nextOrder)];
+    setOrder(uniqueOrder);
     setHidden(nextHidden);
-    localStorage.setItem(ORDER_KEY, JSON.stringify(nextOrder));
-    localStorage.setItem(HIDDEN_KEY, JSON.stringify(nextHidden));
+    try {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(uniqueOrder));
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(nextHidden));
+      setSaveError("");
+    } catch {
+      setSaveError("Deine Ansicht ist für diese Sitzung angepasst. Dauerhaftes Speichern war nicht möglich.");
+    }
   };
 
   const move = (id: HomeBlock, delta: -1 | 1) => {
@@ -167,7 +168,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
       <section className="red-home-section" aria-labelledby="red-home-today">
         <header>
           <h2 id="red-home-today">Heute</h2>
-          <button type="button" onClick={() => onNavigate("kalender")}>Zeit öffnen <ChevronRight size={15} /></button>
+          {events.length > 0 && <button type="button" onClick={() => onNavigate("kalender")}>Kalender öffnen <ChevronRight size={15} /></button>}
         </header>
         {events.length ? (
           <ul className="red-home-agenda">
@@ -196,7 +197,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
       <section className="red-home-section" aria-labelledby="red-home-focus">
         <header>
           <h2 id="red-home-focus">Fokus</h2>
-          <button type="button" onClick={() => onNavigate("fokus")}>Alle Aufgaben <ChevronRight size={15} /></button>
+          {tasks.length > 0 && <button type="button" onClick={() => onNavigate("fokus")}>Alle Aufgaben <ChevronRight size={15} /></button>}
         </header>
         {tasks.length ? (
           <ol className="red-home-tasks">
@@ -229,7 +230,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
       <section className="red-home-section" aria-labelledby="red-home-lernen">
         <header>
           <h2 id="red-home-lernen">Lernen</h2>
-          <button type="button" onClick={() => onNavigate("learning")}>Lernen öffnen <ChevronRight size={15} /></button>
+          {faelligeKarten > 0 && <button type="button" onClick={() => onNavigate("learning")}>Lernen öffnen <ChevronRight size={15} /></button>}
         </header>
         {faelligeKarten > 0 ? (
           <div className="red-home-empty" data-gefuellt="1">
@@ -275,7 +276,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
       <section className="red-home-section" aria-labelledby="red-home-money">
         <header>
           <h2 id="red-home-money">Finanzen</h2>
-          <button type="button" onClick={() => onNavigate("finance")}>Finanzen öffnen <ChevronRight size={15} /></button>
+          {monat.anzahl > 0 && <button type="button" onClick={() => onNavigate("finance")}>Finanzen öffnen <ChevronRight size={15} /></button>}
         </header>
         {monat.anzahl ? (
           <dl className="red-home-metrics red-home-metrics-wide">
@@ -299,10 +300,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
     ),
   };
 
-  const sichtbar = order.filter((id) => !hidden.includes(id));
-  const spalte = (seite: "primary" | "secondary") => sichtbar
-    .filter((id) => blockColumn[id] === seite)
-    .map((id) => <div key={id}>{blocks[id]}</div>);
+  const sichtbar = order.filter((id) => !hidden.includes(id) && dayBlocks.includes(id) !== overview);
 
   return (
     <main className="red-home-2031" aria-labelledby="red-home-title">
@@ -318,13 +316,18 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
             {openTasks.length === 1 ? "1 offene Aufgabe" : `${openTasks.length} offene Aufgaben`}
           </p>
         </div>
-        <button type="button" aria-pressed={editing} onClick={() => setEditing((value) => !value)}>
-          <Move size={16} aria-hidden="true" /> Anpassen
+        <button type="button" aria-expanded={editing} aria-controls="red-home-editor" onClick={() => setEditing((value) => !value)}>
+          <Move size={16} aria-hidden="true" /> {editing ? "Fertig" : "Anpassen"}
         </button>
       </header>
 
-      {/* 💡 RED Insight: eine konkrete nächste Handlung aus lokalen Daten. */}
-      <section className="red-home-insight" data-tone={insight.tone} aria-labelledby="red-home-insight-title">
+      <nav className="red-home-view-switch" aria-label="Startseitenansicht">
+        <button type="button" aria-pressed={!overview} aria-controls="red-home-view" onClick={() => setOverview(false)}>Mein Tag</button>
+        <button type="button" aria-pressed={overview} aria-controls="red-home-view" onClick={() => setOverview(true)}>Überblick</button>
+      </nav>
+
+      {/* Eine nächste Handlung im Tagesplan; zusätzliche Auswertungen erst auf Wunsch. */}
+      {!overview && <section className="red-home-insight" data-tone={insight.tone} aria-labelledby="red-home-insight-title">
         <p className="red-home-insight-kicker"><Sparkles size={14} aria-hidden="true" /> RED Insight · lokal berechnet</p>
         <h2 id="red-home-insight-title">{insight.headline}</h2>
         <p>{insight.detail}</p>
@@ -333,11 +336,11 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
             {insight.action.label} <ArrowRight size={15} aria-hidden="true" />
           </button>
         )}
-      </section>
+      </section>}
 
       {/* ◉ Die JARVIS-Zeile aus dem Master-Auftrag §8: eine Zeile, kein Block.
         * Sie kennt das Panel nicht — sie sendet nur ein Signal an die Shell. */}
-      <button type="button" className="red-home-jarvis" onClick={() => openJarvis()}>
+      {overview && <><button type="button" className="red-home-jarvis" onClick={() => openJarvis()}>
         <Sparkles size={16} aria-hidden="true" />
         <span>Was möchtest du machen?</span>
         <kbd>Strg J</kbd>
@@ -348,11 +351,12 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
         <button type="button" onClick={() => onNavigate("knowledge")}><Sparkles size={17} aria-hidden="true" /> Wissen</button>
         <button type="button" onClick={() => onNavigate("fitness")}><Zap size={17} aria-hidden="true" /> Training</button>
         <button type="button" onClick={() => onNavigate("finance")}><Wallet size={17} aria-hidden="true" /> Finanzen</button>
-      </nav>
+      </nav></>}
 
       {editing && (
-        <aside className="red-home-editor" aria-label="Startseite anpassen">
+        <aside id="red-home-editor" className="red-home-editor" aria-label="Startseite anpassen">
           <strong>Startseite anpassen</strong>
+          <p>Termine, Fokus und Lernen stehen unter „Mein Tag“. Körper und Finanzen findest du im „Überblick“.</p>
           {defaults.map((id) => (
             <div key={id}>
               <span>{blockLabels[id]}</span>
@@ -369,9 +373,10 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
         </aside>
       )}
 
-      <div className="red-home-layout">
-        <div className="red-home-column">{spalte("primary")}</div>
-        <div className="red-home-column">{spalte("secondary")}</div>
+      {saveError && <p role="alert">{saveError}</p>}
+      <div id="red-home-view" className="red-home-layout" key={overview ? "overview" : "day"} aria-label={overview ? "Überblick" : "Mein Tag"}>
+        {sichtbar.map((id) => <div key={id}>{blocks[id]}</div>)}
+        {!sichtbar.length && <p className="red-home-view-empty">Diese Ansicht ist ausgeblendet. Über „Anpassen“ kannst du ihre Bereiche wieder einblenden.</p>}
       </div>
 
       {hidden.length > 0 && !editing && (

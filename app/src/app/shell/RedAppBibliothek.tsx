@@ -7,6 +7,7 @@ import {
   Stethoscope,
   Trash2,
   Workflow,
+  ChevronDown,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { TabId } from "../redOsSpaces";
@@ -69,6 +70,7 @@ function alleModule(): Eintrag[] {
 
 export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedAppBibliothekProps) {
   const [suche, setSuche] = useState("");
+  const [limit, setLimit] = useState(20);
   const module = useMemo(() => alleModule(), []);
   const favoriten = useMemo(() => {
     if (!open) return [];
@@ -81,12 +83,11 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
 
   const treffer = useMemo(() => {
     const begriff = suche.trim().toLowerCase();
-    if (begriff.length < 2) return null;
+    if (!begriff) return null;
     return module
       .filter((eintrag) => (
         eintrag.label.toLowerCase().includes(begriff) || eintrag.domainLabel.toLowerCase().includes(begriff)
-      ))
-      .slice(0, 40);
+      ));
   }, [module, suche]);
 
   const gehe = (tab: TabId, domainId?: DomainId) => {
@@ -99,7 +100,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
     <BottomSheet
       open={open}
       title="Mehr"
-      description="Alle Apps von BABAT RED — mit Kategorien, Suche und deinen Favoriten."
+      description="Wähle einen Bereich oder suche direkt nach einer Funktion."
       onClose={onClose}
       className="red-more-sheet red-bibliothek"
     >
@@ -111,7 +112,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
           autoComplete="off"
           placeholder={`In allen ${module.length} Funktionen suchen …`}
           aria-label="In allen Funktionen suchen"
-          onChange={(event) => setSuche(event.target.value)}
+          onChange={(event) => { setSuche(event.target.value); setLimit(20); }}
         />
       </label>
 
@@ -128,7 +129,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
             </p>
           ) : (
             <div className="red-bib-liste">
-              {treffer.map((eintrag) => (
+              {treffer.slice(0, limit).map((eintrag) => (
                 <button type="button" key={eintrag.tab} onClick={() => gehe(eintrag.tab)}>
                   <RedModuleIcon tab={eintrag.tab} domainId={eintrag.legacyDomainId} size={16} />
                   <strong>{eintrag.label}</strong>
@@ -137,12 +138,13 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
               ))}
             </div>
           )}
+          {treffer.length > limit && <button type="button" className="red-bib-more-results" onClick={() => setLimit((value) => value + 20)}>Weitere Treffer anzeigen ({treffer.length - limit})</button>}
         </section>
       ) : (
         <>
           {favoriten.length > 0 && (
-            <section className="red-launcher-section" aria-label="Favoriten">
-              <h3><Star size={12} fill="currentColor" aria-hidden="true" /> Favoriten</h3>
+            <details className="red-bib-category">
+              <summary><Star size={18} aria-hidden="true" /><span><strong>Favoriten</strong><small>{favoriten.length} gespeicherte Ziele</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
               <div className="red-bib-liste">
                 {favoriten.map((eintrag) => (
                   <button type="button" key={eintrag.tab} onClick={() => gehe(eintrag.tab)}>
@@ -152,12 +154,12 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
                   </button>
                 ))}
               </div>
-            </section>
+            </details>
           )}
 
           {QUIET_AREAS.map((weg) => (
-            <section className="red-launcher-section" key={weg.id} aria-label={weg.label}>
-              <h3>{weg.label}</h3>
+            <details className="red-bib-category" key={weg.id}>
+              <summary><RedDomainIcon domainId={weg.iconDomainId} size={20} /><span><strong>{weg.id === "mehr" ? "Weitere Apps" : weg.label}</strong><small>{weg.hinweis}</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
               <div className="red-launcher-grid">
                 {weg.legacyDomainIds.map((legacyId) => {
                   const domain = DOMAINS.find((item) => item.id === legacyId);
@@ -179,11 +181,11 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
                   );
                 })}
               </div>
-            </section>
+            </details>
           ))}
 
-          <section className="red-launcher-section" aria-label="System">
-            <h3>System</h3>
+          <details className="red-bib-category">
+            <summary><Settings size={20} aria-hidden="true" /><span><strong>System & Verwaltung</strong><small>Einstellungen, Datenschutz, Backup und Diagnose</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
             <div className="red-launcher-system-grid">
               {SYSTEM_AKTIONEN.map((item) => {
                 const Icon = item.icon;
@@ -202,7 +204,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
                 );
               })}
             </div>
-          </section>
+          </details>
         </>
       )}
     </BottomSheet>

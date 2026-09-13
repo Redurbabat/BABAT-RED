@@ -26,7 +26,7 @@
   background: transparent;
   color: var(--red-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
 }
 
@@ -97,4 +97,39 @@
 .red-bibliothek .red-launcher-app {
   align-items: flex-start;
   text-align: left;
+}
+
+/* One category at a time, not an entire app catalogue on opening. */
+.red-bib-category { border-bottom: 1px solid var(--red-border-soft); }
+.red-bib-category > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 2px;
+  color: var(--red-text);
+  cursor: pointer;
+  list-style: none;
+}
+.red-bib-category > summary::-webkit-details-marker { display: none; }
+.red-bib-category > summary > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.red-bib-category > summary strong { font-size: 15px; font-weight: 600; }
+.red-bib-category > summary small { color: var(--red-text-secondary); font-size: 12px; line-height: 1.45; }
+.red-bib-category > summary > svg { flex: 0 0 auto; color: var(--red-text-secondary); }
+.red-bib-category > summary > svg:last-child { transition: transform var(--red-dur-fast, 140ms) var(--red-ease); }
+.red-bib-category[open] > summary > svg:last-child { transform: rotate(180deg); }
+.red-bib-category > summary:hover { background: var(--red-bg-hover); }
+.red-bib-category > summary:focus-visible { outline: var(--red-focus-ring); outline-offset: -2px; }
+.red-bib-category > :not(summary) { margin-bottom: 12px; }
+.red-bibliothek .red-bib-category .red-launcher-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.red-bibliothek .red-bib-category .red-launcher-app { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; min-width: 0; gap: 6px 10px; }
+.red-bibliothek .red-bib-category .red-launcher-app > span { grid-row: span 2; }
+.red-bibliothek .red-bib-category .red-launcher-app strong { overflow-wrap: anywhere; }
+.red-bibliothek .red-bib-category .red-launcher-app small { grid-column: 2; }
+.red-bibliothek .red-bib-more-results { min-height: 44px; margin-top: 12px; background: var(--red-bg-2); color: var(--red-text); border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); padding: 8px 12px; }
+@media (max-width: 480px) {
+  .red-bibliothek .red-bib-category .red-launcher-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-bib-category > summary > svg:last-child { transition: none; }
 }

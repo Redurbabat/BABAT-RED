@@ -76,7 +76,7 @@ try {
 
   // Fokusring sichtbar
   const fokus = await page.evaluate(() => {
-    const knopf = document.querySelector(".red-home-favorites button");
+    const knopf = document.querySelector(".red-home-view-switch button");
     if (!knopf) return null;
     knopf.focus();
     const stil = getComputedStyle(knopf);

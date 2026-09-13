@@ -90,6 +90,8 @@ async function main() {
     await page.getByRole("button", { name: "Lernen", exact: true }).last().click();
     await page.waitForSelector('.red-mobile-domain-navigation[aria-label="Lernen Bereiche"]');
     const sections = page.locator(".red-mobile-domain-sections > button");
+    check(await sections.first().isHidden(), "Mobile Bereichsliste ist zunächst zugeklappt");
+    await page.locator(".red-mobile-domain-menu > summary").click();
     check(
       await visibleLabels(sections).then((labels) => JSON.stringify(labels) === JSON.stringify(["Übersicht", "Heute fällig", "Schule", "Elektriker", "Sprachen", "Karten", "Prüfung"])),
       "Lernen zeigt seine sieben Abschnitte statt 32 Module",
@@ -103,9 +105,14 @@ async function main() {
      * was passiert (Regel aus dem Redesign-Gate). */
     await page.getByRole("button", { name: "Mehr — alle Apps", exact: true }).click();
     check(await page.getByRole("dialog", { name: "Mehr" }).isVisible(), "Mehr öffnet den OS-App-Launcher");
-    for (const app of ["Finanzen", "Projekte", "Dokumente", "Universe", "KI-Rat", "Werkzeuge"]) {
-      check(await page.getByRole("button", { name: app, exact: true }).isVisible(), `${app} ist im App-Launcher sichtbar`);
+    for (const [category, apps] of [["Wissen", ["Projekte", "Dokumente"]], ["Weitere Apps", ["Finanzen", "Universe", "KI-Rat", "Werkzeuge"]]]) {
+      const group = page.locator(".red-bib-category").filter({ has: page.locator("summary strong", { hasText: category }) });
+      await group.locator("summary").click();
+      for (const app of apps) {
+        check(await page.getByRole("button", { name: app, exact: true }).isVisible(), `${app} bleibt über seine Kategorie erreichbar`);
+      }
     }
+    await page.locator(".red-bib-category > summary").filter({ hasText: "System & Verwaltung" }).click();
     await page.getByRole("button", { name: "Diagnose", exact: true }).click();
     await page.waitForSelector('[data-e2e="kernel-diagnostics"]');
     check(await page.getByText("RED Kernel 2031", { exact: true }).isVisible(), "Systemdiagnose zeigt den Kernel-Status");
