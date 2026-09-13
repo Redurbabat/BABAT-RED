@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DeviceRegistry, PRESENZ_FENSTER_MS } from "./DeviceRegistry";
+import { DeviceRegistry, PRESENZ_FENSTER_MS, geraeteArt } from "./DeviceRegistry";
 import { CODE_GUELTIG_MS, DevicePairing } from "./DevicePairing";
 import type { DevicePairingRecord, DeviceRecord } from "../database/models/devices";
 
@@ -40,6 +40,15 @@ function testDatenbank() {
 }
 
 describe("DeviceRegistry — wer gehört zum Netzwerk", () => {
+  it("unterscheidet Handy, Android-Tablet und iPad mit Desktop-Kennung", () => {
+    expect(geraeteArt("Mozilla Android 14 Mobile")).toBe("telefon");
+    expect(geraeteArt("Mozilla Android 14 Tablet")).toBe("tablet");
+    expect(geraeteArt("Mozilla Android 14")).toBe("tablet");
+    expect(geraeteArt("Mozilla iPad")).toBe("tablet");
+    expect(geraeteArt("Mozilla Macintosh", 5)).toBe("tablet");
+    expect(geraeteArt("Mozilla Macintosh", 0)).toBe("laptop");
+    expect(geraeteArt("Mozilla Windows")).toBe("laptop");
+  });
   let helfer: ReturnType<typeof testDatenbank>;
   beforeEach(() => { helfer = testDatenbank(); });
 
@@ -69,6 +78,9 @@ describe("DeviceRegistry — wer gehört zum Netzwerk", () => {
     expect(registry.presenz(fremd, jetzt)).toBe("offline");
     expect(registry.presenz({ ...fremd, lastSeenAt: new Date(jetzt - 1000).toISOString() }, jetzt)).toBe("online");
     expect(registry.presenz({ ...fremd, lastSeenAt: undefined }, jetzt)).toBe("offline");
+    expect(registry.presenz({ ...fremd, lastSeenAt: "invalid" }, jetzt)).toBe("offline");
+    expect(registry.presenz({ ...fremd, lastSeenAt: new Date(jetzt + 1000).toISOString() }, jetzt)).toBe("offline");
+    expect(registry.presenz({ ...fremd, trustState: "widerrufen", lastSeenAt: new Date(jetzt).toISOString() }, jetzt)).toBe("offline");
   });
 
   it("lässt ein widerrufenes Gerät nicht durch einen Kontakt zurückkommen", async () => {

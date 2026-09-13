@@ -7,6 +7,13 @@
 .red-device-safety svg { flex-shrink: 0; margin-top: 3px; }
 .red-device-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-block: 1px solid var(--red-border); }
 .red-device-section { padding: 20px 0; border-bottom: 1px solid var(--red-border); }
+.red-device-section > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.red-device-section > summary::after { content: "+"; margin-left: auto; color: var(--red-text-secondary); }
+.red-device-section[open] > summary::after { content: "−"; }
+.red-device-section > summary small { font-weight: 400; }
+.red-device-section > summary:focus-visible { outline: var(--red-focus-ring); outline-offset: 3px; }
+.red-device-section[open] > summary { margin-bottom: 12px; }
+.red-device-section > summary svg { flex-shrink: 0; }
 .red-device h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 8px; }
 .red-device-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .red-device button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--red-touch, 44px); padding: 8px 12px; border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); background: var(--red-bg-2); color: var(--red-text); font: inherit; cursor: pointer; transition: transform var(--red-dur-fast, 140ms) var(--red-ease, ease); }

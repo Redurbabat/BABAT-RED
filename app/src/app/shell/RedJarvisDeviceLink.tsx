@@ -49,6 +49,7 @@ export function RedJarvisDeviceLink({ access, local, onRemove }: { access: Local
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(40);
+  const [kopierStatus, setKopierStatus] = useState("");
   const codeRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let previous = access.getSnapshot().files;
@@ -76,13 +77,18 @@ export function RedJarvisDeviceLink({ access, local, onRemove }: { access: Local
       <small role="status">{{ idle: "Noch nicht gekoppelt", pairing: "Kopplung läuft · Code gilt 10 Minuten", connected: "Verbunden · Sitzung maximal 30 Minuten", closed: "Verbindung beendet" }[state.status]}</small></div>
       <button type="button" onClick={onRemove}>{state.status === "connected" ? "Trennen" : "Entfernen"}</button></header>
     {state.status === "idle" && <>
-      <p>Beide Geräte öffnen Jarvis im gleichen Netzwerk. Tausche Codes nur direkt mit deinem eigenen Gerät aus. RED prüft kein Benutzerkonto.</p>
+      <p>Auf beiden Geräten: Einstellungen → Geräte. Tausche Codes nur mit deinem eigenen Gerät im gleichen Netzwerk aus. RED prüft kein Benutzerkonto.</p>
       <button type="button" disabled={busy || !local.name.trim()} onClick={() => void run(async () => { setIsOffer(true); setCode(await link.offer(local)); })}>Einladung erstellen</button>
     </>}
     {(state.status === "idle" || state.status === "pairing") && <>
       {code && <label className="red-peer-code">{isOffer ? "1. Diesen Einladungscode am anderen Gerät einfügen" : "2. Diesen Antwortcode an das erste Gerät zurückgeben"}
         <textarea ref={codeRef} readOnly value={code} rows={3} spellCheck={false} />
-        <button type="button" onClick={() => { codeRef.current?.focus(); codeRef.current?.select(); }}>Code markieren</button>
+        <button type="button" onClick={() => {
+          codeRef.current?.focus(); codeRef.current?.select();
+          if (!navigator.clipboard?.writeText) { setKopierStatus("Code markiert. Bitte über das Kopiermenü kopieren."); return; }
+          void navigator.clipboard.writeText(code).then(() => setKopierStatus("Verbindungscode kopiert."), () => setKopierStatus("Code markiert. Bitte über das Kopiermenü kopieren."));
+        }}>Code kopieren</button>
+        {kopierStatus && <small role="status">{kopierStatus}</small>}
         <small>Vertraulich: Der Code enthält Netzwerk-Verbindungsdaten. Nicht öffentlich teilen.</small>
       </label>}
       {(!code || isOffer) && <label className="red-peer-code">{isOffer && code ? "3. Antwortcode des anderen Geräts" : "Oder: Einladungscode des anderen Geräts"}

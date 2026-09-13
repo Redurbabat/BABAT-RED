@@ -1,4 +1,5 @@
-import { Star } from "lucide-react";
+import { ChevronDown, Star } from "lucide-react";
+import { useRef } from "react";
 import type { TabId } from "../redOsSpaces";
 import { alleTabsMitMeta } from "../../registry/navigationRegistry";
 import { leseFavoriten } from "../../settings/favoriten";
@@ -21,13 +22,28 @@ interface RedMobileDomainNavigationProps {
 }
 
 export function RedMobileDomainNavigation({ domain, weg, activeTab, activeSectionId, onNavigate }: RedMobileDomainNavigationProps) {
+  const menu = useRef<HTMLDetailsElement>(null);
   const metadata = alleTabsMitMeta();
   const favorites = leseFavoriten().filter((tab) => (
     featureForTab(tab)?.domainId === domain.id && moduleVisibleInNavigation(tab)
   ));
+  const current = weg?.entries.find((entry) => entry.tab === activeTab)?.label
+    ?? domain.sections.find((section) => section.id === activeSectionId || section.legacyTab === activeTab)?.label
+    ?? metadata[activeTab]?.label ?? domain.label;
+  const navigate = (tab: TabId) => {
+    if (menu.current) menu.current.open = false;
+    onNavigate(tab);
+  };
 
   return (
     <nav className="red-mobile-domain-navigation" aria-label={`${weg?.label ?? domain.label} Bereiche`}>
+      <details ref={menu} key={activeTab} className="red-mobile-domain-menu" onKeyDown={(event) => {
+        if (event.key !== "Escape" || !menu.current?.open) return;
+        event.stopPropagation();
+        menu.current.open = false;
+        menu.current.querySelector("summary")?.focus();
+      }}>
+      <summary><span>{current}</span><small>Bereiche</small><ChevronDown size={16} aria-hidden="true" /></summary>
       {favorites.length > 0 && (
         <div className="red-mobile-domain-favorites" aria-label={`${domain.label} Favoriten`}>
           <span><Star size={12} fill="currentColor" /> Favoriten</span>
@@ -36,7 +52,7 @@ export function RedMobileDomainNavigation({ domain, weg, activeTab, activeSectio
               type="button"
               key={tab}
               className={activeTab === tab ? "active" : ""}
-              onClick={() => onNavigate(tab)}
+              onClick={() => navigate(tab)}
             >
               <RedModuleIcon tab={tab} domainId={domain.legacyDomainIds[0]} size={14} />
               {metadata[tab]?.label ?? tab}
@@ -51,7 +67,7 @@ export function RedMobileDomainNavigation({ domain, weg, activeTab, activeSectio
             key={entry.tab}
             className={activeTab === entry.tab ? "active" : ""}
             aria-current={activeTab === entry.tab ? "page" : undefined}
-            onClick={() => onNavigate(entry.tab)}
+            onClick={() => navigate(entry.tab)}
           >
             {entry.label}
           </button>
@@ -61,12 +77,13 @@ export function RedMobileDomainNavigation({ domain, weg, activeTab, activeSectio
             key={section.id}
             className={activeSectionId === section.id || (!activeSectionId && activeTab === section.legacyTab) ? "active" : ""}
             aria-current={activeSectionId === section.id || (!activeSectionId && activeTab === section.legacyTab) ? "page" : undefined}
-            onClick={() => onNavigate(section.legacyTab as TabId)}
+            onClick={() => navigate(section.legacyTab as TabId)}
           >
             {section.label}
           </button>
         ))}
       </div>
+      </details>
     </nav>
   );
 }

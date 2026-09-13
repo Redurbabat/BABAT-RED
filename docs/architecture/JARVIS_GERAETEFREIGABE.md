@@ -10,18 +10,22 @@
 > Grund: zwei Geräteoberflächen nebeneinander sind zwei Türen für dieselbe
 > Sache. Eine Tür.
 
-Basis: `claude/babat-red-ux-redesign-iy1bs8`, Commit `8d2f49932`.
-Arbeitsbranch: `codex/jarvis-geraetefreigabe`. Keine Änderung an main oder dem alten Laptop-Checkout.
+Aktuelle Basis: `claude/babat-red-ux-redesign-iy1bs8`, Commit `0e120789a`.
+Die erste Gerätefreigabe wurde als `5184a6c4d` über PR #522 übernommen.
+Aufräumbranch: `codex/babat-red-ordnung`. Keine Änderung an main oder dem alten Laptop-Checkout.
 
 ## Bedienung
 
-JARVIS → Geräte und Freigaben. Auch mobil ist JARVIS in der Kopfzeile erreichbar.
-Jedes Gerät erhält einen selbst gewählten Namen und Typ (Laptop, Tablet, Handy).
+Einstellungen → Geräte; JARVIS enthält nur einen Verweis dorthin und ist auch mobil erreichbar.
+Ein gespeicherter Gerätename aus der bestehenden DeviceRegistry gilt auch für neue
+Browsersitzungen. „Umbenennen“ ändert diesen Namen; es gibt kein zweites Namensformular.
+Android-Tablets und iPadOS werden bei der Geräteerkennung berücksichtigt.
 Bis zu vier Gegenstellen können separat verbunden werden. Pro Gegenstelle erscheinen
 Fotos, Videos und andere Dateien, Suche, Pfade, Mengen und Freigabezustand.
 
 1. Beide Geräte öffnen dieselbe gebaute RED-Version über HTTPS im gleichen Netzwerk.
-2. Auf dem ersten Gerät „Gerät verbinden“ → „Einladung erstellen“.
+2. Auf dem ersten Gerät „Gerät verbinden“ → „Einladung erstellen“. „Code kopieren“
+   kopiert nur nach einem Klick; ohne Clipboard-Zugriff wird der Code zum manuellen Kopieren markiert.
 3. Auf dem zweiten Gerät den Einladungscode einfügen und eine Antwort erzeugen.
 4. Antwortcode auf dem ersten Gerät einfügen und bestätigen.
 5. Dateien lokal auswählen. Erst der zusätzliche Button „… für dieses Gerät freigeben“
@@ -30,6 +34,12 @@ Fotos, Videos und andere Dateien, Suche, Pfade, Mengen und Freigabezustand.
    andere Dateien können explizit gespeichert werden. Kein automatischer Download.
 7. Bildschirm zuerst lokal über den Browser auswählen, dann separat für eine
    Gegenstelle freigeben. Nur ansehen, kein Ton, keine Aufnahme, keine OS-Steuerung.
+
+Dateiauswahl, Bildschirm und technische Grenzen sind zunächst zugeklappt.
+Zuklappen beendet keine laufende Freigabe; „Alles stoppen“ und „Trennen“ bleiben
+die ausdrücklichen Stop-Aktionen. Die sechsstellige Vorbereitungskopplung bleibt
+unter „Erweitert“ erhalten und wird ausdrücklich NICHT als funktionierende
+Verbindung zwischen getrennten Geräten angeboten.
 
 Codes gelten zehn Minuten und gehören nur in einen vertrauenswürdigen direkten Austausch.
 Sie enthalten Netzwerk-Verbindungsdaten: niemals veröffentlichen oder protokollieren.
@@ -49,9 +59,14 @@ Gerätenamen sind selbst angegebene Bezeichnungen, KEINE verifizierten Konten.
 - Kopplung allein teilt nichts. Auswahländerung widerruft bestehende Dateifreigaben.
   Widerruf entfernt empfangene Listen/Blob-Vorschauen. Bereits gespeicherte Kopien
   lassen sich auf dem Empfänger nicht zurückholen; die UI weist darauf hin.
-- Schliessen/Wechsel des Jarvis-Bereichs, pagehide, Stoppen und Verbindungsfehler
+- Verlassen der Geräte-Seite, pagehide, Stoppen und Verbindungsfehler
   beenden Zugriff. Sitzungen enden spätestens nach 30 Minuten. Keine Wiederverbindung
   oder gespeicherten Dateirechte, keine zweite Datenbank.
+- Die dauerhafte Registry und aktive WebRTC-Sitzungen haben unterschiedliche
+  Lebenszyklen. Widerruf eines Registry-Eintrags ist kein automatisches Trennen
+  einer Browsersitzung; der Bestätigungsdialog erklärt den zusätzlichen Schritt.
+  Widerrufene Einträge werden nicht als online angezeigt; ungültige oder
+  zukünftige Kontaktzeiten erzeugen keinen falschen Online-Status.
 - Kein Zugriff auf REDs interne privaten Datenbanken oder KI-Index. Dateien werden
   nur durch den Menschen ausgewählt. Diese unmittelbare Browser-Einwilligungsoberfläche
   ist absichtlich kein vom KI-Gateway aufrufbares Werkzeug: ein Modell darf keinen
@@ -73,19 +88,26 @@ Gerätenamen sind selbst angegebene Bezeichnungen, KEINE verifizierten Konten.
 ## Abnahme
 
 - TypeScript und Produktionsbuild erfolgreich.
-- Lokale Session-Tests: 10 erfolgreich; Protokolltests: 9 erfolgreich.
-- Gesamte Unit-Suite vor der Peer-Erweiterung: 3110/3110 erfolgreich.
-  Nach Peer-Erweiterung: komplette JARVIS-Suite 36/36 erfolgreich.
+- Gesamte aktuelle Unit-Suite: 3137/3137 erfolgreich, 326 Testdateien.
 - `node tools/e2e/jarvis-devices.mjs`: Desktop/Mobile, Hell/Dunkel,
-  Auswahl, Filter, Vorschau, Stoppen, Unmount, Escape und Layout erfolgreich.
+  ruhiger Einstieg, gespeicherter Name, Auswahl, Filter, Vorschau, Stoppen,
+  Unmount, Escape und Layout erfolgreich.
 - Echter WebRTC-Dateitest in zwei isolierten Chromium-Profilen: Kopplung,
   kein implizites Teilen, blockweise Übertragung, Bytevergleich, Widerruf und
   Trennen erfolgreich. Lokale Netzwerksandbox verhindert ICE; Test ausserhalb
   dieser Sandbox mit ausschliesslich synthetischen Daten.
-- Erweiterter Bildschirmtest: erste synthetische Canvas-Quelle lieferte keine
-  geänderten Frames; Fixture um laufende Frames ergänzt, erneute Abnahme ausstehend.
+- Bildschirmübertragung mit laufenden synthetischen Canvas-Frames erfolgreich:
+  getrennte Freigabe, Empfang mit tatsächlichen Videodimensionen und Widerruf.
+  Das ersetzt keinen echten Betriebssystem-Freigabedialog oder physischen Gerätetest.
+- UX-Gate erfolgreich: fünf Hauptwege, kompakte Topbar, erhaltene Deep Links,
+  echte Schnellerfassung, mobile Anordnung und keine JavaScript-Fehler.
+- Lint erfolgreich beendet, mit Warnungen; nicht als warnungsfrei abgenommen.
 - Struktur- und statische Datei-Prüfung erfolgreich (kein dist/-Deployment geprüft).
-- Vollständige E2E-Smoke-Suite läuft bei Erstellung dieses Arbeitsstands noch.
+- Vollständige E2E-Smoke-Suite nicht abgenommen: nach mehreren Minuten ohne
+  Prüfergebnis kontrolliert abgebrochen. Kein Erfolg und keine konkrete
+  Produktfehler-Ursache daraus ableitbar; breiter Routentest bleibt offen.
+- GitHub-Abgleich: main `c40ffeb24`, CI-Lauf 34750079381 fehlgeschlagen
+  (beide Jobs ohne ausgeführte Schritte, Ursache nicht verifiziert).
 - Screenshots (nicht eingecheckt): `artifacts/jarvis-devices/`.
 
 Browsergrenzen: [Dateiauswahl](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker),

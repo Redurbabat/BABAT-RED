@@ -36,6 +36,33 @@ sollte in Einstellungen sein — lege das fest." Umgesetzt und **festgelegt**:
 **Offen für den Nutzer:** Darf JARVIS Geräte später *bedienen* (Master-Auftrag §37)
 oder nur die Liste lesen? Bis zur Ansage gilt die strengere Regel: nur lesen.
 
+### Nachtrag: der Kopplungscode versprach etwas, das es nicht gibt
+
+Der Nutzer stand vor dem Bildschirm und fragte: „Wo soll ich den Code eingeben?"
+Richtige Frage — die Antwort war: nirgends. Im Code nachgeprüft statt geraten:
+
+- `DevicePairing.melde(code, name, os)` existiert, wird aber von **keiner**
+  Oberfläche aufgerufen (`grep "\.melde("` über `app/src` → leer).
+- `devices`/`devicePairings` liegen in Dexie/IndexedDB und werden nirgendwohin
+  synchronisiert. Ein zweites Gerät könnte den Code also gar nicht prüfen.
+- Damit war die Beschriftung „Code auf dem anderen Gerät eintippen" schlicht falsch.
+
+**Der Grund ist strukturell, nicht ein vergessenes Formular:** Eine sechsstellige
+Zahl trägt nur, wenn ein Vermittler beide Seiten kennt. RED hat bewusst keinen
+Server dazwischen (Master-Auftrag §23: kein Agent öffentlich im Netz). Kurze Codes
+sind ohne Relay nicht möglich — deshalb löst die vorhandene WebRTC-Fläche es mit
+einem langen Einladungscode zum Kopieren (`BrowserDeviceLink`, SDP-Austausch).
+
+Behoben ohne etwas zu entfernen: Der Block heisst jetzt „Kopplungscode — noch ohne
+Gegenstelle", erklärt in einem Satz warum, und ein Knopf springt zu
+`Freigaben → Gerät verbinden`, dem Weg, der wirklich trägt. CSS-Falle nebenbei:
+`.red-geraete-kopplung strong` (für die Code-Ziffern gedacht) griff auch auf die
+Betonung im Fliesstext → auf `> strong` eingegrenzt.
+
+**Offen:** Ob die sechsstellige Kopplung je echt werden soll, ist eine
+Architekturfrage an den Nutzer — sie bräuchte ein Relay, und das widerspräche
+der bisherigen Linie.
+
 ## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
 
 Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
@@ -688,3 +715,37 @@ LOKALEN Gates gemeint. GitHub Actions habe ich nie angesehen. Nachgeholt:
 - Das Muster deutet auf ein Konto- oder Richtlinienproblem (Actions-Minuten,
   Zahlung, Berechtigung). Von hier aus nicht verifizierbar — deshalb als
   Vermutung markiert, nicht als Befund.
+
+## Geräte aufräumen und tatsächliche Freigaben in den Vordergrund — 2026-09-13
+
+GitHub erneut abgeglichen: main bei PR #523 (`c40ffeb24`), Arbeitsbasis
+`0e120789a` mit der zusätzlichen Kopplungskorrektur. Eigener Branch
+`codex/babat-red-ordnung`; weder main noch der alte Laptop-Checkout ersetzt.
+
+- Ein Einstieg „Gerät verbinden“ führt zum echten Browser-Verbindungsaufbau.
+  Die sechsstellige Vorbereitung bleibt unter „Erweitert“ erhalten, mit
+  ausdrücklichem Hinweis auf die fehlende Online-Vermittlung.
+- Gerätenamen werden einmal in der bestehenden Registry gespeichert und für
+  neue Verbindungen übernommen. Dateien, Bildschirm und technische Grenzen
+  sind aufklappbar; keine Funktion und keine Nutzerdaten entfernt.
+- Android-Tablet/iPadOS-Erkennung, ehrliche Präsenz bei Widerruf und
+  ungültigen Kontaktzeiten, sichtbare Speicherfehler und Kopierhilfe.
+- Geräteverwaltung bleibt gemäss aktueller Ortsentscheidung in Einstellungen.
+  JARVIS verweist dorthin, statt eine zweite Verwaltungsoberfläche aufzubauen.
+
+Verifiziert: Produktionsbuild, 3137 Unit-Tests in 326 Dateien, UX-Gate,
+vier Geräteansichten (Desktop/Mobile, Hell/Dunkel), echte WebRTC-Kopplung
+mit synthetischem Datei-Bytevergleich und laufender Bildschirmübertragung,
+getrennte Einwilligung, Widerruf und Trennen. Lint beendet sich erfolgreich,
+enthält aber Warnungen. Screenshots lokal in `artifacts/jarvis-devices/`.
+
+GitHub-CI separat geprüft: main-Lauf 34750079381 ist fehlgeschlagen; beide
+Jobs enden nach zwei Sekunden ohne ausgeführte Schritte. Ursache nicht
+verifiziert, daher keine Behauptung, GitHub-CI sei grün.
+
+Offen bleiben echte Windows-Fernsteuerung/Begleit-App, sichere Vermittlung
+über das Internet und Abnahme auf physischen Tablets/Handys. Browserprofile
+sind kein Ersatz für diese Geräte. Der allgemeine E2E-Smoke-Lauf lieferte
+über mehrere Minuten kein Prüfergebnis und wurde kontrolliert abgebrochen;
+die vollständige Routen-Abnahme bleibt offen. Dies ist eine abgeschlossene Aufräumwelle
+der Gerätefläche, keine Vollabnahme sämtlicher BABAT-RED-Module.

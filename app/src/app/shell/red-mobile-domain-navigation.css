@@ -12,17 +12,37 @@
     width: 100%;
     min-width: 0;
     border-bottom: 1px solid var(--red-border-soft);
-    background: color-mix(in srgb, var(--red-bg-1) 96%, transparent);
-    backdrop-filter: blur(16px);
+    background: var(--red-bg-1);
   }
+
+  .red-mobile-domain-menu > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--red-touch, 44px);
+    padding: 8px 16px;
+    color: var(--red-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .red-mobile-domain-menu > summary::-webkit-details-marker { display: none; }
+  .red-mobile-domain-menu > summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .red-mobile-domain-menu > summary > small { color: var(--red-text-secondary); font-size: 12px; font-weight: 400; }
+  .red-mobile-domain-menu > summary > svg { transition: transform var(--red-dur-fast, 140ms) var(--red-ease); }
+  .red-mobile-domain-menu[open] > summary > svg { transform: rotate(180deg); }
+  .red-mobile-domain-menu :is(summary, button):focus-visible { outline: var(--red-focus-ring); outline-offset: -3px; }
+  .red-mobile-domain-menu[open] { max-height: 55dvh; overflow-y: auto; overscroll-behavior: contain; }
 
   .red-mobile-domain-favorites,
   .red-mobile-domain-sections {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-width: 0;
     gap: 5px;
     padding: 6px 12px;
-    overflow-x: auto;
+    overflow-wrap: anywhere;
     scrollbar-width: none;
   }
 
@@ -53,12 +73,12 @@
   }
 
   .red-mobile-domain-favorites > span {
+    grid-column: 1 / -1;
     border-color: transparent;
     color: var(--active-accent);
     background: transparent;
     font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
   }
 
   .red-mobile-domain-favorites > button.active,
@@ -67,4 +87,8 @@
     color: var(--red-text);
     background: color-mix(in srgb, var(--active-accent) 15%, var(--red-bg-2));
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-mobile-domain-menu > summary > svg { transition: none; }
 }

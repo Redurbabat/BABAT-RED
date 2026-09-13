@@ -1,6 +1,6 @@
 /* 🖥️ Device Center — dieselben Marken wie die Shell, keine zweite Sprache. */
 
-.red-geraete-kopf { margin-bottom: 18px; }
+.red-geraete-kopf { margin-bottom: 12px; }
 .red-geraete-kopf h1 { margin: 0 0 6px; }
 .red-geraete-kopf p {
   margin: 0;
@@ -26,7 +26,7 @@
 .red-geraete-start {
   display: block;
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   padding: 16px;
   border: 1px solid var(--red-border);
   border-radius: var(--red-radius-card, 12px);
@@ -58,7 +58,9 @@
   text-transform: uppercase;
 }
 
-.red-geraete-kopplung strong { display: block; font-size: 18px; }
+.red-geraete-kopplung > strong { display: block; font-size: 18px; }
+/* Betonung im Fliesstext bleibt Fliesstext — nur kraeftiger, nicht groesser. */
+.red-geraete-hinweis strong { display: inline; font-size: inherit; font-weight: 650; color: var(--red-text); }
 
 .red-geraete-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -142,7 +144,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: var(--red-touch, 44px);
   padding: 0 11px;
   border: 1px solid var(--red-border);
   border-radius: var(--red-radius-control, 8px);
@@ -159,8 +161,8 @@
 .red-geraete-leer { color: var(--red-text-muted); font-size: 13.5px; }
 
 .red-geraete-fuss {
-  margin: 22px 0 0;
-  padding-top: 14px;
+  margin: 12px 0 0;
+  padding-top: 10px;
   max-width: var(--red-prose-max, 68ch);
   border-top: 1px solid var(--red-border-soft);
   color: var(--red-text-muted);
@@ -175,8 +177,8 @@
 
 /* Die zweite Hälfte: Freigaben. Eigener Abschnitt, dieselbe Sprache. */
 .red-geraete-freigaben {
-  margin-top: 28px;
-  padding-top: 20px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--red-border);
 }
 
@@ -189,3 +191,15 @@
   font-size: 13.5px;
   line-height: 1.55;
 }
+
+.red-geraete-erweitert { margin-bottom: 8px; border-bottom: 1px solid var(--red-border); }
+.red-geraete-erweitert > summary { padding: 12px 0; min-height: 44px; color: var(--red-text-secondary); cursor: pointer; font-size: 13px; }
+.red-geraete-erweitert > summary:focus-visible { outline: var(--red-focus-ring); outline-offset: 2px; }
+.red-geraete-erweitert .red-geraete-start { margin-top: 12px; }
+.red-geraete button:disabled { opacity: .65; cursor: not-allowed; }
+.red-geraete-name { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 12px 0; }
+.red-geraete-name label { display: grid; gap: 4px; flex: 1; min-width: 160px; font-size: 13px; }
+.red-geraete-name :is(input, button) { min-height: 44px; border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); background: var(--red-bg-2); color: var(--red-text); padding: 8px 12px; font: inherit; }
+.red-geraete-name input { width: 100%; min-width: 0; font-size: 16px; }
+.red-geraete-name button { cursor: pointer; }
+.red-geraete-text strong, .red-geraete-text small { overflow-wrap: anywhere; }
