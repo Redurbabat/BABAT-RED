@@ -715,3 +715,35 @@ LOKALEN Gates gemeint. GitHub Actions habe ich nie angesehen. Nachgeholt:
 - Das Muster deutet auf ein Konto- oder Richtlinienproblem (Actions-Minuten,
   Zahlung, Berechtigung). Von hier aus nicht verifizierbar — deshalb als
   Vermutung markiert, nicht als Befund.
+
+## Geräte aufräumen und tatsächliche Freigaben in den Vordergrund — 2026-09-13
+
+GitHub erneut abgeglichen: main bei PR #523 (`c40ffeb24`), Arbeitsbasis
+`0e120789a` mit der zusätzlichen Kopplungskorrektur. Eigener Branch
+`codex/babat-red-ordnung`; weder main noch der alte Laptop-Checkout ersetzt.
+
+- Ein Einstieg „Gerät verbinden“ führt zum echten Browser-Verbindungsaufbau.
+  Die sechsstellige Vorbereitung bleibt unter „Erweitert“ erhalten, mit
+  ausdrücklichem Hinweis auf die fehlende Online-Vermittlung.
+- Gerätenamen werden einmal in der bestehenden Registry gespeichert und für
+  neue Verbindungen übernommen. Dateien, Bildschirm und technische Grenzen
+  sind aufklappbar; keine Funktion und keine Nutzerdaten entfernt.
+- Android-Tablet/iPadOS-Erkennung, ehrliche Präsenz bei Widerruf und
+  ungültigen Kontaktzeiten, sichtbare Speicherfehler und Kopierhilfe.
+- Geräteverwaltung bleibt gemäss aktueller Ortsentscheidung in Einstellungen.
+  JARVIS verweist dorthin, statt eine zweite Verwaltungsoberfläche aufzubauen.
+
+Verifiziert: Produktionsbuild, 3137 Unit-Tests in 326 Dateien, UX-Gate,
+vier Geräteansichten (Desktop/Mobile, Hell/Dunkel), echte WebRTC-Kopplung
+mit synthetischem Datei-Bytevergleich und laufender Bildschirmübertragung,
+getrennte Einwilligung, Widerruf und Trennen. Lint beendet sich erfolgreich,
+enthält aber Warnungen. Screenshots lokal in `artifacts/jarvis-devices/`.
+
+GitHub-CI separat geprüft: main-Lauf 34750079381 ist fehlgeschlagen; beide
+Jobs enden nach zwei Sekunden ohne ausgeführte Schritte. Ursache nicht
+verifiziert, daher keine Behauptung, GitHub-CI sei grün.
+
+Offen bleiben echte Windows-Fernsteuerung/Begleit-App, sichere Vermittlung
+über das Internet und Abnahme auf physischen Tablets/Handys. Browserprofile
+sind kein Ersatz für diese Geräte. Dies ist eine abgeschlossene Aufräumwelle
+der Gerätefläche, keine Vollabnahme sämtlicher BABAT-RED-Module.

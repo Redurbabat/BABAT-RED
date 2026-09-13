@@ -24,10 +24,12 @@ export interface GeraeteSicht extends DeviceRecord {
   presenz: Presenz;
 }
 
-function geraeteArt(nutzerAgent: string): DeviceKind {
+export function geraeteArt(nutzerAgent: string, touchPoints = 0): DeviceKind {
   const text = nutzerAgent.toLowerCase();
-  if (text.includes("iphone") || text.includes("android")) return "telefon";
   if (text.includes("ipad") || text.includes("tablet")) return "tablet";
+  if (text.includes("macintosh") && touchPoints > 1) return "tablet";
+  if (text.includes("android")) return text.includes("mobile") ? "telefon" : "tablet";
+  if (text.includes("iphone")) return "telefon";
   if (text.includes("mac") || text.includes("windows") || text.includes("linux")) return "laptop";
   return "unbekannt";
 }
@@ -67,7 +69,7 @@ export class DeviceRegistry {
     const eintrag: DeviceRecord = {
       ...createEntityBase(identitaet.deviceId),
       name: identitaet.deviceName,
-      kind: geraeteArt(nutzerAgent),
+      kind: geraeteArt(nutzerAgent, typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints),
       os: betriebssystem(nutzerAgent),
       trustState: "dieses",
       /* Dieses Gerät braucht keinen Fingerabdruck zum Wiedererkennen —
@@ -100,8 +102,10 @@ export class DeviceRegistry {
    */
   presenz(eintrag: DeviceRecord, jetzt = Date.now()): Presenz {
     if (eintrag.trustState === "dieses") return "dieses";
+    if (eintrag.trustState === "widerrufen") return "offline";
     if (!eintrag.lastSeenAt) return "offline";
-    return jetzt - Date.parse(eintrag.lastSeenAt) <= PRESENZ_FENSTER_MS ? "online" : "offline";
+    const alter = jetzt - Date.parse(eintrag.lastSeenAt);
+    return Number.isFinite(alter) && alter >= 0 && alter <= PRESENZ_FENSTER_MS ? "online" : "offline";
   }
 
   /** Meldet einen Kontakt. Widerrufene Geräte kommen so NICHT zurück. */

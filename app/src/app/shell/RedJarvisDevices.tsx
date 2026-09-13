@@ -45,9 +45,11 @@ interface RedJarvisDevicesProps {
    * Standard `false`: alleinstehend bleibt die Fläche unverändert.
    */
   eingebettet?: boolean;
+  /** DeviceRegistry remains the only saved source for this device's name. */
+  beschreibung?: DeviceDescription;
 }
 
-export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps = {}) {
+export function RedJarvisDevices({ eingebettet = false, beschreibung }: RedJarvisDevicesProps = {}) {
   const [access] = useState(() => new LocalDeviceAccess());
   const state = useSyncExternalStore(access.subscribe, access.getSnapshot);
   const filesRef = useRef<HTMLInputElement>(null);
@@ -59,7 +61,10 @@ export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps 
   const [error, setError] = useState("");
   const [filePickerKey, setFilePickerKey] = useState(0);
   const [connections, setConnections] = useState<string[]>([]);
-  const [device, setDevice] = useState<DeviceDescription>({ name: "Mein Laptop", kind: "laptop" });
+  const [eigeneBeschreibung, setDevice] = useState<DeviceDescription>({ name: "Mein Laptop", kind: "laptop" });
+  const device = beschreibung ?? eigeneBeschreibung;
+  const [dateienOffen, setDateienOffen] = useState(false);
+  const [bildschirmOffen, setBildschirmOffen] = useState(false);
   const captureSupported = window.isSecureContext && !!navigator.mediaDevices?.getDisplayMedia;
   const filtered = useMemo(() => state.files.filter((file) =>
     file.path.toLocaleLowerCase("de-CH").includes(query.toLocaleLowerCase("de-CH")) &&
@@ -104,7 +109,7 @@ export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps 
       <div><h2>Deine Geräte. Klar geordnet.</h2><p>Laptop, Tablet und Handy – jedes Gerät mit seinen eigenen freigegebenen Dateien.</p></div>
     </div>}
     <p className="red-device-safety"><ShieldCheck size={17} aria-hidden="true" />
-      Dateien bleiben lokal, bis du sie für ein verbundenes Gerät freigibst. Keine KI erhält Zugriff. Schliessen beendet alle Verbindungen.</p>
+      Nur deine Auswahl wird geteilt, nie mit einer KI. Beim Verlassen dieser Seite enden alle Verbindungen.</p>
     <div className="red-device-bar">
       <span role="status">{connections.length ? `${connections.length} Gerätesitzung(en) angelegt` : state.files.length || state.screen || state.choosingScreen ? "Lokaler Zugriff aktiv" : "Kein Zugriff aktiv"}</span>
       <button type="button" onClick={stopAll} disabled={!connections.length && !state.files.length && !state.screen && !state.choosingScreen}>
@@ -112,21 +117,21 @@ export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps 
     </div>
 
     <section className="red-device-section" aria-labelledby="device-list-title">
-      <h3 id="device-list-title">Meine Geräte</h3>
-      <div className="red-device-filter">
+      <h3 id="device-list-title">Direkte Gerätesitzungen</h3>
+      {!beschreibung && <div className="red-device-filter">
         <label>Name dieses Geräts<input value={device.name} maxLength={48} disabled={connections.length > 0} onChange={(event) => setDevice({ ...device, name: event.target.value })} /></label>
         <label>Gerätetyp<select value={device.kind} disabled={connections.length > 0} onChange={(event) => setDevice({ ...device, kind: event.target.value as DeviceDescription["kind"] })}>
           <option value="laptop">Laptop / PC</option><option value="tablet">Tablet</option><option value="phone">Handy</option>
         </select></label>
-      </div>
-      <p>Dieses Gerät: {device.name || "Name fehlt"} · Dateien auswählen und Bildschirmvorschau unten. Andere Geräte erscheinen nach der Kopplung jeweils separat.</p>
-      <button type="button" disabled={connections.length >= 4 || !device.name.trim() || typeof RTCPeerConnection === "undefined" || !window.isSecureContext}
+      </div>}
+      <p>Verbindungen von {device.name || "diesem Gerät"}. Eine Sitzung teilt erst nach deiner zusätzlichen Freigabe Dateien oder Bildschirm.</p>
+      <button id="red-device-connect" type="button" disabled={connections.length >= 4 || !device.name.trim() || typeof RTCPeerConnection === "undefined" || !window.isSecureContext}
         onClick={() => setConnections((items) => [...items, crypto.randomUUID()])}>Gerät verbinden</button>
       <p>Bis zu vier direkte Verbindungen im gleichen Netzwerk. Auf Handy und Tablet muss RED geöffnet bleiben. Ordner- und Bildschirmfreigaben hängen vom Browser ab.</p>
       {connections.map((id) => <RedJarvisDeviceLink key={id} access={access} local={device} onRemove={() => setConnections((items) => items.filter((item) => item !== id))} />)}
     </section>
-    <section className="red-device-section" aria-labelledby="device-files-title">
-      <h3 id="device-files-title"><FolderOpen size={18} aria-hidden="true" /> Dateien, Fotos und Videos</h3>
+    <details className="red-device-section" open={dateienOffen} onToggle={(event) => setDateienOffen(event.currentTarget.open)}>
+      <summary id="device-files-title"><FolderOpen size={18} aria-hidden="true" /> Dateien, Fotos und Videos <small>{state.files.length ? `${formatNumber(state.files.length)} ausgewählt` : "Nichts ausgewählt"}</small></summary>
       <p>Wähle einzelne Dateien oder einen Ordner auf diesem Gerät. RED liest nur diese Auswahl und verändert keine Originale.</p>
       <div className="red-device-actions">
         <button type="button" onClick={() => filesRef.current?.click()}>Dateien auswählen</button>
@@ -156,10 +161,10 @@ export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps 
         {pageCount > 1 && <div className="red-device-actions"><button type="button" disabled={pageIndex === 0} onClick={() => setPage(pageIndex - 1)}>Zurück</button><span>Seite {pageIndex + 1} / {pageCount}</span><button type="button" disabled={pageIndex + 1 === pageCount} onClick={() => setPage(pageIndex + 1)}>Nächste Seite</button></div>}
       </>}
       {current && <figure className="red-device-preview"><figcaption>{current.name}<button type="button" onClick={() => setSelected(null)}>Vorschau schliessen</button></figcaption><LocalPreview key={current.id} file={current} access={access} /></figure>}
-    </section>
+    </details>
 
-    <section className="red-device-section" aria-labelledby="device-screen-title">
-      <h3 id="device-screen-title"><Monitor size={18} aria-hidden="true" /> Bildschirm ansehen</h3>
+    <details className="red-device-section" open={bildschirmOffen} onToggle={(event) => setBildschirmOffen(event.currentTarget.open)}>
+      <summary id="device-screen-title"><Monitor size={18} aria-hidden="true" /> Bildschirm ansehen <small>{state.screen ? "Lokale Vorschau aktiv" : "Nicht aktiv"}</small></summary>
       <p>Dein Browser fragt jedes Mal nach dem Fenster oder Bildschirm. Ohne Ton und ohne Aufnahme. Erst die zusätzliche Freigabe im Geräteeintrag überträgt die Vorschau.</p>
       <div className="red-device-actions">
         <button type="button" disabled={!captureSupported || !!state.screen || state.choosingScreen} onClick={screen}>{state.choosingScreen ? "Im Browser auswählen …" : "Bildschirm auswählen"}</button>
@@ -167,14 +172,14 @@ export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps 
       </div>
       {!captureSupported && <p>Hier nicht verfügbar. Verwende einen unterstützten Desktop-Browser über HTTPS oder localhost.</p>}
       {state.screen && <div className="red-device-preview"><ScreenPreview stream={state.screen} /></div>}
-    </section>
+    </details>
 
-    <section className="red-device-section" aria-labelledby="device-control-title">
-      <h3 id="device-control-title"><MousePointer2 size={18} aria-hidden="true" /> Anderes Gerät steuern</h3>
+    <details className="red-device-section">
+      <summary id="device-control-title"><MousePointer2 size={18} aria-hidden="true" /> Fernsteuerung und Grenzen <small>Noch nicht eingerichtet</small></summary>
       <p>Für Maus und Tastatur braucht der andere Laptop eine Windows-Begleit-App mit eigener Freigabe. Die Browser-Verbindung erlaubt nur Dateien und Bildschirmansicht.</p>
       <button type="button" disabled aria-describedby="device-control-reason">Fernsteuerung nicht eingerichtet</button>
       <small id="device-control-reason">Windows-Begleit-App und Fernsteuerung sind noch nicht implementiert.</small>
-    </section>
+    </details>
     {error && <p className="red-device-error" role="alert">{error}</p>}
   </section>;
 }

@@ -39,11 +39,23 @@ try {
     await page.goto(`${base}#/dashboard`, { waitUntil: "domcontentloaded" });
     await page.locator(".red-os-shell").waitFor();
     await page.getByRole("button", { name: "JARVIS öffnen", exact: true }).first().click();
-    await page.getByRole("button", { name: "Geräte und Freigaben", exact: true }).click();
-    await page.getByRole("heading", { name: "Deine Geräte. Klar geordnet." }).waitFor();
+    await page.getByRole("button", { name: "Geräte und Freigaben stehen in den Einstellungen", exact: true }).click();
+    await page.getByRole("heading", { name: "Deine Geräte", exact: true }).waitFor();
+    await page.locator(".red-device").waitFor();
+    assert.equal(await page.locator(".red-geraete-erweitert").getAttribute("open"), null);
+    assert.equal(await page.locator(".red-device details[open]").count(), 0, "Working surface starts calm");
+    await page.locator("#device-control-title").click();
     assert.equal(await page.getByRole("button", { name: "Fernsteuerung nicht eingerichtet" }).isDisabled(), true);
+    await page.locator("#device-control-title").click();
+    await page.getByRole("button", { name: "Umbenennen", exact: true }).click();
+    await page.getByRole("textbox", { name: "Gerätename", exact: true }).fill("Mein Testgerät");
+    await page.getByRole("button", { name: "Namen speichern", exact: true }).click();
+    await page.locator(".red-geraete-name").waitFor({ state: "detached" });
+    assert.match(await page.locator(".red-geraete-liste").innerText(), /Mein Testgerät/);
+    assert.equal(await page.locator('.red-device input[maxlength="48"]').count(), 0, "No competing device name form");
     assert.equal(await page.getByRole("button", { name: "Alles stoppen" }).isDisabled(), true);
     assert.equal(await page.locator('input[webkitdirectory]').count(), 1);
+    await page.locator("#device-files-title").click();
     await page.locator('.red-device input[type="file"]').first().setInputFiles([
       { name: "Vorschau.png", mimeType: "image/png", buffer: png },
       { name: "Notiz.txt", mimeType: "text/plain", buffer: Buffer.from("Synthetic test file") },
@@ -54,6 +66,7 @@ try {
     await page.getByRole("button", { name: "Vorschau: Vorschau.png", exact: true }).click();
     await page.locator(".red-device-preview img").waitFor();
     await page.getByRole("button", { name: "Vorschau schliessen" }).click();
+    await page.locator("#device-screen-title").click();
     await page.getByRole("button", { name: "Bildschirm auswählen", exact: true }).click();
     await page.getByLabel("Lokale Bildschirmvorschau").waitFor();
     await page.getByRole("button", { name: "Alles stoppen", exact: true }).click();
@@ -63,28 +76,24 @@ try {
     // Switching sections also ends capture.
     await page.getByRole("button", { name: "Bildschirm auswählen", exact: true }).click();
     await page.getByLabel("Lokale Bildschirmvorschau").waitFor();
-    await page.getByRole("button", { name: "Assistenz", exact: true }).click();
+    await page.evaluate(() => { location.hash = "#/dashboard"; });
+    await page.locator(".red-device").waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => window.__deviceTestStream.getTracks().every((track) => track.readyState === "ended")), true);
-    await page.getByRole("button", { name: "Geräte und Freigaben", exact: true }).click();
-    await page.locator(".red-jarvis").evaluate((element) => { element.scrollTop = 0; });
-    const layout = await page.locator(".red-jarvis").evaluate((element) => {
+    await page.evaluate(() => { location.hash = "#/geraete"; });
+    await page.locator(".red-device").waitFor();
+    await page.getByRole("heading", { name: "Deine Geräte", exact: true }).scrollIntoViewIfNeeded();
+    const layout = await page.locator(".red-geraete").evaluate((element) => {
       const bounds = element.getBoundingClientRect();
-      return { fits: bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight + 1, overflow: element.scrollWidth > element.clientWidth + 1 };
+      return { fits: bounds.left >= 0 && bounds.right <= innerWidth, overflow: element.scrollWidth > element.clientWidth + 1 };
     });
     assert.equal(layout.fits, true);
     assert.equal(layout.overflow, false);
-    assert.equal(await page.evaluate(() => {
-      const fab = document.querySelector('.red-quick-capture-fab[data-placement="floating"]');
-      if (!fab) return true;
-      const rect = fab.getBoundingClientRect();
-      const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-      return !fab.contains(top);
-    }), true, "Floating capture button must not cover JARVIS");
     await page.screenshot({ path: join(output, `${variant.name}.png`) });
+    await page.getByRole("button", { name: "JARVIS öffnen", exact: true }).first().click();
     await page.keyboard.press("Escape");
     assert.equal(await page.getByRole("dialog", { name: "JARVIS", exact: true }).count(), 0);
     await context.close();
-    console.log(`OK ${variant.name}: selection, filters, preview, stop, unmount, layout, Escape`);
+    console.log(`OK ${variant.name}: calm entry, canonical name, selection, filters, preview, stop, unmount, layout, Escape`);
   }
   assert.deepEqual(errors, []);
 } finally {

@@ -46,6 +46,18 @@ export function RedGeraete() {
   const [offen, setOffen] = useState<DevicePairingRecord | null>(null);
   const [laedt, setLaedt] = useState(true);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [beschaeftigt, setBeschaeftigt] = useState(false);
+  const [name, setName] = useState("");
+  const [benennen, setBenennen] = useState(false);
+  const dieses = geraete.find((geraet) => geraet.trustState === "dieses");
+
+  const aktion = async (arbeit: () => Promise<void>) => {
+    if (beschaeftigt) return;
+    setBeschaeftigt(true); setFehler(null);
+    try { await arbeit(); }
+    catch { setFehler("Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen. Bestehende Daten bleiben erhalten."); }
+    finally { setBeschaeftigt(false); }
+  };
 
   const lade = useCallback(async () => {
     try {
@@ -78,7 +90,7 @@ export function RedGeraete() {
   };
 
   const widerrufe = async (id: string, name: string) => {
-    if (!window.confirm(`Zugriff von „${name}" widerrufen? Das Gerät bleibt in der Liste, bekommt aber nichts mehr.`)) return;
+    if (!window.confirm(`Gespeicherte Berechtigungen von „${name}" widerrufen? Das Gerät bleibt in der Liste. Eine direkte Browsersitzung musst du zusätzlich über „Trennen“ beenden.`)) return;
     await registry.widerrufen(id);
     await lade();
   };
@@ -88,12 +100,20 @@ export function RedGeraete() {
       <header className="red-geraete-kopf">
         <h1>Deine Geräte</h1>
         <p>
-          Nur eigene Geräte, und nur nach ausdrücklicher Kopplung. Offline ist ein
-          normaler Zustand — kein Fehler.
+          Deine eigenen Geräte, ihre Dateien und ihre Freigaben an einem Ort.
         </p>
       </header>
 
       {fehler && <p className="red-geraete-fehler" role="alert">{fehler}</p>}
+
+      <button type="button" className="red-geraete-start" disabled={laedt || !dieses} onClick={() => {
+        const knopf = document.getElementById("red-device-connect");
+        knopf?.click(); knopf?.scrollIntoView({ block: "center", behavior: "instant" }); knopf?.focus();
+      }}><Link2 size={16} aria-hidden="true" /> Gerät verbinden</button>
+
+      <details className="red-geraete-erweitert">
+      <summary>Erweiterte Kopplung · noch ohne Online-Vermittlung</summary>
+      <p className="red-geraete-hinweis">Die sechsstellige Kopplung ist vorbereitet, verbindet aber noch keine getrennten Geräte. Für Dateien und Bildschirm verwende „Gerät verbinden“.</p>
 
       {offen ? (
         <section className="red-geraete-kopplung" aria-label="Laufende Kopplung">
@@ -107,8 +127,8 @@ export function RedGeraete() {
                 andere Gerät über sich sagt — geprüft ist er damit nicht.
               </p>
               <div className="red-geraete-wahl">
-                <button type="button" className="red-geraete-ja" onClick={() => void erlaube()}>Gerät erlauben</button>
-                <button type="button" onClick={() => void brichAb()}>Abbrechen</button>
+                <button type="button" disabled={beschaeftigt} className="red-geraete-ja" onClick={() => void aktion(erlaube)}>Gerät erlauben</button>
+                <button type="button" disabled={beschaeftigt} onClick={() => void aktion(brichAb)}>Abbrechen</button>
               </div>
             </>
           ) : (
@@ -127,19 +147,20 @@ export function RedGeraete() {
                 verbinden“</strong> — das läuft direkt von Browser zu Browser.
               </p>
               <div className="red-geraete-wahl">
-                <button type="button" onClick={() => { document.querySelector(".red-geraete-freigaben")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <button type="button" onClick={() => { document.querySelector(".red-geraete-freigaben")?.scrollIntoView({ behavior: "instant", block: "start" }); }}>
                   Zu „Freigaben“ springen
                 </button>
-                <button type="button" onClick={() => void brichAb()}><X size={15} /> Abbrechen</button>
+                <button type="button" disabled={beschaeftigt} onClick={() => void aktion(brichAb)}><X size={15} /> Abbrechen</button>
               </div>
             </>
           )}
         </section>
       ) : (
-        <button type="button" className="red-geraete-start" onClick={() => void starteKopplung()}>
-          <Link2 size={16} /> Gerät hinzufügen
+        <button type="button" disabled={beschaeftigt} className="red-geraete-start" onClick={() => void aktion(starteKopplung)}>
+          <Link2 size={16} /> Vorbereitungscode erzeugen
         </button>
       )}
+      </details>
 
       {laedt ? (
         <p className="red-geraete-leer">Geräte werden gelesen …</p>
@@ -160,8 +181,9 @@ export function RedGeraete() {
                     {geraet.trustState === "widerrufen" && " · Zugriff widerrufen"}
                   </small>
                 </span>
+                {geraet.trustState === "dieses" && <button type="button" onClick={() => { setName(geraet.name); setBenennen(true); }}>Umbenennen</button>}
                 {geraet.trustState === "gekoppelt" && (
-                  <button type="button" onClick={() => void widerrufe(geraet.id, geraet.name)} title="Zugriff widerrufen">
+                  <button type="button" disabled={beschaeftigt} onClick={() => void aktion(() => widerrufe(geraet.id, geraet.name))} title="Zugriff widerrufen">
                     <ShieldOff size={15} /> Widerrufen
                   </button>
                 )}
@@ -171,10 +193,17 @@ export function RedGeraete() {
         </ul>
       )}
 
+      {benennen && dieses && <form className="red-geraete-name" onSubmit={(event) => {
+        event.preventDefault(); void aktion(async () => { await registry.umbenennen(dieses.id, name); await lade(); setBenennen(false); });
+      }}>
+        <label>Gerätename<input autoFocus value={name} maxLength={48} onChange={(event) => setName(event.target.value)} /></label>
+        <button type="submit" disabled={beschaeftigt || !name.trim()}>Namen speichern</button>
+        <button type="button" onClick={() => setBenennen(false)}>Abbrechen</button>
+      </form>}
+
       <p className="red-geraete-fuss">
-        Noch kann kein Gerät ferngesteuert werden — dieser Teil legt fest, WER
-        dazugehört. Jede spätere Aktion läuft über das JARVIS-Gateway mit
-        Berechtigung, Rückfrage und Protokoll.
+        Gespeicherte Geräte sind keine aktiven Verbindungen. Direkte Browsersitzungen
+        und ihre Freigaben verwaltest du darunter – ohne automatische Wiederverbindung.
       </p>
 
       {/* Die zweite Hälfte: was tatsächlich geteilt wird. Unverändert
@@ -182,10 +211,10 @@ export function RedGeraete() {
       <section className="red-geraete-freigaben" aria-label="Freigaben">
         <h2>Freigaben</h2>
         <p>
-          Kopplung allein teilt nichts. Was ein anderes Gerät sehen darf, wählst du
-          hier jedes Mal selbst aus — und kannst es jederzeit zurücknehmen.
+          Entscheide für jede Verbindung, was das andere Gerät sehen darf.
         </p>
-        <RedJarvisDevices eingebettet />
+        {dieses ? <RedJarvisDevices eingebettet beschreibung={{ name: dieses.name, kind: dieses.kind === "telefon" ? "phone" : dieses.kind === "tablet" ? "tablet" : "laptop" }} />
+          : !laedt && <button type="button" className="red-geraete-start" onClick={() => void lade()}>Geräteliste erneut laden</button>}
       </section>
     </div>
   );

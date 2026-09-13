@@ -10,7 +10,7 @@ const { server, base } = await starteReactServer();
 const browser = await chromium.launch({ executablePath, headless: true });
 const errors = [];
 async function openDevice(name, kind, width) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce", ...(kind === "tablet" ? { userAgent: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15" } : {}) });
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
   await setzeAuditSpeicher(page);
@@ -35,10 +35,12 @@ async function openDevice(name, kind, width) {
   });
   await page.goto(`${base}#/dashboard`);
   await page.getByRole("button", { name: "JARVIS öffnen", exact: true }).first().click();
-  await page.getByRole("button", { name: "Geräte und Freigaben", exact: true }).click();
-  await page.getByRole("textbox", { name: "Name dieses Geräts", exact: true }).fill(name);
-  await page.getByRole("combobox", { name: "Gerätetyp", exact: true }).selectOption(kind);
-  await page.getByRole("button", { name: "Gerät verbinden", exact: true }).click();
+  await page.getByRole("button", { name: "Geräte und Freigaben stehen in den Einstellungen", exact: true }).click();
+  await page.getByRole("button", { name: "Umbenennen", exact: true }).click();
+  await page.getByRole("textbox", { name: "Gerätename", exact: true }).fill(name);
+  await page.getByRole("button", { name: "Namen speichern", exact: true }).click();
+  await page.locator(".red-geraete-name").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Gerät verbinden", exact: true }).first().click();
   return page;
 }
 try {
@@ -60,6 +62,7 @@ try {
   assert.equal(await a.getByRole("heading", { name: "Mein Tablet", exact: true }).count(), 1);
   assert.equal(await b.getByRole("heading", { name: "Mein Laptop", exact: true }).count(), 1);
   const content = Buffer.from("Synthetic authorized transfer ".repeat(12_000));
+  await laptop.locator("#device-files-title").click();
   await laptop.locator('.red-device input[type="file"]').first().setInputFiles({ name: "Freigegeben.txt", mimeType: "text/plain", buffer: content });
   assert.equal(await b.locator(".red-device-files li").count(), 0, "Pairing and local selection must not share filenames");
   await a.getByRole("button", { name: "1 ausgewählte Dateien für dieses Gerät freigeben", exact: true }).click();
@@ -72,6 +75,7 @@ try {
   await a.getByRole("button", { name: "Dateifreigabe widerrufen", exact: true }).click();
   await b.locator(".red-device-files li").waitFor({ state: "detached" });
   assert.equal(await downloadLink.count(), 0, "Revocation clears received blob preview too");
+  await laptop.locator("#device-screen-title").click();
   await laptop.getByRole("button", { name: "Bildschirm auswählen", exact: true }).click();
   await laptop.getByLabel("Lokale Bildschirmvorschau").waitFor();
   assert.equal(await b.getByLabel("Bildschirm des verbundenen Geräts").count(), 0, "Local capture alone is not sharing");
