@@ -745,5 +745,7 @@ verifiziert, daher keine Behauptung, GitHub-CI sei grün.
 
 Offen bleiben echte Windows-Fernsteuerung/Begleit-App, sichere Vermittlung
 über das Internet und Abnahme auf physischen Tablets/Handys. Browserprofile
-sind kein Ersatz für diese Geräte. Dies ist eine abgeschlossene Aufräumwelle
+sind kein Ersatz für diese Geräte. Der allgemeine E2E-Smoke-Lauf lieferte
+über mehrere Minuten kein Prüfergebnis und wurde kontrolliert abgebrochen;
+die vollständige Routen-Abnahme bleibt offen. Dies ist eine abgeschlossene Aufräumwelle
 der Gerätefläche, keine Vollabnahme sämtlicher BABAT-RED-Module.

@@ -103,7 +103,11 @@ Gerätenamen sind selbst angegebene Bezeichnungen, KEINE verifizierten Konten.
   echte Schnellerfassung, mobile Anordnung und keine JavaScript-Fehler.
 - Lint erfolgreich beendet, mit Warnungen; nicht als warnungsfrei abgenommen.
 - Struktur- und statische Datei-Prüfung erfolgreich (kein dist/-Deployment geprüft).
-- Vollständige E2E-Smoke-Suite läuft bei Erstellung dieses Arbeitsstands noch.
+- Vollständige E2E-Smoke-Suite nicht abgenommen: nach mehreren Minuten ohne
+  Prüfergebnis kontrolliert abgebrochen. Kein Erfolg und keine konkrete
+  Produktfehler-Ursache daraus ableitbar; breiter Routentest bleibt offen.
+- GitHub-Abgleich: main `c40ffeb24`, CI-Lauf 34750079381 fehlgeschlagen
+  (beide Jobs ohne ausgeführte Schritte, Ursache nicht verifiziert).
 - Screenshots (nicht eingecheckt): `artifacts/jarvis-devices/`.
 
 Browsergrenzen: [Dateiauswahl](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker),
