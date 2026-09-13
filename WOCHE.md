@@ -781,3 +781,26 @@ Schulansichten, echte lokale Fach-Erfassung, Lernnavigation, Tastatur und
 erhaltene Raumansicht. Screenshots: `artifacts/quiet-learning/`.
 Die physische Geräteabnahme, vollständige Modulabnahme und GitHub-CI
 sind damit nicht als grün erklärt. Keine Nutzerdateien oder Funktionen gelöscht.
+
+## Ruhige Animationen und bedienbare Kategorien — 2026-09-13
+
+GitHub vor dieser Welle und vor dem Sichern abgeglichen: main weiterhin
+`664cb0ca5` (PR #524). Arbeit auf `codex/babat-red-ui-ruhe`, aufbauend auf
+`0ec4fb5c0`; kein Merge nach main, kein Deployment.
+
+- Gemeinsame kurze Reveal-/Press-Animationen; gleitender Startseitenindikator.
+- Sheets mit passender Desktop-/Mobile-Eintrittsbewegung, neutraler Fläche
+  und ohne Vollbild-Blur. Reduced Motion, Minimal und Energiesparen berücksichtigt.
+- In „Mehr“ nur eine offene Kategorie. App-Ziele als ruhige Zeilen;
+  bei Bildkontrolle erkannte Icon-/Textüberlappung behoben.
+- Fokusfehler behoben: native Summary im Tastaturkreis, versteckte Details-Kinder
+  ausgeschlossen, Fokus-Rückgabe nur einmal; Suchfeld bleibt beim Tippen aktiv.
+- Service-Worker-Version 127; keine Datenmodelle, Remote-Steuerung oder Funktionen entfernt.
+
+Verifiziert: Produktionsbuild, 3137 Unit-Tests in 326 Dateien, UX-Gate,
+Mobile-2031, Strukturprüfung. Lint erfolgreich mit Warnungen. Neue gezielte
+Browserprüfung in fünf Profilen: Indikator, Sheet-Eintritt, Kategorien,
+Textüberlappung, Eingabe, Tab/Shift-Tab, Escape, Lern-Disclosure, Reduced Motion,
+Minimal und simuliertes Save-Data-Signal. Screenshots `artifacts/quiet-motion/`.
+Diese Welle ist keine Vollabnahme sämtlicher Module; GitHub-CI und physische
+Geräteabnahme bleiben gesondert offen.

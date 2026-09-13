@@ -619,3 +619,26 @@ Gemeinsames Muster: `components/standard/RedDisclosure` verwendet native
 Details/Summary-Semantik, bestehende Tokens und Reduced Motion. Keine neuen
 Datenmodelle und keine eigene parallele Anwendung. Die 3D-Raumansicht bleibt
 als auswählbare Darstellung erhalten und startet nicht automatisch.
+
+## 28. Bewegung erklärt den Wechsel (2026-09-13)
+
+`components/standard/RedMotion.css` bündelt kurze Inhaltsübergänge für
+RedDisclosure, Bibliothekskategorien und mobile Bereichsauswahl. Bestehende
+Tokens: 80 ms Druckreaktion, 140 ms Zustandswechsel, 200 ms Eintritt;
+nur transform/opacity animieren. Keine Dauerschleifen, keine neuen Abhängigkeiten.
+Das Hauptdock behält seine eigene bestehende Bewegung.
+
+Der Indikator zwischen „Mein Tag“ und „Überblick“ gleitet per transform;
+keine animierte Breite. Sheets erscheinen mobil von unten, am Desktop mit
+kleinem Fade/Scale. Ihre Fläche bleibt neutral, ohne Vollbild-Blur.
+Reduced Motion, Minimal und Energiesparen schalten diese neuen Bewegungen ab.
+
+In „Mehr“ ist über native details/name-Gruppierung höchstens eine Kategorie
+gleichzeitig geöffnet (Browser ohne diese Unterstützung können mehrere öffnen).
+App-Ziele bleiben erreichbar; Icon und Beschriftung haben getrennte Rasterspalten.
+Der Fokus-Loop berücksichtigt Summary, nicht versteckte Kinder geschlossener
+Details. Escape gibt den Fokus zurück; Sucheingabe behält ihn bei Render-Updates.
+
+Nachweis: `tools/e2e/quiet-motion.mjs`, fünf isolierte Browserprofile mit
+Desktop/Mobile, Hell/Dunkel und den drei Bewegungspräferenzen; Screenshots
+unter `artifacts/quiet-motion/`. Keine Behauptung einer physischen Geräteabnahme.
