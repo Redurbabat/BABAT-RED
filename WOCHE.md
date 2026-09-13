@@ -598,3 +598,57 @@ jeden Auslöser gesperrt — auch für den Nutzer selbst.
 **Noch nicht gebaut und bewusst offen:** Stufe C (DeviceRegistry, Pairing,
 Presence, Device Center) und alles danach. Das Gerüst trägt die Gruppen
 `geraet`, `dateien` und `medien` bereits im Typ — implementiert ist keine.
+
+## Stufe C, erste Hälfte: die dauerhafte Geräteliste — 2026-09-13
+
+**Zuerst der Befund, der den Plan geändert hat.** Auf `main` liegt seit
+`5184a6c4` eine Gerätefreigabe aus einer parallelen Session
+(`codex/jarvis-geraetefreigabe`): WebRTC-Direktverbindung, Dateifreigabe mit
+Widerruf, Bildschirmfreigabe. Sie sagt über sich selbst
+
+> „A local preparation surface, explicitly NOT a connected-device list."
+
+und nennt als offene Grenze: „Keine automatische Geräteübersicht beim blossen
+Öffnen von RED."
+
+Das ist **keine Doppelung, sondern die andere Hälfte**. Jene Lösung ist die
+Verbindung und bewusst flüchtig (Sitzung endet nach 30 Minuten, ausdrücklich
+keine zweite Datenbank). Was fehlt, ist die dauerhafte Liste aus
+Master-Auftrag §17/§19/§24: welche Geräte es gibt, wann sie zuletzt gesehen
+wurden, was sie dürfen, wie man ihnen den Zugriff wieder nimmt.
+
+Diese Welle bringt genau diese Hälfte — **ohne** eine zweite Oberfläche:
+
+- `kernel/devices/DeviceRegistry.ts` — Geräteliste, Präsenz, Fähigkeiten,
+  Widerruf. Baut auf dem bestehenden `IdentityService` auf, ersetzt ihn nicht.
+- `kernel/devices/DevicePairing.ts` — sechsstelliger Code mit Ablauf, Meldung,
+  ausdrückliche Zustimmung. Vor der Zustimmung entsteht kein Gerät.
+- Datenbank 1 → 2: zwei neue Tabellen, keine Datenwanderung.
+- 12 Tests. Die beiden wichtigsten: ein Widerruf hält (ein Kontakt holt das
+  Gerät nicht zurück), und ein abgelaufener Code macht kein Gerät.
+
+**Bewusst NICHT gebaut:** ein eigenes Device Center unter System. Eine zweite
+Geräteseite neben der bestehenden wäre genau die sichtbare Doppelung, die der
+Auftrag ausschliesst. Die Liste hängt sich an die vorhandene JARVIS-Fläche.
+
+**Offene Frage an den Nutzer:** Jene Lösung hält fest, dass die Gerätefläche
+absichtlich KEIN vom KI-Gateway aufrufbares Werkzeug ist. Master-Auftrag §37
+will später genau das. Bis zur Entscheidung gilt die strengere Regel: JARVIS
+darf die Geräteliste lesen, nicht bedienen.
+
+### Und ein Fehler von mir
+
+Ich habe in dieser Welle achtmal „alle Gates grün" gemeldet und dabei nur die
+LOKALEN Gates gemeint. GitHub Actions habe ich nie angesehen. Nachgeholt:
+
+- CI ist rot — aber **seit vor dieser Welle** (Lauf 408 vom 10.09. auf genau
+  dem Stand, auf dem der Branch aufsetzte).
+- Beide Jobs brechen nach 2–3 Sekunden ab, auch der, der nur `sw.js` prüft.
+  Sie bekommen **nie einen Runner**, liefern keine Logs (HTTP 404) und keine
+  Check-Ausgabe.
+- Erste Vermutung (Dependabot hob die Actions auf nicht existierende
+  Versionen) **geprüft und widerlegt**: `checkout`, `setup-node` und
+  `upload-artifact` haben alle ein echtes `v7`-Tag.
+- Das Muster deutet auf ein Konto- oder Richtlinienproblem (Actions-Minuten,
+  Zahlung, Berechtigung). Von hier aus nicht verifizierbar — deshalb als
+  Vermutung markiert, nicht als Befund.

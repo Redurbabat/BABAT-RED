@@ -22,9 +22,13 @@ import type {
   SyncStateRecord,
   VaultEntryRecord,
 } from "./models/platform";
+import type { DevicePairingRecord, DeviceRecord } from "./models/devices";
 
 export const RED_DATABASE_NAME = "babat-red-kernel";
-export const RED_DATABASE_VERSION = 1;
+/* 1 -> 2 (Stufe C, Geräte-Netzwerk): NUR zwei neue Tabellen, keine
+ * Datenwanderung. Version 1 bleibt unten deklariert, damit Dexie den Weg
+ * von einer bestehenden Installation kennt. */
+export const RED_DATABASE_VERSION = 2;
 
 export class RedDatabase extends Dexie {
   meta!: EntityTable<MetaRecord, "key">;
@@ -68,11 +72,13 @@ export class RedDatabase extends Dexie {
   vaultEntries!: EntityTable<VaultEntryRecord, "id">;
   journalEntries!: EntityTable<JournalEntryRecord, "id">;
   intimaRecords!: EntityTable<IntimaRecord, "id">;
+  devices!: EntityTable<DeviceRecord, "id">;
+  devicePairings!: EntityTable<DevicePairingRecord, "id">;
 
   constructor(name = RED_DATABASE_NAME) {
     super(name);
 
-    this.version(RED_DATABASE_VERSION).stores({
+    this.version(1).stores({
       meta: "&key, updatedAt",
       settings: "&key, updatedAt, privacyClass",
       events: "&id, name, occurredAt, source",
@@ -114,6 +120,15 @@ export class RedDatabase extends Dexie {
       vaultEntries: "&id, service, username, updatedAt, deletedAt",
       journalEntries: "&id, date, updatedAt, deletedAt",
       intimaRecords: "&id, kind, updatedAt, deletedAt",
+    });
+
+    /* v2 — das persönliche Geräte-Netzwerk (Master-Auftrag §17).
+     * `devices` ist die Liste der eigenen Geräte, `devicePairings` hält einen
+     * laufenden Kopplungsversuch samt Code und Ablauf. Beides ist additiv:
+     * eine bestehende Datenbank verliert nichts. */
+    this.version(2).stores({
+      devices: "&id, name, trustState, lastSeenAt, deletedAt",
+      devicePairings: "&id, code, status, createdAt, expiresAt",
     });
   }
 }
