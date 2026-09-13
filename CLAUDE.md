@@ -2,7 +2,7 @@
 
 ## BABAT RED 2031 (verbindlich)
 
-Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale Navigation (Desktop wie Mobile): Heute, Lernen, Wissen, Körper, Mehr — die RED Quiet Shell (`app/src/app/shell/quietAreas.ts`). Die elf Produkt-Apps und alle 263 Module bleiben über ihren Weg, über „Mehr“ (App-Bibliothek), über die Suche und über ihre alten Deep-Links erreichbar. Registry V3 definiert elf Produkt-Apps inklusive eigenständiger Tools-App. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt pro Datengruppe bis zum geprüften Cutover erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md`, `REGISTRY_V3.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.
+Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale Navigation (Desktop wie Mobile): Heute, Lernen, Wissen, Körper, Mehr — die RED Quiet Shell (`app/src/app/shell/quietAreas.ts`). Die elf Produkt-Apps und alle 263 Module bleiben über ihren Weg, über „Mehr“ (App-Bibliothek), über die Suche und über ihre alten Deep-Links erreichbar. Registry V3 definiert elf Produkt-Apps inklusive eigenständiger Tools-App. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt pro Datengruppe bis zum geprüften Cutover erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. **Die Gerätekontrolle wohnt in den Einstellungen, nicht in JARVIS** (Nutzer-Entscheidung 2026-09-13): Geräteliste, Kopplung, Widerruf UND Freigaben stehen zusammen unter `Einstellungen › Geräte` (`app/src/apps/settings/geraete/`). JARVIS verweist nur dorthin. Wer eine zweite Geräteoberfläche baut, baut eine zweite Tür — das ist der Fehler, den diese Regel verhindert. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md`, `REGISTRY_V3.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.
 
 > Claude Code liest diese Datei beim Start automatisch. Neu geschrieben am 2026-07-25
 > (Nutzer-Auftrag „alles Alte löschen, CLAUDE.md neu schreiben"). Die vollständige
@@ -33,7 +33,7 @@ selbst ab und löscht dessen Caches. **Deshalb muss er bleiben**, bis niemand
 mehr den alten Worker hat.
 
 **Ein Service-Worker:** Bei jeder Änderung an ausgelieferten Dateien
-`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v107**). Nach dem Deploy
+`app/public/sw.js` → `CACHE_VERSION` hochzählen (Stand: **v122**). Nach dem Deploy
 muss der Nutzer **hart neu laden**.
 
 ## 3. Deployment (Cloudflare Pages)
@@ -91,10 +91,14 @@ Cloudflare-Version im Browser geprüft.
 
 ```bash
 cd app          # IMMER aus app/ — sonst Phantom-Fehler (TS5083 / „no tests“)
-npx tsc -b && npx oxlint . && npm run test:unit && npm run build
+npx tsc -b && npx oxlint src && npm run test:unit && npm run build
 cd .. && npm run test:e2e && node tools/validators/check-structure.mjs
 ```
-Stand: vitest **2772/2772**, E2E-Smoke **142 Tabs**/0 Exceptions. Bei UI-Arbeit
+`oxlint src` (nicht `oxlint .`) ist das echte Gate — `package.json` sagt `"lint": "oxlint src"`.
+`oxlint .` liest zusätzlich `public/extern/*/vendor/three.module.js` und meldet dort
+5 Fremdcode-Fehler; das ist kein Repo-Schaden, sondern der falsche Pfad.
+Stand (gemessen 2026-09-13): vitest **3136/3136**, E2E-Smoke **145 Tabs**/0 Exceptions,
+Kontrast-Gate **522 Ansichten** ohne Befund. Bei UI-Arbeit
 zusätzlich Playwright-Klicktest (Chromium `/opt/pw-browsers/…/chrome`, `--no-sandbox`,
 Server `python3 -m http.server`, Boot: `/react/#/dashboard` + ~4 s warten) + Screenshot.
 

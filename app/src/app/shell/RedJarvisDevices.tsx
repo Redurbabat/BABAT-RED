@@ -37,7 +37,17 @@ function ScreenPreview({ stream }: { stream: MediaStream }) {
 }
 
 /** A local preparation surface, explicitly NOT a connected-device list. */
-export function RedJarvisDevices() {
+interface RedJarvisDevicesProps {
+  /**
+   * Eingebettet unter einer Seite, die bereits „Deine Geräte" als Titel trägt.
+   * Dann entfällt der eigene Seitenkopf — sonst stünde die Überschrift zweimal
+   * und die Gliederung liefe h1 → h2 → h2 statt h1 → h2 → h3.
+   * Standard `false`: alleinstehend bleibt die Fläche unverändert.
+   */
+  eingebettet?: boolean;
+}
+
+export function RedJarvisDevices({ eingebettet = false }: RedJarvisDevicesProps = {}) {
   const [access] = useState(() => new LocalDeviceAccess());
   const state = useSyncExternalStore(access.subscribe, access.getSnapshot);
   const filesRef = useRef<HTMLInputElement>(null);
@@ -89,10 +99,10 @@ export function RedJarvisDevices() {
   };
 
   return <section className="red-device" aria-label="Geräte und Freigaben">
-    <div className="red-device-intro">
+    {!eingebettet && <div className="red-device-intro">
       <Monitor size={24} aria-hidden="true" />
       <div><h2>Deine Geräte. Klar geordnet.</h2><p>Laptop, Tablet und Handy – jedes Gerät mit seinen eigenen freigegebenen Dateien.</p></div>
-    </div>
+    </div>}
     <p className="red-device-safety"><ShieldCheck size={17} aria-hidden="true" />
       Dateien bleiben lokal, bis du sie für ein verbundenes Gerät freigibst. Keine KI erhält Zugriff. Schliessen beendet alle Verbindungen.</p>
     <div className="red-device-bar">

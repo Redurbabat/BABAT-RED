@@ -62,6 +62,7 @@ const TABS = [
   "learning/challenges", "learning/lexisstats", "learning/lexisgraph", "learning/wordgalaxy", "learning/reader",
   "knowledge/wissen", "knowledge/wissensgraph", "knowledge/pflege", "knowledge/versionen", "council/prompts", "settings/module",
   "settings/fehlerlog", "settings/papierkorb", "settings/leistung", "settings/palette",
+  "settings/geraete",
   "atlas/reisen", "alltag/mealplan", "projects/contentplan", "finance/tradingjournal",
   "workshop/audionotiz", "health/gesundheit",
   "projects/kalender", "projects/kalenderheute", "projects/kalenderwoche", "projects/kalendermonat",

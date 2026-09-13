@@ -1,5 +1,41 @@
 # Dauerlauf — Stand
 
+## Arbeitsstand 2026-09-13 – Gerätekontrolle in den Einstellungen (Nutzer-Entscheidung)
+
+Branch `claude/babat-red-ux-redesign-iy1bs8`, Basis `origin/main` (`8f7b35e3`) |
+sw: `app/public/sw.js` **v122**
+
+Ansage des Nutzers: „Die Gerätekontrolle sollte nicht über JARVIS gehen, sondern es
+sollte in Einstellungen sein — lege das fest." Umgesetzt und **festgelegt**:
+
+- **Ein Ort für beide Hälften:** `app/src/apps/settings/geraete/RedGeraete.tsx` trägt
+  oben die Geräteliste mit Kopplung (6-stelliger Code, ausdrückliche Bestätigung mit
+  Name + Betriebssystem) und Widerruf, darunter unter „Freigaben" die Fläche der
+  Parallel-Session (`RedJarvisDevices`) **unverändert**. Erreichbar über
+  `Einstellungen › Geräte` und `#/geraete`.
+- **JARVIS verweist nur noch:** Die Bereichs-Umschaltung im Panel ist weg, der Fuss
+  trägt einen Verweis „Geräte und Freigaben stehen in den Einstellungen". Damit bleibt
+  JARVIS ein Layer mit Eingabe und Vorschlägen (Master-Auftrag §11) und wird nicht
+  zur Geräte-Verwaltung.
+- **Festgelegt heisst geprüft, nicht dokumentiert:** Die Regel steht in `CLAUDE.md`
+  *und* in `app/src/apps/settings/geraete/geraeteOrt.test.ts`. Der Test bricht, wenn
+  `RedJarvisPanel.tsx` je wieder `RedJarvisDevices`, `DeviceRegistry` oder
+  `DevicePairing` einbindet — die Begründung steht im Fehlertext. Gegenprobe gefahren:
+  Import testweise eingesetzt → Test rot, Import entfernt → Test grün.
+- Keine Funktion entfernt: Registry, Kopplung, Widerruf und Freigaben können
+  vollständig dasselbe wie vorher, nur an einer Stelle statt an zwei.
+- **Im Screenshot gefunden, nicht im Kopf:** Die Freigabe-Fläche brachte ihren eigenen
+  Seitenkopf „Deine Geräte. Klar geordnet.“ mit — unter einer Seite, die schon
+  „Deine Geräte“ heisst, stand die Überschrift zweimal und die Gliederung lief
+  h1 → h2 → h2 → h3. Gelöst **additiv**: `RedJarvisDevices` bekommt
+  `eingebettet?: boolean` (Standard `false`, alleinstehend also unverändert); die
+  Einstellungen-Seite setzt es. Jetzt h1 → h2 „Freigaben“ → h3.
+- `docs/architecture/JARVIS_GERAETEFREIGABE.md` trägt einen „Ortswechsel"-Vermerk;
+  `docs/architecture/APP_MAP.md` zählt settings jetzt mit 14 Modulen.
+
+**Offen für den Nutzer:** Darf JARVIS Geräte später *bedienen* (Master-Auftrag §37)
+oder nur die Liste lesen? Bis zur Ansage gilt die strengere Regel: nur lesen.
+
 ## Arbeitsstand 2026-09-13 – JARVIS-Gerätefreigabe
 
 Branch `codex/jarvis-geraetefreigabe`, Basis `8d2f49932` des neuesten UX-Branches.
@@ -598,3 +634,57 @@ jeden Auslöser gesperrt — auch für den Nutzer selbst.
 **Noch nicht gebaut und bewusst offen:** Stufe C (DeviceRegistry, Pairing,
 Presence, Device Center) und alles danach. Das Gerüst trägt die Gruppen
 `geraet`, `dateien` und `medien` bereits im Typ — implementiert ist keine.
+
+## Stufe C, erste Hälfte: die dauerhafte Geräteliste — 2026-09-13
+
+**Zuerst der Befund, der den Plan geändert hat.** Auf `main` liegt seit
+`5184a6c4` eine Gerätefreigabe aus einer parallelen Session
+(`codex/jarvis-geraetefreigabe`): WebRTC-Direktverbindung, Dateifreigabe mit
+Widerruf, Bildschirmfreigabe. Sie sagt über sich selbst
+
+> „A local preparation surface, explicitly NOT a connected-device list."
+
+und nennt als offene Grenze: „Keine automatische Geräteübersicht beim blossen
+Öffnen von RED."
+
+Das ist **keine Doppelung, sondern die andere Hälfte**. Jene Lösung ist die
+Verbindung und bewusst flüchtig (Sitzung endet nach 30 Minuten, ausdrücklich
+keine zweite Datenbank). Was fehlt, ist die dauerhafte Liste aus
+Master-Auftrag §17/§19/§24: welche Geräte es gibt, wann sie zuletzt gesehen
+wurden, was sie dürfen, wie man ihnen den Zugriff wieder nimmt.
+
+Diese Welle bringt genau diese Hälfte — **ohne** eine zweite Oberfläche:
+
+- `kernel/devices/DeviceRegistry.ts` — Geräteliste, Präsenz, Fähigkeiten,
+  Widerruf. Baut auf dem bestehenden `IdentityService` auf, ersetzt ihn nicht.
+- `kernel/devices/DevicePairing.ts` — sechsstelliger Code mit Ablauf, Meldung,
+  ausdrückliche Zustimmung. Vor der Zustimmung entsteht kein Gerät.
+- Datenbank 1 → 2: zwei neue Tabellen, keine Datenwanderung.
+- 12 Tests. Die beiden wichtigsten: ein Widerruf hält (ein Kontakt holt das
+  Gerät nicht zurück), und ein abgelaufener Code macht kein Gerät.
+
+**Bewusst NICHT gebaut:** ein eigenes Device Center unter System. Eine zweite
+Geräteseite neben der bestehenden wäre genau die sichtbare Doppelung, die der
+Auftrag ausschliesst. Die Liste hängt sich an die vorhandene JARVIS-Fläche.
+
+**Offene Frage an den Nutzer:** Jene Lösung hält fest, dass die Gerätefläche
+absichtlich KEIN vom KI-Gateway aufrufbares Werkzeug ist. Master-Auftrag §37
+will später genau das. Bis zur Entscheidung gilt die strengere Regel: JARVIS
+darf die Geräteliste lesen, nicht bedienen.
+
+### Und ein Fehler von mir
+
+Ich habe in dieser Welle achtmal „alle Gates grün" gemeldet und dabei nur die
+LOKALEN Gates gemeint. GitHub Actions habe ich nie angesehen. Nachgeholt:
+
+- CI ist rot — aber **seit vor dieser Welle** (Lauf 408 vom 10.09. auf genau
+  dem Stand, auf dem der Branch aufsetzte).
+- Beide Jobs brechen nach 2–3 Sekunden ab, auch der, der nur `sw.js` prüft.
+  Sie bekommen **nie einen Runner**, liefern keine Logs (HTTP 404) und keine
+  Check-Ausgabe.
+- Erste Vermutung (Dependabot hob die Actions auf nicht existierende
+  Versionen) **geprüft und widerlegt**: `checkout`, `setup-node` und
+  `upload-artifact` haben alle ein echtes `v7`-Tag.
+- Das Muster deutet auf ein Konto- oder Richtlinienproblem (Actions-Minuten,
+  Zahlung, Berechtigung). Von hier aus nicht verifizierbar — deshalb als
+  Vermutung markiert, nicht als Befund.

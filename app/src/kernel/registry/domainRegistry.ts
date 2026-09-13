@@ -259,6 +259,7 @@ export const domainRegistry: Record<DomainId, DomainDefinition> = {
       { id: "backup", label: "Backup", legacyTab: "schutz" },
       { id: "modules", label: "Module", legacyTab: "module" },
       { id: "performance", label: "Performance", legacyTab: "leistung" },
+      { id: "devices", label: "Geräte", legacyTab: "geraete" },
       { id: "diagnostics", label: "Diagnose", legacyTab: "diagnose" },
     ],
   },
