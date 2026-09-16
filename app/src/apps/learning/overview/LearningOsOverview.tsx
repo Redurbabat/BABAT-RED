@@ -6,6 +6,10 @@ import { LernHeatmap } from "../lernen/components/LernHeatmap";
 import { WowOverview } from "../../../components/wow/WowOverview";
 import { HelpTerm } from "../../../shared/ui";
 import { iso } from "../../../utils/date";
+import { useState } from "react";
+import { RedPage, RedPageGrid, RedPageMetric } from "../../../components/standard/RedPage";
+import { RedDisclosure } from "../../../components/standard/RedDisclosure";
+import "./LearningOsOverview.css";
 
 export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
   const [db] = useDB();
@@ -13,8 +17,44 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
   const today = iso(new Date());
   const dueCards = (db.flashcards || []).filter((card) => !card.fsrsFaellig || card.fsrsFaellig <= today).length;
   const learnedElectricalTopics = Object.keys(db.elektriker?.fortschritt ?? {}).length;
+  const [spatial, setSpatial] = useState(false);
+
+  if (!spatial) return <div className="red-learning-calm">
+    <RedPage variant="overview" title="Heute lernen" lead="Ein Schritt nach dem anderen.">
+      <section className="red-learning-next" aria-label="Nächste Lerneinheit">
+        <GraduationCap size={24} aria-hidden="true" />
+        <div><h2>{dueCards ? `${dueCards} Karten warten auf dich` : "Bereit für deine nächste Lerneinheit"}</h2>
+          <p>{dueCards ? "Starte mit den fälligen Wiederholungen." : "Wähle deine Karten oder vertiefe ein Thema."}</p></div>
+        <button type="button" className="red-learning-start" onClick={() => onNavigate("recall")}>Jetzt üben</button>
+      </section>
+      <nav className="red-learning-choices" aria-label="Lernbereiche">
+        <button type="button" onClick={() => onNavigate("schule")}><GraduationCap size={20} aria-hidden="true" /><span><strong>Schule</strong><small>Fächer, Noten und Prüfungen</small></span></button>
+        <button type="button" onClick={() => onNavigate("elektriker")}><Zap size={20} aria-hidden="true" /><span><strong>Elektrotechnik</strong><small>Formeln, Grundlagen und Simulation</small></span></button>
+      </nav>
+      <RedDisclosure title="Weitere Lernwege" hint="Tagesplan, Wiederholen, Lernpfad und Tutor">
+        <nav className="red-learning-choices" aria-label="Weitere Lernwege">
+          <button type="button" onClick={() => onNavigate("lernheute")}>Heute fällig</button>
+          <button type="button" onClick={() => onNavigate("recall")}>RED Recall</button>
+          <button type="button" onClick={() => onNavigate("path")}>Lernpfad</button>
+          <button type="button" onClick={() => onNavigate("tutor")}>KI-Tutor</button>
+          <button type="button" onClick={() => setSpatial(true)}>Raumansicht</button>
+        </nav>
+        <p>RED Recall nutzt <HelpTerm term="FSRS" explanation="Ein Lernalgorithmus, der Wiederholungen zum passenden Zeitpunkt plant." /> für Wiederholungen.</p>
+      </RedDisclosure>
+      <RedDisclosure title="Dein Lernfortschritt" hint="Noten, gelernte Themen und Aktivität">
+        <RedPageGrid min="180px">
+          <RedPageMetric label="Notenziel 6" value={averageGrade ? `${averageGrade.toFixed(2)} / 6` : "Noch keine Noten"} onClick={() => onNavigate("schule")} />
+          <RedPageMetric label="Elektrotechnik" value={String(learnedElectricalTopics)} hint="Themen gelernt" onClick={() => onNavigate("elektriker")} />
+          <RedPageMetric label="Lernserie" value={`${db.elektriker?.xp ?? 0} XP`} hint={`${db.elektriker?.streak ?? 0} Tage Streak`} onClick={() => onNavigate("lernen")} />
+        </RedPageGrid>
+        <LernHeatmap db={db} />
+      </RedDisclosure>
+    </RedPage>
+  </div>;
 
   return (
+    <div className="red-learning-spatial">
+    <button type="button" className="red-learning-back" onClick={() => setSpatial(false)}>Zur Lernübersicht</button>
     <WowOverview
       eyebrow="LERNBEREICH"
       title="Heute lernen"
@@ -44,5 +84,6 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
     >
       <LernHeatmap db={db} />
     </WowOverview>
+    </div>
   );
 }

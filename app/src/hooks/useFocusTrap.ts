@@ -16,8 +16,21 @@ export function useFocusTrap<T extends HTMLElement>(aktiv = true) {
 
     const fokussierbar = () =>
       Array.from(el.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )).filter((e) => e.offsetParent !== null || e === document.activeElement);
+        'a[href], summary, button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((e) => {
+        if (e.tabIndex < 0 || e.closest("[inert]")) return false;
+        // Closed <details> can still report an offsetParent for hidden children.
+        // Only their own summary belongs to the keyboard order.
+        for (let parent = e.parentElement; parent && parent !== el; parent = parent.parentElement) {
+          if (parent instanceof HTMLDetailsElement && !parent.open) {
+            const summary = Array.from(parent.children).find((child) => child.tagName === "SUMMARY");
+            if (!summary?.contains(e)) return false;
+          }
+        }
+        return typeof e.checkVisibility === "function"
+          ? e.checkVisibility({ checkVisibilityCSS: true })
+          : e.offsetParent !== null || e === document.activeElement;
+      });
 
     // Beim Öffnen den ersten sinnvollen Fokus setzen (neu #50 verwandt)
     const erste = fokussierbar();

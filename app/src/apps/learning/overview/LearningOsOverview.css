@@ -1,0 +1,22 @@
+.red-learning-calm { color: var(--red-text); }
+.red-learning-calm .red-page { gap: var(--red-space-4, 16px); }
+.red-learning-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 20px 0 28px; border-bottom: 1px solid var(--red-border); }
+.red-learning-next > svg { color: var(--red-brand-ink); }
+.red-learning-next h2 { margin: 0 0 6px; font-size: 20px; font-weight: 620; }
+.red-learning-next p { margin: 0; color: var(--red-text-secondary); font-size: 14px; line-height: 1.5; }
+.red-learning-calm .red-learning-start { background: var(--red-brand); color: white; border: 0; border-radius: var(--red-radius-control, 8px); padding: 10px 18px; min-height: 44px; font-weight: 600; }
+.red-learning-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; padding: 16px 0; }
+.red-learning-choices button { display: flex; align-items: center; gap: 12px; padding: 12px 8px; min-height: 44px; background: transparent; border: 0; color: var(--red-text); text-align: left; border-radius: var(--red-radius-control, 8px); }
+.red-learning-choices button > span { display: grid; gap: 4px; }
+.red-learning-choices strong { font-size: 15px; font-weight: 600; }
+.red-learning-choices small { color: var(--red-text-secondary); font-size: 13px; line-height: 1.5; }
+.red-learning-choices button:hover { background: var(--red-bg-hover); }
+.red-learning-calm button:focus-visible, .red-learning-back:focus-visible { outline: var(--red-focus-ring); outline-offset: 2px; }
+.red-learning-calm button { cursor: pointer; transition: background var(--red-dur-fast, 140ms) var(--red-ease); }
+.red-learning-back { margin: 16px; min-height: 44px; padding: 8px 14px; background: var(--red-bg-2); border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); color: var(--red-text); cursor: pointer; }
+@media (max-width: 640px) {
+  .red-learning-next { grid-template-columns: auto minmax(0, 1fr); }
+  .red-learning-next button { grid-column: 2; justify-self: start; }
+  .red-learning-choices { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .red-learning-calm button { transition: none; } }

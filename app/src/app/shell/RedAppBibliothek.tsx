@@ -9,7 +9,7 @@ import {
   Workflow,
   ChevronDown,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { TabId } from "../redOsSpaces";
 import type { DomainId } from "../../kernel/registry/domainRegistry";
 import { BottomSheet } from "../../shared/ui/BottomSheet";
@@ -69,6 +69,7 @@ function alleModule(): Eintrag[] {
 }
 
 export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedAppBibliothekProps) {
+  const categoryGroup = useId();
   const [suche, setSuche] = useState("");
   const [limit, setLimit] = useState(20);
   const module = useMemo(() => alleModule(), []);
@@ -143,7 +144,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
       ) : (
         <>
           {favoriten.length > 0 && (
-            <details className="red-bib-category">
+            <details className="red-bib-category" name={categoryGroup}>
               <summary><Star size={18} aria-hidden="true" /><span><strong>Favoriten</strong><small>{favoriten.length} gespeicherte Ziele</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
               <div className="red-bib-liste">
                 {favoriten.map((eintrag) => (
@@ -158,7 +159,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
           )}
 
           {QUIET_AREAS.map((weg) => (
-            <details className="red-bib-category" key={weg.id}>
+            <details className="red-bib-category" key={weg.id} name={categoryGroup}>
               <summary><RedDomainIcon domainId={weg.iconDomainId} size={20} /><span><strong>{weg.id === "mehr" ? "Weitere Apps" : weg.label}</strong><small>{weg.hinweis}</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
               <div className="red-launcher-grid">
                 {weg.legacyDomainIds.map((legacyId) => {
@@ -184,7 +185,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
             </details>
           ))}
 
-          <details className="red-bib-category">
+          <details className="red-bib-category" name={categoryGroup}>
             <summary><Settings size={20} aria-hidden="true" /><span><strong>System & Verwaltung</strong><small>Einstellungen, Datenschutz, Backup und Diagnose</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
             <div className="red-launcher-system-grid">
               {SYSTEM_AKTIONEN.map((item) => {

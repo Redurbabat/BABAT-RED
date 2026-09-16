@@ -1,0 +1,43 @@
+/* Quiet motion: opening reveals context, never delays access to controls.
+ * Deliberately scoped: the main dock keeps its own established choreography. */
+.red-disclosure[open] > .red-disclosure-content,
+.red-bib-category[open] > :not(summary),
+.red-mobile-domain-menu[open] > .red-mobile-domain-sections {
+  animation: red-context-arrive var(--red-dur-base, 200ms) var(--red-ease, ease) both;
+}
+
+:is(.red-disclosure, .red-bib-category, .red-mobile-domain-menu) > summary {
+  transition: background-color var(--red-dur-fast, 140ms) var(--red-ease, ease),
+    color var(--red-dur-fast, 140ms) var(--red-ease, ease),
+    transform var(--red-dur-instant, 80ms) var(--red-ease, ease);
+}
+:is(.red-disclosure, .red-bib-category, .red-mobile-domain-menu) > summary:active {
+  transform: scale(0.99);
+}
+
+@keyframes red-context-arrive {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(
+  .red-disclosure[open] > .red-disclosure-content, .red-bib-category[open] > :not(summary),
+  .red-mobile-domain-menu[open] > .red-mobile-domain-sections, .red-home-layout
+) { animation: none; }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(
+  .red-disclosure, .red-bib-category, .red-mobile-domain-menu
+) > summary { transition: none; transform: none; }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(
+  .red-disclosure, .red-bib-category, .red-mobile-domain-menu
+) > summary > svg { transition: none; }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-home-view-switch::before { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .red-disclosure[open] > .red-disclosure-content,
+  .red-bib-category[open] > :not(summary),
+  .red-mobile-domain-menu[open] > .red-mobile-domain-sections { animation: none; }
+  :is(.red-disclosure, .red-bib-category, .red-mobile-domain-menu) > summary {
+    transition: none;
+    transform: none;
+  }
+}

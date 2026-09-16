@@ -321,7 +321,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
         </button>
       </header>
 
-      <nav className="red-home-view-switch" aria-label="Startseitenansicht">
+      <nav className="red-home-view-switch" data-view={overview ? "overview" : "day"} aria-label="Startseitenansicht">
         <button type="button" aria-pressed={!overview} aria-controls="red-home-view" onClick={() => setOverview(false)}>Mein Tag</button>
         <button type="button" aria-pressed={overview} aria-controls="red-home-view" onClick={() => setOverview(true)}>Überblick</button>
       </nav>
