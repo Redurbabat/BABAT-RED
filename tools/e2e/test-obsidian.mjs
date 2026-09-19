@@ -78,6 +78,7 @@ async function main() {
   });
 
   // 1) Verbinden
+  await pg.locator(".red-disclosure > summary").filter({ hasText: "Tagesnotizen und Verwaltung" }).click();
   await pg.locator('[data-e2e="vault-verbinden"]').click();
   await pg.waitForTimeout(600);
   check(await pg.locator('[data-e2e="vault-verbunden"]').isVisible(), "Obsidian-Ordner verbunden (Status sichtbar)");

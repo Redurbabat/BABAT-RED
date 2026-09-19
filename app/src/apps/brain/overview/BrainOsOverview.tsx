@@ -6,6 +6,9 @@ import { baueUniversum } from "../wissensgraph/UniversumGraph";
 import { analyzeGraph } from "../wissensgraph/GraphInsights";
 import { BrainPulseMap } from "./BrainPulseMap";
 import { BrainVaultConnection } from "./BrainVaultConnection";
+import { RedPage, RedPageSection, RedPageGrid, RedPageMetric } from "../../../components/standard/RedPage";
+import { RedDisclosure } from "../../../components/standard/RedDisclosure";
+import "./BrainOsOverview.css";
 import {
   BookMarked,
   BookOpenText,
@@ -44,6 +47,7 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
   const [db, update] = useDB();
   const [capture, setCapture] = useState("");
   const [moduleQuery, setModuleQuery] = useState("");
+  const [mapOpen, setMapOpen] = useState(false);
   const redOs = leseRedOs(db);
   const notes = redOs.notizen.filter((note) => !note.vorlage);
   const graph = useMemo(() => baueUniversum(db), [db]);
@@ -65,80 +69,65 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
   };
 
   return (
-    <div className="brain-os-app">
-      <header className="brain-os-header">
-        <div className="brain-os-brand"><span>R</span><div><b>RED BRAIN</b><small>Dein Wissenssystem</small></div></div>
-        <nav aria-label="Brain Hauptnavigation">
-          <button className="active">Übersicht</button>
-          <button onClick={() => onNavigate("wissen")}>Notizen</button>
-          <button onClick={() => onNavigate("wissensgraph")}>Graph</button>
-          <button onClick={() => onNavigate("brainanalyse")}>Analyse</button>
+    <div className="red-brain-calm">
+      <RedPage variant="overview" title="Dein Wissen" lead="Gedanken festhalten. Notizen wiederfinden. In Ruhe weiterdenken.">
+      <form className="red-brain-capture" onSubmit={(event) => { event.preventDefault(); quickCapture(); }}>
+        <label htmlFor="red-brain-capture">Einen Gedanken festhalten</label>
+        <div><input id="red-brain-capture" value={capture} onChange={(event) => setCapture(event.target.value)} placeholder="Was möchtest du dir merken?" />
+        <button type="submit" disabled={!capture.trim()}>Notiz speichern</button></div>
+      </form>
+      <nav className="red-brain-entries" aria-label="Wissensbereiche">
+        <button type="button" onClick={() => onNavigate("wissen")}><BookOpenText size={22} aria-hidden="true" /><span><strong>Notizen öffnen</strong><small>{notes.length} Notizen · Schreiben und ordnen</small></span><ChevronRight size={16} aria-hidden="true" /></button>
+        <button type="button" onClick={() => onNavigate("documents")}><Library size={22} aria-hidden="true" /><span><strong>Dokumente</strong><small>Unterlagen und Dateien</small></span><ChevronRight size={16} aria-hidden="true" /></button>
+      </nav>
+      <RedPageSection title="Zuletzt bearbeitet" action={<button type="button" onClick={() => onNavigate("wissen")}>Alle Notizen</button>}>
+        <div className="red-brain-recent">
+          {recent.length ? recent.map((note) => <button type="button" key={note.id} onClick={() => onNavigate("wissen")} aria-label={`Notizliste öffnen – zuletzt bearbeitet: ${note.titel}`}><BookOpenText size={16} aria-hidden="true" /><span><strong>{note.titel}</strong><small>{note.ordner} · {new Date(note.geaendert).toLocaleDateString("de-CH")}</small></span><small>{parseWikilinks(note.inhalt).length} Links</small></button>) : <p>Deine zuletzt bearbeiteten Notizen erscheinen hier. Halte oben deinen ersten Gedanken fest.</p>}
+        </div>
+      </RedPageSection>
+      <RedDisclosure title="Werkzeuge zum Weiterdenken" hint="Graph, Wiki, Wissenspflege und weitere Ansichten">
+        <label className="red-brain-filter">Werkzeuge filtern<input value={moduleQuery} onChange={(event) => setModuleQuery(event.target.value)} type="search" placeholder="Zum Beispiel Wiki" /></label>
+        <nav className="red-brain-tools" aria-label="Wissenswerkzeuge">
+          {filteredModules.map((module) => {
+            const ModuleIcon = module.icon;
+            return <button type="button" key={module.tab} onClick={() => onNavigate(module.tab)}><ModuleIcon size={18} aria-hidden="true" /><span><strong>{module.label}</strong><small>{module.description}</small></span></button>;
+          })}
+          {!filteredModules.length && <p>Kein Werkzeug gefunden. Versuche einen anderen Suchbegriff.</p>}
         </nav>
-        <div className="brain-os-status"><i /> Local-first</div>
-      </header>
-
-      <section className="brain-os-command">
-        <div>
-          <span className="brain-kicker">Brain · Kommandobrücke</span>
-          <h1>Was möchtest du heute verstehen?</h1>
-          <p>Erfassen, verbinden, verdichten und wiederfinden. Dein Wissen bleibt lokal und wächst als System.</p>
-        </div>
-        <div className="brain-capture">
-          <input value={capture} onChange={(event) => setCapture(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") quickCapture(); }} placeholder="Gedanke, Idee oder Notiz erfassen …" aria-label="Schnelle Notiz erfassen" />
-          <button onClick={quickCapture} disabled={!capture.trim()} aria-label="Notiz in Inbox speichern" title="Notiz in Inbox speichern">+</button>
-        </div>
+      </RedDisclosure>
+      <RedDisclosure title="Wissensnetz und Themen" hint="Kennzahlen, Verbindungen und Themenradar" onOpenChange={setMapOpen}>
+      <section className="red-brain-metrics" aria-label="Brain Status">
+        <RedPageGrid min="150px">
+        <RedPageMetric value={String(notes.length)} label="Notizen" hint={`${redOs.notizen.filter((note) => note.ordner === "inbox").length} in Inbox`} />
+        <RedPageMetric value={String(links)} label="Wikilinks" hint={`${tags.length} aktive Tags`} />
+        <RedPageMetric value={`${insights.score}%`} label="Netz-Zustand" hint={`${insights.components} Wissensinseln`} />
+        <RedPageMetric value={String(tasks.length)} label="Offene Fäden" hint={`${streak} Tage in Folge`} />
+        </RedPageGrid>
       </section>
-
-      <section className="brain-os-metrics" aria-label="Brain Status">
-        <Metric value={notes.length} label="Notizen" detail={`${redOs.notizen.filter((note) => note.ordner === "inbox").length} in Inbox`} />
-        <Metric value={links} label="Wikilinks" detail={`${tags.length} aktive Tags`} />
-        <Metric value={insights.score} suffix="%" label="Netz-Zustand" detail={`${insights.components} Wissensinseln`} accent />
-        <Metric value={tasks.length} label="Offene Fäden" detail={`${streak} Tage in Folge`} warning={tasks.length > 0} />
-      </section>
-
-      <BrainVaultConnection notes={redOs.notizen} showToast={showToast} />
 
       <section className="brain-os-main-grid">
-        <BrainPulseMap nodes={graph.knoten} edges={graph.kanten} onOpen={() => onNavigate("wissensgraph")} />
-        <article className="brain-os-briefing">
-          <header><span className="brain-kicker">Dein Wissen heute</span><b>{insights.score >= 70 ? "Stabiles Wissensnetz" : "Brain wächst"}</b></header>
-          <div className="brain-briefing-score"><strong>{insights.score}</strong><span><b>Netz-Zustand</b><small>{insights.crossSpace} Brücken zwischen Bereichen</small></span></div>
-          <div className="brain-briefing-signals">
+        {mapOpen && <BrainPulseMap nodes={graph.knoten} edges={graph.kanten} onOpen={() => onNavigate("wissensgraph")} />}
+        <article className="red-brain-briefing">
+          <header><span>Dein Wissen heute</span><h2>{insights.score >= 70 ? "Stabiles Wissensnetz" : "Brain wächst"}</h2></header>
+          <div className="red-brain-score"><strong>{insights.score}</strong><span><b>Netz-Zustand</b><small>{insights.crossSpace} Brücken zwischen Bereichen</small></span></div>
+          <div className="red-brain-signals">
             {insights.opportunities.map((item, index) => <p key={item}><span>0{index + 1}</span>{item}</p>)}
           </div>
           <button onClick={() => onNavigate("pflege")}>Brain optimieren →</button>
+          <button onClick={() => onNavigate("brainanalyse")}>Analyse öffnen</button>
         </article>
       </section>
 
-      <section className="brain-os-workspace">
-        <div className="brain-os-section-head"><div><span className="brain-kicker">WORKSPACES</span><h2>Brain Modules</h2></div><input value={moduleQuery} onChange={(event) => setModuleQuery(event.target.value)} placeholder="Module filtern" aria-label="Brain Module filtern" /></div>
-        <div className="brain-module-grid">
-          {filteredModules.map((module) => {
-            const ModuleIcon = module.icon;
-            return (
-              <button key={module.tab} onClick={() => onNavigate(module.tab)}>
-                <span><ModuleIcon size={14} /></span><small>{module.tone}</small><b>{module.label}</b><p>{module.description}</p><em><ChevronRight size={13} /></em>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="brain-os-lower-grid">
-        <article className="brain-recent">
-          <header><div><span className="brain-kicker">RECENT MEMORY</span><h2>Zuletzt bearbeitet</h2></div><button onClick={() => onNavigate("wissen")}>Alle Notizen</button></header>
-          {recent.length ? recent.map((note) => <button key={note.id} onClick={() => onNavigate("wissen")}><i /><span><b>{note.titel}</b><small>{note.ordner} · {new Date(note.geaendert).toLocaleDateString("de-CH")}</small></span><em>{parseWikilinks(note.inhalt).length} Links</em></button>) : <p>Noch keine Notizen vorhanden.</p>}
-        </article>
-        <article className="brain-topics">
-          <header><span className="brain-kicker">Aktive Themen</span><h2>Themenradar</h2></header>
+        <article className="red-brain-topics">
+          <header><h2>Themenradar</h2></header>
           <div>{tags.slice(0, 12).map((tag) => <button key={tag.tag} onClick={() => onNavigate("wissen")}><span>#{tag.tag}</span><b>{tag.anzahl}</b></button>)}</div>
           {!tags.length && <p>Tags erscheinen automatisch aus deinen Notizen.</p>}
         </article>
-      </section>
+      </RedDisclosure>
+      <RedDisclosure title="Speicher und Obsidian" hint="Verbindung und Synchronisierung verwalten">
+        <BrainVaultConnection notes={redOs.notizen} showToast={showToast} />
+      </RedDisclosure>
+      </RedPage>
     </div>
   );
-}
-
-function Metric({ value, suffix = "", label, detail, accent = false, warning = false }: { value: number; suffix?: string; label: string; detail: string; accent?: boolean; warning?: boolean }) {
-  return <div className={`${accent ? "accent" : ""}${warning ? " warning" : ""}`}><strong>{value}{suffix}</strong><span>{label}</span><small>{detail}</small></div>;
 }

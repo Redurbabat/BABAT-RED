@@ -22,7 +22,8 @@ describe("RechnerService", () => {
   it("Zins einfach + Zinseszins", () => {
     const r = zins(1000, 5, 2);
     expect(r).toMatch(/Einfacher Zins: 100/);      // 1000*0.05*2
-    expect(r).toMatch(/Zinseszins: Endkapital 1'?102.5/); // 1000*1.05^2
+    // ICU versions use either a straight or typographic Swiss grouping mark.
+    expect(r).toMatch(/Zinseszins: Endkapital 1['’]?102\.5/); // 1000*1.05^2
   });
   it("Temperatur 100 °C", () => { expect(temperatur(100, "c")).toMatch(/212 °F = 373.15 K/); });
   it("Geschwindigkeit 36 km/h = 10 m/s", () => { expect(geschwindigkeit(36, "kmh")).toMatch(/10 m\/s/); });

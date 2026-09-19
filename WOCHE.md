@@ -804,3 +804,38 @@ Textüberlappung, Eingabe, Tab/Shift-Tab, Escape, Lern-Disclosure, Reduced Motio
 Minimal und simuliertes Save-Data-Signal. Screenshots `artifacts/quiet-motion/`.
 Diese Welle ist keine Vollabnahme sämtlicher Module; GitHub-CI und physische
 Geräteabnahme bleiben gesondert offen.
+
+## Wissensbereich und Notizen aufgeräumt — 2026-09-19
+
+PR #529 hat die zuvor gesicherte UI-/Animationswelle nach main übernommen.
+Geprüfte Basis `b2272ce51`; gegenüber `b626a7db9` war der Dateibaum identisch.
+Deshalb sicherer Fast-forward mit erhaltenen lokalen Änderungen, danach neuer
+Branch `codex/babat-red-wissen-ruhe`. Kein direkter main-Push und kein Deployment.
+
+Wissen: ruhiger Einstieg mit Erfassen, Notizen/Dokumenten und letzter Aktivität.
+Zwölf Werkzeuge, Kennzahlen/Themen und Obsidian-Verwaltung sind aufklappbar.
+Die Karte startet erst beim Öffnen und stoppt beim Schliessen. Filter bleiben
+erhalten. Kennzahlen und Analyse auf lesbare gemeinsame Hell-/Dunkel-Tokens umgestellt.
+
+Notizen: fünf Ansichten über einen benannten Wechsler; Ordner/Tags und Kalender
+aufklappbar. Liste und Editor erhalten mehr Platz. Verwaltung folgt unterhalb.
+„＋ Notiz“ schaltet auch aus dem Graph direkt in den Editor; mobile Auswahl
+bringt den Editor in Sicht. Keine Funktionen oder Nutzerdaten entfernt.
+SW-Version 128. Gemeinsame Disclosure-Bewegung wird weiterverwendet.
+
+Verifiziert: TypeScript/Produktionsbuild, 3137 Unit-Tests in 326 Dateien,
+Struktur, UX-Gate, Mobile-2031, fünf Motion-Profile, sechs Knowledge-Profile
+(1440 Hell/Dunkel, 1366 Laptop, 820 Tablet, 390 Hell/Dunkel). Echte lokale
+Erfassung, Titelbearbeitung, Tagesnotiz, zwölf Werkzeuge, alle fünf Ansichten,
+Filterzustand und Canvas-Abbau geprüft. Obsidian-E2E mit isoliertem Fake-Vault:
+Verbindung, Import, Duplikatschutz und Graph erfolgreich. Kein Nutzer-Vault gelesen.
+Screenshots: `artifacts/quiet-knowledge/`; Motion-Snapshots beim erneuten Lauf aktualisiert.
+Lint erfolgreich mit Warnungen. Vollständiger Smoke-Lauf nicht erneut ausgeführt;
+sein Capture-Selektor wurde an die sichtbare neue Beschriftung angepasst.
+
+Der erste Unit-Lauf unter der aktuellen Node-/ICU-Umgebung hatte einen
+Formatfehler im unveränderten Rechner-Test: Schweizer Tausendertrennung `’`
+statt `'`. Quelldatei und Test waren vor der Korrektur identisch mit main.
+Nur die Test-Erwartung akzeptiert jetzt beide Varianten und verlangt einen
+echten Dezimalpunkt; Rechenlogik unverändert. Danach alle 3137 Tests grün.
+GitHub-CI, physische Geräte und sämtliche übrigen Module sind nicht voll abgenommen.

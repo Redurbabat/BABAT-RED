@@ -1,0 +1,21 @@
+.red-notes-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.red-notes-header h1 { margin: 0; }
+.red-notes-header p { margin: 6px 0 0; color: var(--red-text-secondary); font-size: 14px; }
+.red-notes-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.red-notes-controls label { display: grid; gap: 4px; color: var(--red-text-secondary); font-size: 12px; }
+.red-notes-controls select { min-height: 44px; min-width: 160px; color: var(--red-text); background: var(--red-bg-2); border: 1px solid var(--red-border); border-radius: var(--red-radius-control); padding: 8px 12px; font-size: 14px; }
+.red-notes-controls .red-notes-create { min-height: 44px; border: 0; border-radius: var(--red-radius-control); background: var(--red-brand); color: white; padding: 8px 16px; }
+.red-notes-management { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.red-notes-management-tools { display: grid; gap: 12px; }
+.red-notes-calm > .red-disclosure { margin-bottom: 16px; }
+.red-notes-workspace { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.red-notes-workspace > .panel { min-width: 0; }
+.red-notes-folders .red-disclosure-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.red-notes-folders [data-e2e="tag-wolke"] { grid-column: 1 / -1; }
+.red-notes-workspace > .panel > .red-disclosure { margin-bottom: 12px; }
+.red-notes-administration { margin-top: 20px; }
+@media (max-width: 760px) {
+  .red-notes-controls { width: 100%; }
+  .red-notes-controls label { flex: 1; min-width: 0; }
+  .red-notes-controls select { width: 100%; min-width: 0; }
+}

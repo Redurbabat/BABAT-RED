@@ -642,3 +642,28 @@ Details. Escape gibt den Fokus zurück; Sucheingabe behält ihn bei Render-Updat
 Nachweis: `tools/e2e/quiet-motion.mjs`, fünf isolierte Browserprofile mit
 Desktop/Mobile, Hell/Dunkel und den drei Bewegungspräferenzen; Screenshots
 unter `artifacts/quiet-motion/`. Keine Behauptung einer physischen Geräteabnahme.
+
+## 29. Wissen beginnt bei der Notiz (2026-09-19)
+
+Der Wissenseinstieg verwendet RedPage, RedPageSection und RedPageMetric:
+Erfassen, Notizen/Dokumente und die letzten Einträge stehen zuerst. Die zwölf
+Wissenswerkzeuge, Kennzahlen/Themen und Obsidian-Verwaltung liegen in benannten
+RedDisclosure-Gruppen. Alle bisherigen Ziele bleiben erreichbar; „Zuletzt“
+öffnet weiterhin die Notizliste und nennt dies im zugänglichen Button-Namen.
+
+RedDisclosure meldet optional seinen nativen Öffnungszustand. Die BrainPulseMap
+wird nur bei geöffneter Netz-Ansicht montiert und beim Schliessen abgebaut;
+ihr bestehendes Cleanup stoppt damit die Animationsschleife. Andere Inhalte
+bleiben montiert: Filtereingaben und vorhandene Sync-Funktionalität bleiben erhalten.
+
+Die Notizoberfläche bietet eine beschriftete Auswahl für alle fünf Ansichten.
+Ordner/Tags und Schreibkalender sind aufklappbar; die Notizliste und der Editor
+erhalten den Platz der früheren permanenten dritten Spalte. Verwaltung und
+Hinweise auf unverknüpfte Notizen folgen unter der Arbeitsfläche. Neue Notizen
+öffnen aus jeder Ansicht den Editor; mobile Auswahl scrollt ihn ohne Animation
+in Sicht. Keine Änderung am Notiz-Datenmodell oder an Import-/Exportdiensten.
+
+Hell-/Dunkel-Farben der Kennzahlen und Analyse verwenden dieselben Tokens wie
+die übrige Oberfläche. Nachweis: `quiet-knowledge.mjs` mit sechs Bildschirm-
+Profilen, synthetischen gespeicherten Notizen, zwölf Werkzeugen, fünf Ansichten,
+Editorwechsel, aufklappbaren Filtern und Graph-Lebenszyklus.
