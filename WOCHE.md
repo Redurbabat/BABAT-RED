@@ -870,3 +870,32 @@ abgebrochene Löschung, Metadatenanzeige und Rückweg aus der Raumansicht erfolg
 Keine vollständige Abnahme aller Module, kein neuer vollständiger Smoke-Lauf,
 keine physische Geräteprüfung und keine bestätigte grüne GitHub-CI. Die native
 PDF-Viewer-Bedienung innerhalb des Browserframes bleibt separat zu prüfen.
+
+## Systemartige Suche und ruhigere Schnellerfassung — 2026-09-20
+
+Basis main b2272ce51 erneut abgeglichen; Fortsetzung auf dem vorhandenen Branch
+codex/babat-red-wissen-ruhe nach ba48843c2. Kein Merge, Deployment oder Remote-Control-Umbau.
+
+- Suche: gemeinsame Hell-/Dunkel-Flächen, kein grossflächiger Blur, präziser
+  Eintritt und Auswahlpfeil. Titel und Beschreibung als zweizeilige Treffer.
+- Enter auf dem Schliessen-Button führte zuvor den aktiven Suchtreffer aus;
+  behoben. Pfeiltasten scrollen die Auswahl in Sicht, gemeinsame Fokusführung,
+  IME-Schutz und Body-Scroll-Sperre ergänzt. Suchanbieter/Befehle bleiben bestehen.
+- Schnellerfassung: vier direkte Einstiege, sechs weitere aufklappbar. Kurzer
+  Auswahl-/Formularübergang. Rückwechsel bewahrt Entwurf und offene Kategorie,
+  gibt den Fokus zur gewählten Aktion zurück. Lokale Erfassungsdienste unverändert.
+- Mobil erkannte CSS-Kollisionen behoben: zweizeilige Treffer brauchen mehr Höhe
+  als die allgemeine Touch-Mindesthöhe; schwebender Plus-Knopf behält beim Hover
+  und Drücken seine horizontale Zentrierung. Dock unverändert. SW-Version 130.
+
+Verifiziert: TypeScript/Produktionsbuild, 3137 Unit-Tests in 326 Dateien, UX-Gate,
+Mobile-2031 einschliesslich echter synthetischer Mahlzeit-Erfassung, fünf bestehende
+Motion-Profile, Struktur und diff-check. Lint ohne Fehler, weiterhin Warnungen.
+Sieben neue Browserprofile prüfen Tastatur, sichtbare Auswahl, überlappungsfreie
+Zeilen, Hell/Dunkel, Reduced Motion/Minimal/Save-Data, vier/zehn Erfassungsaktionen,
+Entwurf und Fokus. Mobile-Prüfung an das bewusste Aufklappen angepasst, nicht an
+einen Funktionsverlust. Screenshots: artifacts/quiet-command-capture/ (14 Bilder);
+quiet-motion-Screenshots beim erneuten Prüflauf aktualisiert.
+
+Keine Vollabnahme aller Module oder physischen Geräte; GitHub-CI nicht als grün
+bestätigt. Die gesamte App ist damit noch nicht fertig überarbeitet.

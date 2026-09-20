@@ -700,3 +700,34 @@ Nachweis: tools/e2e/quiet-documents.mjs, sechs isolierte Bildschirmprofile mit
 synthetischem Text, PNG und PDF. Import, Filter, Sortierung, Portal-Thema,
 Vollbildgrenzen, Fokus, bytegleicher PDF-Download, abgebrochene Löschung und
 gemeinsame Metadaten geprüft. Screenshots unter artifacts/quiet-documents/.
+
+## 31. Suche und Erfassung als Systemoberflächen (2026-09-20)
+
+Die zentrale Suche verwendet die vorhandenen neutralen Hell-/Dunkel-Flächen
+statt einer fest dunklen Fläche mit Vollbild-Blur. Zweizeilige Treffer haben
+mindestens 64 px Höhe, getrennte Titel-/Detailzeilen und eine aktive Fläche
+plus Öffnen-Pfeil. Bereichskennzeichnung, Suchverlauf, lokale Suche, globale
+Inhaltssuche und alle bestehenden Befehle bleiben erhalten.
+
+Eintritt: 200 ms Fade mit 8 px Versatz und Scale .985; Auswahlpfeil: 140 ms;
+Druckpunkt: 80 ms. Bestehende Red-Kurve, kein Bounce und keine Endlosschleife.
+Mobil bleibt die Suche bildschirmfüllend. Pfeiltasten halten den ausgewählten
+Treffer im sichtbaren Ausschnitt. Enter gehört nur im Eingabefeld zur Suche;
+andere Controls behalten ihre eigene Tastaturaktion. Gemeinsamer Fokus-Loop,
+Fokus-Rückgabe, Scroll-Sperre und IME-Kompositionsschutz sind angebunden.
+
+Die Schnellerfassung zeigt Aufgabe, Notiz, Termin und Foto/Dokument zuerst.
+Sechs weitere Erfassungsarten stehen unter „Weitere Einträge“. Die Auswahl
+bleibt während der Formulare montiert: der aufgeklappte Bereich und die
+Eingaben bleiben beim Wechsel zurück erhalten; der Fokus kehrt zur gewählten
+Aktion zurück. Das bisherige Verhalten beim vollständigen Schliessen bleibt.
+Auswahl/Formular erscheinen mit 6 px Fade-Übergang. Der mobile Plus-Knopf
+verwendet die Akzentfläche und bleibt auch bei Hover/Druck horizontal zentriert.
+Dock und Bottom-Navigation behalten ihre eigene bestehende Choreografie.
+
+Reduced Motion, Minimal und Energiesparen unterdrücken die neuen Bewegungen.
+Keine Änderungen an Erfassungsdiensten, gespeicherten Inhalten oder Berechtigungen.
+Der Redesign-Leitfaden beeinflusst die Gruppierung und ruhigeren Flächen, nicht
+die verbindliche Schrift-/Farbwahl. Nachweis: quiet-command-capture.mjs mit sieben
+Desktop/Tablet/Mobile- und Bewegungskonfigurationen; 14 synthetische Screenshots
+unter artifacts/quiet-command-capture/.

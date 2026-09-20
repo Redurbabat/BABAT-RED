@@ -9,7 +9,7 @@ import {
   ReceiptText,
   Scale,
   Soup,
-  X,
+  ArrowLeft,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -20,6 +20,7 @@ import { useKernelStartup } from "../../kernel/startup/useKernelStartup";
 import { localDate, todayLocalDate } from "../../shared/platform/dates";
 import { lightHaptic } from "../../shared/platform/haptics";
 import { BottomSheet } from "../../shared/ui/BottomSheet";
+import { RedDisclosure } from "../../components/standard/RedDisclosure";
 import { QUICK_CAPTURE_EVENT, TOPBAR_SLOT_CAPTURE, useTopbarSlot } from "./shellSlots";
 import "./red-quick-capture.css";
 
@@ -41,6 +42,7 @@ const actions = [
 ] as const;
 
 const labels: Record<QuickCaptureActionId, string> = Object.fromEntries(actions.map((action) => [action.id, action.label])) as Record<QuickCaptureActionId, string>;
+const primaryActions = new Set<QuickCaptureActionId>(["task", "note", "event", "file"]);
 
 export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const kernel = useKernelStartup();
@@ -58,6 +60,9 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const longPressTimer = useRef<number | undefined>(undefined);
+  const choicesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => () => { window.clearTimeout(longPressTimer.current); }, []);
 
   const reset = () => {
     setSelected(undefined);
@@ -151,6 +156,12 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
   const titleAction = selected === "task" || selected === "note" || selected === "event" || selected === "meal" || selected === "workout";
   const numericAction = selected === "expense" || selected === "weight" || selected === "water";
   const datedAction = titleAction || numericAction;
+  const renderAction = (action: typeof actions[number]) => {
+    const Icon = action.icon;
+    return <button type="button" key={action.id} data-capture-action={action.id} onClick={() => choose(action.id)}>
+      <Icon size={22} aria-hidden="true" /><span>{action.label}</span>
+    </button>;
+  };
 
   /* Ein Auslöser je Umgebung: in der Topbar (Desktop) oder schwebend (Mobile).
    * Immer nur einer davon ist sichtbar — die Topbar ist unter 841px ausgeblendet. */
@@ -183,20 +194,16 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
         onClose={close}
         className="red-capture-sheet"
       >
-        {!selected ? (
+        <div ref={choicesRef} hidden={!!selected} className="red-capture-choices">
           <div className="red-capture-grid">
-            {actions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <button type="button" key={action.id} onClick={() => choose(action.id)}>
-                  <Icon size={22} />
-                  <span>{action.label}</span>
-                </button>
-              );
-            })}
+            {actions.filter((action) => primaryActions.has(action.id)).map(renderAction)}
           </div>
-        ) : (
-          <form className="red-capture-form" onSubmit={submit}>
+          <RedDisclosure title="Weitere Einträge" hint="Ausgabe, Körper und Sprachmemo">
+            <div className="red-capture-grid">{actions.filter((action) => !primaryActions.has(action.id)).map(renderAction)}</div>
+          </RedDisclosure>
+        </div>
+        {selected && (
+          <form key={selected} className="red-capture-form" onSubmit={submit}>
             {kernel.status !== "ready" && (
               <p className="red-capture-status" role="status">Die lokale Datenplattform wird vorbereitet. Deine alten Daten bleiben sicher.</p>
             )}
@@ -259,7 +266,10 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
             {error && <p className="red-capture-error" role="alert">{error}</p>}
             {status && <p className="red-capture-success" role="status">{status}</p>}
             <div className="red-capture-actions">
-              <button type="button" onClick={() => { setSelected(undefined); setError(""); }}><X size={18} /> Auswahl ändern</button>
+              <button type="button" onClick={() => {
+                setSelected(undefined); setError("");
+                window.requestAnimationFrame(() => choicesRef.current?.querySelector<HTMLButtonElement>(`[data-capture-action="${selected}"]`)?.focus());
+              }}><ArrowLeft size={18} aria-hidden="true" /> Auswahl ändern</button>
               <button type="submit" className="primary" disabled={saving || kernel.status !== "ready"}>{saving ? "Speichert…" : "Lokal speichern"}</button>
             </div>
           </form>
