@@ -44,6 +44,8 @@ import { VaultOrdnerSync } from "./VaultOrdnerSync";
 import { WissenWerkzeuge } from "./WissenWerkzeuge";
 import { WissenTabelle, WissenKanban } from "./WissenAnsichten";
 import { MicButton } from "../../../ai/voice/MicButton";
+import { RedDisclosure } from "../../../../components/standard/RedDisclosure";
+import "./WissenView.css";
 
 type Ansicht = "liste" | "graph" | "denken" | "tabelle" | "kanban";
 
@@ -59,6 +61,13 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [aktivId, setAktivId] = useState<string | null>(null);
   const [bearbeiten, setBearbeiten] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (aktivId && ansicht === "liste" && window.matchMedia("(max-width: 900px)").matches) {
+      editorRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }, [aktivId, ansicht]);
 
   // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
   useEffect(() => { if (aktivId) merkeBesuch(aktivId); }, [aktivId]);
@@ -110,6 +119,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     update(mutator);
     setAktivId(notiz.id);
     setBearbeiten(true);
+    setAnsicht("liste");
   };
 
   const oeffneDaily = () => {
@@ -150,64 +160,18 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const railBtn: React.CSSProperties = { display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "5px 8px", borderRadius: 7, fontSize: 13 };
 
   return (
-    <div className="wow-view">
+    <div className="wow-view red-notes-calm">
       <AuroraBackground accent="#e0404d" />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        <h1 style={{ margin: 0 }}>🧠 Wissen</h1>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={oeffneDaily}>📅 Heute</button>
-          <button onClick={oeffneWeekly}>🗓️ Woche</button>
-          <button onClick={() => setReviewOffen(true)} title="Wochen-Review: 5 Fragen → Weekly-Note">🔄 Review</button>
-          <button
-            onClick={() => setAnsicht(ansicht === "denken" ? "liste" : "denken")}
-            style={ansicht === "denken" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
-          >
-            🧠 Denken
-          </button>
-          <button onClick={() => setAnsicht(ansicht === "graph" ? "liste" : "graph")}>
-            {ansicht === "graph" ? "📄 Liste" : "🕸️ Graph"}
-          </button>
-          <button onClick={() => setAnsicht(ansicht === "tabelle" ? "liste" : "tabelle")}>
-            {ansicht === "tabelle" ? "📄 Liste" : "📋 Tabelle"}
-          </button>
-          <button onClick={() => setAnsicht(ansicht === "kanban" ? "liste" : "kanban")}>
-            {ansicht === "kanban" ? "📄 Liste" : "🧮 Kanban"}
-          </button>
-          <button
-            onClick={() => {
-              const echte = alle.filter((n) => !n.vorlage).length;
-              if (!echte) { showToast("Noch keine Notizen zum Exportieren."); return; }
-              const { blob, anzahl } = exportiereVault(alle);
-              ladeBlobHerunter("RED-OS-Vault.zip", blob);
-              showToast(`⬇️ Obsidian-Vault exportiert (${anzahl} Dateien).`);
-            }}
-            title="Alle Notizen als Obsidian-kompatiblen .md-Vault (.zip) herunterladen"
-          >
-            ⬇️ Obsidian
-          </button>
-          <button onClick={neu} style={{ background: "#8f2d38", color: "#fff" }}>＋ Notiz</button>
+      <header className="red-notes-header">
+        <div><h1>Notizen</h1><p>Schreiben, ordnen und verbinden.</p></div>
+        <div className="red-notes-controls">
+          <label>Ansicht<select value={ansicht} onChange={(event) => setAnsicht(event.target.value as Ansicht)}>
+            <option value="liste">Notizliste</option><option value="graph">Graph</option>
+            <option value="denken">Denken</option><option value="tabelle">Tabelle</option><option value="kanban">Kanban</option>
+          </select></label>
+          <button type="button" className="red-notes-create" onClick={neu}>＋ Notiz</button>
         </div>
-      </div>
-
-      <div style={{ marginBottom: 12 }}>
-        <VaultOrdnerSync notizen={alle} showToast={showToast} />
-        <WissenWerkzeuge notizen={alle} update={update} showToast={showToast} />
-      </div>
-
-      {isoliert.length > 0 && ansicht === "liste" && (
-        <div className="panel" style={{ marginBottom: 12, borderColor: "rgba(251,191,36,.4)" }}>
-          <strong>🏝️ {isoliert.length} isolierte Notiz{isoliert.length === 1 ? "" : "en"}</strong>
-          <span className="red-muted" style={{ marginLeft: 6, fontSize: 12 }}>(keine Verbindung — im Second Brain verlinken)</span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-            {isoliert.slice(0, 12).map((n) => (
-              <button key={n.id} onClick={() => { setAktivId(n.id); setBearbeiten(false); }} style={{ fontSize: 12 }}>
-                {n.titel}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
+      </header>
       {ansicht === "denken" ? (
         <Denkpartner showToast={showToast} />
       ) : ansicht === "tabelle" ? (
@@ -227,9 +191,9 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           />
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "170px 250px 1fr", gap: 12, alignItems: "start" }} className="wissen-grid">
+        <>
           {/* Seitenleiste: PARA + Tags */}
-          <div className="panel" style={{ padding: 10 }}>
+          <RedDisclosure title="Ordner und Tags" className="red-notes-folders" hint={`${ordnerFilter === "alle" ? "Alle Notizen" : ordnerFilter === "favoriten" ? "Favoriten" : ordnerFilter === "vorlagen" ? "Vorlagen" : ORDNER.find((item) => item.id === ordnerFilter)?.name}${tagFilter ? ` · #${tagFilter}` : ""}`}>
             <button style={{ ...railBtn, fontWeight: ordnerFilter === "alle" ? 650 : 400 }} onClick={() => { setOrdnerFilter("alle"); setTagFilter(null); }}>
               🗂️ Alle <span style={{ marginLeft: "auto", color: "var(--muted-c)", fontSize: 11 }}>{alle.filter((n) => !n.vorlage).length}</span>
             </button>
@@ -256,12 +220,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 )); })()}
               </div>
             )}
-          </div>
-
+          </RedDisclosure>
+        <div className="wissen-grid red-notes-workspace">
           {/* Notizliste */}
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
-            <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
+            <RedDisclosure title="Schreibaktivität" hint="Serie und Kalender">
+              <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
+            </RedDisclosure>
             <input placeholder="🔍 Suchen…" aria-label="Notizen durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
@@ -325,7 +291,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           </div>
 
           {/* Editor / Vorschau */}
-          <div className="panel" style={{ minHeight: 400 }}>
+          <div ref={editorRef} className="panel" style={{ minHeight: 400 }}>
             {aktiv ? (
               <NotizEditor
                 notiz={aktiv}
@@ -373,7 +339,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
-                Wähle eine Notiz — oder starte mit <b>📅 Heute</b> (Daily Note).<br />
+                Wähle eine Notiz — oder öffne <b>Heute</b> unter „Tagesnotizen und Verwaltung“.<br />
                 Verlinke Wissen mit <code>[[Titel]]</code>, markiere mit <code>#tags</code>.
                 {/* 500er #201: Vorlagen-Galerie sichtbar statt versteckt im Sidebar-Filter */}
                 <VorlagenGalerie
@@ -407,8 +373,36 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
             )}
           </div>
         </div>
+        </>
       )}
 
+      <RedDisclosure title="Tagesnotizen und Verwaltung" hint="Heute, Woche, Review, Import, Export und Werkzeuge" className="red-notes-administration">
+        <div className="red-notes-management">
+          <button onClick={oeffneDaily}>📅 Heute</button>
+          <button onClick={oeffneWeekly}>🗓️ Woche</button>
+          <button onClick={() => setReviewOffen(true)} title="Wochen-Review: 5 Fragen → Weekly-Note">🔄 Review</button>
+          <button onClick={() => {
+            const echte = alle.filter((n) => !n.vorlage).length;
+            if (!echte) { showToast("Noch keine Notizen zum Exportieren."); return; }
+            const { blob, anzahl } = exportiereVault(alle);
+            ladeBlobHerunter("RED-OS-Vault.zip", blob);
+            showToast(`⬇️ Obsidian-Vault exportiert (${anzahl} Dateien).`);
+          }} title="Alle Notizen als Obsidian-kompatiblen .md-Vault (.zip) herunterladen">⬇️ Obsidian</button>
+        </div>
+        <div className="red-notes-management-tools">
+          <VaultOrdnerSync notizen={alle} showToast={showToast} />
+          <WissenWerkzeuge notizen={alle} update={update} showToast={showToast} />
+        </div>
+      </RedDisclosure>
+      {isoliert.length > 0 && ansicht === "liste" && (
+        <RedDisclosure title={`${isoliert.length} Notiz${isoliert.length === 1 ? "" : "en"} ohne Verbindung`} hint="Bei Bedarf mit anderen Gedanken verlinken">
+          <div className="red-notes-management">
+            {isoliert.slice(0, 12).map((n) => (
+              <button key={n.id} onClick={() => { setAktivId(n.id); setBearbeiten(false); }}>{n.titel}</button>
+            ))}
+          </div>
+        </RedDisclosure>
+      )}
       {reviewOffen && <WochenReview onFertig={reviewFertig} onSchliessen={() => setReviewOffen(false)} />}
     </div>
   );

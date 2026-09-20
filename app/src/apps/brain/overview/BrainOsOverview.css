@@ -1,0 +1,46 @@
+.red-brain-calm { --brain-line: var(--red-border); --brain-panel: var(--red-bg-2); color: var(--red-text); }
+.red-brain-calm .red-page { gap: 16px; }
+.red-brain-capture { display: grid; gap: 8px; }
+.red-brain-capture > label, .red-brain-filter { font-size: 13px; color: var(--red-text-secondary); }
+.red-brain-capture > div { display: flex; gap: 8px; }
+.red-brain-capture input, .red-brain-filter input { min-width: 0; flex: 1; min-height: 44px; border: 1px solid var(--red-border); border-radius: var(--red-radius-control); background: var(--red-bg-2); color: var(--red-text); padding: 10px 12px; font: inherit; }
+.red-brain-capture button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: var(--red-radius-control); color: white; background: var(--red-brand); }
+.red-brain-capture button:disabled { opacity: 0.5; cursor: not-allowed; }
+.red-brain-entries, .red-brain-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; }
+:is(.red-brain-entries, .red-brain-tools, .red-brain-recent) button { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 52px; padding: 12px 4px; border: 0; border-radius: var(--red-radius-control); background: transparent; color: var(--red-text); text-align: left; }
+:is(.red-brain-entries, .red-brain-tools, .red-brain-recent) button:hover { background: var(--red-bg-hover); }
+:is(.red-brain-entries, .red-brain-tools, .red-brain-recent) button > span { flex: 1; min-width: 0; display: grid; gap: 4px; }
+:is(.red-brain-entries, .red-brain-tools, .red-brain-recent) svg { flex: 0 0 auto; color: var(--red-brand-ink); }
+.red-brain-calm strong { font-weight: 600; }
+.red-brain-calm small { color: var(--red-text-secondary); line-height: 1.4; }
+.red-brain-recent { display: grid; }
+.red-brain-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.red-brain-recent p, .red-brain-tools p { color: var(--red-text-secondary); font-size: 14px; line-height: 1.6; }
+.red-brain-filter { display: grid; gap: 6px; margin: 0 0 12px; }
+.red-brain-metrics { margin-bottom: 16px; }
+.red-brain-calm .brain-os-main-grid { margin-bottom: 16px; }
+.red-brain-briefing { display: grid; align-content: start; gap: 12px; padding: 16px; border-left: 1px solid var(--red-border); }
+.red-brain-briefing header > span { color: var(--red-text-secondary); font-size: 12px; }
+.red-brain-calm :is(.red-brain-briefing, .red-brain-topics) h2 { font-size: 17px; margin: 4px 0 8px; }
+.red-brain-score { display: flex; gap: 12px; align-items: center; }
+.red-brain-score > strong { font-size: 28px; color: var(--red-brand-ink); font-variant-numeric: tabular-nums; }
+.red-brain-score > span { display: grid; gap: 4px; }
+.red-brain-signals p { display: flex; gap: 8px; color: var(--red-text-secondary); font-size: 13px; line-height: 1.5; }
+.red-brain-signals span { color: var(--red-brand-ink); }
+.red-brain-briefing > button { justify-self: start; min-height: 44px; color: var(--red-brand-ink); background: transparent; border: 0; padding: 8px 0; }
+.red-brain-topics > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.red-brain-topics button { min-height: 44px; color: var(--red-text); background: var(--red-bg-2); border: 1px solid var(--red-border); border-radius: var(--red-radius-control); padding: 8px 12px; display: flex; gap: 12px; }
+.red-brain-topics p { color: var(--red-text-secondary); }
+.red-brain-calm .brain-pulse-map > span small { color: #bdc5d4; font-size: 12px; }
+.red-brain-calm .brain-pulse-map > span b, .red-brain-calm .brain-pulse-map > em { color: #e2dfff; font-size: 13px; }
+.red-brain-calm .brain-vault-link { color: var(--red-text); background: var(--red-bg-2); border-color: var(--red-border); }
+.red-brain-calm .brain-vault-link :is(p, small) { color: var(--red-text-secondary); font-size: 12px; }
+.red-brain-calm .brain-vault-link b { color: var(--red-text); font-size: 14px; }
+.red-brain-calm .brain-vault-link button { color: var(--red-brand-ink); background: transparent; border-color: var(--red-border); font-size: 13px; min-height: 44px; }
+.red-brain-calm .brain-vault-actions { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .red-brain-entries, .red-brain-tools { grid-template-columns: minmax(0, 1fr); }
+  .red-brain-capture > div { flex-wrap: wrap; }
+  .red-brain-capture input { flex-basis: 200px; }
+  .red-brain-calm .brain-os-main-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -74,7 +74,9 @@ async function main() {
 
     await page.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
     check(await page.getByRole("dialog", { name: "Schnellerfassung" }).isVisible(), "Quick Capture öffnet als Bottom Sheet");
-    const captureLabels = await visibleLabels(page.locator(".red-capture-grid > button"));
+    check(await page.locator(".red-capture-grid > button:visible").count() === 4, "Quick Capture beginnt mit vier direkten Erfassungsarten");
+    await page.locator(".red-capture-choices summary").click();
+    const captureLabels = await visibleLabels(page.locator(".red-capture-grid > button:visible"));
     check(captureLabels.length === 10, "Quick Capture bietet alle zehn zentralen Erfassungsarten");
     await page.getByRole("button", { name: "Mahlzeit", exact: true }).click();
     await page.getByRole("textbox", { name: "Mahlzeit", exact: true }).fill("Mobile Test-Mahlzeit");

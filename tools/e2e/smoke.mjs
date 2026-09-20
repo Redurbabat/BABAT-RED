@@ -114,8 +114,8 @@ async function main() {
   /* — 2) Kern-Flow: Brain Quick Capture → lokale Notiz existiert — */
   await pg.goto(`http://localhost:${PORT}/react/#/knowledge`, { waitUntil: "load" });
   await pg.waitForTimeout(2500);
-  await pg.fill('input[aria-label="Schnelle Notiz erfassen"]', "E2E-Brain-Capture");
-  await pg.press('input[aria-label="Schnelle Notiz erfassen"]', "Enter");
+  await pg.getByRole("textbox", { name: "Einen Gedanken festhalten" }).fill("E2E-Brain-Capture");
+  await pg.getByRole("textbox", { name: "Einen Gedanken festhalten" }).press("Enter");
   await pg.waitForTimeout(500);
   const brainCaptureDa = await pg.evaluate(() => (JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}").redOs?.notizen ?? []).some((note) => note.titel === "E2E-Brain-Capture"));
   check(brainCaptureDa, "Brain Quick Capture → Notiz lokal gespeichert");

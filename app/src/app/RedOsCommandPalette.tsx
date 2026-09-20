@@ -1,7 +1,7 @@
 import type React from "react";
 import { panikSperren } from "../settings/panik";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -89,8 +89,7 @@ export function RedOsCommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [kernelCommands, setKernelCommands] = useState<Command[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const lastFocusRef = useRef<HTMLElement | null>(null);
-  const reduceMotion = useReducedMotion();
+  const dialogRef = useFocusTrap<HTMLDivElement>(open);
 
   // 🤝 RED-Empfehlungen: DiscoverService LAZY nachladen (nur wenn die Palette
   // offen ist) — sonst zöge ts-fsrs/Lexis/Finance in den Boot-Chunk (Muster
@@ -438,7 +437,7 @@ export function RedOsCommandPalette({
             }
           },
         })));
-      }).catch(() => setKernelCommands([]));
+      }).catch(() => { if (active) setKernelCommands([]); });
     }, 120);
     return () => { active = false; window.clearTimeout(timer); };
   }, [open, onNavigate, query, scopeDomainId]);
@@ -466,16 +465,23 @@ export function RedOsCommandPalette({
 
   useEffect(() => {
     if (!open) return;
-    lastFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setQuery("");
     setActiveIndex(0);
-    window.setTimeout(() => inputRef.current?.focus(), 0);
-    return () => lastFocusRef.current?.focus();
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.clearTimeout(timer); document.body.style.overflow = overflow; };
   }, [open]);
 
   useEffect(() => {
     if (activeIndex > filtered.length - 1) setActiveIndex(0);
   }, [activeIndex, filtered.length]);
+
+  useEffect(() => {
+    if (open && document.activeElement === inputRef.current) {
+      dialogRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, activeIndex, filtered, dialogRef]);
 
   if (!open) return null;
 
@@ -486,13 +492,16 @@ export function RedOsCommandPalette({
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
       onClose();
     }
+    // Other controls keep their native Enter/Space behavior (especially Close).
+    if (event.target !== inputRef.current) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => Math.min(index + 1, filtered.length - 1));
+      setActiveIndex((index) => Math.max(0, Math.min(index + 1, filtered.length - 1)));
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
@@ -502,29 +511,18 @@ export function RedOsCommandPalette({
       event.preventDefault();
       runCommand(filtered[activeIndex]);
     }
-    if (event.key === "Tab") {
-      const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    }
   };
 
   return (
-    <AnimatePresence>
-      <motion.div className="red-command-backdrop" onClick={onClose}>
-        <motion.div
+      <div className="red-command-backdrop" onClick={onClose}>
+        <div
+          ref={dialogRef}
           className="red-command-palette"
           role="dialog"
           aria-modal="true"
           aria-label={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"} durchsuchen` : "RED OS Command Palette"}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={onKeyDown}
-          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
-          transition={{ duration: 0.18 }}
         >
           <div className="red-command-head">
             <RedSearchInput
@@ -534,7 +532,7 @@ export function RedOsCommandPalette({
                 setQuery(event.target.value);
                 setActiveIndex(0);
               }}
-              placeholder={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"}: Modul oder Inhalt suchen…` : "Space, Modul, Aktion oder Inhalt suchen…"}
+              placeholder={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"} durchsuchen…` : "Was möchtest du öffnen oder tun?"}
               aria-label={scopeDomainId ? `${scopeDomainLabel ?? "Bereich"} durchsuchen` : "Command Palette Suche"}
               role="combobox"
               aria-expanded
@@ -547,9 +545,9 @@ export function RedOsCommandPalette({
           </div>
           {/* 500er #34: letzte Suchen als Chips (nur ohne aktiven Suchbegriff) */}
           {!query.trim() && leseLetzteSuchen(scopeDomainId).length > 0 && (
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "6px 14px 0" }} data-e2e="letzte-suchen">
+            <div className="red-command-history" data-e2e="letzte-suchen">
               {leseLetzteSuchen(scopeDomainId).map((s) => (
-                <button key={s} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5 }}
+                <button type="button" key={s}
                   onClick={() => { setQuery(s); setActiveIndex(0); inputRef.current?.focus(); }}>
                   🕘 {s}
                 </button>
@@ -565,6 +563,8 @@ export function RedOsCommandPalette({
                 )}
                 <button
                   id={`red-cmd-opt-${index}`}
+                  type="button"
+                  tabIndex={-1}
                   role="option"
                   aria-selected={activeIndex === index}
                   className={`red-command-result${activeIndex === index ? " active" : ""}`}
@@ -577,6 +577,7 @@ export function RedOsCommandPalette({
                   <span aria-hidden="true">{command.icon}</span>
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>
+                  <span className="red-command-enter" aria-hidden="true">↵</span>
                 </button>
                 </Fragment>
               ))
@@ -584,8 +585,8 @@ export function RedOsCommandPalette({
               <div className="red-command-empty" role="status">Keine Aktion gefunden.</div>
             )}
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+          <footer className="red-command-footer"><span>↑ ↓ Auswählen · ↵ Öffnen</span><span>Esc Schließen</span></footer>
+        </div>
+      </div>
   );
 }

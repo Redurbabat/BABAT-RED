@@ -804,3 +804,98 @@ Textüberlappung, Eingabe, Tab/Shift-Tab, Escape, Lern-Disclosure, Reduced Motio
 Minimal und simuliertes Save-Data-Signal. Screenshots `artifacts/quiet-motion/`.
 Diese Welle ist keine Vollabnahme sämtlicher Module; GitHub-CI und physische
 Geräteabnahme bleiben gesondert offen.
+
+## Wissensbereich und Notizen aufgeräumt — 2026-09-19
+
+PR #529 hat die zuvor gesicherte UI-/Animationswelle nach main übernommen.
+Geprüfte Basis `b2272ce51`; gegenüber `b626a7db9` war der Dateibaum identisch.
+Deshalb sicherer Fast-forward mit erhaltenen lokalen Änderungen, danach neuer
+Branch `codex/babat-red-wissen-ruhe`. Kein direkter main-Push und kein Deployment.
+
+Wissen: ruhiger Einstieg mit Erfassen, Notizen/Dokumenten und letzter Aktivität.
+Zwölf Werkzeuge, Kennzahlen/Themen und Obsidian-Verwaltung sind aufklappbar.
+Die Karte startet erst beim Öffnen und stoppt beim Schliessen. Filter bleiben
+erhalten. Kennzahlen und Analyse auf lesbare gemeinsame Hell-/Dunkel-Tokens umgestellt.
+
+Notizen: fünf Ansichten über einen benannten Wechsler; Ordner/Tags und Kalender
+aufklappbar. Liste und Editor erhalten mehr Platz. Verwaltung folgt unterhalb.
+„＋ Notiz“ schaltet auch aus dem Graph direkt in den Editor; mobile Auswahl
+bringt den Editor in Sicht. Keine Funktionen oder Nutzerdaten entfernt.
+SW-Version 128. Gemeinsame Disclosure-Bewegung wird weiterverwendet.
+
+Verifiziert: TypeScript/Produktionsbuild, 3137 Unit-Tests in 326 Dateien,
+Struktur, UX-Gate, Mobile-2031, fünf Motion-Profile, sechs Knowledge-Profile
+(1440 Hell/Dunkel, 1366 Laptop, 820 Tablet, 390 Hell/Dunkel). Echte lokale
+Erfassung, Titelbearbeitung, Tagesnotiz, zwölf Werkzeuge, alle fünf Ansichten,
+Filterzustand und Canvas-Abbau geprüft. Obsidian-E2E mit isoliertem Fake-Vault:
+Verbindung, Import, Duplikatschutz und Graph erfolgreich. Kein Nutzer-Vault gelesen.
+Screenshots: `artifacts/quiet-knowledge/`; Motion-Snapshots beim erneuten Lauf aktualisiert.
+Lint erfolgreich mit Warnungen. Vollständiger Smoke-Lauf nicht erneut ausgeführt;
+sein Capture-Selektor wurde an die sichtbare neue Beschriftung angepasst.
+
+Der erste Unit-Lauf unter der aktuellen Node-/ICU-Umgebung hatte einen
+Formatfehler im unveränderten Rechner-Test: Schweizer Tausendertrennung `’`
+statt `'`. Quelldatei und Test waren vor der Korrektur identisch mit main.
+Nur die Test-Erwartung akzeptiert jetzt beide Varianten und verlangt einen
+echten Dezimalpunkt; Rechenlogik unverändert. Danach alle 3137 Tests grün.
+GitHub-CI, physische Geräte und sämtliche übrigen Module sind nicht voll abgenommen.
+
+## Dokumentbibliothek und Vollbildvorschau — 2026-09-20
+
+GitHub main erneut geprüft: weiterhin b2272ce51 (PR #529). Fortsetzung auf
+codex/babat-red-wissen-ruhe, aufbauend auf 08873513e; kein main-Merge/Deployment.
+
+- Dokumentübersicht mit zwei Einstiegen und letzten Dateien. Zusätzliche Werkzeuge
+  und Kennzahlen aufklappbar; die bisherige Raumansicht samt vier Zielen bleibt erhalten.
+- Bibliothek: Suche und ruhige Dateizeilen zuerst. Filter/Sortierung, Speicher,
+  Upload und Dateiaktionen werden bei Bedarf geöffnet. Upload-Entwürfe bleiben
+  beim Schliessen erhalten; Rückmeldung zählt gespeicherte/übersprungene Dateien.
+- Übersicht verwendet dieselbe migrierende Metadatenquelle wie die Bibliothek.
+  Kein neues Datenmodell, keine zweite Datenhaltung und keine Nutzerdateien verschoben.
+- Vollbild-Lesevorschau mit Fokus-Rückgabe, Scroll-Sperre und Schutz gegen verspätete
+  Ladeergebnisse. Native PDF-Anzeige bleibt erhalten; kein neuer Schreibeditor.
+- Gemeinsame Portal-Farb-Tokens beheben beim Sichtcheck gefundenes dunkles Uploadfenster
+  im Hellmodus. Kurze Bewegungen beachten Reduced Motion/Minimal/Energiesparen.
+- SW-Version 129. Fernsteuerung unverändert; keine Funktionen entfernt.
+
+Verifiziert in dieser Welle: TypeScript/Produktionsbuild, 3137 Unit-Tests in
+326 Dateien, UX-Gate, Mobile-2031 und Struktur. Lint ohne Fehler, mit Warnungen
+(darunter eine Cleanup-Ref-Warnung zum Vorschau-Anfragezähler; kein DOM-Ref).
+Sechs Dokument-Browserprofile: 1440 Hell/Dunkel, 1366 Laptop, 820 Tablet,
+390 Hell/Dunkel. Synthetischer Import, Such-/Tagfilter, Sortierung, Dialogentwurf,
+Fokus-Rückgabe, Vorschaugrenzen, PNG-Dekodierung, PDF-Download bytegenau,
+abgebrochene Löschung, Metadatenanzeige und Rückweg aus der Raumansicht erfolgreich.
+24 Screenshots unter artifacts/quiet-documents/. Keine privaten Dokumente gelesen.
+
+Keine vollständige Abnahme aller Module, kein neuer vollständiger Smoke-Lauf,
+keine physische Geräteprüfung und keine bestätigte grüne GitHub-CI. Die native
+PDF-Viewer-Bedienung innerhalb des Browserframes bleibt separat zu prüfen.
+
+## Systemartige Suche und ruhigere Schnellerfassung — 2026-09-20
+
+Basis main b2272ce51 erneut abgeglichen; Fortsetzung auf dem vorhandenen Branch
+codex/babat-red-wissen-ruhe nach ba48843c2. Kein Merge, Deployment oder Remote-Control-Umbau.
+
+- Suche: gemeinsame Hell-/Dunkel-Flächen, kein grossflächiger Blur, präziser
+  Eintritt und Auswahlpfeil. Titel und Beschreibung als zweizeilige Treffer.
+- Enter auf dem Schliessen-Button führte zuvor den aktiven Suchtreffer aus;
+  behoben. Pfeiltasten scrollen die Auswahl in Sicht, gemeinsame Fokusführung,
+  IME-Schutz und Body-Scroll-Sperre ergänzt. Suchanbieter/Befehle bleiben bestehen.
+- Schnellerfassung: vier direkte Einstiege, sechs weitere aufklappbar. Kurzer
+  Auswahl-/Formularübergang. Rückwechsel bewahrt Entwurf und offene Kategorie,
+  gibt den Fokus zur gewählten Aktion zurück. Lokale Erfassungsdienste unverändert.
+- Mobil erkannte CSS-Kollisionen behoben: zweizeilige Treffer brauchen mehr Höhe
+  als die allgemeine Touch-Mindesthöhe; schwebender Plus-Knopf behält beim Hover
+  und Drücken seine horizontale Zentrierung. Dock unverändert. SW-Version 130.
+
+Verifiziert: TypeScript/Produktionsbuild, 3137 Unit-Tests in 326 Dateien, UX-Gate,
+Mobile-2031 einschliesslich echter synthetischer Mahlzeit-Erfassung, fünf bestehende
+Motion-Profile, Struktur und diff-check. Lint ohne Fehler, weiterhin Warnungen.
+Sieben neue Browserprofile prüfen Tastatur, sichtbare Auswahl, überlappungsfreie
+Zeilen, Hell/Dunkel, Reduced Motion/Minimal/Save-Data, vier/zehn Erfassungsaktionen,
+Entwurf und Fokus. Mobile-Prüfung an das bewusste Aufklappen angepasst, nicht an
+einen Funktionsverlust. Screenshots: artifacts/quiet-command-capture/ (14 Bilder);
+quiet-motion-Screenshots beim erneuten Prüflauf aktualisiert.
+
+Keine Vollabnahme aller Module oder physischen Geräte; GitHub-CI nicht als grün
+bestätigt. Die gesamte App ist damit noch nicht fertig überarbeitet.

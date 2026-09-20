@@ -642,3 +642,92 @@ Details. Escape gibt den Fokus zurück; Sucheingabe behält ihn bei Render-Updat
 Nachweis: `tools/e2e/quiet-motion.mjs`, fünf isolierte Browserprofile mit
 Desktop/Mobile, Hell/Dunkel und den drei Bewegungspräferenzen; Screenshots
 unter `artifacts/quiet-motion/`. Keine Behauptung einer physischen Geräteabnahme.
+
+## 29. Wissen beginnt bei der Notiz (2026-09-19)
+
+Der Wissenseinstieg verwendet RedPage, RedPageSection und RedPageMetric:
+Erfassen, Notizen/Dokumente und die letzten Einträge stehen zuerst. Die zwölf
+Wissenswerkzeuge, Kennzahlen/Themen und Obsidian-Verwaltung liegen in benannten
+RedDisclosure-Gruppen. Alle bisherigen Ziele bleiben erreichbar; „Zuletzt“
+öffnet weiterhin die Notizliste und nennt dies im zugänglichen Button-Namen.
+
+RedDisclosure meldet optional seinen nativen Öffnungszustand. Die BrainPulseMap
+wird nur bei geöffneter Netz-Ansicht montiert und beim Schliessen abgebaut;
+ihr bestehendes Cleanup stoppt damit die Animationsschleife. Andere Inhalte
+bleiben montiert: Filtereingaben und vorhandene Sync-Funktionalität bleiben erhalten.
+
+Die Notizoberfläche bietet eine beschriftete Auswahl für alle fünf Ansichten.
+Ordner/Tags und Schreibkalender sind aufklappbar; die Notizliste und der Editor
+erhalten den Platz der früheren permanenten dritten Spalte. Verwaltung und
+Hinweise auf unverknüpfte Notizen folgen unter der Arbeitsfläche. Neue Notizen
+öffnen aus jeder Ansicht den Editor; mobile Auswahl scrollt ihn ohne Animation
+in Sicht. Keine Änderung am Notiz-Datenmodell oder an Import-/Exportdiensten.
+
+Hell-/Dunkel-Farben der Kennzahlen und Analyse verwenden dieselben Tokens wie
+die übrige Oberfläche. Nachweis: `quiet-knowledge.mjs` mit sechs Bildschirm-
+Profilen, synthetischen gespeicherten Notizen, zwölf Werkzeugen, fünf Ansichten,
+Editorwechsel, aufklappbaren Filtern und Graph-Lebenszyklus.
+
+## 30. Dokumente zuerst, Verwaltung bei Bedarf (2026-09-20)
+
+Die Dokumentübersicht zeigt Bibliothek, PDF-Werkzeuge und die letzten Dateien.
+Speicherzahlen und zusätzliche Ziele sind aufklappbar. Die bisherige Raumansicht
+bleibt explizit auswählbar, mit Rückweg zur ruhigen Übersicht. Übersicht und
+Bibliothek lesen dieselbe bestehende Metadatenquelle über useDokumenteMeta;
+kein zweiter Speicher und kein Rückgriff auf eine veraltete Legacy-Liste.
+
+Die Bibliothek verwendet einfache Dateizeilen statt Einzelkarten. Suche und
+Hinzufügen stehen zuerst; Filter, Sortierung und Speicherzahlen folgen in
+RedDisclosure. Ein aktiver Tag bleibt auch bei geschlossenen Filtern sichtbar
+und entfernbar. Upload und Dateiaktionen nutzen BottomSheet, mit optionalen
+Tags/Notizen und mindestens 44 px hohen Controls. Abgebrochene Upload-Dialoge
+behalten den eingegebenen Entwurf. Datei-Löschung verlangt weiterhin Bestätigung.
+
+PDF/Bild/Text-Vorschauen liegen als Portal über der gesamten App, nicht nur im
+Inhaltsbereich. Dokumentpapier bleibt weiss auf dunklem Leserahmen. Schliessen,
+Escape und Fokus-Rückgabe sind angebunden; asynchrone Vorschau-Ergebnisse werden
+nach Schliessen/Unmount ignoriert. Der bestehende native PDF-Viewer bleibt erhalten:
+dies ist keine neue PDF-Ink-Engine und keine Zusicherung zur internen Tastatursteuerung
+des Browser-PDF-Viewers. Originaldateien werden nicht umgeschrieben.
+
+Portale teilen die Hell-/Auto-Farb-Tokens der Shell. Bewegung verwendet die
+bestehenden kurzen Fade-/Press-Tokens; Reduced Motion, Minimal und Energiesparen
+schalten die neuen Effekte aus. Keine neuen Schriften, Frameworks oder Abhängigkeiten.
+Der Redesign-Leitfaden beeinflusst hier Hierarchie, reduzierte Container und Zustände;
+die verbindlichen Red-Farben und Systemschrift bleiben massgeblich.
+
+Nachweis: tools/e2e/quiet-documents.mjs, sechs isolierte Bildschirmprofile mit
+synthetischem Text, PNG und PDF. Import, Filter, Sortierung, Portal-Thema,
+Vollbildgrenzen, Fokus, bytegleicher PDF-Download, abgebrochene Löschung und
+gemeinsame Metadaten geprüft. Screenshots unter artifacts/quiet-documents/.
+
+## 31. Suche und Erfassung als Systemoberflächen (2026-09-20)
+
+Die zentrale Suche verwendet die vorhandenen neutralen Hell-/Dunkel-Flächen
+statt einer fest dunklen Fläche mit Vollbild-Blur. Zweizeilige Treffer haben
+mindestens 64 px Höhe, getrennte Titel-/Detailzeilen und eine aktive Fläche
+plus Öffnen-Pfeil. Bereichskennzeichnung, Suchverlauf, lokale Suche, globale
+Inhaltssuche und alle bestehenden Befehle bleiben erhalten.
+
+Eintritt: 200 ms Fade mit 8 px Versatz und Scale .985; Auswahlpfeil: 140 ms;
+Druckpunkt: 80 ms. Bestehende Red-Kurve, kein Bounce und keine Endlosschleife.
+Mobil bleibt die Suche bildschirmfüllend. Pfeiltasten halten den ausgewählten
+Treffer im sichtbaren Ausschnitt. Enter gehört nur im Eingabefeld zur Suche;
+andere Controls behalten ihre eigene Tastaturaktion. Gemeinsamer Fokus-Loop,
+Fokus-Rückgabe, Scroll-Sperre und IME-Kompositionsschutz sind angebunden.
+
+Die Schnellerfassung zeigt Aufgabe, Notiz, Termin und Foto/Dokument zuerst.
+Sechs weitere Erfassungsarten stehen unter „Weitere Einträge“. Die Auswahl
+bleibt während der Formulare montiert: der aufgeklappte Bereich und die
+Eingaben bleiben beim Wechsel zurück erhalten; der Fokus kehrt zur gewählten
+Aktion zurück. Das bisherige Verhalten beim vollständigen Schliessen bleibt.
+Auswahl/Formular erscheinen mit 6 px Fade-Übergang. Der mobile Plus-Knopf
+verwendet die Akzentfläche und bleibt auch bei Hover/Druck horizontal zentriert.
+Dock und Bottom-Navigation behalten ihre eigene bestehende Choreografie.
+
+Reduced Motion, Minimal und Energiesparen unterdrücken die neuen Bewegungen.
+Keine Änderungen an Erfassungsdiensten, gespeicherten Inhalten oder Berechtigungen.
+Der Redesign-Leitfaden beeinflusst die Gruppierung und ruhigeren Flächen, nicht
+die verbindliche Schrift-/Farbwahl. Nachweis: quiet-command-capture.mjs mit sieben
+Desktop/Tablet/Mobile- und Bewegungskonfigurationen; 14 synthetische Screenshots
+unter artifacts/quiet-command-capture/.
