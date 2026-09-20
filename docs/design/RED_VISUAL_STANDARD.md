@@ -667,3 +667,36 @@ Hell-/Dunkel-Farben der Kennzahlen und Analyse verwenden dieselben Tokens wie
 die übrige Oberfläche. Nachweis: `quiet-knowledge.mjs` mit sechs Bildschirm-
 Profilen, synthetischen gespeicherten Notizen, zwölf Werkzeugen, fünf Ansichten,
 Editorwechsel, aufklappbaren Filtern und Graph-Lebenszyklus.
+
+## 30. Dokumente zuerst, Verwaltung bei Bedarf (2026-09-20)
+
+Die Dokumentübersicht zeigt Bibliothek, PDF-Werkzeuge und die letzten Dateien.
+Speicherzahlen und zusätzliche Ziele sind aufklappbar. Die bisherige Raumansicht
+bleibt explizit auswählbar, mit Rückweg zur ruhigen Übersicht. Übersicht und
+Bibliothek lesen dieselbe bestehende Metadatenquelle über useDokumenteMeta;
+kein zweiter Speicher und kein Rückgriff auf eine veraltete Legacy-Liste.
+
+Die Bibliothek verwendet einfache Dateizeilen statt Einzelkarten. Suche und
+Hinzufügen stehen zuerst; Filter, Sortierung und Speicherzahlen folgen in
+RedDisclosure. Ein aktiver Tag bleibt auch bei geschlossenen Filtern sichtbar
+und entfernbar. Upload und Dateiaktionen nutzen BottomSheet, mit optionalen
+Tags/Notizen und mindestens 44 px hohen Controls. Abgebrochene Upload-Dialoge
+behalten den eingegebenen Entwurf. Datei-Löschung verlangt weiterhin Bestätigung.
+
+PDF/Bild/Text-Vorschauen liegen als Portal über der gesamten App, nicht nur im
+Inhaltsbereich. Dokumentpapier bleibt weiss auf dunklem Leserahmen. Schliessen,
+Escape und Fokus-Rückgabe sind angebunden; asynchrone Vorschau-Ergebnisse werden
+nach Schliessen/Unmount ignoriert. Der bestehende native PDF-Viewer bleibt erhalten:
+dies ist keine neue PDF-Ink-Engine und keine Zusicherung zur internen Tastatursteuerung
+des Browser-PDF-Viewers. Originaldateien werden nicht umgeschrieben.
+
+Portale teilen die Hell-/Auto-Farb-Tokens der Shell. Bewegung verwendet die
+bestehenden kurzen Fade-/Press-Tokens; Reduced Motion, Minimal und Energiesparen
+schalten die neuen Effekte aus. Keine neuen Schriften, Frameworks oder Abhängigkeiten.
+Der Redesign-Leitfaden beeinflusst hier Hierarchie, reduzierte Container und Zustände;
+die verbindlichen Red-Farben und Systemschrift bleiben massgeblich.
+
+Nachweis: tools/e2e/quiet-documents.mjs, sechs isolierte Bildschirmprofile mit
+synthetischem Text, PNG und PDF. Import, Filter, Sortierung, Portal-Thema,
+Vollbildgrenzen, Fokus, bytegleicher PDF-Download, abgebrochene Löschung und
+gemeinsame Metadaten geprüft. Screenshots unter artifacts/quiet-documents/.

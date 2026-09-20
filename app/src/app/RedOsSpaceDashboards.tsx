@@ -6,6 +6,8 @@ import { WowOverview } from "../components/wow/WowOverview";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
+import { useDokumenteMeta } from "../apps/documents/dokumente/services/useDokumenteMeta";
+import { DocumentsOverview } from "../apps/documents/dokumente/components/DocumentsOverview";
 import type { TabId } from "./redOsSpaces";
 import {
   Activity,
@@ -96,13 +98,19 @@ function WowListe({ title, icon, rows, onNavigate }: {
 }
 
 export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
-  const [db] = useDB();
-  const docs = db.dokumente ?? [];
+  const [db, update] = useDB();
+  const quelle = useDokumenteMeta(db, update);
+  const [spatial, setSpatial] = useState(false);
+  const docs = quelle.docs;
   const stat = dokumenteStatistik(docs);
   const tagged = docs.filter((doc) => doc.tags.length > 0).length;
   const latest = [...docs].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4);
 
+  if (!spatial) return <DocumentsOverview docs={docs} loading={quelle.laedt} error={quelle.migrationsFehler} onNavigate={onNavigate} onSpatial={() => setSpatial(true)} />;
+
   return (
+    <div className="red-documents-spatial">
+    <button type="button" onClick={() => setSpatial(false)}>Zur Dokumentübersicht</button>
     <WowOverview
       eyebrow="DOKUMENTE" title="Dokumente ordnen" accent="#c0b8a4"
       subtitle="PDFs, Rechnungen, Verträge und Scans — lokal, getaggt und mit deinem Brain verknüpfbar."
@@ -129,6 +137,7 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       <WowListe title="Letzte Dokumente" icon={NotebookText} onNavigate={(t) => onNavigate(t as TabId)}
         rows={latest.map((doc) => ({ main: doc.name, sub: `${doc.mime || "Datei"} · ${fmtDate(doc.datum.slice(0, 10))}`, tab: "dokumente" as TabId }))} />
     </WowOverview>
+    </div>
   );
 }
 

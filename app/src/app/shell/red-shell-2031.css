@@ -100,7 +100,8 @@
   --red-radius-sheet: 16px;
 }
 
-.red-os-shell[data-shell-version="2"][data-theme-mode="hell"] {
+.red-os-shell[data-shell-version="2"][data-theme-mode="hell"],
+.red-themed-portal[data-theme-mode="hell"] {
   --red-bg-0: #f4f4f2;
   --red-bg-1: #fbfbfa;
   --red-bg-2: #ffffff;
@@ -137,7 +138,8 @@
 }
 
 @media (prefers-color-scheme: light) {
-  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"] {
+  .red-os-shell[data-shell-version="2"][data-theme-mode="auto"],
+  .red-themed-portal[data-theme-mode="auto"] {
     --red-bg-0: #f4f4f2;
     --red-bg-1: #fbfbfa;
     --red-bg-2: #ffffff;

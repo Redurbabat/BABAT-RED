@@ -839,3 +839,34 @@ statt `'`. Quelldatei und Test waren vor der Korrektur identisch mit main.
 Nur die Test-Erwartung akzeptiert jetzt beide Varianten und verlangt einen
 echten Dezimalpunkt; Rechenlogik unverändert. Danach alle 3137 Tests grün.
 GitHub-CI, physische Geräte und sämtliche übrigen Module sind nicht voll abgenommen.
+
+## Dokumentbibliothek und Vollbildvorschau — 2026-09-20
+
+GitHub main erneut geprüft: weiterhin b2272ce51 (PR #529). Fortsetzung auf
+codex/babat-red-wissen-ruhe, aufbauend auf 08873513e; kein main-Merge/Deployment.
+
+- Dokumentübersicht mit zwei Einstiegen und letzten Dateien. Zusätzliche Werkzeuge
+  und Kennzahlen aufklappbar; die bisherige Raumansicht samt vier Zielen bleibt erhalten.
+- Bibliothek: Suche und ruhige Dateizeilen zuerst. Filter/Sortierung, Speicher,
+  Upload und Dateiaktionen werden bei Bedarf geöffnet. Upload-Entwürfe bleiben
+  beim Schliessen erhalten; Rückmeldung zählt gespeicherte/übersprungene Dateien.
+- Übersicht verwendet dieselbe migrierende Metadatenquelle wie die Bibliothek.
+  Kein neues Datenmodell, keine zweite Datenhaltung und keine Nutzerdateien verschoben.
+- Vollbild-Lesevorschau mit Fokus-Rückgabe, Scroll-Sperre und Schutz gegen verspätete
+  Ladeergebnisse. Native PDF-Anzeige bleibt erhalten; kein neuer Schreibeditor.
+- Gemeinsame Portal-Farb-Tokens beheben beim Sichtcheck gefundenes dunkles Uploadfenster
+  im Hellmodus. Kurze Bewegungen beachten Reduced Motion/Minimal/Energiesparen.
+- SW-Version 129. Fernsteuerung unverändert; keine Funktionen entfernt.
+
+Verifiziert in dieser Welle: TypeScript/Produktionsbuild, 3137 Unit-Tests in
+326 Dateien, UX-Gate, Mobile-2031 und Struktur. Lint ohne Fehler, mit Warnungen
+(darunter eine Cleanup-Ref-Warnung zum Vorschau-Anfragezähler; kein DOM-Ref).
+Sechs Dokument-Browserprofile: 1440 Hell/Dunkel, 1366 Laptop, 820 Tablet,
+390 Hell/Dunkel. Synthetischer Import, Such-/Tagfilter, Sortierung, Dialogentwurf,
+Fokus-Rückgabe, Vorschaugrenzen, PNG-Dekodierung, PDF-Download bytegenau,
+abgebrochene Löschung, Metadatenanzeige und Rückweg aus der Raumansicht erfolgreich.
+24 Screenshots unter artifacts/quiet-documents/. Keine privaten Dokumente gelesen.
+
+Keine vollständige Abnahme aller Module, kein neuer vollständiger Smoke-Lauf,
+keine physische Geräteprüfung und keine bestätigte grüne GitHub-CI. Die native
+PDF-Viewer-Bedienung innerhalb des Browserframes bleibt separat zu prüfen.
