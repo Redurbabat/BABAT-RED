@@ -731,3 +731,30 @@ Der Redesign-Leitfaden beeinflusst die Gruppierung und ruhigeren Flächen, nicht
 die verbindliche Schrift-/Farbwahl. Nachweis: quiet-command-capture.mjs mit sieben
 Desktop/Tablet/Mobile- und Bewegungskonfigurationen; 14 synthetische Screenshots
 unter artifacts/quiet-command-capture/.
+
+## 32. Hinweise und Tastaturhilfe sind ruhige Systemoberflächen (2026-09-25)
+
+Benachrichtigungen sind eine konzentrierte Liste, keine Sammlung gleichwertiger
+Karten: Zuerst erscheinen acht ungelesene Hinweise, weitere Einträge werden
+explizit nachgeladen. Die Segmentauswahl trennt „Alle“ von „Warnungen“, ohne eine
+zweite Datenquelle zu erzeugen. Ein Klick markiert nur den vorhandenen Datensatz
+als gelesen; er löscht ihn nicht. „Alle als gelesen markieren“ erklärt seinen
+Geltungsbereich vor dem Ausführen. Scheitert eine lokale Speicherung, bleibt das
+Sheet offen und meldet den Fehler mit einer zugänglichen Live-Fehlermeldung.
+
+Die sichtbare Kürzelhilfe existiert genau einmal als gemeinsames BottomSheet.
+Die zentrale Shell zeigt die täglichen Wege und Fensteraktionen; seltene Ziele
+stehen bewusst hinter „Weitere Ziele“. Die ergänzende globale Kurzbefehlslogik
+führt nur noch nicht kollidierende Ziele aus. Dadurch öffnen `?`, Escape,
+Focus Trap und Fokus-Rückgabe keine konkurrierenden Dialoge. Alle Ziele,
+Routen und die Befehlspalette bleiben erhalten.
+
+Listen treten mit dem bestehenden 200-ms-Token ein, der Segmentindikator mit dem
+140-ms-Zustandstoken. Keine Vollbild-Blur-Fläche und keine Dauerschleife.
+Reduced Motion, Minimal und Energiesparen lassen die neuen Bewegungen aus.
+Nachweis: `tools/e2e/quiet-notifications.mjs` mit sieben isolierten
+Desktop-/Tablet-/Mobil- und Bewegungsprofilen. Es verwendet ausschließlich
+synthetische lokale Testhinweise und prüft Paging, Filter, Schreibfehler,
+Wiederholung, Persistenz ohne Löschung, eine einzige Kürzelhilfe sowie
+Tab-/Shift-Tab-/Escape-Fokus. 21 Screenshots liegen unter
+`artifacts/quiet-notifications/`.

@@ -3,8 +3,8 @@
 .red-notification-trigger[data-placement="brand"],
 .red-notification-trigger[data-placement="topbar"] {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
   background: transparent;
@@ -63,7 +63,7 @@
   cursor: pointer;
 }
 
-.red-notification-list { display: grid; gap: 8px; }
+.red-notification-list { display: grid; animation: red-notification-arrive var(--red-dur-base, 200ms) var(--red-ease, ease) both; }
 
 .red-notification-list > button {
   display: grid;
@@ -72,8 +72,9 @@
   min-height: 68px;
   padding: 12px;
   gap: 10px;
-  border: 1px solid var(--red-border-soft);
-  border-radius: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--red-border-soft);
+  border-radius: 0;
   color: var(--red-text);
   background: var(--red-bg-2);
   text-align: left;
@@ -114,6 +115,28 @@
 }
 
 .red-notification-list time { color: var(--red-text-muted); }
+.red-notification-list strong { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.red-notification-list small { line-height: 1.5; font-weight: 400; }
+.red-notification-meta { color: var(--red-text-secondary); font-size: 11px; font-weight: 400; }
+.red-notification-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); position: relative; isolation: isolate; padding: 4px; margin-bottom: 12px; background: var(--red-bg-1); border: 1px solid var(--red-border); border-radius: var(--red-radius-control, 8px); }
+.red-notification-filter::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border: 1px solid var(--red-border); border-radius: 6px; background: var(--red-bg-2); transition: transform var(--red-dur-base, 200ms) var(--red-ease, ease); }
+.red-notification-filter[data-warnings="true"]::before { transform: translateX(100%); }
+.red-notification-filter button { min-height: 44px; background: transparent; border: 0; color: var(--red-text-secondary); }
+.red-notification-filter button[aria-pressed="true"] { color: var(--red-text); font-weight: 650; }
+.red-notification-filter button span { margin-left: 6px; font-variant-numeric: tabular-nums; color: var(--red-text-secondary); }
+.red-notification-filter-empty { padding: 20px 12px; color: var(--red-text-secondary); }
+.red-notification-footer { padding-top: 12px; border-top: 1px solid var(--red-border); display: grid; gap: 4px; }
+.red-notification-footer small { color: var(--red-text-secondary); font-size: 12px; }
+.red-notification-more { width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--red-brand-ink); margin: 8px 0; }
+.red-notification-error { padding: 12px; margin: 0 0 12px; color: var(--red-ink-schlecht); background: var(--red-bg-1); border-left: 3px solid currentColor; line-height: 1.5; }
+.red-notification-sheet button:disabled { opacity: .6; cursor: wait; }
+@keyframes red-notification-arrive { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-notification-list { animation: none; }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-notification-filter::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .red-notification-list { animation: none; }
+  .red-notification-filter::before { transition: none; }
+}
 
 .red-notification-empty {
   display: grid;

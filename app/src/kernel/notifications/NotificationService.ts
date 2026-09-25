@@ -16,7 +16,8 @@ export class NotificationService {
     return this.database.notifications.filter((item) => !item.deletedAt && !item.readAt).reverse().sortBy("createdAt");
   }
   async markRead(id: string): Promise<void> {
-    await this.database.notifications.update(id, { readAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    const updated = await this.database.notifications.update(id, { readAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    if (updated !== 1) throw new Error("Benachrichtigung wurde nicht gefunden.");
   }
   async requestSystemPermission(): Promise<NotificationPermission | "unsupported"> {
     if (!("Notification" in window)) return "unsupported";

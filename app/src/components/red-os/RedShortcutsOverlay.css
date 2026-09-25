@@ -1,0 +1,16 @@
+.red-shortcuts-sheet { max-width: 620px; }
+.red-shortcuts-groups { display: grid; gap: 24px; }
+.red-shortcuts-groups h3 { margin: 0 0 8px; color: var(--red-text-secondary); font-size: 13px; font-weight: 600; }
+.red-shortcuts-groups dl { margin: 0; }
+.red-shortcuts-groups dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--red-border-soft); }
+.red-shortcuts-groups dt { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.red-shortcuts-groups dd { margin: 0; }
+.red-shortcuts-groups kbd { display: inline-block; padding: 4px 8px; min-width: 32px; border: 1px solid var(--red-border); border-bottom-width: 2px; border-radius: 6px; background: var(--red-bg-1); color: var(--red-text); font: 12px/1.4 ui-monospace, monospace; white-space: nowrap; text-align: center; }
+.red-shortcuts-more { border-top: 1px solid var(--red-border); }
+.red-shortcuts-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; cursor: pointer; color: var(--red-text); font-size: 13px; font-weight: 600; }
+.red-shortcuts-more > summary span { color: var(--red-text-secondary); font-size: 12px; font-weight: 400; text-align: right; }
+.red-shortcuts-more > dl { margin: 0; animation: red-context-arrive var(--red-dur-base, 200ms) var(--red-ease, ease) both; }
+.red-shortcuts-more > dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--red-border-soft); }
+@media (prefers-reduced-motion: reduce) { .red-shortcuts-more > dl { animation: none; } }
+:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-shortcuts-more > dl { animation: none; }
+.red-shortcuts-groups > p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--red-text-secondary); }

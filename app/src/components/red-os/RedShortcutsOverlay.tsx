@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { X } from "lucide-react";
+import { BottomSheet } from "../../shared/ui/BottomSheet";
+import "./RedShortcutsOverlay.css";
 
 /* ============================================================
  * ⌨ RED Shortcuts-Overlay (50-Funktionen Welle 7) — zeigt alle
@@ -35,39 +35,32 @@ const GRUPPEN: { titel: string; kuerzel: [string, string][] }[] = [
   },
 ];
 
-export function RedShortcutsOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+const WEITERE_ZIELE: [string, string][] = [
+  ["g o", "Fokus (Aufgaben)"],
+  ["g r", "Recall"],
+  ["g w", "Wohl"],
+  ["g x", "Wrapped"],
+  ["g e", "Einstellungen"],
+];
 
-  if (!open) return null;
+export function RedShortcutsOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <div className="red-command-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Tastatur-Kürzel">
-      <div className="red-command-palette" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-        <div className="red-command-head" style={{ justifyContent: "space-between" }}>
-          <strong style={{ fontSize: 15 }}>⌨ Tastatur-Kürzel</strong>
-          <button className="red-appgrid-zu" aria-label="Schließen" onClick={onClose} style={{ position: "static" }}><X size={16} /></button>
-        </div>
-        <div style={{ padding: "6px 16px 18px", display: "grid", gap: 16 }}>
-          {GRUPPEN.map((gr) => (
-            <div key={gr.titel}>
-              <h3 className="wow-section-title" style={{ margin: "4px 0 8px", fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted-c)" }}>{gr.titel}</h3>
-              <div style={{ display: "grid", gap: 6 }}>
-                {gr.kuerzel.map(([k, txt]) => (
-                  <div key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                    <span style={{ fontSize: 13.5 }}>{txt}</span>
-                    <kbd style={{ fontFamily: "monospace", fontSize: 12, padding: "2px 8px", borderRadius: 6, border: "1px solid var(--panel-2, rgba(255,255,255,0.12))", background: "rgba(255,255,255,0.04)", whiteSpace: "nowrap" }}>{k}</kbd>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-          <p style={{ margin: 0, fontSize: 11.5, color: "var(--muted-c)" }}>Kürzel wirken nur außerhalb von Eingabefeldern.</p>
-        </div>
+    <BottomSheet open={open} title="Tastatur-Kürzel" description="Schneller navigieren, ohne die Hände von der Tastatur zu nehmen." onClose={onClose} className="red-shortcuts-sheet">
+      <div className="red-shortcuts-groups">
+        {GRUPPEN.map((group) => <section key={group.titel} aria-label={group.titel}>
+          <h3>{group.titel}</h3>
+          <dl>{group.kuerzel.map(([keys, description]) => <div key={keys}>
+            <dt>{description}</dt><dd><kbd>{keys}</kbd></dd>
+          </div>)}</dl>
+        </section>)}
+        <details className="red-shortcuts-more">
+          <summary>Weitere Ziele <span>Fokus, Rückblick und Einstellungen</span></summary>
+          <dl>{WEITERE_ZIELE.map(([keys, description]) => <div key={keys}>
+            <dt>{description}</dt><dd><kbd>{keys}</kbd></dd>
+          </div>)}</dl>
+        </details>
+        <p>Einzelne Buchstaben und „g“-Folgen wirken außerhalb von Eingabefeldern. Strg / ⌘ K öffnet die Suche auch beim Schreiben.</p>
       </div>
-    </div>
+    </BottomSheet>
   );
 }

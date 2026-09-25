@@ -899,3 +899,31 @@ quiet-motion-Screenshots beim erneuten Prüflauf aktualisiert.
 
 Keine Vollabnahme aller Module oder physischen Geräte; GitHub-CI nicht als grün
 bestätigt. Die gesamte App ist damit noch nicht fertig überarbeitet.
+
+## Ruhige Hinweise und eine gemeinsame Tastaturhilfe — 2026-09-25
+
+Fortsetzung auf `codex/babat-red-wissen-ruhe`; kein Merge nach `main`, kein
+Deployment und keine Änderungen an Fernsteuerung oder Nutzerdaten.
+
+- Die Hinweise sind jetzt eine ruhige, nachladbare Liste: acht Einträge zuerst,
+  klare Warnungsfilter, lesbare Metadaten und ein ausdrücklicher Geltungsbereich
+  für „Alle als gelesen markieren“.
+- Gelesen markieren verändert ausschließlich den bestehenden lokalen Datensatz;
+  es löscht keine Hinweise. Bei einem Speicherfehler bleibt die Oberfläche offen
+  und bietet eine eindeutige Fehlermeldung für einen erneuten Versuch.
+- `?` öffnet nur noch die gemeinsame Tastaturhilfe. Der alte zweite Dialog wurde
+  in eine unsichtbare, auf nicht kollidierende Ziele beschränkte Kurzbefehlslogik
+  zusammengeführt. Navigation, Routen und Befehlspalette bleiben erhalten.
+- Seltene Kürzel stehen hinter „Weitere Ziele“. Focus Trap, Shift-Tab, Escape und
+  Fokus-Rückgabe sind geprüft. Service-Worker-Version 131.
+
+Verifiziert: TypeScript/Produktionsbuild, zwei neue Notification-Service-Tests
+und sieben isolierte Browserprofile (1440 Hell/Dunkel, 820 Tablet, 390 Mobil,
+Reduced Motion, Minimal, Save-Data). Synthetische Hinweise prüfen Paging,
+Warnungsfilter, Schreibfehler/Wiederholung, Persistenz ohne Löschung, eine
+einzige Dialoginstanz, Tastaturfokus und mobile Grenzen. 21 Screenshots unter
+`artifacts/quiet-notifications/`. Keine privaten Hinweise oder Dateien gelesen.
+
+Die vollständige Modulabnahme, physische Geräteprüfung und eine bestätigte
+grüne GitHub-CI bleiben offen; diese Welle verbessert nur Hinweise und
+Tastaturhilfe.
