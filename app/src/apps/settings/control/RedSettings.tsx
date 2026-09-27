@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
-import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { Toggle } from "../../../components/wow/WowBits";
+import { Button, FavoriteButton, SearchBar, Segmented, Toggle as TouchToggle } from "../../../touch";
+import { RedPage } from "../../../components/standard/RedPage";
+import { RedDisclosure } from "../../../components/standard/RedDisclosure";
 import { RED_VERSION } from "../../../app/version";
 import type { TabId } from "../../../app/redOsSpaces";
 import {
@@ -25,6 +27,7 @@ import {
 import { protokolliere, leseSettingsLog, leereSettingsLog } from "./services/SettingsLogService";
 import { empfehlung } from "./services/GeraetEmpfehlung";
 import { leseFavs, toggleFav, leseKatOrder, setzeKatOrder, resetKatOrder, ordne } from "./services/SettingsPrefsService";
+import "./RedSettings.css";
 
 /* ============================================================
  * ⚙️ RED Settings (Team Control — Seite A) — professionelles,
@@ -39,7 +42,7 @@ import { leseFavs, toggleFav, leseKatOrder, setzeKatOrder, resetKatOrder, ordne 
 interface CtxProps { showToast: (msg: string) => void; navigate?: (t: TabId) => void }
 
 /** Eine durchsuchbare Einstellungs-Zeile. */
-interface SRow { label: string; sub?: string; ico: string; kw: string; node: ReactNode }
+interface SRow { label: string; sub?: string; ico: string; kw: string; node: ReactNode; wide?: boolean }
 interface SSektion { titel: string; rows: SRow[] }
 interface SKat { id: string; label: string; ico: string; sektionen: SSektion[]; reset?: () => void }
 
@@ -66,11 +69,9 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
   const [, setTick] = useState(0); // erzwingt Re-Render nach Profil-CRUD (localStorage)
   const refresh = () => setTick((n) => n + 1);
   const log = (text: string) => { protokolliere(text); refresh(); };
-  const [logOffen, setLogOffen] = useState(false);
   const [empfOffen, setEmpfOffen] = useState(true);
   const [favs, setFavs] = useState<string[]>(() => leseFavs());   // #10
   const [katOrder, setKatOrder] = useState<string[] | null>(() => leseKatOrder()); // #28
-  const [anordnen, setAnordnen] = useState(false);
   const [devTaps, setDevTaps] = useState(0);                       // #20
   const [devAn, setDevAn] = useState(false);
   const favSet = new Set(favs);
@@ -95,8 +96,9 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
   const fontSize = s.fontSize || "mittel";
 
   /* ---- Wiederverwendbare Steuer-Bausteine ---- */
-  const chip = (aktiv: boolean, label: string, on: () => void, key?: string, extra?: React.CSSProperties) => (
-    <button key={key ?? label} className={`wow-chip${aktiv ? " active" : ""}`} style={extra} onClick={on}>{label}</button>
+  const chip = (aktiv: boolean, label: string, on: () => void, key?: string, extra?: React.CSSProperties, accessibleLabel?: string) => (
+    <Button key={key ?? label} variant={aktiv ? "tinted" : "gray"} aria-pressed={aktiv}
+      aria-label={accessibleLabel} title={accessibleLabel} style={extra} onClick={on}>{label}</Button>
   );
 
   /* ============ Katalog (Kategorien → Sektionen → Zeilen) ============ */
@@ -110,12 +112,11 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         sektionen: [
           { titel: "Grundlook", rows: [
             { ico: "🌙", label: "Erscheinungsbild", sub: `Aktuell: ${t.mode}`, kw: "dark light hell dunkel auto darkmode theme modus",
-              node: <span className="wow-row-right">
-                {(["hell", "dunkel", "auto"] as const).map((m) => chip(t.mode === m, m === "hell" ? "☀️ Hell" : m === "dunkel" ? "🌙 Dunkel" : "🌗 Auto", () => setMode(m), m))}
-              </span> },
+              node: <Segmented label="Erscheinungsbild" value={t.mode} onChange={setMode}
+                options={[{ value: "hell", label: "Hell", icon: "sun" }, { value: "dunkel", label: "Dunkel", icon: "moon" }, { value: "auto", label: "Auto" }]} /> },
             { ico: "🔤", label: "Schriftgröße", sub: "Größe der Texte", kw: "schrift font size größe lesbarkeit",
               node: <span className="wow-row-right">
-                {(["klein", "mittel", "gross"] as const).map((k, i) => chip(fontSize === k, "A", () => { update(setFontSize(k)); applyFontSize(k); }, k, { fontSize: 12 + i * 3 }))}
+                {(["klein", "mittel", "gross"] as const).map((k, i) => chip(fontSize === k, "A", () => { update(setFontSize(k)); applyFontSize(k); }, k, { fontSize: 12 + i * 3 }, `Schriftgrösse ${k === "klein" ? "Klein" : k === "mittel" ? "Mittel" : "Gross"}`))}
               </span> },
             { ico: "🔠", label: "Global-Zoom", sub: "Alles etwas größer/kleiner", kw: "zoom skalierung größe prozent",
               node: <span className="wow-row-right">
@@ -261,13 +262,13 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         sektionen: [
           { titel: "Elektriker / Baustelle", rows: [
             { ico: "💶", label: "Stundenlohn (CHF)", sub: "Für Lohn-/Arbeitszeit-Rechnung", kw: "lohn stundenlohn geld chf arbeit gehalt",
-              node: <NumFeld def={s.lohn} step={0.5} onCommit={(v) => update(saveSettings({ lohn: v }))} /> },
+              node: <NumFeld label="Stundenlohn (CHF)" def={s.lohn} step={0.5} onCommit={(v) => update(saveSettings({ lohn: v }))} /> },
             { ico: "⏱️", label: "Soll pro Tag (h)", sub: "Tägliche Sollstunden", kw: "soll stunden tag arbeitszeit",
-              node: <NumFeld def={s.sollProTag} step={0.5} onCommit={(v) => update(saveSettings({ sollProTag: v }))} /> },
+              node: <NumFeld label="Soll pro Tag (h)" def={s.sollProTag} step={0.5} onCommit={(v) => update(saveSettings({ sollProTag: v }))} /> },
             { ico: "📆", label: "Soll pro Woche (h)", sub: "Wöchentliche Sollstunden", kw: "soll stunden woche arbeitszeit",
-              node: <NumFeld def={s.sollProWoche} step={0.5} onCommit={(v) => update(saveSettings({ sollProWoche: v }))} /> },
+              node: <NumFeld label="Soll pro Woche (h)" def={s.sollProWoche} step={0.5} onCommit={(v) => update(saveSettings({ sollProWoche: v }))} /> },
             { ico: "🚗", label: "Kilometergeld (CHF/km)", sub: "Fahrtkosten-Satz", kw: "kilometergeld fahrt auto spesen km",
-              node: <NumFeld def={s.kmRate} step={0.01} onCommit={(v) => update(saveSettings({ kmRate: v }))} /> },
+              node: <NumFeld label="Kilometersatz (CHF)" def={s.kmRate} step={0.01} onCommit={(v) => update(saveSettings({ kmRate: v }))} /> },
           ] },
         ],
       },
@@ -277,7 +278,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         sektionen: [
           { titel: "Sperre", rows: [
             { ico: "⏳", label: "Auto-Sperre (Minuten)", sub: "0 = aus", kw: "sperre auto lock timeout sicherheit minuten",
-              node: <NumFeld def={s.autoLockMin} step={1} onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} /> },
+              node: <NumFeld label="Automatische Sperre (Minuten)" def={s.autoLockMin} step={1} onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} /> },
             { ico: "🔐", label: "Passwort-Tresor", sub: "E2E-verschlüsselte Geheimnisse", kw: "tresor passwort vault verschlüsselung sicherheit",
               node: <button className="wow-chip" onClick={() => navigate?.("passwort")}>Öffnen →</button> },
           ] },
@@ -302,7 +303,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
               node: <button className="wow-chip" onClick={() => navigate?.("papierkorb")}>Öffnen →</button> },
           ] },
           { titel: "RED-Datenpaket (für KI/Backup)", rows: [
-            { ico: "🧠", label: "Datenpaket & Voll-Backup", sub: "Tresor/Tagebuch bleiben privat", kw: "datenpaket backup export ki json daten",
+            { ico: "🧠", label: "Datenpaket & Voll-Backup", sub: "Tresor/Tagebuch bleiben privat", kw: "datenpaket backup export ki json daten", wide: true,
               node: <div style={{ width: "100%" }}><DatenpaketExport showToast={showToast} /></div> },
           ] },
           { titel: "Zurücksetzen", rows: [
@@ -383,7 +384,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
   const suche = norm(q.trim());
 
   /* ---- Favoriten (#10) ---- */
-  const favRows = suche ? [] : geordnet.flatMap((k) =>
+  const favRows = geordnet.flatMap((k) =>
     k.sektionen.flatMap((sek) => sek.rows
       .filter((r) => favSet.has(`${k.id}::${r.label}`))
       .map((r) => ({ katId: k.id, row: r }))));
@@ -406,176 +407,154 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 
   /* ---- Profile ---- */
   const profile = alleProfile();
+  const settingsLog = leseSettingsLog();
 
   return (
-    <div className="wow-view">
-      <AuroraBackground accent={t.accent || "#94a3b8"} />
-
-      {/* Profil-Hero */}
-      <div className="wow-profile-hero">
-        <div className="wow-avatar-ring"><span>{db.profil.emoji || "🙂"}</span></div>
-        <div className="wow-profile-meta">
-          <h2>{db.profil.name || "Einstellungen"}</h2>
-          <p>RED Settings · macOS/iOS-Niveau · alles wirkt sofort</p>
+    <div className="red-settings-control red-touch-scope ui-touch-root" data-ui-theme={t.mode === "hell" ? "light" : t.mode === "auto" ? "system" : "dark"}>
+      <RedPage variant="workspace" kicker="System & Präferenzen" title="Einstellungen"
+        lead={`${db.profil.name ? `${db.profil.name} · ` : ""}Änderungen werden sofort auf diesem Gerät übernommen.`}>
+        <div className="red-settings-search">
+          <SearchBar label="Einstellung suchen" placeholder="Alle Einstellungen durchsuchen" value={q} onChange={setQ} clearLabel="Suche leeren" />
+          {suche && <p role="status">{treffer} {treffer === 1 ? "Einstellung" : "Einstellungen"} für „{q}“</p>}
         </div>
-      </div>
 
-      {/* Schnell-Umschalter-Kacheln */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))", gap: 8, margin: "4px 0 12px" }} data-e2e="schnell-kacheln">
+        <div className="red-settings-workspace" data-searching={!!suche}>
+          {!suche && <>
+            <nav className="red-settings-categories" aria-label="Einstellungskategorien" data-e2e="kat-leiste">
+              {geordnet.map((k) => <button type="button" key={k.id} aria-current={aktivKat === k.id ? "true" : undefined}
+                onClick={() => setAktivKat(k.id)}><span aria-hidden="true">{k.ico}</span><span>{k.label}</span></button>)}
+            </nav>
+            <label className="red-settings-category-picker">
+              <span>Kategorie</span>
+              <select value={aktivKat} onChange={(e) => setAktivKat(e.target.value)} aria-label="Einstellungskategorie">
+                {geordnet.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+              </select>
+            </label>
+          </>}
+
+          <div className="red-settings-content">
+            {sichtbar.length === 0 && <div className="red-settings-empty">
+              <h2>Keine passende Einstellung</h2>
+              <p>Versuche einen anderen Begriff oder öffne wieder die Kategorien.</p>
+              <button type="button" className="wow-chip" onClick={() => setQ("")}>Suche leeren</button>
+            </div>}
+            {sichtbar.map((k) => <section key={k.id} className="red-settings-category" aria-labelledby={`settings-category-${k.id}`}>
+              <header className="red-settings-category-head">
+                <h2 id={`settings-category-${k.id}`}>{k.label}</h2>
+                {k.reset && !suche && <button type="button" className="wow-chip" onClick={k.reset}
+                  aria-label={`${k.label} auf Standard zurücksetzen`}>Standard wiederherstellen</button>}
+              </header>
+              {k.sektionen.map((sek) => <section key={sek.titel} className="red-settings-section" aria-label={sek.titel}>
+                <h3>{sek.titel}</h3>
+                {sek.rows.map((r) => <SettingRow key={r.label} katId={k.id} r={r}
+                  fav={favSet.has(`${k.id}::${r.label}`)} onFav={kippeFav} />)}
+              </section>)}
+            </section>)}
+          </div>
+        </div>
+
+        <div className="red-settings-utilities" aria-label="Persönliches Setup und Verwaltung">
+          <RedDisclosure title="Favoriten" hint={favRows.length ? `${favRows.length} angeheftete Einstellungen` : "Häufige Einstellungen mit dem Stern anheften"}>
+            <div data-e2e="favoriten">
+              {favRows.length ? favRows.map(({ katId, row }) => <SettingRow key={`${katId}::${row.label}`} katId={katId} r={row} fav onFav={kippeFav} />)
+                : <p className="red-settings-hint">Mit dem Stern neben einer Einstellung bleibt sie hier direkt erreichbar.</p>}
+            </div>
+          </RedDisclosure>
+
+          <RedDisclosure title="Schnellschalter" hint="Darstellung, Bewegung und Navigation mit einem Klick ändern">
+            <div className="red-settings-quick-list" data-e2e="schnell-kacheln">
         <QuickTile ico="🌙" label="Dunkel" an={t.mode !== "hell"} onClick={() => { update((d) => { d.theme.mode = d.theme.mode === "hell" ? "dunkel" : "hell"; }); log("Schnell-Kachel: Dunkelmodus"); }} />
         <QuickTile ico="✨" label="Animation" an={look.anim !== "off"} onClick={() => { setLook({ anim: look.anim === "off" ? "medium" : "off" }); log("Schnell-Kachel: Animation"); }} />
         <QuickTile ico="🧊" label="3D" an={look.three !== "off"} onClick={() => { setLook({ three: look.three === "off" ? "selectedSpaces" : "off" }); log("Schnell-Kachel: 3D"); }} />
         <QuickTile ico="🗂" label={look.nav === "dock" ? "Dock" : look.nav === "grid" ? "Grid" : "Sidebar"} an onClick={() => { setLook({ nav: look.nav === "sidebar" ? "dock" : look.nav === "dock" ? "grid" : "sidebar" }); log("Schnell-Kachel: Navigation"); }} />
         <QuickTile ico="⚡" label="Turbo" an={look.mode === "performance"} onClick={() => { setLook(look.mode === "performance" ? { ...DEFAULT_LOOK } : { mode: "performance", anim: "low", three: "off" }); log("Schnell-Kachel: Turbo"); }} />
         <QuickTile ico="🧊" label="Glas" an={!look.glasReduziert} onClick={() => { setLook({ glasReduziert: !look.glasReduziert }); log("Schnell-Kachel: Glas"); }} />
-      </div>
+            </div>
+          </RedDisclosure>
 
-      {/* #17 Empfohlene Einstellungen fürs Gerät */}
-      {empfOffen && !empfAktiv && (
-        <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #e0404d" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <b style={{ fontSize: 13 }}>🎯 Für dein Gerät empfohlen: „{empf.titel}"</b>
-            <button onClick={() => setEmpfOffen(false)} title="Ausblenden" aria-label="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
-          </div>
-          <div style={{ fontSize: 12.5, opacity: 0.8, margin: "4px 0 8px" }}>{empf.begruendung}</div>
-          <button className="wow-btn primary" data-e2e="empfehlung-uebernehmen"
-            onClick={() => { setLook(empf.look); log(`Geräte-Empfehlung „${empf.titel}" übernommen`); showToast(`✅ „${empf.titel}" übernommen`); }}>
-            Übernehmen
-          </button>
-        </div>
-      )}
-
-      {/* Profile */}
-      <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="profile">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <b style={{ fontSize: 13 }}>🎚 Profile — dein Setup auf einen Tap</b>
-          <button className="wow-chip" onClick={() => setProfilOffen((v) => !v)}>{profilOffen ? "Schließen" : "＋ Eigenes speichern"}</button>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+          <RedDisclosure title="Profile & Übertragung" hint="Gespeicherte Setups anwenden, eigenes Profil speichern oder übertragen">
+            <div data-e2e="profile" className="red-settings-profiles">
+              <div className="red-settings-inline-actions">
+                <button type="button" className="wow-chip" aria-expanded={profilOffen} aria-controls="settings-profile-form"
+                  onClick={() => setProfilOffen((v) => !v)}>{profilOffen ? "Speichern schliessen" : "Eigenes Profil speichern"}</button>
+                <button type="button" className="wow-chip" onClick={exportSettings}>Einstellungen exportieren</button>
+                <button type="button" className="wow-chip" onClick={importSettings}>Einstellungen importieren</button>
+              </div>
+              <div className="red-settings-profile-list">
           {profile.map((p) => (
-            <span key={p.id} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
-              <button className={`wow-chip${profilAktiv(p, db) ? " active" : ""}`}
+            <span key={p.id} className="red-settings-profile-item">
+              <button type="button" className={`wow-chip${profilAktiv(p, db) ? " active" : ""}`} aria-pressed={profilAktiv(p, db)}
                 onClick={() => { update(wendeProfilAn(p)); log(`Profil „${p.name}" aktiviert`); showToast(`${p.ico} Profil „${p.name}" aktiv`); }}>
                 {p.ico} {p.name}
               </button>
               {!p.builtin && (
-                <button className="wow-chip" title="Profil löschen" aria-label="Profil löschen" style={{ padding: "4px 7px", opacity: 0.6 }}
-                  onClick={() => { loescheProfil(p.id); refresh(); showToast("Profil gelöscht"); }}>✕</button>
+                <button type="button" className="red-settings-icon-action" title="Profil löschen" aria-label={`Profil „${p.name}“ löschen`}
+                  onClick={() => { loescheProfil(p.id); refresh(); showToast("Profil gelöscht"); }}><X size={16} aria-hidden="true" /></button>
               )}
             </span>
           ))}
-        </div>
+              </div>
         {profilOffen && (
-          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+          <div id="settings-profile-form" className="red-settings-profile-form">
             <input value={profilName} onChange={(e) => setProfilName(e.target.value)} placeholder="Profil-Name (z. B. Reise)" aria-label="Profil-Name"
               style={feldStil} />
-            <button className="wow-btn primary" onClick={() => {
+            <Button onClick={() => {
               const p = speichereAktuelles(profilName || "Mein Setup", "⭐", db);
               setProfilName(""); setProfilOffen(false); refresh();
               showToast(`💾 Profil „${p.name}" gespeichert`);
-            }}>💾 Aktuelles Setup speichern</button>
+            }}>Aktuelles Setup speichern</Button>
           </div>
         )}
-      </div>
-
-      {/* 🕘 Änderungs-Verlauf (#9/#11) */}
-      <div className="wow-card" style={{ padding: "10px 12px", marginBottom: 12 }} data-e2e="aenderungs-log">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <button onClick={() => setLogOffen((v) => !v)} aria-expanded={logOffen} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
-            🕘 Zuletzt geändert <span style={{ opacity: 0.5, fontWeight: 400 }}>({leseSettingsLog().length})</span> {logOffen ? "▲" : "▼"}
-          </button>
-          {logOffen && leseSettingsLog().length > 0 && (
-            <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => { leereSettingsLog(); refresh(); showToast("Verlauf geleert"); }}>Leeren</button>
-          )}
-        </div>
-        {logOffen && (
-          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 3, maxHeight: 180, overflowY: "auto" }}>
-            {leseSettingsLog().length === 0 && <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Änderungen protokolliert.</div>}
-            {leseSettingsLog().map((e, i) => (
-              <div key={i} style={{ fontSize: 12, display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ opacity: 0.85 }}>{e.text}</span>
-                <span style={{ opacity: 0.5, whiteSpace: "nowrap" }}>{new Date(e.zeit).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ⭐ Favoriten (#10) */}
-      {favRows.length > 0 && (
-        <div style={{ marginBottom: 12 }} data-e2e="favoriten">
-          <h3 style={{ margin: "6px 2px 8px", fontSize: 16 }}>⭐ Favoriten</h3>
-          <div className="wow-card" style={{ padding: "4px 0" }}>
-            {favRows.map(({ katId, row }) => (
-              <SettingRow key={`${katId}::${row.label}`} katId={katId} r={row} fav onFav={kippeFav} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Suche */}
-      <div style={{ position: "relative", marginBottom: 12 }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Einstellung suchen…" aria-label="Einstellung suchen"
-          data-e2e="settings-suche" style={{ ...feldStil, width: "100%", padding: "12px 14px", fontSize: 15 }} />
-        {suche && <div role="status" style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>{treffer} Treffer für „{q}"</div>}
-      </div>
-
-      {/* Kategorie-Leiste (nur wenn keine Suche) */}
-      {!suche && (
-        <>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginBottom: 6 }}>
-            {anordnen && <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => { resetKatOrder(); setKatOrder(null); }}>↺ Standard</button>}
-            <button className={`wow-chip${anordnen ? " active" : ""}`} style={{ fontSize: 11.5 }} data-e2e="kat-anordnen"
-              onClick={() => setAnordnen((v) => !v)}>{anordnen ? "✓ Fertig" : "✏️ Anordnen"}</button>
-          </div>
-          <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 8 }} data-e2e="kat-leiste">
-            {geordnet.map((k, i) => (
-              <span key={k.id} style={{ display: "inline-flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
-                {anordnen && <button className="wow-chip" aria-label="Nach links" title="Nach links" style={{ padding: "4px 6px" }} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}>◀</button>}
-                <button className={`wow-chip${aktivKat === k.id ? " active" : ""}`}
-                  style={{ whiteSpace: "nowrap" }} onClick={() => setAktivKat(k.id)}>{k.ico} {k.label}</button>
-                {anordnen && <button className="wow-chip" aria-label="Nach rechts" title="Nach rechts" style={{ padding: "4px 6px" }} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}>▶</button>}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Inhalt */}
-      {sichtbar.length === 0 && (
-        <div className="wow-card" style={{ padding: 24, textAlign: "center", opacity: 0.7 }}>
-          Keine Einstellung gefunden für „{q}".
-        </div>
-      )}
-      {sichtbar.map((k) => (
-        <div key={k.id} style={{ marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "6px 2px 8px" }}>
-            <h3 style={{ margin: 0, fontSize: 16 }}>{k.ico} {k.label}</h3>
-            {k.reset && !suche && (
-              <button className="wow-chip" style={{ fontSize: 11.5, opacity: 0.7 }} onClick={k.reset}>↺ Standard</button>
-            )}
-          </div>
-          {k.sektionen.map((sek) => (
-            <div key={sek.titel} className="wow-card" style={{ padding: "4px 0", marginBottom: 10 }}>
-              <div style={{ fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.5, opacity: 0.5, padding: "8px 16px 2px" }}>{sek.titel}</div>
-              {sek.rows.map((r) => (
-                <SettingRow key={r.label} katId={k.id} r={r} fav={favSet.has(`${k.id}::${r.label}`)} onFav={kippeFav} />
-              ))}
             </div>
-          ))}
+          </RedDisclosure>
+
+          <RedDisclosure title="Empfehlung für dieses Gerät" hint={empfAktiv ? `„${empf.titel}“ ist aktiv` : "Bewegung und Leistung an das Gerät anpassen"}>
+            {empfOffen ? <div className="red-settings-recommendation" data-e2e="empfehlung">
+              <div><strong>{empf.titel}</strong><p>{empf.begruendung}</p></div>
+              <div className="red-settings-inline-actions">
+                <button type="button" className="wow-chip" data-e2e="empfehlung-uebernehmen" disabled={empfAktiv}
+                  onClick={() => { setLook(empf.look); log(`Geräte-Empfehlung „${empf.titel}" übernommen`); showToast(`✅ „${empf.titel}" übernommen`); }}>
+                  {empfAktiv ? "Empfehlung ist aktiv" : "Empfehlung übernehmen"}
+                </button>
+                <button type="button" className="wow-chip" onClick={() => setEmpfOffen(false)}>Empfehlung ausblenden</button>
+              </div>
+            </div> : <button type="button" className="wow-chip" onClick={() => setEmpfOffen(true)}>Empfehlung anzeigen</button>}
+          </RedDisclosure>
+
+          <RedDisclosure title="Kategorien anordnen" hint="Deine Reihenfolge für die Seitenliste und die mobile Auswahl">
+            <div data-e2e="kat-anordnen" className="red-settings-order">
+              <button type="button" className="wow-chip" onClick={() => { resetKatOrder(); setKatOrder(null); }}>Standardreihenfolge wiederherstellen</button>
+              <ol>{geordnet.map((k, i) => <li key={k.id}>
+                <span>{k.label}</span>
+                <button type="button" className="red-settings-icon-action" aria-label={`${k.label} nach oben`} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}><ArrowUp size={16} aria-hidden="true" /></button>
+                <button type="button" className="red-settings-icon-action" aria-label={`${k.label} nach unten`} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
+              </li>)}</ol>
+            </div>
+          </RedDisclosure>
+
+          <RedDisclosure title="Zuletzt geändert" hint={`${settingsLog.length} protokollierte Änderungen auf diesem Gerät`}>
+            <div data-e2e="aenderungs-log">
+              {settingsLog.length ? <>
+                <div className="red-settings-log">{settingsLog.map((e, i) => <div key={i}>
+                  <span>{e.text}</span>
+                  <time>{new Date(e.zeit).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>
+                </div>)}</div>
+                <button type="button" className="wow-chip" onClick={() => { leereSettingsLog(); refresh(); showToast("Verlauf geleert"); }}>Verlauf leeren</button>
+              </> : <p className="red-settings-hint">Noch keine Änderungen protokolliert.</p>}
+            </div>
+          </RedDisclosure>
         </div>
-      ))}
 
       {/* 🛠 Entwickler-Bereich (#20) — versteckt, per Mehrfachtipp auf die Version */}
       {devAn && (
-        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="dev-bereich">
-          <b style={{ fontSize: 13 }}>🛠 Entwickler</b>
-          <div style={{ marginTop: 8, fontSize: 12, opacity: 0.8, display: "flex", flexDirection: "column", gap: 3 }}>
+        <div className="red-settings-developer" data-e2e="dev-bereich">
+          <h2>Entwickler</h2>
+          <div className="red-settings-hint">
             <div>Version: <b>{RED_VERSION}</b> · Schema v4</div>
             <div>Browser: {navigator.userAgent.split(") ").pop()}</div>
             <div>Kerne: {navigator.hardwareConcurrency ?? "?"} · localStorage-Keys: {(() => { try { return localStorage.length; } catch { return "?"; } })()}</div>
           </div>
-          <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+          <div className="red-settings-inline-actions">
             <button className="wow-chip" onClick={() => navigate?.("system")}>🧰 System-Diagnose</button>
             <button className="wow-chip" onClick={() => navigate?.("einstellungen")}>🛠 Klassisches Developer-Panel</button>
             <button className="wow-chip" onClick={() => { setDevAn(false); setDevTaps(0); }}>Schließen</button>
@@ -583,13 +562,13 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         </div>
       )}
 
-      <button onClick={() => {
+      <button type="button" className="red-settings-version" onClick={() => {
         const n = devTaps + 1; setDevTaps(n);
         if (n >= 5 && !devAn) { setDevAn(true); showToast("🛠 Entwickler-Bereich freigeschaltet"); }
-      }} data-e2e="version-fuss"
-        style={{ display: "block", width: "100%", textAlign: "center", padding: "12px 0 8px", opacity: 0.5, fontSize: 12, background: "none", border: "none", color: "inherit", cursor: "pointer" }}>
-        BABAT RED · <strong>{RED_VERSION}</strong> · Team Control ⚙️
+      }} data-e2e="version-fuss">
+        BABAT RED · <strong>{RED_VERSION}</strong>
       </button>
+      </RedPage>
     </div>
   );
 }
@@ -597,34 +576,32 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 /** Eine Einstellungs-Zeile mit Favoriten-Stern (#10). */
 function SettingRow({ katId, r, fav, onFav }: { katId: string; r: SRow; fav: boolean; onFav: (key: string) => void }) {
   return (
-    <div className="wow-row" style={{ flexWrap: "wrap" }}>
-      <button onClick={() => onFav(`${katId}::${r.label}`)} title={fav ? "Favorit entfernen" : "Als Favorit anheften"} aria-label={fav ? "Favorit entfernen" : "Als Favorit anheften"}
-        style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: fav ? 1 : 0.35, padding: "0 2px", lineHeight: 1 }}>
-        {fav ? "⭐" : "☆"}
-      </button>
-      <span className="wow-row-ico">{r.ico}</span>
-      <span className="wow-row-text"><strong>{r.label}</strong>{r.sub && <small>{r.sub}</small>}</span>
-      {r.node}
+    <div className="red-settings-row" data-wide={r.wide || undefined}>
+      <span className="red-settings-row-copy"><strong>{r.label}</strong>{r.sub && <small>{r.sub}</small>}</span>
+      <div className="red-settings-row-control" role="group" aria-label={r.label}>{r.node}</div>
+      <FavoriteButton className="red-settings-favorite" symbol="star" selected={fav} onSelectedChange={() => onFav(`${katId}::${r.label}`)}
+        label={`${r.label}: ${fav ? "Favorit entfernen" : "Als Favorit anheften"}`} />
     </div>
   );
 }
 
 const feldStil: React.CSSProperties = {
-  background: "rgba(255,255,255,0.05)", border: "1px solid var(--wow-stroke)",
-  borderRadius: 10, padding: "9px 12px", color: "var(--wow-ink)", fontSize: 14,
+  background: "var(--red-bg-2)", border: "1px solid var(--red-border)",
+  borderRadius: "var(--red-radius-control, 8px)", padding: "9px 12px", color: "var(--red-text)", fontSize: 16,
 };
+
+/** Preserve RED's existing service callbacks; the native kit switch supplies
+ * keyboard semantics, 44px hit area and spring response. */
+function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (value: boolean) => void }) {
+  return <TouchToggle checked={on} aria-label={label} onChange={onChange} />;
+}
 
 function QuickTile({ ico, label, an, onClick }: { ico: string; label: string; an: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="wow-card" data-e2e={`quick-${label}`}
-      style={{
-        padding: "12px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-        cursor: "pointer", border: an ? "1px solid var(--accent-c, #e0404d)" : "1px solid var(--wow-stroke)",
-        opacity: an ? 1 : 0.55, transition: "opacity .2s, border-color .2s",
-      }}>
-      <span style={{ fontSize: 20 }}>{ico}</span>
-      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
-      <span style={{ fontSize: 10, opacity: 0.7 }}>{an ? "AN" : "AUS"}</span>
+    <button type="button" onClick={onClick} className="red-settings-quick" data-e2e={`quick-${label}`} aria-pressed={an}>
+      <span aria-hidden="true">{ico}</span>
+      <strong>{label}</strong>
+      <span>{an ? "An" : "Aus"}</span>
     </button>
   );
 }
@@ -643,10 +620,10 @@ function ResetAllesBtn({ onReset }: { onReset: () => void }) {
   );
 }
 
-function NumFeld({ def, step, onCommit }: { def: number; step: number; onCommit: (v: number) => void }) {
+function NumFeld({ label, def, step, onCommit }: { label: string; def: number; step: number; onCommit: (v: number) => void }) {
   return (
     <span className="wow-row-right">
-      <input type="number" step={step} min={0} defaultValue={def || ""}
+      <input type="number" aria-label={label} step={step} min={0} defaultValue={def || ""}
         onBlur={(e) => onCommit(parseFloat(e.target.value) || 0)}
         style={{ ...feldStil, width: 96 }} />
     </span>

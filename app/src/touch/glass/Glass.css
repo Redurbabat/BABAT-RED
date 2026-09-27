@@ -1,0 +1,140 @@
+/*
+ * Liquid glass. Three looks, chosen by the browser and the user:
+ *  1. refracting — Chromium: light blur + saturation + the SVG lens filter
+ *     (data-refracting, --ui-touch-glass-filter set by useGlassRefraction);
+ *  2. frosted — everywhere else: stronger blur, same tint, same highlights;
+ *  3. solid — prefers-reduced-transparency: an opaque raised surface.
+ * Highlights are painted layers (no animation), so glass costs nothing at rest.
+ */
+
+.ui-touch-glass,
+.ui-touch-glass-button {
+  --ui-touch-glass-tint: light-dark(rgb(255 255 255 / 0.2), rgb(40 40 48 / 0.28));
+  --ui-touch-glass-edge: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.28));
+  --ui-touch-glass-edge-low: light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08));
+  --ui-touch-glass-frost: blur(16px) saturate(170%);
+  /* Faint colour fringe at the edges, like light splitting in thick glass. */
+  --ui-touch-glass-fringe: inset 1px 0 0 rgb(255 90 120 / 0.28), inset -1px 0 0 rgb(80 220 255 / 0.28);
+}
+
+.ui-touch-glass {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-touch-glass-tint);
+  -webkit-backdrop-filter: var(--ui-touch-glass-frost);
+  backdrop-filter: var(--ui-touch-glass-frost);
+  box-shadow:
+    inset 0 1px 0 var(--ui-touch-glass-edge),
+    inset 0 -1px 0 var(--ui-touch-glass-edge-low),
+    inset 0 0 0 var(--ui-hairline) var(--ui-touch-glass-edge-low),
+    var(--ui-touch-glass-fringe),
+    0 10px 30px var(--ui-shadow-ink);
+  color: var(--ui-color-label);
+}
+
+.ui-touch-glass--tinted {
+  --ui-touch-glass-tint: light-dark(rgb(255 255 255 / 0.55), rgb(30 30 36 / 0.62));
+}
+
+/*
+ * Refracting: the glass itself stops blurring; its optics layer — larger than
+ * the glass by --ui-touch-glass-pad and clipped back to the glass shape — runs
+ * the lens, so the rim can pull in what lies just outside.
+ */
+.ui-touch-glass[data-refracting],
+.ui-touch-glass-button[data-refracting] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ui-touch-glass-optics {
+  display: none;
+}
+
+.ui-touch-glass[data-refracting] > .ui-touch-glass-optics,
+.ui-touch-glass-button[data-refracting] > .ui-touch-glass-optics {
+  position: absolute;
+  inset: calc(-1 * var(--ui-touch-glass-pad));
+  z-index: -2;
+  display: block;
+  clip-path: inset(var(--ui-touch-glass-pad) round var(--ui-touch-glass-radius));
+  -webkit-backdrop-filter: blur(1.5px) saturate(170%) var(--ui-touch-glass-filter);
+  backdrop-filter: blur(1.5px) saturate(170%) var(--ui-touch-glass-filter);
+  pointer-events: none;
+}
+
+/* Specular glare: a soft light that sits where the pointer is (or top-left at rest). */
+.ui-touch-glass::before,
+.ui-touch-glass-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--ui-touch-glass-gx, 22%) var(--ui-touch-glass-gy, 0%),
+    rgb(255 255 255 / 0.32),
+    transparent 58%
+  );
+  mix-blend-mode: plus-lighter;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ui-touch-glass-button {
+  isolation: isolate;
+}
+
+.ui-touch-glass-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  width: max-content;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--ui-radius-pill);
+}
+
+.ui-touch-glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Squircle-like corners where the browser can draw them. */
+@supports (corner-shape: squircle) {
+  .ui-touch-glass:not(.ui-touch-glass-bar) {
+    corner-shape: squircle;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ui-touch-glass,
+  .ui-touch-glass[data-refracting],
+  .ui-touch-glass-button,
+  .ui-touch-glass-button[data-refracting] {
+    background: var(--ui-color-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ui-touch-glass::before,
+  .ui-touch-glass-button::before {
+    opacity: 0;
+  }
+
+  .ui-touch-glass-optics {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ui-touch-glass,
+  .ui-touch-glass-button {
+    --ui-touch-glass-tint: light-dark(rgb(255 255 255 / 0.88), rgb(24 24 28 / 0.9));
+    box-shadow: inset 0 0 0 1px var(--ui-color-label);
+  }
+}

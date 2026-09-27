@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
@@ -8,6 +8,8 @@ import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
 import { useDokumenteMeta } from "../apps/documents/dokumente/services/useDokumenteMeta";
 import { DocumentsOverview } from "../apps/documents/dokumente/components/DocumentsOverview";
+import { SettingsOverview } from "../apps/settings/overview/SettingsOverview";
+import { SettingsSpatialOverview } from "../apps/settings/overview/SettingsSpatialOverview";
 import type { TabId } from "./redOsSpaces";
 import {
   Activity,
@@ -25,12 +27,10 @@ import {
   Code2,
   Contact,
   Cpu,
-  DatabaseBackup,
   Droplets,
   Dumbbell,
   FileText,
   FolderKanban,
-  Gauge,
   Goal,
   HeartPulse,
   House,
@@ -40,17 +40,14 @@ import {
   Network,
   NotebookText,
   Orbit,
-  Palette,
   PlugZap,
   RadioTower,
   Scale,
   ScanLine,
-  Settings2,
   ShieldCheck,
   ShoppingCart,
   Tag,
   Target,
-  UserRound,
   Utensils,
   Waves,
   Wrench,
@@ -260,40 +257,41 @@ export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
 export function SettingsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
-  const themeMode = db.theme.mode || "dunkel";
-  const profileName = db.profil.name || "RED Profil";
-  const backupDate = db.settings.lastBackup;
-  const backupReady = !!backupDate;
+  const [spatial, setSpatial] = useState(false);
+  const forwardedSettingsJump = useRef(false);
 
-  return (
-    <WowOverview
-      eyebrow="EINSTELLUNGEN"
-      title="System einstellen"
-      subtitle="Profil, Darstellung, Datenschutz und Leistung als klar getrennte Arbeitsbereiche."
-      accent={db.theme.accent || "#e0404d"}
-      domainId="settings"
-      statusText={backupReady ? "Backup vorhanden" : "Backup prüfen"}
-      onNavigate={(tab) => onNavigate(tab as TabId)}
-      actions={[
-        { label: "Look anpassen", tab: "look", primary: true, icon: Palette },
-        { label: "Systemstatus", tab: "system", icon: Gauge },
-        { label: "Kontrolle", tab: "kontrolle", icon: Settings2 },
-      ]}
-      stats={[
-        { label: "Profil", value: profileName, detail: db.profil.rolle || "Personal OS", accent: "#e0404d", icon: UserRound, tab: "kontrolle" },
-        { label: "Darstellung", value: themeMode, detail: `Schrift ${db.settings.fontSize || "mittel"}`, accent: db.theme.accent || "#e0404d", icon: Palette, tab: "look" },
-        { label: "Backup", value: backupReady ? "Bereit" : "Offen", detail: backupReady ? "lokaler Stand vorhanden" : "noch nicht eingerichtet", accent: backupReady ? "#8fa5ae" : "#e0404d", icon: DatabaseBackup, tab: "schutz" },
-      ]}
-      modules={[
-        { label: "Look", detail: "Theme, Motion und 3D", tab: "look", accent: db.theme.accent || "#e0404d", icon: Palette },
-        { label: "System", detail: "Status, Leistung und Diagnose", tab: "system", accent: "#8fa5ae", icon: Gauge },
-        { label: "Kontrolle", detail: "Profil, Sprache und Bedienung", tab: "kontrolle", accent: "#e0404d", icon: Settings2 },
-        { label: "Daten & Schutz", detail: "Backup, Freigaben und Export", tab: "schutz", accent: "#7fb99b", icon: ShieldCheck },
-        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#9b845d", icon: LockKeyhole },
-        { label: "Ecosystem", detail: "Verbundene lokale RED-Dienste", tab: "ecosystem", accent: "#9aa5ad", icon: ScanLine },
-      ]}
-    />
-  );
+  useEffect(() => {
+    if (forwardedSettingsJump.current) return;
+    try {
+      if (!sessionStorage.getItem("redSettings.jumpKat")) return;
+      forwardedSettingsJump.current = true;
+      // RedSettings consumes and clears the category marker after this real route change.
+      onNavigate("kontrolle");
+    } catch {
+      // Storage can be unavailable in a restrictive browser context; the overview still works.
+    }
+  }, [onNavigate]);
+
+  if (spatial) return <SettingsSpatialOverview
+    onNavigate={onNavigate}
+    onBack={() => setSpatial(false)}
+    profileName={db.profil.name || "RED Profil"}
+    profileRole={db.profil.rolle}
+    themeMode={db.theme.mode || "dunkel"}
+    fontSize={db.settings.fontSize}
+    accent={db.theme.accent || undefined}
+  />;
+
+  return <SettingsOverview
+    onNavigate={onNavigate}
+    profileName={db.profil.name || "RED Profil"}
+    profileRole={db.profil.rolle}
+    themeMode={db.theme.mode || "dunkel"}
+    fontSize={db.settings.fontSize}
+    lastBackup={db.settings.lastBackup || undefined}
+    accent={db.theme.accent || undefined}
+    onSpatial={() => setSpatial(true)}
+  />;
 }
 
 export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardProps) {

@@ -1,0 +1,12 @@
+.ui-touch-glyph {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* Parts marked data-fill are solid shapes (play, pause, dots). */
+.ui-touch-glyph [data-fill],
+.ui-touch-glyph[data-filled] path,
+.ui-touch-glyph[data-filled] circle {
+  fill: currentColor;
+}

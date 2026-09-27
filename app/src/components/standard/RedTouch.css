@@ -1,0 +1,60 @@
+/* Product adapter for the unmodified Redurbabat/UI-Kit snapshot.
+ * Kit mechanics stay upstream; theme, density and power policy belong to RED.
+ * Deliberately scoped: the existing shell/dock is not restyled. */
+.red-touch-scope.ui-touch-root {
+  --ui-color-bg: var(--red-bg);
+  --ui-color-surface: var(--red-bg-2);
+  --ui-color-surface-raised: var(--red-bg-3);
+  --ui-color-label: var(--red-text);
+  --ui-color-label-secondary: var(--red-text-secondary);
+  --ui-color-label-tertiary: var(--red-text-muted);
+  --ui-color-separator: var(--red-border);
+  --ui-radius-sm: var(--red-radius-control, 8px);
+  --ui-radius-md: var(--red-radius-control, 8px);
+  --ui-radius-lg: var(--red-radius-panel, 12px);
+  --ui-text-headline: 600 13px / 1.4 system-ui, sans-serif;
+  --ui-text-body: 400 15px / 1.5 system-ui, sans-serif;
+  background: transparent;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+/* Beat legacy generic control selectors without modifying the vendored kit.
+ * A switch track stays 31px; its transparent native input is the 44px target. */
+#red-hauptinhalt .red-touch-scope .ui-touch-button,
+#red-hauptinhalt .red-touch-scope .ui-touch-segmented-segment {
+  min-height: var(--ui-hit-min) !important;
+  min-width: var(--ui-hit-min);
+}
+#red-hauptinhalt .red-touch-scope .ui-touch-button {
+  border: 0;
+  background: var(--ui-touch-button-bg);
+  color: var(--ui-touch-button-fg);
+  border-radius: var(--ui-touch-button-radius);
+}
+#red-hauptinhalt .red-touch-scope .ui-touch-button[data-pressed] { background: var(--ui-touch-button-bg-pressed); }
+#red-hauptinhalt .red-touch-scope .ui-touch-segmented-segment { background: transparent; border: 0; padding-inline: var(--ui-space-3); }
+.red-touch-scope .ui-touch-segmented { --ui-touch-segmented-height: 48px; max-width: 100%; }
+#red-hauptinhalt .red-touch-scope .ui-touch-search-input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 16px;
+}
+#red-hauptinhalt .red-touch-scope .ui-touch-search :is(button) { background: transparent; border: 0; }
+#red-hauptinhalt .red-touch-scope .ui-touch-toggle-input { min-height: var(--ui-hit-min) !important; }
+.red-touch-scope .ui-touch-toggle { --ui-touch-toggle-on: var(--ui-color-accent); }
+
+/* CSS-driven components used in settings obey both OS and RED quiet modes.
+ * Keep state transforms (e.g. checked knob position), only stop interpolation.
+ * Additional JS-gesture components must receive RED's motion policy on adoption. */
+:is([data-red-effects="minimal"], [data-red-low-power="true"], [data-anim="off"]) .red-touch-scope :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+:is([data-red-effects="minimal"], [data-red-low-power="true"], [data-anim="off"]) .red-touch-scope .ui-touch-button[data-pressed] { transform: none; opacity: .8; }
+:is([data-red-effects="minimal"], [data-red-low-power="true"], [data-anim="off"]) .red-touch-scope .ui-touch-toggle-knob { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .red-touch-scope :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+}
