@@ -20,6 +20,7 @@ Rules:
 - Work additively; do not delete features or user data.
 - Keep the current RED OS navigation and design structure stable unless the user explicitly asks for a redesign.
 - Every UI change must follow `docs/design/RED_VISUAL_STANDARD.md`. This applies equally to Codex, Claude Code, Claude, Gemini, Cursor, Copilot, RED agents, and human contributors. The classic graphite/ivory/gold visual language is the default; older Aurora/Neon/Maximal-Wow notes are historical or optional modes, not the baseline.
+- For UI work, also read the complete local `.claude/skills/touch-kit/SKILL.md` and relevant references (explicit user instruction, 2026-09-27). Follow `docs/design/TOUCH-KIT-INTEGRATION.md`: keep `app/src/touch/` and the skill snapshot unchanged, adapt outside the vendor tree, and run `node tools/validators/check-touch-kit.mjs`. Never blindly overwrite local changes when upgrading the kit.
 - For sensitive data such as finance, health, passwords, taxes, private chats, and personal documents, ask before indexing, uploading, or sending to any external AI/API.
 - Mark uncertain facts with `(?)`.
 - Answer the user in German unless they ask otherwise.

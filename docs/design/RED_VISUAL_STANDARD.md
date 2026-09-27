@@ -731,3 +731,69 @@ Der Redesign-Leitfaden beeinflusst die Gruppierung und ruhigeren Flächen, nicht
 die verbindliche Schrift-/Farbwahl. Nachweis: quiet-command-capture.mjs mit sieben
 Desktop/Tablet/Mobile- und Bewegungskonfigurationen; 14 synthetische Screenshots
 unter artifacts/quiet-command-capture/.
+
+## 32. Hinweise und Tastaturhilfe sind ruhige Systemoberflächen (2026-09-25)
+
+Benachrichtigungen sind eine konzentrierte Liste, keine Sammlung gleichwertiger
+Karten: Zuerst erscheinen acht ungelesene Hinweise, weitere Einträge werden
+explizit nachgeladen. Die Segmentauswahl trennt „Alle“ von „Warnungen“, ohne eine
+zweite Datenquelle zu erzeugen. Ein Klick markiert nur den vorhandenen Datensatz
+als gelesen; er löscht ihn nicht. „Alle als gelesen markieren“ erklärt seinen
+Geltungsbereich vor dem Ausführen. Scheitert eine lokale Speicherung, bleibt das
+Sheet offen und meldet den Fehler mit einer zugänglichen Live-Fehlermeldung.
+
+Die sichtbare Kürzelhilfe existiert genau einmal als gemeinsames BottomSheet.
+Die zentrale Shell zeigt die täglichen Wege und Fensteraktionen; seltene Ziele
+stehen bewusst hinter „Weitere Ziele“. Die ergänzende globale Kurzbefehlslogik
+führt nur noch nicht kollidierende Ziele aus. Dadurch öffnen `?`, Escape,
+Focus Trap und Fokus-Rückgabe keine konkurrierenden Dialoge. Alle Ziele,
+Routen und die Befehlspalette bleiben erhalten.
+
+Listen treten mit dem bestehenden 200-ms-Token ein, der Segmentindikator mit dem
+140-ms-Zustandstoken. Keine Vollbild-Blur-Fläche und keine Dauerschleife.
+Reduced Motion, Minimal und Energiesparen lassen die neuen Bewegungen aus.
+Nachweis: `tools/e2e/quiet-notifications.mjs` mit sieben isolierten
+Desktop-/Tablet-/Mobil- und Bewegungsprofilen. Es verwendet ausschließlich
+synthetische lokale Testhinweise und prüft Paging, Filter, Schreibfehler,
+Wiederholung, Persistenz ohne Löschung, eine einzige Kürzelhilfe sowie
+Tab-/Shift-Tab-/Escape-Fokus. 21 Screenshots liegen unter
+`artifacts/quiet-notifications/`.
+
+## 33. Einstellungen beginnen mit einer klaren Auswahl (2026-09-26)
+
+Der Systemeinstieg verwendet RedPage mit drei direkten Zielen: Erscheinungsbild,
+Bedienung/Sprache und Daten/Sicherung. Geräte, Diagnose, Module, Datenschutz und
+Tresor stehen unter „Weitere Bereiche“. Die bestehende räumliche Übersicht bleibt
+dort ausdrücklich auswählbar und wird erst beim Öffnen montiert; der Rückweg baut
+die Szene wieder ab. Profilname und Sicherung öffnen die tatsächlich zuständigen
+bestehenden Formulare. Der Sprungmarker aus Systemhinweisen erreicht die Kategorie
+in RedSettings, die ihn bereits verwaltet und entfernt.
+
+Der Status benennt ausdrücklich den Backup-Export: settings.lastBackup belegt den
+Exportzeitpunkt, nicht die separaten automatischen Snapshots. Ungültige und zukünftige
+Zeitpunkte werden nicht als aktuell dargestellt. Keine zusätzliche Datenhaltung.
+
+Zeilen und Zustandswechsel verwenden die bestehenden 80/140/200-ms-Tokens.
+Reduced Motion, Minimal und Energiesparen deaktivieren neue Bewegung. Mobile
+Aktionen erhalten mindestens 44 px Treffhöhe und Scroll-Abstand zur Schnellerfassung.
+Die lokal begrenzte CSS-Ausnahme überschreibt die ältere Shell-Regel mit 40 px;
+Dock und globale Navigation bleiben unberührt.
+
+Browsernachweis: tools/e2e/quiet-settings.mjs mit sieben isolierten Darstellungs-
+und Bewegungsprofilen; aktuelle, alte, fehlende, ungültige und zukünftige Exportdaten,
+echte Routen, mobile Bedienung, Raumansicht und System-Sprungmarker. Testdaten sind
+synthetisch. Screenshots: artifacts/quiet-settings/.
+
+Die eigentliche Bedienungsansicht beginnt mit der Suche über alle Kategorien.
+Auf Desktop steht die Kategorienliste neben dem Formular, auf schmalen Ansichten
+ersetzt eine beschriftete Auswahl die lange horizontale Leiste. Einstellungen
+bleiben in ihren bestehenden Gruppen und verwenden dieselben Handler.
+Favoriten, Schnellschalter, Setup-Profile, Empfehlung, Kategorienreihenfolge und
+Änderungsverlauf sind einzelne RedDisclosure-Gruppen unter dem Formular.
+Ein offener Profilentwurf bleibt beim Einklappen erhalten. Suchtreffer bleiben
+kategorieübergreifend; leere Suche kehrt zur zuvor gewählten Kategorie zurück.
+Kategoriewechsel erhalten einen kurzen Fade/Versatz und einen sichtbaren
+Auswahlmarker; die drei Bewegungspräferenzen schalten neue Effekte ab.
+Zusätzlicher Nachweis: tools/e2e/quiet-settings-controls.mjs, mit synthetischem
+Theme-Wechsel, Favorit, Setup-Profil, Reihenfolge und Suche. Screenshots liegen
+unter artifacts/quiet-settings-controls/.

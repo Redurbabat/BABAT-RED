@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.touch-tests.tsbuildinfo",
+    "types": ["vite/client", "node"],
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src/touch/**/*.test.ts", "src/touch/**/*.test.tsx", "src/touch/test", "src/touch/assets.d.ts"],
+  "exclude": []
+}
