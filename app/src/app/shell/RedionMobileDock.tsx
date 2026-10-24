@@ -20,9 +20,9 @@ import "./RedionMobileDock.css";
  * All routes come from QUIET_AREAS: no second list of app destinations.
  */
 const GLYPHS: Record<QuietAreaId, GlyphName> = {
-  heute: "sun",
-  lernen: "note",
-  wissen: "archive",
+  heute: "house",
+  lernen: "book-open",
+  wissen: "brain",
   koerper: "heart",
   mehr: "more",
 };
