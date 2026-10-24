@@ -21,6 +21,7 @@ import { domainRegistry, type DomainId } from "../kernel/registry/domainRegistry
 import { featureForTab, featureRegistry, searchableTerms } from "../kernel/registry/featureRegistry";
 import { moduleVisibility, moduleVisibleInSearch } from "../apps/settings/module/services/ModulFlagService";
 import { openQuickCapture } from "./shell/shellSlots";
+import "./shell/red-command-appearance.css";
 
 /* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
 const SUCHEN_KEY = "redOs.paletteSuchen";

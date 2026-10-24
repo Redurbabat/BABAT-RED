@@ -117,9 +117,29 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
         />
       </label>
 
+      {treffer === null && (
+        <nav className="red-bib-quick-paths" aria-label="Schnellzugriff auf BABAT-RED-Bereiche">
+          {QUIET_AREAS.filter((weg) => weg.entryTab !== null).map((weg) => (
+            <button key={weg.id} type="button" data-bib-path={weg.id}
+              onClick={() => { if (weg.entryTab) gehe(weg.entryTab); }}
+              title={weg.hinweis} aria-label={`${weg.label} öffnen`}>
+              <span className="red-bib-quick-icon" aria-hidden="true">
+                <RedDomainIcon domainId={weg.iconDomainId} size={20} />
+              </span>
+              <span>{weg.label}</span>
+            </button>
+          ))}
+          <button type="button" data-bib-path="search" onClick={() => { onClose(); onSearch(); }}
+            aria-label="Alle Funktionen und Inhalte durchsuchen" title="Globale Suche öffnen">
+            <span className="red-bib-quick-icon" aria-hidden="true"><Search size={20} /></span>
+            <span>Alle suchen</span>
+          </button>
+        </nav>
+      )}
+
       {treffer !== null ? (
         <section className="red-launcher-section" aria-label="Suchergebnisse">
-          <h3>{treffer.length === 0 ? "Nichts gefunden" : `${treffer.length} Treffer`}</h3>
+          <h3 role="status" aria-live="polite">{treffer.length === 0 ? "Nichts gefunden" : `${treffer.length} Treffer`}</h3>
           {treffer.length === 0 ? (
             <p className="red-bib-leer">
               Kein Modul trägt diesen Namen. Die globale Suche findet zusätzlich Notizen,

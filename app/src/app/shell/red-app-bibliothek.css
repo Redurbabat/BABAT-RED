@@ -134,3 +134,168 @@
 @media (prefers-reduced-motion: reduce) {
   .red-bib-category > summary > svg:last-child { transition: none; }
 }
+
+/* REDION × BABAT RED – glass App-Bibliothek, in one token-based language.
+ * This is scoped to the existing BottomSheet and preserves its accessibility
+ * trap, real navigation registry, module flags and stored favourites. */
+.red-bottom-sheet.red-bibliothek {
+  width: min(100%, 770px);
+  border-color: color-mix(in srgb, var(--red-brand) 13%, var(--red-border));
+  background: var(--red-bg-1);
+}
+.red-bibliothek .red-sheet-header {
+  background: linear-gradient(116deg,
+    color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-2)), var(--red-bg-2) 78%);
+  border-bottom-color: var(--red-border);
+}
+.red-bibliothek .red-sheet-header h2 {
+  font-size: clamp(20px, 2.4vw, 25px);
+  font-weight: 710;
+  color: var(--red-text);
+}
+.red-bibliothek .red-sheet-content {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  padding-top: 15px;
+}
+.red-bibliothek .red-bib-suche {
+  min-height: 52px;
+  margin-bottom: 0;
+  padding-inline: 13px;
+  border-color: var(--red-border);
+  border-radius: 15px;
+  background: var(--red-bg-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 7%, transparent);
+}
+.red-bibliothek .red-bib-suche:focus-within {
+  border-color: color-mix(in srgb, var(--red-brand) 62%, var(--red-border));
+  outline: 2px solid color-mix(in srgb, var(--red-brand) 26%, transparent);
+  outline-offset: 2px;
+}
+.red-bibliothek .red-bib-suche > svg {
+  flex: 0 0 auto;
+  color: var(--red-brand-ink);
+}
+.red-bib-quick-paths {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 1.1vw, 9px);
+  min-width: 0;
+}
+.red-bib-quick-paths > button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 0;
+  min-height: 82px;
+  gap: 7px;
+  padding: 9px 3px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 15px;
+  color: var(--red-text-secondary);
+  background: color-mix(in srgb, var(--red-bg-2) 94%, transparent);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.red-bib-quick-paths > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 42%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 9%, var(--red-bg-2));
+  color: var(--red-text);
+}
+.red-bib-quick-paths > button:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-bib-quick-paths > button > span:last-child {
+  max-width: 100%;
+  font-size: clamp(10px, 1.2vw, 12px);
+  font-weight: 630;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.red-bib-quick-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--red-brand-ink);
+  background: color-mix(in srgb, var(--red-brand) 13%, var(--red-bg-3));
+}
+.red-bibliothek .red-bib-category {
+  border: 1px solid var(--red-border-soft);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--red-bg-2);
+}
+.red-bibliothek .red-bib-category > summary {
+  min-height: 70px;
+  padding: 12px 14px;
+  gap: 13px;
+}
+.red-bibliothek .red-bib-category > summary > svg:first-child {
+  color: var(--red-brand-ink);
+}
+.red-bibliothek .red-bib-category > summary:hover {
+  background: var(--red-bg-hover);
+}
+.red-bibliothek .red-bib-category[open] > summary {
+  background: color-mix(in srgb, var(--red-brand) 6%, var(--red-bg-2));
+  border-bottom: 1px solid var(--red-border-soft);
+}
+.red-bibliothek .red-bib-category > :not(summary) {
+  margin: 0;
+  padding: 11px;
+}
+.red-bibliothek .red-bib-category .red-launcher-app,
+.red-bibliothek .red-bib-category .red-bib-liste button {
+  min-height: 54px;
+  padding: 9px;
+  border-radius: 10px;
+}
+.red-bibliothek .red-bib-category .red-launcher-app:hover,
+.red-bibliothek .red-bib-category .red-launcher-app:focus-visible {
+  background: color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-hover));
+}
+.red-bibliothek .red-bib-category .red-launcher-system-grid button {
+  min-height: 48px;
+}
+.red-bibliothek .red-bib-liste button {
+  min-width: 0;
+  min-height: 54px;
+  border-radius: 11px;
+  background: var(--red-bg-2);
+}
+.red-bibliothek .red-bib-liste button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 28%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 7%, var(--red-bg-hover));
+}
+.red-bibliothek .red-launcher-section h3 {
+  margin: 8px 0 2px;
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.red-bibliothek .red-bib-leer {
+  padding: 14px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 12px;
+  background: var(--red-bg-2);
+}
+@media (max-width: 480px) {
+  .red-bibliothek .red-sheet-content { padding-inline: 12px; }
+  .red-bib-quick-paths > button { min-height: 76px; border-radius: 12px; }
+  .red-bib-quick-icon { width: 32px; height: 32px; border-radius: 9px; }
+  .red-bibliothek .red-bib-category > summary { gap: 10px; padding-inline: 11px; }
+  .red-bibliothek .red-bib-category .red-bib-liste { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-bib-quick-paths > button { transition: none; }
+}
+:root[data-glas="reduziert"] .red-bibliothek .red-bib-suche,
+:root[data-glas="reduziert"] .red-bib-quick-paths > button {
+  box-shadow: none;
+}
