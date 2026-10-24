@@ -55,7 +55,7 @@ export function RedionAppearanceControls({ onNavigate }: { onNavigate?: (tab: Ta
           <button key={name} type="button" title={name}
             aria-label={"Akzentfarbe " + name} aria-pressed={!mixed && look.akzent === hex}
             className={!mixed && look.akzent === hex ? "is-selected" : ""}
-            onClick={() => choose(hex)} style={{ background: hex }}>
+            onClick={() => choose(hex)} style={{ background: hex, color: ["Gold", "Grün", "Türkis"].includes(name) ? "#141414" : "#ffffff" }}>
             {!mixed && look.akzent === hex ? "✓" : ""}
           </button>
         ))}
