@@ -73,7 +73,7 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.red-command-palette .red-command-result {
+.red-os-shell[data-shell-version="2"] .red-command-palette .red-command-result {
   min-width: 0;
   min-height: 60px;
   padding: 10px 13px;
@@ -81,7 +81,7 @@
   border-radius: 13px;
   background: transparent;
 }
-.red-command-palette .red-command-result:is(.active, :hover, :focus-visible) {
+.red-os-shell[data-shell-version="2"] .red-command-palette .red-command-result:is(.active, :hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--red-brand) 27%, var(--red-border-soft));
   background: color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-hover));
 }
@@ -126,12 +126,12 @@
     flex: 1 1 auto;
     padding: 8px 10px calc(25px + env(safe-area-inset-bottom, 0px));
   }
-  .red-command-palette .red-command-result { min-height: 62px; }
+  .red-os-shell[data-shell-version="2"] .red-command-palette .red-command-result { min-height: 62px; }
   .red-command-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .red-command-palette,
-  .red-command-palette .red-command-result { animation: none !important; transition: none !important; }
+  .red-os-shell[data-shell-version="2"] .red-command-palette .red-command-result { animation: none !important; transition: none !important; }
 }
 :root[data-glas="reduziert"] .red-command-palette {
   backdrop-filter: none;
