@@ -721,6 +721,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       <RedionMobileDock
         activeArea={aktiverWeg.id}
         moreOpen={moreOpen}
+        theme={db.theme.mode === "hell" ? "light" : db.theme.mode === "auto" ? "system" : "dark"}
         badgeCounts={badgeSummen}
         onNavigate={(tab) => oeffne(tab)}
         onMore={() => setMoreOpen(true)}
