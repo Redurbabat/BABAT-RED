@@ -83,7 +83,7 @@ node tools/e2e/mobile-2031.mjs
 
 Voraussetzungen für Browserprüfungen: Chromium sowie die vorhandenen `redesign-browser-helpers.mjs`. Der Browser-Smoketest verwendet **Testdaten im neuen Browser-Kontext** und macht optionale Screenshots in einem temporären Verzeichnis.
 
-**Status:** Die Dateien und Tests wurden geschrieben, sind aber in dieser Bearbeitung **nicht** erfolgreich gegen den gesamten Build ausgeführt. GitHub Actions meldete Fehler und stellte beim Prüfen keine ausgeführten Job-Schritte/Logs bereit. Daraus kann weder ein Kompilierergebnis noch eine allgemeine Produktfreigabe abgeleitet werden. Nicht mergen, bevor CI und echte Geräteprüfungen bestanden sind.
+**Status:** Die Dateien und Tests wurden geschrieben, sind aber in dieser Bearbeitung **nicht** erfolgreich gegen den gesamten Build ausgeführt. GitHub Actions meldete Fehler; die abgefragten Job-Details enthielten keine Schritte und das Abrufen der Logs scheiterte. Die Fehlerursache wurde deshalb nicht verifiziert. Daraus kann weder ein Kompilierergebnis noch eine allgemeine Produktfreigabe abgeleitet werden. Nicht mergen, bevor CI und echte Geräteprüfungen bestanden sind.
 
 ## Abnahmekriterien für Web + iOS
 
