@@ -155,9 +155,14 @@ export function RedionMobileDock({
     }
     if (event.key !== "ArrowUp" || shelfAreaRef.current) return;
     const node = event.target;
-    if (!(node instanceof Element) || !node.closest(".ui-touch-tabbar-tab")) return;
+    if (!(node instanceof Element)) return;
+    const tab = node.closest(".ui-touch-tabbar-tab");
+    if (!tab) return;
+    const tabIndex = Array.from(tab.parentElement?.querySelectorAll(".ui-touch-tabbar-tab") ?? []).indexOf(tab);
+    const focusedArea = QUIET_AREAS[tabIndex]?.id;
+    if (!focusedArea) return;
     event.preventDefault();
-    showShelf(current);
+    showShelf(focusedArea);
     requestAnimationFrame(() => shelfRef.current?.querySelector<HTMLButtonElement>("[data-redion-target]")?.focus());
   };
 
@@ -221,7 +226,9 @@ export function RedionMobileDock({
           </div>
         </div>
       )}
+      <span id="redion-dock-help" className="ui-touch-visually-hidden">Mit Pfeil nach oben die Schnellziele des gewählten Bereichs öffnen. Auf Touchgeräten den Reiter nach oben ziehen.</span>
       <TabBar
+        aria-describedby="redion-dock-help"
         variant="floating"
         label="BABAT RED Hauptnavigation"
         items={items}
