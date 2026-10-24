@@ -99,6 +99,19 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
     onClose();
   };
 
+  const erfassen = () => {
+    onClose();
+    // The library has its own focus trap. Once it is unmounted, focus the
+    // persistent dock before opening the existing Capture sheet. On closing
+    // Capture, keyboard and VoiceOver users return to a real navigation tab.
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(
+        '.redion-mobile-dock .ui-touch-tabbar-tab[aria-current="page"]',
+      )?.focus();
+      openQuickCapture();
+    });
+  };
+
   return (
     <BottomSheet
       open={open}
@@ -132,7 +145,7 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
             </button>
           ))}
           <button type="button" data-bib-path="capture"
-            onClick={() => { onClose(); openQuickCapture(); }}
+            onClick={erfassen}
             aria-label="Schnellerfassung öffnen" title="Aufgabe, Notiz, Termin oder weitere Einträge erfassen">
             <span className="red-bib-quick-icon" aria-hidden="true"><PencilLine size={20} /></span>
             <span>Erfassen</span>
