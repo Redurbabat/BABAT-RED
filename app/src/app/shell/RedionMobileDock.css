@@ -1,0 +1,164 @@
+/* BABAT RED × Redion: one fixed mobile glass dock with an upward target shelf.
+ * The existing Touch Kit TabBar supplies the spring-driven sliding material.
+ * Colours follow the user's current --accent-c and the active light/dark theme.
+ */
+.redion-mobile-dock { display: none; }
+
+@media (max-width: 840px) {
+  .red-os-shell[data-shell-version="2"] .redion-mobile-dock {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 120;
+    pointer-events: none;
+    --ui-touch-tabbar-tint: var(--accent-c, var(--red-brand, #a39dff));
+    --ui-color-accent: var(--accent-c, var(--red-brand, #a39dff));
+    --ui-touch-tabbar-ink: var(--red-text-secondary, #babac4);
+  }
+  .redion-mobile-dock .ui-touch-tabbar--floating {
+    --ui-touch-tabbar-height: 60px;
+    --ui-touch-tabbar-pad: 5px;
+    padding: 0 10px calc(9px + env(safe-area-inset-bottom, 0px));
+  }
+  .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track {
+    width: 100%;
+    max-width: 550px;
+    border: 1px solid color-mix(in srgb, var(--red-text, #fff) 11%, transparent);
+    background: color-mix(in srgb, var(--red-bg-2, #202127) 86%, transparent);
+    box-shadow: inset 0 1px color-mix(in srgb, white 12%, transparent),
+                0 12px 38px rgba(0, 0, 0, .26);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    /* Vertical dragging starts on a dock tab, not on the scrolling page. */
+    touch-action: none;
+  }
+  .redion-mobile-dock .ui-touch-tabbar-tab {
+    color: var(--red-text-secondary, #adb1bc);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .redion-mobile-dock .ui-touch-tabbar-tab[aria-current="page"] {
+    color: var(--red-text, #f5f5f7);
+  }
+  .redion-mobile-dock .ui-touch-tabbar-material-fill {
+    background: color-mix(in srgb, var(--accent-c, #a39dff) 22%, var(--red-bg-hover, #33343d));
+    box-shadow: inset 0 1px color-mix(in srgb, white 24%, transparent);
+  }
+  .redion-mobile-dock .ui-touch-tabbar-track::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 21px);
+    top: -7px;
+    width: 42px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--red-text-muted, #aaa);
+    opacity: .6;
+    pointer-events: none;
+  }
+  .redion-dock-shelf {
+    display: grid;
+    gap: 8px;
+    position: absolute;
+    left: max(10px, calc((100% - 550px)/2));
+    right: max(10px, calc((100% - 550px)/2));
+    bottom: calc(100% + 2px);
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--red-text, #fff) 10%, transparent);
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--red-bg-2, #202127) 92%, transparent);
+    box-shadow: inset 0 1px color-mix(in srgb, white 14%, transparent),
+                0 16px 48px rgba(0, 0, 0, .3);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    pointer-events: auto;
+    touch-action: none;
+    animation: redion-shelf-enter 180ms cubic-bezier(.22,1,.36,1) both;
+  }
+  .redion-dock-preview {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    transform: translateX(-50%);
+    min-width: 150px;
+    max-width: min(90vw, 300px);
+    padding: 8px 14px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    background: var(--red-bg-2, #202127);
+    color: var(--red-text, #fff);
+    border: 1px solid var(--red-border, #333);
+    border-radius: 16px;
+    pointer-events: none;
+    box-shadow: 0 8px 25px #0003;
+  }
+  .redion-dock-preview small {
+    font-size: 10px;
+    color: var(--red-text-muted, #aaa);
+  }
+  .redion-dock-preview strong {
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .redion-dock-shelf-items {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1px;
+  }
+  .redion-dock-shelf-items > button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 20px;
+    color: var(--red-text-secondary, #bbb);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+  }
+  .redion-dock-shelf-items > button span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .redion-dock-shelf-items > button[data-aimed],
+  .redion-dock-shelf-items > button:is(:focus-visible, :hover) {
+    background: color-mix(in srgb, var(--accent-c, #a39dff) 17%, transparent);
+    color: var(--red-text, #fff);
+  }
+  .redion-dock-shelf-items > button[data-aimed] svg {
+    transform: scale(1.16);
+  }
+  .redion-mobile-dock[data-shelf-open="true"] .ui-touch-tabbar-track::before {
+    opacity: 0;
+  }
+  @keyframes redion-shelf-enter {
+    from { opacity: 0; transform: translateY(8px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .redion-dock-shelf,
+  .redion-dock-shelf-items > button { animation: none !important; transition: none !important; }
+}
+:root[data-anim="off"] .redion-dock-shelf,
+:root[data-anim="off"] .redion-dock-shelf-items > button { animation: none; transition: none; }
+:root[data-glas="reduziert"] .redion-mobile-dock .ui-touch-tabbar-track,
+:root[data-glas="reduziert"] .redion-dock-shelf {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--red-bg-2, #202127);
+}
