@@ -89,6 +89,7 @@ export function SettingsOverview({
     <div className="red-settings-overview red-touch-scope ui-touch-root" data-ui-theme={themeMode === "hell" ? "light" : themeMode === "auto" ? "system" : "dark"} style={{ "--settings-accent": accent || "var(--red-brand)" } as CSSProperties}>
       <RedPage
         variant="overview"
+        appearance="premium"
         kicker="Einstellungen"
         title="System & Präferenzen"
         lead="Darstellung, Daten und Bedienung an einem ruhigen Ort — ohne deinen Arbeitsfluss zu unterbrechen."
