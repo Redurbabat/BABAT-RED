@@ -43,7 +43,7 @@ export function RedionAppearanceControls({ onNavigate }: { onNavigate?: (tab: Ta
     else {
       const accent = look.akzent;
       setLook({ akzent: accent });
-      if (accent) wendePaletteAn(ableiten(accent));
+      wendePaletteAn(accent ? ableiten(accent) : null);
     }
   };
 
