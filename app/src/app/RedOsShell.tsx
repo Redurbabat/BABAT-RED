@@ -49,6 +49,7 @@ import "../components/red-os/RedOsShellMobile.css";
 import "../components/red-os/RedLivingGraphite.css";
 import "./shell/red-shell-2031.css";
 import "./shell/red-design-system.css";
+import "./shell/redion-accent.css";
 import "../components/standard/RedMotion.css";
 
 /* 📚 „Mehr" öffnet die App-Bibliothek: Kategorien, Suche über alle Funktionen
