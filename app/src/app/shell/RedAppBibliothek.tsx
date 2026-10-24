@@ -2,6 +2,7 @@ import {
   DatabaseBackup,
   LockKeyhole,
   Search,
+  PencilLine,
   Settings,
   Star,
   Stethoscope,
@@ -19,6 +20,7 @@ import { DOMAINS } from "../../registry/navigationRegistry";
 import { leseFavoriten } from "../../settings/favoriten";
 import { moduleVisibleInNavigation } from "../../apps/settings/module/services/ModulFlagService";
 import { QUIET_AREAS } from "./quietAreas";
+import { openQuickCapture } from "./shellSlots";
 import "./red-app-bibliothek.css";
 
 /* ============================================================
@@ -97,6 +99,19 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
     onClose();
   };
 
+  const erfassen = () => {
+    onClose();
+    // The library has its own focus trap. Once it is unmounted, focus the
+    // persistent dock before opening the existing Capture sheet. On closing
+    // Capture, keyboard and VoiceOver users return to a real navigation tab.
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(
+        '.redion-mobile-dock .ui-touch-tabbar-tab[aria-current="page"]',
+      )?.focus();
+      openQuickCapture();
+    });
+  };
+
   return (
     <BottomSheet
       open={open}
@@ -129,6 +144,12 @@ export function RedAppBibliothek({ open, onClose, onNavigate, onSearch }: RedApp
               <span>{weg.label}</span>
             </button>
           ))}
+          <button type="button" data-bib-path="capture"
+            onClick={erfassen}
+            aria-label="Schnellerfassung öffnen" title="Aufgabe, Notiz, Termin oder weitere Einträge erfassen">
+            <span className="red-bib-quick-icon" aria-hidden="true"><PencilLine size={20} /></span>
+            <span>Erfassen</span>
+          </button>
           <button type="button" data-bib-path="search" onClick={() => { onClose(); onSearch(); }}
             aria-label="Alle Funktionen und Inhalte durchsuchen" title="Globale Suche öffnen">
             <span className="red-bib-quick-icon" aria-hidden="true"><Search size={20} /></span>

@@ -1,4 +1,4 @@
-/* Desktop: Auslöser in der Topbar. Mobile: schwebender Aktionsknopf. */
+/* Schnellerfassung: Desktop-Auslöser in der Topbar. Mobil über Mehr → Erfassen. */
 .red-quick-capture-fab[data-placement="topbar"] {
   position: relative;
   display: grid;
@@ -19,25 +19,6 @@
   transform: none;
 }
 
-.red-quick-capture-fab[data-placement="floating"] {
-  position: fixed;
-  z-index: 860;
-  left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid color-mix(in srgb, var(--red-brand) 72%, white 10%);
-  border-radius: 50%;
-  color: #fff;
-  background: var(--red-brand);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--red-brand) 24%, transparent), 0 2px 8px rgba(0, 0, 0, 0.18);
-  transform: translateX(-50%);
-  transition: transform var(--red-dur-fast, 140ms) var(--red-ease, ease);
-}
-.red-os-shell .red-quick-capture-fab[data-placement="floating"]:not(:disabled):hover { transform: translateX(-50%) translateY(-2px); }
-.red-os-shell .red-quick-capture-fab[data-placement="floating"]:not(:disabled):active { transform: translateX(-50%) scale(0.96); }
 .red-quick-capture-fab:focus-visible { outline: 3px solid var(--red-text); outline-offset: 3px; }
 
 .red-capture-grid {
@@ -108,10 +89,6 @@
 .red-capture-actions button.primary { margin-left: auto; color: #fff; border-color: var(--red-brand); background: var(--red-brand); }
 .red-capture-actions button:disabled { opacity: 0.54; cursor: wait; }
 
-@media (min-width: 841px) {
-  .red-quick-capture-fab[data-placement="floating"] { display: none; }
-}
-
 @media (max-width: 840px) {
   .red-quick-capture-fab[data-placement="topbar"] { display: none; }
 }
@@ -124,11 +101,71 @@
 
 @media (prefers-reduced-motion: reduce) {
   .red-quick-capture-fab, .red-capture-grid button { transition: none !important; }
-  .red-quick-capture-fab[data-placement="floating"]:is(:hover, :active) { transform: translateX(-50%) !important; }
   .red-capture-grid button:active { transform: none !important; }
   .red-capture-choices > .red-capture-grid, .red-capture-form { animation: none; }
 }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-capture-choices > .red-capture-grid, .red-capture-form) { animation: none; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-quick-capture-fab, .red-capture-grid button) { transition: none !important; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-capture-grid button:active { transform: none !important; }
-:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-quick-capture-fab[data-placement="floating"]:is(:hover, :active) { transform: translateX(-50%) !important; }
+
+/* REDION design continuity: the form is now opened from Mehr, not a floating
+ * central button. Only visual styles change; the Capture service is untouched. */
+.red-bottom-sheet.red-capture-sheet {
+  width: min(100%, 680px);
+  border-color: color-mix(in srgb, var(--red-brand) 21%, var(--red-border));
+  background: var(--red-bg-1);
+}
+.red-capture-sheet .red-sheet-header {
+  background: linear-gradient(115deg,
+    color-mix(in srgb, var(--red-brand) 9%, var(--red-bg-2)),
+    var(--red-bg-2) 80%);
+}
+.red-capture-sheet .red-sheet-header h2 {
+  color: var(--red-text);
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 720;
+}
+.red-capture-sheet .red-sheet-content { padding-top: 18px; }
+.red-capture-sheet .red-capture-grid { gap: 10px; }
+.red-capture-sheet .red-capture-grid > button {
+  min-width: 0;
+  min-height: 66px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 13px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  font-size: 13px;
+  font-weight: 640;
+  text-align: left;
+  box-shadow: inset 0 1px color-mix(in srgb, white 5%, transparent);
+}
+.red-capture-sheet .red-capture-grid > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 42%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-hover));
+}
+.red-capture-sheet .red-capture-grid > button > svg {
+  color: var(--red-brand-ink);
+}
+.red-capture-sheet .red-capture-form :is(input, textarea) {
+  border-radius: 12px;
+  min-height: 48px;
+}
+.red-capture-sheet .red-capture-actions > button.primary {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.red-capture-sheet .red-capture-actions > button:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .red-capture-sheet .red-sheet-content { padding-inline: 12px; }
+  .red-capture-sheet .red-capture-grid > button {
+    gap: 8px;
+    padding: 12px 10px;
+    min-height: 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-capture-sheet .red-capture-grid button { transition: none !important; }
+}

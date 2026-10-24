@@ -179,7 +179,7 @@
 }
 .red-bib-quick-paths {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(4px, 1.1vw, 9px);
   min-width: 0;
 }
@@ -214,6 +214,13 @@
   text-align: center;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+.red-bib-quick-paths > button[data-bib-path="capture"] {
+  border-color: color-mix(in srgb, var(--red-brand) 36%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 9%, var(--red-bg-2));
+}
+.red-bib-quick-paths > button[data-bib-path="capture"] .red-bib-quick-icon {
+  background: color-mix(in srgb, var(--red-brand) 20%, var(--red-bg-3));
 }
 .red-bib-quick-icon {
   display: grid;
@@ -286,6 +293,7 @@
   background: var(--red-bg-2);
 }
 @media (max-width: 480px) {
+  .red-bib-quick-paths { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .red-bibliothek .red-sheet-content { padding-inline: 12px; }
   .red-bib-quick-paths > button { min-height: 76px; border-radius: 12px; }
   .red-bib-quick-icon { width: 32px; height: 32px; border-radius: 9px; }

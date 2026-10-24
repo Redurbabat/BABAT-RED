@@ -72,12 +72,17 @@ try {
     await page.keyboard.press("Shift+Tab");
     assert.equal(await palette.getByRole("button", { name: "Suche schließen" }).evaluate((el) => el === document.activeElement), true);
     await page.keyboard.press("Escape");
-    const captureOpener = page.locator('.red-quick-capture-fab:visible');
+    let captureOpener;
     if (width < 841) {
-      await captureOpener.hover();
-      await page.waitForTimeout(180);
-      const triggerBounds = await captureOpener.boundingBox();
-      assert.ok(Math.abs(triggerBounds.x + triggerBounds.width / 2 - width / 2) < 1, "floating trigger stays centered on hover");
+      assert.equal(await page.locator('.red-quick-capture-fab[data-placement="floating"]').count(), 0,
+        "floating capture button does not exist on mobile");
+      const moreTab = page.locator(".redion-mobile-dock .ui-touch-tabbar-tab").last();
+      await moreTab.click();
+      const library = page.getByRole("dialog", { name: "Mehr" });
+      await library.waitFor({ state: "visible" });
+      captureOpener = library.getByRole("button", { name: "Schnellerfassung öffnen" });
+    } else {
+      captureOpener = page.locator('.red-quick-capture-fab[data-placement="topbar"]:visible');
     }
     await captureOpener.click();
     const capture = page.locator(".red-capture-sheet");
@@ -105,7 +110,13 @@ try {
     assert.equal(await capture.getByRole("button", { name: "Wasser", exact: true }).evaluate((el) => el === document.activeElement), true);
     await page.keyboard.press("Escape");
     await capture.waitFor({ state: "hidden" });
-    assert.equal(await captureOpener.evaluate((el) => el === document.activeElement), true);
+    if (width < 841) {
+      assert.equal(await page.locator('.redion-mobile-dock .ui-touch-tabbar-tab[aria-current="page"]')
+        .evaluate((el) => el === document.activeElement), true,
+        "capture focus returns to persistent dock instead of unmounted library");
+    } else {
+      assert.equal(await captureOpener.evaluate((el) => el === document.activeElement), true);
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
     assert.deepEqual(errors, []);
     console.log("OK " + name + ": search keyboard, scrolling, theme, motion, four/ten capture choices, draft and focus");

@@ -10,8 +10,9 @@ import type { QuickCaptureActionId } from "../../kernel/capture/quickCapturePref
  *
  * Die Shell stellt benannte Slots bereit; die Komponenten hängen
  * ihren Auslöser per Portal hinein und behalten ihren Zustand.
- * Auf Mobile ist die Topbar ausgeblendet — dort bleibt der
- * bisherige schwebende Auslöser sichtbar (2031-Mobile-Standard).
+ * Auf Mobile gibt es keinen schwebenden Plus-Auslöser mehr.
+ * Stattdessen führt der permanente Dock-Reiter „Mehr“ zur Aktion „Erfassen“.
+ * Die EVENT-API der Schnellerfassung bleibt für Suche und JARVIS erhalten.
  * ============================================================ */
 
 export const TOPBAR_SLOT_CAPTURE = "red-topbar-slot-capture";

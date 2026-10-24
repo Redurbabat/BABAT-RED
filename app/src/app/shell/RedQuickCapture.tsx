@@ -163,13 +163,14 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
     </button>;
   };
 
-  /* Ein Auslöser je Umgebung: in der Topbar (Desktop) oder schwebend (Mobile).
-   * Immer nur einer davon ist sichtbar — die Topbar ist unter 841px ausgeblendet. */
-  const trigger = (platzierung: "topbar" | "floating") => (
+  /* Desktop: Schnellerfassung bleibt in der Topbar. Mobil gibt es bewusst
+   * KEINEN schwebenden Plus-Button; der Einstieg liegt unter Mehr → Erfassen
+   * und in der globalen Suche. Formular und Event-API bleiben erhalten. */
+  const trigger = () => (
     <button
       type="button"
       className="red-quick-capture-fab"
-      data-placement={platzierung}
+      data-placement="topbar"
       aria-label="Schnellerfassung öffnen"
       title="Schnellerfassung"
       onClick={() => { setOpen(true); lightHaptic(); }}
@@ -178,14 +179,13 @@ export function RedQuickCapture({ onNavigate }: RedQuickCaptureProps) {
       onPointerCancel={clearLongPress}
       onPointerLeave={clearLongPress}
     >
-      <Plus size={platzierung === "topbar" ? 18 : 24} />
+      <Plus size={18} />
     </button>
   );
 
   return (
     <>
-      {topbarSlot ? createPortal(trigger("topbar"), topbarSlot) : null}
-      {trigger("floating")}
+      {topbarSlot ? createPortal(trigger(), topbarSlot) : null}
 
       <BottomSheet
         open={open}
