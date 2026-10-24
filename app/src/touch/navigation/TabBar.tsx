@@ -27,6 +27,8 @@ export interface TabBarItem<V extends string = string> {
   value: V
   /** Visible text under the icon; also the button's accessible name. */
   label: string
+  /** Optional spoken label when visible text is intentionally short (e.g. "Mehr"). */
+  ariaLabel?: string
   icon: GlyphName
   /** Small red pill on the icon: a count (0 hides it) or a short word such as "Neu". */
   badge?: number | string
@@ -645,6 +647,7 @@ function TabBarTab<V extends string>({ item, active, tabStop, onSelect, onFocus 
       {...pressProps}
       type="button"
       className="ui-touch-tabbar-tab"
+      aria-label={item.ariaLabel}
       aria-current={active ? 'page' : undefined}
       tabIndex={tabStop ? 0 : -1}
       disabled={item.disabled}

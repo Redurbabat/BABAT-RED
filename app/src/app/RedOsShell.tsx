@@ -390,7 +390,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
     const gleichWieDomaene = label.trim().toLowerCase() === activeKernelDomain.label.trim().toLowerCase();
     return gleichWieWeg || gleichWieDomaene ? null : label;
   })();
-  const shellStyle = { "--active-accent": activeKernelDomain.accent } as React.CSSProperties;
+  const shellStyle = { "--active-accent": `var(--accent-c, ${activeKernelDomain.accent})` } as React.CSSProperties;
   const productDomains = Object.values(domainRegistry);
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
   // Perf: Badge-Funktionen (heutePlan, budgetUebersicht …) einmal je db-Update

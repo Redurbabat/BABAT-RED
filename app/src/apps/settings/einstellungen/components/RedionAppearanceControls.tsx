@@ -55,7 +55,7 @@ export function RedionAppearanceControls({ onNavigate }: { onNavigate?: (tab: Ta
           <button key={name} type="button" title={name}
             aria-label={"Akzentfarbe " + name} aria-pressed={!mixed && look.akzent === hex}
             className={!mixed && look.akzent === hex ? "is-selected" : ""}
-            onClick={() => choose(hex)} style={{ background: hex }}>
+            onClick={() => choose(hex)} style={{ background: hex, color: ["Gold", "Grün", "Türkis"].includes(name) ? "#141414" : "#ffffff" }}>
             {!mixed && look.akzent === hex ? "✓" : ""}
           </button>
         ))}
@@ -64,6 +64,25 @@ export function RedionAppearanceControls({ onNavigate }: { onNavigate?: (tab: Ta
           <input type="color" aria-label="Eigene Akzentfarbe" value={custom}
             onChange={(event) => choose(event.currentTarget.value)} />
         </label>
+      </div>
+      <div className="redion-appearance-nav">
+        <div className="redion-appearance-nav-head">
+          <strong>Desktop-Navigation</strong>
+          <small>Die iPhone-App verwendet immer das kompakte Redion-Dock.</small>
+        </div>
+        <div className="redion-appearance-nav-options" role="group" aria-label="Desktop-Navigation auswählen">
+          {([
+            { id: "sidebar", label: "Seitenleiste" },
+            { id: "dock", label: "Schwebendes Dock" },
+            { id: "grid", label: "App-Grid" },
+          ] as const).map((option) => (
+            <button key={option.id} type="button" aria-pressed={look.nav === option.id}
+              className={look.nav === option.id ? "is-selected" : ""}
+              onClick={() => setLook({ nav: option.id })}>
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
       <label className="redion-appearance-mix">
         <span>

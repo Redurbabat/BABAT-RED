@@ -1,0 +1,128 @@
+import { act } from "react";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { fire, key, pointer, render } from "../../touch/test/render";
+import { RedionMobileDock } from "./RedionMobileDock";
+import { dockDestinations } from "./redionDockModel";
+import type { TabId } from "../redOsSpaces";
+import type { QuietAreaId } from "./quietAreas";
+
+const rectangle = (left: number, top: number, width: number, height: number) =>
+  ({ left, top, width, height, right: left + width, bottom: top + height,
+    x: left, y: top, toJSON() {} }) as DOMRect;
+
+const originalRect = Object.getOwnPropertyDescriptor(Element.prototype, "getBoundingClientRect");
+beforeAll(() => {
+  Object.defineProperty(Element.prototype, "getBoundingClientRect", {
+    configurable: true,
+    value(this: Element) {
+      if (this.classList.contains("ui-touch-tabbar-track")) return rectangle(20, 720, 500, 60);
+      if (this.classList.contains("ui-touch-tabbar-tab")) {
+        const index = Array.from(this.parentElement?.querySelectorAll(".ui-touch-tabbar-tab") ?? []).indexOf(this);
+        return rectangle(20 + index * 100, 720, 100, 60);
+      }
+      if (this.hasAttribute("data-redion-target")) {
+        const index = Array.from(this.parentElement?.querySelectorAll("[data-redion-target]") ?? []).indexOf(this);
+        return rectangle(20 + index * 100, 630, 100, 75);
+      }
+      return rectangle(0, 0, 0, 0);
+    },
+  });
+});
+afterAll(() => {
+  if (originalRect) Object.defineProperty(Element.prototype, "getBoundingClientRect", originalRect);
+});
+let unmount: (() => void) | undefined;
+beforeEach(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("reduce"), media: query,
+    addEventListener: () => {}, removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+});
+afterEach(() => {
+  unmount?.();
+  unmount = undefined;
+  document.body.innerHTML = "";
+  vi.clearAllMocks();
+});
+
+function setup(activeArea: QuietAreaId = "heute") {
+  const onNavigate = vi.fn<(tab: TabId) => void>();
+  const onMore = vi.fn();
+  const onCloseMore = vi.fn();
+  const view = render(
+    <RedionMobileDock activeArea={activeArea} moreOpen={false} theme="dark"
+      badgeCounts={{}} onNavigate={onNavigate} onMore={onMore} onCloseMore={onCloseMore} />,
+  );
+  unmount = view.unmount;
+  return { ...view, onNavigate, onMore, onCloseMore };
+}
+const tabs = () => Array.from(document.querySelectorAll<HTMLButtonElement>(".ui-touch-tabbar-tab"));
+const touch = (type: string, x: number, y: number) =>
+  pointer(type, { clientX: x, clientY: y, pointerId: 7, isPrimary: true });
+
+describe("Redion dock – accessible React integration", () => {
+  it("has five real focusable tabs with a labelled navigation landmark", () => {
+    setup();
+    expect(tabs()).toHaveLength(5);
+    expect(tabs().map((tab) => tab.textContent?.trim())).toEqual(
+      expect.arrayContaining(["Heute", "Lernen", "Wissen", "Körper", "Mehr"]),
+    );
+    expect(document.querySelector('[aria-label="BABAT RED Hauptnavigation"]')).not.toBeNull();
+  });
+
+  it("a regular tap navigates directly without opening a quick shelf", () => {
+    const { onNavigate } = setup();
+    act(() => tabs()[3].click());
+    expect(onNavigate).toHaveBeenCalledWith("health");
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+  });
+
+  it("a tap on the already-active tab reopens its default destination", () => {
+    const { onNavigate } = setup();
+    act(() => tabs()[0].click());
+    expect(onNavigate).toHaveBeenCalledWith("dashboard");
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("an upward gesture reveals only targets from that area's registered routes", () => {
+    const { onNavigate } = setup();
+    const target = tabs()[2];
+    fire(target, touch("pointerdown", 270, 750));
+    fire(target, touch("pointermove", 270, 675));
+    const shelf = document.querySelector<HTMLElement>(".redion-dock-shelf");
+    expect(shelf).not.toBeNull();
+    expect(shelf?.getAttribute("aria-label")).toContain("Wissen");
+    expect(document.querySelectorAll("[data-redion-target]").length).toBeLessThanOrEqual(5);
+    expect(onNavigate).not.toHaveBeenCalled();
+    fire(target, touch("pointerup", 270, 675));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith(dockDestinations("wissen")[2].tab);
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+  });
+
+  it("sideways dragging and a stationary long press never open the shelf", () => {
+    setup();
+    const target = tabs()[1];
+    fire(target, touch("pointerdown", 170, 750));
+    fire(target, touch("pointermove", 275, 745));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    fire(target, touch("pointerup", 275, 745));
+    fire(target, touch("pointerdown", 170, 750));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    fire(target, touch("pointerup", 170, 750));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+  });
+
+  it("ArrowUp opens the focused area's shelf (not the currently active area)", () => {
+    setup();
+    act(() => tabs()[3].focus());
+    fire(tabs()[3], key("keydown", "ArrowUp"));
+    const shelf = document.querySelector<HTMLElement>(".redion-dock-shelf");
+    expect(shelf?.getAttribute("aria-label")).toContain("Körper");
+    expect(Array.from(shelf?.querySelectorAll("[data-redion-target]") ?? []).map((e) => e.getAttribute("data-redion-target")))
+      .toEqual(dockDestinations("koerper").map((entry) => entry.tab));
+    fire(tabs()[3], key("keydown", "Escape"));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+  });
+});

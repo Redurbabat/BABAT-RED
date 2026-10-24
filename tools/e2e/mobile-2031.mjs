@@ -50,10 +50,10 @@ async function main() {
     await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Benachrichtigungen" }).waitFor({ state: "visible" });
 
-    const mobileNav = page.locator(".red-mobile-nav > button");
-    /* 🤫 Quiet Shell (Master-Auftrag §7): unten dieselben fünf Wege wie in der
-     * Seitenleiste. Aussehen, Masse und Bewegung der Leiste bleiben unverändert
-     * — nur die Ziele heissen jetzt wie oben. */
+    const mobileNav = page.locator(".redion-mobile-dock .ui-touch-tabbar-label");
+    /* Redion Dock: fünf permanente Quiet-Areas und federnde Glas-Auswahl.
+     * Auch bei einer kontextabhängigen Hochzieh-Leiste bleiben dieselben fünf
+     * Hauptziele dauerhaft sichtbar. */
     check(await visibleLabels(mobileNav).then((labels) => JSON.stringify(labels) === JSON.stringify(["Heute", "Lernen", "Wissen", "Körper", "Mehr"])), "Bottom Navigation hat exakt fünf lesbare Ziele");
     check(await page.getByRole("button", { name: "Schnellerfassung öffnen" }).isVisible(), "Quick Capture ist global sichtbar");
     check(await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).isVisible(), "Profil ist im App-Header erreichbar");

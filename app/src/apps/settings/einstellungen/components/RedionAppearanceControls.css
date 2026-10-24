@@ -25,3 +25,23 @@
   .redion-appearance-swatches > button,
   .redion-appearance-more { transition: none !important; }
 }
+
+.redion-appearance-nav { display: grid; gap: 9px; }
+.redion-appearance-nav-head { display: grid; gap: 4px; }
+.redion-appearance-nav-head strong { font-size: 13px; }
+.redion-appearance-nav-head small { color: var(--red-text-secondary, #aeb1bb); font-size: 12px; }
+.redion-appearance-nav-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.redion-appearance-nav-options button {
+  min-height: 44px; padding: 9px 7px;
+  border-radius: 11px; border: 1px solid var(--red-border, #444);
+  background: var(--red-bg-2, #24252b); color: var(--red-text-secondary, #bcc0c8);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.redion-appearance-nav-options button.is-selected,
+.redion-appearance-nav-options button[aria-pressed="true"] {
+  border-color: var(--accent-c, #9064e8);
+  background: color-mix(in srgb, var(--accent-c, #9064e8) 14%, var(--red-bg-2, #24252b));
+  color: var(--red-text, #fff);
+}
+.redion-appearance-nav-options button:focus-visible { outline: 2px solid var(--accent-c, #9064e8); outline-offset: 2px; }
+@media (max-width: 380px) { .redion-appearance-nav-options { grid-template-columns: 1fr; } }

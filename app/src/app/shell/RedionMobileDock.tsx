@@ -3,7 +3,7 @@ import type { TabId } from "../redOsSpaces";
 import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
 import type { GlyphName } from "../../touch/icons/Glyph";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
-import { QUIET_AREAS, type QuietAreaId } from "./quietAreas";
+import { QUIET_AREAS, type QuietAreaId, wegBeschriftung } from "./quietAreas";
 import { dockDestinations, isUpwardDockGesture } from "./redionDockModel";
 import "./RedionMobileDock.css";
 
@@ -20,9 +20,9 @@ import "./RedionMobileDock.css";
  * All routes come from QUIET_AREAS: no second list of app destinations.
  */
 const GLYPHS: Record<QuietAreaId, GlyphName> = {
-  heute: "sun",
-  lernen: "note",
-  wissen: "archive",
+  heute: "house",
+  lernen: "book-open",
+  wissen: "brain",
   koerper: "heart",
   mehr: "more",
 };
@@ -86,6 +86,7 @@ export function RedionMobileDock({
   const items: TabBarItem<QuietAreaId>[] = QUIET_AREAS.map((item) => ({
     value: item.id,
     label: item.label,
+    ariaLabel: item.id === "mehr" ? wegBeschriftung(item) : undefined,
     icon: GLYPHS[item.id],
     badge: item.id === "mehr" ? undefined
       : item.legacyDomainIds.reduce((sum, id) => sum + (badgeCounts[id] ?? 0), 0) || undefined,
@@ -155,9 +156,14 @@ export function RedionMobileDock({
     }
     if (event.key !== "ArrowUp" || shelfAreaRef.current) return;
     const node = event.target;
-    if (!(node instanceof Element) || !node.closest(".ui-touch-tabbar-tab")) return;
+    if (!(node instanceof Element)) return;
+    const tab = node.closest(".ui-touch-tabbar-tab");
+    if (!tab) return;
+    const tabIndex = Array.from(tab.parentElement?.querySelectorAll(".ui-touch-tabbar-tab") ?? []).indexOf(tab);
+    const focusedArea = QUIET_AREAS[tabIndex]?.id;
+    if (!focusedArea) return;
     event.preventDefault();
-    showShelf(current);
+    showShelf(focusedArea);
     requestAnimationFrame(() => shelfRef.current?.querySelector<HTMLButtonElement>("[data-redion-target]")?.focus());
   };
 
@@ -221,7 +227,9 @@ export function RedionMobileDock({
           </div>
         </div>
       )}
+      <span id="redion-dock-help" className="ui-touch-visually-hidden">Mit Pfeil nach oben die Schnellziele des gewählten Bereichs öffnen. Auf Touchgeräten den Reiter nach oben ziehen.</span>
       <TabBar
+        aria-describedby="redion-dock-help"
         variant="floating"
         label="BABAT RED Hauptnavigation"
         items={items}

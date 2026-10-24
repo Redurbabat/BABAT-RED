@@ -107,6 +107,12 @@ describe('TabBar — semantics', () => {
     expect(tabs().filter((b) => b.hasAttribute('aria-current'))).toHaveLength(1)
   })
 
+  it('supports descriptive spoken names without changing compact visible labels', () => {
+    mount(<TabBar items={[{ value: 'more', label: 'Mehr', ariaLabel: 'Mehr — alle Apps', icon: 'more' }]} label="Hauptnavigation" />)
+    expect(tab(0).getAttribute('aria-label')).toBe('Mehr — alle Apps')
+    expect(tab(0).querySelector('.ui-touch-tabbar-label')?.textContent).toBe('Mehr')
+  })
+
   it('defaults to the first item and maps variant to a modifier class', () => {
     const view = mount(<TabBar items={items} label="Bereiche" />)
     expect(current()).toBe(0)

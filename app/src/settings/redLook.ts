@@ -170,6 +170,7 @@ export function applyLook(look: RedLook = current) {
   // (gleiche Semantik wie PaletteService.istMix, hier ohne Import wegen Boot-Pfad).
   let mixAktiv = false;
   try { mixAktiv = typeof localStorage !== "undefined" && localStorage.getItem("redOs.paletteMix") === "1"; } catch { /* ignore */ }
+  el.dataset.paletteMix = mixAktiv ? "1" : "0";
   if (!mixAktiv) {
     if (look.akzent) el.style.setProperty("--accent-c", look.akzent);
     else el.style.removeProperty("--accent-c");

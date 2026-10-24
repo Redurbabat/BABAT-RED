@@ -164,3 +164,15 @@
   -webkit-backdrop-filter: none !important;
   background: var(--red-bg-2, #202127);
 }
+
+/* Do not render the global dock in focus mode or in a printed document. */
+.red-os-shell[data-fokus="1"] .redion-mobile-dock { display: none !important; }
+@media print { .redion-mobile-dock { display: none !important; } }
+
+/* Tiny phones keep five real touch targets while protecting labels from overlap. */
+@media (max-width: 360px) {
+  .redion-mobile-dock .ui-touch-tabbar--floating { padding-inline: 5px; }
+  .redion-mobile-dock .ui-touch-tabbar-tab { font-size: 9.5px; }
+  .redion-dock-shelf { left: 5px; right: 5px; padding: 5px; }
+  .redion-dock-shelf-items > button span:last-child { font-size: 9px; }
+}

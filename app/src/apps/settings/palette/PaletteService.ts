@@ -117,6 +117,7 @@ export function istMix(): boolean {
 }
 export function setzeMix(an: boolean) {
   try { if (an) localStorage.setItem(MIX_KEY, "1"); else localStorage.setItem(MIX_KEY, "0"); } catch { /* Speicher voll */ }
+  if (typeof document !== "undefined") document.documentElement.dataset.paletteMix = an ? "1" : "0";
 }
 
 /* Eigene Bereichsfarben im Gemischt-Modus (frei wählbar, überschreiben DOMAIN_MIX).
