@@ -34,6 +34,7 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { QUIET_AREAS, areaForTab, wegBeschriftung } from "./shell/quietAreas";
+import { RedionMobileDock } from "./shell/RedionMobileDock";
 import { BRAND_SLOT_NOTIFICATIONS, JARVIS_EVENT, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS, openJarvis } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
@@ -714,38 +715,16 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           </button>
         </nav>
       )}
-      {/* 🤫 Unten dieselben fünf Wege wie in der Seitenleiste — ein Kopf, eine
-        * Ordnung. Aussehen, Masse und Bewegung dieser Leiste bleiben exakt wie
-        * sie waren; hier ändern sich nur die Ziele. */}
-      <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {QUIET_AREAS.map((weg) => {
-          const active = weg.entryTab === null ? moreOpen : !moreOpen && aktiverWeg.id === weg.id;
-          /* Kein Zähler auf „Mehr": eine Bibliothek hat nichts Fälliges.
-           * Eine Zahl dort wäre ein Alarm ohne Handlung. */
-          const anz = weg.entryTab === null
-            ? 0
-            : weg.legacyDomainIds.reduce((sum, legacyId) => sum + (badgeSummen[legacyId] ?? 0), 0);
-          return (
-            <button
-              key={weg.id}
-              className={active ? "active" : ""}
-              onClick={() => {
-                if (weg.entryTab === null) { setMoreOpen(true); return; }
-                oeffne(weg.entryTab);
-              }}
-              aria-current={active ? "page" : undefined}
-              aria-label={anz > 0 ? `${weg.label} — ${anz} fällig` : wegBeschriftung(weg)}
-              style={{ position: "relative", "--space-accent": weg.accent } as React.CSSProperties}
-            >
-              <span><RedDomainIcon domainId={weg.iconDomainId} size={20} /></span>
-              <small>{weg.label}</small>
-              {anz > 0 && (
-                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "var(--accent-c, #e0404d)", color: "#0a0a0a" }}>{anz}</span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Redion-Dock: gleicher Routen-Katalog, React Touch-Kit für horizontale
+        * Glas-Feder und ergänztes Hochziehen zu fünf Kontextzielen. */}
+      <RedionMobileDock
+        activeArea={aktiverWeg.id}
+        moreOpen={moreOpen}
+        badgeCounts={badgeSummen}
+        onNavigate={(tab) => oeffne(tab)}
+        onMore={() => setMoreOpen(true)}
+        onCloseMore={() => setMoreOpen(false)}
+      />
       <Suspense fallback={null}>
         <RedNotificationCenter onNavigate={oeffne} />
         <RedQuickCapture onNavigate={oeffne} />
