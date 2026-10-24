@@ -55,6 +55,14 @@ try {
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${kind}: no horizontal overflow`);
       await page.screenshot({ path: join(output, `${kind}-library.png`) });
 
+      // A quick path must navigate through the real app router and close
+      // the library, not just highlight a decorative card.
+      await lib.getByRole("button", { name: "Lernen öffnen" }).click();
+      await lib.waitFor({ state: "hidden" });
+      check(new URL(page.url()).hash.includes("learning"), `${kind}: Lernen quick path navigates`);
+      await dock.last().click();
+      await lib.waitFor({ state: "visible" });
+
       const searchField = lib.getByRole("searchbox", { name: "In allen Funktionen suchen" });
       await searchField.fill("Kalender");
       check((await lib.locator(".red-launcher-section").count()) === 1, `${kind}: module search shows actual results`);
