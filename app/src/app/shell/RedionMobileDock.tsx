@@ -4,6 +4,7 @@ import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
 import type { GlyphName } from "../../touch/icons/Glyph";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
 import { QUIET_AREAS, type QuietAreaId } from "./quietAreas";
+import { dockDestinations, isUpwardDockGesture } from "./redionDockModel";
 import "./RedionMobileDock.css";
 
 /**
@@ -25,8 +26,6 @@ const GLYPHS: Record<QuietAreaId, GlyphName> = {
   koerper: "heart",
   mehr: "more",
 };
-const MAX_SHELF = 5;
-const RISE_PX = 20;
 
 type Props = {
   activeArea: QuietAreaId;
@@ -53,7 +52,7 @@ export function RedionMobileDock({
 
   const current = moreOpen ? "mehr" : activeArea;
   const area = QUIET_AREAS.find((item) => item.id === shelfArea);
-  const destinations = area?.entries.slice(0, MAX_SHELF) ?? [];
+  const destinations = shelfArea ? dockDestinations(shelfArea) : [];
 
   const closeShelf = () => {
     shelfAreaRef.current = null;
@@ -117,7 +116,7 @@ export function RedionMobileDock({
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    if (!gesture.raised && dy < -RISE_PX && -dy > Math.abs(dx) * 0.85) {
+    if (!gesture.raised && isUpwardDockGesture(dx, dy)) {
       gesture.raised = true;
       showShelf(gesture.area);
     }
