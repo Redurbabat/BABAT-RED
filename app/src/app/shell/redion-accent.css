@@ -32,3 +32,13 @@
     border-bottom-color: color-mix(in srgb, var(--red-brand) 12%, transparent);
   }
 }
+
+/* Desktop dock and active marker honour a single global user accent.
+ * In mixed mode, each domain intentionally retains its own icon colour. */
+:root[data-palette-mix="0"] .red-os-shell[data-shell-version="2"] .red-dock button {
+  color: var(--red-brand-ink);
+}
+:root[data-palette-mix="0"] .red-os-shell[data-shell-version="2"] .red-dock button.active::after {
+  background: var(--red-brand);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--red-brand) 48%, transparent);
+}
