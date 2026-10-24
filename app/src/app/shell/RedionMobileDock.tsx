@@ -108,6 +108,8 @@ export function RedionMobileDock({
     const index = tab ? Array.from(tab.parentElement?.querySelectorAll(".ui-touch-tabbar-tab") ?? []).indexOf(tab) : -1;
     const option = QUIET_AREAS[index];
     if (!option) return;
+    // A new physical press is never the synthetic click from the last swipe.
+    suppressClickUntil.current = 0;
     start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, area: option.id, raised: false };
   };
 
