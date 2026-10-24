@@ -149,6 +149,7 @@ export function RedionMobileDock({
     if (event.key === "Escape" && shelfAreaRef.current) {
       event.preventDefault();
       closeShelf();
+      requestAnimationFrame(() => dockRef.current?.querySelector<HTMLButtonElement>('.ui-touch-tabbar-tab[aria-current="page"]')?.focus());
       return;
     }
     if (event.key !== "ArrowUp" || shelfAreaRef.current) return;
@@ -187,12 +188,21 @@ export function RedionMobileDock({
           event.preventDefault();
           event.stopPropagation();
           suppressClickUntil.current = 0;
+          return;
         }
+        // Touch-Kit intentionally ignores reselecting the active tab; Redion's
+        // direct-tap contract also opens its main destination on a re-tap.
+        const target = event.target;
+        const tab = target instanceof Element ? target.closest<HTMLButtonElement>('.ui-touch-tabbar-tab[aria-current="page"]') : null;
+        if (tab) chooseArea(current);
       }}
     >
       {area && destinations.length > 0 && (
         <div ref={shelfRef} className="redion-dock-shelf" role="menu"
-          aria-label={area.label + " – Schnellziele"} onKeyDown={onShelfKeyDown}>
+          aria-label={area.label + " – Schnellziele"} onKeyDown={onShelfKeyDown}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeShelf();
+          }}>
           <div className="redion-dock-preview" aria-hidden="true">
             <small>{area.label}</small>
             <strong>{aimed >= 0 ? destinations[aimed]?.label : "Nach oben ziehen · Ziel wählen"}</strong>
