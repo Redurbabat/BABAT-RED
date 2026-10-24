@@ -17,6 +17,21 @@ describe("RedPage", () => {
     expect(html).toContain("Konten");
   });
 
+  it("wählt Premium nur auf ausdrücklich umgestellten Seiten und belässt Standard-Module unverändert", () => {
+    const premium = renderToStaticMarkup(
+      <RedPage variant="overview" appearance="premium" kicker="Wissen & Brain" title="Dein Wissen">
+        <RedPageMetric label="Notizen" value="12" />
+      </RedPage>,
+    );
+    const standard = renderToStaticMarkup(<RedPage variant="overview" title="Eine ältere Seite">Inhalt</RedPage>);
+    expect(premium).toContain('data-appearance="premium"');
+    expect(premium).toContain("Wissen &amp; Brain");
+    expect(premium).toContain("Dein Wissen");
+    expect(premium).toContain("Notizen");
+    expect(standard).toContain('data-appearance="standard"');
+    expect(standard).not.toContain('data-appearance="premium"');
+  });
+
   it("verknüpft jeden Abschnitt mit seiner Überschrift", () => {
     const html = renderToStaticMarkup(
       <RedPage variant="detail" title="Seite"><RedPageSection title="Letzte Buchungen">x</RedPageSection></RedPage>,
