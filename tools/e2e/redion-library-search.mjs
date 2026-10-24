@@ -51,9 +51,22 @@ try {
       const lib = page.getByRole("dialog", { name: "Mehr" });
       await lib.waitFor({ state: "visible" });
       const quick = lib.locator(".red-bib-quick-paths > button");
-      check(await quick.count() === 5, `${kind}: five quick paths`);
+      check(await quick.count() === 6, `${kind}: four domains plus Erfassen and Alle suchen`);
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${kind}: no horizontal overflow`);
       await page.screenshot({ path: join(output, `${kind}-library.png`) });
+      // No centre plus is mounted. The capture sheet is reached from More.
+      check(await page.locator('.red-quick-capture-fab[data-placement="floating"]').count() === 0,
+        `${kind}: no floating plus remains`);
+      await lib.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
+      const capture = page.getByRole("dialog", { name: "Schnellerfassung" });
+      await capture.waitFor({ state: "visible" });
+      check(await capture.locator("[data-capture-action]").count() >= 4,
+        `${kind}: Mehr opens the original Quick Capture form`);
+      await capture.getByRole("button", { name: "Schnellerfassung schließen" }).click();
+      await capture.waitFor({ state: "hidden" });
+      await dock.last().click();
+      await lib.waitFor({ state: "visible" });
+
 
       // A quick path must navigate through the real app router and close
       // the library, not just highlight a decorative card.
