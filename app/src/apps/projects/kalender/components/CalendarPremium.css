@@ -1,0 +1,210 @@
+/* Redion Calendar – palette-aware, responsive skin. The calendar's
+ * views, connected event bridges, local data and keyboard routing stay intact.
+ * Legacy CalendarApp.css remains for layout and interoperability. */
+.calendar-app.redion-calendar {
+  --calendar-bg: var(--red-bg-0);
+  --calendar-panel: var(--red-bg-2);
+  --calendar-panel-raised: var(--red-bg-3);
+  --calendar-panel-soft: var(--red-bg-1);
+  --calendar-gold: var(--red-brand);
+  --calendar-gold-bright: var(--red-brand-ink);
+  --calendar-brass: var(--red-brand);
+  --calendar-ivory: var(--red-text);
+  --calendar-muted: var(--red-text-secondary);
+  --calendar-border: var(--red-border-soft);
+  --calendar-border-strong: var(--red-border);
+  color:var(--red-text);
+}
+.redion-calendar .calendar-command-stage {
+  min-height:245px;
+  padding:clamp(22px,3vw,35px);
+  border:1px solid var(--red-border-soft);
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 96% 12%,color-mix(in srgb,var(--red-brand) 14%,transparent),transparent 64%),
+    var(--red-bg-2);
+  box-shadow:inset 0 1px color-mix(in srgb,white 7%,transparent);
+}
+.redion-calendar .calendar-command-stage::before {
+  background-image:linear-gradient(color-mix(in srgb,var(--red-text) 3%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--red-text) 3%,transparent) 1px,transparent 1px);
+}
+.redion-calendar .calendar-command-stage::after {
+  height:3px; inset:auto auto 0 0; width:70px;
+  background:var(--red-brand); border-radius:0 0 5px 0;
+}
+.redion-calendar .calendar-command-copy h1 {
+  font-family:inherit;
+  color:var(--red-text);
+  font-size:clamp(27px,3.2vw,42px);
+  font-weight:730;
+  line-height:1.16; letter-spacing:-.025em;
+}
+.redion-calendar .calendar-command-copy > p,
+.redion-calendar .calendar-briefing-copy p {
+  color:var(--red-text-secondary);
+}
+.redion-calendar .calendar-brand-line,
+.redion-calendar .calendar-kicker {
+  color:var(--red-brand-ink);
+  font-size:11px;
+}
+.redion-calendar .calendar-command-signals :is(span,strong) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-command-signals svg { color:var(--red-brand-ink); }
+.redion-calendar .calendar-time-architecture i {
+  border-color:color-mix(in srgb,var(--red-brand) 20%,transparent);
+  background:color-mix(in srgb,var(--red-brand) 2%,transparent);
+}
+.redion-calendar .calendar-time-architecture > strong,
+.redion-calendar .calendar-time-architecture > span { font-family:inherit; }
+.redion-calendar .calendar-time-axis {
+  background:linear-gradient(transparent,var(--red-brand),transparent);
+  box-shadow:0 0 15px color-mix(in srgb,var(--red-brand) 25%,transparent);
+}
+.redion-calendar .calendar-control-deck {
+  border-color:var(--red-border);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--red-bg-2) 94%,transparent);
+  box-shadow:0 12px 34px color-mix(in srgb,black 12%,transparent);
+}
+@supports (backdrop-filter:blur(8px)) {
+ .redion-calendar .calendar-control-deck {
+   backdrop-filter:blur(16px) saturate(140%);
+   -webkit-backdrop-filter:blur(16px) saturate(140%);
+ }
+}
+.redion-calendar .calendar-app button,
+.redion-calendar button {
+  min-height:44px;
+  border-color:var(--red-border);
+  border-radius:10px;
+  color:var(--red-text);
+  background:var(--red-bg-2);
+}
+.redion-calendar button:hover {
+  color:var(--red-text);
+  border-color:color-mix(in srgb,var(--red-brand) 39%,var(--red-border));
+  background:color-mix(in srgb,var(--red-brand) 8%,var(--red-bg-2));
+}
+.redion-calendar button:focus-visible,
+.redion-calendar :is(input,select,textarea):focus-visible {
+  outline:var(--red-focus-ring);
+  outline-offset:2px;
+}
+.redion-calendar .calendar-primary-action,
+.redion-calendar .calendar-primary-action:hover {
+  min-height:44px;
+  border-color:color-mix(in srgb,var(--red-brand) 40%,var(--red-border)) !important;
+  border-radius:11px;
+  color:var(--red-text) !important;
+  background:color-mix(in srgb,var(--red-brand) 18%,var(--red-bg-2)) !important;
+  box-shadow:none;
+}
+.redion-calendar .calendar-view-switcher {
+  border-color:var(--red-border);
+  border-radius:12px;
+  background:var(--red-bg-2);
+}
+.redion-calendar .calendar-view-switcher button.active {
+  color:var(--red-text);
+  background:color-mix(in srgb,var(--red-brand) 15%,var(--red-bg-3));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red-brand) 24%,transparent);
+}
+.redion-calendar .calendar-search-field,.redion-calendar .calendar-quick-add {
+  min-height:46px;
+  border-color:var(--red-border);
+  border-radius:11px;
+  background:var(--red-bg-1);
+  color:var(--red-brand-ink);
+}
+.redion-calendar .calendar-search-field input,.redion-calendar .calendar-quick-add input {
+  color:var(--red-text);
+  font-size:16px;
+}
+.redion-calendar .calendar-briefing {
+  padding:clamp(19px,2.3vw,27px);
+  border:1px solid var(--red-border-soft);
+  border-radius:17px;
+  background:var(--red-bg-2);
+}
+.redion-calendar .calendar-briefing-copy h2 {
+  font-family:inherit; color:var(--red-text);
+  font-weight:700; line-height:1.18;
+  font-size:clamp(22px,2.5vw,32px);
+}
+.redion-calendar .calendar-now strong {
+  font-family:inherit; color:var(--red-brand-ink);
+  font-weight:720; font-variant-numeric:tabular-nums;
+}
+.redion-calendar .calendar-now :is(span,em) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-signal-strip {
+  gap:9px; border:0;
+}
+.redion-calendar .calendar-signal-strip > div {
+  min-width:0; min-height:90px;
+  border:1px solid var(--red-border-soft);
+  border-radius:13px; background:var(--red-bg-2);
+}
+.redion-calendar .calendar-signal-strip svg { color:var(--red-brand-ink); }
+.redion-calendar .calendar-signal-strip :is(span,em) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-signal-strip strong { color:var(--red-text); }
+.redion-calendar :is(.calendar-horizon-panel,.calendar-next-panel,.calendar-upcoming-panel) {
+  min-width:0; border:1px solid var(--red-border-soft);
+  border-radius:16px; background:var(--red-bg-2);
+}
+.redion-calendar .calendar-section-heading :is(span,small) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-section-heading h2 { font-family:inherit;color:var(--red-text); font-weight:680; }
+.redion-calendar .calendar-section-heading > button { background:transparent; border:0; }
+.redion-calendar .calendar-horizon > button.is-today {
+  border-color:color-mix(in srgb,var(--red-brand) 35%,transparent);
+  background:color-mix(in srgb,var(--red-brand) 10%,transparent);
+}
+.redion-calendar .calendar-horizon > button > i {
+  border-color:color-mix(in srgb,var(--red-brand) 20%,transparent);
+}
+.redion-calendar .calendar-horizon > button > i::before {
+  background-image:linear-gradient(color-mix(in srgb,var(--red-text) 4%,transparent) 1px,transparent 1px);
+}
+.redion-calendar .calendar-horizon > button > i b {
+  background:linear-gradient(180deg,color-mix(in srgb,var(--red-brand) 85%,white),var(--red-brand));
+  box-shadow:0 0 15px color-mix(in srgb,var(--red-brand) 15%,transparent);
+}
+.redion-calendar .calendar-horizon > button > :is(span,strong,em) {
+  color:var(--red-text-secondary);
+  font-family:inherit;
+}
+.redion-calendar .calendar-horizon > button > strong { color:var(--red-text); }
+.redion-calendar .calendar-next-event {
+  border-left-color:var(--event-color) !important;
+  border-radius:12px; background:var(--red-bg-1) !important;
+}
+.redion-calendar .calendar-next-event > strong { color:var(--red-text); font-family:inherit; }
+.redion-calendar .calendar-next-event > :is(span,em) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-upcoming-list > button {
+  min-height:54px;
+  border-bottom:1px solid var(--red-border-soft);
+  background:transparent;
+}
+.redion-calendar .calendar-upcoming-list > button > strong { color:var(--red-text); }
+.redion-calendar .calendar-upcoming-list > button > :is(span,em) { color:var(--red-text-secondary); }
+.redion-calendar .calendar-empty-state { color:var(--red-text-secondary); }
+@media(max-width:840px) {
+  .redion-calendar { padding-bottom:calc(115px + env(safe-area-inset-bottom,0px)); }
+  .redion-calendar .calendar-command-stage { min-height:0; padding:23px 18px; border-radius:15px; }
+  .redion-calendar .calendar-briefing { border-radius:15px; }
+}
+@media(max-width:380px) {
+  .redion-calendar .calendar-command-stage { padding:18px 14px; }
+  .redion-calendar .calendar-time-architecture { display:none; }
+  .redion-calendar .calendar-signal-strip > div { min-height:75px; padding:12px; }
+  .redion-calendar .calendar-horizon > button { min-width:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .redion-calendar :is(button,.calendar-time-architecture i) {
+    animation:none !important; transition:none !important;
+  }
+}
+:root[data-glas="reduziert"] .redion-calendar .calendar-control-deck {
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  background:var(--red-bg-2);
+}
