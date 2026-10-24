@@ -1,4 +1,4 @@
-/* Desktop: Auslöser in der Topbar. Mobile: schwebender Aktionsknopf. */
+/* Schnellerfassung: Desktop-Auslöser in der Topbar. Mobil über Mehr → Erfassen. */
 .red-quick-capture-fab[data-placement="topbar"] {
   position: relative;
   display: grid;
@@ -19,25 +19,6 @@
   transform: none;
 }
 
-.red-quick-capture-fab[data-placement="floating"] {
-  position: fixed;
-  z-index: 860;
-  left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid color-mix(in srgb, var(--red-brand) 72%, white 10%);
-  border-radius: 50%;
-  color: #fff;
-  background: var(--red-brand);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--red-brand) 24%, transparent), 0 2px 8px rgba(0, 0, 0, 0.18);
-  transform: translateX(-50%);
-  transition: transform var(--red-dur-fast, 140ms) var(--red-ease, ease);
-}
-.red-os-shell .red-quick-capture-fab[data-placement="floating"]:not(:disabled):hover { transform: translateX(-50%) translateY(-2px); }
-.red-os-shell .red-quick-capture-fab[data-placement="floating"]:not(:disabled):active { transform: translateX(-50%) scale(0.96); }
 .red-quick-capture-fab:focus-visible { outline: 3px solid var(--red-text); outline-offset: 3px; }
 
 .red-capture-grid {
@@ -108,10 +89,6 @@
 .red-capture-actions button.primary { margin-left: auto; color: #fff; border-color: var(--red-brand); background: var(--red-brand); }
 .red-capture-actions button:disabled { opacity: 0.54; cursor: wait; }
 
-@media (min-width: 841px) {
-  .red-quick-capture-fab[data-placement="floating"] { display: none; }
-}
-
 @media (max-width: 840px) {
   .red-quick-capture-fab[data-placement="topbar"] { display: none; }
 }
@@ -124,11 +101,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .red-quick-capture-fab, .red-capture-grid button { transition: none !important; }
-  .red-quick-capture-fab[data-placement="floating"]:is(:hover, :active) { transform: translateX(-50%) !important; }
   .red-capture-grid button:active { transform: none !important; }
   .red-capture-choices > .red-capture-grid, .red-capture-form { animation: none; }
 }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-capture-choices > .red-capture-grid, .red-capture-form) { animation: none; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-quick-capture-fab, .red-capture-grid button) { transition: none !important; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-capture-grid button:active { transform: none !important; }
-:is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-quick-capture-fab[data-placement="floating"]:is(:hover, :active) { transform: translateX(-50%) !important; }
