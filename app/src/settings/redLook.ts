@@ -168,8 +168,8 @@ export function applyLook(look: RedLook = current) {
   // → hier nicht anfassen, sonst würde der RedLook-Akzent die Bereichsfarbe überschreiben.
   // 🎭 Gemischt ist seit 2026-07-20 Standard — nur explizites "0" schaltet ihn aus
   // (gleiche Semantik wie PaletteService.istMix, hier ohne Import wegen Boot-Pfad).
-  let mixAktiv = true;
-  try { mixAktiv = typeof localStorage === "undefined" || localStorage.getItem("redOs.paletteMix") !== "0"; } catch { /* ignore */ }
+  let mixAktiv = false;
+  try { mixAktiv = typeof localStorage !== "undefined" && localStorage.getItem("redOs.paletteMix") === "1"; } catch { /* ignore */ }
   if (!mixAktiv) {
     if (look.akzent) el.style.setProperty("--accent-c", look.akzent);
     else el.style.removeProperty("--accent-c");
