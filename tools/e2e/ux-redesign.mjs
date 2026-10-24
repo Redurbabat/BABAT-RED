@@ -127,7 +127,16 @@ try {
   await handy.waitForTimeout(1800);
 
   check(await handy.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Startseite läuft mobil nicht horizontal über");
-  check(await handy.getByRole("button", { name: "Schnellerfassung öffnen" }).count() === 1, "Mobil ist genau ein Schnellerfassungs-Knopf sichtbar");
+  check(await handy.locator('.red-quick-capture-fab[data-placement="floating"]').count() === 0, "Mobil gibt es keinen mittigen Plus-Knopf mehr");
+  await handy.locator(".redion-mobile-dock .ui-touch-tabbar-tab").last().click();
+  const library = handy.getByRole("dialog", { name: "Mehr" });
+  await library.waitFor({ state: "visible" });
+  check(await library.getByRole("button", { name: "Schnellerfassung öffnen" }).isVisible(), "Schnellerfassung ist unter Mehr erreichbar");
+  await library.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
+  const capture = handy.getByRole("dialog", { name: "Schnellerfassung" });
+  await capture.waitFor({ state: "visible" });
+  check(true, "Erfassen aus der App-Bibliothek öffnet das bestehende Bottom Sheet");
+  await capture.getByRole("button", { name: "Schnellerfassung schließen" }).click();
   check(await handy.getByRole("button", { name: /Benachrichtigungen|ungelesene/ }).count() === 1, "Mobil ist genau ein Hinweis-Knopf sichtbar");
   const einspaltig = await handy.evaluate(() => {
     const raster = document.querySelector(".red-home-layout");
