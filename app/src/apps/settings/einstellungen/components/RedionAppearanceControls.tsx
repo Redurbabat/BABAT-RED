@@ -65,6 +65,25 @@ export function RedionAppearanceControls({ onNavigate }: { onNavigate?: (tab: Ta
             onChange={(event) => choose(event.currentTarget.value)} />
         </label>
       </div>
+      <div className="redion-appearance-nav">
+        <div className="redion-appearance-nav-head">
+          <strong>Desktop-Navigation</strong>
+          <small>Die iPhone-App verwendet immer das kompakte Redion-Dock.</small>
+        </div>
+        <div className="redion-appearance-nav-options" role="group" aria-label="Desktop-Navigation auswählen">
+          {([
+            { id: "sidebar", label: "Seitenleiste" },
+            { id: "dock", label: "Schwebendes Dock" },
+            { id: "grid", label: "App-Grid" },
+          ] as const).map((option) => (
+            <button key={option.id} type="button" aria-pressed={look.nav === option.id}
+              className={look.nav === option.id ? "is-selected" : ""}
+              onClick={() => setLook({ nav: option.id })}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="redion-appearance-mix">
         <span>
           <strong>Eigene Farben je Bereich</strong>
