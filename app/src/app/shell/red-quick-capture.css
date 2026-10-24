@@ -107,3 +107,65 @@
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-capture-choices > .red-capture-grid, .red-capture-form) { animation: none; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) :is(.red-quick-capture-fab, .red-capture-grid button) { transition: none !important; }
 :is([data-red-low-power="true"], [data-red-effects="minimal"]) .red-capture-grid button:active { transform: none !important; }
+
+/* REDION design continuity: the form is now opened from Mehr, not a floating
+ * central button. Only visual styles change; the Capture service is untouched. */
+.red-bottom-sheet.red-capture-sheet {
+  width: min(100%, 680px);
+  border-color: color-mix(in srgb, var(--red-brand) 21%, var(--red-border));
+  background: var(--red-bg-1);
+}
+.red-capture-sheet .red-sheet-header {
+  background: linear-gradient(115deg,
+    color-mix(in srgb, var(--red-brand) 9%, var(--red-bg-2)),
+    var(--red-bg-2) 80%);
+}
+.red-capture-sheet .red-sheet-header h2 {
+  color: var(--red-text);
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 720;
+}
+.red-capture-sheet .red-sheet-content { padding-top: 18px; }
+.red-capture-sheet .red-capture-grid { gap: 10px; }
+.red-capture-sheet .red-capture-grid > button {
+  min-width: 0;
+  min-height: 66px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 13px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  font-size: 13px;
+  font-weight: 640;
+  text-align: left;
+  box-shadow: inset 0 1px color-mix(in srgb, white 5%, transparent);
+}
+.red-capture-sheet .red-capture-grid > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 42%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-hover));
+}
+.red-capture-sheet .red-capture-grid > button > svg {
+  color: var(--red-brand-ink);
+}
+.red-capture-sheet .red-capture-form :is(input, textarea) {
+  border-radius: 12px;
+  min-height: 48px;
+}
+.red-capture-sheet .red-capture-actions > button.primary {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.red-capture-sheet .red-capture-actions > button:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .red-capture-sheet .red-sheet-content { padding-inline: 12px; }
+  .red-capture-sheet .red-capture-grid > button {
+    gap: 8px;
+    padding: 12px 10px;
+    min-height: 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-capture-sheet .red-capture-grid button { transition: none !important; }
+}
