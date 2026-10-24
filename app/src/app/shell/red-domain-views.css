@@ -1,0 +1,190 @@
+/* BABAT RED domain workspace: finance / projects share one premium structure.
+ * Uses the same user-selected accent as the Redion dock and RED Page.
+ * Secondary spatial dashboards remain available without loss of function.
+ */
+.red-domain-calm {
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  color: var(--red-text);
+}
+.red-domain-spatial {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  color: var(--red-text);
+}
+.red-domain-spatial-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid color-mix(in srgb, var(--red-brand) 33%, var(--red-border));
+  border-radius: 12px;
+  color: var(--red-text);
+  background: color-mix(in srgb, var(--red-brand) 10%, var(--red-bg-2));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 640;
+  cursor: pointer;
+}
+.red-domain-spatial-toggle:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--red-brand) 17%, var(--red-bg-2));
+  border-color: var(--red-brand);
+}
+.red-domain-spatial-toggle:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+.red-domain-shortcuts {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.red-domain-shortcuts > button {
+  display: grid;
+  min-width: 0;
+  min-height: 74px;
+  grid-template-columns: 27px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 15px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.red-domain-shortcuts > button > svg:first-child {
+  color: var(--red-brand-ink);
+}
+.red-domain-shortcuts > button > svg:last-child {
+  color: var(--red-text-muted);
+}
+.red-domain-shortcuts > button > span {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.red-domain-shortcuts strong,
+.red-domain-recent-list strong {
+  color: var(--red-text);
+  font-size: 14px;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+.red-domain-shortcuts small,
+.red-domain-recent-list small {
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.red-domain-shortcuts > button:is(:hover, :focus-visible),
+.red-domain-recent-list > button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 37%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 8%, var(--red-bg-2));
+}
+.red-domain-shortcuts > button:focus-visible,
+.red-domain-recent-list > button:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-domain-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  gap: clamp(16px, 2.1vw, 28px);
+}
+.red-domain-columns > .red-page-section {
+  min-width: 0;
+}
+.red-domain-recent-list {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.red-domain-recent-list > button {
+  display: flex;
+  min-width: 0;
+  min-height: 65px;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--red-bg-2);
+  font: inherit;
+  color: var(--red-text);
+  cursor: pointer;
+  text-align: left;
+}
+.red-domain-recent-list > button > span {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.red-domain-recent-list > button > svg {
+  color: var(--red-brand-ink);
+  flex: 0 0 auto;
+}
+.red-domain-recent-list p {
+  margin: 0;
+  padding: 15px 0;
+  color: var(--red-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.red-domain-finance-capture {
+  min-width: 0;
+}
+.red-domain-finance-capture [data-e2e="schnell-ausgabe"] {
+  margin-top: 0 !important;
+  padding: clamp(15px, 1.8vw, 22px) !important;
+  border: 1px solid var(--red-border-soft);
+  border-radius: 15px;
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  box-shadow: inset 0 1px color-mix(in srgb, white 6%, transparent);
+}
+.red-domain-finance-capture button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+.red-domain-finance-capture button[aria-pressed="true"] {
+  border-color: var(--red-brand);
+  outline: 2px solid color-mix(in srgb, var(--red-brand) 34%, transparent);
+}
+.red-domain-finance-capture input {
+  min-height: 44px;
+  background: var(--red-bg-1);
+  color: var(--red-text);
+  border: 1px solid var(--red-border);
+  border-radius: 10px;
+  font-size: 16px;
+}
+.red-domain-finance-capture :is(input, button):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 840px) {
+  .red-domain-calm,
+  .red-domain-spatial {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+  .red-domain-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 640px) {
+  .red-domain-shortcuts { grid-template-columns: minmax(0, 1fr); }
+  .red-domain-shortcuts > button { min-height: 66px; padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-domain-calm button,
+  .red-domain-spatial-toggle { animation: none !important; transition: none !important; }
+}

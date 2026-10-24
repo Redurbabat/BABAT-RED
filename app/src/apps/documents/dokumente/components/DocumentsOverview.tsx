@@ -14,7 +14,7 @@ export function DocumentsOverview({ docs, loading, error, onNavigate, onSpatial 
   const stat = dokumenteStatistik(docs);
   const recent = [...docs].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4);
   return <div className="red-documents-calm">
-    <RedPage variant="overview" title="Deine Dokumente" lead="Dateien wiederfinden, öffnen und sicher lokal aufbewahren.">
+    <RedPage variant="overview" appearance="premium" kicker="Dateien & Dokumente" title="Deine Dokumente" lead="Dateien wiederfinden, öffnen und sicher lokal aufbewahren.">
       <nav className="red-documents-entries" aria-label="Dokumentbereiche">
         <button type="button" onClick={() => onNavigate("dokumente")}><FileText size={24} aria-hidden="true" /><span><strong>Bibliothek öffnen</strong><small>Deine PDFs, Bilder und Dateien</small></span></button>
         <button type="button" onClick={() => onNavigate("pdftools")}><ScanLine size={24} aria-hidden="true" /><span><strong>PDF-Werkzeuge</strong><small>Konvertieren, teilen und prüfen</small></span></button>

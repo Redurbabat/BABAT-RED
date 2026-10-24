@@ -3,6 +3,9 @@ import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { WowOverview } from "../components/wow/WowOverview";
+import { RedPage, RedPageGrid, RedPageMetric, RedPageSection } from "../components/standard/RedPage";
+import { RedDisclosure } from "../components/standard/RedDisclosure";
+import "./shell/red-domain-views.css";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
@@ -140,11 +143,74 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
 export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
+  const [spatial, setSpatial] = useState(false);
   const activeGoals = db.ziele.filter((goal) => !goal.done);
   const doneGoals = db.ziele.filter((goal) => goal.done);
   const upcoming = db.kalender.filter((event) => event.date >= iso(new Date())).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
 
+  if (!spatial) return (
+    <div className="red-domain-calm red-projects-calm">
+      <RedPage variant="overview" appearance="premium" kicker="Projekte & Planung" title="Deine Projekte"
+        lead="Vorhaben organisieren, Fortschritt sehen und den nächsten Schritt planen."
+        actions={<button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht</button>}>
+        <RedPageSection title="Projektüberblick">
+          <RedPageGrid min="180px">
+            <RedPageMetric label="Aktive Ziele" value={String(activeGoals.length)}
+              hint="Offene Vorhaben" onClick={() => onNavigate("ziele")} />
+            <RedPageMetric label="Erledigte Ziele" value={String(doneGoals.length)}
+              hint="Abgeschlossene Vorhaben" onClick={() => onNavigate("ziele")} />
+            <RedPageMetric label="Nächste Termine" value={String(upcoming.length)}
+              hint="Maximal vier angezeigt" onClick={() => onNavigate("kalender")} />
+          </RedPageGrid>
+        </RedPageSection>
+        <nav className="red-domain-shortcuts" aria-label="Projektbereiche">
+          {([
+            { tab: "ziele" as const, label: "Ziele", info: "Meilensteine und Fortschritt", Icon: Goal },
+            { tab: "board" as const, label: "Projektboard", info: "Aufgaben und Planung", Icon: FolderKanban },
+            { tab: "kalender" as const, label: "Kalender", info: "Termine und Zeit", Icon: CalendarDays },
+            { tab: "baustelle" as const, label: "Baustelle", info: "Material und Ausführung", Icon: BriefcaseBusiness },
+            { tab: "fokus" as const, label: "Fokus", info: "Konzentriert weiterarbeiten", Icon: Target },
+            { tab: "business" as const, label: "Business", info: "Ideen und nächste Schritte", Icon: BriefcaseBusiness },
+          ]).map(({ tab, label, info, Icon }) => (
+            <button key={tab} type="button" onClick={() => onNavigate(tab)}>
+              <Icon size={21} aria-hidden="true" />
+              <span><strong>{label}</strong><small>{info}</small></span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
+        <div className="red-domain-columns">
+          <RedPageSection title="Aktive Vorhaben">
+            <div className="red-domain-recent-list">
+              {activeGoals.length ? activeGoals.slice(0, 4).map((goal) => (
+                <button type="button" key={goal.id} onClick={() => onNavigate("ziele")}>
+                  <span><strong>{goal.txt}</strong><small>{goal.kat || "Projekt"} · {goal.pct}% erreicht</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              )) : <p role="status">Noch keine aktiven Vorhaben. Erstelle dein erstes Ziel.</p>}
+            </div>
+          </RedPageSection>
+          <RedPageSection title="Anstehende Termine">
+            <div className="red-domain-recent-list">
+              {upcoming.length ? upcoming.map((event) => (
+                <button type="button" key={event.id} onClick={() => onNavigate("kalender")}>
+                  <span><strong>{event.title}</strong><small>{fmtDate(event.date)}{event.time ? ` · ${event.time}` : ""}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              )) : <p role="status">Keine bevorstehenden Termine erfasst.</p>}
+            </div>
+          </RedPageSection>
+        </div>
+        <RedDisclosure title="Weitere Planung" hint="Zum räumlichen Projektboard und vollständigen Überblick wechseln">
+          <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht öffnen</button>
+        </RedDisclosure>
+      </RedPage>
+    </div>
+  );
+
   return (
+    <div className="red-domain-spatial">
+    <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(false)}>Zur Projektübersicht</button>
     <WowOverview
       eyebrow="PROJEKTE" title="Vorhaben steuern" accent="#c57c53"
       subtitle="Ziele, Kalender und Baustelle — deine Vorhaben in Meilensteinen und Terminen."
@@ -177,6 +243,7 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
           rows={upcoming.map((e) => ({ main: e.title, sub: `${fmtDate(e.date)}${e.time ? ` · ${e.time}` : ""}`, tab: "kalender" as TabId }))} />
       </div>
     </WowOverview>
+    </div>
   );
 }
 

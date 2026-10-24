@@ -46,7 +46,7 @@ export function SchnellAusgabe() {
         {BETRAEGE.map((b) => (
           <button key={b} className="wow-chip" aria-pressed={betrag === b}
             onClick={() => { setBetrag(b); setFrei(""); setStatus(""); }}
-            style={{ cursor: "pointer", ...(betrag === b ? { outline: "2px solid #7CFC9A", fontWeight: 700 } : {}) }}>
+            style={{ cursor: "pointer", ...(betrag === b ? { fontWeight: 700 } : {}) }}>
             {b} CHF
           </button>
         ))}
