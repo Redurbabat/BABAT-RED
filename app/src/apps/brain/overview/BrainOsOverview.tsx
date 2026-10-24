@@ -70,7 +70,7 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
 
   return (
     <div className="red-brain-calm">
-      <RedPage variant="overview" title="Dein Wissen" lead="Gedanken festhalten. Notizen wiederfinden. In Ruhe weiterdenken.">
+      <RedPage variant="overview" appearance="premium" kicker="Wissen & Brain" title="Dein Wissen" lead="Gedanken festhalten. Notizen wiederfinden. In Ruhe weiterdenken.">
       <form className="red-brain-capture" onSubmit={(event) => { event.preventDefault(); quickCapture(); }}>
         <label htmlFor="red-brain-capture">Einen Gedanken festhalten</label>
         <div><input id="red-brain-capture" value={capture} onChange={(event) => setCapture(event.target.value)} placeholder="Was möchtest du dir merken?" />

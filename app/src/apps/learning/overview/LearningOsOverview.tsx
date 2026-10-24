@@ -20,7 +20,7 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
   const [spatial, setSpatial] = useState(false);
 
   if (!spatial) return <div className="red-learning-calm">
-    <RedPage variant="overview" title="Heute lernen" lead="Ein Schritt nach dem anderen.">
+    <RedPage variant="overview" appearance="premium" kicker="Lernen & Fortschritt" title="Heute lernen" lead="Ein Schritt nach dem anderen.">
       <section className="red-learning-next" aria-label="Nächste Lerneinheit">
         <GraduationCap size={24} aria-hidden="true" />
         <div><h2>{dueCards ? `${dueCards} Karten warten auf dich` : "Bereit für deine nächste Lerneinheit"}</h2>
