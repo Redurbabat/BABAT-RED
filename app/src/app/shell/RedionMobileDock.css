@@ -2,7 +2,7 @@
  * The existing Touch Kit TabBar supplies the spring-driven sliding material.
  * Colours follow the user's current --accent-c and the active light/dark theme.
  */
-.redion-mobile-dock { display: none; }
+.redion-mobile-dock { display: none; background: transparent !important; }
 
 @media (max-width: 840px) {
   .red-os-shell[data-shell-version="2"] .redion-mobile-dock {
