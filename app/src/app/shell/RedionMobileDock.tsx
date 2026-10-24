@@ -1,0 +1,220 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { TabId } from "../redOsSpaces";
+import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
+import type { GlyphName } from "../../touch/icons/Glyph";
+import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
+import { QUIET_AREAS, type QuietAreaId } from "./quietAreas";
+import "./RedionMobileDock.css";
+
+/**
+ * Redion-inspired mobile dock.
+ *
+ * The existing Touch-Kit TabBar owns horizontal dragging, its spring animation,
+ * keyboard tab navigation and the moving selection material. This component
+ * owns only the upward hand-off to a context-sensitive destination shelf.
+ *
+ * A normal tap navigates immediately; a long press never opens the shelf.
+ * The shelf appears only after an upward pointer gesture (or ArrowUp for
+ * keyboard users), and release on a shelf destination activates it once.
+ * All routes come from QUIET_AREAS: no second list of app destinations.
+ */
+const GLYPHS: Record<QuietAreaId, GlyphName> = {
+  heute: "sun",
+  lernen: "note",
+  wissen: "archive",
+  koerper: "heart",
+  mehr: "more",
+};
+const MAX_SHELF = 5;
+const RISE_PX = 20;
+
+type Props = {
+  activeArea: QuietAreaId;
+  moreOpen: boolean;
+  badgeCounts: Record<string, number>;
+  onNavigate: (tab: TabId) => void;
+  onMore: () => void;
+  onCloseMore: () => void;
+};
+
+type TouchStart = { id: number; x: number; y: number; area: QuietAreaId; raised: boolean };
+
+export function RedionMobileDock({
+  activeArea, moreOpen, badgeCounts, onNavigate, onMore, onCloseMore,
+}: Props) {
+  const [shelfArea, setShelfArea] = useState<QuietAreaId | null>(null);
+  const [aimed, setAimed] = useState(-1);
+  const start = useRef<TouchStart | null>(null);
+  const shelfAreaRef = useRef<QuietAreaId | null>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
+  const suppressClickUntil = useRef(0);
+
+  const current = moreOpen ? "mehr" : activeArea;
+  const area = QUIET_AREAS.find((item) => item.id === shelfArea);
+  const destinations = area?.entries.slice(0, MAX_SHELF) ?? [];
+
+  const closeShelf = () => {
+    shelfAreaRef.current = null;
+    setShelfArea(null);
+    setAimed(-1);
+  };
+  const showShelf = (id: QuietAreaId) => {
+    const candidate = QUIET_AREAS.find((item) => item.id === id);
+    if (!candidate?.entries.length) return;
+    shelfAreaRef.current = id;
+    setShelfArea(id);
+    setAimed(-1);
+  };
+
+  const navigate = (tab: TabId) => {
+    closeShelf();
+    onCloseMore();
+    onNavigate(tab);
+  };
+  const chooseArea = (id: QuietAreaId) => {
+    closeShelf();
+    const destination = QUIET_AREAS.find((item) => item.id === id);
+    if (!destination) return;
+    if (destination.entryTab === null) onMore();
+    else navigate(destination.entryTab);
+  };
+
+  // Deep links and navigation outside the dock always close a stale shelf.
+  useEffect(() => { closeShelf(); }, [activeArea, moreOpen]);
+
+  const items: TabBarItem<QuietAreaId>[] = QUIET_AREAS.map((item) => ({
+    value: item.id,
+    label: item.label,
+    icon: GLYPHS[item.id],
+    badge: item.id === "mehr" ? undefined
+      : item.legacyDomainIds.reduce((sum, id) => sum + (badgeCounts[id] ?? 0), 0) || undefined,
+  }));
+
+  const atDestination = (x: number, y: number): number => {
+    if (!shelfRef.current) return -1;
+    const buttons = Array.from(shelfRef.current.querySelectorAll<HTMLButtonElement>("[data-redion-target]"));
+    return buttons.findIndex((button) => {
+      const r = button.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top - 8 && y <= r.bottom + 8;
+    });
+  };
+
+  const onDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0 || start.current) return;
+    const node = event.target;
+    if (!(node instanceof Element)) return;
+    const tab = node.closest<HTMLButtonElement>(".ui-touch-tabbar-tab");
+    const index = tab ? Array.from(tab.parentElement?.querySelectorAll(".ui-touch-tabbar-tab") ?? []).indexOf(tab) : -1;
+    const option = QUIET_AREAS[index];
+    if (!option) return;
+    start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, area: option.id, raised: false };
+  };
+
+  const onMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = start.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (!gesture.raised && dy < -RISE_PX && -dy > Math.abs(dx) * 0.85) {
+      gesture.raised = true;
+      showShelf(gesture.area);
+    }
+    if (gesture.raised && shelfAreaRef.current) {
+      setAimed(atDestination(event.clientX, event.clientY));
+    }
+  };
+
+  const onUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = start.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    start.current = null;
+    if (!gesture.raised) return; // Touch-Kit owns ordinary taps and horizontal drags.
+    suppressClickUntil.current = Date.now() + 450;
+    const id = atDestination(event.clientX, event.clientY);
+    const option = QUIET_AREAS.find((item) => item.id === shelfAreaRef.current);
+    const chosen = id >= 0 ? option?.entries[id] : undefined;
+    if (chosen) navigate(chosen.tab);
+    else closeShelf();
+  };
+
+  const onCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (start.current?.id !== event.pointerId) return;
+    start.current = null;
+    closeShelf();
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && shelfAreaRef.current) {
+      event.preventDefault();
+      closeShelf();
+      return;
+    }
+    if (event.key !== "ArrowUp" || shelfAreaRef.current) return;
+    const node = event.target;
+    if (!(node instanceof Element) || !node.closest(".ui-touch-tabbar-tab")) return;
+    event.preventDefault();
+    showShelf(current);
+    requestAnimationFrame(() => shelfRef.current?.querySelector<HTMLButtonElement>("[data-redion-target]")?.focus());
+  };
+
+  const onShelfKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const buttons = Array.from(shelfRef.current?.querySelectorAll<HTMLButtonElement>("[data-redion-target]") ?? []);
+    const active = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+      : (active + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+    event.preventDefault();
+    buttons[next]?.focus();
+    setAimed(next);
+  };
+
+  return (
+    <div
+      ref={dockRef}
+      className="redion-mobile-dock ui-touch-root"
+      data-shelf-open={shelfArea ? "true" : "false"}
+      onPointerDownCapture={onDown}
+      onPointerMoveCapture={onMove}
+      onPointerUpCapture={onUp}
+      onPointerCancelCapture={onCancel}
+      onLostPointerCapture={onCancel}
+      onKeyDownCapture={onKeyDown}
+      onClickCapture={(event) => {
+        if (Date.now() < suppressClickUntil.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickUntil.current = 0;
+        }
+      }}
+    >
+      {area && destinations.length > 0 && (
+        <div ref={shelfRef} className="redion-dock-shelf" role="menu"
+          aria-label={area.label + " – Schnellziele"} onKeyDown={onShelfKeyDown}>
+          <div className="redion-dock-preview" aria-hidden="true">
+            <small>{area.label}</small>
+            <strong>{aimed >= 0 ? destinations[aimed]?.label : "Nach oben ziehen · Ziel wählen"}</strong>
+          </div>
+          <div className="redion-dock-shelf-items">
+            {destinations.map((entry, index) => (
+              <button key={entry.tab} type="button" role="menuitem" data-redion-target={entry.tab}
+                data-aimed={aimed === index || undefined} aria-label={entry.label}
+                onPointerEnter={() => setAimed(index)} onPointerLeave={() => setAimed(-1)}
+                onClick={() => navigate(entry.tab)}>
+                <RedDomainIcon domainId={entry.legacyDomainId} size={19} />
+                <span>{entry.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <TabBar
+        variant="floating"
+        label="BABAT RED Hauptnavigation"
+        items={items}
+        value={current}
+        onChange={chooseArea}
+      />
+    </div>
+  );
+}
