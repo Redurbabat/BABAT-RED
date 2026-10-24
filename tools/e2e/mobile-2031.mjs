@@ -46,7 +46,7 @@ async function main() {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}#/dashboard`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".red-os-shell");
-    await page.getByRole("button", { name: "Schnellerfassung öffnen" }).waitFor({ state: "visible" });
+    await page.locator(".redion-mobile-dock .ui-touch-tabbar-tab").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Benachrichtigungen" }).waitFor({ state: "visible" });
 
@@ -55,7 +55,7 @@ async function main() {
      * Auch bei einer kontextabhängigen Hochzieh-Leiste bleiben dieselben fünf
      * Hauptziele dauerhaft sichtbar. */
     check(await visibleLabels(mobileNav).then((labels) => JSON.stringify(labels) === JSON.stringify(["Heute", "Lernen", "Wissen", "Körper", "Mehr"])), "Bottom Navigation hat exakt fünf lesbare Ziele");
-    check(await page.getByRole("button", { name: "Schnellerfassung öffnen" }).isVisible(), "Quick Capture ist global sichtbar");
+    check(await page.locator('.red-quick-capture-fab[data-placement="floating"]').count() === 0, "Unter dem Dock gibt es keinen mittigen Plus-Button mehr");
     check(await page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).isVisible(), "Profil ist im App-Header erreichbar");
     check(await page.getByRole("button", { name: "Benachrichtigungen" }).isVisible(), "Notification Center ist global erreichbar");
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), "Home hat keinen horizontalen Overflow");
@@ -72,8 +72,11 @@ async function main() {
     check(true, "globale Suche gruppiert Registry- und Datentreffer");
     await page.getByRole("button", { name: "Suche schließen" }).click();
 
-    await page.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
-    check(await page.getByRole("dialog", { name: "Schnellerfassung" }).isVisible(), "Quick Capture öffnet als Bottom Sheet");
+    await page.locator(".redion-mobile-dock .ui-touch-tabbar-tab").last().click();
+    const library = page.getByRole("dialog", { name: "Mehr" });
+    await library.waitFor({ state: "visible" });
+    await library.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
+    check(await page.getByRole("dialog", { name: "Schnellerfassung" }).isVisible(), "Mehr → Erfassen öffnet Quick Capture als Bottom Sheet");
     check(await page.locator(".red-capture-grid > button:visible").count() === 4, "Quick Capture beginnt mit vier direkten Erfassungsarten");
     await page.locator(".red-capture-choices summary").click();
     const captureLabels = await visibleLabels(page.locator(".red-capture-grid > button:visible"));
