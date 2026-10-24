@@ -76,7 +76,8 @@ async function main() {
     const library = page.getByRole("dialog", { name: "Mehr" });
     await library.waitFor({ state: "visible" });
     await library.getByRole("button", { name: "Schnellerfassung öffnen" }).click();
-    check(await page.getByRole("dialog", { name: "Schnellerfassung" }).isVisible(), "Mehr → Erfassen öffnet Quick Capture als Bottom Sheet");
+    await page.getByRole("dialog", { name: "Schnellerfassung" }).waitFor({ state: "visible" });
+    check(true, "Mehr → Erfassen öffnet Quick Capture als Bottom Sheet");
     check(await page.locator(".red-capture-grid > button:visible").count() === 4, "Quick Capture beginnt mit vier direkten Erfassungsarten");
     await page.locator(".red-capture-choices summary").click();
     const captureLabels = await visibleLabels(page.locator(".red-capture-grid > button:visible"));
