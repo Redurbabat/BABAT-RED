@@ -73,15 +73,16 @@
    -webkit-backdrop-filter:blur(16px) saturate(140%);
  }
 }
-.redion-calendar .calendar-app button,
-.redion-calendar button {
+/* Touch targets belong to the toolbar and overview; don't enlarge
+ * calendar month cells or draggable time blocks in the other views. */
+.redion-calendar :is(.calendar-toolbar,.calendar-control-deck,.calendar-briefing-actions,.calendar-section-heading) button {
   min-height:44px;
   border-color:var(--red-border);
   border-radius:10px;
   color:var(--red-text);
   background:var(--red-bg-2);
 }
-.redion-calendar button:hover {
+.redion-calendar :is(.calendar-toolbar,.calendar-control-deck,.calendar-briefing-actions,.calendar-section-heading) button:hover {
   color:var(--red-text);
   border-color:color-mix(in srgb,var(--red-brand) 39%,var(--red-border));
   background:color-mix(in srgb,var(--red-brand) 8%,var(--red-bg-2));
