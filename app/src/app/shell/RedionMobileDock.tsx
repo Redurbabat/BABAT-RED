@@ -3,7 +3,7 @@ import type { TabId } from "../redOsSpaces";
 import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
 import type { GlyphName } from "../../touch/icons/Glyph";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
-import { QUIET_AREAS, type QuietAreaId } from "./quietAreas";
+import { QUIET_AREAS, type QuietAreaId, wegBeschriftung } from "./quietAreas";
 import { dockDestinations, isUpwardDockGesture } from "./redionDockModel";
 import "./RedionMobileDock.css";
 
@@ -86,6 +86,7 @@ export function RedionMobileDock({
   const items: TabBarItem<QuietAreaId>[] = QUIET_AREAS.map((item) => ({
     value: item.id,
     label: item.label,
+    ariaLabel: item.id === "mehr" ? wegBeschriftung(item) : undefined,
     icon: GLYPHS[item.id],
     badge: item.id === "mehr" ? undefined
       : item.legacyDomainIds.reduce((sum, id) => sum + (badgeCounts[id] ?? 0), 0) || undefined,
