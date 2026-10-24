@@ -1,0 +1,12 @@
+/* Global colour bridge for BABAT RED's existing Palette and RedLook stores.
+ * Every selectable accent applies to the shell in light and dark mode;
+ * status colours remain semantic, and the user's chosen colour isn't tied
+ * to the word "RED" or forced to be red.
+ */
+.red-os-shell[data-shell-version="2"][data-theme-mode] {
+  --red-brand: var(--accent-c, #9064e8);
+  --red-brand-hover: color-mix(in srgb, var(--accent-c, #9064e8) 82%, white);
+  --red-brand-ink: var(--accent-c, #9064e8);
+  --red-brand-soft: color-mix(in srgb, var(--accent-c, #9064e8) 12%, transparent);
+  --red-focus-ring: 2px solid var(--accent-c, #9064e8);
+}
