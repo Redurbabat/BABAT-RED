@@ -1,0 +1,277 @@
+/* RED Home – responsive premium glass / calm appearances.
+ *
+ * No new palette and no extra data model: all surfaces consume the shared
+ * RED tokens. This stylesheet is scoped to Home and the user's selected style.
+ * It does not change the existing sections, routes or dashboard information.
+ */
+
+.red-home-style-picker {
+  min-width: 0;
+  margin: 8px 0 12px;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--red-border-soft);
+  border-bottom: 1px solid var(--red-border-soft);
+}
+.red-home-style-picker > legend {
+  padding-right: 10px;
+  color: var(--red-text);
+  font-size: 13px;
+  font-weight: 670;
+}
+.red-home-style-picker > p {
+  margin: 2px 0 12px;
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.red-home-style-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.red-home-style-options > label {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-card, 12px);
+  background: var(--red-bg-1);
+  cursor: pointer;
+}
+.red-home-style-options > label[data-selected="1"] {
+  border-color: color-mix(in srgb, var(--red-brand) 74%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 7%, var(--red-bg-2));
+}
+.red-home-style-options input {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--red-brand);
+  cursor: pointer;
+}
+.red-home-style-options label:focus-within {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+.red-home-style-options label > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  padding-right: 14px;
+}
+.red-home-style-options strong {
+  color: var(--red-text);
+  font-size: 13px;
+}
+.red-home-style-options small {
+  color: var(--red-text-secondary);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.red-home-style-swatch {
+  display: block;
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  border-radius: 11px;
+}
+.red-home-style-swatch-glass {
+  border: 1px solid color-mix(in srgb, var(--red-brand) 60%, var(--red-border));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, white 20%, transparent), transparent 55%),
+    color-mix(in srgb, var(--red-brand) 22%, var(--red-bg-2));
+  box-shadow: inset 0 1px 0 #ffffff22, 0 4px 12px #0002;
+}
+.red-home-style-swatch-calm {
+  border: 1px solid var(--red-border);
+  background:
+    linear-gradient(var(--red-text-secondary), var(--red-text-secondary)) 9px 12px / 25px 2px no-repeat,
+    linear-gradient(var(--red-border-strong), var(--red-border-strong)) 9px 19px / 20px 2px no-repeat,
+    linear-gradient(var(--red-border-strong), var(--red-border-strong)) 9px 26px / 25px 2px no-repeat,
+    var(--red-bg-2);
+}
+
+/* Premium glass is the new optional look. "Ruhig" remains exactly the
+ * existing clean, text-first view; no selector below affects it. */
+.red-home-2031[data-appearance="glas"] {
+  --home-glass-radius: 18px;
+  --home-glass-outline: color-mix(in srgb, var(--red-text) 10%, transparent);
+  --home-glass-wash: color-mix(in srgb, var(--red-brand) 5%, var(--red-bg-2));
+  padding-top: max(22px, calc(15px + env(safe-area-inset-top)));
+}
+.red-home-2031[data-appearance="glas"] .red-home-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: clamp(19px, 2.7vw, 30px);
+  border: 1px solid var(--home-glass-outline);
+  border-radius: var(--home-glass-radius);
+  background:
+    radial-gradient(ellipse at 92% 0%,
+      color-mix(in srgb, var(--red-brand) 14%, transparent), transparent 64%),
+    var(--red-bg-2);
+  box-shadow: 0 8px 30px color-mix(in srgb, black 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+}
+.red-home-2031[data-appearance="glas"] .red-home-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 54px;
+  height: 3px;
+  background: var(--red-brand);
+  border-radius: 0 0 4px 0;
+}
+.red-home-2031[data-appearance="glas"] .red-home-header > div > span {
+  color: var(--red-text-secondary);
+  font-size: 13px;
+}
+.red-home-2031[data-appearance="glas"] .red-home-header h1 {
+  margin-block: 7px 10px;
+  font-weight: 720;
+}
+.red-home-2031[data-appearance="glas"] .red-home-header > button {
+  min-height: var(--red-touch, 44px);
+  background: color-mix(in srgb, var(--red-bg-3) 94%, transparent);
+  border-color: var(--red-border);
+}
+.red-home-2031[data-appearance="glas"] .red-home-view-switch {
+  width: min(100%, 300px);
+  gap: 0;
+  padding: 4px;
+  border: 1px solid var(--red-border);
+  border-radius: 999px;
+  background: var(--red-bg-2);
+}
+.red-home-2031[data-appearance="glas"] .red-home-view-switch::before {
+  top: 4px;
+  bottom: auto;
+  left: 4px;
+  width: calc((100% - 8px) / 2);
+  height: calc(100% - 8px);
+  border: 1px solid color-mix(in srgb, var(--red-brand) 32%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--red-brand) 17%, var(--red-bg-3));
+  box-sizing: border-box;
+}
+.red-home-2031[data-appearance="glas"] .red-home-view-switch button {
+  position: relative;
+  z-index: 1;
+  border-radius: 999px;
+}
+.red-home-2031[data-appearance="glas"] .red-home-insight {
+  padding: clamp(16px, 2.2vw, 23px);
+  border: 1px solid var(--home-glass-outline);
+  border-left: 3px solid var(--red-brand);
+  border-radius: var(--home-glass-radius);
+  background: var(--home-glass-wash);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 7%, transparent);
+}
+.red-home-2031[data-appearance="glas"] .red-home-insight[data-tone="achtung"] {
+  border-left-color: var(--red-warning);
+}
+.red-home-2031[data-appearance="glas"] .red-home-insight > button {
+  min-height: 44px;
+}
+.red-home-2031[data-appearance="glas"] .red-home-favorites {
+  gap: 10px;
+}
+.red-home-2031[data-appearance="glas"] .red-home-favorites button {
+  min-width: 0;
+  min-height: 54px;
+  border: 1px solid var(--home-glass-outline);
+  border-radius: 14px;
+  color: var(--red-text);
+  background: var(--red-bg-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent);
+}
+.red-home-2031[data-appearance="glas"] .red-home-favorites button:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-brand) 45%, var(--red-border));
+}
+.red-home-2031[data-appearance="glas"] .red-home-favorites svg {
+  color: var(--red-brand-ink);
+}
+.red-home-2031[data-appearance="glas"] .red-home-layout {
+  gap: clamp(12px, 1.9vw, 22px);
+}
+.red-home-2031[data-appearance="glas"] .red-home-layout > div {
+  min-width: 0;
+  padding: clamp(15px, 1.9vw, 23px);
+  border: 1px solid var(--home-glass-outline);
+  border-radius: var(--home-glass-radius);
+  background: color-mix(in srgb, var(--red-bg-2) 96%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 7%, transparent);
+}
+.red-home-2031[data-appearance="glas"] .red-home-section > header {
+  padding-bottom: 13px;
+}
+.red-home-2031[data-appearance="glas"] .red-home-section h2 {
+  color: var(--red-text);
+  font-weight: 690;
+}
+.red-home-2031[data-appearance="glas"] .red-home-agenda > li + li,
+.red-home-2031[data-appearance="glas"] .red-home-tasks > li + li {
+  border-top-color: var(--red-border-soft);
+}
+.red-home-2031[data-appearance="glas"] .red-home-jarvis {
+  min-height: 55px;
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--red-brand) 28%, var(--red-border));
+  background: var(--red-bg-2);
+}
+.red-home-2031[data-appearance="glas"] .red-home-jarvis > svg {
+  color: var(--red-brand-ink);
+}
+.red-home-2031[data-appearance="glas"] .red-home-editor {
+  border-radius: var(--home-glass-radius);
+}
+
+/* The dock has its own safe area. The Home view reserves vertical space so
+ * the last item remains reachable on narrow iPhones and standalone PWAs. */
+@media (max-width: 840px) {
+  .red-home-2031[data-appearance="glas"] {
+    padding: 12px 12px calc(117px + env(safe-area-inset-bottom, 0px));
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-header {
+    margin-bottom: 15px;
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-layout > div {
+    padding: 16px;
+    border-radius: 15px;
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-favorites button {
+    min-height: 52px;
+  }
+}
+@media (max-width: 400px) {
+  .red-home-style-options { grid-template-columns: minmax(0, 1fr); }
+  .red-home-2031[data-appearance="glas"] .red-home-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-header > button {
+    margin-left: auto;
+  }
+  .red-home-2031[data-appearance="glas"] .red-home-favorites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-home-2031[data-appearance="glas"] .red-home-layout { animation: none !important; }
+  .red-home-2031[data-appearance="glas"] .red-home-view-switch::before { transition: none !important; }
+}
