@@ -142,3 +142,97 @@ button.red-page-metric:hover { border-color: color-mix(in srgb, var(--accent-c, 
   .red-page-head { flex-wrap: wrap; }
   .red-page-actions { width: 100%; }
 }
+
+/* Redion premium is opt-in. Same content and semantics; a configurable accent
+ * flows from the current global/mixed BABAT RED palette through --red-brand.
+ * No appearance rule applies to immersive / map pages or standard modules. */
+.red-page[data-appearance="premium"]:not([data-variant="immersive"]) {
+  --red-page-accent: var(--red-brand, var(--accent-c, #9064e8));
+  --red-page-outline: color-mix(in srgb, var(--red-text) 10%, transparent);
+  gap: clamp(18px, 2.3vw, 28px);
+}
+.red-page[data-appearance="premium"] > .red-page-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  padding: clamp(18px, 2.5vw, 29px);
+  border: 1px solid var(--red-page-outline);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 94% 0%,
+      color-mix(in srgb, var(--red-page-accent) 12%, transparent), transparent 65%),
+    var(--red-bg-2);
+  box-shadow: 0 8px 29px color-mix(in srgb, black 11%, transparent),
+    inset 0 1px color-mix(in srgb, white 7%, transparent);
+}
+.red-page[data-appearance="premium"] > .red-page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 58px;
+  height: 3px;
+  border-radius: 0 0 4px 0;
+  background: var(--red-page-accent);
+}
+.red-page[data-appearance="premium"] .red-page-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--red-brand-ink);
+}
+.red-page[data-appearance="premium"] > .red-page-head h1 {
+  font-weight: 730;
+  letter-spacing: -.025em;
+}
+.red-page[data-appearance="premium"] > .red-page-head .red-page-lead {
+  max-width: 63ch;
+}
+.red-page[data-appearance="premium"] > .red-page-section {
+  gap: 16px;
+}
+.red-page[data-appearance="premium"] > .red-page-section > header {
+  border-color: var(--red-page-outline);
+  padding-bottom: 11px;
+}
+.red-page[data-appearance="premium"] > .red-page-section > header h2 {
+  color: var(--red-text);
+  font-size: 15px;
+  font-weight: 675;
+}
+.red-page[data-appearance="premium"] .red-page-panel,
+.red-page[data-appearance="premium"] .red-page-metric {
+  min-width: 0;
+  padding: clamp(15px, 1.8vw, 20px);
+  border: 1px solid var(--red-page-outline);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--red-bg-2) 96%, transparent);
+  box-shadow: inset 0 1px color-mix(in srgb, white 6%, transparent);
+}
+.red-page[data-appearance="premium"] .red-page-panel .red-page-panel {
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.red-page[data-appearance="premium"] button:is(.red-page-panel, .red-page-metric):is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--red-page-accent) 38%, var(--red-border));
+}
+.red-page[data-appearance="premium"] .red-page-metric > strong {
+  font-size: clamp(23px, 2.5vw, 29px);
+  color: var(--red-text);
+}
+@media (max-width: 840px) {
+  .red-page[data-appearance="premium"] > .red-page-head {
+    padding: 19px 17px;
+    border-radius: 16px;
+  }
+  .red-page[data-appearance="premium"] .red-page-actions {
+    width: 100%;
+  }
+  .red-page[data-appearance="premium"] :is(.red-page-panel, .red-page-metric) {
+    border-radius: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-page[data-appearance="premium"] button:is(.red-page-panel, .red-page-metric) { transition: none; }
+}
