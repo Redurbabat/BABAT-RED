@@ -1,0 +1,69 @@
+/* BABAT RED / Redion: the agent console uses the same user-selectable
+ * palette and shared premium RedPage as Finance, Learning and Documents.
+ * Old 3D Council remains a reversible secondary mode. */
+.red-ai-calm,.red-ai-spatial { width:100%; min-width:0; color:var(--red-text); }
+.red-ai-spatial { display:grid; gap:14px; }
+.red-ai-spatial-toggle {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; padding:10px 16px;
+  border:1px solid color-mix(in srgb, var(--red-brand) 32%, var(--red-border));
+  border-radius:12px; background:color-mix(in srgb, var(--red-brand) 10%, var(--red-bg-2));
+  color:var(--red-text); font:inherit; font-weight:650; font-size:13px; cursor:pointer;
+}
+.red-ai-spatial-toggle:is(:hover,:focus-visible) {
+  background:color-mix(in srgb, var(--red-brand) 18%, var(--red-bg-2));
+  border-color:var(--red-brand);
+}
+.red-ai-spatial-toggle:focus-visible,.red-ai-shortcuts button:focus-visible,
+.red-ai-attention button:focus-visible { outline:var(--red-focus-ring); outline-offset:3px; }
+.red-ai-shortcuts {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0;
+}
+.red-ai-shortcuts button {
+  display:grid; grid-template-columns:26px minmax(0,1fr) 17px;
+  align-items:center; gap:12px; min-width:0; min-height:76px; padding:14px;
+  border:1px solid var(--red-border-soft); border-radius:15px;
+  background:var(--red-bg-2); color:var(--red-text); text-align:left; font:inherit; cursor:pointer;
+}
+.red-ai-shortcuts button:is(:hover,:focus-visible) {
+  border-color:color-mix(in srgb,var(--red-brand) 40%,var(--red-border));
+  background:color-mix(in srgb,var(--red-brand) 8%,var(--red-bg-2));
+}
+.red-ai-shortcuts button > svg:first-child { color:var(--red-brand-ink); }
+.red-ai-shortcuts button > svg:last-child { color:var(--red-text-muted); }
+.red-ai-shortcuts button > span, .red-ai-attention button > span:nth-child(2) { display:grid; min-width:0; gap:5px; }
+.red-ai-shortcuts strong, .red-ai-attention strong {
+  font-size:14px; font-weight:680; color:var(--red-text); overflow-wrap:anywhere;
+}
+.red-ai-shortcuts small, .red-ai-attention small {
+  font-size:12px; color:var(--red-text-secondary); line-height:1.45; overflow-wrap:anywhere;
+}
+.red-ai-shortcuts button:first-child { grid-column:1/-1; }
+.red-ai-attention { display:grid; gap:7px; }
+.red-ai-attention button {
+  display:grid; grid-template-columns:36px minmax(0,1fr) 18px;
+  align-items:center; gap:12px; min-height:68px; padding:12px;
+  border:1px solid color-mix(in srgb,var(--red-warning) 25%,var(--red-border-soft));
+  border-radius:13px; color:var(--red-text); background:var(--red-bg-2);
+  text-align:left; font:inherit; cursor:pointer;
+}
+.red-ai-attention button:hover {
+  border-color:color-mix(in srgb,var(--red-warning) 50%,var(--red-border-soft));
+}
+.red-ai-attention-symbol {
+  display:grid; place-items:center; width:36px; height:36px;
+  border-radius:10px; background:color-mix(in srgb,var(--red-warning) 11%,var(--red-bg-3));
+}
+.red-ai-attention button > svg { color:var(--red-text-secondary); }
+.red-ai-calm .red-page-section > :is(.wow-card,.ceo-briefing-card) { min-width:0; }
+@media(max-width:840px) {
+ .red-ai-calm,.red-ai-spatial { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
+}
+@media(max-width:620px) {
+ .red-ai-shortcuts { grid-template-columns:minmax(0,1fr); }
+ .red-ai-shortcuts button:first-child { grid-column:auto; }
+ .red-ai-shortcuts button { min-height:65px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .red-ai-calm button,.red-ai-spatial button { animation:none !important; transition:none !important; }
+}
