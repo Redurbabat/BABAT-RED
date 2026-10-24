@@ -55,9 +55,9 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         </RedPageSection>
         {urgent.length > 0 && (
           <RedPageSection title="Braucht Aufmerksamkeit">
-            <div className="red-ai-attention" role="list" aria-label="Dringende Agentenhinweise">
+            <div className="red-ai-attention" aria-label="Dringende Agentenhinweise">
               {urgent.map((agent) => (
-                <button type="button" role="listitem" key={agent.id}
+                <button type="button" key={agent.id}
                   onClick={() => onNavigate((findings[agent.id]?.bereich || "redai") as TabId)}>
                   <span className="red-ai-attention-symbol" aria-hidden="true">{agent.emoji}</span>
                   <span><strong>{agent.name}</strong><small>{findings[agent.id]?.text}</small></span>
