@@ -22,6 +22,8 @@ export type RedPageVariant = "overview" | "workspace" | "detail" | "data" | "imm
 
 interface RedPageProps {
   variant: RedPageVariant;
+  /** Opt-in Redion surface – existing pages remain unchanged by default. */
+  appearance?: "standard" | "premium";
   /** Kleine Einordnung über dem Titel, z. B. der Bereichsname. */
   kicker?: string;
   title: string;
@@ -32,9 +34,9 @@ interface RedPageProps {
   children: ReactNode;
 }
 
-export function RedPage({ variant, kicker, title, lead, actions, children }: RedPageProps) {
+export function RedPage({ variant, appearance = "standard", kicker, title, lead, actions, children }: RedPageProps) {
   return (
-    <div className="red-page" data-variant={variant}>
+    <div className="red-page" data-variant={variant} data-appearance={appearance}>
       <header className="red-page-head">
         <div>
           {kicker && <p className="red-page-kicker">{kicker}</p>}
