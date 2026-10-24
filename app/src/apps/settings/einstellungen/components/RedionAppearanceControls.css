@@ -21,15 +21,6 @@
   color: var(--red-text, #fff); border: 1px solid color-mix(in srgb, var(--accent-c, #a39dff) 30%, transparent);
   border-radius: 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .redion-appearance-more:hover { border-color: var(--accent-c, #a39dff); }
-/* The shell used to force one brand hex per theme: the chosen Palette colour
- * must override BOTH old light/dark shell values, not just individual widgets. */
-.red-os-shell[data-shell-version="2"][data-theme-mode] {
-  --red-brand: var(--accent-c, #9064e8);
-  --red-brand-hover: color-mix(in srgb, var(--accent-c, #9064e8) 82%, white);
-  --red-brand-ink: var(--accent-c, #9064e8);
-  --red-brand-soft: color-mix(in srgb, var(--accent-c, #9064e8) 12%, transparent);
-  --red-focus-ring: 2px solid var(--accent-c, #9064e8);
-}
 @media (prefers-reduced-motion: reduce) {
   .redion-appearance-swatches > button,
   .redion-appearance-more { transition: none !important; }
