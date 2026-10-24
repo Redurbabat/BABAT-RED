@@ -26,7 +26,9 @@ import { formatCHF } from "../../../../utils/format";
 import { redInsight } from "../services/RedInsightService";
 import { useDB } from "../../../../hooks/useDB";
 import { openJarvis } from "../../../../app/shell/shellSlots";
+import { readHomeAppearance, saveHomeAppearance, type HomeAppearance } from "../services/RedHomeAppearance";
 import "./RedHome2031.css";
+import "./RedHomeAppearance.css";
 
 interface RedHome2031Props {
   onNavigate: (tab: TabId) => void;
@@ -73,6 +75,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const [order, setOrder] = useState<HomeBlock[]>(() => readBlocks(ORDER_KEY, defaults));
   const [hidden, setHidden] = useState<HomeBlock[]>(() => readBlocks(HIDDEN_KEY, []));
   const [editing, setEditing] = useState(false);
+  const [appearance, setAppearance] = useState<HomeAppearance>(readHomeAppearance);
   const [overview, setOverview] = useState(false);
   const [saveError, setSaveError] = useState("");
   const now = new Date();
@@ -152,6 +155,12 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
     } catch {
       setSaveError("Deine Ansicht ist für diese Sitzung angepasst. Dauerhaftes Speichern war nicht möglich.");
     }
+  };
+
+  const changeAppearance = (next: HomeAppearance) => {
+    setAppearance(next);
+    if (saveHomeAppearance(next)) setSaveError("");
+    else setSaveError("Darstellung für diese Sitzung gewählt. Das Speichern im Browser war nicht möglich.");
   };
 
   const move = (id: HomeBlock, delta: -1 | 1) => {
@@ -303,7 +312,7 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
   const sichtbar = order.filter((id) => !hidden.includes(id) && dayBlocks.includes(id) !== overview);
 
   return (
-    <main className="red-home-2031" aria-labelledby="red-home-title">
+    <main className="red-home-2031" data-appearance={appearance} aria-labelledby="red-home-title">
       <header className="red-home-header">
         <div>
           <span>{greeting(now.getHours())},</span>
@@ -357,6 +366,24 @@ export default function RedHome2031({ onNavigate }: RedHome2031Props) {
         <aside id="red-home-editor" className="red-home-editor" aria-label="Startseite anpassen">
           <strong>Startseite anpassen</strong>
           <p>Termine, Fokus und Lernen stehen unter „Mein Tag“. Körper und Finanzen findest du im „Überblick“.</p>
+          <fieldset className="red-home-style-picker">
+            <legend>Darstellungsstil</legend>
+            <p>Beide Stile verwenden deine gewählte BABAT-RED-Farbe. Sie funktionieren auf iPhone und Desktop.</p>
+            <div className="red-home-style-options">
+              <label data-selected={appearance === "glas" ? "1" : undefined}>
+                <input type="radio" name="red-home-appearance" value="glas"
+                  checked={appearance === "glas"} onChange={() => changeAppearance("glas")} />
+                <span className="red-home-style-swatch red-home-style-swatch-glass" aria-hidden="true" />
+                <span><strong>Glas</strong><small>Schwebend und klar</small></span>
+              </label>
+              <label data-selected={appearance === "ruhig" ? "1" : undefined}>
+                <input type="radio" name="red-home-appearance" value="ruhig"
+                  checked={appearance === "ruhig"} onChange={() => changeAppearance("ruhig")} />
+                <span className="red-home-style-swatch red-home-style-swatch-calm" aria-hidden="true" />
+                <span><strong>Ruhig</strong><small>Reduziert und dicht</small></span>
+              </label>
+            </div>
+          </fieldset>
           {defaults.map((id) => (
             <div key={id}>
               <span>{blockLabels[id]}</span>
