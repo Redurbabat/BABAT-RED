@@ -11,6 +11,7 @@ import { DOMAINS } from "../../../../registry/navigationRegistry";
 import { WowOverview } from "../../../../components/wow/WowOverview";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
+import { RedionAppearanceControls } from "./RedionAppearanceControls";
 import { MedienHintergruende } from "./MedienHintergruende";
 import { DeveloperPanel } from "./DeveloperPanel";
 import { RED_VERSION } from "../../../../app/version";
@@ -127,6 +128,10 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       )}
 
       <Gruppe label="🎨 Aussehen" />
+
+      <WowSection title="Dock & Farben — BABAT RED personalisieren" icon="🎨">
+        <RedionAppearanceControls onNavigate={onNavigate} />
+      </WowSection>
 
       {/* 🎚️ Eine Intensität für alle Effekt-Ebenen. Sie stellt Animation, 3D und
         * Atmosphäre gemeinsam — vorher konkurrierten diese Systeme unabhängig. */}
