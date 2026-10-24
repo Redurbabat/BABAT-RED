@@ -32,7 +32,8 @@ import { WASSER_ZIEL_ML } from "../services/GesundheitKonstanten";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { addZiel } from "../../../projects/ziele/services/ZieleService";
 import { iso, fmtDate } from "../../../../utils/date";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
+import { HeartPulse } from "lucide-react";
+import "./GesundheitPremium.css";
 
 interface GesundheitViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -108,24 +109,23 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   }
 
   return (
-    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#34d399" />
-      <section className="wow-hero wow-scene">
-        <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">Health · Body</p>
-          <h1>💪 Gesundheit</h1>
-          <p>Wasser, Gewicht/BMI, Schlaf und Blutdruck — deine Werte im Blick.</p>
+    <div className="red-health-view">
+      <section className="red-health-hero" aria-labelledby="red-health-heading">
+        <div className="red-health-hero-copy">
+          <p className="red-health-eyebrow">Gesundheit & Körper</p>
+          <h1 id="red-health-heading"><HeartPulse size={27} aria-hidden="true" /> Gesundheit</h1>
+          <p>Wasser, Gewicht, Schlaf und Blutdruck — deine Werte im Blick.</p>
         </div>
       </section>
 
       {/* Ansichts-Umschalter: Erfassen (bestehend) ⇆ Tabelle (Notion-artig, neu) */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="red-health-modes" role="group" aria-label="Gesundheitsansicht">
         {(["erfassen", "tabelle"] as const).map((m) => (
           <button
+            type="button"
             key={m}
             onClick={() => setAnsicht(m)}
             aria-pressed={ansicht === m}
-            style={{ fontWeight: ansicht === m ? 800 : 400 }}
           >
             {m === "erfassen" ? "✍️ Erfassen" : "📋 Tabelle"}
           </button>
@@ -136,12 +136,12 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
 
       {ansicht === "erfassen" && (
       <>
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-health-panel">
         <h2 style={{ marginTop: 0 }}>
           💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL_ML} ml ({Math.round(wpct)}%)
         </h2>
-        <div role="progressbar" aria-valuenow={Math.round(wpct)} aria-valuemin={0} aria-valuemax={100} aria-label="Wasserziel heute" style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
-          <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "#22c55e" : "#06b6d4" }} />
+        <div role="progressbar" aria-valuenow={Math.round(wpct)} aria-valuemin={0} aria-valuemax={100} aria-label="Wasserziel heute" style={{ height: 14, borderRadius: 99, background: "var(--red-bg-3)", marginBottom: 10 }}>
+          <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "var(--red-success)" : "var(--red-brand)" }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[150, 250, 330, 500].map((ml) => (
@@ -179,7 +179,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       </div>
 
       {/* 500er #297: Schritte manuell (Handy ablesen — der Trend reicht, bewusst kein Sensor) */}
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="schritte-karte">
+      <div className="red-health-panel" data-e2e="schritte-karte">
         <h3 style={{ marginTop: 0 }}>🚶 Schritte heute — {schritteHeute(db).toLocaleString("de-CH")}</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input inputMode="numeric" placeholder="z. B. 8500" value={schritteInput}
@@ -201,7 +201,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         )}
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-health-panel">
         <h3 style={{ marginTop: 0 }}>🧮 BMI-Rechner</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="number" placeholder="Größe (cm)" aria-label="Größe in cm" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
@@ -214,7 +214,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         )}
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-health-panel">
         <h3 style={{ marginTop: 0 }}>⚖️ Gewicht</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" value={gewDate} onChange={(e) => setGewDate(e.target.value)} aria-label="Datum (Gewicht)" />
@@ -255,7 +255,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzteGew.length === 0 && <p>Noch keine Einträge.</p>}
         {letzteGew.slice(0, 7).map((e) => (
-          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
+          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
             <strong>{e.kg} kg</strong>
             <span style={{ opacity: 0.7 }}>{fmtDate(e.date)}</span>
             <button onClick={() => update(deleteGewicht(e.id))} aria-label="Löschen" title="Löschen">✕</button>
@@ -263,7 +263,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         ))}
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-health-panel">
         <h3 style={{ marginTop: 0 }}>😴 Schlaf</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" value={schlafDate} onChange={(e) => setSchlafDate(e.target.value)} aria-label="Datum (Schlaf)" />
@@ -280,7 +280,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzterSc.length === 0 && <p>Noch keine Einträge.</p>}
         {letzterSc.slice(0, 5).map((s) => (
-          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
+          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
             <span>
               {s.ein}–{s.auf}
             </span>
@@ -291,7 +291,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         ))}
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-health-panel">
         <h3 style={{ marginTop: 0 }}>❤️ Blutdruck</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" value={bpDate} onChange={(e) => setBpDate(e.target.value)} aria-label="Datum (Blutdruck)" />
@@ -306,7 +306,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           const warn = !high && (b.sys >= 130 || b.dia >= 85);
           const kat = high ? "🔴 Hoch" : warn ? "🟡 Grenzwertig" : "🟢 Normal";
           return (
-            <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
+            <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
               <strong>
                 {b.sys}/{b.dia} mmHg
               </strong>
@@ -320,7 +320,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       </div>
 
       {/* 💊 Medikamente (500er #280): Vorrat-Zähler + „reicht bis" */}
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="medi-karte">
+      <div className="red-health-panel" data-e2e="medi-karte">
         <h3 style={{ marginTop: 0 }}>💊 Medikamente</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="Name" aria-label="Name" value={mediName} onChange={(e) => setMediName(e.target.value)} style={{ width: 140 }} />
@@ -344,7 +344,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           const tage = m.proTag > 0 ? Math.floor(m.vorrat / m.proTag) : null;
           const knapp = tage !== null && tage <= 7;
           return (
-            <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }} data-e2e="medi-zeile">
+            <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }} data-e2e="medi-zeile">
               <div style={{ flex: 1, minWidth: 140 }}>
                 <strong>{m.name}</strong>{m.dosis && <span style={{ opacity: 0.7 }}> · {m.dosis}</span>}
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
