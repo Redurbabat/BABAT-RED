@@ -31,6 +31,7 @@ const RISE_PX = 20;
 type Props = {
   activeArea: QuietAreaId;
   moreOpen: boolean;
+  theme: "light" | "dark" | "system";
   badgeCounts: Record<string, number>;
   onNavigate: (tab: TabId) => void;
   onMore: () => void;
@@ -40,7 +41,7 @@ type Props = {
 type TouchStart = { id: number; x: number; y: number; area: QuietAreaId; raised: boolean };
 
 export function RedionMobileDock({
-  activeArea, moreOpen, badgeCounts, onNavigate, onMore, onCloseMore,
+  activeArea, moreOpen, theme, badgeCounts, onNavigate, onMore, onCloseMore,
 }: Props) {
   const [shelfArea, setShelfArea] = useState<QuietAreaId | null>(null);
   const [aimed, setAimed] = useState(-1);
@@ -173,6 +174,7 @@ export function RedionMobileDock({
     <div
       ref={dockRef}
       className="redion-mobile-dock ui-touch-root"
+      data-ui-theme={theme}
       data-shelf-open={shelfArea ? "true" : "false"}
       onPointerDownCapture={onDown}
       onPointerMoveCapture={onMove}
