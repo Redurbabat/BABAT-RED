@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DB } from "../../../database/schema";
+import type { DB } from "../../database/schema";
 import { alltagUebersicht } from "./alltagDashboardModel";
 
 type Data = Pick<DB, "einkaufsliste" | "erinnerungen" | "kontakte">;
