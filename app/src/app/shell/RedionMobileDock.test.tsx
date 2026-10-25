@@ -152,6 +152,28 @@ describe("Redion dock – accessible React integration", () => {
     }
   });
 
+  it("returns focus after activating a keyboard-opened destination exactly once", () => {
+    const { onNavigate } = setup();
+    const origin = tabs()[1];
+    act(() => origin.focus());
+    fire(origin, key("keydown", "ArrowUp"));
+    const menuButton = document.querySelector<HTMLButtonElement>(".redion-dock-shelf [data-redion-target]");
+    expect(menuButton).not.toBeNull();
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      callback(0);
+      return 1;
+    });
+    try {
+      act(() => menuButton!.click());
+      expect(onNavigate).toHaveBeenCalledTimes(1);
+      expect(onNavigate).toHaveBeenCalledWith(dockDestinations("lernen")[0].tab);
+      expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+      expect(document.activeElement).toBe(origin);
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
   it("sideways dragging and a stationary long press never open the shelf", () => {
     setup();
     const target = tabs()[1];
