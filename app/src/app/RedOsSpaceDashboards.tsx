@@ -6,6 +6,7 @@ import { WowOverview } from "../components/wow/WowOverview";
 import { RedPage, RedPageGrid, RedPageMetric, RedPageSection } from "../components/standard/RedPage";
 import { RedDisclosure } from "../components/standard/RedDisclosure";
 import "./shell/red-domain-views.css";
+import "./shell/red-tools-universe-premium.css";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
@@ -247,78 +248,170 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   );
 }
 
+/** RED Universe: data-first dashboard by default; existing 3D world is opt-in. */
 export function UniverseSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
+  const [spatial, setSpatial] = useState(false);
   const notes = db.redOs?.notizen?.filter((note) => !note.vorlage).length ?? 0;
   const goals = db.ziele.filter((goal) => !goal.done).length;
-  const connectedRecords = notes + (db.dokumente?.length ?? 0) + db.kontakte.length;
+  const localRecords = notes + (db.dokumente?.length ?? 0) + db.kontakte.length;
+
+  if (!spatial) return (
+    <div className="red-domain-calm red-universe-calm">
+      <RedPage variant="overview" appearance="premium" kicker="RED Universe"
+        title="Dein Universe"
+        lead="Welten, Digital Twin und Zusammenhänge direkt erkunden. Deine lokalen Daten bleiben bei dir."
+        actions={<button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht</button>}>
+        <RedPageSection title="Dein lokales Universum">
+          <RedPageGrid min="180px">
+            <RedPageMetric label="Notizen" value={String(notes)} hint="Vorhandene Brain-Notizen" onClick={() => onNavigate("knowledge")} />
+            <RedPageMetric label="Aktive Ziele" value={String(goals)} hint="Offene Vorhaben" onClick={() => onNavigate("ziele")} />
+            <RedPageMetric label="Lokale Datensätze" value={String(localRecords)}
+              hint="Notizen, Dokumente und Kontakte" onClick={() => onNavigate("verbunden")} />
+          </RedPageGrid>
+        </RedPageSection>
+        <nav className="red-domain-shortcuts red-domain-universe-shortcuts" aria-label="Universe-Bereiche">
+          {([
+            { tab: "universe" as const, label: "Universe", detail: "Interaktive Welten", Icon: Orbit },
+            { tab: "verbunden" as const, label: "Connected", detail: "Daten und Beziehungen", Icon: Network },
+            { tab: "digitaltwin" as const, label: "Digital Twin", detail: "Dein persönliches Modell", Icon: BrainCircuit },
+            { tab: "space" as const, label: "Space", detail: "Sonnensystem erkunden", Icon: Orbit },
+            { tab: "earth" as const, label: "Earth", detail: "Erde und Regionen", Icon: Map },
+            { tab: "ocean" as const, label: "Ocean", detail: "Unterwasserwelten", Icon: Waves },
+            { tab: "realm" as const, label: "Realm", detail: "Eigene Welten gestalten", Icon: Building2 },
+            { tab: "city" as const, label: "RED City", detail: "Daten als Stadt erleben", Icon: Building2 },
+          ]).map(({ tab, label, detail, Icon }) => (
+            <button type="button" key={tab} onClick={() => onNavigate(tab)}>
+              <Icon size={21} aria-hidden="true" />
+              <span><strong>{label}</strong><small>{detail}</small></span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
+        <RedDisclosure title="Räumliche Übersicht" hint="Die bisherige interaktive Universe-Startseite öffnen">
+          <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht öffnen</button>
+        </RedDisclosure>
+      </RedPage>
+    </div>
+  );
 
   return (
-    <WowOverview
-      eyebrow="RED UNIVERSE"
-      title="Welten erkunden"
-      subtitle="Erkundbare Welten, dein Digital Twin und verbundene Daten als räumliche RED-OS-Erfahrung."
-      accent="#7d6fc9"
-      domainId="universe"
-      statusText={`${connectedRecords} lokale Signale verbunden`}
-      onNavigate={(tab) => onNavigate(tab as TabId)}
-      actions={[
-        { label: "Universe öffnen", tab: "universe", primary: true, icon: Orbit },
-        { label: "Digital Twin", tab: "digitaltwin", icon: Network },
-        { label: "Earth", tab: "earth", icon: Map },
-      ]}
-      stats={[
-        { label: "Knowledge Nodes", value: `${notes}`, detail: "Brain-Notizen im System", accent: "#e0404d", icon: BrainCircuit, tab: "knowledge" },
-        { label: "Aktive Missionen", value: `${goals}`, detail: "offene Ziele", accent: "#fbbf24", icon: Target, tab: "ziele" },
-        { label: "Verbundene Daten", value: `${connectedRecords}`, detail: "lokale Datensätze", accent: "#8fa5ae", icon: Network, tab: "verbunden" },
-      ]}
-      modules={[
-        { label: "Universe", detail: "Interaktive Space-Navigation", tab: "universe", accent: "#e0404d", icon: Orbit },
-        { label: "Connected", detail: "Zusammenhänge zwischen Spaces", tab: "verbunden", accent: "#8fa5ae", icon: Network },
-        { label: "Digital Twin", detail: "Persönliches Systemmodell", tab: "digitaltwin", accent: "#f2a7ab", icon: BrainCircuit },
-        { label: "Space", detail: "Sonnensystem und Missionen", tab: "space", accent: "#e0404d", icon: Orbit },
-        { label: "Earth", detail: "Globus und reale Orte", tab: "earth", accent: "#34d399", icon: Map },
-        { label: "Ocean", detail: "Tiefe, Daten und Entdeckung", tab: "ocean", accent: "#8fa5ae", icon: Waves },
-        { label: "Realm", detail: "Eigene Welten strukturieren", tab: "realm", accent: "#fbbf24", icon: Building2 },
-        { label: "RED City", detail: "Systeme als Stadt verstehen", tab: "city", accent: "#e0404d", icon: Building2 },
-      ]}
-    />
+    <div className="red-domain-spatial red-universe-spatial">
+      <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(false)}>Zur Universe-Übersicht</button>
+      <WowOverview
+        eyebrow="RED UNIVERSE"
+        title="Welten erkunden"
+        subtitle="Erkundbare Welten, dein Digital Twin und verbundene Daten als räumliche RED-OS-Erfahrung."
+        accent="#7d6fc9"
+        domainId="universe"
+        statusText={`${localRecords} lokale Datensätze`}
+        onNavigate={(tab) => onNavigate(tab as TabId)}
+        actions={[
+          { label: "Universe öffnen", tab: "universe", primary: true, icon: Orbit },
+          { label: "Digital Twin", tab: "digitaltwin", icon: Network },
+          { label: "Earth", tab: "earth", icon: Map },
+        ]}
+        stats={[
+          { label: "Knowledge Nodes", value: `${notes}`, detail: "Brain-Notizen im System", accent: "#e0404d", icon: BrainCircuit, tab: "knowledge" },
+          { label: "Aktive Missionen", value: `${goals}`, detail: "offene Ziele", accent: "#fbbf24", icon: Target, tab: "ziele" },
+          { label: "Lokale Datensätze", value: `${localRecords}`, detail: "Notizen, Dokumente und Kontakte", accent: "#8fa5ae", icon: Network, tab: "verbunden" },
+        ]}
+        modules={[
+          { label: "Universe", detail: "Interaktive Space-Navigation", tab: "universe", accent: "#e0404d", icon: Orbit },
+          { label: "Connected", detail: "Zusammenhänge zwischen Spaces", tab: "verbunden", accent: "#8fa5ae", icon: Network },
+          { label: "Digital Twin", detail: "Persönliches Systemmodell", tab: "digitaltwin", accent: "#f2a7ab", icon: BrainCircuit },
+          { label: "Space", detail: "Sonnensystem und Missionen", tab: "space", accent: "#e0404d", icon: Orbit },
+          { label: "Earth", detail: "Globus und reale Orte", tab: "earth", accent: "#34d399", icon: Map },
+          { label: "Ocean", detail: "Tiefe, Daten und Entdeckung", tab: "ocean", accent: "#8fa5ae", icon: Waves },
+          { label: "Realm", detail: "Eigene Welten strukturieren", tab: "realm", accent: "#fbbf24", icon: Building2 },
+          { label: "RED City", detail: "Systeme als Stadt verstehen", tab: "city", accent: "#e0404d", icon: Building2 },
+        ]}
+      />
+    </div>
   );
 }
 
+/** Tools: quiet working overview. Secure context != connected local bridge. */
 export function ToolsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
-  const secureContext = window.isSecureContext || window.location.hostname === "localhost";
+  const [spatial, setSpatial] = useState(false);
+  const secureContext = typeof window !== "undefined" &&
+    (window.isSecureContext || window.location.hostname === "localhost");
+
+  if (!spatial) return (
+    <div className="red-domain-calm red-tools-calm">
+      <RedPage variant="overview" appearance="premium" kicker="Werkzeuge & Entwicklung"
+        title="Deine Werkzeuge"
+        lead="Engineering, RED Code und lokale Dienste. Alles an einem Ort – ohne unnötige Ablenkung."
+        actions={<button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht</button>}>
+        <RedPageSection title="Arbeitsumgebung">
+          <div className="red-tools-context" role="status">
+            <ShieldCheck size={20} aria-hidden="true" />
+            <span>
+              <strong>{secureContext ? "Sicherer Browserkontext" : "Eingeschränkter Browserkontext"}</strong>
+              <small>{secureContext
+                ? "HTTPS ist verfügbar. Lokale Bridges und Berechtigungen werden separat geprüft."
+                : "Manche Browserfunktionen benötigen HTTPS oder localhost."}</small>
+            </span>
+          </div>
+        </RedPageSection>
+        <nav className="red-domain-shortcuts red-domain-tools-shortcuts" aria-label="Werkzeugbereiche">
+          {([
+            { tab: "workshop" as const, label: "Workshop", detail: "Werkzeuge und Bauprojekte", Icon: Wrench },
+            { tab: "redcode" as const, label: "RED Code", detail: "Code bearbeiten und prüfen", Icon: Code2 },
+            { tab: "engineer" as const, label: "Engineer", detail: "Konstruktion und Mechanik", Icon: Cpu },
+            { tab: "electric" as const, label: "Electric", detail: "Elektrotechnik", Icon: PlugZap },
+            { tab: "robotics" as const, label: "Robotics", detail: "Steuerung und Robotik", Icon: CircuitBoard },
+            { tab: "home3d" as const, label: "Home 3D", detail: "Räume und Systeme planen", Icon: House },
+            { tab: "sidecars" as const, label: "Sidecars", detail: "Lokale Dienste prüfen", Icon: RadioTower },
+            { tab: "webagent" as const, label: "Web Agent", detail: "Browseraufgaben kontrollieren", Icon: Network },
+          ]).map(({ tab, label, detail, Icon }) => (
+            <button type="button" key={tab} onClick={() => onNavigate(tab)}>
+              <Icon size={21} aria-hidden="true" />
+              <span><strong>{label}</strong><small>{detail}</small></span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
+        <RedDisclosure title="Vollständige Werkzeug-Übersicht" hint="Räumliches Command Center mit allen Werkzeugen">
+          <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht öffnen</button>
+        </RedDisclosure>
+      </RedPage>
+    </div>
+  );
 
   return (
-    <WowOverview
-      eyebrow="WERKZEUGE"
-      title="Werkzeuge einsetzen"
-      subtitle="Code, Engineering, lokale Sidecars und experimentelle Werkzeuge in einer kontrollierten Arbeitsumgebung."
-      accent="#7686a2"
-      domainId="tools"
-      statusText={secureContext ? "Lokaler Werkzeugkontext bereit" : "Eingeschränkter Browser-Kontext"}
-      onNavigate={(tab) => onNavigate(tab as TabId)}
-      actions={[
-        { label: "Workshop öffnen", tab: "workshop", primary: true, icon: Wrench },
-        { label: "RED Code", tab: "redcode", icon: Code2 },
-        { label: "Sidecars", tab: "sidecars", icon: PlugZap },
-      ]}
-      stats={[
-        { label: "Werkstätten", value: "5", detail: "Engineering-Bereiche", accent: "#b18b61", icon: Wrench, tab: "workshop" },
-        { label: "Tech Labs", value: "4", detail: "Robotics bis Home 3D", accent: "#8fa5ae", icon: CircuitBoard, tab: "techlabs" },
-        { label: "Local Bridge", value: secureContext ? "Ready" : "Check", detail: "Admin-Aktionen nur lokal", accent: secureContext ? "#34d399" : "#fbbf24", icon: RadioTower, tab: "sidecars" },
-      ]}
-      modules={[
-        { label: "Workshop", detail: "Werkzeuge und Bauprojekte", tab: "workshop", accent: "#b18b61", icon: Wrench },
-        { label: "RED Code", detail: "Repository und Code-Analyse", tab: "redcode", accent: "#8fa5ae", icon: Code2 },
-        { label: "Engineer", detail: "Mechanik und Konstruktion", tab: "engineer", accent: "#fbbf24", icon: Cpu },
-        { label: "Electric", detail: "Elektrotechnik-Werkzeuge", tab: "electric", accent: "#34d399", icon: PlugZap },
-        { label: "Robotics", detail: "Robotik und Steuerung", tab: "robotics", accent: "#f2a7ab", icon: CircuitBoard },
-        { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#e0404d", icon: House },
-        { label: "Sidecars", detail: "Lokale Dienste verwalten", tab: "sidecars", accent: "#8fa5ae", icon: RadioTower },
-        { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#e0404d", icon: Network },
-      ]}
-    />
+    <div className="red-domain-spatial red-tools-spatial">
+      <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(false)}>Zur Werkzeugübersicht</button>
+      <WowOverview
+        eyebrow="WERKZEUGE"
+        title="Werkzeuge einsetzen"
+        subtitle="Code, Engineering, lokale Sidecars und experimentelle Werkzeuge in einer kontrollierten Arbeitsumgebung."
+        accent="#7686a2"
+        domainId="tools"
+        statusText={secureContext ? "Sicherer Browserkontext" : "Eingeschränkter Browserkontext"}
+        onNavigate={(tab) => onNavigate(tab as TabId)}
+        actions={[
+          { label: "Workshop öffnen", tab: "workshop", primary: true, icon: Wrench },
+          { label: "RED Code", tab: "redcode", icon: Code2 },
+          { label: "Sidecars", tab: "sidecars", icon: PlugZap },
+        ]}
+        stats={[
+          { label: "Werkstätten", value: "5", detail: "Engineering-Bereiche", accent: "#b18b61", icon: Wrench, tab: "workshop" },
+          { label: "Tech Labs", value: "4", detail: "Robotics bis Home 3D", accent: "#8fa5ae", icon: CircuitBoard, tab: "techlabs" },
+          { label: "Browserkontext", value: secureContext ? "HTTPS" : "Prüfen", detail: "Bridge separat prüfen", accent: secureContext ? "#34d399" : "#fbbf24", icon: RadioTower, tab: "sidecars" },
+        ]}
+        modules={[
+          { label: "Workshop", detail: "Werkzeuge und Bauprojekte", tab: "workshop", accent: "#b18b61", icon: Wrench },
+          { label: "RED Code", detail: "Repository und Code-Analyse", tab: "redcode", accent: "#8fa5ae", icon: Code2 },
+          { label: "Engineer", detail: "Mechanik und Konstruktion", tab: "engineer", accent: "#fbbf24", icon: Cpu },
+          { label: "Electric", detail: "Elektrotechnik-Werkzeuge", tab: "electric", accent: "#34d399", icon: PlugZap },
+          { label: "Robotics", detail: "Robotik und Steuerung", tab: "robotics", accent: "#f2a7ab", icon: CircuitBoard },
+          { label: "Home 3D", detail: "Räume und Systeme planen", tab: "home3d", accent: "#e0404d", icon: House },
+          { label: "Sidecars", detail: "Lokale Dienste verwalten", tab: "sidecars", accent: "#8fa5ae", icon: RadioTower },
+          { label: "Web Agent", detail: "Browser-Aufgaben kontrollieren", tab: "webagent", accent: "#e0404d", icon: Network },
+        ]}
+      />
+    </div>
   );
 }
 
