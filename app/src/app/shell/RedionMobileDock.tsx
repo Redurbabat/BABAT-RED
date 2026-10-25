@@ -146,10 +146,9 @@ export function RedionMobileDock({
     if (!gesture || gesture.id !== event.pointerId) return;
     start.current = null;
     if (!gesture.raised) return; // Touch-Kit owns ordinary taps and horizontal drags.
-    // A vertical shelf selection is not a main-tab selection. Keep the
-    // nested TabBar from processing this release as another navigation.
-    event.preventDefault();
-    event.stopPropagation();
+    // Let the release reach Touch-Kit's usePress so its pressed visual
+    // clears. TabBar already ignores the locked vertical gesture; the
+    // synthetic click (if any) is suppressed separately below.
     suppressClickUntil.current = Date.now() + 450;
     const id = atDestination(event.clientX, event.clientY);
     const option = QUIET_AREAS.find((item) => item.id === shelfAreaRef.current);
