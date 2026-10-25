@@ -207,7 +207,9 @@ export function RedionMobileDock({
       onLostPointerCapture={onCancel}
       onKeyDownCapture={onKeyDown}
       onClickCapture={(event) => {
-        if (Date.now() < suppressClickUntil.current) {
+        // Native keyboard/VoiceOver activation has detail=0 and must not be
+        // swallowed just because it follows a previous touch gesture.
+        if (event.detail !== 0 && Date.now() < suppressClickUntil.current) {
           event.preventDefault();
           event.stopPropagation();
           suppressClickUntil.current = 0;
