@@ -6,6 +6,7 @@ import { WowOverview } from "../components/wow/WowOverview";
 import { RedPage, RedPageGrid, RedPageMetric, RedPageSection } from "../components/standard/RedPage";
 import { RedDisclosure } from "../components/standard/RedDisclosure";
 import "./shell/red-domain-views.css";
+import "./shell/red-tools-universe-premium.css";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
