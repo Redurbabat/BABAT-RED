@@ -17,6 +17,24 @@
 Daraus folgt: Das derzeit rote CI-Ergebnis **beweist keinen Fehler in der App**.
 Es beweist aber genauso wenig, dass die App fehlerfrei ist.
 
+## Ergebnis des tatsächlichen Minimaltests
+
+Auch der reine Diagnose-Workflow ist beim Pull Request **gescheitert**:
+
+- [CI Runner Diagnose – Lauf 40171243649](https://github.com/Redurbabat/BABAT-RED/actions/runs/40171243649)
+- `01 Runner startet ohne Actions`: `failure`, **0 ausgeführte Steps**.
+- `02 Checkout initialisiert`: `failure`, **0 ausgeführte Steps**.
+- `03 Node-Setup initialisiert`: `failure`, **0 ausgeführte Steps**.
+
+Der erste Job benötigt **keine einzige Action, keinen Repository-Checkout und
+keinen App-Code**. Dass er ebenso sofort scheitert, ist starke Evidenz, dass
+aktuell **keine nutzbare GitHub-Hosted-Runner-Ausführung zustande kommt**.
+
+Der konkrete Grund bleibt ohne die GitHub-Annotations im UI unbekannt:
+möglich sind z. B. ein Actions-Abrechnungs-/Budget-Block, eine Konto- oder
+Repository-Berechtigungssperre oder ein Runner-Provisioning-Problem.
+Nicht voreilig die TypeScript-/SW-/Node-Dateien als Ursache verändern.
+
 ## Reproduzierbare Isolation: drei Minimaljobs
 
 Die neue Datei `.github/workflows/ci-runner-probe.yml` enthält drei isolierte Prüfungen:
