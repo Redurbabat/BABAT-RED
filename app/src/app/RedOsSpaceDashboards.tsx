@@ -8,6 +8,7 @@ import { RedDisclosure } from "../components/standard/RedDisclosure";
 import "./shell/red-domain-views.css";
 import "./shell/red-tools-universe-premium.css";
 import "./shell/red-alltag-premium.css";
+import { alltagUebersicht } from "./shell/alltagDashboardModel";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
@@ -592,11 +593,7 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
 export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
   const [spatial, setSpatial] = useState(false);
-  const offeneArtikel = db.einkaufsliste.filter((item) => !item.done);
-  const offeneEinkaeufe = offeneArtikel.length;
-  const offeneErinnerungen = db.erinnerungen.filter((erinnerung) => !erinnerung.erledigt);
-  const anstehend = offeneErinnerungen.length;
-  const naechsteErinnerungen = [...offeneErinnerungen].sort((a, b) => a.zeit - b.zeit).slice(0, 4);
+  const { offeneArtikel, offeneEinkaeufe, anstehend, naechsteErinnerungen, kontaktAnzahl } = alltagUebersicht(db);
   const module = [
     { tab: "einkaufsliste" as TabId, label: "Einkaufsliste", detail: `${offeneEinkaeufe} offen` },
     { tab: "erinnerungen" as TabId, label: "Erinnerungen", detail: `${anstehend} offen` },
@@ -619,7 +616,7 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
               hint="Einträge auf deiner Liste" onClick={() => onNavigate("einkaufsliste")} />
             <RedPageMetric label="Offene Erinnerungen" value={String(anstehend)}
               hint="Noch nicht erledigt" onClick={() => onNavigate("erinnerungen")} />
-            <RedPageMetric label="Kontakte" value={String(db.kontakte.length)}
+            <RedPageMetric label="Kontakte" value={String(kontaktAnzahl)}
               hint="Lokal gespeichert" onClick={() => onNavigate("kontakte")} />
           </RedPageGrid>
         </RedPageSection>
