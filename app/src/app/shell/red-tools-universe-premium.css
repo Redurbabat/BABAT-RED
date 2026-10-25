@@ -1,0 +1,95 @@
+/* BABAT RED × Redion – Tools and Universe, same tokenized premium system
+ * as Finance/Projects. No global overrides, 3D/spatial views stay untouched. */
+.red-tools-calm,
+.red-universe-calm {
+  width: 100%;
+  min-width: 0;
+  color: var(--red-text);
+}
+.red-tools-context {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(15px, 2vw, 21px);
+  border: 1px solid var(--red-border-soft);
+  border-radius: 15px;
+  background: var(--red-bg-2);
+}
+.red-tools-context > svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  color: var(--red-brand-ink);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--red-brand) 13%, var(--red-bg-3));
+}
+.red-tools-context > span {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.red-tools-context strong {
+  color: var(--red-text);
+  font-size: 14px;
+  font-weight: 690;
+}
+.red-tools-context small {
+  max-width: 68ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--red-text-secondary);
+}
+.red-domain-tools-shortcuts > button:first-child,
+.red-domain-universe-shortcuts > button:first-child {
+  border-color: color-mix(in srgb, var(--red-brand) 28%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 7%, var(--red-bg-2));
+}
+.red-tools-calm .red-page[data-appearance="premium"] > .red-page-head,
+.red-universe-calm .red-page[data-appearance="premium"] > .red-page-head {
+  max-width: none;
+}
+.red-tools-spatial,
+.red-universe-spatial {
+  padding: 0 0 calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.red-tools-spatial > .red-domain-spatial-toggle,
+.red-universe-spatial > .red-domain-spatial-toggle {
+  justify-self: start;
+}
+@media (min-width: 1160px) {
+  .red-domain-tools-shortcuts,
+  .red-domain-universe-shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .red-tools-calm,
+  .red-universe-calm,
+  .red-tools-spatial,
+  .red-universe-spatial {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 380px) {
+  .red-tools-context {
+    grid-template-columns: 30px minmax(0, 1fr);
+    padding: 12px;
+    gap: 10px;
+  }
+  .red-tools-context > svg {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-tools-calm button,
+  .red-universe-calm button,
+  .red-tools-spatial button,
+  .red-universe-spatial button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
