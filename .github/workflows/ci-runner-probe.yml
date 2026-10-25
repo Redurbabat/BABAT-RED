@@ -1,0 +1,77 @@
+# BABAT RED – Minimalprobe für GitHub-Actions-Jobstart.
+#
+# Purpose: distinguish account/runner provisioning failures (zero steps)
+# from checkout / Node action setup / actual project build failures.
+#
+# Deliberately: no secrets, no npm install, no app code execution, no deploy,
+# no writes to user data, no elevated token permissions.
+name: CI Runner Diagnose
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/ci-runner-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bare-runner:
+    name: 01 Runner startet ohne Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Shell läuft auf GitHub-Runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RED_CI_PROBE_STAGE=bare-runner"
+          echo "Runner OS: ${RUNNER_OS}"
+          echo "Workflow: ${GITHUB_WORKFLOW}"
+          echo "Attempt: ${GITHUB_RUN_ATTEMPT}"
+          node --version
+          npm --version
+
+  checkout-only:
+    name: 02 Checkout initialisiert
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Repository lesbar
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RED_CI_PROBE_STAGE=checkout"
+          test -f .github/workflows/ci.yml
+          test -f sw.js
+          echo "Repository-Checkout und Basisdateien OK"
+
+  setup-node:
+    name: 03 Node-Setup initialisiert
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Node 22 einrichten
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Node und npm einsatzbereit
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RED_CI_PROBE_STAGE=setup-node"
+          node --version
+          npm --version
+          test -f app/package-lock.json
+          echo "Node und npm bereit; noch KEIN App-Build ausgeführt"
