@@ -134,6 +134,21 @@ describe("Redion dock – accessible React integration", () => {
     fire(tab, touch("pointerup", 270, 720));
     expect(onNavigate).not.toHaveBeenCalled();
     expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    expect(tab.hasAttribute("data-pressed")).toBe(false);
+  });
+
+  it("accepts keyboard/assistive click after a swipe, even within the click-suppression window", () => {
+    const { onNavigate } = setup();
+    const target = tabs()[2];
+    fire(target, touch("pointerdown", 270, 750));
+    fire(target, touch("pointermove", 270, 675));
+    fire(target, touch("pointerup", 270, 675));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    // HTMLElement.click() dispatches a detail=0 accessible/programmatic
+    // activation; a previous physical swipe must never block this input.
+    act(() => tabs()[3].click());
+    expect(onNavigate).toHaveBeenCalledTimes(2);
+    expect(onNavigate).toHaveBeenLastCalledWith("health");
   });
 
   it("sideways dragging and a stationary long press never open the shelf", () => {
