@@ -7,6 +7,8 @@ import { RedPage, RedPageGrid, RedPageMetric, RedPageSection } from "../componen
 import { RedDisclosure } from "../components/standard/RedDisclosure";
 import "./shell/red-domain-views.css";
 import "./shell/red-tools-universe-premium.css";
+import "./shell/red-alltag-premium.css";
+import { alltagUebersicht } from "./shell/alltagDashboardModel";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import { RedGym } from "../apps/health/gym/RedGym";
 import { dokumenteStatistik, formatSize } from "../apps/documents/dokumente/services/DokumenteService";
@@ -590,8 +592,8 @@ export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardPr
 
 export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
-  const offeneEinkaeufe = db.einkaufsliste.filter((item) => !item.done).length;
-  const anstehend = db.erinnerungen.filter((erinnerung) => !erinnerung.erledigt).length;
+  const [spatial, setSpatial] = useState(false);
+  const { offeneArtikel, offeneEinkaeufe, anstehend, naechsteErinnerungen, kontaktAnzahl } = alltagUebersicht(db);
   const module = [
     { tab: "einkaufsliste" as TabId, label: "Einkaufsliste", detail: `${offeneEinkaeufe} offen` },
     { tab: "erinnerungen" as TabId, label: "Erinnerungen", detail: `${anstehend} offen` },
@@ -602,8 +604,80 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
     { tab: "notfall" as TabId, label: "Notfall", detail: `${db.notfallKontakte.length} Kontakte` },
   ];
 
+  if (!spatial) return (
+    <div className="red-domain-calm red-alltag-calm">
+      <RedPage variant="overview" appearance="premium" kicker="Alltag & Organisation"
+        title="Dein Alltag"
+        lead="Erinnerungen, Einkäufe und die wichtigen Dinge des täglichen Lebens im Blick."
+        actions={<button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht</button>}>
+        <RedPageSection title="Auf einen Blick">
+          <RedPageGrid min="180px">
+            <RedPageMetric label="Offene Einkäufe" value={String(offeneEinkaeufe)}
+              hint="Einträge auf deiner Liste" onClick={() => onNavigate("einkaufsliste")} />
+            <RedPageMetric label="Offene Erinnerungen" value={String(anstehend)}
+              hint="Noch nicht erledigt" onClick={() => onNavigate("erinnerungen")} />
+            <RedPageMetric label="Kontakte" value={String(kontaktAnzahl)}
+              hint="Lokal gespeichert" onClick={() => onNavigate("kontakte")} />
+          </RedPageGrid>
+        </RedPageSection>
+        <RedPageSection title="Deine Bereiche">
+          <nav className="red-domain-shortcuts red-alltag-shortcuts" aria-label="Alltagsbereiche">
+            {module.map((item) => {
+              const Icon = item.tab === "einkaufsliste" ? ShoppingCart
+                : item.tab === "erinnerungen" ? Bell
+                : item.tab === "kontakte" ? Contact
+                : item.tab === "rezepte" ? Utensils
+                : item.tab === "buecher" ? BookOpen
+                : item.tab === "notfall" ? ShieldCheck
+                : BriefcaseBusiness;
+              return (
+                <button type="button" key={item.tab} onClick={() => onNavigate(item.tab)}>
+                  <Icon size={21} aria-hidden="true" />
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </nav>
+        </RedPageSection>
+        <div className="red-domain-columns">
+          <RedPageSection title="Noch einzukaufen"
+            action={<button type="button" className="red-alltag-section-link" onClick={() => onNavigate("einkaufsliste")}>Liste öffnen <ArrowUpRight size={15} aria-hidden="true" /></button>}>
+            <div className="red-domain-recent-list">
+              {offeneArtikel.length ? offeneArtikel.slice(0, 4).map((item) => (
+                <button type="button" key={item.id} onClick={() => onNavigate("einkaufsliste")}>
+                  <span><strong>{item.name}</strong><small>{item.menge || "Auf der Liste"}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              )) : <p role="status">Alles eingekauft. Deine Liste ist aktuell leer.</p>}
+            </div>
+          </RedPageSection>
+          <RedPageSection title="Offene Erinnerungen"
+            action={<button type="button" className="red-alltag-section-link" onClick={() => onNavigate("erinnerungen")}>Alle anzeigen <ArrowUpRight size={15} aria-hidden="true" /></button>}>
+            <div className="red-domain-recent-list">
+              {naechsteErinnerungen.length ? naechsteErinnerungen.map((item) => (
+                <button type="button" key={item.id} onClick={() => onNavigate("erinnerungen")}>
+                  <span><strong>{item.text}</strong>
+                    <small>{Number.isFinite(item.zeit) && item.zeit > 0
+                      ? new Date(item.zeit).toLocaleString("de-CH", { dateStyle: "medium", timeStyle: "short" })
+                      : "Erinnerung ohne Zeitangabe"}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              )) : <p role="status">Keine offenen Erinnerungen.</p>}
+            </div>
+          </RedPageSection>
+        </div>
+        <RedDisclosure title="Räumliche Alltagsübersicht" hint="Alle Bereiche im bisherigen Command Center ansehen">
+          <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht öffnen</button>
+        </RedDisclosure>
+      </RedPage>
+    </div>
+  );
+
   return (
-    <WowOverview
+    <div className="red-domain-spatial red-alltag-spatial">
+      <button type="button" className="red-domain-spatial-toggle" onClick={() => setSpatial(false)}>Zur Alltagsübersicht</button>
+      <WowOverview
       eyebrow="ALLTAG" title="Alltag organisieren" accent="#fbbf24"
       subtitle="Einkauf, Erinnerungen, Kontakte, Rezepte, Bücher, Auto und Notfall — dein Alltag an einem Ort."
       domainId="projects"
@@ -630,6 +704,7 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
                   : item.tab === "notfall" ? ShieldCheck
                     : BriefcaseBusiness,
       }))}
-    />
+      />
+    </div>
   );
 }
