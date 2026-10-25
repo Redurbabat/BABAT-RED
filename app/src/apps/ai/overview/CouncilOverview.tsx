@@ -1,6 +1,6 @@
 import type React from "react";
-import { useMemo } from "react";
-import { Bot, BrainCircuit, MessageSquare, Network, ShieldCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Bot, BrainCircuit, MessageSquare, Network, ShieldCheck } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AGENTS, gruppiereAgenten } from "../agenten/data/agents";
@@ -11,14 +11,75 @@ import { CeoBriefingCard } from "../../brain/nexus/components/CeoBriefingCard";
 import { KlappGruppe } from "../../../components/standard/KlappGruppe";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { WowOverview } from "../../../components/wow/WowOverview";
+import { RedPage, RedPageGrid, RedPageMetric, RedPageSection } from "../../../components/standard/RedPage";
+import { RedDisclosure } from "../../../components/standard/RedDisclosure";
+import "./CouncilPremium.css";
 
 export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
   const [db] = useDB();
   const findings = useMemo(() => teamBefund(db), [db]);
   const urgent = AGENTS.filter((agent) => findings[agent.id]?.dringlich);
   const analyzed = Object.values(findings).filter(Boolean).length;
+  const [spatial, setSpatial] = useState(false);
+
+  if (!spatial) return (
+    <div className="red-ai-calm">
+      <RedPage variant="overview" appearance="premium" kicker="KI & JARVIS" title="Dein KI-Team"
+        lead="Agenten, Empfehlungen und Freigaben in einem übersichtlichen Arbeitsbereich."
+        actions={<button type="button" className="red-ai-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht</button>}>
+        <RedPageSection title="Agenten im Überblick">
+          <RedPageGrid min="180px">
+            <RedPageMetric label="Spezialisierte Agenten" value={String(AGENTS.length)} hint="Lokal konfiguriert" onClick={() => onNavigate("redai")} />
+            <RedPageMetric label="Aufmerksamkeit" value={String(urgent.length)}
+              hint={urgent.length ? "Signale prüfen" : "Keine dringenden Hinweise"} onClick={() => onNavigate("rat")} />
+            <RedPageMetric label="Council-Befunde" value={String(analyzed)} hint="Aktuelle Analysen" onClick={() => onNavigate("redmax")} />
+          </RedPageGrid>
+        </RedPageSection>
+        <nav className="red-ai-shortcuts" aria-label="KI-Arbeitsbereiche">
+          {([
+            { tab: "redai" as const, label: "RED AI", detail: "Mit Agenten arbeiten", Icon: MessageSquare },
+            { tab: "rat" as const, label: "RED Rat", detail: "Perspektiven vergleichen", Icon: Network },
+            { tab: "redmax" as const, label: "RED MAX", detail: "Forschung und Analysen", Icon: BrainCircuit },
+            { tab: "conductor" as const, label: "Conductor", detail: "Agenten koordinieren", Icon: Bot },
+            { tab: "trust" as const, label: "Trust", detail: "Freigaben und Transparenz", Icon: ShieldCheck },
+          ]).map(({ tab, label, detail, Icon }) => (
+            <button type="button" key={tab} onClick={() => onNavigate(tab)}>
+              <Icon size={21} aria-hidden="true" />
+              <span><strong>{label}</strong><small>{detail}</small></span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
+        <RedPageSection title="Dein Briefing">
+          <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />
+        </RedPageSection>
+        {urgent.length > 0 && (
+          <RedPageSection title="Braucht Aufmerksamkeit">
+            <div className="red-ai-attention" aria-label="Dringende Agentenhinweise">
+              {urgent.map((agent) => (
+                <button type="button" key={agent.id}
+                  onClick={() => onNavigate((findings[agent.id]?.bereich || "redai") as TabId)}>
+                  <span className="red-ai-attention-symbol" aria-hidden="true">{agent.emoji}</span>
+                  <span><strong>{agent.name}</strong><small>{findings[agent.id]?.text}</small></span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </RedPageSection>
+        )}
+        <RedDisclosure title="Agenten konfigurieren" hint="Persönliche Rollen und Einstellungen">
+          <AgentenAnpassen showToast={() => {}} />
+        </RedDisclosure>
+        <RedDisclosure title="Vollständige Council-Ansicht" hint="Räumliche Übersicht und alle Agenten-Gruppen">
+          <button type="button" className="red-ai-spatial-toggle" onClick={() => setSpatial(true)}>Raumansicht öffnen</button>
+        </RedDisclosure>
+      </RedPage>
+    </div>
+  );
 
   return (
+    <div className="red-ai-spatial">
+    <button type="button" className="red-ai-spatial-toggle" onClick={() => setSpatial(false)}>Zur KI-Übersicht</button>
     <WowOverview
       eyebrow="RED COUNCIL"
       title="Agenten koordinieren"
@@ -102,5 +163,6 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎨 Agenten anpassen</h3>
       <AgentenAnpassen showToast={() => {}} />
     </WowOverview>
+    </div>
   );
 }

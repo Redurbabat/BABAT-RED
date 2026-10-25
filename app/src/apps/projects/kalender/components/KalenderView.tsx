@@ -48,6 +48,7 @@ import { VorlagenLeiste } from "./VorlagenLeiste";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 import "./CalendarApp.css";
+import "./CalendarPremium.css";
 
 interface KalenderViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -437,7 +438,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
                 : anchorDate.toLocaleDateString("de-CH", { day: "2-digit", month: "long", year: "numeric" });
 
   return (
-    <div className="calendar-app">
+    <div className="calendar-app redion-calendar">
       <header className="calendar-command-stage">
         <div className="calendar-command-copy">
           <span className="calendar-brand-line"><CalendarDays size={15} /> RED Calendar</span>
