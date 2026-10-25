@@ -1,4 +1,4 @@
-import type { DB } from "../../../database/schema";
+import type { DB } from "../../database/schema";
 
 type EverydayData = Pick<DB, "einkaufsliste" | "erinnerungen" | "kontakte">;
 
