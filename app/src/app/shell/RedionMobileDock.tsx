@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { TabId } from "../redOsSpaces";
 import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
+import { lockAxis, slopFor } from "../../touch/gesture/axisLock";
 import type { GlyphName } from "../../touch/icons/Glyph";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
 import { QUIET_AREAS, type QuietAreaId, wegBeschriftung } from "./quietAreas";
@@ -37,7 +38,15 @@ type Props = {
   onCloseMore: () => void;
 };
 
-type TouchStart = { id: number; x: number; y: number; area: QuietAreaId; raised: boolean };
+type TouchStart = {
+  id: number;
+  x: number;
+  y: number;
+  area: QuietAreaId;
+  raised: boolean;
+  /** Once the pointer settles sideways, it must NEVER become a shelf gesture. */
+  axis: "x" | "y" | null;
+};
 
 export function RedionMobileDock({
   activeArea, moreOpen, theme, badgeCounts, onNavigate, onMore, onCloseMore,
@@ -111,7 +120,7 @@ export function RedionMobileDock({
     if (!option) return;
     // A new physical press is never the synthetic click from the last swipe.
     suppressClickUntil.current = 0;
-    start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, area: option.id, raised: false };
+    start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, area: option.id, raised: false, axis: null };
   };
 
   const onMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -119,6 +128,10 @@ export function RedionMobileDock({
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
+    // Share the very same initial direction lock used by Touch-Kit's spring
+    // bar: a side drag must never turn into an upward shelf halfway through.
+    gesture.axis ??= lockAxis(dx, dy, slopFor(event.pointerType));
+    if (gesture.axis !== "y") return;
     if (!gesture.raised && isUpwardDockGesture(dx, dy)) {
       gesture.raised = true;
       showShelf(gesture.area);
@@ -133,6 +146,10 @@ export function RedionMobileDock({
     if (!gesture || gesture.id !== event.pointerId) return;
     start.current = null;
     if (!gesture.raised) return; // Touch-Kit owns ordinary taps and horizontal drags.
+    // A vertical shelf selection is not a main-tab selection. Keep the
+    // nested TabBar from processing this release as another navigation.
+    event.preventDefault();
+    event.stopPropagation();
     suppressClickUntil.current = Date.now() + 450;
     const id = atDestination(event.clientX, event.clientY);
     const option = QUIET_AREAS.find((item) => item.id === shelfAreaRef.current);
