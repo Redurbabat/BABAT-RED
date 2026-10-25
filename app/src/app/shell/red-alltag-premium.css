@@ -1,0 +1,74 @@
+/* BABAT RED – Alltag: the same responsive Redion premium design as the
+ * other living areas, with existing data and routes. No floating '+' control. */
+.red-alltag-calm,
+.red-alltag-spatial {
+  width: 100%;
+  min-width: 0;
+  color: var(--red-text);
+}
+.red-alltag-section-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--red-border);
+  border-radius: 11px;
+  background: var(--red-bg-2);
+  color: var(--red-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 640;
+  cursor: pointer;
+}
+.red-alltag-section-link:is(:hover, :focus-visible) {
+  color: var(--red-text);
+  border-color: color-mix(in srgb, var(--red-brand) 42%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 9%, var(--red-bg-2));
+}
+.red-alltag-section-link:focus-visible,
+.red-alltag-spatial > .red-domain-spatial-toggle:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-alltag-shortcuts > button:first-child,
+.red-alltag-shortcuts > button:nth-child(2) {
+  border-color: color-mix(in srgb, var(--red-brand) 25%, var(--red-border));
+  background: color-mix(in srgb, var(--red-brand) 6%, var(--red-bg-2));
+}
+.red-alltag-calm .red-page-section > header {
+  min-width: 0;
+}
+.red-alltag-spatial > .red-domain-spatial-toggle {
+  justify-self: start;
+}
+@media (min-width: 1150px) {
+  .red-alltag-shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .red-alltag-calm,
+  .red-alltag-spatial {
+    padding-bottom: calc(115px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 420px) {
+  .red-alltag-calm .red-page-section > header {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .red-alltag-section-link {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-alltag-calm button,
+  .red-alltag-spatial button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
