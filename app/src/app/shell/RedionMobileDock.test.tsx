@@ -11,6 +11,7 @@ const rectangle = (left: number, top: number, width: number, height: number) =>
     x: left, y: top, toJSON() {} }) as DOMRect;
 
 const originalRect = Object.getOwnPropertyDescriptor(Element.prototype, "getBoundingClientRect");
+const originalMatchMedia = window.matchMedia;
 beforeAll(() => {
   Object.defineProperty(Element.prototype, "getBoundingClientRect", {
     configurable: true,
@@ -30,6 +31,7 @@ beforeAll(() => {
 });
 afterAll(() => {
   if (originalRect) Object.defineProperty(Element.prototype, "getBoundingClientRect", originalRect);
+  else Reflect.deleteProperty(Element.prototype, "getBoundingClientRect");
 });
 let unmount: (() => void) | undefined;
 beforeEach(() => {
@@ -42,6 +44,7 @@ afterEach(() => {
   unmount?.();
   unmount = undefined;
   document.body.innerHTML = "";
+  window.matchMedia = originalMatchMedia;
   vi.clearAllMocks();
 });
 
