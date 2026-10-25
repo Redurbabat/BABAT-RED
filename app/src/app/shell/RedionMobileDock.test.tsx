@@ -131,7 +131,7 @@ describe("Redion dock – accessible React integration", () => {
     fire(tab, touch("pointerdown", 270, 750));
     fire(tab, touch("pointermove", 270, 680));
     expect(document.querySelector(".redion-dock-shelf")).not.toBeNull();
-    fire(tab, touch("pointerup", 270, 709));
+    fire(tab, touch("pointerup", 270, 720));
     expect(onNavigate).not.toHaveBeenCalled();
     expect(document.querySelector(".redion-dock-shelf")).toBeNull();
   });
