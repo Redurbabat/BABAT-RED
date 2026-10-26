@@ -84,6 +84,12 @@ try {
   await mobile.waitForTimeout(90);
   check(await shelf.count() === 0, "A native touch tap does not open the second dock");
 
+  // Holding the tab is not a second method of opening quick destinations.
+  await touchStart(x, y);
+  await mobile.waitForTimeout(550);
+  check(await shelf.count() === 0, "Long press does not open the contextual shelf");
+  await touchEnd();
+
   // Swiping upwards opens a real, contextual shelf while the finger is down.
   await touchStart(x, y);
   for (const distance of [12, 26, 44, 64]) {
