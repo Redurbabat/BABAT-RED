@@ -113,6 +113,18 @@ try {
   await mobile.keyboard.press("Escape");
   await shelf.waitFor({ state: "hidden", timeout: 3000 });
   check(await shelf.count() === 0, "Escape dismisses keyboard-opened shelf");
+
+  // Select the second contextual action ("Brain") entirely by keyboard.
+  // The real router must receive the destination exactly as a normal tap.
+  await dock.nth(2).focus();
+  await mobile.keyboard.press("ArrowUp");
+  await shelf.waitFor({ state: "visible", timeout: 3000 });
+  await mobile.keyboard.press("ArrowRight");
+  await mobile.keyboard.press("Enter");
+  await mobile.waitForURL((url) => url.hash.includes("wissensgraph"), { timeout: 5000 });
+  check(await shelf.count() === 0, "Keyboard subnavigation closes the target shelf");
+  check(await dock.nth(2).getAttribute("aria-current") === "page",
+    "Contextual destination stays within the Wissen main area");
   await cdp.detach();
   check(pageErrors.length === 0, "No JavaScript runtime error in mobile smoke");
   await mobile.screenshot({ path: join(artifacts, "iphone-redion-dock.png") });
