@@ -22,6 +22,8 @@ jobs:
       - name: Abhängigkeiten installieren
         working-directory: app
         run: npm ci
+      - name: OS-Struktur und App-Map
+        run: npm run test:structure
       - name: TypeScript
         working-directory: app
         run: npx tsc -b

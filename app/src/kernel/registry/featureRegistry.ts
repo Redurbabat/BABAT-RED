@@ -1,5 +1,5 @@
 import type { TabId } from "../../app/redOsSpaces";
-import { DOMAINS, type NavDomain, type NavModul } from "../../registry/navigationRegistry";
+import { featureCatalog, type CatalogDomain, type CatalogModule } from "./featureCatalog";
 import type { PrivacyClass } from "../privacy/privacy";
 import {
   domainForLegacyDomain,
@@ -111,7 +111,7 @@ const privateTabs = new Set<TabId>(["tagebuch", "wohlprivat"]);
 const neverAiTabs = new Set<TabId>(["passwort", "intima"]);
 const sensitiveDomains = new Set<DomainId>(["health", "finance", "files"]);
 
-function sectionFor(domainId: DomainId, module: NavModul): DomainSectionDefinition {
+function sectionFor(domainId: DomainId, module: CatalogModule): DomainSectionDefinition {
   const domain = domainRegistry[domainId];
   const requested = sectionOverrides[module.tab];
   return domain.sections.find((section) => section.id === requested)
@@ -126,8 +126,8 @@ function privacyFor(domainId: DomainId, tab: TabId): readonly PrivacyClass[] {
   return ["normal"];
 }
 
-function featureFromLegacy(domain: NavDomain, module: NavModul, index: number): FeatureDefinition {
-  const legacyDomainId = domain.id as LegacyDomainId;
+function featureFromLegacy(domain: CatalogDomain, module: CatalogModule, index: number): FeatureDefinition {
+  const legacyDomainId = domain.id;
   const targetDomain = domainForLegacyDomain(legacyDomainId);
   const section = sectionFor(targetDomain.id, module);
   const isSectionEntry = section.legacyTab === module.tab;
@@ -149,11 +149,11 @@ function featureFromLegacy(domain: NavDomain, module: NavModul, index: number): 
 }
 
 /**
- * Registry V3 product projection. The legacy navigation registry remains the
- * renderer inventory during cutover; every product surface consumes this typed
- * projection instead of rebuilding domain, section and privacy decisions.
+ * Registry V3 product projection from the static kernel catalog. Legacy navigation
+ * adapts that same catalog with runtime badges; product lookups do not initialize
+ * that adapter or rebuild domain, section and privacy decisions.
  */
-export const featureRegistry: readonly FeatureDefinition[] = DOMAINS.flatMap((domain) =>
+export const featureRegistry: readonly FeatureDefinition[] = featureCatalog.flatMap((domain) =>
   domain.module.map((module, index) => featureFromLegacy(domain, module, index)),
 );
 

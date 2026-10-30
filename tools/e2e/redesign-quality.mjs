@@ -37,7 +37,7 @@ const HAUPT_BEREICHE = [
 ];
 
 function registrierteTabs() {
-  const quelle = readFileSync(join(ROOT, "app", "src", "registry", "navigationRegistry.ts"), "utf8");
+  const quelle = readFileSync(join(ROOT, "app", "src", "kernel", "registry", "featureCatalog.ts"), "utf8");
   const domainStart = [...quelle.matchAll(/^  \{\r?\n    id: "([^"]+)"/gm)];
   const homeJeDomain = new Map(HAUPT_BEREICHE.map((bereich) => [bereich.id, bereich.route]));
   const tabs = [];

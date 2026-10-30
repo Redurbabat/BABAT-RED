@@ -23,6 +23,8 @@
     "test:visual-regression": "node tools/e2e/redesign-visual-regression.mjs",
     "test:static-files": "node tools/validators/check-static-files.mjs",
     "test:ux": "node tools/e2e/ux-redesign.mjs",
-    "test:kontrast": "node tools/e2e/kontrast-alle.mjs"
+    "test:kontrast": "node tools/e2e/kontrast-alle.mjs",
+    "test:structure": "node tools/validators/check-structure.mjs",
+    "test:structure-ui": "node tools/e2e/structure-regression.mjs"
   }
 }
