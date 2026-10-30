@@ -1,5 +1,23 @@
 # Dauerlauf — Stand
 
+> Aktuelle Prioritäten ausschliesslich in [ROADMAP](docs/roadmap/ROADMAP.md).
+> Die folgenden älteren Einträge bleiben als Verlauf erhalten; Branch- und
+> Reihenfolgeangaben gelten nur für den damaligen Auftrag.
+
+## Arbeitsstand 2026-10-30 — Strukturkonsolidierung
+
+Nutzerauftrag: alle sieben empfohlenen Strukturverbesserungen umsetzen.
+Branch `refactor/struktur-konsolidierung`, Basis `783470b`.
+
+- Aufgaben in einer aktuellen Roadmap; Zuständigkeiten in `docs/architecture/STRUKTUR.md`.
+- Statischer Feature-Katalog, Legacy-Adapter mit unveränderten Badges und Strukturprüfung in CI.
+- Domänenmodelle mit kompatibler Schema-Fassade; Wissensgraph, KI und Lexis aufgeteilt.
+- CSS nach Zuständigkeit getrennt; erzeugtes Haupt-CSS bytegleich zum Basisbuild.
+- 45 betroffene Unit-Tests, Build/TypeScript, Struktur-/Lazy-Prüfung, 145-Tab-Smoke und acht Browserprofile grün.
+- Vollsuite: fünf Touch-Kit-Fehler; identisch auf unverändertem Basiscommit reproduziert.
+  Bundlegrenzen schon auf Basiscommit überschritten. Keine Grenzen oder Vendor-Dateien geändert.
+- Vollständige Nachweise und Einschränkungen: `docs/architecture/STRUKTUR_KONSOLIDIERUNG.md`.
+
 ## Arbeitsstand 2026-09-13 – Gerätekontrolle in den Einstellungen (Nutzer-Entscheidung)
 
 Branch `claude/babat-red-ux-redesign-iy1bs8`, Basis `origin/main` (`8f7b35e3`) |

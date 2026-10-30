@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Strukturkonsolidierung — 2026-10-30
+
+- Eine aktuelle Roadmap und dokumentierte Zuständigkeiten für Navigation, Modelle und Styles.
+- Statischer Feature-Katalog als gemeinsame Quelle; Strukturprüfung in CI.
+- Datenmodelle nach Domänen, Wissensgraph und KI-Ansicht nach Aufgaben aufgeteilt.
+- Lexis-Wortentwürfe bleiben beim Tabwechsel erhalten; CSS-Kaskade und Datenformen unverändert.
+- Prüfungen und bestehende Blocker: `docs/architecture/STRUKTUR_KONSOLIDIERUNG.md`.
+
 ## RED Nexus & Shell V2 — 2026-07-13 (Branch team-codex)
 
 - **RED Nexus:** Das Home-Dashboard ist jetzt eine filmische Mission-Control mit

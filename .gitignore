@@ -50,3 +50,6 @@ tools/extern-apps/*/dist/
 /*.pdf
 /*.xlsx
 /*.docx
+
+# Regenerierbare Screenshots der Struktur-Regressionssuite; Zusammenfassung bleibt versioniert.
+artifacts/structure-regression/*.png

@@ -1,5 +1,9 @@
 # BABAT RED — Architektur
 
+> Zuständigkeiten nach der Strukturkonsolidierung 2026-10-30:
+> [STRUKTUR.md](STRUKTUR.md). Die folgenden Versions-/Bestandszahlen sind der
+> historische Architekturstand vom August; aktuelle Versionen stehen in `app/package.json`.
+
 > **2031-Plattformstand (2026-08-09):** Der additive RED Kernel unter
 > `app/src/kernel/` führt Dexie/IndexedDB, Repositories, typisierte Events, Suche,
 > Personal Graph, Permission-/AI-Gateway, Backup V2, Sync-Outbox und zentrale

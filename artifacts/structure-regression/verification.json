@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-30",
+  "baseCommit": "783470bd10ed5311bbd0341344e9fbfc18e57aab",
+  "staticCatalogEntries": 264,
+  "unchangedTypeDeclarations": 176,
+  "checks": {
+    "structure": "pass",
+    "typescript": "pass",
+    "build": "pass",
+    "lint": "pass with warnings",
+    "focusedUnitFiles": 8,
+    "focusedUnitTestsPassed": 45,
+    "fullUnitTestsPassed": 3952,
+    "fullUnitFailuresReproducedOnBase": 5,
+    "qualityViewsPassed": 72,
+    "qualityContrastWarnings": 29,
+    "browserProfilesPassed": 8,
+    "browserScreenshotsGenerated": 24,
+    "lazyBoundaries": "pass",
+    "graphAST": "updated locally without LLM; extractor limitations documented",
+    "smokeTabsPassed": 145,
+    "smokeCoreFlows": "pass, no JavaScript exceptions"
+  },
+  "browserWidths": [
+    360,
+    390,
+    430,
+    1440
+  ],
+  "browserThemes": [
+    "hell",
+    "dunkel"
+  ],
+  "data": "synthetic local data only; no AI request",
+  "css": "source sequence and built main stylesheet identical to base",
+  "knownBaseFailures": [
+    "5 Touch-Kit unit tests",
+    "shell JavaScript and CSS bundle budgets",
+    "Touch-Kit snapshot integrity"
+  ],
+  "report": "docs/architecture/STRUKTUR_KONSOLIDIERUNG.md"
+}
