@@ -5,12 +5,12 @@ import type { GraphStil, UniKnoten } from "./UniversumGraph";
  * 🌌 TEAM SYNAPSE — 3D-Welt-Layouts (Ausbau).
  * Reine, deterministische Layout-Funktionen: sie ordnen die
  * Knoten je Welt-Stil im 3D-Raum an (Fibonacci/Parametrik/Raster).
- * Die Render-Engine (RedWissensGraph.tsx) projiziert das Ergebnis.
+ * Die Render-Engine (graphEngine.ts) projiziert das Ergebnis.
  * `band` markiert Knoten, die live um die Y-Achse kreisen (Kepler:
  * kleineres Band = schneller) — für Torus/Wirbel/Ringe.
  *
  * Bestehende Welten (galaxy, kugel, neuronal, gehirn, dna, …) bleiben
- * bewusst in RedWissensGraph.tsx — dieses Modul ergänzt NUR die 14
+ * in graphPositionen.ts — dieses Modul ergänzt NUR die 14
  * neuen Welten, additiv und ohne Risiko für die bewährten Layouts.
  * ============================================================ */
 
@@ -24,7 +24,7 @@ export const NEUE_WELT_IDS = new Set<GraphStil>([
 ]);
 
 /** Positionen für eine der 14 neuen Welten — oder null, wenn `stil`
- * eine der bestehenden Welten ist (dann rechnet die Engine selbst). */
+ * eine der bestehenden Welten ist (dann rechnet graphPositionen.ts). */
 export function layoutNeueWelt(
   stil: GraphStil,
   knoten: UniKnoten[],
