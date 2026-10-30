@@ -1,0 +1,82 @@
+/* RED Atlas Phase 2 — MapLibre-Karte.
+   Wichtig: maplibre-gl.css lädt NACH index.css und setzt auf dem
+   Container position:relative — daher Größe statt absolute setzen. */
+.atlas-gl-wrap { position: relative; }
+.atlas-gl-karte { width: 100%; height: 100%; }
+.atlas-gl-karte .maplibregl-canvas { outline: none; }
+
+.atlas-gl-laden {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.atlas-gl-stadt {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(5, 8, 12, 0.9);
+  pointer-events: none;
+}
+
+.atlas-gl-wetter {
+  font-size: 10px;
+  color: var(--muted-c);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-c);
+  background: rgba(10, 13, 19, 0.72);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Läden-Popup auf der Karte (Phase „Switzerland" Stufe 2) — dunkel, ruhig */
+.atlas-gl-popup .maplibregl-popup-content {
+  background: rgba(11, 18, 32, 0.96);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 197, 232, 0.28);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.atlas-gl-popup .maplibregl-popup-tip {
+  border-top-color: rgba(11, 18, 32, 0.96);
+  border-bottom-color: rgba(11, 18, 32, 0.96);
+}
+.atlas-gl-popup .popup-muted { color: var(--muted-c); }
+.atlas-gl-popup .popup-offen { color: #37b24d; font-weight: 700; }
+.atlas-gl-popup .popup-zu { color: #868e96; font-weight: 700; }
+
+/* RED Atlas Phase 3 — Live-ÖV */
+.atlas-live-badge {
+  color: #4ade80;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* RED Atlas — Linien-Register (alle Linien) */
+.atlas-linien-index { display: flex; flex-direction: column; gap: 12px; }
+.atlas-linien-gruppe { display: flex; flex-direction: column; gap: 6px; }
+.atlas-linien-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.atlas-linien-chip {
+  min-width: 30px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.atlas-linien-chip:hover { transform: translateY(-1px); filter: brightness(1.12); }
+
+/* RED Atlas — OSM-Streckenvorschau */
+.atlas-osm-preview {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 10px;
+  border: 1px solid var(--border-c);
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.04);
+}
