@@ -24,6 +24,8 @@ jobs:
         run: npm ci
       - name: OS-Struktur und App-Map
         run: npm run test:structure
+      - name: Touch-Kit-Herkunft und geprüfte Patches
+        run: npm run test:touch-kit
       - name: TypeScript
         working-directory: app
         run: npx tsc -b
@@ -42,6 +44,10 @@ jobs:
         run: npm run test:lazy-boundaries
       - name: Redesign-Qualitaet (Kontrast + 320px + A11y)
         run: node tools/e2e/redesign-quality.mjs --ci
+      - name: Bedarfs-Loading, Profil und Musik
+        run: npm run test:startup-ui
+      - name: Touch-Kit-Reparaturen im Browser
+        run: npm run test:touch-kit-ui
       - name: Core Web Vitals (Lab)
         run: npm run test:web-vitals
       - name: Visuelle Regression (Shell + App-Modus)

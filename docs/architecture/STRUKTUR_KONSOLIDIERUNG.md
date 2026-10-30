@@ -1,5 +1,10 @@
 # Strukturkonsolidierung — Umsetzung und Nachweise
 
+> Nachtrag zur Fortsetzung: Die hier als Ausgangsbefund dokumentierten Unit-,
+> Bundle- und Kit-Herkunftsprobleme sind inzwischen behoben. Aktuelle Ergebnisse
+> und die verbleibende Laufzeit-Performanceprüfung stehen in
+> [TEST_UND_BUNDLE_REPARATUR.md](TEST_UND_BUNDLE_REPARATUR.md).
+
 Stand: 2026-10-30 · Basis: `783470bd10ed5311bbd0341344e9fbfc18e57aab`
 · Branch: `refactor/struktur-konsolidierung`.
 

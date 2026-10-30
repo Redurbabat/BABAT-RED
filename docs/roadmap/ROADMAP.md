@@ -22,10 +22,23 @@ Die Implementierung S1–S5 ist abgeschlossen; Verifikation und bereits in `main
 bestehende Prüfblocker stehen im verlinkten Bericht. Merge und Deployment sind
 noch nicht erfolgt.
 
-## Danach
+## Jetzt: Prüfblocker beseitigen (Fortsetzung)
 
-- Vorbestehende Touch-Kit-Abweichungen gegen den gepinnten Upstream prüfen:
-  fehlende Skill-Dateien und drei abweichende Vendor-Dateien. Keine blinde Reparatur.
+| Paket | Umfang | Abschlusskriterium |
+| --- | --- | --- |
+| T1 — Touch Kit | Fehlende Skill-Dateien aus dem gepinnten Stand zurückholen, legitime Dock-Anpassungen erhalten und nachgewiesene Test-/Darstellungsfehler korrigieren | Vollsuite ohne ausgeschlossene Tests; ursprüngliche Upstream-Hashes plus exakt belegte Patches geprüft; Herkunftswächter in CI |
+| T2 — Startkosten | Überflüssige Tailwind-Quellen ausschliessen, schwere optionale Bedienelemente erst bei Bedarf laden und den Papierkorb vom schweren Wissensdienst entkoppeln | Bestehende JS-/CSS-Bundlebudgets ohne Erhöhung einhalten; Profile, Musik, Tastaturbedienung und gespeicherte Queue im Browser geprüft |
+
+T1 und T2 sind umgesetzt und verifiziert: 4016 Unit-Tests, Herkunftswächter,
+Bundlebudgets und die neuen Browserprüfungen bestehen. Nachweise:
+[Test- und Bundle-Reparatur](../architecture/TEST_UND_BUNDLE_REPARATUR.md).
+
+**T3 — als Nächstes:** Die weiterhin fehlschlagende Laufzeit-Performanceprüfung
+profilieren: Long Tasks und Layout-Shifts an den konkreten Bereichsstarts
+beheben. Der unveränderte main-Build scheitert ebenfalls; Grenzwerte bleiben
+verbindlich. Keine pauschale Produktivfreigabe aus den bestandenen Grössenbudgets ableiten.
+
+## Danach
 - Die dokumentierten Legacy-Styles schrittweise auf die bestehenden Design-Tokens
   migrieren; je Modul visuell prüfen. Die vorliegende Welle verschiebt Regeln ohne
   Farb-, Selektor- oder Reihenfolgeänderung.

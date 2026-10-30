@@ -4,6 +4,22 @@
 > Die folgenden älteren Einträge bleiben als Verlauf erhalten; Branch- und
 > Reihenfolgeangaben gelten nur für den damaligen Auftrag.
 
+## Arbeitsstand 2026-10-30 — Fortsetzung: Tests und Startkosten
+
+PR #555 erweitert, Branch `refactor/struktur-konsolidierung`.
+
+- Alle **4016 Unit-Tests in 377 Dateien** bestehen; keine Tests ausgeblendet.
+- Kit-Skill aus gepinntem Upstream zurückgeholt; sechs explizite Patches erhalten
+  die Dock-Anpassungen und korrigieren Symbole, Testhelfer und Glasregel.
+  142 Basisdateien plus Patch-Rekonstruktion und zehn Gegenproben geprüft.
+- Start-JS **648,8 KB** statt 685,2 KB; CSS **289,8 KB** statt 326,1 KB.
+  Bestehende Bundlegrenzen, Struktur-/Lazy-Prüfung, 145-Tab-Smoke und Browserflows grün.
+- Visuelle Referenz kontrolliert aus unverändertem main erneuert; tatsächliche
+  Shell-/Lern-Geometrie und Profilstyles vor/nach der Änderung identisch geprüft.
+- Offen: `test:web-vitals` meldet auch in main Fehler. Keine Grenzwerte erhöht;
+  zwei zusätzliche Health-Messpaare bestätigen bestehende Long-Task-/CLS-Probleme.
+- Details: `docs/architecture/TEST_UND_BUNDLE_REPARATUR.md`.
+
 ## Arbeitsstand 2026-10-30 — Strukturkonsolidierung
 
 Nutzerauftrag: alle sieben empfohlenen Strukturverbesserungen umsetzen.

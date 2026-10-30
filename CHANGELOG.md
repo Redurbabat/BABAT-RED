@@ -5,6 +5,13 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Prüfblocker und Startkosten — 2026-10-30
+
+- Touch-Kit-Fehler korrigiert und lokale Änderungen gegen den gepinnten Upstream belegbar gemacht.
+- Optionalen Musikplayer und Dialogcode bei Bedarf laden; Tailwind auf App-Quellen begrenzen.
+- Unit-Suite und bestehende Bundlebudgets grün; Browser- und Herkunftsprüfungen ergänzt.
+- Veraltete visuelle Referenz anhand unveränderten main aktualisiert; Laufzeit-Performance bleibt offen.
+
 ## Strukturkonsolidierung — 2026-10-30
 
 - Eine aktuelle Roadmap und dokumentierte Zuständigkeiten für Navigation, Modelle und Styles.

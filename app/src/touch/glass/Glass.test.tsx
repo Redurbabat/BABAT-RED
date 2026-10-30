@@ -172,7 +172,8 @@ describe('GlassSurface', () => {
     )
     surface().getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
     fire(surface(), pointer('pointermove', { clientX: 100, clientY: 50 }))
-    fire(surface(), pointer('pointerleave'))
+    // React derives onPointerLeave from the bubbling native pointerout event.
+    fire(surface(), pointer('pointerout', { relatedTarget: null }))
     expect(onPointerMove).toHaveBeenCalledTimes(1)
     expect(onPointerLeave).toHaveBeenCalledTimes(1)
   })

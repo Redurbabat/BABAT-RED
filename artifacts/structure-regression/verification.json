@@ -38,5 +38,22 @@
     "shell JavaScript and CSS bundle budgets",
     "Touch-Kit snapshot integrity"
   ],
-  "report": "docs/architecture/STRUKTUR_KONSOLIDIERUNG.md"
+  "report": "docs/architecture/STRUKTUR_KONSOLIDIERUNG.md",
+  "followUpReport": "docs/architecture/TEST_UND_BUNDLE_REPARATUR.md",
+  "repairChecks": {
+    "unitFilesPassed": 377,
+    "unitTestsPassed": 4016,
+    "validatorTestsPassed": 10,
+    "touchSnapshotFiles": 142,
+    "reviewedTouchPatches": 6,
+    "shellJsKB": 648.8,
+    "shellJsGzipKB": 206.5,
+    "shellCssKB": 289.8,
+    "existingBundleBudgets": "pass without raising limits",
+    "startupBrowserProfiles": 8,
+    "soundHandoffFlows": "pass",
+    "touchBrowserProfiles": 4,
+    "visualBaseline": "verified against unchanged main",
+    "webVitals": "still failing on main and repaired build; documented separately"
+  }
 }

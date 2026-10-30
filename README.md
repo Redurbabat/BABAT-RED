@@ -70,6 +70,7 @@ Verbindliche Arbeitsregeln: `RED_CONSTITUTION.md`, `AI_START_HERE.md`,
 
 ```bash
 npm run test:structure
+npm run test:touch-kit
 npm run test:unit --prefix app
 npm run lint --prefix app
 npm run build --prefix app

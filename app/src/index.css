@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+/* Generate utilities only from the app, not bundled iframe apps in public/. */
+@source "./";
+@source "../index.html";
 
 /* Ordered legacy cascade: keep this sequence until rules are deliberately migrated. */
 @import "./app/styles/tokens.css";

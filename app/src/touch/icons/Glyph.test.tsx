@@ -54,7 +54,8 @@ function pathPoints(d: string): Array<[number, number]> {
       for (let k = 0; k < args.length; k += 2) points.push([ox + args[k], oy + args[k + 1]])
       ;[x, y] = points[points.length - 1]
     }
-    points.push([x, y])
+    // Moveto already added its point above; only drawing commands repeat their endpoint.
+    if (lower !== 'm') points.push([x, y])
     if (lower === 'm') [sx, sy, cmd] = [x, y, relative ? 'l' : 'L'] // pairs after a moveto are linetos
   }
   return points

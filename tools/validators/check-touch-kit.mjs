@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /** Read-only integrity check for the pinned UI-Kit snapshot. No repair/update mode. */
+import { validatePatchSet } from "./touch-kit-patches.mjs";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const PATCHES = new URL("./touch-kit-patches.json", import.meta.url);
 const MANIFEST = new URL("./touch-kit-manifest.json", import.meta.url);
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const safePath = (value) => typeof value === "string" && value.length > 0
@@ -18,7 +20,7 @@ export function textHash(text) {
   return createHash("sha256").update(text.replace(/\r\n/g, "\n"), "utf8").digest("hex");
 }
 
-export function validateSnapshot(root, manifest) {
+export function validateSnapshot(root, manifest, patchSet) {
   const problems = [];
   if (manifest.schemaVersion !== 1 || manifest.hashAlgorithm !== "sha256-utf8-lf"
     || !/^[a-f0-9]{40}$/.test(manifest.source?.commit ?? "")
@@ -41,6 +43,9 @@ export function validateSnapshot(root, manifest) {
       problems.push(`Manifest-Datei liegt ausserhalb des Snapshots: ${file}`);
     }
   }
+
+  const { problems: patchProblems, accepted } = validatePatchSet(root, manifest, patchSet);
+  problems.push(...patchProblems);
 
   const found = new Set();
   function visit(relative, directoryRequired = false) {
@@ -70,7 +75,7 @@ export function validateSnapshot(root, manifest) {
       continue;
     }
     try {
-      if (textHash(readFileSync(path.join(root, ...file.split("/")), "utf8")) !== manifest.files[file]) {
+      if (textHash(readFileSync(path.join(root, ...file.split("/")), "utf8")) !== (accepted.get(file) ?? manifest.files[file])) {
         problems.push(`Geänderte Vendor-Datei: ${file}`);
       }
     } catch (error) {
@@ -87,14 +92,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     if (process.argv.length > 2) throw new Error("Keine Argumente vorgesehen; dieser Wächter schreibt keine Dateien.");
     const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
-    const problems = validateSnapshot(ROOT, manifest);
+    const patchSet = JSON.parse(readFileSync(PATCHES, "utf8"));
+    const problems = validateSnapshot(ROOT, manifest, patchSet);
     if (problems.length) {
       console.error("Touch-Kit-Snapshot weicht ab:");
       for (const problem of problems) console.error(`  - ${problem}`);
       console.error("Lokale Änderungen sichern und gegen den gepinnten Upstream prüfen; niemals blind überschreiben.");
       process.exitCode = 1;
     } else {
-      console.log(`Touch Kit unverändert: ${Object.keys(manifest.files).length} Dateien, Upstream ${manifest.source.commit}.`);
+      console.log(`Touch Kit geprüft: ${Object.keys(manifest.files).length} Dateien, Upstream ${manifest.source.commit}, ${patchSet.patches.length} belegte lokale Patches.`);
     }
   } catch (error) {
     console.error(`Touch-Kit-Prüfung fehlgeschlagen: ${error.message}`);

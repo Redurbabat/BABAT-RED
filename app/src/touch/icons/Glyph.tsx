@@ -8,6 +8,53 @@ import type { SVGProps } from 'react'
  * the accessible name.
  */
 const paths = {
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="7.5" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="15" rx="2" />
+      <path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h2M14 14h2M8 17h2" />
+    </>
+  ),
+  activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
+  person: (
+    <>
+      <circle cx="12" cy="7.5" r="3" />
+      <path d="M5 21v-3a7 7 0 0 1 14 0v3" />
+    </>
+  ),
+  shuffle: <path d="M3.5 6h3l11 12h3M16.5 14.5 20.5 18l-4 3M3.5 18h3l4-4.5M13.5 10l4-4h3M16.5 3l4 3-4 3.5" />,
+  repeat: <path d="M4 9V7a3 3 0 0 1 3-3h12M16 2l3 2-3 3M20 15v2a3 3 0 0 1-3 3H5M8 17l-3 3 3 2" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7v5l3.5 2" />
+    </>
+  ),
+  pencil: <path d="m4 15 11.5-11.5 5 5L9 20H4Zm9-9 5 5M4 15l5 5" />,
+  bookmark: <path d="M6 3.5h12V21l-6-4-6 4Z" />,
+  grid: (
+    <>
+      <rect x="4" y="4" width="6" height="6" rx="1" />
+      <rect x="14" y="4" width="6" height="6" rx="1" />
+      <rect x="4" y="14" width="6" height="6" rx="1" />
+      <rect x="14" y="14" width="6" height="6" rx="1" />
+    </>
+  ),
+  list: (
+    <>
+      <circle cx="4" cy="6" r="0.5" />
+      <circle cx="4" cy="12" r="0.5" />
+      <circle cx="4" cy="18" r="0.5" />
+      <path d="M8 6h12M8 12h12M8 18h12" />
+    </>
+  ),
+  sparkle: <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />,
   house: <path d="M3.5 10.5 12 3.5l8.5 7V20h-6v-6h-5v6h-6z" />,
   'book-open': (
     <>
