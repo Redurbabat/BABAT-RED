@@ -111,6 +111,18 @@ portiert. Alle nur teilweise abgeglichenen alten PRs bleiben offen.
 
 ## Sicherheitsblocker vor Main-Push
 
+### Nachtrag: unveränderter Schlüssel und angeforderter Branch-Push
+
+Der Betreiber antwortet zur Schlüsselklärung „ja lasse es so sein“: keine
+Rotation, kein Widerruf und keine Änderung des Schlüssels. Dies ist kein
+Nachweis seiner Ungültigkeit; der Befund bleibt offen. Anschliessend fordert
+er „pusche alles auf github jetzt“. Der lokale Zwischenstand wird deshalb auf
+dem bestehenden Arbeitsbranch gesichert, einschliesslich des vorbereiteten
+Secret-Workflows und des Browser-Produkttests. Kein Main-Merge und keine
+Behauptung vollständiger Abnahme; Kalender-Port und Restprüfungen bleiben offen.
+CLI, redigierte Scanberichte, lokale Schlüssel und generierte Testbilder werden
+nicht eingecheckt. Der historische Scan bleibt rot und wird nicht umgangen.
+
 Die offizielle, anhand ihres Release-Hashes geprüfte Gitleaks-CLI 8.30.1
 meldet beim historischen lokalen Vollscan 1188 Verdachtsfunde über 1968 Commits.
 Das sind keine 1188 verschiedenen Schlüssel: 1177 Treffer sind JWT-Muster,
