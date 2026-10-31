@@ -1,5 +1,23 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — laufende PR-Konsolidierung, Sicherheitsklärung offen
+
+Nutzerentscheid: fehlende Funktionen der Juli-PRs gezielt übertragen, heutige
+Architektur erhalten. Sieben moderne Dock-/Paket-PRs lokal integriert;
+Motion-Budgetreparatur und native Dock-Abnahme grün. Notiz-Erwähnungen und
+Einstellungs-Importvorschau im Browser bei 390/1440 Pixeln hell/dunkel geprüft;
+MapLibre mit lokalem Worker und gerenderter Geometrie geprüft. Weitere Lern-
+und Synapse-Funktionen modular ergänzt; zuletzt TypeScript und 162 gezielte
+Tests bestanden. Diese neueren UI-Wege und der grosse Kalender-Port sind noch
+nicht abgeschlossen. #338 und #366 als bereits auf main umgesetzt geschlossen,
+Quellbranches erhalten; keine pauschale Schliessung der übrigen Alt-PRs.
+
+Neuer Sicherheitsblocker: historischer Abacus-API-Key in `.env.local`, Gültigkeit
+unbekannt. Betreiber nach Widerrufsstatus gefragt; keine Werte ausgegeben, keine
+externe Schlüsselprobe, keine Rotation/History-Umschreibung. Kein neuer
+Main-Push. Nachweise, Freigaben, offene Punkte und einzelne lokale Commits:
+[PR-Konsolidierung](docs/reports/PR-KONSOLIDIERUNG-2026-10-31.md).
+
 ## 31. Oktober 2026 — Codemagic mit dem neueren GitHub-Stand zusammenführen
 
 Nutzer bestätigt die Zusammenführung der sechs Commits aus

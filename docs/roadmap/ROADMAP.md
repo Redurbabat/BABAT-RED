@@ -40,6 +40,18 @@ verbindlich. Keine pauschale Produktivfreigabe aus den bestandenen Grössenbudge
 
 ## Danach
 
+### Aktiver Nutzerauftrag 31. Oktober 2026: alle offenen PRs abgleichen
+
+Die bestätigte Strategie lautet „Fehlende Funktionen gezielt übertragen“.
+Aktueller Nachweis und verbleibende Lücken:
+[PR-Konsolidierung](../reports/PR-KONSOLIDIERUNG-2026-10-31.md).
+Neue Dock- und Paket-PRs sind lokal integriert; die Juli-PRs werden gegen die
+heutigen Fachmodule geprüft und fehlende Funktionen additiv portiert.
+Kein blindes Zurücksetzen alter Architektur, keine destruktive Datenreparatur.
+Main-Push ist ausdrücklich freigegeben; bekannte Performance-/Windows-Befunde
+dürfen dokumentiert bleiben, neue Regressionen nicht. Finale Gesamtabnahme
+und vollständige PR-Bereinigung stehen noch aus.
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits
