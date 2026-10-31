@@ -11,6 +11,7 @@ const rectangle = (left: number, top: number, width: number, height: number) =>
     x: left, y: top, toJSON() {} }) as DOMRect;
 
 const originalRect = Object.getOwnPropertyDescriptor(Element.prototype, "getBoundingClientRect");
+const originalMatchMedia = window.matchMedia;
 beforeAll(() => {
   Object.defineProperty(Element.prototype, "getBoundingClientRect", {
     configurable: true,
@@ -31,6 +32,7 @@ beforeAll(() => {
 });
 afterAll(() => {
   if (originalRect) Object.defineProperty(Element.prototype, "getBoundingClientRect", originalRect);
+  else Reflect.deleteProperty(Element.prototype, "getBoundingClientRect");
 });
 let unmount: (() => void) | undefined;
 beforeEach(() => {
@@ -43,6 +45,7 @@ afterEach(() => {
   unmount?.();
   unmount = undefined;
   document.body.innerHTML = "";
+  window.matchMedia = originalMatchMedia;
   vi.clearAllMocks();
 });
 
@@ -172,6 +175,56 @@ describe("Redion dock – accessible React integration", () => {
     } finally {
       raf.mockRestore();
     }
+  });
+
+  it("never changes a horizontal Touch-Kit drag into an upward menu later", () => {
+    setup();
+    const tab = tabs()[1];
+    fire(tab, touch("pointerdown", 170, 750));
+    // The gesture starts sideways, past Touch-Kit's axis-lock threshold.
+    fire(tab, touch("pointermove", 225, 750));
+    // The same pointer then rises well beyond the vertical menu threshold.
+    fire(tab, touch("pointermove", 225, 595));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    fire(tab, touch("pointerup", 225, 595));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+  });
+
+  it("a cancelled upward gesture closes its shelf without any navigation", () => {
+    const { onNavigate } = setup();
+    const tab = tabs()[2];
+    fire(tab, touch("pointerdown", 270, 750));
+    fire(tab, touch("pointermove", 270, 675));
+    expect(document.querySelector(".redion-dock-shelf")).not.toBeNull();
+    fire(tab, touch("pointercancel", 270, 675));
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it("releasing an upward gesture outside a destination does not navigate", () => {
+    const { onNavigate } = setup();
+    const tab = tabs()[2];
+    fire(tab, touch("pointerdown", 270, 750));
+    fire(tab, touch("pointermove", 270, 680));
+    expect(document.querySelector(".redion-dock-shelf")).not.toBeNull();
+    fire(tab, touch("pointerup", 270, 720));
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(document.querySelector(".redion-dock-shelf")).toBeNull();
+    expect(tab.hasAttribute("data-pressed")).toBe(false);
+  });
+
+  it("accepts keyboard/assistive click after a swipe, even within the click-suppression window", () => {
+    const { onNavigate } = setup();
+    const target = tabs()[2];
+    fire(target, touch("pointerdown", 270, 750));
+    fire(target, touch("pointermove", 270, 675));
+    fire(target, touch("pointerup", 270, 675));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    // HTMLElement.click() dispatches a detail=0 accessible/programmatic
+    // activation; a previous physical swipe must never block this input.
+    act(() => tabs()[3].click());
+    expect(onNavigate).toHaveBeenCalledTimes(2);
+    expect(onNavigate).toHaveBeenLastCalledWith("health");
   });
 
   it("sideways dragging and a stationary long press never open the shelf", () => {
