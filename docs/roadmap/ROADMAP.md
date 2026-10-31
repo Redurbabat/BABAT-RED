@@ -58,6 +58,12 @@ als alter 297-Dateien-Unterbau zurückgebracht. Teil A: verlustfreie Entwürfe,
 Serienausnahmen, optionale Details und kompatibler Export; 4068 Unit-Tests grün.
 Restwerkzeuge, Browser-Gegenprüfungen und die acht Alt-PR-Abnahmen laufen.
 
+Teil B: optionale Datumsphrasen, kombinierte Filter, Anheftungen/Verlauf und
+Serien-Datumsreparaturen; 4090 Unit-Tests und sechs Kalender-Browserprofile
+bestanden. #379/#396 nach zusätzlicher Atlas-/Musik-Abnahme als bereits
+umgesetzt geschlossen; sechs Alt-PRs noch offen. Weitere Kalenderwerkzeuge,
+Lern-/Synapse-UI und semantischer Restabgleich bleiben aktiv.
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits

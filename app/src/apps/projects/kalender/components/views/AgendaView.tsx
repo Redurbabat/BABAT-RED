@@ -6,6 +6,7 @@ import { EVENT_PRIOS, toggleEventErledigt, toggleChecklistItem } from "../../ser
 import { useDB } from "../../../../../hooks/useDB";
 import { fmtDate } from "../../../../../utils/date";
 import { terminFarbe, terminStatus } from "../../services/KalenderEventDetails";
+import { kalenderPins, sortiereMitPinsZuerst } from "../../services/KalenderSchnellzugriff";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
   none: "",
@@ -86,13 +87,13 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
     const basis = nurOffen ? upcoming.filter((event) => terminStatus(event) === "offen") : upcoming;
     const byPrio = (a: KalenderEvent, b: KalenderEvent) =>
       (PRIO_RANG[a.prio || ""] ?? 3) - (PRIO_RANG[b.prio || ""] ?? 3) || byDate(a, b);
-    const sorted = [...basis].sort(
+    const sorted = sortiereMitPinsZuerst([...basis].sort(
       sort === "kategorie"
         ? (a, b) => categoryName(a.catId).localeCompare(categoryName(b.catId)) || byDate(a, b)
         : sort === "prio"
         ? byPrio
         : byDate,
-    );
+    ), kalenderPins(db));
 
     if (group === "keine") {
       return [{ key: "all", label: "", color: "", events: sorted }];
@@ -126,7 +127,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
     return list;
     // categoryName/categoryColor sind stabile Closures über db.kategorien.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upcoming, sort, group, nurOffen, db.kategorien]);
+  }, [db, upcoming, sort, group, nurOffen]);
 
   function renderEvent(event: KalenderEvent) {
     const status = terminStatus(event);
@@ -148,6 +149,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
             {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
             {event.ort && <span><MapPin size={12} />{event.ort}</span>}
             <span>{categoryName(event.catId)}</span>
+            {kalenderPins(db).includes(event.id) && <span>Angeheftet</span>}
             {status === "verpasst" && <span>Verpasst</span>}
             {event.checklist && event.checklist.length > 0 && (
               <span title="Checkliste">✓ {event.checklist.filter((c) => c.done).length}/{event.checklist.length}</span>

@@ -18,7 +18,7 @@ try {
     await page.addInitScript(({ mode }) => {
       if (!localStorage.getItem("meinOrganizer_v4")) localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode },
         kalender: [{ id: "synthetic-series", title: "Synthetische Serie", date: "2026-10-24", endDate: "", time: "09:30", endTime: "10:30",
-          ort: "Test", catId: "k1", recur: "daily", recurUntil: "2026-10-27", note: "Nur synthetische Testdaten", prio: "hoch",
+          ort: "Test", catId: "k1", recur: "daily", recurUntil: "2026-10-27", note: "Nur synthetische Testdaten #Test @Testperson", prio: "hoch",
           checklist: [{ id: "test-item", text: "Vorhandener Testpunkt", done: true }] }] }));
       localStorage.setItem("redOs.calendarAnchor", "2026-10-25");
       sessionStorage.setItem("redOs.booted", "1");
@@ -43,6 +43,8 @@ try {
 
       dialog = await open("2026-10-25");
       assert.equal(await dialog.getByLabel("Punkt-Text", { exact: true }).inputValue(), "Vorhandener Testpunkt", "cancel never mutates the original checklist");
+      await dialog.getByRole("button", { name: "Termin anheften", exact: true }).click();
+      assert.equal(await dialog.getByRole("button", { name: "Termin lösen", exact: true }).getAttribute("aria-pressed"), "true");
       await dialog.getByText("Link, Farbe & Serienausnahmen", { exact: true }).click();
       await dialog.getByLabel("Termin-Link (HTTP/HTTPS)", { exact: true }).fill("example.org/test");
       await dialog.getByLabel("Eigene Terminfarbe (leer = Kategorie)", { exact: true }).fill("#abcdef");
@@ -73,6 +75,33 @@ try {
       assert.equal(await occurrence("2026-10-26").evaluate(element => element.style.getPropertyValue("--event-color")), "#abcdef");
       await page.screenshot({ path: join(output, `${width}-${mode}-after.png`), fullPage: true });
 
+      await page.getByText("Kalender-Schnellzugriff", { exact: true }).click();
+      await page.getByRole("button", { name: "Angeheftet: Synthetische Serie öffnen", exact: true }).click();
+      dialog = page.getByRole("dialog");
+      assert.equal(await dateField(dialog).inputValue(), "2026-10-24");
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
+      assert.equal(await page.getByRole("button", { name: "Zuletzt: Synthetische Serie öffnen", exact: true }).count(), 1);
+      await page.getByText("Suche verfeinern", { exact: true }).click();
+      await page.getByLabel("Tagfilter", { exact: true }).selectOption("test");
+      await page.getByLabel("Personenfilter", { exact: true }).selectOption("testperson");
+      await page.getByLabel("Mindestens Minuten", { exact: true }).fill("60");
+      for (const control of await page.locator(".calendar-tool-grid input, .calendar-tool-grid select").all()) {
+        const size = await control.boundingBox();
+        assert.ok(size.height >= 44 && size.width >= 44, `filter touch target ${JSON.stringify(size)}`);
+      }
+      assert.equal(await page.locator(".calendar-event-chip").count(), 3);
+      await page.getByLabel("Statusfilter", { exact: true }).selectOption("offen");
+      assert.equal(await page.locator(".calendar-event-chip").count(), 0);
+      await page.getByLabel("Statusfilter", { exact: true }).selectOption("verpasst");
+      await page.getByLabel("Datumsphrasen erkennen", { exact: false }).check();
+      await page.getByRole("textbox", { name: "Kalender durchsuchen", exact: true }).fill("Serie 26.10.2026");
+      assert.equal(await page.locator(".calendar-event-chip").count(), 1);
+      await occurrence("2026-10-26").waitFor();
+      await page.screenshot({ path: join(output, `${width}-${mode}-filters.png`) });
+      await page.getByRole("button", { name: "Zusatzfilter zurücksetzen", exact: true }).click();
+      await page.getByRole("textbox", { name: "Kalender durchsuchen", exact: true }).fill("");
+
       for (const type of ["ICS", "CSV"]) {
         const pending = page.waitForEvent("download");
         await page.getByRole("button", { name: `Als ${type} exportieren`, exact: true }).click();
@@ -88,6 +117,7 @@ try {
       dialog = await open("2026-10-26");
       assert.equal(await dateField(dialog).inputValue(), "2026-10-24", "saved original series survives reopening");
       assert.equal(await dialog.getByLabel("Status", { exact: true }).inputValue(), "verpasst");
+      assert.equal(await dialog.getByRole("button", { name: "Termin lösen", exact: true }).getAttribute("aria-pressed"), "true", "pin survives real reopening");
       assert.equal(await dialog.getByLabel("Punkt-Text", { exact: true }).inputValue(), "Vorhandener Testpunkt");
       await dialog.getByText("Link, Farbe & Serienausnahmen", { exact: true }).click();
       assert.equal(await dialog.getByLabel("Termin-Link (HTTP/HTTPS)", { exact: true }).inputValue(), "https://example.org/test");
@@ -97,7 +127,7 @@ try {
       await occurrence("2026-10-25").waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
       assert.deepEqual(errors, []);
-      console.log(`OK ${width}/${mode}: series anchor, cancel, checklist, focus trap/restore, real exceptions, status/color, export, persistence, no overflow/errors`);
+      console.log(`OK ${width}/${mode}: series, cancel, checklist, focus, exceptions, status/color, exports, pins/recent, real combined filters, persistence, no overflow/errors`);
     } catch (error) {
       await page.screenshot({ path: join(output, `${width}-${mode}-failure.png`), fullPage: true });
       console.log("Calendar diagnostics:", errors, (await page.locator("body").innerText()).slice(-2200));

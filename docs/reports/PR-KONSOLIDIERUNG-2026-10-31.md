@@ -64,6 +64,40 @@ Patches und zehn Gegenproben bestanden; keine neuen Vendor-Abweichungen.
 Weitere Kalenderwerkzeuge und die semantische Abnahme der acht alten PRs
 bleiben offen; keine pauschale PR-Schliessung aus dem Unit-Ergebnis.
 
+### Kalender Teil B und zwei belegte Alt-PR-Abschlüsse
+
+Teil A ist als `da52ac64e` gesichert. Teil B ergänzt die fehlenden
+Zusatzfilter und Schnellzugriffe im bestehenden Kalender:
+
+- Datumsphrasen sind ausdrücklich zuschaltbar; normale Textsuche bleibt der
+  Standard. Erkannte Daten werden angezeigt und können gezielt geöffnet werden.
+- Kombinierbare Datums-, Status-, Prioritäts-, Tag-, Personen-, Orts-, Notiz-,
+  Ganztags- und Dauerfilter. Tags/@Personen werden bedarfsweise aus den gerade
+  angezeigten Terminen gelesen, nicht extern indiziert. E-Mail-Adressen und
+  URL-Fragmente sind keine Personen/Tags. Unbekannte Dauern werden nicht als
+  fiktive 30 Minuten eingesetzt.
+- Anheften und die acht zuletzt geöffneten Termine verweisen auf bestehende
+  Datensätze. Die alten optionalen Settings-Schlüssel bleiben kompatibel;
+  ungültige/gelöschte IDs werden nicht angezeigt. Agenda-Pins sortieren stabil.
+- Die neue Datums-/Dauerprüfung deckte zwei Altfehler auf: Serien verschwanden
+  nach 2000 vergangenen Schritten, und expandierte Mehrtagstermine behielten
+  das ursprüngliche Ende. Fenstersuche und mitverschobene Enddaten beheben
+  beides ohne Änderung gespeicherter Originale; vier Rhythmen und Überlappungen
+  am Fensterrand sind durch Tests abgesichert.
+
+63 Kalender-Tests und der vollständige Lauf mit 4090 Tests in 388 Dateien
+bestanden. Der gebaute Browser prüfte Teil A+B in sechs Profilen
+(390/430/1440, hell/dunkel), inklusive tatsächlicher Filterausgabe,
+44-Pixel-Felder, Anheften, Verlauf und Wiederöffnen. TypeScript, Build,
+Struktur und unveränderte Bundle-/Lazy-Grenzen grün.
+
+#379 und #396 sind nach weiterem Quell-/UI-Abgleich mit Begründung geschlossen;
+Quellbranches erhalten. `tools/e2e/alt-pr-module.mjs` prüft zusätzlich bei
+390/1440 Pixeln lokale Klangwiedergabe/Pause (Testaudio stumm), Visualizer-Escape,
+15 Musikbereiche, Bibliothek/DJ/Playlists und 14 Atlasbereiche. Das ist keine
+Online-/Konten-, Mikrofon-, Standort- oder physische iPhone-Abnahme.
+Damit verbleiben sechs alte PRs: #380, #385, #386, #391, #397 und #398.
+
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |
 | #548 | Feste Trefferflächen und korrekte Fokus-Rückgabe; lokaler Merge `538186f60` | integriert, gemeinsam geprüft |
@@ -75,8 +109,8 @@ bleiben offen; keine pauschale PR-Schliessung aus dem Unit-Ergebnis.
 | #553 | Vitest 5.0.5; Node-/Vite-Voraussetzungen geprüft; `bb9abaea2` | vollständiger Unit-Lauf erfolgreich; finale Wiederholung nach Ports ausstehend |
 | #366 | Einziger eigener Patch `f1708c3` patchgleich auf main; SpeakButton und MicButton in aktuellen apps/-Pfaden vorhanden | mit Begründung geschlossen, Branch erhalten |
 | #338 | Alle fünf Lexis-Bausteine aktuell importiert und gerendert; Recording/Sammlungen/Kollokationen-Kerne identisch, Ziele mit späterer Datumsreparatur | als bereits umgesetzt geschlossen, Branch erhalten |
-| #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; Atlas mit späteren Erweiterungen vorhanden | weiterer Funktionsabgleich |
-| #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle | weiterer UI-/Funktionsabgleich |
+| #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; aktuelle Komponenten erhalten Funktionen und ergänzen Kontrast/A11y/Worker | als bereits umgesetzt mit Browsernachweis geschlossen, Branch erhalten |
+| #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle; Bereiche im Browser geprüft | als bereits umgesetzt geschlossen, Branch erhalten |
 | #380 | Sechs historische Dokumente unter docs/archiv/pr-380/ erhalten; moderner lesender Secret-Scan vorbereitet | Sicherheitsfund muss vor Freigabe geklärt werden |
 | #385 | Themen-/Merkzeichen-Werkzeuge, reale Sprachfortschritte, duplikatsichere Elektro-Sammelkarten, Nullteiler-/Misch-Reparaturen, Grammatik-Mastery und Schulprüfungs-Verknüpfung portiert | gezielte Tests grün, vollständiger Rest-/UI-Abgleich offen |
 | #386 | Erwähnungen im aktuellen Editor, gemeinsame sichere Graph-Erkennung, Regex-Escaping im Frontmatter, kollisions-/replay-sichere Notizerstellung ergänzt | gezielte Tests grün, Browserabnahme läuft; übriger Qualitätsabgleich offen |

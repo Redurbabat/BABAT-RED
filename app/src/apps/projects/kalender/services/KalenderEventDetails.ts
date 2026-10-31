@@ -1,5 +1,6 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "./KalenderService";
+import { iso } from "../../../../utils/date";
 
 /** Date-only values never pass through UTC parsing. Reject calendar overflow. */
 export function lokalesKalenderDatum(wert: string): Date | null {
@@ -12,6 +13,25 @@ export function lokalesKalenderDatum(wert: string): Date | null {
 }
 export function serienAusnahmen(werte: readonly string[] | undefined): string[] {
   return [...new Set((Array.isArray(werte) ? werte : []).filter(d => typeof d === "string" && lokalesKalenderDatum(d)))].sort();
+}
+export function kalenderTagesAbstand(von: string, bis: string): number | null {
+  const start = lokalesKalenderDatum(von), end = lokalesKalenderDatum(bis);
+  if (!start || !end) return null;
+  const tag = (d: Date) => {
+    const utc = new Date(0);
+    utc.setUTCFullYear(d.getFullYear(), d.getMonth(), d.getDate());
+    utc.setUTCHours(0, 0, 0, 0);
+    return utc.getTime() / 86400000;
+  };
+  return tag(end) - tag(start);
+}
+/** Expand a definition without leaving its original end date on later occurrences. */
+export function terminVorkommen(event: KalenderEvent, date: string): KalenderEvent {
+  const days = event.endDate ? kalenderTagesAbstand(event.date, event.endDate) : null;
+  const end = lokalesKalenderDatum(date);
+  if (days === null || days < 0 || !end) return { ...event, date };
+  end.setDate(end.getDate() + days);
+  return { ...event, date, endDate: iso(end) };
 }
 export function normalisiereTerminUrl(wert: string): string | null {
   if (!wert.trim()) return "";

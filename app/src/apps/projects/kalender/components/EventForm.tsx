@@ -10,7 +10,7 @@ import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import { neueNotiz, findeNotiz, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
-import { useModal } from "../../../../touch";
+import { Button, useModal } from "../../../../touch";
 import { terminFehler, terminStatus } from "../services/KalenderEventDetails";
 import { EventAdditionalFields } from "./EventAdditionalFields";
 import "./CalendarDialog.css";
@@ -31,9 +31,11 @@ interface EventFormProps {
   onSave: () => void;
   onCancel: () => void;
   onDuplicate?: () => void;
+  onTogglePin?: () => void;
+  pinned?: boolean;
 }
 
-export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate, onTogglePin, pinned }: EventFormProps) {
   const reduceMotion = useReducedMotion();
   const [, update] = useDB();
   const [reminderMinutes, setReminderMinutes] = useState(0);
@@ -120,7 +122,10 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
             <span>{editId ? "Termin bearbeiten" : "Neuer Fixpunkt"}</span>
             <h2 id="calendar-event-dialog-title">{editId ? form.title || "Termin" : "Zeit reservieren"}</h2>
           </div>
-          <button type="button" className="calendar-icon-action" onClick={onCancel} aria-label="Dialog schließen" title="Schließen"><X size={17} /></button>
+          <div className="calendar-dialog-header-actions red-touch-scope ui-touch-root">
+            {editId && onTogglePin && <Button variant="plain" aria-pressed={Boolean(pinned)} onClick={onTogglePin} aria-label={pinned ? "Termin lösen" : "Termin anheften"}>{pinned ? "Lösen" : "Anheften"}</Button>}
+            <button type="button" className="calendar-icon-action" onClick={onCancel} aria-label="Dialog schließen" title="Schließen"><X size={17} /></button>
+          </div>
         </header>
 
         <div className="calendar-dialog-body">

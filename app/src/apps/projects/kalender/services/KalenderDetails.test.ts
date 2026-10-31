@@ -69,6 +69,16 @@ describe("verlustfreie Kalenderdetails", () => {
 });
 
 describe("Serienausnahmen in Vorschau und tatsächlichem Kalender", () => {
+  it("behält über Jahre bestehende Tages-/Wochenserien im sichtbaren Fenster", () => {
+    expect(expandEvents([event({ date: "2010-01-01", recurUntil: "" })], "2026-10-24", "2026-10-26").map(e => e.date)).toEqual(["2026-10-24", "2026-10-25", "2026-10-26"]);
+    expect(expandEvents([event({ date: "2010-01-02", recur: "weekly", recurUntil: "" })], "2026-10-24", "2026-10-31").map(e => e.date)).toEqual(["2026-10-24", "2026-10-31"]);
+  });
+  it.each(["daily", "weekly", "monthly", "yearly"] as const)("%s verschiebt mehrtägige Enden mit und erhält Überlappungen am Fensterrand", recur => {
+    const e = event({ recur, date: "2020-10-24", endDate: "2020-10-26", recurUntil: "" });
+    const result = expandEvents([e], "2026-10-25", "2026-10-25");
+    expect(result).toContainEqual(expect.objectContaining({ date: "2026-10-24", endDate: "2026-10-26" }));
+    expect(e.endDate).toBe("2020-10-26");
+  });
   it.each([
     ["daily", "2026-10-24", "2026-10-27", ["2026-10-25"], ["2026-10-24", "2026-10-26", "2026-10-27"]],
     ["weekly", "2026-10-24", "2026-11-07", ["2026-10-31"], ["2026-10-24", "2026-11-07"]],
