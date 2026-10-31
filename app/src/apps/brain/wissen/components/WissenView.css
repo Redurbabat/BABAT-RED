@@ -14,6 +14,9 @@
 .red-notes-folders [data-e2e="tag-wolke"] { grid-column: 1 / -1; }
 .red-notes-workspace > .panel > .red-disclosure { margin-bottom: 12px; }
 .red-notes-administration { margin-top: 20px; }
+.red-notes-mentions { display: grid; gap: 8px; }
+.red-notes-mentions > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.red-notes-mentions button { min-height: 44px; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .red-notes-controls { width: 100%; }
   .red-notes-controls label { flex: 1; min-width: 0; }

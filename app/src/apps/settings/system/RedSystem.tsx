@@ -24,6 +24,8 @@ import {
   type CheckVerlaufEintrag, type SpeicherProbe,
 } from "./services/SystemDiagnose";
 import { RedKernelDiagnosticsCard } from "./RedKernelDiagnosticsCard";
+import { SystemEreignissePanel } from "./SystemEreignissePanel";
+import { logEreignis } from "./services/systemEreignisse";
 
 /* ============================================================
  * 📊 RED System (Team Control — Seite B) — Live-Diagnose-Cockpit.
@@ -130,6 +132,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     const b = await systemCheck(db, fps);
     setBericht(b);
     setVerlauf(merkeCheck(b));
+    logEreignis("Systemcheck abgeschlossen");
     setPruefe(false);
     if (!still) showToast(`✅ Systemcheck: ${b.kurz}`);
   }
@@ -164,6 +167,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   }
   async function cacheLeeren() {
     const n = await leereCaches();
+    if (n) logEreignis("Cache geleert");
     setCaches(await leseCaches());
     showToast(n ? `🧹 ${n} Cache(s) geleert — Seite neu laden` : "Kein Cache zu leeren");
   }
@@ -236,6 +240,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
         </div>
 
         <RedKernelDiagnosticsCard />
+        <SystemEreignissePanel />
 
         {/* #74 Wartungs-Erinnerung */}
         {wartungNoetig && (
@@ -486,6 +491,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
         {/* B4 — Integrität + Werkzeuge */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="integritaet">
           <b style={{ fontSize: 13 }}>🔎 Daten-Integrität</b>
+          <p>Diese Prüfung verändert keine Daten. Doppelte IDs können unterschiedliche Inhalte enthalten; bitte vor einer manuellen Korrektur sichern. Finanzen werden hier nur im Legacy-Spiegel geprüft.</p>
           <div style={{ marginTop: 8, fontSize: 12.5 }}>
             {integritaet.length === 0
               ? <span style={{ opacity: 0.75 }}>🟢 Keine Duplikate oder verwaisten Einträge gefunden.</span>

@@ -4,6 +4,9 @@
  * to the word "RED" or forced to be red.
  */
 .red-os-shell[data-shell-version="2"][data-theme-mode] {
+  /* Die ältere Schale setzt --accent-c auf --red-brand zurück. Ohne direktes
+   * Erben der Nutzerfarbe bilden beide Variablen hier einen ungültigen Kreis. */
+  --accent-c: inherit;
   --red-brand: var(--accent-c, #9064e8);
   --red-brand-hover: color-mix(in srgb, var(--accent-c, #9064e8) 82%, white);
   --red-brand-ink: var(--accent-c, #9064e8);

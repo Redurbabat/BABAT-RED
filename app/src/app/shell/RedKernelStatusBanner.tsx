@@ -1,6 +1,7 @@
 import { AlertTriangle, Download, RotateCcw, Stethoscope } from "lucide-react";
 import type { TabId } from "../redOsSpaces";
 import { useKernelStartup } from "../../kernel/startup/useKernelStartup";
+import { CrashHinweis } from "../../apps/settings/system/CrashHinweis";
 import "./red-kernel-status.css";
 
 interface RedKernelStatusBannerProps {
@@ -20,7 +21,7 @@ async function downloadRecoveryBackup(): Promise<void> {
 
 export function RedKernelStatusBanner({ onNavigate }: RedKernelStatusBannerProps) {
   const kernel = useKernelStartup();
-  if (kernel.status !== "failed") return null;
+  if (kernel.status !== "failed") return <CrashHinweis onDiagnose={() => onNavigate("system")} />;
 
   return (
     <aside className="red-kernel-status" role="alert" aria-live="assertive">

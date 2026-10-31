@@ -1,5 +1,6 @@
 import type { HTMLMotionProps, Variants } from "motion/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 import type { ReactNode } from "react";
 import { cardHover, navHover, pageVariants, spaceSwitchVariants } from "./motionTokens";
 

@@ -1,5 +1,35 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — laufende PR-Konsolidierung, Sicherheitsklärung offen
+
+Nutzerentscheid: fehlende Funktionen der Juli-PRs gezielt übertragen, heutige
+Architektur erhalten. Sieben moderne Dock-/Paket-PRs lokal integriert;
+Motion-Budgetreparatur und native Dock-Abnahme grün. Notiz-Erwähnungen und
+Einstellungs-Importvorschau im Browser bei 390/1440 Pixeln hell/dunkel geprüft;
+MapLibre mit lokalem Worker und gerenderter Geometrie geprüft. Weitere Lern-
+und Synapse-Funktionen modular ergänzt; zuletzt TypeScript und 162 gezielte
+Tests bestanden. Diese neueren UI-Wege und der grosse Kalender-Port sind noch
+nicht abgeschlossen. #338 und #366 als bereits auf main umgesetzt geschlossen,
+Quellbranches erhalten; keine pauschale Schliessung der übrigen Alt-PRs.
+
+Neuer Sicherheitsblocker: historischer Abacus-API-Key in `.env.local`, Gültigkeit
+unbekannt. Betreiber nach Widerrufsstatus gefragt; keine Werte ausgegeben, keine
+externe Schlüsselprobe, keine Rotation/History-Umschreibung. Kein neuer
+Main-Push. Nachweise, Freigaben, offene Punkte und einzelne lokale Commits:
+[PR-Konsolidierung](docs/reports/PR-KONSOLIDIERUNG-2026-10-31.md).
+
+## 31. Oktober 2026 — Codemagic mit dem neueren GitHub-Stand zusammenführen
+
+Nutzer bestätigt die Zusammenführung der sechs Commits aus
+`refactor/struktur-konsolidierung` (`5af7dbcfe`) mit `180dcd926` auf
+`codex/babat-red-codemagic-ios-20261031`. Konfliktfrei; Web-Quellen exakt wie
+im Refactor-Branch, native iPhone-Quellen und Codemagic unverändert erhalten.
+Kein main-Merge, kein Website-Deployment, alter lokaler Ordner nicht verändert.
+4016 Unit-Tests, TypeScript, Build, Lint mit Warnungen, Herkunft/Struktur,
+Bundle-/Lazy-Budgets und Startprüfungen in acht Darstellungen bestanden.
+Neue Nachweise und offene Performance-/Xcode-Freigaben:
+[`docs/mobile/CODEMAGIC.md`](docs/mobile/CODEMAGIC.md).
+
 > Aktuelle Prioritäten ausschliesslich in [ROADMAP](docs/roadmap/ROADMAP.md).
 > Die folgenden älteren Einträge bleiben als Verlauf erhalten; Branch- und
 > Reihenfolgeangaben gelten nur für den damaligen Auftrag.

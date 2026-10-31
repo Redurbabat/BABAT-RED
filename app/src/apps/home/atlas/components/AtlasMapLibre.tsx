@@ -62,7 +62,7 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
     (async () => {
       try {
         const [ml, kantone, seen, schweiz] = await Promise.all([
-          import("maplibre-gl"),
+          import("../services/maplibreRuntime").then(m => m.loadMaplibre()),
           import("../data/geo/kantone.json"),
           import("../data/geo/seen.json"),
           import("../data/geo/schweiz.json"),

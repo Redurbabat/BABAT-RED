@@ -25,7 +25,7 @@ export function AtlasNaeheKarte({ ort, stationen, onLiveStation }: {
     let beendet = false;
     (async () => {
       const [ml, kantone, seen, schweiz] = await Promise.all([
-        import("maplibre-gl"),
+        import("../services/maplibreRuntime").then(m => m.loadMaplibre()),
         import("../data/geo/kantone.json"),
         import("../data/geo/seen.json"),
         import("../data/geo/schweiz.json"),
@@ -68,12 +68,12 @@ export function AtlasNaeheKarte({ ort, stationen, onLiveStation }: {
   useEffect(() => {
     const map = karte.current;
     if (!map || !map.isStyleLoaded()) return;
-    import("maplibre-gl").then((ml) => { if (karte.current) setzeMarker(karte.current, ml); });
+    import("../services/maplibreRuntime").then(m => m.loadMaplibre()).then((ml) => { if (karte.current) setzeMarker(karte.current, ml); });
     map.easeTo({ center: [ort.lon, ort.lat], duration: 600 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ort.lat, ort.lon, stationen]);
 
-  function setzeMarker(map: MlMap, ml: typeof import("maplibre-gl")) {
+  function setzeMarker(map: MlMap, ml: import("../services/maplibreRuntime").MaplibreRuntime) {
     const { ort: o, stationen: sts, onLiveStation: klick } = daten.current;
     marker.current.forEach((m) => m.remove());
     marker.current = [];

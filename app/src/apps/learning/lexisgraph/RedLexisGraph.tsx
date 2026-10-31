@@ -3,6 +3,8 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisGraphNode, LexisGraphNodeTyp, LexisGraphRelation } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { Button } from "../../../touch";
+import { fehlendeSchulPruefungen, knotenAusSchulPruefungen } from "./services/LexisGraphService";
 import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
@@ -222,6 +224,11 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
+        {fehlendeSchulPruefungen(db) > 0 && <div className="red-touch-scope ui-touch-root">
+          <Button variant="tinted" data-e2e="graph-schulpruefungen" onClick={() => {
+            const anzahl = fehlendeSchulPruefungen(db); update(knotenAusSchulPruefungen()); showToast(`${anzahl} Schulprüfungen verknüpft`);
+          }}>{fehlendeSchulPruefungen(db)} Schulprüfungen ins Lernnetz übernehmen</Button>
+        </div>}
         <KennzahlenPanel db={db} onOeffne={setAktivId} />
         <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
         {nodes.length > 1 && <VorschlaegePanel db={db} update={update} showToast={showToast} />}

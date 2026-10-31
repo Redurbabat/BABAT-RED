@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { WissenNotiz } from "../../../../database/schema";
 import { graphDaten, layoutGraph } from "../services/WissenService";
+import { lesePaare, paarSchluessel } from "../services/NotizBesuche";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
@@ -15,6 +16,7 @@ const ORDNER_FARBEN: Record<string, string> = {
  * Ghost-Knoten = [[Links]] auf Notizen, die es noch nicht gibt. */
 export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen: (id: string, titel: string) => void }) {
   const [hover, setHover] = useState<string | null>(null);
+  const paare = lesePaare();
   const { knoten, kanten, pos } = useMemo(() => {
     const g = graphDaten(notizen);
     return { ...g, pos: layoutGraph(g.knoten, g.kanten) };
@@ -48,7 +50,7 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
               key={i}
               x1={a.x * W} y1={a.y * H} x2={b.x * W} y2={b.y * H}
               stroke={aktiv ? "var(--accent-c)" : "rgba(255,255,255,.13)"}
-              strokeWidth={aktiv ? 1.6 : 1}
+              strokeWidth={(aktiv ? 1.6 : 1) + Math.min(2, Math.log2(1 + (paare[paarSchluessel(k.von, k.zu)] ?? 0)) * 0.3)}
             />
           );
         })}

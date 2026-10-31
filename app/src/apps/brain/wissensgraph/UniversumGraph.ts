@@ -38,6 +38,11 @@ export type UniKnoten = {
 
 export type UniKante = { von: string; zu: string; art: "struktur" | "link" | "tag" };
 
+export const UNI_TYP_ICON: Record<UniTyp, string> = {
+  zentrum: "◉", hub: "◈", notiz: "📝", ghost: "?", tag: "#", ziel: "🎯", buch: "📖", fach: "🎓", karten: "▤",
+  gewohnheit: "↻", kontakt: "👤", rezept: "🍽", ort: "📍", wort: "Aa", dokument: "📄", pruefung: "✓", lernknoten: "🕸", land: "🌍",
+};
+
 export const UNI_FARBEN: Record<UniTyp, string> = {
   zentrum: "#f8fafc",
   hub: "#94a3b8",

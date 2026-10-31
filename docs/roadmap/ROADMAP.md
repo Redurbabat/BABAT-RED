@@ -39,6 +39,32 @@ beheben. Der unveränderte main-Build scheitert ebenfalls; Grenzwerte bleiben
 verbindlich. Keine pauschale Produktivfreigabe aus den bestandenen Grössenbudgets ableiten.
 
 ## Danach
+
+### Aktiver Nutzerauftrag 31. Oktober 2026: alle offenen PRs abgleichen
+
+Die bestätigte Strategie lautet „Fehlende Funktionen gezielt übertragen“.
+Aktueller Nachweis und verbleibende Lücken:
+[PR-Konsolidierung](../reports/PR-KONSOLIDIERUNG-2026-10-31.md).
+Neue Dock- und Paket-PRs sind lokal integriert; die Juli-PRs werden gegen die
+heutigen Fachmodule geprüft und fehlende Funktionen additiv portiert.
+Kein blindes Zurücksetzen alter Architektur, keine destruktive Datenreparatur.
+Main-Push ist ausdrücklich freigegeben; bekannte Performance-/Windows-Befunde
+dürfen dokumentiert bleiben, neue Regressionen nicht. Finale Gesamtabnahme
+und vollständige PR-Bereinigung stehen noch aus.
+
+### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
+
+Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits
+bis `5af7dbcfe` mit der iPhone-Build-Ergänzung `180dcd926` auf
+`codex/babat-red-codemagic-ios-20261031`. Keine neue Produktfunktion,
+kein main-Merge und kein Deployment. Abnahme: beide Ausgangsstände vollständig
+enthalten, TypeScript/Build/Unit- und Browserprüfungen, identischer lokaler und
+gepushter Commit. Nachweise und weiterhin offene native/Performance-Freigaben:
+[Codemagic](../mobile/CODEMAGIC.md) und
+[Test-/Bundle-Bericht](../architecture/TEST_UND_BUNDLE_REPARATUR.md).
+
+### Weitere Wartung
+
 - Die dokumentierten Legacy-Styles schrittweise auf die bestehenden Design-Tokens
   migrieren; je Modul visuell prüfen. Die vorliegende Welle verschiebt Regeln ohne
   Farb-, Selektor- oder Reihenfolgeänderung.

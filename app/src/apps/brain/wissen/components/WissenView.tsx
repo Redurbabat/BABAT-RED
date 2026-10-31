@@ -29,11 +29,15 @@ import { ladeBlobHerunter } from "../../../../utils/portabel";
 import { LeseModus, SuchenErsetzen, VorlagenGalerie, NotizTextarea, NotizMerge, DailyStreakKalender, WochenReview } from "./NotizExtras";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { VerwandtPanel } from "./VerwandtPanel";
+import { NotizErwaehnungen } from "./NotizErwaehnungen";
+import { NotizAktionen } from "./NotizAktionen";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
-import { merkeBesuch } from "../services/NotizBesuche";
+import { useNotizVerlauf } from "./useNotizVerlauf";
+import { GespeicherteNotizSuchen } from "./GespeicherteNotizSuchen";
+import { Button } from "../../../../touch";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
@@ -69,8 +73,9 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     }
   }, [aktivId, ansicht]);
 
-  // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
-  useEffect(() => { if (aktivId) merkeBesuch(aktivId); }, [aktivId]);
+  const notizVerlauf = useNotizVerlauf(aktivId, new Set(alle.map(n => n.id)), id => {
+    setAktivId(id); setBearbeiten(false); setAnsicht("liste");
+  });
 
   // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben.
   // seedVorlagen ist je Vorlage idempotent — sät Nachzügler (z. B. Arzt-Termin) auch bei Bestandsnutzern.
@@ -164,7 +169,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
       <AuroraBackground accent="#e0404d" />
       <header className="red-notes-header">
         <div><h1>Notizen</h1><p>Schreiben, ordnen und verbinden.</p></div>
-        <div className="red-notes-controls">
+        <div className="red-notes-controls red-touch-scope ui-touch-root">
+          {(notizVerlauf.kannZurueck || notizVerlauf.kannVor) && <>
+            <Button variant="plain" aria-label="Vorherige Notiz" disabled={!notizVerlauf.kannZurueck} onClick={notizVerlauf.zurueck}>← Notiz</Button>
+            <Button variant="plain" aria-label="Nächste Notiz" disabled={!notizVerlauf.kannVor} onClick={notizVerlauf.vor}>Notiz →</Button>
+          </>}
           <label>Ansicht<select value={ansicht} onChange={(event) => setAnsicht(event.target.value as Ansicht)}>
             <option value="liste">Notizliste</option><option value="graph">Graph</option>
             <option value="denken">Denken</option><option value="tabelle">Tabelle</option><option value="kanban">Kanban</option>
@@ -229,6 +238,9 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
             </RedDisclosure>
             <input placeholder="🔍 Suchen…" aria-label="Notizen durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            <GespeicherteNotizSuchen filter={{ suche, tag: tagFilter ?? "", ordner: ordnerFilter }} onWaehlen={filter => {
+              setSuche(filter.suche); setTagFilter(filter.tag || null); setOrdnerFilter(filter.ordner); setAktivId(null);
+            }} />
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
               aria-label="Notizen sortieren" data-e2e="sort-modus"
@@ -264,6 +276,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               >
                 <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
                   {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
+                  {n.reaktion && <span aria-label={`Merkzeichen ${n.reaktion}`}>{n.reaktion}</span>}
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
                   {(() => { const t = notizTyp(n); return t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null; })()}
                 </div>
@@ -649,6 +662,8 @@ function NotizEditor({ onNavigate,
         </div>
       )}
 
+      {!notiz.vorlage && <NotizErwaehnungen key={notiz.id} titel={notiz.titel} alle={alle} onOpen={onOpen} />}
+      {!notiz.vorlage && <NotizAktionen notiz={notiz} inhalt={entwurfInhalt ?? notiz.inhalt} onOpen={onOpen} showToast={showToast} />}
       {!notiz.vorlage && <VerwandtPanel notizId={notiz.id} onNavigate={onNavigate} />}
     </div>
   );

@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 import { tageszeit } from "../../apps/ai/adaptive/tageszeit";
 import { auroraBewegt, useRedLook } from "../../settings/redLook";
 

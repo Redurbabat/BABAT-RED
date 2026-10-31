@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
-import { Button, FavoriteButton, SearchBar, Segmented, Toggle as TouchToggle } from "../../../touch";
+import { Button, Dialog, FavoriteButton, SearchBar, Segmented, Toggle as TouchToggle } from "../../../touch";
 import { RedPage } from "../../../components/standard/RedPage";
 import { RedDisclosure } from "../../../components/standard/RedDisclosure";
 import { RED_VERSION } from "../../../app/version";
@@ -22,10 +22,11 @@ import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
 import { toastPosition, setzeToastPosition } from "../../../settings/toastPosition";
 import {
   alleProfile, speichereAktuelles, loescheProfil, wendeProfilAn, profilAktiv,
-  baueBundle, importiereBundle,
+  baueBundle, importiereBundle, parseBundle, type SettingsBundle,
 } from "./services/SettingsProfilService";
 import { protokolliere, leseSettingsLog, leereSettingsLog } from "./services/SettingsLogService";
 import { empfehlung } from "./services/GeraetEmpfehlung";
+import { logEreignis } from "../system/services/systemEreignisse";
 import { leseFavs, toggleFav, leseKatOrder, setzeKatOrder, resetKatOrder, ordne } from "./services/SettingsPrefsService";
 import "./RedSettings.css";
 
@@ -65,6 +66,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
     return "darstellung";
   });
   const [profilName, setProfilName] = useState("");
+  const [importVorschau, setImportVorschau] = useState<SettingsBundle | null>(null);
   const [profilOffen, setProfilOffen] = useState(false);
   const [, setTick] = useState(0); // erzwingt Re-Render nach Profil-CRUD (localStorage)
   const refresh = () => setTick((n) => n + 1);
@@ -359,9 +361,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       if (!f) return;
       try {
         const text = await liesDateiAlsText(f);
-        update(importiereBundle(text));
-        log("Einstellungen aus Datei importiert");
-        showToast("✅ Einstellungen übernommen");
+        setImportVorschau(parseBundle(text));
       } catch (e) {
         showToast("⚠️ " + (e instanceof Error ? e.message : "Import fehlgeschlagen"));
       }
@@ -411,6 +411,22 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 
   return (
     <div className="red-settings-control red-touch-scope ui-touch-root" data-ui-theme={t.mode === "hell" ? "light" : t.mode === "auto" ? "system" : "dark"}>
+      <Dialog open={importVorschau !== null} onOpenChange={offen => { if (!offen) setImportVorschau(null); }}
+        title="Einstellungen übernehmen?"
+        message={importVorschau ? `Theme: ${importVorschau.mode} · Look: ${importVorschau.look.mode} · ${importVorschau.profile.length} eigene Profile. Deine Dokumente und Zugangsdaten bleiben unverändert.` : ""}
+        actions={[
+          { label: "Abbrechen", role: "cancel", onSelect: () => setImportVorschau(null) },
+          { label: "Übernehmen", onSelect: () => {
+            if (!importVorschau) return;
+            try {
+              update(importiereBundle(JSON.stringify(importVorschau)));
+              log("Einstellungen aus Datei importiert");
+              logEreignis("Einstellungen importiert");
+              showToast("Einstellungen übernommen");
+            } catch (e) { showToast(e instanceof Error ? e.message : "Import fehlgeschlagen"); }
+            setImportVorschau(null);
+          } },
+        ]} />
       <RedPage variant="workspace" kicker="System & Präferenzen" title="Einstellungen"
         lead={`${db.profil.name ? `${db.profil.name} · ` : ""}Änderungen werden sofort auf diesem Gerät übernommen.`}>
         <div className="red-settings-search">

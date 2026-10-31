@@ -10,6 +10,8 @@ export interface WissenNotiz {
   vorlage: boolean; // Template
   erstellt: string; // ISO-Datum+Zeit
   geaendert: string;
+  /** Optional user mark (PR #398), same note record and backup representation. */
+  reaktion?: string;
 }
 
 export interface MemoryEreignis {
