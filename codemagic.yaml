@@ -1,0 +1,70 @@
+# Manueller iPhone-Build der vorhandenen nativen WebView-Hülle.
+# Öffentliche Startadresse vom Nutzer bestätigt; keine Zugangsdaten.
+# Die IPA ist unsigniert; kein App-Store-Upload und kein Website-Deployment.
+workflows:
+  babat-red-ios-unsigned:
+    name: BABAT RED iPhone (unsignierte IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      node: 22.20.0
+      vars:
+        WEBSITE_URL: "https://babat-red.pages.dev/"
+    scripts:
+      - name: Website-Adresse und Projekt prüfen
+        script: |
+          set -euo pipefail
+          node --test tools/ios-webview-app/codemagic.test.mts
+          : "${WEBSITE_URL:?Bitte WEBSITE_URL in Codemagic auf die aktuelle öffentliche BABAT-RED-HTTPS-Adresse setzen.}"
+          node --input-type=module -e '
+            const url = new URL(process.env.WEBSITE_URL);
+            if (url.protocol !== "https:" || !url.hostname || url.username || url.password ||
+                url.hostname.toLowerCase().includes("hier-meine-website")) {
+              throw new Error("WEBSITE_URL muss eine echte HTTPS-Adresse ohne Zugangsdaten sein.");
+            }
+          '
+          test -f tools/ios-webview-app/project.yml
+          PLIST="tools/ios-webview-app/MeineApp/Resources/Info.plist"
+          plutil -lint "$PLIST"
+          plutil -replace WebsiteURL -string "$WEBSITE_URL" "$PLIST"
+      - name: Xcode-Projekt erzeugen
+        script: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          cd tools/ios-webview-app
+          xcodegen generate
+          xcodebuild -list -project MeineApp.xcodeproj
+      - name: iPhone-App ohne Code-Signierung kompilieren
+        script: |
+          set -euo pipefail
+          cd tools/ios-webview-app
+          mkdir -p build
+          xcodebuild \
+            -project MeineApp.xcodeproj \
+            -scheme "Meine App" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build 2>&1 | tee build/xcodebuild.log
+      - name: Unsigned IPA verpacken
+        script: |
+          set -euo pipefail
+          cd tools/ios-webview-app
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Meine App.app"
+          test -d "$APP_PATH"
+          # Frischer temporärer Ordner: keine bestehenden Dateien entfernen.
+          PACKAGE_DIR="$(mktemp -d "$PWD/build/ipa-package.XXXXXX")"
+          mkdir -p "$PACKAGE_DIR/Payload"
+          ditto "$APP_PATH" "$PACKAGE_DIR/Payload/Meine App.app"
+          cd "$PACKAGE_DIR"
+          /usr/bin/zip -q -r "$CM_BUILD_DIR/tools/ios-webview-app/build/BABAT-RED-unsigned.ipa" Payload
+    artifacts:
+      - tools/ios-webview-app/build/BABAT-RED-unsigned.ipa
+      - tools/ios-webview-app/build/xcodebuild.log
