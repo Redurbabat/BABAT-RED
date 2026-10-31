@@ -58,26 +58,80 @@ try {
   check((await dock.nth(1).getAttribute("aria-current")) === "page", "Tap changes the active route");
   await dock.nth(2).scrollIntoViewIfNeeded();
 
-  // Send a vertical touch-pointer gesture with real screen coordinates; the
-  // user-visible shelf must appear only after the vertical movement threshold.
+  // Native Chromium touch input, not DOM-dispatched synthetic PointerEvents.
+  // This drives the browser's normal touch -> pointer -> click conversion and
+  // implicit pointer-capture path, close to a physical iPhone gesture.
+  // Actual iOS Safari/WebView still needs separate device verification.
+  const cdp = await phone.newCDPSession(mobile);
   const tabRect = await dock.nth(2).boundingBox();
   if (!tabRect) throw new Error("Knowledge dock tab has no geometry");
   const x = tabRect.x + tabRect.width / 2;
   const y = tabRect.y + tabRect.height / 2;
-  const gesture = (type, px, py) => dock.nth(2).dispatchEvent(type, {
-    pointerId: 44, pointerType: "touch", isPrimary: true,
-    clientX: px, clientY: py, button: 0, buttons: type === "pointerup" ? 0 : 1,
+  const touchStart = (px, py) => cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart", touchPoints: [{ x: px, y: py }],
   });
-  await gesture("pointerdown", x, y);
-  await gesture("pointermove", x, y - 64);
+  const touchMove = (px, py) => cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove", touchPoints: [{ x: px, y: py }],
+  });
+  const touchEnd = () => cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd", touchPoints: [],
+  });
   const shelf = mobile.locator(".redion-dock-shelf");
-  check(await shelf.count() === 1, "Swiping up reveals the contextual target shelf");
-  check((await shelf.getAttribute("aria-label"))?.includes("Wissen"), "Shelf is specific to Wissen");
+
+  // A normal touch tap navigates but MUST NOT open the destination shelf.
+  await touchStart(x, y);
+  await touchEnd();
+  await mobile.waitForTimeout(90);
+  check(await shelf.count() === 0, "A native touch tap does not open the second dock");
+
+  // Holding the tab is not a second method of opening quick destinations.
+  await touchStart(x, y);
+  await mobile.waitForTimeout(550);
+  check(await shelf.count() === 0, "Long press does not open the contextual shelf");
+  await touchEnd();
+
+  // Swiping upwards opens a real, contextual shelf while the finger is down.
+  await touchStart(x, y);
+  for (const distance of [12, 26, 44, 64]) {
+    await touchMove(x, y - distance);
+    await mobile.waitForTimeout(18);
+  }
+  await shelf.waitFor({ state: "visible", timeout: 3000 });
+  check((await shelf.getAttribute("aria-label"))?.includes("Wissen"),
+    "Native upward swipe opens Schnellziele for Wissen");
   const buttons = shelf.locator("[data-redion-target]");
-  check(await buttons.count() > 0 && await buttons.count() <= 5, "Quick shelf has 1–5 actual routes");
-  // Release above the bar: no accidental main-tab navigation or stuck popup.
-  await gesture("pointerup", x, y - 64);
-  check(await shelf.count() === 0, "Pointer release dismisses shelf");
+  check(await buttons.count() > 0 && await buttons.count() <= 5,
+    "Upward shelf offers 1–5 real destinations");
+
+  // Releasing outside a destination closes the transient shelf.
+  await touchEnd();
+  await shelf.waitFor({ state: "hidden", timeout: 3000 });
+  check(await shelf.count() === 0, "Native touch release dismisses shelf");
+  check(await mobile.locator('.red-quick-capture-fab[data-placement="floating"]').count() === 0,
+    "The removed central plus button stays absent");
+
+  // Accessible equivalent for non-touch users: focused tab + ArrowUp / Escape.
+  await dock.nth(2).focus();
+  await mobile.keyboard.press("ArrowUp");
+  await shelf.waitFor({ state: "visible", timeout: 3000 });
+  check((await shelf.getAttribute("aria-label"))?.includes("Wissen"),
+    "Focused tab ArrowUp exposes matching quick destinations");
+  await mobile.keyboard.press("Escape");
+  await shelf.waitFor({ state: "hidden", timeout: 3000 });
+  check(await shelf.count() === 0, "Escape dismisses keyboard-opened shelf");
+
+  // Select the second contextual action ("Brain") entirely by keyboard.
+  // The real router must receive the destination exactly as a normal tap.
+  await dock.nth(2).focus();
+  await mobile.keyboard.press("ArrowUp");
+  await shelf.waitFor({ state: "visible", timeout: 3000 });
+  await mobile.keyboard.press("ArrowRight");
+  await mobile.keyboard.press("Enter");
+  await mobile.waitForURL((url) => url.hash.includes("wissensgraph"), { timeout: 5000 });
+  check(await shelf.count() === 0, "Keyboard subnavigation closes the target shelf");
+  check(await dock.nth(2).getAttribute("aria-current") === "page",
+    "Contextual destination stays within the Wissen main area");
+  await cdp.detach();
   check(pageErrors.length === 0, "No JavaScript runtime error in mobile smoke");
   await mobile.screenshot({ path: join(artifacts, "iphone-redion-dock.png") });
   await phone.close();
