@@ -72,4 +72,6 @@ Dateien; dies ist kein TypeScript-Buildfehler und wurde nicht so bezeichnet.
 
 Der bereits belegte breite
 Weltkarten-Smoke-Fehler, historische Secret-Scan und native Abnahme bleiben
-offen. PR #398 bleibt bis zur Übernahme auf main und dem Schlussabgleich offen.
+offen. Nachtrag 1. November: extern über #559 auf main `78a564966` übernommen;
+Produktdateien mit dem geprüften Stand identisch. #398 als ersetzt geschlossen,
+Quellbranch erhalten. Dies hebt die genannten Prüfgrenzen nicht auf.

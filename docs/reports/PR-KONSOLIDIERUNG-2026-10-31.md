@@ -177,10 +177,20 @@ Push enthält alle bisherigen Arbeitsänderungen, nicht ungeprüfte Restfunktion
 | #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle; Bereiche im Browser geprüft | als bereits umgesetzt geschlossen, Branch erhalten |
 | #380 | Sieben historische Dokumente erneut gegen Original geprüft; Unit-/Struktur-CI und lesender Secret-Scan auf main vorhanden | als ersetzt geschlossen, Quellbranch erhalten; historischer Sicherheitsfund unverändert offen |
 | #385 | Themen-/Merkzeichen-Werkzeuge, reale Sprachfortschritte, duplikatsichere Elektro-Sammelkarten, Nullteiler-/Misch-Reparaturen, Grammatik-Mastery und Schulprüfungs-Verknüpfung portiert | gezielte Tests grün, vollständiger Rest-/UI-Abgleich offen |
-| #386 | Erwähnungen im aktuellen Editor, gemeinsame sichere Graph-Erkennung, Regex-Escaping im Frontmatter, kollisions-/replay-sichere Notizerstellung ergänzt | gezielte Tests grün, Browserabnahme läuft; übriger Qualitätsabgleich offen |
+| #386 | Sichere Notiz-Ports plus zugängliche/robuste Ringe, echter Skeleton-/Retry-Zustand, benannte Graph-Verbindungen und Rand-/Kontrastkorrektur | 4153 Unit-Tests, fünf Qualitäts-Browserprofile grün; Komponentenpaket auf Arbeitsbranch, übriger Abgleich offen |
 | #391 | Sehr viele neue alte Kalenderbauteile; fehlender Dateiname ist kein Beweis für fehlende Funktion | gegen aktuellen Kalender abgleichen, echte Lücken portieren |
 | #397 | Importvorschau mit Bestätigung und Allowlist, tab-lokaler qualifizierter Sitzungs-Hinweis, begrenzte lokale Systemmeldungen ergänzt | gezielte Tests grün, Browserabnahme läuft; destruktive Alt-Reparatur bewusst nicht übernommen |
-| #398 | Vorhandene Notiz-/Statistik-Ports plus Wiederentdecken, optionale Traum-/Icon-Schalter, bestätigter Opt-in-Klang, Lazy-Badge und explizites Teilen | 4139 Unit-Tests und fünf finale Browserprofile grün; Restports auf Arbeitsbranch, noch nicht erneut auf main |
+| #398 | Notiz-/Statistik- und Synapse-Restports über #559 extern auf main `78a564966` übernommen | nach Inhaltsgleichheit als ersetzt geschlossen; Quellbranch erhalten |
+
+### 1. November 2026 — vier Alt-PRs und Qualitäts-Komponenten
+
+Synapse-Paket inzwischen extern über #559 auf main; Arbeitsbranch darauf
+vorgezogen, keine eigene erneute Main-Freigabe. #398 begründet geschlossen.
+Vier Alt-PRs bleiben offen: #385, #386, #391 und #397.
+[Qualitäts-Teilpaket](PR386-QUALITAET-2026-11-01.md): 4153 Tests in 397 Dateien,
+fünf reale Browserprofile und unveränderte Budgets grün. Skeleton-Startkosten
+und 44-Pixel-Übersteuerung nach Gegenproben korrigiert; kein Vendor-Eingriff.
+Restabgleich und bekannte historische/native Prüfgrenzen bleiben offen.
 
 ### Fortsetzung nach `3cecbaf32`
 

@@ -1,5 +1,19 @@
 # Dauerlauf — Stand
 
+## 1. November 2026 — Qualitäts-Komponenten und vier verbleibende Alt-PRs
+
+Synapse-Stand extern über #559 auf main (`78a564966`), Dateigleichheit geprüft,
+Arbeitsbranch vorgezogen. #398 als ersetzt geschlossen; Quellbranch erhalten.
+Zugängliche/robuste Fortschrittsringe mit eindeutigen SVG-IDs und ehrlichen
+unbekannten Werten; echter Kit-Skeleton mit Acht-Sekunden-Retry; Graph-
+Beziehungen benannt, Tastatur erhalten, Randbeschriftungen und Kontrast korrigiert.
+4153 Unit-Tests in 397 Dateien, TypeScript, Web-/Offlinebuild und fünf
+Browserprofile grün. Kit-Barrel-Startkosten und zu kleine Retry-Trefffläche
+belegt und repariert, unveränderte Budgets wieder grün. Keine neue Main-
+Übernahme; vier Alt-PRs offen. Graphify auch ohne Cluster bei Symbolauflösung
+ohne fertiges Artefakt unterbrochen, kein fertiger Codegraph behauptet.
+Details: [Qualitäts-Abgleich](docs/reports/PR386-QUALITAET-2026-11-01.md).
+
 ## 31. Oktober 2026 — Synapse-Restports und erster weiterer PR-Abschluss
 
 Main `3cecbaf32` erneut abgeglichen. #380 nach erneuter Gleichheitsprüfung aller

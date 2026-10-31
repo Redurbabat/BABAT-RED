@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { WissenNotiz } from "../../../../database/schema";
 import { graphDaten, layoutGraph } from "../services/WissenService";
 import { lesePaare, paarSchluessel } from "../services/NotizBesuche";
+import { Button } from "../../../../touch";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
@@ -14,7 +15,7 @@ const ORDNER_FARBEN: Record<string, string> = {
 
 /* Wissens-Graph: eigenes Force-Layout (WissenService), reines SVG.
  * Ghost-Knoten = [[Links]] auf Notizen, die es noch nicht gibt. */
-export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen: (id: string, titel: string) => void }) {
+export function GraphView({ notizen, onOpen, onCreate }: { notizen: WissenNotiz[]; onOpen: (id: string, titel: string) => void; onCreate?: () => void }) {
   const [hover, setHover] = useState<string | null>(null);
   const paare = lesePaare();
   const { knoten, kanten, pos } = useMemo(() => {
@@ -23,10 +24,14 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
   }, [notizen]);
 
   if (!knoten.length) {
-    return <div style={{ color: "var(--muted-c)", padding: 32, textAlign: "center" }}>Noch keine Notizen — der Graph wächst mit deinem Wissen.</div>;
+    return <div className="red-touch-scope ui-touch-root" style={{ color: "var(--muted-c)", padding: 24, textAlign: "center" }}>
+      <p>Noch keine Notizen — der Graph wächst mit deinem Wissen.</p>
+      {onCreate && <Button variant="tinted" onClick={onCreate}>Notiz anlegen</Button>}
+    </div>;
   }
 
   const W = 900, H = 560;
+  const titelVon = new Map(knoten.map(knoten => [knoten.id, knoten.titel]));
   const nachbarn = new Set<string>();
   if (hover) {
     kanten.forEach((k) => {
@@ -45,13 +50,16 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
           const a = pos.get(k.von), b = pos.get(k.zu);
           if (!a || !b) return null;
           const aktiv = hover === k.von || hover === k.zu;
+          const beziehung = `„${titelVon.get(k.von) ?? k.von}“ verlinkt „${titelVon.get(k.zu) ?? k.zu}“`;
           return (
             <line
               key={i}
+              role="img" aria-label={beziehung}
               x1={a.x * W} y1={a.y * H} x2={b.x * W} y2={b.y * H}
-              stroke={aktiv ? "var(--accent-c)" : "rgba(255,255,255,.13)"}
+              stroke={aktiv ? "var(--accent-c)" : "var(--muted-c)"}
               strokeWidth={(aktiv ? 1.6 : 1) + Math.min(2, Math.log2(1 + (paare[paarSchluessel(k.von, k.zu)] ?? 0)) * 0.3)}
-            />
+              style={{ cursor: "help" }}
+            ><title>{beziehung}</title></line>
           );
         })}
         {knoten.map((k) => {
@@ -85,8 +93,9 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
                 strokeDasharray={k.ordner === "ghost" ? "3 3" : undefined}
               />
               <text
-                y={r + 12}
-                textAnchor="middle"
+                x={p.x < .08 ? -r : p.x > .92 ? r : 0}
+                y={p.y > .92 ? -r - 8 : r + 12}
+                textAnchor={p.x < .08 ? "start" : p.x > .92 ? "end" : "middle"}
                 style={{ fontSize: 10.5, fill: hover === k.id ? "var(--text-c)" : "var(--muted-c)", pointerEvents: "none" }}
               >
                 {k.titel.length > 22 ? k.titel.slice(0, 21) + "…" : k.titel}

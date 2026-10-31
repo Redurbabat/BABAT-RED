@@ -199,6 +199,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
         <div className="panel">
           <GraphView
             notizen={alle}
+            onCreate={neu}
             onOpen={(id, titel) => {
               if (id.startsWith("ghost:")) { oeffneWikilink(titel); }
               else { setAktivId(id); setBearbeiten(false); }

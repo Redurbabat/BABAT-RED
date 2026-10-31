@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+// Startup boundary: the kit barrel also pulls unrelated widget CSS into boot.
+import { Skeleton, SkeletonGroup, SkeletonText } from "../touch/components/Skeleton";
 
 /* ============================================================
  * ⏳ ViewLoader — einheitlicher Ladezustand für JEDEN lazy geladenen
@@ -20,13 +22,13 @@ export function ViewLoader() {
 
   if (haengt) {
     return (
-      <div className="red-view-loader" role="alert" data-e2e="loader-timeout">
+      <div className="red-view-loader red-touch-scope ui-touch-root" role="alert" data-e2e="loader-timeout">
         <span aria-hidden="true" style={{ fontSize: 28 }}>📡</span>
         <span className="red-view-loader-text" style={{ maxWidth: 340, textAlign: "center" }}>
-          Das dauert ungewöhnlich lange — wahrscheinlich hakt die Verbindung.
-          Deine Daten sind sicher, sie liegen lokal auf diesem Gerät.
+          Dieser Bereich lädt seit mehr als acht Sekunden.
+          Bitte prüfe die Verbindung oder lade die App erneut.
         </span>
-        <button className="wow-btn" style={{ marginTop: 10 }} onClick={() => window.location.reload()}>
+        <button className="wow-btn red-view-loader-retry" style={{ marginTop: 10 }} onClick={() => window.location.reload()}>
           🔄 Neu laden
         </button>
       </div>
@@ -34,15 +36,17 @@ export function ViewLoader() {
   }
 
   return (
-    <div className="red-view-loader" role="status" aria-live="polite" aria-busy="true">
-      <span className="red-view-loader-ring" aria-hidden="true" />
-      {/* Skeleton-Zeilen: die Seite „deutet sich an", statt nur zu drehen */}
-      <div aria-hidden="true" style={{ display: "grid", gap: 8, width: "min(420px, 80vw)", marginTop: 14 }}>
-        {[80, 100, 60].map((b, i) => (
-          <span key={i} className="red-skeleton" style={{ width: `${b}%`, height: i === 0 ? 22 : 12 }} />
-        ))}
-      </div>
-      <span className="red-view-loader-text">Lädt…</span>
+    <div className="red-view-loader red-touch-scope ui-touch-root" role="status" aria-live="polite" data-e2e="view-skeleton">
+      <SkeletonGroup busy busyLabel="Bereich lädt" style={{ width: "min(960px, 100%)" }}>
+        <div aria-hidden="true" style={{ display: "grid", gap: 12 }}>
+          <Skeleton width="42%" height={28} />
+          <SkeletonText lines={2} />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+            {[0, 1, 2, 3, 4, 5].map(index => <Skeleton key={index} height={88} radius="var(--red-radius-panel)" />)}
+          </div>
+        </div>
+      </SkeletonGroup>
+      <span className="red-view-loader-text" aria-hidden="true">Lädt…</span>
     </div>
   );
 }

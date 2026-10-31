@@ -85,6 +85,14 @@ Web-/Offlinebuild und fünf finale Browserprofile auf Arbeitsbranch grün.
 Die letzte Ausnahme war auf den abgeschlossenen Push begrenzt.
 [Synapse-Zuordnung und Prüfungen](../reports/PR398-SYNAPSE-ABGLEICH-2026-10-31.md).
 
+1. November: Synapse extern über #559 auf main (`78a564966`); #398 nach
+belegter Übernahme geschlossen. Vier Alt-PRs noch offen. Qualitäts-Komponenten
+aus #386 additiv ergänzt: Ring-ARIA/ID-/Werte-Guards, echter Kit-Skeleton/Retry,
+benannte Graph-Beziehungen und Rand-/Kontrastkorrektur. 4153 Unit-Tests und fünf
+Browserprofile grün, Budgets unverändert eingehalten. Neuer Stand bleibt auf
+Arbeitsbranch; übriger semantischer Restabgleich geht weiter.
+[Qualitäts-Nachweis](../reports/PR386-QUALITAET-2026-11-01.md).
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits

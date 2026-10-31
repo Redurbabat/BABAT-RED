@@ -54,7 +54,7 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
           <TiltCard className="wow-stat" style={{ width: 176, minHeight: 176 }} intensity={16} onClick={() => onNavigate("statistik")}>
             <div style={{ display: "grid", placeItems: "center", padding: 6 }}>
               <GlowRing
-                value={lage.score ?? 0} color={lage.stufe.farbe} size={144}
+                value={lage.score} color={lage.stufe.farbe} size={144}
                 label={lage.score !== null ? String(lage.score) : "—"}
                 sub={lage.score !== null ? `${lage.stufe.ico} ${lage.stufe.label}` : "Kern-Energie"}
               />

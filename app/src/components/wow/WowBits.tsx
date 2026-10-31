@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 /* Wiederverwendbare „Wow"-Bausteine: iOS-Toggle, Instagram-Sektion,
@@ -48,23 +48,30 @@ export function WowRow({
 
 /** Glow-Ring (SVG) für Scores — mit weichem Leuchten und Fortschritts-Bogen. */
 export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", label, sub }: {
-  value: number; max?: number; size?: number; color?: string; label?: string; sub?: string;
+  value: number | null; max?: number; size?: number; color?: string; label?: string; sub?: string;
 }) {
   const reduce = useReducedMotion();
+  const id = useId();
+  const gueltig = value !== null && Number.isFinite(value) && Number.isFinite(max) && max > 0;
+  const wert = gueltig ? Math.max(0, Math.min(max, value)) : null;
   const r = (size - 16) / 2;
   const c = 2 * Math.PI * r;
-  const pct = Math.max(0, Math.min(1, value / max));
+  const pct = wert === null ? 0 : wert / max;
   return (
     /* Die Ringfarbe reicht als Marke weiter: die Zahl in der Mitte darf im
      * Hellmodus nicht dieselbe helle Farbe tragen (gemessen 2,07 : 1). */
-    <div className="wow-ring" style={{ width: size, height: size, "--ring-farbe": color } as CSSProperties}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <div className="wow-ring" style={{ width: size, height: size, "--ring-farbe": color } as CSSProperties}
+      role={wert === null ? "img" : "progressbar"}
+      aria-label={wert === null ? `${sub || "Fortschritt"}: Wert nicht verfügbar` : sub || "Fortschritt"}
+      aria-valuenow={wert ?? undefined} aria-valuemin={wert === null ? undefined : 0} aria-valuemax={wert === null ? undefined : max}
+      >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id={`wg-${label}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`wg-${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={color} />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0.6" />
           </linearGradient>
-          <filter id={`wgl-${label}`} x="-50%" y="-50%" width="200%" height="200%">
+          <filter id={`wgl-${id}`} x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="4" result="b" />
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
@@ -72,8 +79,8 @@ export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", labe
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={9} />
         <motion.circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={`url(#wg-${label})`} strokeWidth={9} strokeLinecap="round"
-          filter={`url(#wgl-${label})`}
+          stroke={`url(#wg-${id})`} strokeWidth={9} strokeLinecap="round"
+          filter={`url(#wgl-${id})`}
           strokeDasharray={c}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
           initial={reduce ? false : { strokeDashoffset: c }}
@@ -82,7 +89,7 @@ export function GlowRing({ value, max = 100, size = 128, color = "#e0404d", labe
         />
       </svg>
       <div className="wow-ring-center">
-        <strong>{label}</strong>
+        <strong>{wert === null ? "—" : label}</strong>
         {sub && <small>{sub}</small>}
       </div>
     </div>

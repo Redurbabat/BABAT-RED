@@ -353,6 +353,7 @@
 }
 
 /* Einheitlicher Ladezustand für lazy Bereiche (ViewLoader) */
+#red-hauptinhalt button.red-view-loader-retry { min-height: 44px !important; min-width: 44px; }
 .red-view-loader {
   display: flex;
   flex-direction: column;
