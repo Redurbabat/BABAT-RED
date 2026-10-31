@@ -48,6 +48,7 @@ export function RedionMobileDock({
   const shelfAreaRef = useRef<QuietAreaId | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
+  const keyboardOrigin = useRef<HTMLButtonElement | null>(null);
   const suppressClickUntil = useRef(0);
 
   const current = moreOpen ? "mehr" : activeArea;
@@ -56,6 +57,7 @@ export function RedionMobileDock({
 
   const closeShelf = () => {
     shelfAreaRef.current = null;
+    keyboardOrigin.current = null;
     setShelfArea(null);
     setAimed(-1);
   };
@@ -68,9 +70,15 @@ export function RedionMobileDock({
   };
 
   const navigate = (tab: TabId) => {
+    const origin = keyboardOrigin.current;
     closeShelf();
     onCloseMore();
     onNavigate(tab);
+    // Menu buttons are unmounted when the shelf closes. Keyboard users must
+    // never be left focused on a detached element after choosing a destination.
+    if (origin) requestAnimationFrame(() => {
+      if (origin.isConnected) origin.focus();
+    });
   };
   const chooseArea = (id: QuietAreaId) => {
     closeShelf();
@@ -93,11 +101,24 @@ export function RedionMobileDock({
   }));
 
   const atDestination = (x: number, y: number): number => {
-    if (!shelfRef.current) return -1;
-    const buttons = Array.from(shelfRef.current.querySelectorAll<HTMLButtonElement>("[data-redion-target]"));
+    const shelf = shelfRef.current;
+    if (!shelf) return -1;
+    const dockBox = dockRef.current?.getBoundingClientRect();
+    const buttons = Array.from(shelf.querySelectorAll<HTMLButtonElement>("[data-redion-target]"));
     return buttons.findIndex((button) => {
-      const r = button.getBoundingClientRect();
-      return x >= r.left && x <= r.right && y >= r.top - 8 && y <= r.bottom + 8;
+      // The shelf is animated with translate/scale on entry. Bounding boxes of
+      // its children shrink/move during that animation, so a quick swipe can
+      // hit the wrong tab. Offset geometry stays fixed throughout the effect.
+      // In non-layout test environments, use the normal DOM rect as fallback.
+      const hasLayout = !!dockBox?.width && shelf.offsetWidth > 0 &&
+        button.offsetWidth > 0 && button.offsetHeight > 0;
+      const r = hasLayout
+        ? { left: dockBox!.left + shelf.offsetLeft + button.offsetLeft,
+            top: dockBox!.top + shelf.offsetTop + button.offsetTop,
+            width: button.offsetWidth, height: button.offsetHeight }
+        : button.getBoundingClientRect();
+      return x >= r.left && x <= r.left + r.width &&
+        y >= r.top - 8 && y <= r.top + r.height + 8;
     });
   };
 
@@ -150,8 +171,12 @@ export function RedionMobileDock({
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && shelfAreaRef.current) {
       event.preventDefault();
+      const origin = keyboardOrigin.current;
       closeShelf();
-      requestAnimationFrame(() => dockRef.current?.querySelector<HTMLButtonElement>('.ui-touch-tabbar-tab[aria-current="page"]')?.focus());
+      requestAnimationFrame(() => {
+        if (origin?.isConnected) origin.focus();
+        else dockRef.current?.querySelector<HTMLButtonElement>('.ui-touch-tabbar-tab[aria-current="page"]')?.focus();
+      });
       return;
     }
     if (event.key !== "ArrowUp" || shelfAreaRef.current) return;
@@ -163,6 +188,7 @@ export function RedionMobileDock({
     const focusedArea = QUIET_AREAS[tabIndex]?.id;
     if (!focusedArea) return;
     event.preventDefault();
+    keyboardOrigin.current = tab as HTMLButtonElement;
     showShelf(focusedArea);
     requestAnimationFrame(() => shelfRef.current?.querySelector<HTMLButtonElement>("[data-redion-target]")?.focus());
   };
