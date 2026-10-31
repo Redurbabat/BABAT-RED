@@ -146,9 +146,21 @@ TypeScript und Produktions-/Offlinebuild bestanden. Die korrigierte Anzeige
 wurde mit synthetischen Notizen bei 390/hell und 1440/dunkel im Browser geprüft:
 unbekannt statt gleicher Zeitraum, keine Exceptions und kein Überlauf. PWA-Cache 135.
 Struktur, 215 Lazy-Grenzen, statische Dateien und unveränderte Bundlebudgets
-bestanden. Der angeforderte vollständige Main-Push wartet auf die explizite
-dokumentierte Ausnahme zum weiterhin roten historischen Secret-Scan und
-belegten Weltkarten-Smoke-Problem; keine stillschweigende Freigabe daraus.
+bestanden.
+
+### Ausdrückliche Main-Ausnahme des Betreibers am 31. Oktober 2026
+
+Auf die konkrete Rückfrage zum weiterhin roten historischen Secret-Scan,
+zum auch auf unverändertem main belegten Weltkarten-Smoke-Problem sowie zur
+offenen Signierungs-/physischen iPhone-Abnahme antwortet Redur:
+„Ja, dokumentiert jetzt auf main pushen“.
+Damit ist die Übernahme des geprüften Stands bis `530049182` einschliesslich
+dieser Freigabedokumentation ausdrücklich erlaubt. Der Schlüssel bleibt auf
+Betreiberwunsch unverändert; kein Test seiner Gültigkeit, keine Rotation und
+kein History-Rewrite. Die Befunde werden nicht als behoben oder grün bezeichnet.
+Die Ausnahme gilt für diesen Push, nicht pauschal für spätere Änderungen.
+Die sechs noch nicht vollständig abgeglichenen Alt-PRs bleiben offen; dieser
+Push enthält alle bisherigen Arbeitsänderungen, nicht ungeprüfte Restfunktionen.
 
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |

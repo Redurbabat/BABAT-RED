@@ -1,5 +1,15 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — ausdrückliche Ausnahme für Main-Übernahme
+
+Betreiber bestätigt „Ja, dokumentiert jetzt auf main pushen“ nach konkretem
+Hinweis auf roten historischen Secret-Scan, denselben Weltkarten-Smoke-Fehler
+auf unverändertem main sowie offene Signierung/echte iPhone-Abnahme.
+Freigabe für den geprüften Stand bis `530049182` plus diese Dokumentation;
+keine Schlüsseländerung und keine pauschale Freigabe späterer Änderungen.
+4119 Unit-Tests, TypeScript, Web-/Offlinebuild und gezielte Browserprüfungen
+bestanden. Sechs noch nicht vollständig abgeglichene Alt-PRs bleiben offen.
+
 ## 31. Oktober 2026 — Lern-/Notiz-Ports im Browser und weitere Lernlücken
 
 Notiz-Suchen/Verlauf/Merkzeichen und sofortiges Kopieren offener Entwürfe im

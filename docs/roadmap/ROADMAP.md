@@ -72,7 +72,9 @@ Weltkarte 45 Sekunden; unveränderter main zeigt denselben Befund, noch keine
 Gesamtfreigabe. Lernpaket `da39306c0` auf Arbeitsbranch gesichert; begonnene
 Datumsabsicherungen aus #386 mit Gegenproben korrigiert; abschliessend 4119
 Unit-Tests, Build und zwei Browserprofile grün. Weitere Features wegen
-sofortigem Main-Push-Auftrag zurückgestellt; Sicherheitsausnahme abgefragt.
+sofortigem Main-Push-Auftrag zurückgestellt. Betreiber bestätigt ausdrücklich
+die dokumentierte Ausnahme für historischen Secret-Scan, Weltkarten-Smoke
+und offene native Abnahme für diesen Push; Rest-PR-Abgleich bleibt offen.
 [Zuordnung alter Lernfunktionen](../reports/PR385-LERN-ABGLEICH-2026-10-31.md).
 
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
