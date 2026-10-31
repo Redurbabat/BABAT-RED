@@ -4,7 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import { GRAMM } from "../data/grammatik";
 import type { GrammThema } from "../data/grammatik";
 import { lexisBonusXp } from "../services/LexisService";
-import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
+import { addNode, refKnoten, hebeMastery } from "../../lexisgraph/services/LexisGraphService";
 import { sanitizeHtml } from "../../../../utils/sanitize";
 
 /* 📐 Grammatik-Studio (Migration aus dem alten Bereich „Sprachen").
@@ -31,6 +31,8 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
     if (Object.keys(neu).length === thema.übung.length) {
       const punkte = thema.übung.filter((u, i) => neu[i] === u.r).length;
       update(lexisBonusXp(punkte, "de"));
+      const knoten = refKnoten(db, thema.id);
+      if (knoten && thema.übung.length > 0) update(hebeMastery(knoten.id, punkte / thema.übung.length * 100));
       showToast(`📐 ${punkte}/${thema.übung.length} richtig — +${punkte} XP`);
     } else if (!richtig) {
       showToast(`Richtig wäre: ${thema.übung[frageIdx].a[thema.übung[frageIdx].r]}`);

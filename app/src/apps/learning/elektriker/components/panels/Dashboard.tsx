@@ -1,10 +1,11 @@
 import { useDB } from "../../../../../hooks/useDB";
 import { EL_THEMEN, EL_WERKZEUGE } from "../../data/elektrikerData";
-import { elDB, tippDesTages } from "../../services/ElektrikerService";
+import { elDB, tippDesTages, neueElektroKartenGesamt, fuegeAlleElektroKartenHinzu, faelligeElektroKarten } from "../../services/ElektrikerService";
+import { Button } from "../../../../../touch";
 import type { Mode } from "./types";
 
 export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const d = elDB(db);
   const gelernt = Object.keys(d.fortschritt || {}).length;
   const pct = Math.round((gelernt / EL_THEMEN.length) * 100);
@@ -22,6 +23,12 @@ export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
   return (
     <div>
       <h2>⚡ Elektriker — Lernzentrum</h2>
+      <div className="red-touch-scope ui-touch-root" data-e2e="elektro-alle-karten">
+        <p>{faelligeElektroKarten(db)} kuratierte Elektro-Karten sind heute fällig.</p>
+        <Button variant="tinted" disabled={neueElektroKartenGesamt(db) === 0} onClick={() => update(fuegeAlleElektroKartenHinzu())}>
+          {neueElektroKartenGesamt(db)} fehlende Elektro-Karten übernehmen
+        </Button>
+      </div>
       <div style={{ marginBottom: 12 }}>
         Lernfortschritt: {pct}% ({gelernt}/{EL_THEMEN.length} Themen) · 🔥 {d.streak || 0} Tage-Streak ·
         ⏱️ {d.lernzeit || 0} Min · 📝 {d.pruefungen.length} Prüfungen · 🧮 {d.berechnungen || 0} Berechnungen

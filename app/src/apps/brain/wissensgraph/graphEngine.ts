@@ -3,6 +3,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { glaettung, hash } from "../../../utils/canvas";
 import { adaptiveCanvasDprForBrowser } from "../../../settings/adaptiveExperience";
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
+import { UNI_TYP_ICON } from "./UniversumGraph";
 import type { Besuche } from "../wissen/services/NotizBesuche";
 import type { P3 } from "./graphLayouts";
 import { merkeGraphFokus } from "./graphHandoff";
@@ -744,7 +745,8 @@ export function starteGraphEngine({
         ctx.globalAlpha = dim ? 0.2 : 0.9;
         ctx.fillStyle = "#e6eaf5";
         ctx.font = "10px ui-monospace, SFMono-Regular, monospace";
-        const tx = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
+        const name = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
+        const tx = `${UNI_TYP_ICON[k.typ]} ${name}`;
         ctx.fillText(tx, sx, sy - r - 7);
         ctx.globalAlpha = 1;
       }

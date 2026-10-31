@@ -3,6 +3,7 @@ import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { leseLexis } from "../../lexis/services/LexisService";
 import { SEED_EDGES, SEED_NODES } from "../data/seedKurmanci";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🕸 RED Lexis Graph Engine — Lern-Wissensnetz mit Voraussetzungs-DAG.
@@ -72,6 +73,40 @@ export function updateNode(id: string, patch: Partial<Omit<LexisGraphNode, "id" 
   return (db: DB) => {
     const n = graphInPlace(db).nodes.find((x) => x.id === id);
     if (n) Object.assign(n, patch, { updatedAt: jetzt() });
+  };
+}
+
+/** PR #385: a grammar practice result can raise, never erase, existing mastery. */
+export function hebeMastery(id: string, wert: number) {
+  return (db: DB) => {
+    if (!Number.isFinite(wert)) return;
+    const n = graphInPlace(db).nodes.find(node => node.id === id);
+    if (!n || n.ref?.art === "wort") return; // word mastery remains derived from SRS
+    const neu = Math.min(100, Math.max(0, n.mastery ?? 0, Math.round(wert)));
+    if (neu === n.mastery) return;
+    n.verlauf = [...(n.verlauf ?? []), { t: jetzt(), m: neu }].slice(-5);
+    n.mastery = neu; n.updatedAt = jetzt();
+  };
+}
+
+export function fehlendeSchulPruefungen(db: DB): number {
+  const vorhanden = new Set(getNodes(db).filter(n => n.ref?.art === "pruefung").map(n => n.ref!.refId));
+  const heute = iso(new Date());
+  return (db.pruefungen ?? []).filter(p => /^\d{4}-\d{2}-\d{2}/.test(p.date) && p.date.slice(0, 10) >= heute && !vorhanden.has(p.id)).length;
+}
+export function knotenAusSchulPruefungen() {
+  return (db: DB) => {
+    const heute = iso(new Date());
+    for (const p of db.pruefungen ?? []) {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(p.date) || p.date.slice(0, 10) < heute) continue;
+      const g = graphInPlace(db), id = `lgn_fach_${p.fachId}`;
+      if (!g.nodes.some(n => n.id === id)) g.nodes.push({
+        id, type: "thema", title: db.faecher.find(f => f.id === p.fachId)?.name ?? "Schulfach",
+        description: "Verknüpfte Schulprüfungen", language: "schule", level: "—", tags: ["schule"], mastery: 0,
+        createdAt: jetzt(), updatedAt: jetzt(),
+      });
+      verknuepfePruefung(p, id)(db);
+    }
   };
 }
 

@@ -5,6 +5,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
 import type { WissenNotiz } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { leseRedOs, parseTags } from "../services/WissenService";
+import { NotizGraphStatistik } from "./NotizGraphStatistik";
 import {
   baueVorschlaege, dashboardZahlen, dieseWoche, lehneVorschlagAb, luecken,
   markiereImGraph, meistverlinkt, ungelinkteErwaehnungen, vorschlagAnnehmen,
@@ -74,6 +75,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
         </div>
       </section>
 
+      <NotizGraphStatistik onGraph={imGraphZeigen} />
       {/* ===== Wartungs-Agent ===== */}
       <div className="wow-card" style={{ marginBottom: 16, padding: "14px 16px" }} data-e2e="pflege-agent">
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>

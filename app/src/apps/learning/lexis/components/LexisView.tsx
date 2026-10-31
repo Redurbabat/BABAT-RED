@@ -1,5 +1,7 @@
 import { useLexisWortEntwurf } from "../hooks/useLexisWortEntwurf";
 import { LexisWortForm } from "./LexisWortForm";
+import { LexisThemenWerkzeuge } from "./LexisThemenWerkzeuge";
+import { themaEmoji } from "../services/LexisThemenService";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../../components/wow/WowBits";
@@ -369,7 +371,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               Alle ({woerter.length})
             </button>
             {themen.map((t) => {
-              const ico = LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
+              const ico = themaEmoji(db, t) ?? LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
               // LX-022: Gefestigt-Anteil (srsWdh ≥ 3) direkt am Themen-Chip
               const imThema = woerter.filter((w) => w.thema === t);
               const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
@@ -384,6 +386,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               );
             })}
           </div>
+          <LexisThemenWerkzeuge key={`${lexis.aktiv}-${thema}`} thema={thema} sprache={lexis.aktiv} onThema={setThema} showToast={showToast} />
           {/* 🎚 Filter: Niveau · Wortart · Status (kombinierbar mit Thema/Suche) */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <select value={fNiveau} onChange={(e) => setFNiveau(e.target.value)} aria-label="Niveau-Filter" style={{ fontSize: 12.5 }}>

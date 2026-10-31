@@ -9,7 +9,7 @@ import { berechneGraphPositionen } from "./graphPositionen";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
-import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
+import { leseBesuche, maxBesuch, lesePaare, paarSchluessel, type Besuche } from "../wissen/services/NotizBesuche";
 import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
 import { BrainGraphCockpit } from "./BrainGraphCockpit";
 import { analyzeGraph } from "./GraphInsights";
@@ -59,6 +59,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   // baueUniversum gezählte Knotengrad (Anzahl Verbindungen = Backlinks/Tags).
   // Rein visuell: skaliert Linienbreite, Deckkraft und Pulsstärke — kein Neu-Layout.
   const kantenGewicht = useMemo(() => {
+    const paare = lesePaare();
     const rangScore = new Map<string, number>();
     try {
       for (const e of berechneMemoryRank(db).eintraege) rangScore.set(e.notiz.id, e.score / 100);
@@ -66,7 +67,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const gradMax = Math.max(1, ...knoten.map((k) => k.grad));
     const gradVon = new Map(knoten.map((k) => [k.id, k.grad / gradMax] as const));
     const wert = (id: string) => rangScore.get(id) ?? gradVon.get(id) ?? 0;
-    return kanten.map((e) => Math.max(0, Math.min(1, Math.max(wert(e.von), wert(e.zu)))));
+    return kanten.map((e) => Math.max(0, Math.min(1, Math.max(wert(e.von), wert(e.zu),
+      Math.log2(1 + (paare[paarSchluessel(e.von, e.zu)] ?? 0)) / 5))));
   }, [db, knoten, kanten]);
   const gewichtRef = useRef<number[]>(kantenGewicht);
   gewichtRef.current = kantenGewicht;

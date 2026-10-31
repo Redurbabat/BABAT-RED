@@ -84,9 +84,18 @@ export function fragenPool(): ElPruefungFrage[] {
   );
 }
 
+function mischen<T>(liste: T[]): T[] {
+  const kopie = [...liste];
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
+
 export function buildPruefung(count: number): ElPruefungFrage[] {
   const alle = fragenPool();
-  return alle.sort(() => Math.random() - 0.5).slice(0, Math.min(count, alle.length));
+  return mischen(alle).slice(0, Math.max(0, Math.min(count, alle.length)));
 }
 
 /* ===== SCHWACHSTELLEN-TRAINING (R3 Stufe 2) ===== */
@@ -110,9 +119,9 @@ export function schwachThemen(d: Elektriker): [string, number][] {
 export function buildSchwachstellenPruefung(d: Elektriker, count: number): ElPruefungFrage[] {
   const schwach = new Set(schwachThemen(d).map(([titel]) => titel));
   const pool = fragenPool();
-  const prio = pool.filter((f) => schwach.has(f.thema)).sort(() => Math.random() - 0.5);
-  const rest = pool.filter((f) => !schwach.has(f.thema)).sort(() => Math.random() - 0.5);
-  return [...prio, ...rest].slice(0, Math.min(count, pool.length));
+  const prio = mischen(pool.filter((f) => schwach.has(f.thema)));
+  const rest = mischen(pool.filter((f) => !schwach.has(f.thema)));
+  return [...prio, ...rest].slice(0, Math.max(0, Math.min(count, pool.length)));
 }
 
 /* ===== KARTEIKARTEN AUS THEMEN (R3 Stufe 2) ===== */
@@ -138,7 +147,11 @@ export function themaKarten(themaId: string): ThemaKarte[] {
 /** Nur die Karten, die noch nicht in db.flashcards existieren (Dedupe über front). */
 export function neueThemaKarten(db: DB, themaId: string): ThemaKarte[] {
   const vorhanden = new Set((db.flashcards || []).map((k) => k.front));
-  return themaKarten(themaId).filter((k) => !vorhanden.has(k.front));
+  return themaKarten(themaId).filter((k) => {
+    if (vorhanden.has(k.front)) return false;
+    vorhanden.add(k.front); // the generator can repeat a front within one topic
+    return true;
+  });
 }
 
 /** Neue Themen-Karten als echte Lernkarten anlegen (sofort SM-2-fällig). */
@@ -162,21 +175,34 @@ export function pruefungAbschliessen(typ: string, richtig: number, total: number
   };
 }
 
+/** PR #385: use the existing curated card generator and deduplication. */
+export function neueElektroKartenGesamt(db: DB): number {
+  return new Set(EL_THEMEN.flatMap(thema => neueThemaKarten(db, thema.id).map(karte => karte.front))).size;
+}
+export function fuegeAlleElektroKartenHinzu() {
+  return (db: DB) => { for (const thema of EL_THEMEN) fuegeThemaKartenHinzu(thema.id)(db); };
+}
+export function faelligeElektroKarten(db: DB): number {
+  const heute = iso(new Date());
+  const kuratiert = new Set(EL_THEMEN.flatMap(thema => themaKarten(thema.id).map(karte => karte.front)));
+  return (db.flashcards ?? []).filter(karte => kuratiert.has(karte.front) && (!karte.srsFaellig || karte.srsFaellig <= heute)).length;
+}
+
 /* ===== BERECHNUNGEN (reine Funktionen) ===== */
 export function calcOhm(U: number, I: number, R: number): string {
   if (!isNaN(I) && !isNaN(R)) return `⚡ U = R × I = ${R} × ${I} = ${(R * I).toFixed(3)} V`;
-  if (!isNaN(U) && !isNaN(R)) return `⚡ I = U / R = ${U} / ${R} = ${(U / R).toFixed(3)} A`;
-  if (!isNaN(U) && !isNaN(I)) return `⚡ R = U / I = ${U} / ${I} = ${(U / I).toFixed(3)} Ω`;
+  if (!isNaN(U) && !isNaN(R)) return R === 0 ? "R darf nicht 0 sein (Division durch null)." : `⚡ I = U / R = ${U} / ${R} = ${(U / R).toFixed(3)} A`;
+  if (!isNaN(U) && !isNaN(I)) return I === 0 ? "I darf nicht 0 sein (Division durch null)." : `⚡ R = U / I = ${U} / ${I} = ${(U / I).toFixed(3)} Ω`;
   return "Bitte genau 2 Werte eingeben.";
 }
 
 export function calcLeistung(U: number, I: number, P: number, R: number): string {
   let res = "";
   if (!isNaN(U) && !isNaN(I)) res += `P = U × I = ${(U * I).toFixed(1)} W\n`;
-  if (!isNaN(U) && !isNaN(R)) res += `P = U² / R = ${(U * U / R).toFixed(1)} W\n`;
+  if (!isNaN(U) && !isNaN(R)) res += R === 0 ? "P = U² / R: R darf nicht 0 sein\n" : `P = U² / R = ${(U * U / R).toFixed(1)} W\n`;
   if (!isNaN(I) && !isNaN(R)) res += `P = I² × R = ${(I * I * R).toFixed(1)} W\n`;
-  if (!isNaN(P) && !isNaN(U)) res += `I = P / U = ${(P / U).toFixed(3)} A\n`;
-  if (!isNaN(P) && !isNaN(I)) res += `U = P / I = ${(P / I).toFixed(2)} V\n`;
+  if (!isNaN(P) && !isNaN(U)) res += U === 0 ? "I = P / U: U darf nicht 0 sein\n" : `I = P / U = ${(P / U).toFixed(3)} A\n`;
+  if (!isNaN(P) && !isNaN(I)) res += I === 0 ? "U = P / I: I darf nicht 0 sein\n" : `U = P / I = ${(P / I).toFixed(2)} V\n`;
   return res || "Bitte mindestens 2 Werte eingeben.";
 }
 
