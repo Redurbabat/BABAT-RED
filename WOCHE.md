@@ -1,5 +1,23 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — Synapse-Restports und erster weiterer PR-Abschluss
+
+Main `3cecbaf32` erneut abgeglichen. #380 nach erneuter Gleichheitsprüfung aller
+sieben Archivtexte und bestehender CI-Funktionen als ersetzt geschlossen;
+Quellbranch erhalten, historischer Secret-Befund bleibt ausdrücklich offen.
+Fünf Alt-PRs bleiben offen: #385, #386, #391, #397, #398.
+Neue Synapse-Ports: echtes Wiederentdecken, lokale optionale Traum-/Icon-Schalter,
+bestätigter Opt-in-Klang, lazy Vorschlags-Badge mit mutationssicherem Cache,
+Teilen des aktuellen Entwurfs mit ehrlichem Markdown-Fallback. Keine neue DB.
+4139 Unit-Tests in 394 Dateien sowie fünf finale Browserprofile einschliesslich
+Share/Abbruch/echtem Markdown-Download und Speichermangel grün. TypeScript,
+Web-/Offlinebuild, Lint mit bestehenden Warnungen, Bundle-/Lazy-/Strukturgrenzen
+und Touch-Kit-Wächter bestanden. Graphify-AST für 2252 Dateien durchgelaufen;
+langen Graph-Nachlauf ohne Artefakt nach über zehn Minuten kontrolliert beendet,
+AST-Cache erhalten, kein fertiger Graph-Nachweis behauptet. Keine neue
+Main-Freigabe aus der Ausnahme des letzten Pushs abgeleitet.
+Details: [Synapse-Abgleich](docs/reports/PR398-SYNAPSE-ABGLEICH-2026-10-31.md).
+
 ## 31. Oktober 2026 — ausdrückliche Ausnahme für Main-Übernahme
 
 Betreiber bestätigt „Ja, dokumentiert jetzt auf main pushen“ nach konkretem

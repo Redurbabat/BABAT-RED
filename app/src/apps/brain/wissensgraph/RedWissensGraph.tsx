@@ -6,6 +6,10 @@ import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_BESCHRE
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import { starteGraphEngine, type KantenStil } from "./graphEngine";
 import { berechneGraphPositionen } from "./graphPositionen";
+import { GraphTraumSchalter } from "./GraphTraumSchalter";
+import { leseGraphTraum } from "./graphTraum";
+import { GraphKnotenIcons } from "./GraphKnotenIcons";
+import { leseGraphIcons } from "./graphIcons";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
@@ -44,6 +48,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
+  const traumRef = useRef(leseGraphTraum());
+  const iconsRef = useRef(leseGraphIcons());
   // 500er #232: Knoten-Kappe (Performance-Regler) — wenig/normal/dicht, gemerkt
   const [kappeFaktor, setKappeFaktor] = useState(() => {
     try { const v = Number(localStorage.getItem("redOs.graphKappe")); return v === 0.5 || v === 2 ? v : 1; } catch { return 1; }
@@ -425,6 +431,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     reduce,
     flachRef,
     bewegungRef,
+    traumRef,
+    iconsRef,
     positionen,
     fokusTiefeRef,
     relationAusRef,
@@ -815,6 +823,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             </button>
           ))}
           {/* 🌊 Bewegungs-Intensität (TEAM SYNAPSE): ruhig ↔ lebendig */}
+          <GraphTraumSchalter wertRef={traumRef} />
+          <GraphKnotenIcons wertRef={iconsRef} />
           {([[0.4, "🍃 ruhig"], [1, "🌊 normal"], [1.8, "⚡ lebendig"]] as const).map(([v, label]) => (
             <button key={v} className={`wow-chip${bewegung === v ? " active" : ""}`}
               aria-pressed={bewegung === v} data-e2e={`bewegung-${v}`}

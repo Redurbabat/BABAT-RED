@@ -107,7 +107,7 @@ export function RedSectionNavigation({
           const isNew = item.tab !== activeTab && !wurdeBesucht(item.tab);
           const label = immersionsTabLabel(item.tab, item.label);
           const accessibleLabel = badge > 0
-            ? `${label} - ${badge} fällig`
+            ? `${label} - ${badge} ${item.tab === "denknetz" ? "Vorschläge" : "fällig"}`
             : isNew
               ? `${label} - noch nie geöffnet`
               : label;

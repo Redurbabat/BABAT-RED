@@ -77,6 +77,14 @@ die dokumentierte Ausnahme für historischen Secret-Scan, Weltkarten-Smoke
 und offene native Abnahme für diesen Push; Rest-PR-Abgleich bleibt offen.
 [Zuordnung alter Lernfunktionen](../reports/PR385-LERN-ABGLEICH-2026-10-31.md).
 
+Fortsetzung nach Main-Push `3cecbaf32`: #380 nach vollständigem Dokument-/CI-
+Nachweis als ersetzt geschlossen; fünf Alt-PRs noch offen. Synapse-Restports
+für Wiederentdecken, Traum-/Icon-Modus, bestätigten Opt-in-Klang, Lazy-Badge
+und explizites Teilen modular ergänzt; 4139 Unit-Tests, TypeScript,
+Web-/Offlinebuild und fünf finale Browserprofile auf Arbeitsbranch grün.
+Die letzte Ausnahme war auf den abgeschlossenen Push begrenzt.
+[Synapse-Zuordnung und Prüfungen](../reports/PR398-SYNAPSE-ABGLEICH-2026-10-31.md).
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits

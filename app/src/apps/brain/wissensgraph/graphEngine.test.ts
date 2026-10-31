@@ -27,6 +27,30 @@ function context(): GraphEngineContext {
 }
 
 describe("graph renderer lifecycle", () => {
+  it("applies the live dream ref to actual camera rotation, without restarting or overriding quiet gates", () => {
+    const run = (traum: boolean, gate: "none" | "pause" | "reduce" | "flat" = "none") => {
+      const options = context();
+      options.reduce = gate === "reduce";
+      options.flachRef.current = gate === "flat";
+      options.pauseRef.current = gate === "pause";
+      options.traumRef = ref(false);
+      const gradient = { addColorStop: vi.fn() };
+      const ctx = new Proxy({ createRadialGradient: () => gradient }, { get: (target, key) => key in target ? target[key as keyof typeof target] : vi.fn(), set: () => true });
+      vi.spyOn(options.canvasRef.current!, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+      let tick: FrameRequestCallback = () => {};
+      vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => { tick = callback; return 1; });
+      const cleanup = starteGraphEngine(options)!;
+      options.traumRef.current = traum; // the already running renderer must read it
+      tick(100);
+      cleanup();
+      return options.kameraRef.current!.yaw - .6;
+    };
+    const normal = run(false);
+    expect(normal).toBeGreaterThan(0);
+    expect(run(true) / normal).toBeCloseTo(.45);
+    for (const gate of ["pause", "reduce", "flat"] as const) expect(run(true, gate)).toBe(0);
+  });
+
   it("releases every listener and scheduled frame while preserving the camera for remount", () => {
     const options = context();
     const canvas = options.canvasRef.current!;

@@ -14,6 +14,7 @@
  * ============================================================ */
 export { heutePlan } from "../apps/learning/lexis/services/LexisService";
 export { budgetUebersicht } from "../apps/finance/budget/services/BudgetService";
+export { offeneVorschlaegeGecacht } from "../apps/brain/wissen/services/GraphPflegeBadge";
 
 import type { DB } from "../database/schema";
 import { sichtbareEntdeckungen } from "../apps/home/discover/services/DiscoverService";

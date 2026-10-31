@@ -19,6 +19,7 @@ describe("legacy navigation adapter", () => {
   });
 
   it("retains backup and overdue homework badges", () => {
+    expect(alleTabsMitMeta().denknetz?.badge).toBeTypeOf("function");
     const db = createDefaultDB();
     expect(alleTabsMitMeta().settings?.badge?.(db)).toBe(1);
     db.settings.lastBackup = new Date().toISOString();

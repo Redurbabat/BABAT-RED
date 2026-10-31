@@ -12,12 +12,14 @@ const badgeFns: {
   budgetUebersicht?: typeof import("./navigationBadges").budgetUebersicht;
   dringendeSignale?: typeof import("./navigationBadges").dringendeSignale;
   countdownsBald?: typeof import("./navigationBadges").countdownsBald;
+  offeneVorschlaegeGecacht?: typeof import("./navigationBadges").offeneVorschlaegeGecacht;
 } = {};
 void import("./navigationBadges").then((m) => {
   badgeFns.heutePlan = m.heutePlan;
   badgeFns.budgetUebersicht = m.budgetUebersicht;
   badgeFns.dringendeSignale = m.dringendeSignale;
   badgeFns.countdownsBald = m.countdownsBald;
+  badgeFns.offeneVorschlaegeGecacht = m.offeneVorschlaegeGecacht;
   if (typeof window !== "undefined") window.dispatchEvent(new Event("red-badges"));
 }).catch(() => { /* Badges sind Komfort — die Nav läuft auch ohne */ });
 
@@ -34,6 +36,7 @@ export interface NavModul extends CatalogModule { badge?: (db: DB) => number }
 export interface NavDomain extends Omit<CatalogDomain, "module"> { module: NavModul[] }
 
 const badges: Partial<Record<TabId, (db: DB) => number>> = {
+  "denknetz": (db) => badgeFns.offeneVorschlaegeGecacht?.(db) ?? 0,
   "mitarbeiter": (db) => badgeFns.dringendeSignale?.(db) ?? 0,
   "countdowns": () => badgeFns.countdownsBald?.() ?? 0,
   "lernheute": (db) => badgeFns.heutePlan?.(db).wdh.length ?? 0,

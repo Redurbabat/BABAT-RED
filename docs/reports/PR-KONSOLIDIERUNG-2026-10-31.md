@@ -175,12 +175,25 @@ Push enthält alle bisherigen Arbeitsänderungen, nicht ungeprüfte Restfunktion
 | #338 | Alle fünf Lexis-Bausteine aktuell importiert und gerendert; Recording/Sammlungen/Kollokationen-Kerne identisch, Ziele mit späterer Datumsreparatur | als bereits umgesetzt geschlossen, Branch erhalten |
 | #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; aktuelle Komponenten erhalten Funktionen und ergänzen Kontrast/A11y/Worker | als bereits umgesetzt mit Browsernachweis geschlossen, Branch erhalten |
 | #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle; Bereiche im Browser geprüft | als bereits umgesetzt geschlossen, Branch erhalten |
-| #380 | Sieben historische Dokumente unter docs/archiv/pr-380/ inhaltstreu erhalten; alte Unit-/Struktur-CI bereits modern vorhanden, lesender Secret-Scan eingerichtet | Historischer Sicherheitsfund bleibt vor Freigabe offen |
+| #380 | Sieben historische Dokumente erneut gegen Original geprüft; Unit-/Struktur-CI und lesender Secret-Scan auf main vorhanden | als ersetzt geschlossen, Quellbranch erhalten; historischer Sicherheitsfund unverändert offen |
 | #385 | Themen-/Merkzeichen-Werkzeuge, reale Sprachfortschritte, duplikatsichere Elektro-Sammelkarten, Nullteiler-/Misch-Reparaturen, Grammatik-Mastery und Schulprüfungs-Verknüpfung portiert | gezielte Tests grün, vollständiger Rest-/UI-Abgleich offen |
 | #386 | Erwähnungen im aktuellen Editor, gemeinsame sichere Graph-Erkennung, Regex-Escaping im Frontmatter, kollisions-/replay-sichere Notizerstellung ergänzt | gezielte Tests grün, Browserabnahme läuft; übriger Qualitätsabgleich offen |
 | #391 | Sehr viele neue alte Kalenderbauteile; fehlender Dateiname ist kein Beweis für fehlende Funktion | gegen aktuellen Kalender abgleichen, echte Lücken portieren |
 | #397 | Importvorschau mit Bestätigung und Allowlist, tab-lokaler qualifizierter Sitzungs-Hinweis, begrenzte lokale Systemmeldungen ergänzt | gezielte Tests grün, Browserabnahme läuft; destruktive Alt-Reparatur bewusst nicht übernommen |
-| #398 | Lokale gespeicherte Suchen, Notiz-Verlauf, Besuchspaare in SVG/3D-Kanten, Merkzeichen/Kopie, Typ-Icons, fehlende Linkziele und Aktivitätsstatistik modular ergänzt | TypeScript und gezielte Regression grün; neue UI-Wege und Rest-Abgleich offen |
+| #398 | Vorhandene Notiz-/Statistik-Ports plus Wiederentdecken, optionale Traum-/Icon-Schalter, bestätigter Opt-in-Klang, Lazy-Badge und explizites Teilen | 4139 Unit-Tests und fünf finale Browserprofile grün; Restports auf Arbeitsbranch, noch nicht erneut auf main |
+
+### Fortsetzung nach `3cecbaf32`
+
+#380 ist nach erneuter Gleichheitsprüfung aller sieben Archivtexte und des
+heutigen CI-/Secret-Workflows als ersetzt geschlossen; Quellbranch erhalten.
+Das beseitigt weder den historischen Scanbefund noch die CI-/native Grenze.
+Fünf Alt-PRs bleiben offen: #385, #386, #391, #397 und #398.
+
+Die noch fehlenden Synapse-Wege sind modular im aktuellen Produkt ergänzt.
+[Zuordnung und Grenzen](PR398-SYNAPSE-ABGLEICH-2026-10-31.md): 4139 Tests in
+394 Dateien, TypeScript, Web-/Offlinebuild, Lint mit Warnungen und fünf reale
+Browserprofile bestanden. Kein neuer Main-Push oder Deployment aus der nur
+für den vorherigen Push gewährten Ausnahme abgeleitet.
 
 Der Exportnamen-Abgleich ist nur ein Suchwerkzeug, kein Funktionsbeweis.
 Unterschiedliche Namen, entfernte tote Dateien und durch neue Module ersetzte

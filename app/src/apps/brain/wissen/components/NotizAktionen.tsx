@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { Button } from "../../../../touch";
 import { RedDisclosure } from "../../../../components/standard/RedDisclosure";
 import { neueNotiz, updateNotiz } from "../services/WissenService";
+import { teileNotiz } from "../services/NotizTeilen";
 
 export function NotizAktionen({ notiz, inhalt, onOpen, showToast }: {
   notiz: WissenNotiz; inhalt: string; onOpen: (id: string) => void; showToast: (message: string) => void;
@@ -14,6 +15,11 @@ export function NotizAktionen({ notiz, inhalt, onOpen, showToast }: {
         {["👍", "❤️", "💡", "🔥", "🤔"].map(reaktion => <Button key={reaktion} variant="plain" aria-label={`Merkzeichen ${reaktion}`}
           aria-pressed={notiz.reaktion === reaktion} onClick={() => update(updateNotiz(notiz.id, { reaktion: notiz.reaktion === reaktion ? undefined : reaktion }))}>{reaktion}</Button>)}
       </div>
+      {!notiz.vorlage && <Button variant="plain" onClick={async () => {
+        const ergebnis = await teileNotiz(notiz, inhalt);
+        if (ergebnis === "download") showToast("Markdown-Download gestartet; ohne System-Teilen wird nichts versendet.");
+        else if (ergebnis === "fehler") showToast("Teilen nicht möglich. Bitte erneut versuchen oder als Markdown exportieren.");
+      }}>Notiz teilen</Button>}
       <Button variant="tinted" onClick={() => {
         const { notiz: kopie, mutator } = neueNotiz(`${notiz.titel} (Kopie)`, notiz.ordner, inhalt);
         update(mutator); onOpen(kopie.id); showToast("Unabhängige Notiz-Kopie erstellt");
