@@ -1,0 +1,106 @@
+import SwiftUI
+
+struct RootView: View {
+    private let configurationResult = Result {
+        try AppConfiguration.load()
+    }
+
+    var body: some View {
+        Group {
+            switch configurationResult {
+            case .success(let configuration):
+                WebContainerView(configuration: configuration)
+            case .failure(let error):
+                ConfigurationErrorView(message: error.localizedDescription)
+            }
+        }
+        .preferredColorScheme(.dark)
+        .statusBarHidden(true)
+    }
+}
+
+private struct WebContainerView: View {
+    @StateObject private var connectivity = ConnectivityMonitor()
+    @StateObject private var model: WebViewModel
+
+    init(configuration: AppConfiguration) {
+        _model = StateObject(
+            wrappedValue: WebViewModel(configuration: configuration)
+        )
+    }
+
+    var body: some View {
+        ZStack {
+            WebsiteWebView(
+                model: model,
+                isConnected: connectivity.isConnected
+            )
+            .ignoresSafeArea()
+
+            if model.isLoading {
+                VStack(spacing: 0) {
+                    ProgressView(value: model.progress)
+                        .progressViewStyle(.linear)
+                        .tint(Color(red: 0.53, green: 0.23, blue: 1))
+                    Spacer()
+                }
+                .ignoresSafeArea(edges: .top)
+                .transition(.opacity)
+            }
+
+            if let error = model.error {
+                WebErrorView(error: error) {
+                    model.reloadHome()
+                }
+            }
+
+            if model.canGoBack && model.error == nil {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Button(action: model.goBack) {
+                            Image(systemName: "chevron.backward")
+                                .font(.system(size: 18, weight: .semibold))
+                                .frame(width: 48, height: 48)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .foregroundStyle(.white)
+                                .shadow(color: .black.opacity(0.28), radius: 12, y: 5)
+                        }
+                        .accessibilityLabel("Zurück")
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                }
+            }
+        }
+        .background(Color(red: 0.043, green: 0.043, blue: 0.071))
+        .onChange(of: connectivity.isConnected) { connected in
+            model.connectivityChanged(isConnected: connected)
+        }
+    }
+}
+
+private struct ConfigurationErrorView: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "wrench.and.screwdriver.fill")
+                .font(.system(size: 42))
+                .foregroundStyle(Color(red: 0.53, green: 0.23, blue: 1))
+
+            Text("App noch nicht konfiguriert")
+                .font(.title2.bold())
+
+            Text(message)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 0.043, green: 0.043, blue: 0.071))
+        .ignoresSafeArea()
+    }
+}
