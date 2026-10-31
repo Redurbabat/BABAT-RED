@@ -64,7 +64,9 @@ mobilen Controls und der wirklichen Graph-Ausgabe wurden angesehen.
 
 Graphify konnte diesmal mit normalen Windows-Rechten starten: AST-Extraktion
 von 2252 Dateien durchgelaufen, keine LLM-Anfrage. Der anschliessende Graph-
-Aufbau läuft noch; bisher kein aktuelles Graph-Artefakt als Nachweis verwendet.
+Aufbau wurde nach über zehn Minuten ohne fertiges Artefakt kontrolliert beendet;
+kein aktuelles Graph-Artefakt als Nachweis verwendet. Nur der eigene Hilfsprozess
+und seine leere Sperrdatei wurden bereinigt; AST-Zwischenergebnisse bleiben lokal.
 Der Extraktor meldet fehlende SQL-Unterstützung und zwei partiell gelesene
 Dateien; dies ist kein TypeScript-Buildfehler und wurde nicht so bezeichnet.
 

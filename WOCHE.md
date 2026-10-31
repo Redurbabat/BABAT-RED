@@ -12,8 +12,9 @@ Teilen des aktuellen Entwurfs mit ehrlichem Markdown-Fallback. Keine neue DB.
 4139 Unit-Tests in 394 Dateien sowie fünf finale Browserprofile einschliesslich
 Share/Abbruch/echtem Markdown-Download und Speichermangel grün. TypeScript,
 Web-/Offlinebuild, Lint mit bestehenden Warnungen, Bundle-/Lazy-/Strukturgrenzen
-und Touch-Kit-Wächter bestanden. Graphify-AST für 2252 Dateien durchgelaufen,
-Graphaufbau noch aktiv, kein fertiger Graph-Nachweis behauptet. Keine neue
+und Touch-Kit-Wächter bestanden. Graphify-AST für 2252 Dateien durchgelaufen;
+langen Graph-Nachlauf ohne Artefakt nach über zehn Minuten kontrolliert beendet,
+AST-Cache erhalten, kein fertiger Graph-Nachweis behauptet. Keine neue
 Main-Freigabe aus der Ausnahme des letzten Pushs abgeleitet.
 Details: [Synapse-Abgleich](docs/reports/PR398-SYNAPSE-ABGLEICH-2026-10-31.md).
 
