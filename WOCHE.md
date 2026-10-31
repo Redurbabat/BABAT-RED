@@ -1,5 +1,30 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — Kalender Teil B, Atlas-/Musik-Abgleich
+
+Zusatzsuche (Datumsphrasen optional, kombinierbare Filter), echte Anheftungen
+und zuletzt geöffnete Termine ergänzt. Alte Serien über 2000 vergangene
+Schritte und Mehrtagstermine bei Wiederholung repariert, Originaldaten bleiben
+unverändert. 63 Kalender-Tests, 4090 Unit-Tests in 388 Dateien und sechs reale
+Kalender-Browserprofile grün. Atlas-/Musik-Browserabnahme zusätzlich bei
+390/1440 Pixeln; #379/#396 begründet als bereits umgesetzt geschlossen,
+Quellbranches erhalten. Sechs Alt-PRs bleiben offen. Keine neue Main-Freigabe
+oder native Abnahme aus diesen Tests abgeleitet.
+
+## 31. Oktober 2026 — Kalender-Port, Teil A
+
+Der zuvor gepushte Stand ist inzwischen extern über #557 auf main
+(`62c609136`); Arbeitsbranch darauf vorgezogen. Acht Alt-PRs noch offen.
+Verlustfreie Serienentwürfe, unabhängige Kopien/Checklisten, Status/Farbe/Link,
+Serienausnahmen und kompatible CSV-/ICS-Details additiv umgesetzt. Keine
+destruktive Migration, keine zweite Erinnerungsverwaltung. Modal-Fokus und
+Theme-Portal nach realen Screenshotbefunden korrigiert; PWA-Cacheversion 133.
+4068 Unit-Tests in 386 Dateien, TypeScript, Build, Struktur, Lazy- und
+Bundlegrenzen grün. Kalender-Browsergegenprüfung in sechs Profilen bestanden;
+übrige Alt-Ports laufen;
+historischer Secret-Befund und native iPhone-Abnahme bleiben unverändert offen.
+Details: [PR-Konsolidierung](docs/reports/PR-KONSOLIDIERUNG-2026-10-31.md).
+
 ## 31. Oktober 2026 — laufende PR-Konsolidierung, Sicherheitsklärung offen
 
 Nutzerentscheid: fehlende Funktionen der Juli-PRs gezielt übertragen, heutige

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Bell, CalendarPlus, Clock3, Copy, FileText, MapPin, Repeat2, Save, X } from "lucide-react";
@@ -10,6 +10,10 @@ import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import { neueNotiz, findeNotiz, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
+import { Button, useModal } from "../../../../touch";
+import { terminFehler, terminStatus } from "../services/KalenderEventDetails";
+import { EventAdditionalFields } from "./EventAdditionalFields";
+import "./CalendarDialog.css";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
   none: "Keine Wiederholung",
@@ -27,13 +31,20 @@ interface EventFormProps {
   onSave: () => void;
   onCancel: () => void;
   onDuplicate?: () => void;
+  onTogglePin?: () => void;
+  pinned?: boolean;
 }
 
-export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate, onTogglePin, pinned }: EventFormProps) {
   const reduceMotion = useReducedMotion();
   const [, update] = useDB();
   const [reminderMinutes, setReminderMinutes] = useState(0);
   const [neuItem, setNeuItem] = useState("");
+  const [fehler, setFehler] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  useModal({ open: true, onClose: onCancel, containerRef: formRef, layerRef, initialFocusRef: titleRef });
 
   const checklist = form.checklist ?? [];
   const setChecklist = (next: NonNullable<NeuesEvent["checklist"]>) => onChange({ ...form, checklist: next });
@@ -43,20 +54,10 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
     setNeuItem("");
   };
 
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancel();
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [onCancel]);
-
   const save = () => {
+    const problem = terminFehler(form);
+    setFehler(problem);
+    if (problem) return;
     if (reminderMinutes > 0 && form.title.trim() && form.date) {
       const start = new Date(`${form.date}T${form.time || "09:00"}`);
       start.setMinutes(start.getMinutes() - reminderMinutes);
@@ -89,7 +90,10 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
 
   return createPortal((
     <motion.div
-      className="calendar-modal-backdrop"
+      ref={layerRef}
+      className="calendar-modal-backdrop red-themed-portal"
+      data-theme-mode={db.theme.mode || "dunkel"}
+      data-ui-theme={db.theme.mode === "hell" ? "light" : db.theme.mode === "auto" ? "system" : "dark"}
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -98,6 +102,8 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
       }}
     >
       <motion.form
+        ref={formRef}
+        tabIndex={-1}
         className="calendar-event-dialog"
         role="dialog"
         aria-modal="true"
@@ -116,19 +122,22 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
             <span>{editId ? "Termin bearbeiten" : "Neuer Fixpunkt"}</span>
             <h2 id="calendar-event-dialog-title">{editId ? form.title || "Termin" : "Zeit reservieren"}</h2>
           </div>
-          <button type="button" className="calendar-icon-action" onClick={onCancel} aria-label="Dialog schließen" title="Schließen"><X size={17} /></button>
+          <div className="calendar-dialog-header-actions red-touch-scope ui-touch-root">
+            {editId && onTogglePin && <Button variant="plain" aria-pressed={Boolean(pinned)} onClick={onTogglePin} aria-label={pinned ? "Termin lösen" : "Termin anheften"}>{pinned ? "Lösen" : "Anheften"}</Button>}
+            <button type="button" className="calendar-icon-action" onClick={onCancel} aria-label="Dialog schließen" title="Schließen"><X size={17} /></button>
+          </div>
         </header>
 
         <div className="calendar-dialog-body">
           <label className="calendar-field calendar-field-wide">
             <span>Titel</span>
-            <input value={form.title} onChange={(event) => onChange({ ...form, title: event.target.value })} placeholder="Was ist geplant?" autoFocus />
+            <input ref={titleRef} value={form.title} onChange={(event) => onChange({ ...form, title: event.target.value })} placeholder="Was ist geplant?" />
           </label>
 
           <div className="calendar-form-grid">
             <label className="calendar-field">
               <span><CalendarPlus size={13} /> Startdatum</span>
-              <input type="date" value={form.date} onChange={(event) => onChange({ ...form, date: event.target.value })} />
+              <input type="date" required value={form.date} onChange={(event) => onChange({ ...form, date: event.target.value })} />
             </label>
             <label className="calendar-field">
               <span><CalendarPlus size={13} /> Enddatum</span>
@@ -184,7 +193,7 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
                 <input type="date" value={form.recurUntil} onChange={(event) => onChange({ ...form, recurUntil: event.target.value })} />
               </label>
               {form.date && (
-                <p>Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}</p>
+                <p>Nächste Termine: {previewNextOccurrences(form, 4).map(fmtDate).join(" · ")}</p>
               )}
             </div>
           )}
@@ -192,16 +201,22 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
           <div className="calendar-form-grid">
             <label className="calendar-field">
               <span>Priorität</span>
-              <select value={form.prio ?? ""} onChange={(event) => onChange({ ...form, prio: event.target.value as KalenderEvent["prio"] })}>
+              <select aria-label="Priorität" value={form.prio ?? ""} onChange={(event) => onChange({ ...form, prio: event.target.value as KalenderEvent["prio"] })}>
                 {EVENT_PRIOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             </label>
-            <label className="calendar-field" style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "end", paddingBottom: 6 }}>
-              <input type="checkbox" checked={!!form.erledigt} onChange={(event) => onChange({ ...form, erledigt: event.target.checked })} />
-              <span style={{ margin: 0 }}>Erledigt</span>
+            <label className="calendar-field">
+              <span>Status</span>
+              <select aria-label="Status" value={terminStatus(form)} onChange={event => {
+                const status = event.target.value;
+                onChange({ ...form, erledigt: status === "erledigt", status: status === "offen" ? undefined : status as "erledigt" | "verpasst" });
+              }}>
+                <option value="offen">Offen</option><option value="erledigt">Erledigt</option><option value="verpasst">Verpasst</option>
+              </select>
             </label>
           </div>
 
+          <EventAdditionalFields form={form} onChange={onChange} />
           <label className="calendar-field calendar-field-wide">
             <span><FileText size={13} /> Notiz</span>
             <textarea value={form.note} onChange={(event) => onChange({ ...form, note: event.target.value })} placeholder="Vorbereitung, Kontext oder Ergebnis" rows={4} />
@@ -211,8 +226,8 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
             <span>✓ Checkliste{checklist.length > 0 ? ` (${checklist.filter((c) => c.done).length}/${checklist.length})` : ""}</span>
             {checklist.map((item) => (
               <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <input type="checkbox" checked={item.done} aria-label="Erledigt"
-                  onChange={() => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))} />
+                <label className="calendar-check-target"><input type="checkbox" checked={item.done} aria-label="Erledigt"
+                  onChange={() => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))} /></label>
                 <input value={item.text} aria-label="Punkt-Text"
                   onChange={(event) => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, text: event.target.value } : c)))}
                   style={{ flex: 1, textDecoration: item.done ? "line-through" : undefined, opacity: item.done ? 0.6 : 1 }} />
@@ -228,6 +243,7 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
         </div>
 
         <footer className="calendar-dialog-footer">
+          {fehler && <p className="calendar-form-error" role="alert">{fehler}</p>}
           <div>
             {form.title.trim() && (
               <button type="button" onClick={createNote} disabled={noteExists} title="Vorbereitungs- und Protokollnotiz im Brain anlegen">

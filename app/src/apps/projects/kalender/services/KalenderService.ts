@@ -1,6 +1,7 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
+import { kalenderTagesAbstand, lokalesKalenderDatum, serienAusnahmen, terminStatus, terminVorkommen } from "./KalenderEventDetails";
 
 export interface NeuesEvent {
   title: string;
@@ -16,6 +17,10 @@ export interface NeuesEvent {
   prio?: KalenderEvent["prio"];
   erledigt?: boolean;
   checklist?: KalenderEvent["checklist"];
+  farbe?: string;
+  status?: KalenderEvent["status"];
+  ausnahmen?: string[];
+  url?: string;
 }
 
 /** Ein Subtask-Element eines Termins umschalten (Notion-Checkliste). */
@@ -40,20 +45,23 @@ export const EVENT_PRIOS: { id: NonNullable<KalenderEvent["prio"]>; label: strin
 export function toggleEventErledigt(id: string) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) e.erledigt = !e.erledigt;
+    if (e) {
+      e.erledigt = terminStatus(e) !== "erledigt";
+      e.status = e.erledigt ? "erledigt" : undefined;
+    }
   };
 }
 
 export function addEvent(input: NeuesEvent) {
   return (db: DB) => {
-    db.kalender.push({ id: uid(), ...input });
+    db.kalender.push({ id: uid(), ...structuredClone(input) });
   };
 }
 
 export function updateEvent(id: string, input: NeuesEvent) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) Object.assign(e, input);
+    if (e) Object.assign(e, structuredClone(input));
   };
 }
 
@@ -66,7 +74,7 @@ export function deleteEvent(id: string) {
 export function duplicateEvent(id: string) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) db.kalender.push({ ...e, id: uid(), title: e.title + " (Kopie)" });
+    if (e) db.kalender.push({ ...structuredClone(e), id: uid(), title: e.title + " (Kopie)" });
   };
 }
 
@@ -156,18 +164,25 @@ function lokalesDatum(s: string): Date {
 
 export function expandEvents(events: KalenderEvent[], from: string, to: string): KalenderEvent[] {
   const out: KalenderEvent[] = [];
+  const fensterStart = lokalesKalenderDatum(from);
+  if (!fensterStart || !lokalesKalenderDatum(to) || from > to) return out;
   events.forEach((e) => {
+    const ausnahmen = new Set(serienAusnahmen(e.ausnahmen));
     const r = e.recur || "none";
     if (r === "none") {
       if ((e.endDate || e.date) >= from && e.date <= to) out.push(e);
       return;
     }
+    if (!lokalesKalenderDatum(e.date)) return;
+    const dauerTage = Math.max(0, kalenderTagesAbstand(e.date, e.endDate || e.date) ?? 0);
+    const fruehesterStart = addDays(fensterStart, -dauerTage);
     if (r === "yearly") {
-      const y1 = +from.slice(0, 4);
+      const y1 = Math.max(+e.date.slice(0, 4), fruehesterStart.getFullYear());
       const y2 = +to.slice(0, 4);
       for (let y = y1; y <= y2; y++) {
         const ds = jahresDatum(e.date, y);
-        if (ds >= from && ds <= to) out.push({ ...e, date: ds });
+        const occurrence = terminVorkommen(e, ds);
+        if (ds >= e.date && (occurrence.endDate || ds) >= from && ds <= to && (!e.recurUntil || ds <= e.recurUntil) && !ausnahmen.has(ds)) out.push(occurrence);
       }
       return;
     }
@@ -177,12 +192,25 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
     // „Training (Montag)" stand dort sonntags im Kalender).
     let cur = lokalesDatum(e.date);
     const ankerTag = cur.getDate(); // TQ-W5: Monats-Anker (verhindert 31.→3. Drift)
+    // Seek near the visible window before applying the output guard. Otherwise
+    // daily series silently disappear after 2000 historical stepping days.
+    if (r === "daily" || r === "weekly") {
+      const schritt = r === "daily" ? 1 : 7;
+      const abstand = kalenderTagesAbstand(e.date, iso(fruehesterStart)) ?? 0;
+      cur = addDays(cur, Math.max(0, Math.floor(abstand / schritt)) * schritt);
+    } else if (r === "monthly") {
+      const monate = (fruehesterStart.getFullYear() - cur.getFullYear()) * 12 + fruehesterStart.getMonth() - cur.getMonth();
+      const nahe = new Date(cur.getFullYear(), cur.getMonth() + Math.max(0, monate - 1), 1);
+      nahe.setDate(Math.min(ankerTag, new Date(nahe.getFullYear(), nahe.getMonth() + 1, 0).getDate()));
+      cur = nahe;
+    }
     const limitTime = Math.min(lokalesDatum(to).getTime(), e.recurUntil ? lokalesDatum(e.recurUntil).getTime() : lokalesDatum(to).getTime());
     const limit = new Date(limitTime);
     let g = 0;
     while (cur <= limit && g < 2000) {
       const ds = iso(cur);
-      if (ds >= from) out.push({ ...e, date: ds });
+      const occurrence = terminVorkommen(e, ds);
+      if ((occurrence.endDate || ds) >= from && !ausnahmen.has(ds)) out.push(occurrence);
       if (r === "daily") cur = addDays(cur, 1);
       else if (r === "weekly") cur = addDays(cur, 7);
       else if (r === "monthly") cur = naechsterMonat(cur, ankerTag);

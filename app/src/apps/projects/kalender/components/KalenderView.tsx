@@ -14,7 +14,6 @@ import {
   importEvents,
   expandEvents,
   holidaysInRange,
-  filterEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, type TagZelle } from "../services/KalenderGridService";
@@ -47,6 +46,11 @@ import { CalendarOverview } from "./CalendarOverview";
 import { VorlagenLeiste } from "./VorlagenLeiste";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
+import { normalisiereTerminUrl, terminEntwurf, terminFehler } from "../services/KalenderEventDetails";
+import { LEERE_KALENDERSUCHE, sucheKalender } from "../services/KalenderSuche";
+import { kalenderPins, pinToggle, vermerkeKalenderGeoeffnet } from "../services/KalenderSchnellzugriff";
+import { KalenderSuchwerkzeuge } from "./KalenderSuchwerkzeuge";
+import { KalenderSchnellzugriff } from "./KalenderSchnellzugriff";
 import "./CalendarApp.css";
 import "./CalendarPremium.css";
 
@@ -135,6 +139,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
+  const [suchfilter, setSuchfilter] = useState({ ...LEERE_KALENDERSUCHE });
   const [, setWeekStartTick] = useState(0);
   const [catInit] = useState(() => {
     const stand = ladeKategorieFilter();
@@ -218,7 +223,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeCategoryIds, connectedEvents, expandedOwnEvents],
   );
-  const visibleEvents = useMemo(() => filterEvents(expanded, query), [expanded, query]);
+  const visibleEvents = useMemo(() => sucheKalender(expanded, query, suchfilter, new Date(`${today}T12:00:00`)), [expanded, query, suchfilter, today]);
   const holidays = useMemo(() => (db.settings.feiertage ? holidaysInRange(from, to) : []), [db.settings.feiertage, from, to]);
 
   function changeView(next: ViewMode, date?: string) {
@@ -244,29 +249,22 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
       showToast("Verbundener Termin: Bearbeite das Original im jeweiligen RED-Bereich.");
       return;
     }
+    const entwurf = terminEntwurf(db.kalender, event);
+    if (!entwurf) { showToast("Dieser Termin wird im ursprünglichen Bereich verwaltet."); return; }
     setEditId(event.id);
-    setForm({
-      title: event.title,
-      date: event.date,
-      endDate: event.endDate,
-      time: event.time,
-      endTime: event.endTime,
-      ort: event.ort,
-      catId: event.catId,
-      recur: event.recur,
-      recurUntil: event.recurUntil,
-      note: event.note,
-    });
+    setForm(entwurf);
     setShowForm(true);
+    update(vermerkeKalenderGeoeffnet(event.id));
   }
 
   function handleSave() {
     const title = form.title.trim();
-    if (!title) {
-      showToast("Bitte einen Titel eingeben.");
+    const problem = terminFehler(form);
+    if (problem) {
+      showToast(problem);
       return;
     }
-    const next = { ...form, title };
+    const next = { ...form, title, ...(form.url ? { url: normalisiereTerminUrl(form.url)! } : {}) };
     if (editId) update(updateEvent(editId, next));
     else update(addEvent(next));
     setShowForm(false);
@@ -413,9 +411,11 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const past = filterEvents(
+  const past = sucheKalender(
     db.kalender.filter((event) => (event.endDate || event.date) < today && visibleCategory(event.catId)),
     query,
+    suchfilter,
+    new Date(`${today}T12:00:00`),
   ).sort((a, b) => b.date.localeCompare(a.date));
   const upcomingAgenda = [...visibleEvents].sort((a, b) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`));
   const conflicts = findConflicts(expandedOwnEvents);
@@ -486,6 +486,9 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
           onToggleConnected={() => setShowConnected((value) => !value)}
         />
       </section>
+
+      <KalenderSuchwerkzeuge events={expanded} query={query} today={today} filter={suchfilter} onChange={setSuchfilter} onShowDate={date => changeView("tag", date)} />
+      <KalenderSchnellzugriff db={db} onOpen={openEditGuarded} />
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -593,6 +596,8 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
               setForm(emptyEvent(anchor));
             }}
             onDuplicate={handleDuplicate}
+            pinned={Boolean(editId && kalenderPins(db).includes(editId))}
+            onTogglePin={editId ? () => update(pinToggle(editId)) : undefined}
           />
         )}
       </AnimatePresence>

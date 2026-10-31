@@ -20,6 +20,84 @@ zur eigenen dokumentierten Integration. Kein Force-Push, keine Branch-Löschung.
 
 ## Laufender Abgleich (noch kein Abschlussbericht)
 
+### Fortsetzung nach externem Merge #557
+
+GitHub hat den zuvor gepushten Zwischenstand über PR #557 nach main übernommen:
+`62c609136`. Der Arbeitsbranch wurde konfliktfrei auf diesen Commit vorgezogen.
+Damit sind die sieben modernen PRs auf main enthalten und geschlossen; acht
+alte PRs bleiben offen. Dies war keine neue eigene Main-Freigabe und beseitigt
+weder den historischen Secret-Befund noch die ausstehende native Abnahme.
+
+Kalender #391, Teil A, wird gezielt in die heutige Oberfläche übertragen:
+
+- Das Bearbeiten eines expandierten Vorkommens lädt die ursprüngliche Serie
+  mitsamt allen optionalen Feldern. Checklisten und Serienausnahmen sind tiefe
+  Entwurfskopien; Abbrechen, Speichern und Duplizieren teilen keine Unterobjekte.
+- Optionale eigene Farbe, verständlicher Status, geprüfter HTTP-/HTTPS-Link
+  und auslassbare/wieder einschliessbare Serientage. Keine automatische
+  Netzwerkabfrage; Zugangsdaten und aktive URL-Schemata werden zurückgewiesen.
+- Tages-, Wochen-, Monats- und Jahresserien beachten Ausnahmen; Vorschau und
+  tatsächliche Ausgabe werden gemeinsam getestet. Jahresserien beachten jetzt
+  auch Beginn und inklusives Ende statt rückwärts Geistertermine zu erzeugen.
+- Die vorhandene echte Erinnerungsfunktion bleibt erhalten; keine zweite
+  Erinnerungsdatenhaltung. Verbundene Bereichstermine bleiben schreibgeschützt.
+- CSV behält die ersten zehn Spalten; ein optionaler versionierter Anhang
+  erhält Details. ICS nutzt EXDATE mit passendem Datentyp und zusätzliche
+  X-RED-Metadaten mit enger Import-Allowlist. Bestehende Backups/DB benötigen
+  keine destruktive Migration. Lokale Ganztagsdaten und UTF-8-Zeilenfaltung
+  wurden repariert. Das ist kein neuer vollständiger Zeitzonen-/RRULE-Importer.
+- Touch-Kit-Modalmechanik für Fokusfang, Escape, Inert und Fokus-Rückgabe;
+  44-Pixel-Bedienung, vorhandener Theme-Portaladapter, Safe-Area-Abstand und
+  dynamische Viewporthöhe. Keine Vendor-Änderung oder neue Laufzeitabhängigkeit.
+
+TypeScript/Produktionsbuild, 41 Kalender-Tests und der gesamte Unit-Lauf mit
+4068 Tests in 386 Dateien bestanden. Struktur, 215 Lazy-Grenzen und sämtliche
+unveränderten Bundlebudgets bestanden. Lint meldet weiterhin Warnungen.
+Die neue reale Browserprüfung `tools/e2e/kalender-portierung.mjs` verwendet
+nur isolierte Profile und synthetische Termine: ursprünglicher Serienanker,
+Abbrechen, Checkliste, Fokus, Ausnahmen/Wiederherstellen, Status/Farbe, echte
+CSV-/ICS-Downloads, Wiederöffnen und Überlauf. 390/430/1440 Pixel hell/dunkel
+werden geprüft; Screenshotbefunde führten zusätzlich zur Portal-Farbkorrektur.
+Der abschliessende Lauf bestand alle sechs Profile, einschliesslich gemessener
+Dialogflächen und primärer Aktionsfarben. Touch-Kit: 142 Dateien, sechs belegte
+Patches und zehn Gegenproben bestanden; keine neuen Vendor-Abweichungen.
+Weitere Kalenderwerkzeuge und die semantische Abnahme der acht alten PRs
+bleiben offen; keine pauschale PR-Schliessung aus dem Unit-Ergebnis.
+
+### Kalender Teil B und zwei belegte Alt-PR-Abschlüsse
+
+Teil A ist als `da52ac64e` gesichert. Teil B ergänzt die fehlenden
+Zusatzfilter und Schnellzugriffe im bestehenden Kalender:
+
+- Datumsphrasen sind ausdrücklich zuschaltbar; normale Textsuche bleibt der
+  Standard. Erkannte Daten werden angezeigt und können gezielt geöffnet werden.
+- Kombinierbare Datums-, Status-, Prioritäts-, Tag-, Personen-, Orts-, Notiz-,
+  Ganztags- und Dauerfilter. Tags/@Personen werden bedarfsweise aus den gerade
+  angezeigten Terminen gelesen, nicht extern indiziert. E-Mail-Adressen und
+  URL-Fragmente sind keine Personen/Tags. Unbekannte Dauern werden nicht als
+  fiktive 30 Minuten eingesetzt.
+- Anheften und die acht zuletzt geöffneten Termine verweisen auf bestehende
+  Datensätze. Die alten optionalen Settings-Schlüssel bleiben kompatibel;
+  ungültige/gelöschte IDs werden nicht angezeigt. Agenda-Pins sortieren stabil.
+- Die neue Datums-/Dauerprüfung deckte zwei Altfehler auf: Serien verschwanden
+  nach 2000 vergangenen Schritten, und expandierte Mehrtagstermine behielten
+  das ursprüngliche Ende. Fenstersuche und mitverschobene Enddaten beheben
+  beides ohne Änderung gespeicherter Originale; vier Rhythmen und Überlappungen
+  am Fensterrand sind durch Tests abgesichert.
+
+63 Kalender-Tests und der vollständige Lauf mit 4090 Tests in 388 Dateien
+bestanden. Der gebaute Browser prüfte Teil A+B in sechs Profilen
+(390/430/1440, hell/dunkel), inklusive tatsächlicher Filterausgabe,
+44-Pixel-Felder, Anheften, Verlauf und Wiederöffnen. TypeScript, Build,
+Struktur und unveränderte Bundle-/Lazy-Grenzen grün.
+
+#379 und #396 sind nach weiterem Quell-/UI-Abgleich mit Begründung geschlossen;
+Quellbranches erhalten. `tools/e2e/alt-pr-module.mjs` prüft zusätzlich bei
+390/1440 Pixeln lokale Klangwiedergabe/Pause (Testaudio stumm), Visualizer-Escape,
+15 Musikbereiche, Bibliothek/DJ/Playlists und 14 Atlasbereiche. Das ist keine
+Online-/Konten-, Mikrofon-, Standort- oder physische iPhone-Abnahme.
+Damit verbleiben sechs alte PRs: #380, #385, #386, #391, #397 und #398.
+
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |
 | #548 | Feste Trefferflächen und korrekte Fokus-Rückgabe; lokaler Merge `538186f60` | integriert, gemeinsam geprüft |
@@ -31,8 +109,8 @@ zur eigenen dokumentierten Integration. Kein Force-Push, keine Branch-Löschung.
 | #553 | Vitest 5.0.5; Node-/Vite-Voraussetzungen geprüft; `bb9abaea2` | vollständiger Unit-Lauf erfolgreich; finale Wiederholung nach Ports ausstehend |
 | #366 | Einziger eigener Patch `f1708c3` patchgleich auf main; SpeakButton und MicButton in aktuellen apps/-Pfaden vorhanden | mit Begründung geschlossen, Branch erhalten |
 | #338 | Alle fünf Lexis-Bausteine aktuell importiert und gerendert; Recording/Sammlungen/Kollokationen-Kerne identisch, Ziele mit späterer Datumsreparatur | als bereits umgesetzt geschlossen, Branch erhalten |
-| #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; Atlas mit späteren Erweiterungen vorhanden | weiterer Funktionsabgleich |
-| #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle | weiterer UI-/Funktionsabgleich |
+| #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; aktuelle Komponenten erhalten Funktionen und ergänzen Kontrast/A11y/Worker | als bereits umgesetzt mit Browsernachweis geschlossen, Branch erhalten |
+| #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle; Bereiche im Browser geprüft | als bereits umgesetzt geschlossen, Branch erhalten |
 | #380 | Sechs historische Dokumente unter docs/archiv/pr-380/ erhalten; moderner lesender Secret-Scan vorbereitet | Sicherheitsfund muss vor Freigabe geklärt werden |
 | #385 | Themen-/Merkzeichen-Werkzeuge, reale Sprachfortschritte, duplikatsichere Elektro-Sammelkarten, Nullteiler-/Misch-Reparaturen, Grammatik-Mastery und Schulprüfungs-Verknüpfung portiert | gezielte Tests grün, vollständiger Rest-/UI-Abgleich offen |
 | #386 | Erwähnungen im aktuellen Editor, gemeinsame sichere Graph-Erkennung, Regex-Escaping im Frontmatter, kollisions-/replay-sichere Notizerstellung ergänzt | gezielte Tests grün, Browserabnahme läuft; übriger Qualitätsabgleich offen |

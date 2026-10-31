@@ -62,6 +62,9 @@ export interface Settings {
   passwordVault?: VaultMeta;
   fontSize?: string;
   baselFerien?: boolean;
+  /** Optional calendar shortcuts; reference existing records, never duplicate them. */
+  kalenderGepinnt?: string[];
+  kalenderZuletztGeoeffnet?: string[];
   cloud?: { auto?: boolean };
   /** ⚙️ Kernel-Freigaben (Vision #1): z. B. "automation.ki". Additiv/optional. */
   freigaben?: Record<string, boolean>;
