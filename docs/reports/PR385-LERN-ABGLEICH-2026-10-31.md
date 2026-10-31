@@ -64,8 +64,9 @@ Die gemeinsame Graphemfunktion liest nur die angeforderte Anzahl vollständiger
 Zeichen; eine Iterator-Gegenprobe verhindert das Materialisieren eines beliebig
 langen Emoji-Suffixes. Der breite App-Smoke überschritt bei
 `weltkarte/weltkarte` seine neue 45-Sekunden-Grenze. Derselbe Test wird gegen
-einen separat gebauten, unveränderten main-Stand `66e84a499` gegengeprüft;
-bis zum Ergebnis ist dies weder als grün noch als belegter Altfehler eingestuft.
+einen separat gebauten, unveränderten main-Stand `66e84a499` gegengeprüft.
+Auch dort dieselbe Zeitgrenze an derselben Route: vorbestehender Befund,
+aber weiterhin kein vollständiger grüner Smoke-Lauf.
 
 PR #385 bleibt bis zur finalen Übernahme und dem vollständigen Abgleich offen.
 Dieser Bericht ist keine pauschale Main-/Sicherheitsfreigabe. Der historische

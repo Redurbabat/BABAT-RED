@@ -68,8 +68,12 @@ Lern-/Synapse-UI nun in vier echten Browserprofilen geprüft. Weitere echte
 Lernlücken JSON-Kartenset-Import, Facharchiv und Kantenstatistik umgesetzt;
 4106 Unit-Tests und vier Browserprofile inklusive Fokus-/Farbgegenprobe,
 ungültigem JSON und Speichermangel grün. Breiter App-Smoke überschritt bei
-Weltkarte 45 Sekunden; Gegenprobe auf unverändertem main läuft, noch keine
-Gesamtfreigabe. [Zuordnung alter Lernfunktionen](../reports/PR385-LERN-ABGLEICH-2026-10-31.md).
+Weltkarte 45 Sekunden; unveränderter main zeigt denselben Befund, noch keine
+Gesamtfreigabe. Lernpaket `da39306c0` auf Arbeitsbranch gesichert; begonnene
+Datumsabsicherungen aus #386 mit Gegenproben korrigiert; abschliessend 4119
+Unit-Tests, Build und zwei Browserprofile grün. Weitere Features wegen
+sofortigem Main-Push-Auftrag zurückgestellt; Sicherheitsausnahme abgefragt.
+[Zuordnung alter Lernfunktionen](../reports/PR385-LERN-ABGLEICH-2026-10-31.md).
 
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 

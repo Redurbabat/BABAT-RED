@@ -52,6 +52,15 @@ describe("findeWidersprueche", () => {
     expect(w).toEqual([]);
   });
 
+  it.each(["2026", "2026-00", "2026-13", "2026-no", "", "kaputt"])("erfindet keinen Abstand für beschädigten Monat %j", datum => {
+    const w = findeWidersprueche(db([
+      notiz({ id: "a", inhalt: "#thema gut und sinnvoll", erstellt: datum, geaendert: datum }),
+      notiz({ id: "b", inhalt: "#thema schlecht und riskant", geaendert: "2026-03-01" }),
+    ]));
+    expect(w).toHaveLength(1);
+    expect(w[0].monate).toBeNull();
+  });
+
   it("meldet gleichgerichtete Notizen NICHT als Widerspruch", () => {
     const w = findeWidersprueche(db([
       notiz({ id: "a", titel: "Pro 1", inhalt: "#thema gut und sinnvoll." }),

@@ -30,7 +30,12 @@ export function findeDatumInZeile(zeile: string): string | null {
 }
 
 export function weekday(d: string): string {
-  return new Date(d).toLocaleDateString("de-CH", { weekday: "long" });
+  // Date-only values describe a LOCAL calendar day, not UTC midnight.
+  const datum = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00` : d);
+  if (Number.isNaN(datum.getTime())) return "";
+  // Date normalises impossible days (30 February); do not invent a weekday.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d) && iso(datum) !== d) return "";
+  return datum.toLocaleDateString("de-CH", { weekday: "long" });
 }
 
 const KU_MONATE = ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"];

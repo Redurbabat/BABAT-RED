@@ -123,10 +123,32 @@ gespeicherte und aktive Karten bleiben unverändert, die globale Speicherwarnung
 wird nicht umgangen. 4106 Unit-Tests in 390 Dateien und vollständiger lokaler
 Web-/Offline-Build bestanden. Der breite App-Smoke überschritt bei
 `weltkarte/weltkarte` 45 Sekunden; eine Gegenprobe mit separat gebautem,
-unverändertem main `66e84a499` läuft. Noch keine Einstufung als Altfehler
-und keine vollständige Smoke-Freigabe.
+unverändertem main `66e84a499` endete mit derselben Grenze bei derselben Route.
+Der Befund tritt damit bereits ohne die Lernänderungen auf; weiterhin keine
+vollständige Smoke-Freigabe. Eine isolierte Prüfung zeigt den Kartenrahmen,
+aber nach 25 Sekunden noch keine initialisierte Sprachauswahl im Frame;
+keine offenen lokalen Requests und keine gemeldete JS-Exception. Ursache noch
+offen; `tools/e2e/weltkarte-regression.mjs` hält die Diagnose reproduzierbar.
 Graphify-Update versucht, aber wegen verweigertem uv/Python-Cachezugriff
 abgebrochen; kein aktueller Graph-Nachweis daraus abgeleitet.
+
+### Abschluss der begonnenen Datumsabsicherungen vor angefordertem Main-Push
+
+Lernpaket `da39306c0` ist auf dem Arbeitsbranch gesichert. Aus #386 fehlen
+ausserdem tatsächlich zwei Datums-Guards: `weekday` interpretiert reine
+Kalendertage bisher als UTC (in New York wird Montag zu Sonntag), und der
+Widerspruchsvergleich nimmt beschädigte Monate als NaN oder erfundenen Abstand.
+Die neuen Tests scheiterten vor der Korrektur in zwölf Fällen. Jetzt werden
+lokale Tagesangaben samt unmöglichen Tagen geprüft und unbekannte Zeiträume
+ehrlich als unbekannt angezeigt; kein erfundenes Ersatzdatum, keine DB-Änderung.
+22 gezielte Tests, danach der gesamte Lauf mit 4119 Tests in 390 Dateien,
+TypeScript und Produktions-/Offlinebuild bestanden. Die korrigierte Anzeige
+wurde mit synthetischen Notizen bei 390/hell und 1440/dunkel im Browser geprüft:
+unbekannt statt gleicher Zeitraum, keine Exceptions und kein Überlauf. PWA-Cache 135.
+Struktur, 215 Lazy-Grenzen, statische Dateien und unveränderte Bundlebudgets
+bestanden. Der angeforderte vollständige Main-Push wartet auf die explizite
+dokumentierte Ausnahme zum weiterhin roten historischen Secret-Scan und
+belegten Weltkarten-Smoke-Problem; keine stillschweigende Freigabe daraus.
 
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |

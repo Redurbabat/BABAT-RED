@@ -24,7 +24,7 @@ export interface Widerspruch {
   thema: string;
   polA: number;
   polB: number;
-  monate: number; // zeitlicher Abstand
+  monate: number | null; // null = Datum unbekannt/beschädigt, kein erfundener Abstand
 }
 
 const norm = (t: string) => t.trim().toLowerCase();
@@ -57,7 +57,8 @@ export function findeWidersprueche(db: DB, limit = 30): Widerspruch[] {
         gesehen.add(key);
         const mA = monat(A.n.geaendert || A.n.erstellt);
         const mB = monat(B.n.geaendert || B.n.erstellt);
-        const monate = Math.abs(monateDiff(mA, mB));
+        const abstand = monateDiff(mA, mB);
+        const monate = abstand === null ? null : Math.abs(abstand);
         out.push({ a: A.n, b: B.n, thema, polA: A.pol, polB: B.pol, monate });
       }
     }
@@ -65,10 +66,11 @@ export function findeWidersprueche(db: DB, limit = 30): Widerspruch[] {
   return out.sort((x, y) => Math.abs(y.polA - y.polB) - Math.abs(x.polA - x.polB)).slice(0, limit);
 }
 
-function monateDiff(a: string, b: string): number {
+function monateDiff(a: string, b: string): number | null {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(a) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(b)) return null;
   const [ja, ma] = a.split("-").map(Number);
   const [jb, mb] = b.split("-").map(Number);
-  if (!ja || !jb) return 0;
+  if (!ja || !jb) return null;
   return (ja * 12 + ma) - (jb * 12 + mb);
 }
 

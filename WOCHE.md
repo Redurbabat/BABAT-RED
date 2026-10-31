@@ -11,10 +11,17 @@ gegensätzlichen System-/Appfarben fand einen Adapterfehler; Produkt-CSS statt
 Vendor korrigiert. 4106 Unit-Tests, TypeScript, Web-/Offline-Build und Grenzen
 grün. Vier Browserprofile einschliesslich nativer Dateidialog-Fokus-/Farbprüfung,
 ungültigem JSON und Speichermangel bestanden. Breiter Smoke: 45-Sekunden-Grenze
-bei Weltkarte; Gegenprobe auf separat gebautem main läuft, noch keine Freigabe.
+bei Weltkarte; separat gebauter main scheitert an derselben Stelle, noch keine
+vollständige Smoke-Freigabe. Lernpaket auf GitHub als `da39306c0` gesichert.
 Kalender A/B inzwischen extern über #558 auf main (`66e84a499`) übernommen.
 Graphify-Update am uv-Cachezugriff gescheitert, kein Produktfehler daraus gemacht.
 Details: [Lern-Abgleich](docs/reports/PR385-LERN-ABGLEICH-2026-10-31.md).
+
+Angefangene Datumsabsicherungen aus #386 abgeschlossen: lokale Wochentage
+statt UTC-Verschiebung und unbekannter statt erfundener Monatsabstand.
+Zwölf Gegenproben vor Korrektur rot, danach 22 gezielte und alle 4119 Unit-Tests
+in 390 Dateien plus TypeScript und Web-/Offlinebuild grün. Anzeige im Browser
+bei 390/hell und 1440/dunkel geprüft. Keine gespeicherten Daten geändert; Cache 135.
 
 ## 31. Oktober 2026 — Kalender Teil B, Atlas-/Musik-Abgleich
 
