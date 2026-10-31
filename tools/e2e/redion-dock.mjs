@@ -155,7 +155,7 @@ try {
       brand: css?.getPropertyValue("--red-brand").trim() };
   });
   check(look.accent.toLowerCase() === "#20b5a6", "Custom accent persists on reload");
-  check((look.brand ?? "").toLowerCase() === "#20b5a6", "Shell uses the chosen accent");
+  check((look.brand ?? "").toLowerCase() === "#20b5a6", `Shell uses the chosen accent (actual: ${look.brand})`);
   check(desktopErrors.length === 0, "No JavaScript runtime error in desktop smoke");
   await web.screenshot({ path: join(artifacts, "desktop-redion-dock.png") });
   await desktop.close();
