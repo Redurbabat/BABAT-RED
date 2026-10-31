@@ -1,6 +1,7 @@
 import type React from "react";
 import { lazy, Suspense, useEffect, useMemo, useState, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, useReducedMotion, useScroll, useSpring } from "motion/react";
+import * as motion from "motion/react-m";
 import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, Sparkles, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";

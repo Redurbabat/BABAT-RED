@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { LazyMotion, domAnimation } from 'motion/react'
 import './index.css'
 import './wow.css'
 import './settings/redLook.css'
@@ -52,7 +53,9 @@ void import('./apps/settings/cloud/services/autoSync').then((m) => m.starteCloud
 starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* The shell uses animation/hover only. Routes with layout or drag keep
+        their full motion components; those features need not load at boot. */}
+    <LazyMotion features={domAnimation}><App /></LazyMotion>
   </StrictMode>,
 )
 

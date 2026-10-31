@@ -85,7 +85,9 @@ export default defineConfig({
         // Browser-Cache über Deploys hinweg gültig. MapLibre bleibt bewusst
         // draußen: es lädt weiterhin lazy erst mit der Atlas-Karte.
         manualChunks(id: string) {
-          if (/node_modules[\\/](react|react-dom|scheduler|motion|framer-motion)[\\/]/.test(id)) {
+          // Motion's optional layout/drag features belong to the route that
+          // requests them, not automatically to the initial React vendor chunk.
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
             return 'vendor';
           }
         },
