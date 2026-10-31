@@ -29,6 +29,7 @@ import { ladeBlobHerunter } from "../../../../utils/portabel";
 import { LeseModus, SuchenErsetzen, VorlagenGalerie, NotizTextarea, NotizMerge, DailyStreakKalender, WochenReview } from "./NotizExtras";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { VerwandtPanel } from "./VerwandtPanel";
+import { NotizErwaehnungen } from "./NotizErwaehnungen";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
@@ -649,6 +650,7 @@ function NotizEditor({ onNavigate,
         </div>
       )}
 
+      {!notiz.vorlage && <NotizErwaehnungen key={notiz.id} titel={notiz.titel} alle={alle} onOpen={onOpen} />}
       {!notiz.vorlage && <VerwandtPanel notizId={notiz.id} onNavigate={onNavigate} />}
     </div>
   );

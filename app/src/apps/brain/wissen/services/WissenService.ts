@@ -4,6 +4,8 @@ import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { sucheRelevant } from "../../../../utils/textRelevanz";
+import { regexEscape } from "../../../../utils/text";
+export { unverlinkteErwaehnungen, verlinkeErwaehnung } from "./NotizErwaehnungen";
 
 /* ============================================================
  * RED OS — Wissen (Knowledge Space)
@@ -97,7 +99,7 @@ export function setzeFrontmatterFeld(inhalt: string, key: string, wert: string):
   const feld = `${key}: ${wert}`;
   if (!m) return `---\n${feld}\n---\n\n${inhalt}`;
   const block = m[1];
-  const re = new RegExp(`^${key}[ \\t]*:.*$`, "mi");
+  const re = new RegExp(`^${regexEscape(key)}[ \\t]*:.*$`, "mi");
   const neu = re.test(block) ? block.replace(re, feld) : `${block}\n${feld}`;
   return inhalt.slice(0, m.index) + `---\n${neu}\n---\n` + inhalt.slice(m.index! + m[0].length);
 }
@@ -143,7 +145,19 @@ export function neueNotiz(titel: string, ordner: WissenOrdner = "inbox", inhalt 
     erstellt: jetzt(),
     geaendert: jetzt(),
   };
-  return { notiz, mutator: (db: DB) => { ros(db).notizen = [notiz, ...ros(db).notizen]; emit("notiz.neu", notiz.titel); } };
+  return { notiz, mutator: (db: DB) => {
+    const r = ros(db);
+    if (r.notizen.includes(notiz)) return; // replay of the same creation must be idempotent
+    const ids = new Set(r.notizen.map(n => n.id));
+    if (ids.has(notiz.id)) {
+      const basis = uid();
+      notiz.id = basis;
+      let suffix = 1;
+      while (ids.has(notiz.id)) notiz.id = `${basis}-${suffix++}`;
+    }
+    r.notizen = [notiz, ...r.notizen];
+    emit("notiz.neu", notiz.titel);
+  } };
 }
 
 export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage">>) {

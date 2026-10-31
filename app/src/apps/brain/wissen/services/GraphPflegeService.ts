@@ -1,5 +1,6 @@
 import type { DB, WissenNotiz } from "../../../../database/schema";
 import { backlinks, isolierteNotizen, leseRedOs, neueNotiz, parseTags, parseWikilinks, updateNotiz } from "./WissenService";
+import { unverlinkteErwaehnungen } from "./NotizErwaehnungen";
 
 /* ============================================================
  * 🧠 SYNAPSE-ERWEITERUNG — Graph als Dashboard + Wartungs-Agent.
@@ -106,19 +107,14 @@ export function luecken(db: DB, minNotizen = 3): { tag: string; notizen: number;
  * ist aber nicht per [[Link]] damit verbunden. */
 export interface UngelinkteErwaehnung { notizId: string; notizTitel: string; ziel: string }
 export function ungelinkteErwaehnungen(db: DB, max = 40): UngelinkteErwaehnung[] {
+  if (max <= 0) return [];
   const alle = echte(db);
-  const titel = alle.map((n) => n.titel).filter((t) => t.trim().length >= 4);
+  const titel = [...new Set(alle.map(n => n.titel.trim()).filter(t => t.length >= 4))];
+  const kandidaten = new Map(titel.map(t => [t, new Set(unverlinkteErwaehnungen(alle, t).map(n => n.id))]));
   const out: UngelinkteErwaehnung[] = [];
   for (const n of alle) {
-    const gelinkt = new Set(parseWikilinks(n.inhalt).map((l) => l.toLowerCase()));
-    const text = n.inhalt.toLowerCase();
     for (const t of titel) {
-      if (t === n.titel) continue;
-      const tl = t.toLowerCase();
-      if (gelinkt.has(tl)) continue;
-      const idx = text.indexOf(tl);
-      if (idx < 0) continue;
-      if (text.slice(Math.max(0, idx - 2), idx) === "[[") continue; // schon in [[…]]
+      if (!kandidaten.get(t)?.has(n.id)) continue;
       out.push({ notizId: n.id, notizTitel: n.titel, ziel: t });
       if (out.length >= max) return out;
     }
