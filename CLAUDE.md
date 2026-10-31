@@ -1,5 +1,8 @@
 # CLAUDE.md — Projekt-Gedächtnis für BABAT RED
 
+> Aktuelle Aufgaben: `docs/roadmap/ROADMAP.md`. Technische Zuständigkeiten:
+> `docs/architecture/STRUKTUR.md`. Ältere Status-/Backlog-Angaben sind Verlauf.
+
 ## BABAT RED 2031 (verbindlich)
 
 Neue Plattformarbeit erfolgt unter `app/src/kernel/`, neue Fach-UI weiterhin in den bestehenden `app/src/apps/<domäne>/<modul>/`. iPhone 428×926 ist der primäre UX-Abnahmezustand. Globale Navigation (Desktop wie Mobile): Heute, Lernen, Wissen, Körper, Mehr — die RED Quiet Shell (`app/src/app/shell/quietAreas.ts`). Die elf Produkt-Apps und alle 263 Module bleiben über ihren Weg, über „Mehr“ (App-Bibliothek), über die Suche und über ihre alten Deep-Links erreichbar. Registry V3 definiert elf Produkt-Apps inklusive eigenständiger Tools-App. Neue Datenzugriffe nutzen Repositories/Dexie; der Legacy-Store bleibt pro Datengruppe bis zum geprüften Cutover erhalten. KI läuft nur über den Permission-Gateway; Vault, Intima, Passwörter und privates Journal sind immer ausgeschlossen. **Die Gerätekontrolle wohnt in den Einstellungen, nicht in JARVIS** (Nutzer-Entscheidung 2026-09-13): Geräteliste, Kopplung, Widerruf UND Freigaben stehen zusammen unter `Einstellungen › Geräte` (`app/src/apps/settings/geraete/`). JARVIS verweist nur dorthin. Wer eine zweite Geräteoberfläche baut, baut eine zweite Tür — das ist der Fehler, den diese Regel verhindert. Siehe `docs/architecture/RED_KERNEL.md`, `DATA_PLATFORM.md`, `REGISTRY_V3.md` und `docs/design/BABAT_RED_2031_MOBILE.md`.

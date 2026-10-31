@@ -1,6 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { MODULES } from "./moduleRegistry";
-import { DOMAINS, domainHome, domainVonTab } from "./navigationRegistry";
+import { featureCatalog } from "../kernel/registry/featureCatalog";
+import { createDefaultDB } from "../database/schema";
+import { DOMAINS, alleTabsMitMeta, domainHome, domainVonTab } from "./navigationRegistry";
+
+describe("legacy navigation adapter", () => {
+  it("preserves all catalog metadata and module ordering", () => {
+    expect(DOMAINS.map(({ module, ...domain }) => ({
+      ...domain, module: module.map(({ badge: _badge, ...entry }) => entry),
+    }))).toEqual(featureCatalog);
+    for (const domain of DOMAINS) {
+      expect(domain.module.some(({ tab }) => tab === domainHome(domain))).toBe(true);
+      for (const entry of domain.module) {
+        expect(domainVonTab(entry.tab).id).toBe(domain.id);
+        expect(alleTabsMitMeta()[entry.tab]).toEqual(entry);
+      }
+    }
+  });
+
+  it("retains backup and overdue homework badges", () => {
+    const db = createDefaultDB();
+    expect(alleTabsMitMeta().settings?.badge?.(db)).toBe(1);
+    db.settings.lastBackup = new Date().toISOString();
+    expect(alleTabsMitMeta().settings?.badge?.(db)).toBe(0);
+    db.hausaufgaben = [
+      { id: "a", fachId: "f", titel: "Test", faellig: "2000-01-01", done: false },
+      { id: "b", fachId: "f", titel: "Test", faellig: "2000-01-01", done: true },
+    ];
+    expect(alleTabsMitMeta().schuleelektro?.badge?.(db)).toBe(1);
+  });
+});
 
 describe("RED OS domain navigation", () => {
   it("maps every domain home to a renderable module", () => {

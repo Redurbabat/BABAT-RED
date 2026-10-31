@@ -1,15 +1,17 @@
+import { useLexisWortEntwurf } from "../hooks/useLexisWortEntwurf";
+import { LexisWortForm } from "./LexisWortForm";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { useDB } from "../../../../hooks/useDB";
 import { useDebounce } from "../../../../hooks/useDebounce";
 import type { useToast } from "../../../../hooks/useToast";
-import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
+import type { LexisWort } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan,
+  heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
   setzeAktiveSprache, setzeFavoritBulk, setzeThemaBulk, sucheWoerter,
 } from "../services/LexisService";
@@ -18,7 +20,7 @@ import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
 import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
-import { HawarLeiste, SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
+import { SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
 import { VerbKonjugator } from "./VerbKonjugator";
 import { MinimalPaare } from "./MinimalPaare";
 import { ZahlenTrainer } from "./ZahlenTrainer";
@@ -43,7 +45,7 @@ import { WissensKarte } from "./WissensKarte";
 import { VokabelTabelle } from "./VokabelTabelle";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
-import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
+import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
@@ -51,28 +53,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "tabelle" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
-type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle" | "zahlen";
-
-/* LEXIS-AUFTRAG P0: fünf Hauptbereiche statt einer 19-Tab-Wolke. Der Bereich
- * wird vom aktiven Tab ABGELEITET (kein zweiter State) — alle bestehenden
- * setTab-Aufrufe und Direktsprünge funktionieren unverändert weiter. */
-type LexisBereich = "heute" | "kurs" | "ueben" | "entdecken" | "fortschritt";
-const BEREICHE: [LexisBereich, string][] = [
-  ["heute", "🌅 Heute"],
-  ["kurs", "🪜 Kurs"],
-  ["ueben", "🎯 Üben"],
-  ["entdecken", "🔎 Entdecken"],
-  ["fortschritt", "📊 Fortschritt"],
-];
-const TAB_BEREICH: Record<LexisTab, LexisBereich> = {
-  training: "heute",
-  lernpfad: "kurs", grammatik: "kurs", reber: "kurs",
-  audio: "ueben", sprechen: "ueben", alphabet: "ueben", verben: "ueben",
-  woerterbuch: "entdecken", tabelle: "entdecken", karte: "entdecken", reader: "entdecken",
-  kultur: "entdecken", kollokationen: "entdecken", sammlungen: "entdecken", neu: "entdecken",
-  statistik: "fortschritt", ziele: "fortschritt", pruefung: "fortschritt",
-};
+import { BEREICHE, TAB_BEREICH, type LexisTab, type TrainModus, type LexisBereich } from "../data/lexisNavigation";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -83,6 +64,7 @@ interface LexisViewProps {
 
 export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [db, update] = useDB();
+  const wortEntwurf = useLexisWortEntwurf();
   // P0.3: Standard ist „Heute" (Training/Tagesplan) — ein Wörterbuch ist ein
   // Hilfsmittel, nicht der Start einer Lern-App.
   const [tab, setTab] = useState<LexisTab>("training");
@@ -96,22 +78,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   // 📚 Basis-Lexikon (Zwei-Schichten): Richtung + geöffneter Basis-Eintrag
   const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
   const [basisGewaehlt, setBasisGewaehlt] = useState<LexikonEintrag | null>(null);
-  const [importText, setImportText] = useState("");
   // 🎚 Wörterbuch-Filter (persönliche Schicht)
   const [fNiveau, setFNiveau] = useState("alle");
   const [fArt, setFArt] = useState("alle");
   const [fStatus, setFStatus] = useState("alle");
   const [sortier, setSortier] = useState<"standard" | "alpha" | "neueste" | "faellig">("standard"); // 500er #69
-  // Formular „eigenes Wort"
-  const [neuWort, setNeuWort] = useState("");
-  const [neuUebers, setNeuUebers] = useState("");
-  const [neuArt, setNeuArt] = useState<LexisWortart>("substantiv");
-  const [neuNiveau, setNeuNiveau] = useState<LexisNiveau>("A1");
-  const [neuThema, setNeuThema] = useState("");
-  const [neuBsp, setNeuBsp] = useState("");
-  const [neuBspUe, setNeuBspUe] = useState("");
-  const [neuAussprache, setNeuAussprache] = useState(""); // 500er #59
-
   // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
   // „ich sehe keine 10'000 Wörter"). Dazu einmalige Übernahme der eigenen
   // Vokabeln aus dem früheren Bereich „Sprachen" (idempotent).
@@ -174,24 +145,6 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
     setTrainStart(wortId ?? null);
     setGewaehlt(null);
     setTab("training");
-  };
-
-  const wortHinzufuegen = () => {
-    if (!neuWort.trim() || !neuUebers.trim()) {
-      showToast("Wort und Übersetzung ausfüllen.");
-      return;
-    }
-    if (woerter.some((w) => w.wort.trim().toLowerCase() === neuWort.trim().toLowerCase())) {
-      showToast(`„${neuWort.trim()}" gibt es schon im Wörterbuch.`);
-      return;
-    }
-    update(addEigenesWort({
-      wort: neuWort, uebers: neuUebers, art: neuArt, niveau: neuNiveau,
-      thema: neuThema || "Eigene Wörter", bsp: neuBsp, bspUebers: neuBspUe,
-      aussprache: neuAussprache,
-    }));
-    showToast(`✅ „${neuWort.trim()}" ins Wörterbuch aufgenommen.`);
-    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema(""); setNeuAussprache("");
   };
 
   return (
@@ -653,66 +606,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         </div>
       )}
 
-      {tab === "neu" && (
-        <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
-          <strong>➕ Eigenes Wort ins Wörterbuch</strong>
-          <input value={neuWort} onChange={(e) => setNeuWort(e.target.value)} placeholder={`Wort (${meta.eigenname})`} aria-label="Neues Wort" />
-          {istKurmanci && <HawarLeiste onZeichen={(z) => setNeuWort((v) => v + z)} />}
-          <input value={neuUebers} onChange={(e) => setNeuUebers(e.target.value)} placeholder="Deutsche Übersetzung" aria-label="Übersetzung" />
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <select value={neuArt} onChange={(e) => setNeuArt(e.target.value as LexisWortart)} aria-label="Wortart">
-              {(["substantiv", "verb", "adjektiv", "adverb", "phrase", "zahl", "pronomen", "partikel"] as LexisWortart[])
-                .map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
-            <select value={neuNiveau} onChange={(e) => setNeuNiveau(e.target.value as LexisNiveau)} aria-label="Niveau">
-              {(["A1", "A2", "B1", "B2", "C1", "C2"] as LexisNiveau[]).map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-            <input value={neuThema} onChange={(e) => setNeuThema(e.target.value)} placeholder="Thema (optional)" style={{ flex: 1, minWidth: 140 }} aria-label="Thema" />
-          </div>
-          {/* 500er #59: Aussprache auch für eigene Wörter */}
-          <input value={neuAussprache} onChange={(e) => setNeuAussprache(e.target.value)}
-            placeholder="Aussprache (optional, z. B. [naːn])" aria-label="Aussprache" data-e2e="neu-aussprache" />
-          <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
-          <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
-          <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>
-
-          {/* 📥 Datei-/Listen-Import: eigene Quellen in Masse (additiv, duplikatsicher) */}
-          <div style={{ marginTop: 10, paddingTop: 12, borderTop: "1px dashed rgba(148,163,184,0.35)" }}>
-            <strong style={{ fontSize: 14 }}>📥 Liste importieren</strong>
-            <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 8px" }}>
-              CSV/TSV (wort;übersetzung;thema) oder JSON-Array — Duplikate werden übersprungen.
-            </p>
-            <textarea value={importText} rows={4}
-              onChange={(e) => setImportText(e.target.value)}
-              aria-label="Import-Liste"
-              placeholder={"av;Wasser;Essen\nnan;Brot;Essen"}
-              style={{ width: "100%", fontFamily: "ui-monospace, monospace", fontSize: 12.5 }} />
-            <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center", flexWrap: "wrap" }}>
-              <button style={{ fontWeight: 600 }} onClick={() => {
-                const liste = parseEigeneListe(importText);
-                if (!liste.length) { showToast("Nichts erkannt — Format: wort;übersetzung je Zeile."); return; }
-                const vorher = woerter.length;
-                update(importiereEigeneListe(liste));
-                const neu = (lexis.sprachen[lexis.aktiv]?.woerter.length ?? vorher) - vorher;
-                showToast(`✅ ${neu} neue Wörter importiert (${liste.length - neu} Duplikate übersprungen).`);
-                setImportText("");
-              }}>⬆️ Importieren</button>
-              <label style={{ fontSize: 12.5, cursor: "pointer", opacity: 0.85 }}>
-                📄 Datei wählen…
-                <input type="file" accept=".csv,.tsv,.txt,.json" style={{ display: "none" }}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = "";
-                    if (!f) return;
-                    const r = new FileReader();
-                    r.onload = () => setImportText(String(r.result ?? ""));
-                    r.readAsText(f);
-                  }} />
-              </label>
-            </div>
-          </div>
-        </div>
-      )}
+      {tab === "neu" && <LexisWortForm entwurf={wortEntwurf} woerter={woerter} lexis={lexis} meta={meta} istKurmanci={istKurmanci} update={update} showToast={showToast} />}
     </div>
   );
 }

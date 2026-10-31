@@ -1,0 +1,10 @@
+--- a/app/src/touch/glass/Glass.css
++++ b/app/src/touch/glass/Glass.css
+@@ -78,7 +78,6 @@
+     rgb(255 255 255 / 0.32),
+     transparent 58%
+   );
+-  mix-blend-mode: plus-lighter;
+   opacity: 0.55;
+   pointer-events: none;
+ }

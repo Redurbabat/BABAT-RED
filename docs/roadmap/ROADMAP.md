@@ -1,114 +1,57 @@
-# ROADMAP — BABAT RED
+# Verbindliche Aufgaben — BABAT RED
 
-> Reihenfolge der Umsetzung. Nordstern: `VISION.md`. Ein Meilenstein nach dem anderen,
-> jeder einzeln getestet, committet, deployt.
+Stand: 2026-10-30 · Nutzerauftrag: alle sieben empfohlenen Strukturverbesserungen.
 
----
+Dies ist die einzige priorisierte Aufgabenquelle. `WOCHE.md` protokolliert
+Ergebnisse; `BACKLOG-500.md` und ältere Audit-/Ideenlisten sind Referenzen,
+keine konkurrierenden Arbeitsaufträge. Bei neuen Nutzeraufträgen diese Tabelle
+aktualisieren. Eine laufende Welle zuerst abschliessen und verifizieren.
 
-## 🧭 ENTSCHEIDUNGS-QUELLE — was JETZT gebaut wird  ·  Stand 2026-08-01
+## Jetzt: Strukturkonsolidierung
 
-**Für Menschen UND KI-Agenten:** Dieser Block ist die **eine Quelle der Wahrheit**,
-was als Nächstes drankommt und warum. Punkte sind referenzierbar (**R1, R2 …**) —
-„mach R3". Bei Konflikt mit den Phasen weiter unten oder älteren Backlogs **gilt
-dieser Block.** Entscheidungen sind bewusst getroffen: **kein Menü, ein Plan.**
+| Paket | Umfang | Abschlusskriterium |
+| --- | --- | --- |
+| S1 — Orientierung | Aufgabenquellen, Strukturübersicht und App-Map abgleichen | README/Handoff/Verlauf verweisen hierher; physische und sichtbare Domänen klar getrennt |
+| S2 — Registry | Statischer Katalog im Kernel, Kompatibilitätsadapter für Badges und alte Imports | Keine Runtime-Navigation im Produktkatalog; Bestand, Labels, Sichtbarkeit und private Klassifikation durch Tests erhalten |
+| S3 — Schutz | Vorhandenen Strukturvalidator in CI aufnehmen | `npm run test:structure` läuft lokal und in jedem CI-Lauf; aktuelle App-Map passt zum Code |
+| S4 — Zuständigkeiten | Schema, Wissensgraph, KI-Ansicht, Lexis und CSS zerlegen | Alte Schema-Exports, Datenformen, Routen, Engine-Cleanup, Formularentwürfe und CSS-Reihenfolge bleiben erhalten; TypeScript/Lint/Tests/Build bestehen |
+| S5 — Überschneidungen | Reader, Statistik und Konjugation fachlich zuordnen | Zuständigkeiten und Datenhaltung dokumentiert; bestehende Spezialansichten und Inhalte erreichbar; keine automatische Datenzusammenführung |
 
-**Prinzipien (bindend):** (1) **Grün vor Commit** (`tsc` + Tests + `oxlint` + Build).
-(2) **Nichts Kaputtes shippen** — sonst zurücknehmen und ehrlich melden. (3) **Human-Gate**
-für neue Deps / große / irreversible Änderungen / echtes Löschen. (4) **Local-first**,
-keine Deps auf Vorrat. (5) Klein & nachvollziehbar committen.
+Implementierungs- und Prüfstatus: [Strukturkonsolidierung](../architecture/STRUKTUR_KONSOLIDIERUNG.md).
+Die Implementierung S1–S5 ist abgeschlossen; Verifikation und bereits in `main`
+bestehende Prüfblocker stehen im verlinkten Bericht. Merge und Deployment sind
+noch nicht erfolgt.
 
-### 🔴 JETZT (in dieser Reihenfolge)
-- ✅ **R0 — Bereichs-Apps + Living Graphite** *(umgesetzt 2026-08-01:
-  Profil dauerhaft unten rechts, Instagram-artiger Bereichswechsler mit Favoriten
-  zuerst, strikte Domänen-Isolation mit vollständiger interner Navigation sowie
-  warme Graphit-/Elfenbein-Shell. Vertrag: `docs/design/RED_APP_NAVIGATION.md`.)*
-- ✅ **R1 — Sicherheits-Filter `dompurify`** *(erledigt 2026-07-30: war bereits umgesetzt — `app/src/utils/sanitize.ts` + alle `dangerouslySetInnerHTML`-Pfade geprüft; externe/KI-Inhalte laufen durch `sanitizeHtml`, die 2 Aussetzer sind bewusst sicher = selbstgezeichnetes SVG bzw. vorher HTML-escaped).*
-- **R2 — PR #497 mergen** (Hygiene, RED-Akzent, strict TS, Classic entfernt, 1. UI-Test). Fertig & grün, bringt −57 MB Repo + RED-Branding live. **[S]**
-- ✅ **R3 — Darstellungs-Schalter an die Shell binden** *(erledigt 2026-08-01:
-  Living-Graphite-Tokens reagieren auf hell, dunkel und automatisch; R4 vertieft
-  weiterhin die noch hartkodierten Modulflächen.)* **[S]**
+## Jetzt: Prüfblocker beseitigen (Fortsetzung)
 
-### 🟡 ALS NÄCHSTES
-- **R4 — Echtes Light-Theme in allen Modulen vollenden** (Shell und neue Dialoge
-  sind umgesetzt; hartkodierte Altflächen einzelner Module werden schrittweise
-  auf die Living-Graphite-Tokens migriert und per Screenshot geprüft). **[L]**
-- 🟩 **R5 — Render-Tests ausbauen** *(begonnen 2026-07-30: vitest-`include` matcht jetzt `.tsx`; Render-Tests für `RedDomainIcon` + `RedModuleIcon`. Offen: Tests für die 3–4 größten Views mit Store-Mock.)* **[M]**
-- **R6 — Atlas-Lernwelle** (Länder-Statistik, Zeit-Quiz, Ländergrenzen, Hauptstadt-Wetter, Sonnenstand). Braucht 5 `WeltService`-Funktionen → eigene, sorgfältige Welle (Regressionsrisiko). **[M]**
+| Paket | Umfang | Abschlusskriterium |
+| --- | --- | --- |
+| T1 — Touch Kit | Fehlende Skill-Dateien aus dem gepinnten Stand zurückholen, legitime Dock-Anpassungen erhalten und nachgewiesene Test-/Darstellungsfehler korrigieren | Vollsuite ohne ausgeschlossene Tests; ursprüngliche Upstream-Hashes plus exakt belegte Patches geprüft; Herkunftswächter in CI |
+| T2 — Startkosten | Überflüssige Tailwind-Quellen ausschliessen, schwere optionale Bedienelemente erst bei Bedarf laden und den Papierkorb vom schweren Wissensdienst entkoppeln | Bestehende JS-/CSS-Bundlebudgets ohne Erhöhung einhalten; Profile, Musik, Tastaturbedienung und gespeicherte Queue im Browser geprüft |
 
-### 🟢 SPÄTER
-- **R7 — ECHO-Wochensynthese** (Brain fasst die Woche zusammen: meistvernetzte Notizen, offene Aufgaben). KI-abhängig.
-- **R8 — Doku eindampfen** (7 erledigte Team-Reports ins Archiv + alle Links reparieren; `docs/` mit 146 Dateien verschlanken).
-- **R9 — Automatische Effekt-Drosselung** (schwaches Gerät / Akku / Datensparen → weniger Animation).
-- **R10 — Echtes 3D für den Elektro-Simulator** (heute bewusst Canvas-2D-Pseudo-3D).
+T1 und T2 sind umgesetzt und verifiziert: 4016 Unit-Tests, Herkunftswächter,
+Bundlebudgets und die neuen Browserprüfungen bestehen. Nachweise:
+[Test- und Bundle-Reparatur](../architecture/TEST_UND_BUNDLE_REPARATUR.md).
 
-### ⛔ MACHEN WIR (VORERST) NICHT — bewusste Grenzen
-Light-Theme „schnell" per Token-Flip (bewiesen unmöglich → nur R4) · schwere Deps ohne klaren Bedarf (three.js/R3F) · voll ausmodellierte Elektro-Physik (lern-korrekt vereinfacht) · Auto-Merge nach `main` (immer Human-Gate).
+**T3 — als Nächstes:** Die weiterhin fehlschlagende Laufzeit-Performanceprüfung
+profilieren: Long Tasks und Layout-Shifts an den konkreten Bereichsstarts
+beheben. Der unveränderte main-Build scheitert ebenfalls; Grenzwerte bleiben
+verbindlich. Keine pauschale Produktivfreigabe aus den bestandenen Grössenbudgets ableiten.
 
-### 🙋 Nur DU (Betreiber) kannst freigeben
-- **R1** `dompurify` (empfohlen ✅), optional `turndown` / `web-vitals` / `zod`.
-- **Alt-PR #394** (RED Settings + Learning + CI) — prüfen: noch relevant → mergen, sonst schließen.
+## Danach
+- Die dokumentierten Legacy-Styles schrittweise auf die bestehenden Design-Tokens
+  migrieren; je Modul visuell prüfen. Die vorliegende Welle verschiebt Regeln ohne
+  Farb-, Selektor- oder Reihenfolgeänderung.
+- Weitere grosse Views nur bei konkretem Änderungsbedarf zerlegen. Das gilt auch
+  für den nun eigenständigen Canvas-Renderer; Dateigrösse allein rechtfertigt
+  keine neue Abstraktionsschicht.
 
----
+## Später / Ideen
 
-## 📜 Historie & Phasen (Kontext — was bereits gebaut wurde)
+Learning-/Sprachausbau, Atlas-Lernwelle, Wochensynthese und weitere Produktideen
+werden vor Umsetzung mit dem tatsächlichen Code abgeglichen. Alte offene
+Checkboxen belegen keinen aktuellen Funktionsmangel. Alte Merge-Aufträge und
+Abhängigkeitsfreigaben werden nicht ungeprüft wiederholt.
 
-## Phase 0 — Fundament gelegt ✅ (abgeschlossen)
-
-- Alle 22 Bereiche als React/TypeScript-Module portiert (`app/`), live unter `/react/`
-- Vanilla-App repariert & ergänzt (Elektriker, Finanzen-Pro wiederhergestellt; Zitat-Bug u. v. m.)
-- Doku: `CLAUDE.md`, `CHANGELOG.md`, `ARCHITECTURE.md`
-
-## Phase 1 — Design-System & Fundament ✅ (abgeschlossen)
-
-- [x] `VISION.md` + `ROADMAP.md` (dieses Dokument)
-- [x] Vanilla-App beruhigen: Aurora/Neon/3D-Effekte zurückbauen → ruhige Micro-Interaktionen
-- [x] React-App: Tailwind + Design-Tokens (dunkel, ruhig, Linear/Notion-Stil)
-- [x] React-App: neue Shell (Seitenleiste, Panels, Typografie), Kernbereiche im neuen Look
-
-## Phase 2 — Kernbereiche vertiefen 🔨 (grösstenteils erledigt)
-
-- [x] Dashboard: Widget-Raster (Kennzahlen, Termine, Hausaufgaben, Prüfungen, Produktiv-Score, Notiz, Schnellzugriff)
-- [x] Finanzen (React): Kategorien-Analyse, Monatsbericht, Budget-Fortschritt, CSV-Import
-- [x] Neues Modul **Dokumente** (Grundstufe): Upload (IndexedDB), Tags, Suche, Öffnen/Download
-- [ ] Offen: Timeline-Widget, weitere Auswertungen
-
-
-## Phase 3 — Cloud & Konten 🔨 (Grundstufe erledigt)
-
-- [x] Cloud-Backup in der React-App: gleiches Supabase-Konto wie die Haupt-App,
-  **Ende-zu-Ende verschlüsselt** (PBKDF2 250k + AES-GCM, separates Backup-Passwort),
-  eigene Tabelle `user_backup_e2e` (SQL: `supabase/phase3_cloud_backup.sql`, einmalig ausführen)
-- [x] Manuell sichern / aus Cloud laden + Auto-Sync-Schalter (Einstellungen → ☁️ Cloud-Backup)
-- [ ] Offen: Geräteverwaltung, Registrierung direkt in der React-App
-
-## Phase 4 — Desktop (Tauri) 🧑‍💻 braucht Nutzer-Tests
-
-- Tauri-Grundgerüst, Offline, Dateizugriff, Auto-Update
-- Claude liefert Code + Schritt-für-Schritt-Anleitung; Builds/Tests auf dem Windows-Laptop des Nutzers
-
-## Phase 5 — KI-Schicht 🔨 (RED OS Phase 1 fertig, 2026-07-02)
-
-- [x] **RED OS Grundausbau** (`app/`): 🧠 Wissen (Markdown, [[Wikilinks]], Backlinks,
-  Tags, PARA, Suche, Daily/Weekly Notes, Vorlagen, eigener Graph), 🎒 Lernen
-  (SM-2-Wiederholung, Lernplan, Quiz, Prüfungs-Countdown, Note-6-Ziel),
-  🤖 RED AI (10 Agenten aus `/brain/agents`, Chat, Gedächtnis kurz/mittel/lang,
-  Automationen: Daily Brain Update, Weekly Reflection, Duplikat-/Veraltet-Erkennung,
-  Aufgaben aus Notizen), lokale KI über **Ollama** (Vorlagen-Modus ohne KI)
-- [x] Stufe 2 (2026-07-02): Ollama-Streaming + Modell-Auswahl, Agent-zu-Agent-Übergabe,
-  KI-Verdichtung des Gedächtnisses, Quiz aus Notizen, Notiz-aus-Vorlage
-- [ ] Offen: Notiz-Export (.md), Karteikarten-Vorschläge vom Teacher, Agent-Aktionen in Modulen
-
-### Alte Phase-5-Ideen (weiter gültig)
-
-- Dokumenten-Zusammenfassung, Finanz-Analyse, Lern-Tutor, Quiz-Generator
-- Über Nutzer-API-Key (Anthropic); optional lokale KI via Ollama (Anleitung)
-
-## Phase 6 — Mobile & Erweiterungen
-
-- Mobile-App (Technologie-Entscheidung mit Alternativen, wenn es soweit ist)
-- Inventar (QR-Codes), Kleiderschrank, Scanner/OCR, Automatisierungen, Plugin-Gedanke
-
----
-
-**Regel für jede Phase:** Große Entscheidungen (Framework, Struktur, Dienste) werden erst
-mit ≥2 Alternativen + Empfehlung vorgelegt und vom Nutzer freigegeben.
+Historie: [Roadmap vom August](../archiv/ROADMAP-2026-08-01.md),
+[Backlog-Verlauf](../../BACKLOG-500.md), [Arbeitsprotokoll](../../WOCHE.md).

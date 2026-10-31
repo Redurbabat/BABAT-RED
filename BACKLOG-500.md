@@ -1,5 +1,9 @@
 # BACKLOG-500 — Dauerlauf-Warteschlange
 
+> Aktuelle Prioritäten ausschliesslich in [ROADMAP](docs/roadmap/ROADMAP.md).
+> Die folgenden älteren Einträge bleiben als Verlauf erhalten; Branch- und
+> Reihenfolgeangaben gelten nur für den damaligen Auftrag.
+
 > Quelle der Aufgaben: docs/fitness/TASKS-FITNESS.md (Phasen 9–10 + offene Punkte),
 > docs/fitness/IMPLEMENTATION-PLAN.md, Nutzer-Auftrag „Sub-Apps verbessern" (2026-07-25).
 > Regeln: Wellen von oben abarbeiten, ein Commit je Welle, nur Branch `team-codec-ultra`,

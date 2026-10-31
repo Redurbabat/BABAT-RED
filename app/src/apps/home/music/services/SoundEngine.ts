@@ -1,3 +1,4 @@
+import { markMusicActivity } from "./musicActivity";
 /* ============================================================
  * 🔊 RED Sound Engine — lokal SYNTHETISIERTE Klangwelten (Web Audio API).
  *
@@ -57,6 +58,7 @@ let minutenTimer: ReturnType<typeof setInterval> | null = null;
 let zyklusTimer: ReturnType<typeof setTimeout> | null = null;
 
 function melde() {
+  if (status.klang) markMusicActivity();
   const snap = { ...status };
   listeners.forEach((l) => l(snap));
 }

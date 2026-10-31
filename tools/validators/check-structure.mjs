@@ -2,7 +2,7 @@
 /* ============================================================
  * 🛡 check-structure — bewacht die OS-Struktur (Architektur-Neuordnung).
  * Meldet Verstöße gegen die harten Struktur-Regeln (CLAUDE.md §4.10).
- * Lokal/advisory (CI läuft in diesem Repo derzeit nicht). Exit 1 bei Fund.
+ * Lokal und in CI vor TypeScript. Exit 1 bei Fund.
  * Aufruf: node tools/validators/check-structure.mjs
  * ============================================================ */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

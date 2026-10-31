@@ -39,7 +39,7 @@ const N = Number(process.argv.find((a) => a.startsWith("--n="))?.split("=")[1] |
 const THEMA_FILTER = process.argv.find((a) => a.startsWith("--thema="))?.split("=")[1];
 
 function alleTabs() {
-  const quelle = readFileSync(join(ROOT, "app", "src", "registry", "navigationRegistry.ts"), "utf8");
+  const quelle = readFileSync(join(ROOT, "app", "src", "kernel", "registry", "featureCatalog.ts"), "utf8");
   const tabs = [...quelle.matchAll(/\{ tab: "([a-zA-Z0-9_]+)", label: "/g)].map((m) => m[1]);
   if (tabs.length < 200) throw new Error(`Navigations-Registry unvollständig gelesen: nur ${tabs.length} Tabs.`);
   return [...new Set(tabs)];

@@ -1,0 +1,171 @@
+/* =====================================================
+   BABAT RED — Design-Tokens (ruhig & minimal, siehe VISION.md)
+   Dunkel, gedeckte Farben, viel Weißraum, wenige Animationen.
+   Inspiration: Linear / Notion.
+   ============================================================ */
+@theme {
+  --color-bg: #080909;
+  --color-panel: #111214;
+  --color-panel-2: #191a1d;
+  --color-border: rgba(224, 110, 112, 0.11);
+  --color-text: #ece9e1;
+  --color-muted: #838685;
+  --color-accent: #e0404d;
+  --color-accent-hover: #ee6b73;
+  --color-danger: #e5534b;
+  --color-ok: #3fb950;
+}
+
+/* Vars auch für Inline-Styles in den Feature-Views verfügbar */
+:root {
+  --bg: #080909;
+  --panel: #111214;
+  --panel-2: #191a1d;
+  --border-c: rgba(224, 110, 112, 0.11);
+  --text-c: #ece9e1;
+  --muted-c: #838685;
+  --accent-c: #e0404d;
+  --red-deep-space: #050606;
+  --red-graphite: #111214;
+  --red-graphite-2: #191a1d;
+  --red-cold-blue: #8fa5ae;
+  --red-off-white: #ece9e1;
+  --red-warm-gold: #e0404d;
+  --red-champagne: #f2a7ab;
+  --red-brass: #8f2d38;
+  --red-silver: #a9aeac;
+  --red-panel: linear-gradient(155deg, rgba(20, 20, 19, 0.94), rgba(9, 10, 10, 0.86));
+  --red-glass: rgba(226, 216, 194, 0.045);
+  --red-border: rgba(224, 110, 112, 0.12);
+  --red-glow: 0 0 36px rgba(224, 64, 77, 0.1);
+  color-scheme: dark;
+}
+
+/* ♿ Höherer Kontrast (System-Einstellung „prefers-contrast: more"):
+   die bewusst zarten Gold-Konturen und der gedimmte Text werden kräftiger.
+   Rein additiv — greift nur, wenn der Nutzer mehr Kontrast verlangt; die
+   normale Ansicht bleibt unverändert. */
+@media (prefers-contrast: more) {
+  :root {
+    --border-c: rgba(226, 200, 146, 0.34);
+    --red-border: rgba(226, 200, 146, 0.34);
+    --muted-c: #a9adab;
+  }
+}
+
+/* ♿ Windows „Hoher Kontrast" / Forced Colors: sichtbare Fokus-Umrisse und
+   Panel-Konturen über System-Farben. Additiv — nur aktiv, wenn das
+   Betriebssystem Forced-Colors erzwingt; sonst keine Wirkung. */
+@media (forced-colors: active) {
+  button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 2px;
+  }
+  .wow-card, .panel, .red-section-item, .red-space-item, .red-appgrid {
+    border: 1px solid ButtonBorder;
+  }
+}
+
+/* ♿ Reduzierte Transparenz (System-Einstellung „prefers-reduced-transparency"):
+   Glas-/Blur-Flächen werden solide, damit Text auf schwachem Untergrund lesbar
+   bleibt. Additiv — greift nur bei entsprechender Nutzer-Einstellung. */
+@media (prefers-reduced-transparency: reduce) {
+  .wow-card, .glass, .red-command-palette, .red-profile-popover, .red-appgrid {
+    backdrop-filter: none !important;
+    background: var(--red-graphite) !important;
+  }
+}
+
+/* ---------- Basis (gilt für alle 22 Module) ---------- */
+@layer base {
+  html { scroll-behavior: smooth; }
+body {
+    background: var(--red-deep-space);
+    color: var(--text-c);
+    font-family: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1 { font-size: 20px; font-weight: 650; letter-spacing: 0; margin: 0 0 14px; }
+  h2 { font-size: 16px; font-weight: 600; letter-spacing: 0; margin: 0 0 10px; }
+  h3 { font-size: 13px; font-weight: 600; color: var(--muted-c); text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 8px; }
+  h4 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  p  { margin: 0 0 8px; }
+  ul { padding-left: 18px; margin: 0 0 8px; }
+
+  button {
+    background: var(--red-glass);
+    color: var(--text-c);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+  }
+  button:hover { background: rgba(226, 216, 194, 0.075); border-color: rgba(224, 110, 112, 0.22); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--accent-c); outline-offset: 2px; }
+
+  input, select, textarea {
+    background: var(--panel);
+    color: var(--text-c);
+    border: 1px solid var(--border-c);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  select { cursor: pointer; }
+  input::placeholder, textarea::placeholder { color: #8a8f94; }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-c);
+    box-shadow: 0 0 0 3px rgba(224, 64, 77, 0.16);
+  }
+  input[type="checkbox"] { accent-color: var(--accent-c); width: 15px; height: 15px; }
+  input[type="color"] { padding: 2px; height: 32px; width: 44px; cursor: pointer; }
+  input[type="range"] { accent-color: var(--accent-c); }
+  /* Deaktivierte Eingabefelder sichtbar machen (Pflicht-Zustand laut Visual Standard §6). */
+  input:disabled, select:disabled, textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted-c); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
+
+  /* 🎭 Bereichs-Welten: Text-Auswahl folgt der Farbe des aktiven Bereichs. */
+  ::selection { color: #fffaf0; background: color-mix(in srgb, var(--accent-c, #e0404d) 34%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: rgba(224, 64, 77, 0.22) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(224, 64, 77, 0.22); border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Adaptive Experience: Hintergrund-Tabs und echte Sparsignale stoppen teure
+ * Dauerbewegung global. Inhalte, Fokus und Bedienung bleiben vollständig da. */
+:root[data-red-page-hidden="true"] *,
+:root[data-red-page-hidden="true"] *::before,
+:root[data-red-page-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+:root[data-red-low-power="true"] *,
+:root[data-red-low-power="true"] *::before,
+:root[data-red-low-power="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-red-low-power="true"] :is(.wow-card, .red-topbar, .red-profile-popover, .red-app-switcher) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

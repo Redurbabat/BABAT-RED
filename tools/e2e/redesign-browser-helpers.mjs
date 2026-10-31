@@ -52,12 +52,12 @@ export async function ladeChromium() {
   return { chromium, executablePath };
 }
 
-export function starteReactServer() {
+export function starteReactServer(root = ROOT) {
   return new Promise((resolveServer, reject) => {
     const server = createServer((request, response) => {
       let path = decodeURIComponent((request.url ?? "/").split("?")[0]);
       if (path.endsWith("/")) path += "index.html";
-      const file = join(ROOT, path);
+      const file = join(root, path);
       try {
         response.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
         response.setHeader("Cache-Control", "no-store");

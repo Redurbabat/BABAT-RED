@@ -17,13 +17,13 @@ import { useAktiveApp, setAktiveApp, type AktiveApp } from "../settings/appModus
 import { merkeApp } from "../settings/appVerlauf";
 import { normalisiereBereichTab } from "../settings/appCatalog";
 import { leseLetzteBereichsSeite } from "../settings/appLetzteSeite";
-import { RedAppSwitcher } from "../components/red-os/RedAppSwitcher";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
-import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
+import { GlobalMiniPlayer } from "../apps/home/music/components/GlobalMiniPlayer";
 import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
 import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
-import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
+// Profile trigger styles are critical even while the dialog code is still unloaded.
+import "../components/red-os/RedProfilePopover.css";
 import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
 import { RedShortcutsOverlay } from "../components/red-os/RedShortcutsOverlay";
 import { RedUndoSnackbar } from "../components/red-os/RedUndoSnackbar";
@@ -51,6 +51,10 @@ import "./shell/red-shell-2031.css";
 import "./shell/red-design-system.css";
 import "./shell/redion-accent.css";
 import "../components/standard/RedMotion.css";
+
+const RedAppSwitcher = lazy(() => import("../components/red-os/RedAppSwitcher").then(module => ({ default: module.RedAppSwitcher })));
+
+const RedProfilePopover = lazy(() => import("../components/red-os/RedProfilePopover").then(module => ({ default: module.RedProfilePopover })));
 
 /* 📚 „Mehr" öffnet die App-Bibliothek: Kategorien, Suche über alle Funktionen
  * und Favoriten. Der frühere RedMoreLauncher bleibt als Datei erhalten. */
@@ -650,7 +654,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
         </div>
       </section>
       {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
-      <MiniPlayer />
+      <GlobalMiniPlayer />
       {/* 📟 FPS-Overlay (Team Control #92) — nur sichtbar, wenn im System-Panel aktiviert */}
       <Suspense fallback={null}><FpsOverlay /></Suspense>
       {/* 500er #488: Fokus-Modus verlassen */}
@@ -742,7 +746,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       {/* Fester Profil-Anker: Profil, Einstellungen und Bereichswechsel. */}
       <AnimatePresence>
         {profileOpen && (
-          <RedProfilePopover
+          <Suspense fallback={null}><RedProfilePopover
             name={db.profil.name}
             emoji={db.profil.emoji}
             email={db.profil.email}
@@ -761,11 +765,11 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
             onModules={() => waehleApp("module")}
             onVault={() => waehleApp("passwort")}
             reduceMotion={!!reduceMotion}
-          />
+          /></Suspense>
         )}
       </AnimatePresence>
       {switcherOpen && (
-        <RedAppSwitcher
+        <Suspense fallback={null}><RedAppSwitcher
           aktiv={aktiveApp}
           name={db.profil.name || "Profil"}
           onWaehle={waehleApp}
@@ -775,7 +779,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           }}
           onClose={() => setSwitcherOpen(false)}
           reduceMotion={!!reduceMotion}
-        />
+        /></Suspense>
       )}
       <Suspense fallback={null}>
         {commandOpen && (

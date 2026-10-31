@@ -62,6 +62,17 @@ Die verbindlichen Pages-Einstellungen stehen in
 
 ## Arbeitsweise & Regeln
 
-Verbindliche Regeln für jede (KI-)Session: **`docs/archiv/RED-ARBEITSAUFTRAG.md`** (archivierter Master-Regeln +
-aktueller Einsatz), `WOCHE.md` + `BACKLOG-500.md` (laufender Stand), `RED_CONSTITUTION.md`,
-`AI_START_HERE.md`, `CLAUDE.md`. Doku-Bibliothek unter `docs/`.
+Aktuelle Aufgaben: [ROADMAP](docs/roadmap/ROADMAP.md). Technischer Einstieg:
+[Struktur und Zuständigkeiten](docs/architecture/STRUKTUR.md).
+`WOCHE.md` und `BACKLOG-500.md` bewahren abgeschlossene und ältere Aufträge.
+Verbindliche Arbeitsregeln: `RED_CONSTITUTION.md`, `AI_START_HERE.md`,
+`AGENTS.md`, `CLAUDE.md`. Doku-Bibliothek unter `docs/`.
+
+```bash
+npm run test:structure
+npm run test:touch-kit
+npm run test:unit --prefix app
+npm run lint --prefix app
+npm run build --prefix app
+npm run test:structure-ui  # benötigt Chromium
+```

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "01d4c376c1985e24dc80a512855c45e9108551b0",
+  "patches": [
+    {
+      "file": "app/src/touch/icons/Glyph.tsx",
+      "patch": "tools/vendor-patches/touch-kit/icons-Glyph.tsx.patch",
+      "before": "262e6b6e66060cf861a3cbd1c8057dc9e573ea055810374300058496dbfafa66",
+      "after": "95f2c594bfe9d013a60539a3f11ffb00428b4d8f94889e91464e2ffa77a90280",
+      "patchHash": "2368ed099e12f71954c17d4570e345c05652fd5d187eab656a3ab8c2a42a2838",
+      "reason": "Preserve the three RED dock glyphs and implement the twelve common app glyphs required by the pinned tests; original geometric drawings."
+    },
+    {
+      "file": "app/src/touch/icons/Glyph.test.tsx",
+      "patch": "tools/vendor-patches/touch-kit/icons-Glyph.test.tsx.patch",
+      "before": "43bbd4777b3beedff6c8da3b0785f6fa64f208516a9502df41d8d34a031c8635",
+      "after": "5e79eb3ffbb9203bf6bcd9961ccb4d2c6aa1a633c1df7241b90ff76e72512d75",
+      "patchHash": "0e79c8172b44e73ed5ec4c57323b301d1de3e1dbc8bae73565a4325df8047f26",
+      "reason": "Fix duplicate moveto bookkeeping in the test path reader; keep all geometry and glyph inventory assertions."
+    },
+    {
+      "file": "app/src/touch/glass/Glass.css",
+      "patch": "tools/vendor-patches/touch-kit/glass-Glass.css.patch",
+      "before": "aca688c11ebd3c5f1554d655a012064ca89209b7123454e0ee19e0f8f59a67e8",
+      "after": "3f712d0347a8479e5d02efe7769a4147eb927fed8f87d58a84f60b82199633b8",
+      "patchHash": "5cda37600f5d99d51ef0e7e9a557215e82a95fb9884022fbcff6385ae5cc6a22",
+      "reason": "Remove glare blending that isolates the optical layer from the actual backdrop."
+    },
+    {
+      "file": "app/src/touch/glass/Glass.test.tsx",
+      "patch": "tools/vendor-patches/touch-kit/glass-Glass.test.tsx.patch",
+      "before": "ac3b55f07e2f7c70b1ce4bc09ca8ab98878436c5b5de9c8c7cef21cdd670b802",
+      "after": "2beb31a23cdc2da836557a469c88fddcdd02a576aae1a1cabfd05472ffe5f67b",
+      "patchHash": "efe7968cc406398538ea8e25d0644615a0788c356665cd106d9ad6b1167ae77d",
+      "reason": "Use native pointerout, from which React synthesizes pointerleave, to test the real event path."
+    },
+    {
+      "file": "app/src/touch/navigation/TabBar.tsx",
+      "patch": "tools/vendor-patches/touch-kit/navigation-TabBar.tsx.patch",
+      "before": "f1bf9cb376e304540c444777b91e757a1137281797518b92113f8a973c22ea82",
+      "after": "c1a8e86827ae1a05fb8790eb3db26aa784b31c9ddf9f3c1c73774c0fc5c334f8",
+      "patchHash": "c1c55ccd87e673d6084a6bab0b8e05d11baac6be58db25496a522e0520aaf151",
+      "reason": "Preserve the existing optional accessible label for compact RED dock tabs."
+    },
+    {
+      "file": "app/src/touch/navigation/TabBar.test.tsx",
+      "patch": "tools/vendor-patches/touch-kit/navigation-TabBar.test.tsx.patch",
+      "before": "d5d50294fcd7e075f751e62fe81daaa6a8b7ada2da14a26e5de28571cc8950d7",
+      "after": "5115aeb3f987cb63bba8b9b5ef8caaf7b893681560993d8137c70ea8720dfe13",
+      "patchHash": "603175d331dac547219ce359944774ea4a6a14541bbb484e3f13f116619c8d08",
+      "reason": "Preserve the existing regression test for the descriptive label without changing visible tab text."
+    }
+  ]
+}
