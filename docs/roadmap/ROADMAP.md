@@ -52,6 +52,12 @@ Main-Push ist ausdrücklich freigegeben; bekannte Performance-/Windows-Befunde
 dürfen dokumentiert bleiben, neue Regressionen nicht. Finale Gesamtabnahme
 und vollständige PR-Bereinigung stehen noch aus.
 
+Fortsetzung: Zwischenstand extern über #557 auf main (`62c609136`). Kalender
+#391 wird in geprüften Teilpaketen in die heutige Oberfläche portiert, nicht
+als alter 297-Dateien-Unterbau zurückgebracht. Teil A: verlustfreie Entwürfe,
+Serienausnahmen, optionale Details und kompatibler Export; 4068 Unit-Tests grün.
+Restwerkzeuge, Browser-Gegenprüfungen und die acht Alt-PR-Abnahmen laufen.
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits

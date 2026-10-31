@@ -1,6 +1,8 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
+import { lokalesKalenderDatum, normalisiereTerminUrl, serienAusnahmen } from "./KalenderEventDetails";
+import { leseKalenderDetails, schreibeKalenderDetails } from "./KalenderExportDetails";
 
 const FREQ_BY_RECUR: Record<Exclude<KalenderEvent["recur"], "none">, string> = {
   daily: "DAILY",
@@ -17,7 +19,8 @@ const RECUR_BY_FREQ: Record<string, KalenderEvent["recur"]> = {
 };
 
 function addDays(dateIso: string, n: number): string {
-  const d = new Date(dateIso);
+  const d = lokalesKalenderDatum(dateIso);
+  if (!d) return dateIso;
   d.setDate(d.getDate() + n);
   return iso(d);
 }
@@ -67,16 +70,16 @@ function unescapeIcsText(s: string): string {
     z === "n" || z === "N" ? "\n" : z);
 }
 
-/** Faltet eine Content-Line nach RFC5545 (Zeilen <=75 Zeichen, Folgezeilen mit einem Leerzeichen). */
+/** RFC5545 counts UTF-8 octets, not JS characters; never split a code point. */
 function foldLine(line: string): string {
-  if (line.length <= 75) return line;
-  let out = line.slice(0, 75);
-  let rest = line.slice(75);
-  while (rest.length > 74) {
-    out += "\r\n " + rest.slice(0, 74);
-    rest = rest.slice(74);
+  const encoder = new TextEncoder();
+  let out = "", bytes = 0;
+  for (const character of line) {
+    const size = encoder.encode(character).length;
+    if (bytes + size > 75) { out += "\r\n "; bytes = 1; }
+    out += character;
+    bytes += size;
   }
-  out += "\r\n " + rest;
   return out;
 }
 
@@ -86,7 +89,7 @@ function buildRrule(e: KalenderEvent, hatZeit: boolean): string | null {
   if (!freq) return null;
   let line = `RRULE:FREQ=${freq}`;
   if (e.recurUntil) {
-    const until = hatZeit ? `${toIcsDate(e.recurUntil)}T235959Z` : toIcsDate(e.recurUntil);
+    const until = hatZeit ? `${toIcsDate(e.recurUntil)}T235959` : toIcsDate(e.recurUntil);
     line += `;UNTIL=${until}`;
   }
   return line;
@@ -103,7 +106,7 @@ export function exportIcs(events: KalenderEvent[]): string {
   for (const e of events) {
     const hatZeit = !!e.time;
     lines.push("BEGIN:VEVENT");
-    lines.push(`UID:${e.id}`);
+    lines.push(`UID:${escapeIcsText(e.id)}`);
     lines.push(`DTSTAMP:${nowIcsUtc()}`);
 
     if (hatZeit) {
@@ -122,7 +125,16 @@ export function exportIcs(events: KalenderEvent[]): string {
     if (e.note) lines.push(`DESCRIPTION:${escapeIcsText(e.note)}`);
 
     const rrule = buildRrule(e, hatZeit);
-    if (rrule) lines.push(rrule);
+    if (rrule) {
+      lines.push(rrule);
+      const dates = serienAusnahmen(e.ausnahmen);
+      if (dates.length) lines.push(hatZeit
+        ? `EXDATE:${dates.map(date => toIcsDateTime(date, e.time)).join(",")}`
+        : `EXDATE;VALUE=DATE:${dates.map(toIcsDate).join(",")}`);
+    }
+    const url = normalisiereTerminUrl(e.url || "");
+    if (url) lines.push(`URL:${url}`);
+    lines.push(`X-RED-METADATA:${escapeIcsText(schreibeKalenderDetails(e))}`);
 
     lines.push("END:VEVENT");
   }
@@ -181,9 +193,9 @@ export function parseIcs(text: string): KalenderEvent[] {
   let cur: Record<string, IcsProp> | null = null;
 
   for (const raw of lines) {
-    const line = raw.trim();
+    const line = raw;
     if (line.toUpperCase() === "BEGIN:VEVENT") {
-      cur = {};
+      cur = Object.create(null) as Record<string, IcsProp>;
       continue;
     }
     if (line.toUpperCase() === "END:VEVENT") {
@@ -193,7 +205,9 @@ export function parseIcs(text: string): KalenderEvent[] {
     }
     if (!cur) continue;
     const prop = parsePropLine(line);
-    cur[prop.name] = prop;
+    // EXDATE may occur on several lines (including mixed parameter groups).
+    if (prop.name === "EXDATE" && cur.EXDATE) cur.EXDATE.value += `,${prop.value}`;
+    else cur[prop.name] = prop;
   }
 
   return events;
@@ -243,6 +257,9 @@ function propsToEvent(props: Record<string, IcsProp>): KalenderEvent {
     }
   }
 
+  const details = leseKalenderDetails(unescapeIcsText(props["X-RED-METADATA"]?.value || ""));
+  const exceptions = props["EXDATE"]?.value.split(",").map(value => fromIcsDate(value.trim()));
+  const url = normalisiereTerminUrl(props["URL"]?.value || "");
   return {
     id: uid(),
     title: unescapeIcsText(props["SUMMARY"]?.value || ""),
@@ -255,5 +272,8 @@ function propsToEvent(props: Record<string, IcsProp>): KalenderEvent {
     recur,
     recurUntil,
     note: unescapeIcsText(props["DESCRIPTION"]?.value || ""),
+    ...details,
+    ...(exceptions ? { ausnahmen: serienAusnahmen(exceptions) } : {}),
+    ...(url ? { url } : {}),
   };
 }

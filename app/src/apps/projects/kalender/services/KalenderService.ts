@@ -1,6 +1,7 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
+import { serienAusnahmen, terminStatus } from "./KalenderEventDetails";
 
 export interface NeuesEvent {
   title: string;
@@ -16,6 +17,10 @@ export interface NeuesEvent {
   prio?: KalenderEvent["prio"];
   erledigt?: boolean;
   checklist?: KalenderEvent["checklist"];
+  farbe?: string;
+  status?: KalenderEvent["status"];
+  ausnahmen?: string[];
+  url?: string;
 }
 
 /** Ein Subtask-Element eines Termins umschalten (Notion-Checkliste). */
@@ -40,20 +45,23 @@ export const EVENT_PRIOS: { id: NonNullable<KalenderEvent["prio"]>; label: strin
 export function toggleEventErledigt(id: string) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) e.erledigt = !e.erledigt;
+    if (e) {
+      e.erledigt = terminStatus(e) !== "erledigt";
+      e.status = e.erledigt ? "erledigt" : undefined;
+    }
   };
 }
 
 export function addEvent(input: NeuesEvent) {
   return (db: DB) => {
-    db.kalender.push({ id: uid(), ...input });
+    db.kalender.push({ id: uid(), ...structuredClone(input) });
   };
 }
 
 export function updateEvent(id: string, input: NeuesEvent) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) Object.assign(e, input);
+    if (e) Object.assign(e, structuredClone(input));
   };
 }
 
@@ -66,7 +74,7 @@ export function deleteEvent(id: string) {
 export function duplicateEvent(id: string) {
   return (db: DB) => {
     const e = db.kalender.find((x) => x.id === id);
-    if (e) db.kalender.push({ ...e, id: uid(), title: e.title + " (Kopie)" });
+    if (e) db.kalender.push({ ...structuredClone(e), id: uid(), title: e.title + " (Kopie)" });
   };
 }
 
@@ -157,6 +165,7 @@ function lokalesDatum(s: string): Date {
 export function expandEvents(events: KalenderEvent[], from: string, to: string): KalenderEvent[] {
   const out: KalenderEvent[] = [];
   events.forEach((e) => {
+    const ausnahmen = new Set(serienAusnahmen(e.ausnahmen));
     const r = e.recur || "none";
     if (r === "none") {
       if ((e.endDate || e.date) >= from && e.date <= to) out.push(e);
@@ -167,7 +176,7 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
       const y2 = +to.slice(0, 4);
       for (let y = y1; y <= y2; y++) {
         const ds = jahresDatum(e.date, y);
-        if (ds >= from && ds <= to) out.push({ ...e, date: ds });
+        if (ds >= e.date && ds >= from && ds <= to && (!e.recurUntil || ds <= e.recurUntil) && !ausnahmen.has(ds)) out.push({ ...e, date: ds });
       }
       return;
     }
@@ -182,7 +191,7 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
     let g = 0;
     while (cur <= limit && g < 2000) {
       const ds = iso(cur);
-      if (ds >= from) out.push({ ...e, date: ds });
+      if (ds >= from && !ausnahmen.has(ds)) out.push({ ...e, date: ds });
       if (r === "daily") cur = addDays(cur, 1);
       else if (r === "weekly") cur = addDays(cur, 7);
       else if (r === "monthly") cur = naechsterMonat(cur, ankerTag);

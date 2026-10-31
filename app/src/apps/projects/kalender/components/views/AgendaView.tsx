@@ -5,6 +5,7 @@ import type { Feiertag } from "../../services/KalenderService";
 import { EVENT_PRIOS, toggleEventErledigt, toggleChecklistItem } from "../../services/KalenderService";
 import { useDB } from "../../../../../hooks/useDB";
 import { fmtDate } from "../../../../../utils/date";
+import { terminFarbe, terminStatus } from "../../services/KalenderEventDetails";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
   none: "",
@@ -69,7 +70,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
 
   const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#e0404d";
   const categoryName = (id: string) => db.kategorien.find((category) => category.id === id)?.name || "Verbunden";
-  const isConnected = (id: string) => CONNECTED_PREFIXES.some((prefix) => id.startsWith(prefix));
+  const isConnected = (id: string) => CONNECTED_PREFIXES.some((prefix) => id.startsWith(prefix)) || !db.kalender.some(event => event.id === id);
 
   function chooseSort(next: AgendaSort) {
     setSort(next);
@@ -82,7 +83,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
 
   const buckets = useMemo<AgendaGroupBucket[]>(() => {
     const byDate = (a: KalenderEvent, b: KalenderEvent) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`);
-    const basis = nurOffen ? upcoming.filter((event) => !event.erledigt) : upcoming;
+    const basis = nurOffen ? upcoming.filter((event) => terminStatus(event) === "offen") : upcoming;
     const byPrio = (a: KalenderEvent, b: KalenderEvent) =>
       (PRIO_RANG[a.prio || ""] ?? 3) - (PRIO_RANG[b.prio || ""] ?? 3) || byDate(a, b);
     const sorted = [...basis].sort(
@@ -128,24 +129,26 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
   }, [upcoming, sort, group, nurOffen, db.kategorien]);
 
   function renderEvent(event: KalenderEvent) {
+    const status = terminStatus(event);
     return (
-      <article key={`${event.id}-${event.date}`} style={{ "--event-color": categoryColor(event.catId) } as CSSProperties}>
+      <article key={`${event.id}-${event.date}`} style={{ "--event-color": terminFarbe(event, categoryColor(event.catId)) } as CSSProperties}>
         <i />
         <time dateTime={event.date}><strong>{event.date.slice(8, 10)}</strong><span>{new Date(`${event.date}T12:00:00`).toLocaleDateString("de-CH", { month: "short" })}</span></time>
         <div className="calendar-agenda-copy">
           <h3 style={{ display: "flex", alignItems: "center", gap: 7 }}>
-            <input type="checkbox" checked={!!event.erledigt} onChange={() => update(toggleEventErledigt(event.id))}
-              aria-label={event.erledigt ? "Als offen markieren" : "Als erledigt markieren"} title="Erledigt" style={{ cursor: "pointer", flexShrink: 0 }} />
+            <input type="checkbox" checked={status === "erledigt"} disabled={isConnected(event.id)} onChange={() => update(toggleEventErledigt(event.id))}
+              aria-label={status === "erledigt" ? "Als offen markieren" : "Als erledigt markieren"} title={isConnected(event.id) ? "Im ursprünglichen Bereich bearbeiten" : "Erledigt"} style={{ cursor: "pointer", flexShrink: 0 }} />
             {event.prio && (
               <span title={`Priorität: ${EVENT_PRIOS.find((p) => p.id === event.prio)?.label}`}
                 style={{ width: 8, height: 8, borderRadius: 999, flexShrink: 0, background: EVENT_PRIOS.find((p) => p.id === event.prio)?.farbe || "transparent" }} />
             )}
-            <span style={event.erledigt ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>{event.title}</span>
+            <span style={status === "erledigt" ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>{event.title}</span>
           </h3>
           <div>
             {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
             {event.ort && <span><MapPin size={12} />{event.ort}</span>}
             <span>{categoryName(event.catId)}</span>
+            {status === "verpasst" && <span>Verpasst</span>}
             {event.checklist && event.checklist.length > 0 && (
               <span title="Checkliste">✓ {event.checklist.filter((c) => c.done).length}/{event.checklist.length}</span>
             )}
@@ -155,7 +158,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
             <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>
               {event.checklist.map((item) => (
                 <li key={item.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
-                  <input type="checkbox" checked={item.done} onChange={() => update(toggleChecklistItem(event.id, item.id))} aria-label={item.text} style={{ cursor: "pointer", flexShrink: 0 }} />
+                  <input type="checkbox" checked={item.done} disabled={isConnected(event.id)} onChange={() => update(toggleChecklistItem(event.id, item.id))} aria-label={item.text} style={{ cursor: "pointer", flexShrink: 0 }} />
                   <span style={item.done ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>{item.text}</span>
                 </li>
               ))}

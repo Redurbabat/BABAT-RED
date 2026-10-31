@@ -1,0 +1,57 @@
+/* Body portal uses the same palette adapter as the document workspace. */
+.calendar-modal-backdrop.red-themed-portal {
+  --calendar-gold: var(--red-brand-ink);
+  --calendar-gold-bright: var(--red-brand-ink);
+  --calendar-ivory: var(--red-text);
+  --calendar-border: var(--red-border);
+  --accent-c: var(--red-brand);
+  --wow-accent: var(--red-brand);
+  --wow-ink: var(--red-text);
+  --wow-muted: var(--red-text-secondary);
+  --wow-stroke: var(--red-border);
+  color: var(--red-text);
+  font: var(--ui-text-subhead);
+  color-scheme: dark;
+  box-sizing: border-box;
+}
+.calendar-modal-backdrop.red-themed-portal[data-theme-mode="hell"] { color-scheme: light; }
+@media (prefers-color-scheme: light) {
+  .calendar-modal-backdrop.red-themed-portal[data-theme-mode="auto"] { color-scheme: light; }
+}
+.red-themed-portal .calendar-event-dialog {
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  border-color: var(--red-border-strong);
+  border-radius: var(--red-radius-sheet);
+  font-family: inherit;
+  box-shadow: var(--red-shadow-4);
+  overscroll-behavior: contain;
+  max-height: min(88dvh, 860px);
+}
+.red-themed-portal :is(.calendar-dialog-header, .calendar-dialog-footer) { background: var(--red-bg-2); }
+.red-themed-portal .calendar-dialog-header h2 { color: var(--red-text); font-family: inherit; }
+.red-themed-portal .calendar-field > span,
+.red-themed-portal .calendar-recurrence-row p { color: var(--red-text-secondary); font-size: 11px; }
+.red-themed-portal .calendar-field :is(input, select, textarea) {
+  background: var(--red-bg-1); color: var(--red-text); border-color: var(--red-border-strong);
+}
+.red-themed-portal .calendar-field :is(input, select, textarea):focus {
+  border-color: var(--red-brand);
+  box-shadow: 0 0 0 3px var(--red-brand-soft);
+}
+.red-themed-portal .calendar-recurrence-row { background: var(--red-bg-3); border-color: var(--red-border); }
+.red-themed-portal.calendar-modal-backdrop button:not(.ui-touch-button) {
+  background: var(--red-bg-3); color: var(--red-text); border: 1px solid var(--red-border-strong);
+}
+.red-themed-portal.calendar-modal-backdrop button.calendar-primary-action {
+  background: var(--red-brand) !important; color: var(--red-on-brand) !important; border-color: var(--red-brand) !important;
+  box-shadow: var(--red-shadow-1);
+}
+.red-themed-portal.calendar-modal-backdrop button.calendar-primary-action:hover { background: var(--red-brand-hover) !important; }
+.red-themed-portal.calendar-modal-backdrop :is(button, input, select, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--red-brand-ink); outline-offset: 3px;
+}
+.red-themed-portal .calendar-dialog-footer { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+@media (max-width: 500px) {
+  .red-themed-portal .calendar-event-dialog { max-height: 94dvh; border-radius: var(--red-radius-sheet) var(--red-radius-sheet) 0 0; }
+}

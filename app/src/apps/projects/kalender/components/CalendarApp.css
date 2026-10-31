@@ -1130,6 +1130,13 @@
 .calendar-vorlagen-save:hover { background: #dfc38d !important; }
 .calendar-vorlagen-hint { margin: 10px 2px 0; color: var(--calendar-muted); font-size: 10px; }
 
+.calendar-event-dialog .calendar-event-details { display: grid; gap: 12px; }
+.calendar-check-target { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; flex-shrink: 0; }
+.calendar-event-dialog .calendar-event-details a { color: var(--red-brand-ink); overflow-wrap: anywhere; }
+.calendar-event-dialog .calendar-event-details li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.calendar-event-dialog :is(button, input:not([type="checkbox"]), select) { min-height: 44px !important; }
+.calendar-event-dialog .calendar-form-error { color: var(--red-ink-schlecht); flex-basis: 100%; }
+
 @media (max-width: 760px) {
   .calendar-timeline-rail { flex-basis: 96px; }
   .calendar-vorlagen-toggle { margin-left: 0; }

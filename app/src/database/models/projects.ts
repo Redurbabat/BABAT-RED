@@ -190,6 +190,10 @@ export interface KalenderEvent {
   prio?: "hoch" | "mittel" | "niedrig" | ""; // Notion-Select-Eigenschaft (optional, additiv)
   erledigt?: boolean; // Notion-Checkbox-Eigenschaft (optional, additiv)
   checklist?: { id: string; text: string; done: boolean }[]; // Notion-Subtasks (optional, additiv)
+  farbe?: string;
+  status?: "erledigt" | "verpasst";
+  ausnahmen?: string[]; // ausgelassene lokale Vorkommen, Serie bleibt erhalten
+  url?: string;
 }
 
 export interface BaustelleEintrag {

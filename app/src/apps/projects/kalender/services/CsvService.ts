@@ -1,5 +1,6 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { leseKalenderDetails, schreibeKalenderDetails } from "./KalenderExportDetails";
 
 const HEADER = [
   "Titel",
@@ -12,6 +13,7 @@ const HEADER = [
   "Wiederholung",
   "WiederholenBis",
   "Notiz",
+  "RedMetadatenV1",
 ];
 
 function csvField(v: string): string {
@@ -34,6 +36,7 @@ export function exportCsv(events: KalenderEvent[]): string {
       e.recur || "none",
       e.recurUntil || "",
       e.note || "",
+      schreibeKalenderDetails(e),
     ]);
   });
   return rows.map((r) => r.map(csvField).join(",")).join("\r\n");
@@ -120,6 +123,7 @@ function rowToEvent(cols: string[]): KalenderEvent {
     recur: toRecur(cols[7] || "none"),
     recurUntil: cols[8] || "",
     note: cols[9] || "",
+    ...leseKalenderDetails(cols[10] || ""),
   };
 }
 

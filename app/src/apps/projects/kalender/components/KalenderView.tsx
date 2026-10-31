@@ -47,6 +47,7 @@ import { CalendarOverview } from "./CalendarOverview";
 import { VorlagenLeiste } from "./VorlagenLeiste";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
+import { normalisiereTerminUrl, terminEntwurf, terminFehler } from "../services/KalenderEventDetails";
 import "./CalendarApp.css";
 import "./CalendarPremium.css";
 
@@ -244,29 +245,21 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
       showToast("Verbundener Termin: Bearbeite das Original im jeweiligen RED-Bereich.");
       return;
     }
+    const entwurf = terminEntwurf(db.kalender, event);
+    if (!entwurf) { showToast("Dieser Termin wird im ursprünglichen Bereich verwaltet."); return; }
     setEditId(event.id);
-    setForm({
-      title: event.title,
-      date: event.date,
-      endDate: event.endDate,
-      time: event.time,
-      endTime: event.endTime,
-      ort: event.ort,
-      catId: event.catId,
-      recur: event.recur,
-      recurUntil: event.recurUntil,
-      note: event.note,
-    });
+    setForm(entwurf);
     setShowForm(true);
   }
 
   function handleSave() {
     const title = form.title.trim();
-    if (!title) {
-      showToast("Bitte einen Titel eingeben.");
+    const problem = terminFehler(form);
+    if (problem) {
+      showToast(problem);
       return;
     }
-    const next = { ...form, title };
+    const next = { ...form, title, ...(form.url ? { url: normalisiereTerminUrl(form.url)! } : {}) };
     if (editId) update(updateEvent(editId, next));
     else update(addEvent(next));
     setShowForm(false);

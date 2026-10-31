@@ -20,6 +20,50 @@ zur eigenen dokumentierten Integration. Kein Force-Push, keine Branch-Löschung.
 
 ## Laufender Abgleich (noch kein Abschlussbericht)
 
+### Fortsetzung nach externem Merge #557
+
+GitHub hat den zuvor gepushten Zwischenstand über PR #557 nach main übernommen:
+`62c609136`. Der Arbeitsbranch wurde konfliktfrei auf diesen Commit vorgezogen.
+Damit sind die sieben modernen PRs auf main enthalten und geschlossen; acht
+alte PRs bleiben offen. Dies war keine neue eigene Main-Freigabe und beseitigt
+weder den historischen Secret-Befund noch die ausstehende native Abnahme.
+
+Kalender #391, Teil A, wird gezielt in die heutige Oberfläche übertragen:
+
+- Das Bearbeiten eines expandierten Vorkommens lädt die ursprüngliche Serie
+  mitsamt allen optionalen Feldern. Checklisten und Serienausnahmen sind tiefe
+  Entwurfskopien; Abbrechen, Speichern und Duplizieren teilen keine Unterobjekte.
+- Optionale eigene Farbe, verständlicher Status, geprüfter HTTP-/HTTPS-Link
+  und auslassbare/wieder einschliessbare Serientage. Keine automatische
+  Netzwerkabfrage; Zugangsdaten und aktive URL-Schemata werden zurückgewiesen.
+- Tages-, Wochen-, Monats- und Jahresserien beachten Ausnahmen; Vorschau und
+  tatsächliche Ausgabe werden gemeinsam getestet. Jahresserien beachten jetzt
+  auch Beginn und inklusives Ende statt rückwärts Geistertermine zu erzeugen.
+- Die vorhandene echte Erinnerungsfunktion bleibt erhalten; keine zweite
+  Erinnerungsdatenhaltung. Verbundene Bereichstermine bleiben schreibgeschützt.
+- CSV behält die ersten zehn Spalten; ein optionaler versionierter Anhang
+  erhält Details. ICS nutzt EXDATE mit passendem Datentyp und zusätzliche
+  X-RED-Metadaten mit enger Import-Allowlist. Bestehende Backups/DB benötigen
+  keine destruktive Migration. Lokale Ganztagsdaten und UTF-8-Zeilenfaltung
+  wurden repariert. Das ist kein neuer vollständiger Zeitzonen-/RRULE-Importer.
+- Touch-Kit-Modalmechanik für Fokusfang, Escape, Inert und Fokus-Rückgabe;
+  44-Pixel-Bedienung, vorhandener Theme-Portaladapter, Safe-Area-Abstand und
+  dynamische Viewporthöhe. Keine Vendor-Änderung oder neue Laufzeitabhängigkeit.
+
+TypeScript/Produktionsbuild, 41 Kalender-Tests und der gesamte Unit-Lauf mit
+4068 Tests in 386 Dateien bestanden. Struktur, 215 Lazy-Grenzen und sämtliche
+unveränderten Bundlebudgets bestanden. Lint meldet weiterhin Warnungen.
+Die neue reale Browserprüfung `tools/e2e/kalender-portierung.mjs` verwendet
+nur isolierte Profile und synthetische Termine: ursprünglicher Serienanker,
+Abbrechen, Checkliste, Fokus, Ausnahmen/Wiederherstellen, Status/Farbe, echte
+CSV-/ICS-Downloads, Wiederöffnen und Überlauf. 390/430/1440 Pixel hell/dunkel
+werden geprüft; Screenshotbefunde führten zusätzlich zur Portal-Farbkorrektur.
+Der abschliessende Lauf bestand alle sechs Profile, einschliesslich gemessener
+Dialogflächen und primärer Aktionsfarben. Touch-Kit: 142 Dateien, sechs belegte
+Patches und zehn Gegenproben bestanden; keine neuen Vendor-Abweichungen.
+Weitere Kalenderwerkzeuge und die semantische Abnahme der acht alten PRs
+bleiben offen; keine pauschale PR-Schliessung aus dem Unit-Ergebnis.
+
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |
 | #548 | Feste Trefferflächen und korrekte Fokus-Rückgabe; lokaler Merge `538186f60` | integriert, gemeinsam geprüft |
