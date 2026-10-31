@@ -1,3 +1,4 @@
+import { markMusicActivity, MUSIC_PLAYER_STORAGE_KEY } from "./musicActivity";
 /* ============================================================
  * ▶️ Player-Engine (MEGA-500 Block A+B) — EIN Player für die lokale Bibliothek.
  * HTMLAudioElement (= echte Hintergrund-Wiedergabe, auch Bildschirm aus) +
@@ -52,6 +53,7 @@ let pAnalyser: AnalyserNode | null = null;
 let boostAn = false;
 
 function melde() {
+  if (status.index >= 0 && status.queue.length) markMusicActivity();
   const snap = { ...status, queue: [...status.queue] };
   listeners.forEach((l) => l(snap));
 }
@@ -68,7 +70,7 @@ export function playerAnalyser(): AnalyserNode | null {
   return pAnalyser;
 }
 
-const LS_KEY = "redOs.musikPlayer";
+const LS_KEY = MUSIC_PLAYER_STORAGE_KEY;
 
 function speichereZustand() {
   try {

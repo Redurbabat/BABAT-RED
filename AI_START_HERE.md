@@ -78,30 +78,19 @@ Kurzfassung:
 - `prefers-reduced-motion`, Performance, Mobile und Barrierefreiheit sind Pflicht
 - angefasste Altbereiche schrittweise angleichen, keine unkontrollierte Massenmigration
 
-## 5. Aktive Haupt-Spaces
+## 5. Aktuelle Struktur
 
-- Dashboard
-- Learning / Schule
-- Finance
-- Knowledge / Brain
-- Documents
-- Projects
-- Health
-- Alltag
-- AI / RED Council
-- Settings
+Die Produktnavigation hat elf Apps: Home, Zeit, Wissen, Körper, Finanzen,
+Projekte, Dateien, Universum, KI, Werkzeuge und System. Die physischen
+Implementierungsdomänen unterscheiden sich davon; Zuordnung und Zuständigkeiten:
+`docs/architecture/STRUKTUR.md` und `docs/architecture/APP_MAP.md`.
+Bestehende Space-/Tab-IDs sind Kompatibilität und bleiben gültig.
 
-Jeder neue Ausbau soll in einen dieser Spaces passen, statt neue Hauptbereiche unkontrolliert zu erfinden.
+## 6. Prioritäten
 
-## 6. Prioritaeten
-
-Aktuelle sinnvolle Reihenfolge:
-1. Stabilitaet und Tests
-2. Learning Space: Elektriker-Ausbildung, Note 6, Karteikarten, Pruefungsmodus
-3. Sprachenlernen: Inhalte, Uebungen, Vokabeln, Schreiben, Sprechen
-4. Knowledge / Brain: Obsidian-aehnliche Notizen, Wikilinks, Memory, Templates
-5. Health OS: Dashboard, Wasser, Schlaf, Aktivitaet, Gym, Nutrition, Recovery
-6. RED Council: Agenten sinnvoll mit Spaces verbinden
+Einzige aktuelle Aufgabenquelle: `docs/roadmap/ROADMAP.md`.
+`WOCHE.md` ist Ergebnisprotokoll, `BACKLOG-500.md` historischer Arbeitsverlauf.
+Vor neuen Arbeiten keine alten Branch-/Merge-Aufträge aus diesen Verläufen übernehmen.
 
 ## 7. Was andere KIs nie tun sollen
 

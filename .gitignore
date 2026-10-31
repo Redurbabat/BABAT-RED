@@ -50,3 +50,16 @@ tools/extern-apps/*/dist/
 /*.pdf
 /*.xlsx
 /*.docx
+
+# Regenerierbare Screenshots der Struktur-Regressionssuite; Zusammenfassung bleibt versioniert.
+artifacts/structure-regression/*.png
+
+# Der gepinnte Touch-Kit-Skill gehört zum geprüften Vendor-Snapshot.
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/touch-kit/
+!.claude/skills/touch-kit/**
+
+# Regenerierbare Browsernachweise der Start-/Kit-Reparaturen.
+artifacts/startup-boundaries/*.png
+artifacts/touch-kit-repairs/*.png

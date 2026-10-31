@@ -20,7 +20,12 @@ Rules:
 - Work additively; do not delete features or user data.
 - Keep the current RED OS navigation and design structure stable unless the user explicitly asks for a redesign.
 - Every UI change must follow `docs/design/RED_VISUAL_STANDARD.md`. This applies equally to Codex, Claude Code, Claude, Gemini, Cursor, Copilot, RED agents, and human contributors. The classic graphite/ivory/gold visual language is the default; older Aurora/Neon/Maximal-Wow notes are historical or optional modes, not the baseline.
-- For UI work, also read the complete local `.claude/skills/touch-kit/SKILL.md` and relevant references (explicit user instruction, 2026-09-27). Follow `docs/design/TOUCH-KIT-INTEGRATION.md`: keep `app/src/touch/` and the skill snapshot unchanged, adapt outside the vendor tree, and run `node tools/validators/check-touch-kit.mjs`. Never blindly overwrite local changes when upgrading the kit.
+- For UI work, also read the complete local `.claude/skills/touch-kit/SKILL.md` and relevant references (explicit user instruction, 2026-09-27). Follow `docs/design/TOUCH-KIT-INTEGRATION.md`: keep the pinned upstream manifest and skill snapshot unchanged; adapt product
+  behavior outside the vendor tree. The repair continuation on 2026-10-30 records
+  six reviewed compatibility/correction patches under `tools/vendor-patches/touch-kit/`
+  (see `docs/design/TOUCH-KIT-PATCHES.md`). Only those exact diffs are accepted by
+  the integrity guard; this is not permission for undocumented vendor edits.
+  Run `npm run test:touch-kit`; never blindly overwrite local changes when upgrading the kit.
 - For sensitive data such as finance, health, passwords, taxes, private chats, and personal documents, ask before indexing, uploading, or sending to any external AI/API.
 - Mark uncertain facts with `(?)`.
 - Answer the user in German unless they ask otherwise.
@@ -62,6 +67,12 @@ Rules:
 - Keep reviews read-only unless the user explicitly asks for fixes.
 - Do not run deploy, browser-daemon, telemetry, GBrain, or auto-commit flows unless explicitly requested and configured.
 
+## Aktuelle Orientierung
+
+Aufgaben nur aus `docs/roadmap/ROADMAP.md`; Zuständigkeiten in
+`docs/architecture/STRUKTUR.md`. `WOCHE.md` protokolliert Ergebnisse,
+`BACKLOG-500.md` ist Verlauf.
+
 ## OS-Struktur (bindend, Architektur-Neuordnung 2026-07-07)
 
 Die React-App ist in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/`
@@ -69,6 +80,8 @@ gegliedert (`home, learning, brain, projects, finance, health, documents,
 universe, ai, tools, settings`; Zuordnung: `docs/architecture/APP_MAP.md`).
 - Neue Module **nur** unter `apps/<domäne>/<modul>` — nie ein neuer Top-Level-Ordner,
   **kein** `app/src/features/` mehr. Keine neue Haupt-Domäne ohne Architekturgrund.
+- Statischer Feature-Bestand: `app/src/kernel/registry/featureCatalog.ts`;
+  Produktprojektion: `featureRegistry.ts`, Apps/Sections: `domainRegistry.ts`.
 - Rendering über `app/src/registry/moduleRegistry.tsx`; Space-Daten in
   `app/src/registry/spaceRegistry.ts`, Typen/Helfer in `app/src/app/redOsSpaces.ts`.
 - Keine Datenmengen im Code (nur kleine Seeds), jede Datei eine Aufgabe, keine neuen

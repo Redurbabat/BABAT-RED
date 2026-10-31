@@ -1,0 +1,390 @@
+/* ---------- App-Shell (Seitenleiste + Inhalt) ---------- */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 216px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border-c);
+  background: var(--panel);
+  padding: 14px 10px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.brand { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; padding: 4px 10px 14px; color: var(--text-c); }
+.brand span { color: var(--accent-c); }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; text-align: left;
+  background: transparent; border: 1px solid transparent;
+  color: var(--muted-c);
+  padding: 7px 10px; border-radius: 7px;
+  font-size: 13px; font-weight: 500;
+}
+.nav-item:hover { background: var(--panel-2); color: var(--text-c); border-color: transparent; }
+.nav-item.active { background: var(--panel-2); color: var(--text-c); }
+.nav-item .ico { width: 18px; text-align: center; opacity: 0.9; }
+.content { flex: 1; min-width: 0; padding: 28px 32px 60px; max-width: 980px; }
+
+/* Panel-Karte für Views (nutzbar via className) */
+.panel { background: var(--panel); border: 1px solid var(--border-c); border-radius: 10px; padding: 16px; }
+
+/* ---------- Premium Motion Layer (React app only) ---------- */
+.motion-page { min-height: 100%; }
+.motion-space-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 7px 10px;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(20, 21, 25, 0.92), rgba(28, 29, 35, 0.62));
+  color: #dbeafe;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.2);
+}
+.motion-space-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e0404d;
+  box-shadow: 0 0 18px rgba(224, 64, 77, 0.85);
+}
+.motion-os-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  perspective: 1000px;
+}
+.motion-showcase-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 164px;
+  width: 100%;
+  padding: 18px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(143, 165, 174, 0.14), transparent 34%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(20, 21, 25, 0.96));
+  transform-style: preserve-3d;
+}
+.motion-showcase-card.learning {
+  background:
+    radial-gradient(circle at 16% 18%, rgba(143, 165, 174, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(7, 18, 24, 0.95), rgba(20, 21, 25, 0.96));
+}
+.motion-showcase-card.finance {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(141, 108, 60, 0.2), transparent 32%),
+    linear-gradient(135deg, rgba(12, 18, 32, 0.96), rgba(20, 21, 25, 0.96));
+}
+.motion-showcase-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, transparent 12%, rgba(255, 255, 255, 0.08), transparent 46%);
+  opacity: 0.45;
+  transform: translateX(-45%);
+}
+.motion-showcase-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  max-width: 210px;
+}
+.motion-showcase-copy span {
+  color: #8fa5ae;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.motion-showcase-copy strong {
+  color: #f8fafc;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.motion-showcase-copy small {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.motion-circuit {
+  position: absolute;
+  inset: auto 10px 8px auto;
+  width: 60%;
+  height: 56%;
+  opacity: 0.92;
+}
+.motion-circuit path {
+  fill: none;
+  stroke: #8fa5ae;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(143, 165, 174, 0.45));
+}
+.finance-orbit {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(143, 165, 174, 0.26);
+  border-radius: 50%;
+}
+.finance-orbit span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0404d;
+  box-shadow: 0 0 16px rgba(224, 64, 77, 0.75);
+}
+.finance-orbit span:nth-child(1) { left: 10px; top: 12px; }
+.finance-orbit span:nth-child(2) { right: 8px; top: 28px; background: #8fa5ae; }
+.finance-orbit span:nth-child(3) { left: 30px; bottom: 8px; background: #34d399; }
+.learning-grid {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  gap: 8px;
+}
+.learning-grid i {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border: 1px solid rgba(143, 165, 174, 0.22);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #d6dee2;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 750;
+}
+
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; display: flex; gap: 4px; overflow-x: auto; padding: 8px; border-right: none; border-bottom: 1px solid var(--border-c); }
+  .brand { display: none; }
+  .nav-item { width: auto; flex-shrink: 0; padding: 7px 11px; }
+  .nav-item .lbl { white-space: nowrap; }
+  .content { padding: 18px 14px 40px; }
+  .motion-circuit { width: 68%; opacity: 0.72; }
+  .learning-grid { grid-template-columns: repeat(3, 34px); gap: 6px; }
+}
+
+@media (max-width: 1120px) {
+  .red-grid-four,
+  .red-grid-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .red-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 840px) {
+  .red-os-shell,
+  .red-os-shell.is-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .red-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: auto;
+    min-height: 64px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--red-border);
+  }
+
+  .red-mobile-trigger {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .red-collapse {
+    display: none;
+  }
+
+  .red-space-nav {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 50vh;
+  }
+
+  .red-space-nav.mobile-open {
+    display: grid;
+  }
+
+  .red-os-shell.is-collapsed .red-brand-copy,
+  .red-os-shell.is-collapsed .red-space-label,
+  .red-os-shell.is-collapsed .red-profile-button > span:last-child {
+    display: grid;
+  }
+
+  /* Profil ist mobil nur im geöffneten ☰-Drawer sichtbar (sonst weg, spart Höhe).
+   * Vorher komplett display:none → Profil/Einstellungen/Tresor auf dem Handy
+   * unerreichbar. Jetzt: Drawer auf → Profil-Fuß erscheint darunter. */
+  .red-sidebar-footer {
+    display: none;
+  }
+
+  .red-space-nav.mobile-open ~ .red-sidebar-footer {
+    display: block;
+    margin-top: 10px;
+  }
+
+  /* Shell-Entflechtung mobil (Teil 2a, Verbesserungsplan): Die Topbar ist
+   * auf kleinen Screens komplett redundant — Space-Name steht im lokalen
+   * Section-Titel, die Suche im Brand-Header. Weg damit = eine ganze
+   * Chrome-Ebene weniger; übrig: 1 globale Ebene (Dock/☰) + 1 lokale (Tabs). */
+  .red-topbar {
+    display: none;
+  }
+
+  .red-workspace {
+    display: block;
+    min-height: auto;
+  }
+
+  .red-section-sidebar {
+    position: static;
+    height: auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--red-border);
+  }
+
+  .red-section-title {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 8px;
+  }
+
+  .red-section-item {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .red-main-content {
+    padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .red-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .red-hero h1 {
+    font-size: 38px;
+  }
+
+  .health-os-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .health-os-hero h1 {
+    font-size: 36px;
+  }
+
+  .health-ring-row {
+    max-width: 320px;
+  }
+
+  .red-grid-four,
+  .red-grid-three,
+  .red-grid-main {
+    grid-template-columns: 1fr;
+  }
+
+  .red-mobile-nav {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    /* 6 Domänen (home/learning/brain/finance/health/ai) → 6 Spalten, sonst
+     * bricht der 6. Tab in eine 2. Zeile um (war repeat(5,1fr)). */
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    padding: 6px 5px;
+    border: 1px solid var(--red-border);
+    border-radius: 14px;
+    background: rgba(6, 8, 12, 0.92);
+    box-shadow: 0 18px 70px rgba(0,0,0,0.42);
+    backdrop-filter: blur(18px);
+  }
+
+  .red-mobile-nav button {
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    min-height: 50px;
+    padding: 5px 1px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #a7b0bf;
+  }
+
+  .red-mobile-nav button.active {
+    color: var(--red-off-white);
+    background: color-mix(in srgb, var(--active-accent) 16%, rgba(255,255,255,0.05));
+    border-color: color-mix(in srgb, var(--active-accent) 46%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--active-accent) 30%, transparent);
+  }
+
+  .red-mobile-nav span {
+    color: var(--active-accent);
+    font-size: 17px;
+    font-weight: 850;
+    line-height: 1;
+  }
+
+  .red-mobile-nav small {
+    max-width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  button { transition: none; }
+  .motion-showcase-card::after { display: none; }
+  .red-background,
+  .red-hero::after,
+  .red-boot-lines i,
+  .electric-lines,
+  .count-up strong {
+    animation: none;
+  }
+  .red-space-card:hover {
+    transform: none;
+  }
+}

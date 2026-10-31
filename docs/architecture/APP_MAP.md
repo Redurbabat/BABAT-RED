@@ -2,13 +2,13 @@
 
 ## Nutzerstruktur 2031
 
-Die Oberfläche präsentiert nicht mehr 218 Implementierungsmodule als globale Navigation. Die kanonische Hierarchie ist Home, Time, Knowledge, Health, Finance, Projects, Files, Universe, AI, Tools und System. `kernel/registry/domainRegistry.ts` ordnet diese elf Apps ihren Sections zu; `featureRegistry.ts` projiziert aktuell 263 navigierbare Feature-IDs aus dem historischen Katalog. Auf iPhone sind nur Home, Zeit, Wissen, Körper und Mehr global sichtbar. Die nachstehende Liste bleibt das physische Implementierungsinventar und verhindert Funktionsverlust.
+Die Oberfläche verwendet Apps und Sections anstelle aller Implementierungsmodule als globale Navigation. Die kanonische Hierarchie ist Home, Time, Knowledge, Health, Finance, Projects, Files, Universe, AI, Tools und System. `kernel/registry/domainRegistry.ts` ordnet diese elf Apps ihren Sections zu; `featureRegistry.ts` projiziert die navigierbaren Feature-IDs aus dem statischen `featureCatalog.ts`. Auf iPhone sind nur Home, Zeit, Wissen, Körper und Mehr global sichtbar. Die nachstehende Liste bleibt das physische Implementierungsinventar und verhindert Funktionsverlust.
 
 Die React-App ist in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/`
 gegliedert. Ein Ordner `features` unter `app/src/` existiert nicht — jedes Modul
 lebt unter genau einer Domäne.
 
-> **Diese Tabelle ist aus dem Code erzeugt (Stand 2026-08-09): 221 Module.**
+> **Diese Tabelle ist aus dem Code erzeugt (Stand 2026-10-30): 223 Module.**
 > Sie war zuvor um 117 Module veraltet. `tools/validators/check-structure.mjs`
 > prüft die Übereinstimmung, damit das nicht wieder passiert (Master-Audit Nr. 5).
 
@@ -31,8 +31,8 @@ lebt unter genau einer Domäne.
   **nie** ein neuer Top-Level-Ordner. Keine neue Haupt-Domäne ohne Architekturgrund.
 - Jedes Modul rendert über die **Module-Registry** (`app/src/registry/moduleRegistry.tsx`).
 - Produktnavigation, Suche und Module Manager verwenden **Registry V3** unter
-  `app/src/kernel/registry/`; die historische Navigation ist nur der kompatible
-  Renderer-Katalog während des Cutovers.
+  `app/src/kernel/registry/`; `featureCatalog.ts` ist der statische Bestand; `registry/navigationRegistry.ts`
+  ergänzt als Kompatibilitätsadapter die Laufzeit-Badges.
 - Space-Daten liegen in `app/src/registry/spaceRegistry.ts`, Typen/Helfer in
   `app/src/app/redOsSpaces.ts`.
 - Privatsphäre unberührt: `tagebuch`, `intima`, `passwort` bleiben local-first;

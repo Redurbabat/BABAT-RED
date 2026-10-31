@@ -1,5 +1,5 @@
 import type { DB, LexisGraphEdge, LexisGraphNode, RedOs } from "../../../../database/schema";
-import { ros } from "../../../brain/wissen/services/WissenService";
+import { ros } from "../../../../database/redOsState";
 
 /* ============================================================
  * 🗑 RED Papierkorb (Blueprint ARCH-010 light) — gelöschte Einträge

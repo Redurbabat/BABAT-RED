@@ -1,5 +1,11 @@
 # Touch Kit in BABAT RED
 
+> Reparaturstand 2026-10-30: Der gepinnte Basisstand und die Skill-Dateien bleiben
+> unverändert nachweisbar. Sechs explizite lokale Kompatibilitäts-/Korrekturpatches
+> sind separat dokumentiert und rückwärts gegen die ursprünglichen Hashes geprüft:
+> [TOUCH-KIT-PATCHES.md](TOUCH-KIT-PATCHES.md). Ältere Angaben „unverändert“ unten
+> beschreiben den Basis-Snapshot, nicht den aktuell gepatchten Arbeitsbaum.
+
 Stand: 2026-09-27. Nutzerauftrag: das vollständige UI-Kit und seine `SKILL.md`
 für den BABAT-RED-Umbau verwenden.
 

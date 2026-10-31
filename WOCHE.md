@@ -1,5 +1,51 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — Codemagic mit dem neueren GitHub-Stand zusammenführen
+
+Nutzer bestätigt die Zusammenführung der sechs Commits aus
+`refactor/struktur-konsolidierung` (`5af7dbcfe`) mit `180dcd926` auf
+`codex/babat-red-codemagic-ios-20261031`. Konfliktfrei; Web-Quellen exakt wie
+im Refactor-Branch, native iPhone-Quellen und Codemagic unverändert erhalten.
+Kein main-Merge, kein Website-Deployment, alter lokaler Ordner nicht verändert.
+4016 Unit-Tests, TypeScript, Build, Lint mit Warnungen, Herkunft/Struktur,
+Bundle-/Lazy-Budgets und Startprüfungen in acht Darstellungen bestanden.
+Neue Nachweise und offene Performance-/Xcode-Freigaben:
+[`docs/mobile/CODEMAGIC.md`](docs/mobile/CODEMAGIC.md).
+
+> Aktuelle Prioritäten ausschliesslich in [ROADMAP](docs/roadmap/ROADMAP.md).
+> Die folgenden älteren Einträge bleiben als Verlauf erhalten; Branch- und
+> Reihenfolgeangaben gelten nur für den damaligen Auftrag.
+
+## Arbeitsstand 2026-10-30 — Fortsetzung: Tests und Startkosten
+
+PR #555 erweitert, Branch `refactor/struktur-konsolidierung`.
+
+- Alle **4016 Unit-Tests in 377 Dateien** bestehen; keine Tests ausgeblendet.
+- Kit-Skill aus gepinntem Upstream zurückgeholt; sechs explizite Patches erhalten
+  die Dock-Anpassungen und korrigieren Symbole, Testhelfer und Glasregel.
+  142 Basisdateien plus Patch-Rekonstruktion und zehn Gegenproben geprüft.
+- Start-JS **648,8 KB** statt 685,2 KB; CSS **289,8 KB** statt 326,1 KB.
+  Bestehende Bundlegrenzen, Struktur-/Lazy-Prüfung, 145-Tab-Smoke und Browserflows grün.
+- Visuelle Referenz kontrolliert aus unverändertem main erneuert; tatsächliche
+  Shell-/Lern-Geometrie und Profilstyles vor/nach der Änderung identisch geprüft.
+- Offen: `test:web-vitals` meldet auch in main Fehler. Keine Grenzwerte erhöht;
+  zwei zusätzliche Health-Messpaare bestätigen bestehende Long-Task-/CLS-Probleme.
+- Details: `docs/architecture/TEST_UND_BUNDLE_REPARATUR.md`.
+
+## Arbeitsstand 2026-10-30 — Strukturkonsolidierung
+
+Nutzerauftrag: alle sieben empfohlenen Strukturverbesserungen umsetzen.
+Branch `refactor/struktur-konsolidierung`, Basis `783470b`.
+
+- Aufgaben in einer aktuellen Roadmap; Zuständigkeiten in `docs/architecture/STRUKTUR.md`.
+- Statischer Feature-Katalog, Legacy-Adapter mit unveränderten Badges und Strukturprüfung in CI.
+- Domänenmodelle mit kompatibler Schema-Fassade; Wissensgraph, KI und Lexis aufgeteilt.
+- CSS nach Zuständigkeit getrennt; erzeugtes Haupt-CSS bytegleich zum Basisbuild.
+- 45 betroffene Unit-Tests, Build/TypeScript, Struktur-/Lazy-Prüfung, 145-Tab-Smoke und acht Browserprofile grün.
+- Vollsuite: fünf Touch-Kit-Fehler; identisch auf unverändertem Basiscommit reproduziert.
+  Bundlegrenzen schon auf Basiscommit überschritten. Keine Grenzen oder Vendor-Dateien geändert.
+- Vollständige Nachweise und Einschränkungen: `docs/architecture/STRUKTUR_KONSOLIDIERUNG.md`.
+
 ## Arbeitsstand 2026-09-13 – Gerätekontrolle in den Einstellungen (Nutzer-Entscheidung)
 
 Branch `claude/babat-red-ux-redesign-iy1bs8`, Basis `origin/main` (`8f7b35e3`) |

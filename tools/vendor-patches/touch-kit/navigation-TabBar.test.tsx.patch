@@ -1,0 +1,13 @@
+--- a/app/src/touch/navigation/TabBar.test.tsx
++++ b/app/src/touch/navigation/TabBar.test.tsx
+@@ -105,4 +105,10 @@
+     expect(tabs().map((b) => b.querySelector('.ui-touch-tabbar-label')!.textContent)).toEqual(['Start', 'Chats', 'Musik', 'Suche'])
+     expect(current()).toBe(1)
+     expect(tabs().filter((b) => b.hasAttribute('aria-current'))).toHaveLength(1)
++  })
++
++  it('supports descriptive spoken names without changing compact visible labels', () => {
++    mount(<TabBar items={[{ value: 'more', label: 'Mehr', ariaLabel: 'Mehr — alle Apps', icon: 'more' }]} label="Hauptnavigation" />)
++    expect(tab(0).getAttribute('aria-label')).toBe('Mehr — alle Apps')
++    expect(tab(0).querySelector('.ui-touch-tabbar-label')?.textContent).toBe('Mehr')
+   })
