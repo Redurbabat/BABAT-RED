@@ -66,7 +66,7 @@ export function AtlasGlobus({
     let beendet = false;
     (async () => {
       try {
-        const [ml, welt] = await Promise.all([import("maplibre-gl"), import("../data/geo/welt-laender.json")]);
+        const [ml, welt] = await Promise.all([import("../services/maplibreRuntime").then(m => m.loadMaplibre()), import("../data/geo/welt-laender.json")]);
         if (beendet || !behaelter.current) return;
         const map = new ml.Map({
           container: behaelter.current,
@@ -205,7 +205,7 @@ export function AtlasGlobus({
       src?.setData?.({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: {} });
       map.setLayoutProperty("nacht-fill", "visibility", "visible");
       const [slon, slat] = subsolarPunkt(jetzt);
-      import("maplibre-gl").then((ml) => {
+      import("../services/maplibreRuntime").then(m => m.loadMaplibre()).then((ml) => {
         if (!aktiv || !karte.current) return;
         sonnenMarker.current?.remove();
         const el = document.createElement("div");
@@ -290,7 +290,7 @@ export function AtlasGlobus({
   }
 
   function setCapMarker(map: MlMap, land: WeltLand) {
-    import("maplibre-gl").then((ml) => {
+    import("../services/maplibreRuntime").then(m => m.loadMaplibre()).then((ml) => {
       capMarker.current?.remove();
       const el = document.createElement("div");
       el.className = "atlas-cap-marker";
