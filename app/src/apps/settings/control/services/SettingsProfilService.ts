@@ -1,6 +1,8 @@
 import type { DB, Theme, Settings } from "../../../../database/schema";
 import { getLook, setLook, applyLook, type RedLook } from "../../../../settings/redLook";
 import { THEMES, applyFontSize } from "../../einstellungen/services/EinstellungenService";
+import { parseBundle } from "./SettingsBundleValidation";
+export { parseBundle } from "./SettingsBundleValidation";
 
 /* ============================================================
  * ⚙️ RED Settings — Profile & Export/Import (Team Control, Seite A).
@@ -171,10 +173,7 @@ export function baueBundle(db: DB): SettingsBundle {
 /** Import: prüft die Struktur, wendet Look sofort an und liefert den DB-Mutator.
  * Wirft bei ungültigem Bundle (der Aufrufer fängt und zeigt einen Toast). */
 export function importiereBundle(text: string): (db: DB) => void {
-  const b = JSON.parse(text) as Partial<SettingsBundle>;
-  if (!b || b.typ !== "red-settings" || !b.theme || !b.look) {
-    throw new Error("Kein gültiges RED-Einstellungen-Paket.");
-  }
+  const b = parseBundle(text);
   setLook(b.look);
   applyLook(b.look);
   if (b.settings?.fontSize) applyFontSize(b.settings.fontSize);
