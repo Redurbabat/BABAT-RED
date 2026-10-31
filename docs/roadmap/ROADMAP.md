@@ -64,6 +64,13 @@ bestanden. #379/#396 nach zusätzlicher Atlas-/Musik-Abnahme als bereits
 umgesetzt geschlossen; sechs Alt-PRs noch offen. Weitere Kalenderwerkzeuge,
 Lern-/Synapse-UI und semantischer Restabgleich bleiben aktiv.
 
+Lern-/Synapse-UI nun in vier echten Browserprofilen geprüft. Weitere echte
+Lernlücken JSON-Kartenset-Import, Facharchiv und Kantenstatistik umgesetzt;
+4106 Unit-Tests und vier Browserprofile inklusive Fokus-/Farbgegenprobe,
+ungültigem JSON und Speichermangel grün. Breiter App-Smoke überschritt bei
+Weltkarte 45 Sekunden; Gegenprobe auf unverändertem main läuft, noch keine
+Gesamtfreigabe. [Zuordnung alter Lernfunktionen](../reports/PR385-LERN-ABGLEICH-2026-10-31.md).
+
 ### Nutzerauftrag 31. Oktober 2026: gemeinsamer Codemagic-/Refactor-Branch
 
 Die bestätigte Zusammenführung vereint die sechs neueren Struktur-/Test-Commits

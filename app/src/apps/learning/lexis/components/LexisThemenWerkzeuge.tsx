@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { Button, SearchBar } from "../../../../touch";
 import { RedDisclosure } from "../../../../components/standard/RedDisclosure";
-import { benenneThemaUm, emojiVorschlag, setzeThemaEmoji, sprachFortschritt, themaEmoji } from "../services/LexisThemenService";
+import { benenneThemaUm, emojiVorschlag, istGueltigerThemenname, setzeThemaEmoji, sprachFortschritt, themaEmoji } from "../services/LexisThemenService";
 
 export function LexisThemenWerkzeuge({ thema, sprache, onThema, showToast }: {
   thema: string; sprache: string; onThema: (name: string) => void; showToast: (message: string) => void;
@@ -15,7 +15,7 @@ export function LexisThemenWerkzeuge({ thema, sprache, onThema, showToast }: {
       {thema !== "alle" ? <>
         <p>Gewähltes Thema: <strong>{themaEmoji(db, thema)} {thema}</strong>. Wörter und Lernstände bleiben erhalten.</p>
         <SearchBar label="Neuer Themenname" value={name} onChange={setName} placeholder="Neuer Themenname" />
-        <Button disabled={!name.trim() || name.trim() === thema} onClick={() => {
+        <Button disabled={!istGueltigerThemenname(name) || name.trim() === thema} onClick={() => {
           update(benenneThemaUm(thema, name, sprache)); onThema(name.trim()); setName(""); showToast("Thema umbenannt");
         }}>Thema umbenennen</Button>
         <SearchBar label="Merkzeichen des Themas" value={emoji} onChange={setEmoji} placeholder="Bis zu zwei Zeichen" />

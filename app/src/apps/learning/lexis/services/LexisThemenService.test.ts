@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultDB, type LexisWort } from "../../../../database/schema";
 import { lex, lexSprache } from "./LexisService";
-import { benenneThemaUm, emojiVorschlag, setzeThemaEmoji, sprachFortschritt, themaEmoji } from "./LexisThemenService";
+import { benenneThemaUm, emojiVorschlag, istGueltigerThemenname, setzeThemaEmoji, sprachFortschritt, themaEmoji } from "./LexisThemenService";
 
 const wort = (id: string, thema = "Alltag"): LexisWort => ({ id, wort: id, uebers: id, art: "substantiv", niveau: "A1", thema,
   bsp: "", bspUebers: "", favorit: true, notiz: "bleibt", quelle: "eigen", srsWdh: 3, srsFaellig: "2026-11-01" });
 describe("PR #385: current Lexis topic tools", () => {
+  it("rejects reserved/empty names before either data changes or UI success", () => {
+    const db = createDefaultDB();
+    lexSprache(db, "de").woerter = [wort("a")];
+    const before = JSON.stringify(db);
+    for (const name of ["", " ", "__proto__", " prototype ", "constructor"]) {
+      expect(istGueltigerThemenname(name)).toBe(false);
+      benenneThemaUm("Alltag", name, "de")(db);
+      expect(JSON.stringify(db)).toBe(before);
+    }
+    expect(istGueltigerThemenname("Alltag neu")).toBe(true);
+  });
   it("renames only the specified language, preserving every ID and learning field", () => {
     const db = createDefaultDB();
     lexSprache(db, "de").woerter = [wort("a"), wort("b", "Andere")];

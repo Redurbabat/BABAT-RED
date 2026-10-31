@@ -45,6 +45,14 @@ export function deleteFach(id: string) {
   };
 }
 
+/** Hide from the active subject list only. Never delete linked grades/cards. */
+export function toggleFachArchiv(id: string) {
+  return (db: DB) => {
+    const fach = db.faecher.find(item => item.id === id);
+    if (fach) fach.archiviert = !fach.archiviert;
+  };
+}
+
 export function saveSummary(fachId: string, summary: string) {
   return (db: DB) => {
     const f = db.faecher.find((x) => x.id === fachId);

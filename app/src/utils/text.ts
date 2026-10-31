@@ -25,6 +25,17 @@ export function normAntwort(s: string): string {
   return s.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/** Preserve complete emoji/graphemes without materialising an untrusted suffix. */
+export function ersteGrapheme(text: string, anzahl: number): string {
+  if (!Number.isFinite(anzahl) || anzahl < 1) return "";
+  let result = "", count = 0;
+  for (const part of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)) {
+    result += part.segment;
+    if (++count >= Math.floor(anzahl)) break;
+  }
+  return result;
+}
+
 /** Regex-Sonderzeichen escapen — Pflicht, bevor Nutzertext in `new RegExp()` wandert. */
 export function regexEscape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

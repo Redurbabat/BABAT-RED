@@ -11,6 +11,7 @@ import {
 import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
 import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
 import { KartenText } from "./KartenText";
+import { KartenJsonImport } from "./KartenJsonImport";
 import { KartenTabelle } from "./KartenTabelle";
 import { KartenGalerie } from "./KartenGalerie";
 import { KartenBoard } from "./KartenBoard";
@@ -204,6 +205,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         )}
       </div>
 
+      <KartenJsonImport fachId={fachFilter === "alle" ? "" : fachFilter} showToast={showToast} />
       {/* 🃏 Anki-Import (500er #189) — Anki: Exportieren → „Notizen im Klartext (.txt)" */}
       <details style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: "12px 16px" }}>
         <summary style={{ cursor: "pointer", fontWeight: 700 }}>🃏 Anki-Import (.txt)</summary>

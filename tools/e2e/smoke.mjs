@@ -15,8 +15,9 @@ import { extname, join, resolve, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PORT = 8917;
+const ROOT = process.env.RED_SMOKE_ROOT ? resolve(process.env.RED_SMOKE_ROOT) : resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PORT = Number(process.env.RED_SMOKE_PORT || 8917);
+const BASE = `http://127.0.0.1:${PORT}/react/`;
 
 /* ---------- Chromium finden ---------- */
 function findeChromium() {
@@ -38,7 +39,7 @@ function findeChromium() {
 /* ---------- Mini-Static-Server (kein Fremdpaket) ---------- */
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 function starteServer() {
-  return new Promise((res) => {
+  return new Promise((res, reject) => {
     const srv = createServer((req, resp) => {
       let pfad = decodeURIComponent((req.url ?? "/").split("?")[0].split("#")[0]);
       if (pfad.endsWith("/")) pfad += "index.html";
@@ -52,11 +53,21 @@ function starteServer() {
         resp.end("not found");
       }
     });
-    srv.listen(PORT, () => res(srv));
+    srv.once("error", reject);
+    srv.listen(PORT, "127.0.0.1", () => res(srv));
   });
 }
 
 /* ---------- Die Kern-Tabs (bei neuen Modulen hier ergänzen) ---------- */
+async function mitZeitgrenze(aufgabe, label) {
+  let timer;
+  try {
+    return await Promise.race([aufgabe, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Smoke-Zeitgrenze (45 s): ${label}`)), 45000);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+
 const TABS = [
   "dashboard", "dashboard/lifegps", "projects/inventar", "projects/business", "projects/board",
   "learning/challenges", "learning/lexisstats", "learning/lexisgraph", "learning/wordgalaxy", "learning/reader",
@@ -77,6 +88,7 @@ const TABS = [
 ];
 
 async function main() {
+  console.log(`Smoke-Artefakt: ${ROOT}`);
   if (!existsSync(join(ROOT, "react", "index.html"))) {
     console.error("❌ react/ fehlt — erst bauen: cd app && npx vite build");
     process.exit(2);
@@ -94,6 +106,8 @@ async function main() {
   const srv = await starteServer();
   const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
   const pg = await browser.newPage();
+  pg.setDefaultTimeout(30000);
+  pg.setDefaultNavigationTimeout(30000);
   const fehler = [];
   pg.on("pageerror", (e) => fehler.push(e.message.slice(0, 120)));
 
@@ -101,18 +115,23 @@ async function main() {
   const check = (ok, text) => { console.log(`${ok ? "✅" : "❌"} ${text}`); if (!ok) fails++; };
 
   /* — 1) Alle Tabs rendern — */
-  await pg.goto(`http://localhost:${PORT}/react/#/dashboard`, { waitUntil: "load" });
+  await pg.goto(`${BASE}#/dashboard`, { waitUntil: "load" });
   await pg.waitForTimeout(4000);
+  let geprueft = 0;
   for (const tab of TABS) {
-    await pg.goto(`http://localhost:${PORT}/react/#/${tab}`, { waitUntil: "load" });
-    await pg.waitForTimeout(1200);
-    const leer = await pg.evaluate(() => (document.getElementById("root")?.textContent ?? "").length < 50);
-    if (leer) check(false, `${tab}: rendert leer`);
+    await mitZeitgrenze((async () => {
+      await pg.goto(`${BASE}#/${tab}`, { waitUntil: "load" });
+      await pg.waitForTimeout(1200);
+      const leer = await pg.evaluate(() => (document.getElementById("root")?.textContent ?? "").length < 50);
+      if (leer) check(false, `${tab}: rendert leer`);
+    })(), tab);
+    if (++geprueft % 20 === 0) console.log(`Smoke: ${geprueft}/${TABS.length} Tabs`);
   }
   check(true, `${TABS.length} Tabs geprüft`);
 
   /* — 2) Kern-Flow: Brain Quick Capture → lokale Notiz existiert — */
-  await pg.goto(`http://localhost:${PORT}/react/#/knowledge`, { waitUntil: "load" });
+  console.log("Smoke: Brain Quick Capture");
+  await pg.goto(`${BASE}#/knowledge`, { waitUntil: "load" });
   await pg.waitForTimeout(2500);
   await pg.getByRole("textbox", { name: "Einen Gedanken festhalten" }).fill("E2E-Brain-Capture");
   await pg.getByRole("textbox", { name: "Einen Gedanken festhalten" }).press("Enter");
@@ -121,7 +140,8 @@ async function main() {
   check(brainCaptureDa, "Brain Quick Capture → Notiz lokal gespeichert");
 
   /* — 3) Kern-Flow: Inventar-CRUD — */
-  await pg.goto(`http://localhost:${PORT}/react/#/projects/inventar`, { waitUntil: "load" });
+  console.log("Smoke: Inventar-CRUD");
+  await pg.goto(`${BASE}#/projects/inventar`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
   await pg.click("text=＋ Gegenstand");
   await pg.fill('input[placeholder="Name *"]', "E2E-Gerät");
@@ -131,13 +151,14 @@ async function main() {
   check(invDa, "Inventar-CRUD → Eintrag gespeichert");
 
   /* — 4) Kern-Flow: Notiz-Edit erzeugt Version — */
+  console.log("Smoke: Notiz-Version");
   await pg.evaluate(() => {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
     db.redOs = db.redOs || {};
     db.redOs.notizen = [{ id: "e2e", titel: "E2E-Notiz", inhalt: "Alt", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }];
     localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
   });
-  await pg.goto(`http://localhost:${PORT}/react/#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.goto(`${BASE}#/knowledge/wissen`, { waitUntil: "load" });
   await pg.reload({ waitUntil: "load" });
   await pg.waitForTimeout(3000);
   await pg.locator("text=E2E-Notiz").first().click();
@@ -151,7 +172,8 @@ async function main() {
   check(versionDa, "Notiz-Edit → alte Fassung als Version gesichert");
 
   /* — 5) Kern-Flow: Finanz-Buchung → gespeichert + Kategorie gelernt — */
-  await pg.goto(`http://localhost:${PORT}/react/#/finance/finanzen`, { waitUntil: "load" });
+  console.log("Smoke: Finanz-Buchung");
+  await pg.goto(`${BASE}#/finance/finanzen`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
   await pg.fill('input[placeholder="Betrag (CHF)"]', "42.50");
   await pg.fill('input[placeholder="Notiz"]', "E2E-Testkauf");

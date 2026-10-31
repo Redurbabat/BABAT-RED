@@ -17,6 +17,18 @@ export const ALLE_RELATIONEN: LexisGraphRelation[] = [
   "prerequisite_of", "related_to", "part_of", "example_of", "tests", "improves", "blocks", "unlocks",
 ];
 
+/** PR #385: count each touching edge once per language, including bridges. */
+export function graphStatistik(db: DB): { sprache: string; knoten: number; kanten: number; gemeistert: number }[] {
+  const nodes = getNodes(db), edges = getEdges(db);
+  return [...new Set(nodes.map(node => node.language))].sort().map(sprache => {
+    const gruppe = nodes.filter(node => node.language === sprache);
+    const ids = new Set(gruppe.map(node => node.id));
+    const fertig = gruppe.filter(node => masteryVon(db, node) >= MEISTER_SCHWELLE).length;
+    return { sprache, knoten: gruppe.length, kanten: edges.filter(edge => ids.has(edge.from) || ids.has(edge.to)).length,
+      gemeistert: gruppe.length ? Math.round(fertig / gruppe.length * 100) : 0 };
+  });
+}
+
 /** Knotenzahl je Typ (alle 8 Typen vorbelegt mit 0). */
 export function zaehleTypen(nodes: LexisGraphNode[]): Record<LexisGraphNodeTyp, number> {
   const out = Object.fromEntries(ALLE_TYPEN.map((t) => [t, 0])) as Record<LexisGraphNodeTyp, number>;

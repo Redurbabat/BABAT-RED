@@ -1,11 +1,16 @@
 import type { DB } from "../../../../database/schema";
 import { lex, lexSprache, leseLexis } from "./LexisService";
+import { ersteGrapheme } from "../../../../utils/text";
+
+export function istGueltigerThemenname(name: string): boolean {
+  return Boolean(name.trim()) && !["__proto__", "prototype", "constructor"].includes(name.trim());
+}
 
 /** PR #385: rename only the chosen language; preserve SRS and all word IDs. */
 export function benenneThemaUm(alt: string, neu: string, code?: string) {
   return (db: DB) => {
     const name = neu.trim();
-    if (!name || !alt || alt === name || ["__proto__", "prototype", "constructor"].includes(name)) return;
+    if (!istGueltigerThemenname(name) || !alt || alt === name) return;
     const s = lexSprache(db, code);
     for (const wort of s.woerter) if (wort.thema === alt) wort.thema = name;
     const emojis = lex(db).themaEmojis;
@@ -15,11 +20,10 @@ export function benenneThemaUm(alt: string, neu: string, code?: string) {
 }
 export function setzeThemaEmoji(thema: string, emoji: string) {
   return (db: DB) => {
-    if (!thema.trim() || ["__proto__", "prototype", "constructor"].includes(thema)) return;
+    if (!istGueltigerThemenname(thema)) return;
     const l = lex(db);
     l.themaEmojis ??= {};
-    const segmente = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-    const wert = [...segmente.segment(emoji.trim())].slice(0, 2).map(s => s.segment).join("");
+    const wert = ersteGrapheme(emoji.trim(), 2);
     if (wert) l.themaEmojis[thema] = wert;
     else delete l.themaEmojis[thema];
   };

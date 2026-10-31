@@ -1,5 +1,21 @@
 # Dauerlauf — Stand
 
+## 31. Oktober 2026 — Lern-/Notiz-Ports im Browser und weitere Lernlücken
+
+Notiz-Suchen/Verlauf/Merkzeichen und sofortiges Kopieren offener Entwürfe im
+Browser geprüft; Original und nächste Notiz bleiben korrekt getrennt. Thema
+umbenennen erhält IDs/SRS/andere Sprache. JSON-Kartenset-Import mit lesender
+Vorschau, bestätigtem Write und Duplikatschutz sowie reversible Facharchivierung
+ergänzt; Sprachstatistik um Kanten je Sprache vervollständigt. Gegenprobe mit
+gegensätzlichen System-/Appfarben fand einen Adapterfehler; Produkt-CSS statt
+Vendor korrigiert. 4106 Unit-Tests, TypeScript, Web-/Offline-Build und Grenzen
+grün. Vier Browserprofile einschliesslich nativer Dateidialog-Fokus-/Farbprüfung,
+ungültigem JSON und Speichermangel bestanden. Breiter Smoke: 45-Sekunden-Grenze
+bei Weltkarte; Gegenprobe auf separat gebautem main läuft, noch keine Freigabe.
+Kalender A/B inzwischen extern über #558 auf main (`66e84a499`) übernommen.
+Graphify-Update am uv-Cachezugriff gescheitert, kein Produktfehler daraus gemacht.
+Details: [Lern-Abgleich](docs/reports/PR385-LERN-ABGLEICH-2026-10-31.md).
+
 ## 31. Oktober 2026 — Kalender Teil B, Atlas-/Musik-Abgleich
 
 Zusatzsuche (Datumsphrasen optional, kombinierbare Filter), echte Anheftungen

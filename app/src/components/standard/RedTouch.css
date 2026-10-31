@@ -21,6 +21,12 @@
 
 /* Beat legacy generic control selectors without modifying the vendored kit.
  * A switch track stays 31px; its transparent native input is the 44px target. */
+/* Kit defaults follow the OS. Inside RED the explicitly chosen app palette
+ * must also govern light-dark() accents, fields and native controls. */
+:is(.red-os-shell, .red-themed-portal)[data-theme-mode="hell"] .red-touch-scope.ui-touch-root:not([data-ui-theme], [data-ui-theme] *) { color-scheme: light; }
+:is(.red-os-shell, .red-themed-portal)[data-theme-mode="dunkel"] .red-touch-scope.ui-touch-root:not([data-ui-theme], [data-ui-theme] *) { color-scheme: dark; }
+:is(.red-os-shell, .red-themed-portal)[data-theme-mode="auto"] .red-touch-scope.ui-touch-root:not([data-ui-theme], [data-ui-theme] *) { color-scheme: light dark; }
+
 #red-hauptinhalt .red-touch-scope .ui-touch-button,
 #red-hauptinhalt .red-touch-scope .ui-touch-segmented-segment {
   min-height: var(--ui-hit-min) !important;

@@ -9,6 +9,7 @@ import {
   blattKnoten,
   schluesselKnoten,
   graphKennzahlen,
+  graphStatistik,
 } from "./GraphMetrikService";
 import { getNodes, seedPaket, updateNode } from "./LexisGraphService";
 import { SEED_NODES, SEED_EDGES } from "../data/seedKurmanci";
@@ -24,6 +25,18 @@ const T = "2020-01-01T00:00:00.000Z";
 const mkNode = (id: string, over: Partial<LexisGraphNode> = {}): LexisGraphNode => ({
   id, type: "konzept", title: id, description: "", language: "de", level: "A1",
   tags: [], mastery: 0, createdAt: T, updatedAt: T, ...over,
+});
+
+describe("Sprachbezogene Graph-Statistik", () => {
+  it("zählt Brückenkanten in beiden Sprachen, interne Kanten aber nicht doppelt", () => {
+    const db = createDefaultDB();
+    seedPaket([mkNode("de-a", { mastery: 80 }), mkNode("de-b", { mastery: 100 }), mkNode("ku", { language: "kurmanci", mastery: 20 })],
+      [mkEdge("e1", "de-a", "de-b", "related_to", "soft"), mkEdge("e2", "de-b", "ku", "related_to", "soft")])(db);
+    const before = JSON.stringify(db);
+    expect(graphStatistik(db)).toEqual([{ sprache: "de", knoten: 2, kanten: 2, gemeistert: 100 }, { sprache: "kurmanci", knoten: 1, kanten: 1, gemeistert: 0 }]);
+    expect(JSON.stringify(db)).toBe(before);
+  });
+  it("zeigt ohne echte Knoten keine erfundene Statistik", () => expect(graphStatistik(createDefaultDB())).toEqual([]));
 });
 const mkEdge = (
   id: string, from: string, to: string,

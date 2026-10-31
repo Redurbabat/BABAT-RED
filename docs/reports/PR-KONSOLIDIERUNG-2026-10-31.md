@@ -98,6 +98,36 @@ Quellbranches erhalten. `tools/e2e/alt-pr-module.mjs` prüft zusätzlich bei
 Online-/Konten-, Mikrofon-, Standort- oder physische iPhone-Abnahme.
 Damit verbleiben sechs alte PRs: #380, #385, #386, #391, #397 und #398.
 
+Kalender A/B sind inzwischen extern über #558 auf main (`66e84a499`)
+übernommen. Der Arbeitsbranch wurde ohne Quelländerung darauf vorgezogen;
+dies ersetzt weder die restliche PR-Abnahme noch eine Sicherheitsfreigabe.
+
+### Lern-/Synapse-Abnahme und weitere echte Lernlücken
+
+Die zuvor portierten Notiz-/Lernwege sind nun bei 390/1440 Pixeln hell/dunkel
+real geprüft: gespeicherte Suchen, Verlauf, Merkzeichen, sofortiges Kopieren
+eines entprellten Entwurfs, korrekter Original-/Folgenotiz-Inhalt, fehlende
+Linkziele und Themenumbenennung unter Erhaltung von IDs/SRS/anderer Sprache.
+Zwei weitere tatsächliche Lücken aus #385 wurden ergänzt: lokaler JSON-
+Kartenset-Import mit lesender Vorschau und Datenerhalt, sowie reversible
+Facharchivierung im vorhandenen optionalen Modellfeld. Die Sprachstatistik
+enthält nun auch echte Kanten je Sprache. Details und Zuordnung alter Namen:
+[Lern-Abgleich](PR385-LERN-ABGLEICH-2026-10-31.md).
+
+Eine echte Gegenprobe mit gegensätzlichem System-/App-Thema fand eine falsche
+Kit-Farbwahl. Korrigiert wird ausschliesslich der Produktadapter, kein Vendor-
+Code. Nach Screenshotprüfung ist auch die Fokus-/Themenübernahme nach dem
+nativen Dateidialog explizit abgesichert. Alle vier Lern-Browserprofile
+bestanden einschliesslich ungültiger JSON-Datei und simuliertem Speichermangel:
+gespeicherte und aktive Karten bleiben unverändert, die globale Speicherwarnung
+wird nicht umgangen. 4106 Unit-Tests in 390 Dateien und vollständiger lokaler
+Web-/Offline-Build bestanden. Der breite App-Smoke überschritt bei
+`weltkarte/weltkarte` 45 Sekunden; eine Gegenprobe mit separat gebautem,
+unverändertem main `66e84a499` läuft. Noch keine Einstufung als Altfehler
+und keine vollständige Smoke-Freigabe.
+Graphify-Update versucht, aber wegen verweigertem uv/Python-Cachezugriff
+abgebrochen; kein aktueller Graph-Nachweis daraus abgeleitet.
+
 | PR | Befund / Umsetzung | Stand |
 | --- | --- | --- |
 | #548 | Feste Trefferflächen und korrekte Fokus-Rückgabe; lokaler Merge `538186f60` | integriert, gemeinsam geprüft |
@@ -111,7 +141,7 @@ Damit verbleiben sechs alte PRs: #380, #385, #386, #391, #397 und #398.
 | #338 | Alle fünf Lexis-Bausteine aktuell importiert und gerendert; Recording/Sammlungen/Kollokationen-Kerne identisch, Ziele mit späterer Datumsreparatur | als bereits umgesetzt geschlossen, Branch erhalten |
 | #379 | Alle geprüften Exportnamen vorhanden, 18 Quelldateien identisch; aktuelle Komponenten erhalten Funktionen und ergänzen Kontrast/A11y/Worker | als bereits umgesetzt mit Browsernachweis geschlossen, Branch erhalten |
 | #396 | Alle geprüften Exportnamen vorhanden; 17 Quelldateien identisch; MusicService nur neue Zustandsquelle; Bereiche im Browser geprüft | als bereits umgesetzt geschlossen, Branch erhalten |
-| #380 | Sechs historische Dokumente unter docs/archiv/pr-380/ erhalten; moderner lesender Secret-Scan vorbereitet | Sicherheitsfund muss vor Freigabe geklärt werden |
+| #380 | Sieben historische Dokumente unter docs/archiv/pr-380/ inhaltstreu erhalten; alte Unit-/Struktur-CI bereits modern vorhanden, lesender Secret-Scan eingerichtet | Historischer Sicherheitsfund bleibt vor Freigabe offen |
 | #385 | Themen-/Merkzeichen-Werkzeuge, reale Sprachfortschritte, duplikatsichere Elektro-Sammelkarten, Nullteiler-/Misch-Reparaturen, Grammatik-Mastery und Schulprüfungs-Verknüpfung portiert | gezielte Tests grün, vollständiger Rest-/UI-Abgleich offen |
 | #386 | Erwähnungen im aktuellen Editor, gemeinsame sichere Graph-Erkennung, Regex-Escaping im Frontmatter, kollisions-/replay-sichere Notizerstellung ergänzt | gezielte Tests grün, Browserabnahme läuft; übriger Qualitätsabgleich offen |
 | #391 | Sehr viele neue alte Kalenderbauteile; fehlender Dateiname ist kein Beweis für fehlende Funktion | gegen aktuellen Kalender abgleichen, echte Lücken portieren |

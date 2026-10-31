@@ -24,6 +24,7 @@ import {
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
 import { NotenTabelle } from "./NotenTabelle";
+import { FachArchivFilter, FachArchivWerkzeuge } from "./FachArchivWerkzeuge";
 import { FaecherBoard } from "./FaecherBoard";
 import { NotenKalender } from "./NotenKalender";
 import { SemesterVergleich } from "./SemesterVergleich";
@@ -105,6 +106,8 @@ export function SchuleView({ showToast }: SchuleViewProps) {
 
 function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showToast"]; onOpen: (id: string) => void }) {
   const [db, update] = useDB();
+  const [zeigeArchiv, setZeigeArchiv] = useState(false);
+  const angezeigteFaecher = db.faecher.filter(fach => zeigeArchiv || !fach.archiviert);
   const [name, setName] = useState("");
   const [color, setColor] = useState("#4f5bd5");
   const [icon, setIcon] = useState("");
@@ -172,6 +175,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
       </RedDisclosure>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <FachArchivFilter anzahl={db.faecher.filter(fach => fach.archiviert).length} checked={zeigeArchiv} onChange={setZeigeArchiv} />
         {db.faecher.length === 0 && <p className="red-school-empty">Noch keine Fächer. Öffne „Fach hinzufügen“, um dein erstes Fach anzulegen. Noten und Ziele erscheinen danach hier.</p>}
         {(() => {
           const fachKachel = (fach: Fach) => {
@@ -212,17 +216,17 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
           };
           // 500er #160: nur bei MEHREREN Semestern gruppieren — das neueste offen,
           // ältere eingeklappt im Archiv (statt alles zu mischen).
-          if (db.semester.length <= 1) return db.faecher.map(fachKachel);
+          if (db.semester.length <= 1) return angezeigteFaecher.map(fachKachel);
           const aktuell = db.semester[db.semester.length - 1];
           const alte = db.semester.slice(0, -1);
-          const ohneSemester = db.faecher.filter((f) => !db.semester.some((s) => s.id === f.semesterId));
+          const ohneSemester = angezeigteFaecher.filter((f) => !db.semester.some((s) => s.id === f.semesterId));
           return (
             <>
               <h4 style={{ margin: "4px 0 0" }}>{aktuell.name} {aktuell.klasse}</h4>
-              {db.faecher.filter((f) => f.semesterId === aktuell.id).map(fachKachel)}
+              {angezeigteFaecher.filter((f) => f.semesterId === aktuell.id).map(fachKachel)}
               {ohneSemester.map(fachKachel)}
               {alte.map((s) => {
-                const drin = db.faecher.filter((f) => f.semesterId === s.id);
+                const drin = angezeigteFaecher.filter((f) => f.semesterId === s.id);
                 return (
                   <details key={s.id} data-e2e="semester-archiv" style={{ border: "1px solid #e5e4e7", borderRadius: 12, padding: "8px 12px" }}>
                     <summary style={{ cursor: "pointer", fontWeight: 700 }}>📦 {s.name} {s.klasse} ({drin.length} {drin.length === 1 ? "Fach" : "Fächer"})</summary>
@@ -273,6 +277,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
         <h3 style={{ marginTop: 0, color: fach.color }}>{fach.icon ? `${fach.icon} ` : ""}{fach.name}</h3>
         <div>Ø gewichtet: {avg ? avg.toFixed(2) : "—"}</div>
         <div>Noten: {fach.noten.length}</div>
+        <FachArchivWerkzeuge fach={fach} />
         {/* 500er #170: Icon jederzeit änderbar */}
         <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 10 }} data-e2e="fach-icons">
           {FACH_ICONS.map((ic) => (

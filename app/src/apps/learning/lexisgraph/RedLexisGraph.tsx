@@ -21,6 +21,7 @@ import { SEED_TR_EDGES, SEED_TR_NODES } from "./data/seedTuerkisch";
 import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
 import { KennzahlenPanel, PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
+import { graphStatistik } from "./services/GraphMetrikService";
 
 const AKZENT = "#9b8cff";
 const TYP_ICON: Record<LexisGraphNodeTyp, string> = {
@@ -211,15 +212,9 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
         {nodes.length > 0 && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12 }} data-e2e="graph-statistik">
             <span style={{ opacity: 0.6 }}>📊</span>
-            {sprachen.map((sp) => {
-              const inSprache = nodes.filter((n) => n.language === sp);
-              const gemeistert = inSprache.filter((n) => masteryVon(db, n) >= MEISTER_SCHWELLE).length;
-              return (
-                <span key={sp || "neutral"}>
-                  <b>{sp || "neutral"}</b>: {inSprache.length} Knoten · {inSprache.length ? Math.round((gemeistert / inSprache.length) * 100) : 0} % gemeistert
-                </span>
-              );
-            })}
+            {graphStatistik(db).map(stand => <span key={stand.sprache || "neutral"}>
+              <b>{stand.sprache || "neutral"}</b>: {stand.knoten} Knoten · {stand.kanten} Kanten · {stand.gemeistert} % gemeistert
+            </span>)}
             <span style={{ opacity: 0.6 }}>· {getEdges(db).length} Kanten</span>
           </div>
         )}
