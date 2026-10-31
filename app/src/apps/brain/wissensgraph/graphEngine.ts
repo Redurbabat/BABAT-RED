@@ -7,6 +7,7 @@ import { UNI_TYP_ICON } from "./UniversumGraph";
 import type { Besuche } from "../wissen/services/NotizBesuche";
 import type { P3 } from "./graphLayouts";
 import { merkeGraphFokus } from "./graphHandoff";
+import { graphTraumFaktor } from "./graphTraum";
 
 export type KantenStil = { staerke: number; kurve: number; fluss: boolean; glow: number; strich: "solid" | "dash" | "dot" | "beam" };
 
@@ -27,6 +28,8 @@ export interface GraphEngineContext {
   reduce: boolean | null;
   flachRef: RefObject<boolean>;
   bewegungRef: RefObject<number>;
+  traumRef?: RefObject<boolean>;
+  iconsRef?: RefObject<boolean>;
   positionen: { pos: Map<string, P3>; band: Map<string, number>; };
   fokusTiefeRef: RefObject<number>;
   relationAusRef: RefObject<Set<"tag" | "struktur" | "link">>;
@@ -72,6 +75,8 @@ export function starteGraphEngine({
   reduce,
   flachRef,
   bewegungRef,
+  traumRef,
+  iconsRef,
   positionen,
   fokusTiefeRef,
   relationAusRef,
@@ -197,7 +202,7 @@ export function starteGraphEngine({
     const cx = w / 2, cy = h / 2, f = ultraRef.current ? 2.05 : 2.7;
     // 🌊 Bewegung an/aus + Intensität (0.4/1/1.8); 🍃 flach = orthografisch
     const bewegt = !reduce && !flachRef.current;
-    const mo = bewegungRef.current;
+    const mo = bewegungRef.current * graphTraumFaktor(traumRef?.current ?? false);
     const flachN = flachRef.current;
     const cY = Math.cos(yaw), sY = Math.sin(yaw);
     const cP = Math.cos(pitch), sP = Math.sin(pitch);
@@ -512,7 +517,7 @@ export function starteGraphEngine({
   const fuellePulse = (t: number) => {
     // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE);
     // #244: FPS-Drossel reduziert die Pulszahl zusätzlich, wenn die Bildrate einbricht.
-    const ziel = Math.max(0, Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current * fpsFaktor)));
+    const ziel = Math.max(0, Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current * graphTraumFaktor(traumRef?.current ?? false) * fpsFaktor)));
     while (pulse.length < ziel) {
       pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
     }
@@ -527,7 +532,7 @@ export function starteGraphEngine({
     glut.set(id, t);
     const eIdx = adj.get(id);
     if (!eIdx) return;
-    const mo = bewegungRef.current;
+    const mo = bewegungRef.current * graphTraumFaktor(traumRef?.current ?? false);
     eIdx.forEach((i, n) => {
       pulse.push({ kante: i, start: t + n * 24, dauer: 560 });
       if (hop <= 1) return;
@@ -583,6 +588,13 @@ export function starteGraphEngine({
     hintergrund.addColorStop(1, "rgba(0,0,0,0.34)");
     ctx.fillStyle = hintergrund;
     ctx.fillRect(0, 0, w, h);
+    // Static neutral vignette BEFORE labels and navigation overlays.
+    if (traumRef?.current) {
+      ctx.save();
+      const rand = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .32, w / 2, h / 2, Math.max(w, h) * .72);
+      rand.addColorStop(0, "rgba(0,0,0,0)"); rand.addColorStop(1, "rgba(0,0,0,.3)");
+      ctx.fillStyle = rand; ctx.fillRect(0, 0, w, h); ctx.restore();
+    }
     ctx.save();
     ctx.strokeStyle = "rgba(167,139,250,0.055)";
     ctx.lineWidth = 1;
@@ -690,6 +702,12 @@ export function starteGraphEngine({
       }
       const dim = dim0 as boolean;
       const r = zeichneNeuron(pr, !!dim, t);
+      if (iconsRef?.current && !dim && k.typ !== "hub" && depth > .05) {
+        ctx.save();
+        ctx.globalAlpha = .85; ctx.font = `${Math.max(8, 9 * scale)}px system-ui, sans-serif`; ctx.textAlign = "left";
+        ctx.fillText(UNI_TYP_ICON[k.typ] ?? "•", sx + r + 3, sy - r - 2);
+        ctx.restore();
+      }
       // 🔍 Suchtreffer: Cyan-Ring um passende Knoten (Zentrum ist oben schon raus)
       if (q && k.titel.toLowerCase().includes(q)) {
         ctx.globalAlpha = 0.9;
@@ -867,7 +885,7 @@ export function starteGraphEngine({
       // Auto-Rotation, zeitbasiert (fps-unabhängig), Intensität skaliert — aus bei
       // DNA/Zeitachse (Seitenansicht = Lese-Perspektive), reduced-motion, Leistungs-Modus
       if (!reduce && !flachRef.current && !pauseRef.current && Math.abs(yawVel) < 0.0004
-        && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt * bewegungRef.current;
+        && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt * bewegungRef.current * graphTraumFaktor(traumRef?.current ?? false, "rotation");
     }
     pitch = Math.max(-1.2, Math.min(1.2, pitch));
     // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel — zeitbasiert,
@@ -889,7 +907,7 @@ export function starteGraphEngine({
       }
       if (stil === "neuronal" && simT >= naechsteSpontan && datenIds.length) {
         feuere(datenIds[Math.floor(pulsRnd() * datenIds.length)], simT, 3);
-        naechsteSpontan = simT + (850 + pulsRnd() * 1300) / bewegungRef.current;
+        naechsteSpontan = simT + (850 + pulsRnd() * 1300) / (bewegungRef.current * graphTraumFaktor(traumRef?.current ?? false));
       }
     }
     projiziere(simT);

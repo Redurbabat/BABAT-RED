@@ -37,6 +37,7 @@ import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
 import { useNotizVerlauf } from "./useNotizVerlauf";
 import { GespeicherteNotizSuchen } from "./GespeicherteNotizSuchen";
+import { waehleZufallsNotiz } from "../services/NotizWiederentdecken";
 import { Button } from "../../../../touch";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
@@ -170,6 +171,12 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
       <header className="red-notes-header">
         <div><h1>Notizen</h1><p>Schreiben, ordnen und verbinden.</p></div>
         <div className="red-notes-controls red-touch-scope ui-touch-root">
+          <Button variant="plain" aria-label="Zufällige Notiz" onClick={() => {
+            const notiz = waehleZufallsNotiz(alle, aktivId);
+            if (!notiz) { showToast("Noch keine aktiven Notizen zum Wiederentdecken."); return; }
+            setAktivId(notiz.id); setBearbeiten(false); setAnsicht("liste");
+            showToast(`Wiederentdeckt: „${notiz.titel}“`);
+          }}>Wiederentdecken</Button>
           {(notizVerlauf.kannZurueck || notizVerlauf.kannVor) && <>
             <Button variant="plain" aria-label="Vorherige Notiz" disabled={!notizVerlauf.kannZurueck} onClick={notizVerlauf.zurueck}>← Notiz</Button>
             <Button variant="plain" aria-label="Nächste Notiz" disabled={!notizVerlauf.kannVor} onClick={notizVerlauf.vor}>Notiz →</Button>

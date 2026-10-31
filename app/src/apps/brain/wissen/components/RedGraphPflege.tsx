@@ -6,6 +6,9 @@ import type { WissenNotiz } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { leseRedOs, parseTags } from "../services/WissenService";
 import { NotizGraphStatistik } from "./NotizGraphStatistik";
+import { dbStore } from "../../../../database/store";
+import { spieleErfolg } from "../../../../settings/redSound";
+import { badgeCacheLeeren } from "../services/GraphPflegeBadge";
 import {
   baueVorschlaege, dashboardZahlen, dieseWoche, lehneVorschlagAb, luecken,
   markiereImGraph, meistverlinkt, ungelinkteErwaehnungen, vorschlagAnnehmen,
@@ -18,12 +21,12 @@ import {
 export function RedGraphPflege({ showToast, onNavigate }: {
   showToast: (m: string) => void; onNavigate: (t: TabId) => void;
 }) {
-  const [db, update] = useDB();
+  const [db] = useDB();
   // Der Store mutiert in place → keine Memo-Deps auf DB-Arrays. Wir rechnen
   // direkt (die Abfragen sind günstig) und lösen bei Annehmen/Ablehnen ein
   // Re-Render aus (setTick). Der Zähler-Wert selbst wird nicht gelesen.
   const [, setTick] = useState(0);
-  const neuScan = () => setTick((t) => t + 1);
+  const neuScan = () => { badgeCacheLeeren(); setTick((t) => t + 1); };
   const zahlen = dashboardZahlen(db);
   const vorschlaege = baueVorschlaege(db, 6);
   const wocheN = dieseWoche(db);
@@ -46,8 +49,14 @@ export function RedGraphPflege({ showToast, onNavigate }: {
     leseRedOs(db).notizen.filter((n) => !n.vorlage && parseTags(n.inhalt).includes(tag)).map((n) => n.id);
 
   const annehmen = (v: PflegeVorschlag) => {
+    if (!baueVorschlaege(dbStore.getSnapshot(), Number.MAX_SAFE_INTEGER).some(aktuell => aktuell.key === v.key)) {
+      showToast("Der Vorschlag ist nicht mehr aktuell. Bitte neu prüfen."); neuScan(); return;
+    }
     const { mutator, neueNotizId } = vorschlagAnnehmen(v);
-    if (mutator) update(mutator);
+    if (!mutator || !dbStore.updateBestaetigt(mutator)) {
+      showToast("Verbindung nicht gespeichert. Bitte lokalen Speicher prüfen."); return;
+    }
+    spieleErfolg(); // existing opt-in; never on preview, failure or rejection
     if (v.art === "link") showToast(`🔗 „${v.notizTitel}" → [[${v.ziel}]] verbunden.`);
     else if (v.art === "cluster") showToast(`📝 Übersichtsnotiz „${v.tag}" angelegt.`);
     void neueNotizId;
