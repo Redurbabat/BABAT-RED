@@ -127,7 +127,7 @@ struct RedCleanView: View {
                                 .padding(.vertical, 5)
                             }
                             if organizer.files.count > 100 {
-                                Text("Weitere \\(organizer.files.count - 100) Dateien sind ebenfalls fuer die Sortierung vorgesehen.")
+                                Text("Weitere \(organizer.files.count - 100) Dateien sind ebenfalls fuer die Sortierung vorgesehen.")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
