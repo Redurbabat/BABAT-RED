@@ -15,13 +15,15 @@ workflows:
       - name: Website-Adresse und Projekt prüfen
         script: |
           set -euo pipefail
-          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts
+          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts
           # Native parser and real category tests run before Xcode.
           swiftc -frontend -parse \
             tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
             tools/ios-webview-app/MeineApp/Services/FolderOrganizer.swift \
             tools/ios-webview-app/MeineApp/Services/JevFileClassifier.swift \
-            tools/ios-webview-app/MeineApp/Views/CleanStudioView.swift
+            tools/ios-webview-app/MeineApp/Views/CleanStudioView.swift \
+            tools/ios-webview-app/MeineApp/Health/AppleHealthReader.swift \
+            tools/ios-webview-app/MeineApp/Health/AppleHealthDashboard.swift
           TEST_DIR="$(mktemp -d)"
           swiftc tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
             tools/ios-webview-app/Tests/CleanCategoryTests.swift -o "$TEST_DIR/clean-category-tests"
@@ -37,6 +39,9 @@ workflows:
           test -f tools/ios-webview-app/project.yml
           PLIST="tools/ios-webview-app/MeineApp/Resources/Info.plist"
           plutil -lint "$PLIST"
+          plutil -lint tools/ios-webview-app/MeineApp/Resources/MeineApp.entitlements
+          /usr/libexec/PlistBuddy -c 'Print NSHealthShareUsageDescription' "$PLIST" >/dev/null
+          /usr/libexec/PlistBuddy -c 'Print NSHealthUpdateUsageDescription' "$PLIST" >/dev/null
           plutil -replace WebsiteURL -string "$WEBSITE_URL" "$PLIST"
       - name: Xcode-Projekt erzeugen
         script: |
