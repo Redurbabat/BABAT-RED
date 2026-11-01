@@ -15,7 +15,7 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .statusBarHidden(true)
+        .statusBarHidden(false)
     }
 }
 
@@ -23,6 +23,7 @@ private struct WebContainerView: View {
     @StateObject private var connectivity = ConnectivityMonitor()
     @StateObject private var model: WebViewModel
     @State private var showCleanStudio = false
+    @State private var showAppleHealth = false
 
     init(configuration: AppConfiguration) {
         _model = StateObject(
@@ -30,22 +31,24 @@ private struct WebContainerView: View {
         )
     }
 
+    private let ivory = Color(red: 0.96, green: 0.95, blue: 0.92)
+    private let gold = Color(red: 0.84, green: 0.72, blue: 0.51)
+    private let graphite = Color(red: 0.05, green: 0.06, blue: 0.066)
+
     var body: some View {
         ZStack {
-            WebsiteWebView(
-                model: model,
-                isConnected: connectivity.isConnected
-            )
-            .ignoresSafeArea()
+            // Deliberately NOT ignoring the safe area: the website header must
+            // sit below the Dynamic Island / status bar.
+            WebsiteWebView(model: model, isConnected: connectivity.isConnected)
 
             if model.isLoading {
                 VStack(spacing: 0) {
                     ProgressView(value: model.progress)
                         .progressViewStyle(.linear)
-                        .tint(Color(red: 0.53, green: 0.23, blue: 1))
+                        .tint(gold)
                     Spacer()
                 }
-                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
                 .transition(.opacity)
             }
 
@@ -54,43 +57,65 @@ private struct WebContainerView: View {
                     model.reloadHome()
                 }
             }
-
-            // Native Ordnerfunktion: erreichbar, auch wenn die Website offline ist.
-            VStack {
-                Spacer()
-                HStack(spacing: 12) {
-                    if model.canGoBack && model.error == nil {
-                        Button(action: model.goBack) {
-                            Image(systemName: "chevron.backward")
-                                .font(.system(size: 18, weight: .semibold))
-                                .frame(width: 48, height: 48)
-                                .background(.ultraThinMaterial, in: Circle())
-                                .foregroundStyle(.white)
-                        }
-                        .accessibilityLabel("Zurueck")
-                    }
-                    Spacer()
-                    Button { showCleanStudio = true } label: {
-                        Label("Aufraeumen", systemImage: "folder.badge.gearshape")
-                            .font(.system(size: 14, weight: .semibold))
-                            .padding(.horizontal, 16)
-                            .frame(height: 48)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .foregroundStyle(Color(red: 0.9, green: 0.78, blue: 0.53))
-                    }
-                    .accessibilityLabel("Dateien aufraeumen")
-                    .accessibilityIdentifier("openCleanStudio")
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
-            }
         }
-        .background(Color(red: 0.043, green: 0.043, blue: 0.071))
+        // The native tools take their OWN layout space below the website.
+        // The RED website's existing five-tab navigation remains fully usable.
+        // Unlike the old floating button, nothing covers its touch targets.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            nativeTools
+        }
+        .background(graphite)
         .sheet(isPresented: $showCleanStudio) {
             CleanStudioView()
         }
+        .sheet(isPresented: $showAppleHealth) {
+            AppleHealthDashboard()
+        }
         .onChange(of: connectivity.isConnected) { connected in
             model.connectivityChanged(isConnected: connected)
+        }
+    }
+
+    private var nativeTools: some View {
+        HStack(spacing: 9) {
+            if model.canGoBack && model.error == nil {
+                Button(action: model.goBack) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(width: 46, height: 46)
+                }
+                .accessibilityLabel("In der Webseite zurück")
+                .accessibilityIdentifier("nativeBack")
+            }
+
+            Button { showCleanStudio = true } label: {
+                Label("Dateien", systemImage: "folder")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 46)
+            }
+            .accessibilityLabel("Dateien aufräumen")
+            .accessibilityIdentifier("openCleanStudio")
+
+            Button { showAppleHealth = true } label: {
+                Label("Apple Health", systemImage: "heart.text.square")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 46)
+            }
+            .accessibilityIdentifier("openAppleHealth")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(ivory)
+        .padding(.horizontal, 14)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background {
+            graphite
+                .overlay(alignment: .top) {
+                    Rectangle().fill(gold.opacity(0.25)).frame(height: 1)
+                }
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 }
