@@ -30,7 +30,7 @@ test('Kein Löschen, Überschreiben oder rekursives Scannen', () => {
   assert.match(engine, /\.isRegularFileKey/);
   assert.match(engine, /\.isSymbolicLinkKey/);
   assert.match(engine, /\.skipsHiddenFiles/);
-  assert.match(engine, /prefix\(500\)/);
+  assert.doesNotMatch(engine, /\.prefix\(500\)/);
   assert.match(engine, /fileExists\(atPath: destination\.path\)/);
   assert.match(engine, /createDirectory\(/);
   assert.match(engine, /moveItem\(/);
