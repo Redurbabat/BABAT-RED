@@ -120,8 +120,8 @@ struct RedCleanView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Nicht verschoben (\(errors.count))")
                                 .font(.headline)
-                            ForEach(Array(errors.prefix(20).enumerated()), id: \.offset) { _, error in
-                                Text(error)
+                            ForEach(Array(errors.prefix(20).enumerated()), id: \.offset) { entry in
+                                Text(entry.element)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
