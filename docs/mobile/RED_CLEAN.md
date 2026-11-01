@@ -1,64 +1,82 @@
 # RED Clean – iPhone-Ordner sortieren
 
-## Funktion
+## Im bestehenden BABAT RED
 
-RED Clean ist **eine native Erweiterung der bestehenden BABAT-RED iOS-WebView-App**
-unter `tools/ios-webview-app/`. Es ist keine zweite App und kein eigener
-Codemagic-Workflow. Die vorhandene `codemagic.yaml`, Bundle-ID und
-Website-Adresse bleiben unverändert.
+Die iPhone-App unter `tools/ios-webview-app/` ist bereits ueber Codemagic
+konfiguriert. RED Clean wurde **direkt in die bestehende native SwiftUI-Huelle**
+integriert. Keine zweite App, keine neue Cloud-Infrastruktur, keine Aenderung
+an der `codemagic.yaml` oder der bestehenden Website-Navigation.
 
-Nach Installation einer **neu gebauten und korrekt signierten** iPhone-App:
+Nach dem Neubau einer *signierten* iPhone-App:
 
-1. Unten rechts auf **Clean** tippen. Das funktioniert auch, wenn die
-   BABAT-RED-Website nicht geladen werden kann.
-2. **Ordner freigeben** tippen und in der iOS-Dateien-App einen Ordner wählen.
-   Nur den ausdrücklich ausgewählten Ordner verwendet RED Clean.
-3. Die **Vorschau** der Dateitypen und Anzahl prüfen.
-4. **Start** tippen: Alle direkt in diesem Ordner liegenden, unterstützten
-   regulären Dateien werden in neue Kategorie-Unterordner **verschoben**.
-5. Bei Bedarf **Rückgängig** tippen, solange die Ansicht geöffnet bleibt.
-   Existiert die ursprüngliche Datei bereits wieder, wird nichts überschrieben.
+1. Unten rechts in der iPhone-App **Clean** oeffnen (auch bei offline Website).
+2. **Ordner freigeben** tippen und in der iOS-Dateien-App genau einen
+   gewuenschten Ordner auswaehlen.
+3. In der **Vorschau** die Dateien kontrollieren. Optional kann die
+   Zielkategorie pro Datei manuell geaendert werden.
+4. Auf **Start** tippen. Alle regulaeren, direkt im ausgewaehlten Ordner
+   liegenden Dateien werden unter `RED Sortiert/<Kategorie>/` verschoben.
+   Bestehende Unterordner werden nicht angeruehrt.
+5. **Rueckgaengig** stellt die letzte Sortierung wieder her, soweit sich
+   keine Dateien zwischenzeitlich geaendert haben und Zugriffsrechte bestehen.
 
-Kategorien: PDF, Dokumente, Tabellen, Präsentationen, Bilder, Screenshots,
-Videos, Audio, Archive, Texte und Bücher, Code, Sonstige Dateien.
+Dateitypen werden lokal anhand ihrer Dateiendung erkannt. Die Kategorien
+umfassen PDF, Dokumente, Praesentationen, Tabellen, Bilder, Videos, Musik,
+Archive, Programmcode und Sonstiges. Es gibt keine 500-Dateien-Grenze;
+die Vorschau zeigt aus Performancegruenden nur die ersten 100 Einzelnamen,
+aber die Sortierung arbeitet auf der gesamten ausgewerteten Menge.
 
-## Bewusste Sicherheitsgrenzen
+## Jev (optional, kein Muss)
 
-- **Keine automatische Änderung** bei Ordnerfreigabe. Erst Start verschiebt.
-- Kein Löschen, kein rekursives Bearbeiten bestehender Unterordner.
-- Versteckte, symbolische und temporäre Dateien werden übersprungen.
-- Namenskollisionen werden mit ` (2)`, ` (3)` usw. aufgelöst.
-- Keine Datei-Inhalte oder Pfade werden zu Jev, anderen KIs oder Servern gesendet.
-  Ein API-Key ist für Dateiendungs-Sortierung nicht nötig.
-- Nur die aktuelle Sitzung merkt sich die Rückgängig-Liste.
-- iOS-Dateizugriff gilt nur für vom System-Picker gewährte Ressourcen.
-  iCloud/Dateianbieter können Verschiebungen blockieren; Fehler werden angezeigt.
-  Für Dateien anderer Apps oder das gesamte iPhone kann keine globale
-  Vollberechtigung erteilt werden.
-- Für die ZIP-Ausgabe oder das Sortieren eines Windows-Laptops braucht man einen
-  separaten, späteren Workflow; beides wird hier nicht behauptet.
-- Die bestehende `codemagic.yaml` erzeugt weiterhin **eine unsignierte IPA**.
-  Das ändert die Installation auf einem echten iPhone nicht: Signierung und
-  Verteilung bleiben separat erforderlich.
+Das Textfeld fuer den **neuen** TypeSafe-Jev-API-Key erscheint bei nicht
+zuordenbaren Dateien. Nur wenn der Nutzer **Jev fragen (Dateinamen senden)**
+drueckt, werden bis zu zehn solche Dateinamen an die externe API gesendet.
+Die Dateiinhalte und vollen Pfade werden nicht hochgeladen. Jev schlaegt
+Kategoriezuordnungen vor; der eigentliche Start bleibt davon getrennt.
+Der Schluessel wird weder eingecheckt noch dauerhaft in der App gespeichert.
+Der zuvor im Chat preisgegebene Schluessel sollte widerrufen werden.
 
-## Technische Struktur
+## Sicherheitsgrenzen
 
-- `MeineApp/Files/RedCleanFolderEngine.swift`: Dateiendungs-Zuordnung,
-  Vorschau, sichere Verschiebung und Rückgängig.
-- `MeineApp/Files/RedCleanView.swift`: SwiftUI-Oberfläche mit
-  `UIDocumentPickerViewController` für `UTType.folder`.
-- `MeineApp/App/RootView.swift`: kleiner nativer **Clean**-Einstieg in der
-  bestehenden App-Hülle, keine Web-Navigationsänderung.
-- `project.yml` nimmt alle Swift-Quellen unter `MeineApp` automatisch auf.
+- Kein Sortieren allein durch Ordnerauswahl; **Start** ist erforderlich.
+- Kein Loeschen, Ueberschreiben, rekursives Sortieren oder Zugriff auf
+  andere Ordner ohne Systemfreigabe.
+- Symbolische Links und versteckte Dateien werden uebersprungen.
+- Bereits vorhandene gleichnamige Ziele werden **nicht** ueberschrieben;
+  diese Dateien bleiben an ihrem Ausgangsort.
+- Die Sortierung verwendet `NSFileCoordinator` fuer iOS-Dateianbieter.
+  Je nach Drittanbieter und iCloud-Verfuegbarkeit kann das Verschieben
+  trotzdem fehlschlagen; der Fehler wird angezeigt.
+- Auch eine native App kann nicht das gesamte iPhone-Dateisystem
+  durchsehen. Nur einzelne freigegebene Ordner sind erreichbar.
+- Ein iPhone kann auf diesem Weg nicht automatisch die Dateien deines
+  Windows-Laptops verschieben. Das braucht eine separate Laptop-Verbindung.
+- Die Rueckgaengig-Liste ist nur waehrend der aktuellen App-Sitzung vorhanden.
 
-## Prüfung
+## Geaenderte Dateien
+
+- `MeineApp/App/RootView.swift`: nativer Einstiegsknopf.
+- `MeineApp/Files/RedCleanView.swift`: SwiftUI-UI und iOS-Ordnerdialog.
+- `MeineApp/Services/FolderOrganizer.swift`: freigegebener
+  Ordner, Vorschau, Dateikoordination, Start und Rueckgaengig.
+- `MeineApp/Services/CleanCategory.swift`: lokale Dateityp-Kategorien.
+- `MeineApp/Services/JevFileClassifier.swift`: optionale Anfrage nur
+  nach Klick, ueber den angegebenen Key.
+- `tools/ios-webview-app/red-clean.test.mts`: statische Tests.
+
+`project.yml` nimmt den gesamten bestehenden Ordner `MeineApp` als
+Swift-Quellen auf; keine separate Xcode-Registrierung noetig.
+
+## Pruefen
 
 ```bash
 node --test tools/ios-webview-app/red-clean.test.mts
 node --test tools/ios-webview-app/codemagic.test.mts
 ```
 
-Diese Node-Tests prüfen statische Sicherheits- und Integrationsmerkmale.
-Ein echter Xcode-Build und ein Test mit iCloud Drive bzw. externen
-Dateianbietern sind **noch nötig**. Sie werden nicht durch die statischen
-Tests ersetzt. Kein automatischer Website-Deploy oder App-Store-Upload.
+Die Tests pruefen die Integration und wichtige Sicherheitsbedingungen
+statisch. Ein erfolgreicher **Xcode-/Codemagic-Build**, die Installation
+einer signierten IPA und ein praktischer Test mit **Auf meinem iPhone**,
+**iCloud Drive** und einem Dateianbieter stehen noch aus. Die vorhandene
+Codemagic-Konfiguration baut weiterhin **unsigniert** und stellt weder
+einen App-Store-Upload noch ein automatisches Deployment bereit.
