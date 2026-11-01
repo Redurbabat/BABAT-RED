@@ -1,7 +1,7 @@
 import HealthKit
 import SwiftUI
 
-/// Native HealthKit view: never injects personal health data into the WKWebView,
+/// Native HealthKit view: never injects personal health data into web code,
 /// JavaScript, analytics or an external AI provider.
 struct AppleHealthDashboard: View {
     @Environment(\.dismiss) private var dismiss
