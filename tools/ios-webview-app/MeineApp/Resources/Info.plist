@@ -34,13 +34,17 @@
     <key>UIRequiresFullScreen</key>
     <true/>
     <key>UIStatusBarHidden</key>
-    <true/>
-    <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <true/>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
     </array>
+    <key>NSHealthShareUsageDescription</key>
+    <string>BABAT RED liest nach deiner Freigabe Schritte, Aktivitätsenergie, Ruhepuls und Schlaf, um sie nur auf diesem iPhone lokal auszuwerten.</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>BABAT RED schreibt derzeit keine Gesundheitsdaten. Es wird ausschließlich Lesezugriff angefragt.</string>
     <key>WebsiteURL</key>
     <string>https://HIER-MEINE-WEBSITE-ADRESSE-EINTRAGEN</string>
     <key>AdditionalInternalHosts</key>
