@@ -23,11 +23,15 @@ workflows:
             tools/ios-webview-app/MeineApp/Services/JevFileClassifier.swift \
             tools/ios-webview-app/MeineApp/Views/CleanStudioView.swift \
             tools/ios-webview-app/MeineApp/Health/AppleHealthReader.swift \
-            tools/ios-webview-app/MeineApp/Health/AppleHealthDashboard.swift
+            tools/ios-webview-app/MeineApp/Health/AppleHealthDashboard.swift \
+            tools/ios-webview-app/MeineApp/Health/HealthAnalysis.swift
           TEST_DIR="$(mktemp -d)"
           swiftc tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
             tools/ios-webview-app/Tests/CleanCategoryTests.swift -o "$TEST_DIR/clean-category-tests"
           "$TEST_DIR/clean-category-tests"
+          swiftc tools/ios-webview-app/MeineApp/Health/HealthAnalysis.swift \
+            tools/ios-webview-app/Tests/HealthAnalysisTests.swift -o "$TEST_DIR/health-analysis-tests"
+          "$TEST_DIR/health-analysis-tests"
           : "${WEBSITE_URL:?Bitte WEBSITE_URL in Codemagic auf die aktuelle öffentliche BABAT-RED-HTTPS-Adresse setzen.}"
           node --input-type=module -e '
             const url = new URL(process.env.WEBSITE_URL);
