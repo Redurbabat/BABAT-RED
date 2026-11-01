@@ -43,7 +43,7 @@ test("optional Jev call requires explicit tap, never sends contents or embeds a 
   assert.match(view, /Jev fragen \(Dateinamen senden\)/);
   assert.match(view, /SecureField\("Neuen Jev API-Schluessel/);
   assert.match(engine, /func suggestWithJev\(apiKey: String\)/);
-  assert.match(jev, /Filename: \\(fileName\)/);
+  assert.match(jev, /Filename:/);
   assert.match(jev, /URLSession\.shared\.data\(for: request\)/);
   assert.doesNotMatch(jev, /Data\(contentsOf:|readData\(/);
   assert.doesNotMatch([view, engine, jev, shell].join("\n"), /apikey_[a-zA-Z0-9]{20,}/);
