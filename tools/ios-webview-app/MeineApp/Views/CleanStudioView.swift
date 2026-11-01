@@ -20,7 +20,7 @@ struct CleanStudioView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 7) {
                         Label("BABAT RED · CLEAN STUDIO", systemImage: "folder.badge.gearshape")
-                            .font(.caption.bold()).tracking(1.5).foregroundStyle(gold)
+                            .font(.caption.bold()).foregroundStyle(gold)
                         Text("Ordnung. Ein Fingertipp.")
                             .font(.system(size: 28, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color(red: 0.96, green: 0.94, blue: 0.89))
