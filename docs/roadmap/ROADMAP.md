@@ -13,6 +13,12 @@ aktualisieren. Eine laufende Welle zuerst abschliessen und verifizieren.
 - **Prüf-Gate:** Swift-Kategorie-Tests und statische Sicherheitsprüfungen; vollständiger Xcode-/Codemagic-Build und Prüfung am echten iPhone stehen noch aus.
 - **Umfangsgrenze:** bestehende iOS-WebView-Hülle, kein Android-Build und keine Änderung an der Cloudflare-Webapp. Details: [Clean Studio iOS](../architecture/CLEAN_STUDIO_IOS.md).
 
+## iPhone-Erweiterung: Safe Areas und Apple Health (2026-11-01)
+
+- **UI:** Statusleiste/Dynamic Island freigehalten; native Aktionen „Dateien“ und „Apple Health“ erhalten mit `safeAreaInset` ihren eigenen Bereich unter der bestehenden Web-Navigation. Die Web-App und ihre Daten bleiben unverändert.
+- **HealthKit:** nativer Leseberechtigungsdialog für Schritte, aktive Energie, Ruhepuls und Schlaf; sieben Tage lokale Trends und Durchschnitte; kein Health-Upload, keine Diagnose. Details: [iPhone-Shell + HealthKit](../architecture/IOS_NATIVE_HEALTH_SHELL.md).
+- **Abnahmekriterien:** Codemagic-Tests und Swift-Kompilierung grün; **signierter iPhone-Test** mit HealthKit-Profil, Berechtigungsablehnung, Dynamic Island und Dock-Gesten erforderlich. Bis dahin keine Behauptung einer erfolgreich installierbaren HealthKit-App.
+
 ## Jetzt: Strukturkonsolidierung
 
 | Paket | Umfang | Abschlusskriterium |
