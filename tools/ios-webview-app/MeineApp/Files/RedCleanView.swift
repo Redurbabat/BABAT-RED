@@ -94,7 +94,7 @@ struct RedCleanView: View {
 
                             Divider().overlay(Color.white.opacity(0.08))
 
-                            ForEach(organizer.files) { file in
+                            ForEach(Array(organizer.files.prefix(100))) { file in
                                 HStack(spacing: 12) {
                                     Image(systemName: "doc")
                                         .foregroundColor(gold)
@@ -125,6 +125,11 @@ struct RedCleanView: View {
                                     .disabled(organizer.busy)
                                 }
                                 .padding(.vertical, 5)
+                            }
+                            if organizer.files.count > 100 {
+                                Text("Weitere \\(organizer.files.count - 100) Dateien sind ebenfalls fuer die Sortierung vorgesehen.")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
                             }
                         }
                         .padding(16)
