@@ -7,7 +7,7 @@ Button **Aufräumen**. Der Button ist auch offline erreichbar. Der Nutzer wählt
 im iOS-Dateien-Dialog einen Ordner aus, sieht eine Vorschau der Klassifizierung
 und startet die Verschiebung ausdrücklich mit **Start**.
 
-- Nur reguläre Dateien **direkt** im gewählten Ordner (maximal 500 pro Durchlauf).
+- Nur reguläre Dateien **direkt** im gewählten Ordner (keine feste 500-Dateien-Grenze).
 - Kein Zugriff auf andere Ordner oder den gesamten iPhone-Speicher.
 - Ziel: im ausgewählten Ordner \`RED Sortiert/<Kategorie>/<Dateiname>\`.
 - Kategorien: PDF, Dokumente, Präsentationen, Tabellen, Bilder, Videos,
