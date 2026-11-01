@@ -21,6 +21,7 @@ struct RootView: View {
 
 private struct WebContainerView: View {
     @StateObject private var connectivity = ConnectivityMonitor()
+    @State private var showCleanStudio = false
     @StateObject private var model: WebViewModel
     @State private var showsRedClean = false
 
@@ -59,7 +60,28 @@ private struct WebContainerView: View {
             VStack {
                 Spacer()
                 HStack(spacing: 12) {
-                    if model.canGoBack && model.error == nil {
+                    // Native folder organizer works even when the hosted website is offline.
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Button { showCleanStudio = true } label: {
+                        Label("Aufräumen", systemImage: "folder.badge.gearshape")
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.horizontal, 15)
+                            .frame(height: 48)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .foregroundStyle(Color(red: 0.9, green: 0.78, blue: 0.53))
+                            .shadow(color: .black.opacity(0.3), radius: 12, y: 5)
+                    }
+                    .accessibilityLabel("Dateien aufräumen")
+                    .accessibilityIdentifier("openCleanStudio")
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+            }
+
+            if model.canGoBack && model.error == nil {
                         Button(action: model.goBack) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
@@ -91,6 +113,9 @@ private struct WebContainerView: View {
         }
         .onChange(of: connectivity.isConnected) { connected in
             model.connectivityChanged(isConnected: connected)
+        }
+        .sheet(isPresented: $showCleanStudio) {
+            CleanStudioView()
         }
     }
 }
