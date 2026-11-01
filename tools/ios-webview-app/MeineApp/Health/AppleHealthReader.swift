@@ -3,7 +3,7 @@ import Foundation
 import HealthKit
 
 /// An in-memory daily summary. Missing permissions or samples are shown as nil,
-/// never invented as zero. Health data is not written to disk or the web app.
+/// never invented as zero. Health data is not written to disk or exposed to web code.
 struct HealthDay: Identifiable {
     let date: Date
     var steps: Double?
