@@ -22,6 +22,7 @@ struct RootView: View {
 private struct WebContainerView: View {
     @StateObject private var connectivity = ConnectivityMonitor()
     @StateObject private var model: WebViewModel
+    @State private var showCleanStudio = false
 
     init(configuration: AppConfiguration) {
         _model = StateObject(
@@ -54,27 +55,40 @@ private struct WebContainerView: View {
                 }
             }
 
-            if model.canGoBack && model.error == nil {
-                VStack {
-                    Spacer()
-                    HStack {
+            // Native Ordnerfunktion: erreichbar, auch wenn die Website offline ist.
+            VStack {
+                Spacer()
+                HStack(spacing: 12) {
+                    if model.canGoBack && model.error == nil {
                         Button(action: model.goBack) {
                             Image(systemName: "chevron.backward")
                                 .font(.system(size: 18, weight: .semibold))
                                 .frame(width: 48, height: 48)
                                 .background(.ultraThinMaterial, in: Circle())
                                 .foregroundStyle(.white)
-                                .shadow(color: .black.opacity(0.28), radius: 12, y: 5)
                         }
-                        .accessibilityLabel("Zurück")
-                        Spacer()
+                        .accessibilityLabel("Zurueck")
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    Spacer()
+                    Button { showCleanStudio = true } label: {
+                        Label("Aufraeumen", systemImage: "folder.badge.gearshape")
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.horizontal, 16)
+                            .frame(height: 48)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .foregroundStyle(Color(red: 0.9, green: 0.78, blue: 0.53))
+                    }
+                    .accessibilityLabel("Dateien aufraeumen")
+                    .accessibilityIdentifier("openCleanStudio")
                 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
             }
         }
         .background(Color(red: 0.043, green: 0.043, blue: 0.071))
+        .sheet(isPresented: $showCleanStudio) {
+            CleanStudioView()
+        }
         .onChange(of: connectivity.isConnected) { connected in
             model.connectivityChanged(isConnected: connected)
         }
