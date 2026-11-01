@@ -21,23 +21,17 @@ struct RootView: View {
 
 private struct WebContainerView: View {
     @StateObject private var connectivity = ConnectivityMonitor()
-    @State private var showCleanStudio = false
     @StateObject private var model: WebViewModel
-    @State private var showsRedClean = false
+    @State private var showCleanStudio = false
 
     init(configuration: AppConfiguration) {
-        _model = StateObject(
-            wrappedValue: WebViewModel(configuration: configuration)
-        )
+        _model = StateObject(wrappedValue: WebViewModel(configuration: configuration))
     }
 
     var body: some View {
         ZStack {
-            WebsiteWebView(
-                model: model,
-                isConnected: connectivity.isConnected
-            )
-            .ignoresSafeArea()
+            WebsiteWebView(model: model, isConnected: connectivity.isConnected)
+                .ignoresSafeArea()
 
             if model.isLoading {
                 VStack(spacing: 0) {
@@ -51,19 +45,23 @@ private struct WebContainerView: View {
             }
 
             if let error = model.error {
-                WebErrorView(error: error) {
-                    model.reloadHome()
-                }
+                WebErrorView(error: error) { model.reloadHome() }
             }
 
-            // Native Dateien-Funktion, auch ohne erreichbare Website verfuegbar.
+            // One consistent native entry point, available even while the web view is offline.
             VStack {
                 Spacer()
                 HStack(spacing: 12) {
-                    // Native folder organizer works even when the hosted website is offline.
-            VStack {
-                Spacer()
-                HStack {
+                    if model.canGoBack && model.error == nil {
+                        Button(action: model.goBack) {
+                            Image(systemName: "chevron.backward")
+                                .font(.system(size: 18, weight: .semibold))
+                                .frame(width: 48, height: 48)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .foregroundStyle(.white)
+                        }
+                        .accessibilityLabel("Zurück")
+                    }
                     Spacer()
                     Button { showCleanStudio = true } label: {
                         Label("Aufräumen", systemImage: "folder.badge.gearshape")
@@ -72,7 +70,6 @@ private struct WebContainerView: View {
                             .frame(height: 48)
                             .background(.ultraThinMaterial, in: Capsule())
                             .foregroundStyle(Color(red: 0.9, green: 0.78, blue: 0.53))
-                            .shadow(color: .black.opacity(0.3), radius: 12, y: 5)
                     }
                     .accessibilityLabel("Dateien aufräumen")
                     .accessibilityIdentifier("openCleanStudio")
@@ -80,37 +77,8 @@ private struct WebContainerView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
-
-            if model.canGoBack && model.error == nil {
-                        Button(action: model.goBack) {
-                            Image(systemName: "chevron.backward")
-                                .font(.system(size: 18, weight: .semibold))
-                                .frame(width: 48, height: 48)
-                                .background(.ultraThinMaterial, in: Circle())
-                                .foregroundStyle(.white)
-                        }
-                        .accessibilityLabel("Zurueck")
-                    }
-                    Spacer()
-                    Button { showsRedClean = true } label: {
-                        Label("Clean", systemImage: "folder.badge.gearshape")
-                            .font(.system(size: 14, weight: .semibold))
-                            .padding(.horizontal, 16)
-                            .frame(height: 48)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .foregroundStyle(.white)
-                    }
-                    .accessibilityLabel("RED Clean: iPhone-Dateien sortieren")
-                    .accessibilityIdentifier("redCleanOpen")
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
-            }
         }
         .background(Color(red: 0.043, green: 0.043, blue: 0.071))
-        .sheet(isPresented: $showsRedClean) {
-            RedCleanView()
-        }
         .onChange(of: connectivity.isConnected) { connected in
             model.connectivityChanged(isConnected: connected)
         }
