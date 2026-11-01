@@ -1,16 +1,16 @@
 import Foundation
 import Combine
 
-struct CleanFile: Identifiable {
+struct CleanFile: Identifiable, Sendable {
     let id: String // filename only, never an arbitrary user-supplied path
     let bytes: Int64
     var category: String
 }
-private struct CleanMove {
+private struct CleanMove: Sendable {
     let oldURL: URL
     let newURL: URL
 }
-private struct MoveBatch {
+private struct MoveBatch: Sendable {
     let moved: [CleanMove]
     let skipped: Int
     let errors: [String]

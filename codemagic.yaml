@@ -62,7 +62,16 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            clean build 2>&1 | tee build/xcodebuild.log
+            clean build 2>&1 | tee build/xcodebuild.log || BUILD_STATUS=$?
+          if [ "${BUILD_STATUS:-0}" -ne 0 ]; then
+            echo
+            echo "===== XCODE FEHLERDIAGNOSE (Fehlerzeilen mit Dateiname und Zeile) ====="
+            # The short summary '3 failures / exit 65' is not the actual compiler error.
+            # Print relevant diagnostics at the END of the Codemagic step as well.
+            grep -nE '(^|[[:space:]])error:|fatal error:|SwiftCompile|CompileSwift' build/xcodebuild.log | tail -90 || true
+            echo "Vollständiges Protokoll: Build-Artefakt tools/ios-webview-app/build/xcodebuild.log"
+            exit "$BUILD_STATUS"
+          fi
       - name: Unsigned IPA verpacken
         script: |
           set -euo pipefail

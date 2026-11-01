@@ -65,3 +65,18 @@ Die App führt Dateiveränderungen ausschließlich im vom Benutzer freigegebenen
 Ordner durch. Den Ordnerzugriff erhält sie über Apples Security-Scoped URLs
 und koordiniert Schreibvorgänge per NSFileCoordinator. Jev ist ausschließlich
 opt-in; vor Einwilligung werden keine Namen extern übertragen.
+
+
+## Diagnose bei Codemagic-Exit-Code 65
+
+\`CompileSwift normal arm64\`, \`(3 failures)\` und \`exit code 65\` allein
+benennen **keinen** konkreten Swift-Fehler. Die eigentliche Ursache steht in
+den vorhergehenden \`error:\`-Zeilen mit Datei und Zeilennummer. Bei einem
+fehlgeschlagenen Build gibt der Codemagic-Workflow diese Zeilen nun nochmals
+am Ende von **Schritt 4** aus. Das vollständige Protokoll bleibt das
+Codemagic-Artefakt \`tools/ios-webview-app/build/xcodebuild.log\`.
+
+Falls der Fehler weiterhin auftritt, die erste vollständige
+\`<Datei>.swift:<Zeile>:<Spalte>: error: ...\`-Zeile aus dem Log teilen.
+Nur mit diesem Befund lässt sich eine konkrete Compiler-Ursache bestätigen;
+die Kompatibilitätskorrekturen allein ersetzen keinen erfolgreichen Mac-Build.
