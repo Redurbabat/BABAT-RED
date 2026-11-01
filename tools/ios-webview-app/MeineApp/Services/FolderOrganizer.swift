@@ -140,7 +140,7 @@ final class FolderOrganizer: ObservableObject {
             return attributes?.isRegularFile == true && attributes?.isSymbolicLink != true
                 && !url.lastPathComponent.hasPrefix(".")
         }.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
-            .prefix(500))
+            )
     }
 
     /// File coordination protects access to Files providers (iCloud, on-device folders).
