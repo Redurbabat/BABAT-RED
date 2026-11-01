@@ -231,9 +231,7 @@ struct AppleHealthDashboard: View {
     }
 
     private func mean(_ key: KeyPath<HealthDay, Double?>) -> Double? {
-        let samples = reader.days.compactMap { $0[keyPath: key] }
-        guard !samples.isEmpty else { return nil }
-        return samples.reduce(0.0, +) / Double(samples.count)
+        return HealthAnalysis.average(reader.days.map { $0[keyPath: key] })
     }
 
     private func formatNumber(_ number: Double?, suffix: String = "") -> String {
@@ -248,24 +246,21 @@ struct AppleHealthDashboard: View {
     }
 
     private var stepTrend: String {
-        // Only complete calendar days enter the comparison; today is incomplete.
+        // Exclude the unfinished current day from both comparisons.
         let complete = Array(reader.days.dropLast())
-        let earlier = Array(complete.prefix(3)).compactMap(\.steps)
-        let recent = Array(complete.suffix(3)).compactMap(\.steps)
-        guard earlier.count >= 2, recent.count >= 2 else {
-            return "Für einen Vergleich fehlen noch Messwerte aus mindestens zwei Tagen in beiden Zeiträumen."
-        }
-        let first = earlier.reduce(0, +) / Double(earlier.count)
-        let last = recent.reduce(0, +) / Double(recent.count)
-        guard first > 0 else {
+        let earlier = Array(complete.prefix(3)).map(\.steps)
+        let recent = Array(complete.suffix(3)).map(\.steps)
+        switch HealthAnalysis.compareSteps(earlier: earlier, recent: recent) {
+        case .insufficientData:
+            return "Für einen Vergleich fehlen Messwerte aus mindestens zwei Tagen in beiden Zeiträumen."
+        case .noBaseline:
             return "Die früheren Tage enthalten keinen vergleichbaren Schrittwert."
+        case .stable:
+            return "Die durchschnittliche Schrittzahl blieb in den letzten drei abgeschlossenen Tagen ungefähr unverändert."
+        case .higher(let percent):
+            return "Dein Schrittdurchschnitt lag in den letzten drei abgeschlossenen Tagen rund \(percent) % höher als in den drei Tagen davor."
+        case .lower(let percent):
+            return "Dein Schrittdurchschnitt lag in den letzten drei abgeschlossenen Tagen rund \(percent) % niedriger als in den drei Tagen davor."
         }
-        let change = (last - first) / first * 100
-        let amount = Int(abs(change).rounded())
-        if abs(change) < 1 {
-            return "Die durchschnittliche Schrittzahl war in den letzten drei abgeschlossenen Tagen ungefähr unverändert."
-        }
-        let direction = change > 0 ? "höher" : "niedriger"
-        return "In den letzten drei abgeschlossenen Tagen lag dein Schrittdurchschnitt rund \(amount) % \(direction) als in den drei Tagen davor."
     }
 }
