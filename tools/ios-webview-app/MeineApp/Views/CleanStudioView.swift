@@ -15,7 +15,7 @@ struct CleanStudioView: View {
     private let gold = Color(red: 0.82, green: 0.68, blue: 0.43)
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 7) {
@@ -37,7 +37,7 @@ struct CleanStudioView: View {
                             .accessibilityIdentifier("cleanReport")
                     }
                     jevCard
-                    Text("Bis zu 500 Dateien direkt im freigegebenen Ordner. Unterordner, versteckte Dateien und Verknüpfungen werden nicht angetastet. Einige iCloud- oder Drittanbieter-Ordner erlauben keine Verschiebung.")
+                    Text("Dateien direkt im freigegebenen Ordner. Unterordner, versteckte Dateien und Verknüpfungen werden nicht angetastet. Einige iCloud- oder Drittanbieter-Ordner erlauben keine Verschiebung.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(20)
@@ -47,10 +47,11 @@ struct CleanStudioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Fertig") { dismiss() }.foregroundStyle(gold)
+                    Button("Fertig") { apiKey = ""; dismiss() }.foregroundStyle(gold)
                 }
             }
         }
+        .navigationViewStyle(.stack)
         .preferredColorScheme(.dark)
         .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder],
                       allowsMultipleSelection: false) { result in
@@ -63,6 +64,7 @@ struct CleanStudioView: View {
                 errorMessage = error.localizedDescription
             }
         }
+        .onDisappear { apiKey = "" }
         .alert("Ordnerzugriff", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
