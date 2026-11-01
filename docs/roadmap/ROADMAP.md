@@ -7,6 +7,12 @@ Ergebnisse; `BACKLOG-500.md` und ältere Audit-/Ideenlisten sind Referenzen,
 keine konkurrierenden Arbeitsaufträge. Bei neuen Nutzeraufträgen diese Tabelle
 aktualisieren. Eine laufende Welle zuerst abschliessen und verifizieren.
 
+## Neuer Nutzerauftrag: iPhone Clean Studio (Codemagic, 2026-11-01)
+
+- **Implementiert im Feature-Branch:** native Ordnerfreigabe, Vorschau, explizites Start-Sortieren, Rückgängig, lokale Dateityp-Kategorien und optionales Jev-Schlüsselfeld ohne persistierte Geheimnisse.
+- **Prüf-Gate:** Swift-Kategorie-Tests und statische Sicherheitsprüfungen; vollständiger Xcode-/Codemagic-Build und Prüfung am echten iPhone stehen noch aus.
+- **Umfangsgrenze:** bestehende iOS-WebView-Hülle, kein Android-Build und keine Änderung an der Cloudflare-Webapp. Details: [Clean Studio iOS](../architecture/CLEAN_STUDIO_IOS.md).
+
 ## Jetzt: Strukturkonsolidierung
 
 | Paket | Umfang | Abschlusskriterium |
