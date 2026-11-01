@@ -15,7 +15,17 @@ workflows:
       - name: Website-Adresse und Projekt prüfen
         script: |
           set -euo pipefail
-          node --test tools/ios-webview-app/codemagic.test.mts
+          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts
+          # Native parser and real category tests run before Xcode.
+          swiftc -frontend -parse \
+            tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
+            tools/ios-webview-app/MeineApp/Services/FolderOrganizer.swift \
+            tools/ios-webview-app/MeineApp/Services/JevFileClassifier.swift \
+            tools/ios-webview-app/MeineApp/Views/CleanStudioView.swift
+          TEST_DIR="$(mktemp -d)"
+          swiftc tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
+            tools/ios-webview-app/Tests/CleanCategoryTests.swift -o "$TEST_DIR/clean-category-tests"
+          "$TEST_DIR/clean-category-tests"
           : "${WEBSITE_URL:?Bitte WEBSITE_URL in Codemagic auf die aktuelle öffentliche BABAT-RED-HTTPS-Adresse setzen.}"
           node --input-type=module -e '
             const url = new URL(process.env.WEBSITE_URL);
