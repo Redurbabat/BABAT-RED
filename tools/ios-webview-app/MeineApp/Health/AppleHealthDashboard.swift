@@ -76,7 +76,7 @@ struct AppleHealthDashboard: View {
                     .font(.title2)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Privat verbunden")
+                    Text(reader.requestedAccess ? "Freigabe angefragt" : "Privater Health-Zugriff")
                         .font(.headline)
                         .foregroundStyle(ivory)
                     Text(reader.requestedAccess
