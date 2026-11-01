@@ -79,13 +79,13 @@ struct RedCleanView: View {
                             Text("Vorschau · \(organizer.files.count) Dateien")
                                 .font(.headline)
 
-                            ForEach(categoryCounts, id: \.key) { entry in
+                            ForEach(categoryCounts.keys.sorted(), id: \.self) { category in
                                 HStack(spacing: 10) {
                                     Image(systemName: "folder.fill")
                                         .foregroundColor(gold)
-                                    Text(entry.key)
+                                    Text(category)
                                     Spacer()
-                                    Text("\(entry.value)")
+                                    Text("\(categoryCounts[category] ?? 0)")
                                         .monospacedDigit()
                                         .foregroundColor(.secondary)
                                 }
@@ -221,10 +221,8 @@ struct RedCleanView: View {
         .onDisappear { jevKey = "" }
     }
 
-    private var categoryCounts: [(key: String, value: Int)] {
-        Dictionary(grouping: organizer.files, by: \.category)
-            .map { (key: $0.key, value: $0.value.count) }
-            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+    private var categoryCounts: [String: Int] {
+        Dictionary(grouping: organizer.files, by: \.category).mapValues(\.count)
     }
 }
 
