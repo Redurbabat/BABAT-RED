@@ -131,6 +131,7 @@ private struct WebContainerView: View {
         .padding(.bottom, 8)
         .background(graphite.opacity(0.94))
     }
+
 }
 
 private struct ConfigurationErrorView: View {
