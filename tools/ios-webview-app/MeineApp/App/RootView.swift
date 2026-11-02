@@ -77,46 +77,59 @@ private struct WebContainerView: View {
     }
 
     private var nativeTools: some View {
-        HStack(spacing: 9) {
-            if model.canGoBack && model.error == nil {
-                Button(action: model.goBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(width: 46, height: 46)
-                }
-                .accessibilityLabel("In der Webseite zurück")
-                .accessibilityIdentifier("nativeBack")
-            }
+        VStack(spacing: 7) {
+            // A quiet physical handle visually links the native tool shelf
+            // to the two-level web dock without covering any web touch area.
+            Capsule()
+                .fill(gold.opacity(0.62))
+                .frame(width: 42, height: 3)
+                .accessibilityHidden(true)
 
-            Button { showCleanStudio = true } label: {
-                Label("Dateien", systemImage: "folder")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
-            }
-            .accessibilityLabel("Dateien aufräumen")
-            .accessibilityIdentifier("openCleanStudio")
-
-            Button { showAppleHealth = true } label: {
-                Label("Apple Health", systemImage: "heart.text.square")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
-            }
-            .accessibilityIdentifier("openAppleHealth")
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(ivory)
-        .padding(.horizontal, 14)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
-        .background {
-            graphite
-                .overlay(alignment: .top) {
-                    Rectangle().fill(gold.opacity(0.25)).frame(height: 1)
+            HStack(spacing: 8) {
+                if model.canGoBack && model.error == nil {
+                    Button(action: model.goBack) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(width: 44, height: 46)
+                            .background(ivory.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .accessibilityLabel("In der Webseite zurück")
+                    .accessibilityIdentifier("nativeBack")
                 }
-                .ignoresSafeArea(edges: .bottom)
+
+                Button { showCleanStudio = true } label: {
+                    Label("Dateien", systemImage: "folder.fill")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 46)
+                        .background(ivory.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+                }
+                .accessibilityLabel("Dateien aufräumen")
+                .accessibilityIdentifier("openCleanStudio")
+
+                Button { showAppleHealth = true } label: {
+                    Label("Apple Health", systemImage: "heart.text.square.fill")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 46)
+                        .background(ivory.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+                }
+                .accessibilityIdentifier("openAppleHealth")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(ivory)
+            .padding(8)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 23, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 23, style: .continuous)
+                    .strokeBorder(ivory.opacity(0.14), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.22), radius: 20, y: 7)
         }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+        .background(graphite.opacity(0.94))
     }
 }
 

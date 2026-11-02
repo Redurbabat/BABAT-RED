@@ -1,0 +1,46 @@
+# OPTIONAL signed iPhone workflow. This is a reference template, NOT the
+# active root codemagic.yaml. Copy this workflow under `workflows:` there
+# after Apple signing identities for this exact bundle ID are configured.
+# Requires Apple Developer Program, Ad Hoc provisioning with registered UDIDs.
+workflows:
+  babat-red-ios-ad-hoc:
+    name: BABAT RED iPhone (signierte Ad-Hoc IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        WEBSITE_URL: "https://babat-red.pages.dev/"
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.redurbabat.meineapp
+    scripts:
+      - name: Native iPhone-Projekt und Website konfigurieren
+        script: |
+          set -euo pipefail
+          node --experimental-strip-types --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts
+          test -n "${WEBSITE_URL:-}"
+          node --input-type=module -e '
+            const url = new URL(process.env.WEBSITE_URL);
+            if (url.protocol !== "https:" || !url.hostname || url.username || url.password)
+              throw new Error("WEBSITE_URL muss eine echte HTTPS-Adresse ohne Zugangsdaten sein.");
+          '
+          PLIST="tools/ios-webview-app/MeineApp/Resources/Info.plist"
+          plutil -lint "$PLIST"
+          plutil -replace WebsiteURL -string "$WEBSITE_URL" "$PLIST"
+          if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          cd tools/ios-webview-app
+          xcodegen generate
+      - name: Apple-Profile zuweisen
+        script: |
+          set -euo pipefail
+          xcode-project use-profiles
+      - name: Signierte Ad-Hoc IPA bauen
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/tools/ios-webview-app/MeineApp.xcodeproj" \
+            --scheme "Meine App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log

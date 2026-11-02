@@ -36,6 +36,7 @@ import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { QUIET_AREAS, areaForTab, wegBeschriftung } from "./shell/quietAreas";
 import { RedionMobileDock } from "./shell/RedionMobileDock";
+import { RedOrbitDock } from "./shell/RedOrbitDock";
 import { BRAND_SLOT_NOTIFICATIONS, JARVIS_EVENT, TOPBAR_SLOT_CAPTURE, TOPBAR_SLOT_NOTIFICATIONS, openJarvis } from "./shell/shellSlots";
 import { useVisualIntensity } from "../settings/visualIntensity";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
@@ -701,26 +702,15 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
           )}
         </>
       )}
-      {look.nav === "dock" && (
-        <nav className="red-dock" aria-label="RED OS Dock">
-          {productDomains.map((item) => (
-            <button
-              key={item.id}
-              className={activeKernelDomain.id === item.id ? "active" : ""}
-              style={{ "--space-accent": item.accent } as React.CSSProperties}
-              aria-label={item.label}
-              title={item.label}
-              onClick={() => oeffne(item.legacyEntryTab as TabId, item.id)}
-            >
-              <span><RedDomainIcon domainId={item.id} size={20} /></span>
-            </button>
-          ))}
-          <span className="red-dock-trenner" aria-hidden="true" />
-          <button aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)" onClick={() => setCommandOpen(true)}>
-            <span><Search size={19} /></span>
-          </button>
-        </nav>
-      )}
+      {/* ORBIT / 02: desktop glass dock with an upward second level. It reuses
+        * Quiet Areas and real registered routes; the mobile dock remains intact. */}
+      <RedOrbitDock
+        activeArea={aktiverWeg.id}
+        activeTab={activeTab}
+        onNavigate={(tab) => oeffne(tab)}
+        onMore={() => setMoreOpen(true)}
+        onSearch={() => setCommandOpen(true)}
+      />
       {/* Redion-Dock: gleicher Routen-Katalog, React Touch-Kit für horizontale
         * Glas-Feder und ergänztes Hochziehen zu fünf Kontextzielen. */}
       <RedionMobileDock

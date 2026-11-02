@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { ChevronUp } from "lucide-react";
 import type { TabId } from "../redOsSpaces";
 import { TabBar, type TabBarItem } from "../../touch/navigation/TabBar";
 import { lockAxis, slopFor } from "../../touch/gesture/axisLock";
@@ -6,6 +7,9 @@ import type { GlyphName } from "../../touch/icons/Glyph";
 import { RedDomainIcon } from "../../components/red-os/RedDomainIcon";
 import { QUIET_AREAS, type QuietAreaId, wegBeschriftung } from "./quietAreas";
 import { dockDestinations, isUpwardDockGesture } from "./redionDockModel";
+import {
+  ORBIT_PIN_LIMIT, ORBIT_PIN_STORAGE_KEY, ORBIT_SHORTCUTS, readOrbitPins, toggleOrbitPin,
+} from "./orbitDockModel";
 import "./RedionMobileDock.css";
 
 /**
@@ -53,6 +57,8 @@ export function RedionMobileDock({
 }: Props) {
   const [shelfArea, setShelfArea] = useState<QuietAreaId | null>(null);
   const [aimed, setAimed] = useState(-1);
+  const [pins, setPins] = useState(readOrbitPins);
+  const [editPins, setEditPins] = useState(false);
   const start = useRef<TouchStart | null>(null);
   const shelfAreaRef = useRef<QuietAreaId | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
@@ -69,13 +75,23 @@ export function RedionMobileDock({
     keyboardOrigin.current = null;
     setShelfArea(null);
     setAimed(-1);
+    setEditPins(false);
   };
   const showShelf = (id: QuietAreaId) => {
+    // Re-read pins as desktop and mobile layouts may coexist across resize.
+    setPins(readOrbitPins());
     const candidate = QUIET_AREAS.find((item) => item.id === id);
     if (!candidate?.entries.length) return;
     shelfAreaRef.current = id;
     setShelfArea(id);
     setAimed(-1);
+    setEditPins(false);
+  };
+
+  const togglePin = (tab: TabId) => {
+    const next = toggleOrbitPin(pins, tab);
+    try { localStorage.setItem(ORBIT_PIN_STORAGE_KEY, JSON.stringify(next)); } catch { /* private browsing */ }
+    setPins(next);
   };
 
   const navigate = (tab: TabId) => {
@@ -99,6 +115,23 @@ export function RedionMobileDock({
 
   // Deep links and navigation outside the dock always close a stale shelf.
   useEffect(() => { closeShelf(); }, [activeArea, moreOpen]);
+  // A short upward flick should leave the second dock open. The user can
+  // dismiss it by tapping outside, using the close control or pressing Escape.
+  useEffect(() => {
+    if (!shelfArea) return;
+    const dismissOutside = (event: globalThis.PointerEvent) => {
+      if (!dockRef.current?.contains(event.target as Node)) closeShelf();
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [shelfArea]);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === ORBIT_PIN_STORAGE_KEY) setPins(readOrbitPins());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
   const items: TabBarItem<QuietAreaId>[] = QUIET_AREAS.map((item) => ({
     value: item.id,
@@ -175,7 +208,8 @@ export function RedionMobileDock({
     const option = QUIET_AREAS.find((item) => item.id === shelfAreaRef.current);
     const chosen = id >= 0 ? option?.entries[id] : undefined;
     if (chosen) navigate(chosen.tab);
-    else closeShelf();
+    // Otherwise keep the second dock open: a regular upward flick reveals the
+    // shortcuts for an intentional second tap, instead of flashing and closing.
   };
 
   const onCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -235,7 +269,8 @@ export function RedionMobileDock({
       onClickCapture={(event) => {
         // Native keyboard/VoiceOver activation has detail=0 and must not be
         // swallowed just because it follows a previous touch gesture.
-        if (event.detail !== 0 && Date.now() < suppressClickUntil.current) {
+        if (event.detail !== 0 && Date.now() < suppressClickUntil.current &&
+            event.target instanceof Element && event.target.closest(".ui-touch-tabbar-tab")) {
           event.preventDefault();
           event.stopPropagation();
           suppressClickUntil.current = 0;
@@ -269,8 +304,49 @@ export function RedionMobileDock({
               </button>
             ))}
           </div>
+          <div className="redion-dock-favorites" aria-label="Dein persönliches zweites Dock">
+              <div className="redion-dock-favorites-header">
+                <span className="redion-dock-favorites-label">ORBIT / DEINE FAVORITEN</span>
+                <div className="redion-dock-shelf-actions">
+                  <button type="button" className="redion-dock-edit" aria-expanded={editPins}
+                    onClick={() => setEditPins((value) => !value)}>{editPins ? "Fertig" : "Anpassen"}</button>
+                  <button type="button" className="redion-dock-close" aria-label="Zweites Dock schließen"
+                    onClick={closeShelf}>Schließen</button>
+                </div>
+              </div>
+              <div className="redion-dock-favorites-list">
+                {pins.length === 0 && <span className="redion-dock-empty">Keine Favoriten – tippe auf Anpassen.</span>}
+                {pins.map((tab) => {
+                  const pin = ORBIT_SHORTCUTS.find((entry) => entry.tab === tab);
+                  if (!pin) return null;
+                  return (
+                    <button key={tab} type="button" role="menuitem" className="redion-dock-favorite"
+                      aria-label={`${pin.label} als Favorit öffnen`} onClick={() => navigate(pin.tab)}>
+                      <RedDomainIcon domainId={pin.legacyDomainId} size={16} />
+                      <span>{pin.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {editPins && (
+                <div className="redion-dock-pin-editor" role="group" aria-label="Schnellzugriffe dieses Bereichs anpassen">
+                  {destinations.map((item) => (
+                    <button key={item.tab} type="button" onClick={() => togglePin(item.tab)}
+                      aria-pressed={pins.includes(item.tab)}
+                      disabled={!pins.includes(item.tab) && pins.length >= ORBIT_PIN_LIMIT}>
+                      {pins.includes(item.tab) ? "−" : "+"} {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+          </div>
         </div>
       )}
+      <button type="button" className="redion-dock-lift" aria-expanded={!!shelfArea}
+        aria-label={shelfArea ? "Zweites Dock schließen" : "Zweites Dock mit Schnellzugriffen öffnen"}
+        onClick={() => shelfArea ? closeShelf() : showShelf(current)}>
+        <ChevronUp size={15} aria-hidden="true" />
+      </button>
       <span id="redion-dock-help" className="ui-touch-visually-hidden">Mit Pfeil nach oben die Schnellziele des gewählten Bereichs öffnen. Auf Touchgeräten den Reiter nach oben ziehen.</span>
       <TabBar
         aria-describedby="redion-dock-help"

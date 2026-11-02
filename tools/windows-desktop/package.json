@@ -1,0 +1,30 @@
+{
+  "name": "babat-red-windows",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Offlinefähige Windows-Desktop-Ausgabe von BABAT RED",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "start": "electron .",
+    "build:web": "npm run build:cloudflare --prefix ../..",
+    "dist:win": "npm run build:web && electron-builder --win nsis --x64 --publish never",
+    "pack:win": "npm run build:web && electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^38.3.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ch.babat.red.desktop",
+    "productName": "BABAT RED",
+    "asar": true,
+    "directories": { "output": "../../release/windows" },
+    "files": [ "main.cjs", "preload.cjs", "protocol-path.cjs", "assets/red.ico", "package.json" ],
+    "extraResources": [
+      { "from": "../../dist", "to": "red-web", "filter": ["**/*", "!**/*.map"] }
+    ],
+    "win": { "target": ["nsis"], "icon": "assets/red.ico", "artifactName": "BABAT-RED-Windows-${version}-${arch}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}
