@@ -25,6 +25,26 @@ function check(condition, description) {
   console.log("OK: " + description);
 }
 
+function contrastRatio(ink, fill) {
+  const luminance = (hex) => {
+    assert.match(hex, /^#[a-f0-9]{6}$/i, "Expected an sRGB hex theme token");
+    const linear = [1, 3, 5].map((start) => {
+      const value = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const [lower, upper] = [luminance(ink), luminance(fill)].sort((a, b) => a - b);
+  return (upper + 0.05) / (lower + 0.05);
+}
+
+function checkBrandContrast(tokens, label) {
+  for (const [state, background] of [["default", tokens.brand], ["hover", tokens.brandHover]]) {
+    const ratio = contrastRatio(tokens.onBrand, background);
+    check(ratio >= 4.5, `${label} red brand ${state} text passes AA (${ratio.toFixed(2)}:1)`);
+  }
+}
+
 function themeTokens(locator) {
   return locator.evaluate((node) => {
     const style = getComputedStyle(node);
@@ -33,6 +53,8 @@ function themeTokens(locator) {
       mode: node.getAttribute("data-theme-mode"),
       surface: style.getPropertyValue("--red-bg-2").trim().toLowerCase(),
       brand: style.getPropertyValue("--red-brand").trim().toLowerCase(),
+      brandHover: style.getPropertyValue("--red-brand-hover").trim().toLowerCase(),
+      onBrand: style.getPropertyValue("--red-on-brand").trim().toLowerCase(),
       colorScheme: style.colorScheme,
       isBodyPortal: node.parentElement === document.body,
     };
@@ -51,6 +73,7 @@ async function checkPortal(page, rootSelector, visibleDialogSelector, scenario) 
   assert.equal(tokens.surface, scenario.surface, "Portal uses stale surface: " + rootSelector);
   assert.equal(tokens.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
   assert.equal(tokens.colorScheme, scenario.scheme);
+  checkBrandContrast(tokens, scenario.id + " " + rootSelector);
   assert.ok(tokens.isBodyPortal, "Expected a real body portal");
   console.log(`OK: ${scenario.id} ${rootSelector} follows RED Morph`);
 }
@@ -87,6 +110,7 @@ try {
       assert.equal(shell.surface, scenario.surface, scenario.id + " shell has wrong surface");
       assert.equal(shell.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
       assert.equal(shell.colorScheme, scenario.scheme);
+      checkBrandContrast(shell, scenario.id + " shell");
       const bounds = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth + 2,
         topbarVisible: getComputedStyle(document.querySelector(".red-topbar")).display !== "none",
