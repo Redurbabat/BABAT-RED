@@ -275,9 +275,48 @@ try {
         scenario.id + " Fokus completion and navigation controls are accessible");
       await page.screenshot({ path: join(output, scenario.id + "-fokus.png") });
 
+      // Seven-day cockpit on 320px: retain seven accessible 44px date
+      // buttons and scroll inside the horizon, not the entire calendar.
+      await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
+      const horizon = page.locator(".redion-calendar .calendar-horizon");
+      await horizon.waitFor({ state: "visible" });
+      const horizonLayout = await horizon.evaluate((root) => {
+        const days = [...root.querySelectorAll(":scope > button")];
+        return {
+          role: root.getAttribute("role"),
+          tabStop: root.tabIndex,
+          regionWidth: root.clientWidth,
+          contentWidth: root.scrollWidth,
+          scrollMode: getComputedStyle(root).overflowX,
+          pageWidth: document.documentElement.scrollWidth,
+          viewportWidth: innerWidth,
+          dates: days.map((day) => ({
+            role: day.getAttribute("role"),
+            name: day.getAttribute("aria-label") || "",
+            width: day.getBoundingClientRect().width,
+          })),
+        };
+      });
+      check(horizonLayout.pageWidth <= horizonLayout.viewportWidth + 2,
+        scenario.id + " Calendar cockpit has no horizontal viewport overflow");
+      check(horizonLayout.role === "group" && horizonLayout.tabStop === 0 &&
+        horizonLayout.dates.length === 7,
+        scenario.id + " Calendar horizon is a keyboard-focusable seven-day group");
+      check(horizonLayout.dates.every((day) =>
+        day.role === null && day.name.includes("Termin") && day.width >= 44),
+        scenario.id + " Calendar dates retain native 44px buttons and spoken labels");
+      if (scenario.width <= 500) {
+        check(horizonLayout.scrollMode === "auto",
+          scenario.id + " Calendar seven-day horizon is locally scrollable");
+        if (horizonLayout.regionWidth < 336) {
+          check(horizonLayout.contentWidth > horizonLayout.regionWidth,
+            scenario.id + " Calendar day columns scroll instead of shrinking");
+        }
+      }
+      await page.screenshot({ path: join(output, scenario.id + "-calendar-horizon.png") });
+
       if (scenario.dialogs) {
         // Read-only UI flow; do not submit forms or upload files.
-        await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
         const newEvent = page.locator(".calendar-toolbar .calendar-primary-action");
         await newEvent.waitFor({ state: "visible" });
         await newEvent.click();
