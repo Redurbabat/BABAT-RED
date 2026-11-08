@@ -19,7 +19,20 @@
 .red-projects-board-card-title { font-weight: 650; overflow-wrap: anywhere; }
 .red-projects-board-card-note { margin: 6px 0; font-size: 12px; line-height: 1.5; color: var(--red-text-secondary); overflow-wrap: anywhere; }
 .red-projects-board-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.red-projects-board-card-actions > button { display: inline-flex; align-items: center; justify-content: center; padding: 8px; font-size: 16px; }
+.red-projects-board-card-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 16px;
+  background: var(--red-bg-3);
+  color: var(--red-text);
+  border: 1px solid var(--red-border);
+}
+.red-projects-board-card-actions > button:hover { border-color: var(--red-brand); }
+.red-os-shell[data-shell-version="2"] .red-main-content .red-projects-board-create > :is(button, input) {
+  min-height: 44px !important;
+}
 .red-os-shell[data-shell-version="2"] .red-main-content .red-projects-board-card-actions > button {
   min-width: 44px !important;
   min-height: 44px !important;
@@ -27,8 +40,7 @@
 .red-projects-board :is(button, input):focus-visible { outline: var(--red-focus-ring); outline-offset: 3px; }
 @media (max-width: 420px) {
   .red-projects-board-create > input { flex-basis: 100%; }
-  .red-projects-board-create > button { min-height: 44px; }
-}
+  }
 @media (prefers-reduced-motion: reduce) {
   .red-projects-board :is(button, input) { transition: none; animation: none; }
 }
