@@ -194,6 +194,20 @@
   .redion-calendar .calendar-command-stage { min-height:0; padding:23px 18px; border-radius:15px; }
   .redion-calendar .calendar-briefing { border-radius:15px; }
 }
+/* The seven day targets require 7 x 44px plus gaps; on 320px phones
+ * keep them readable, with scrolling inside the horizon rather than the app. */
+@media(max-width:500px) {
+  .redion-calendar .calendar-horizon {
+    min-width:0;
+    max-width:100%;
+    grid-template-columns:repeat(7,minmax(44px,1fr));
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .redion-calendar .calendar-horizon > button { min-width:44px; }
+}
 @media(max-width:380px) {
   .redion-calendar .calendar-command-stage { padding:18px 14px; }
   .redion-calendar .calendar-time-architecture { display:none; }
