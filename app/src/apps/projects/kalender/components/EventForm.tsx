@@ -92,6 +92,7 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
     <motion.div
       ref={layerRef}
       className="calendar-modal-backdrop red-themed-portal"
+      data-red-design="morph"
       data-theme-mode={db.theme.mode || "dunkel"}
       data-ui-theme={db.theme.mode === "hell" ? "light" : db.theme.mode === "auto" ? "system" : "dark"}
       initial={reduceMotion ? false : { opacity: 0 }}
