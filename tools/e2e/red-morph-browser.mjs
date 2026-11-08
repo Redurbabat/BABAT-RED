@@ -7,7 +7,7 @@
  * body-mounted dialogs and absence of viewport overflow. It does not write data.
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, ladeChromium, setzeAuditSpeicher, starteReactServer } from "./redesign-browser-helpers.mjs";
@@ -112,23 +112,29 @@ if (!existsSync(join(ROOT, "react", "index.html"))) {
 mkdirSync(output, { recursive: true });
 const { chromium, executablePath } = await ladeChromium();
 const { server, base } = await starteReactServer();
+const profileResults = [];
 let browser;
 try {
   browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
 
   for (const scenario of variants) {
-    const context = await browser.newContext({
-      viewport: { width: scenario.width, height: scenario.height },
-      colorScheme: scenario.scheme,
-      reducedMotion: "reduce",
-      isMobile: scenario.mobile,
-      hasTouch: scenario.mobile,
-      deviceScaleFactor: scenario.mobile ? 2 : 1,
-    });
+    let context;
+    let page;
+    let stage = "context";
+    const errors = [];
     try {
-      const page = await context.newPage();
-      const errors = [];
+      context = await browser.newContext({
+        viewport: { width: scenario.width, height: scenario.height },
+        colorScheme: scenario.scheme,
+        reducedMotion: "reduce",
+        isMobile: scenario.mobile,
+        hasTouch: scenario.mobile,
+        deviceScaleFactor: scenario.mobile ? 2 : 1,
+      });
+      stage = "new-page";
+      page = await context.newPage();
       page.on("pageerror", (error) => errors.push(error.message));
+      stage = "dashboard";
       await setzeAuditSpeicher(page, { mode: scenario.mode, morphFixtures: true });
       await page.goto(base + "#/dashboard", { waitUntil: "domcontentloaded" });
       await page.locator(".red-os-shell[data-red-design='morph']").waitFor();
@@ -213,11 +219,13 @@ try {
       }
       await page.screenshot({ path: join(output, scenario.id + "-shell.png") });
 
+      stage = "learning";
       await page.goto(base + "#/learning", { waitUntil: "domcontentloaded" });
       await checkModulePrimaryAction(page, ".red-learning-calm .red-learning-start",
         scenario.id + " Learning / Jetzt üben");
       await page.screenshot({ path: join(output, scenario.id + "-learning.png") });
 
+      stage = "wissen";
       await page.goto(base + "#/wissen", { waitUntil: "domcontentloaded" });
       await checkModulePrimaryAction(page, ".red-notes-controls .red-notes-create",
         scenario.id + " Knowledge / Notiz erstellen");
@@ -225,6 +233,7 @@ try {
 
       // Financial booking data stays read-only during this test. On compact
       // screens only the table scrolls horizontally, never the whole document.
+      stage = "finanzen";
       await page.goto(base + "#/finanzen", { waitUntil: "domcontentloaded" });
       const bookingRegion = page.locator(".red-finance-booking-scroll");
       await bookingRegion.waitFor({ state: "visible" });
@@ -251,6 +260,7 @@ try {
 
       // Projects: the four Kanban lanes must reflow on compact phones. Only
       // inspect the creation controls and lanes; do not create or move cards.
+      stage = "board";
       await page.goto(base + "#/board", { waitUntil: "domcontentloaded" });
       const board = page.locator(".red-projects-board");
       await board.waitFor({ state: "visible" });
@@ -293,6 +303,7 @@ try {
 
       // RED Fokus: inspect creation controls in every profile and any existing
       // synthetic To-do controls without ticking items or changing stored data.
+      stage = "fokus";
       await page.goto(base + "#/fokus", { waitUntil: "domcontentloaded" });
       const focus = page.locator(".red-focus-view");
       await focus.waitFor({ state: "visible" });
@@ -329,6 +340,7 @@ try {
 
       // Seven-day cockpit on 320px: retain seven accessible 44px date
       // buttons and scroll inside the horizon, not the entire calendar.
+      stage = "kalender";
       await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
       const horizon = page.locator(".redion-calendar .calendar-horizon");
       await horizon.waitFor({ state: "visible" });
@@ -377,6 +389,7 @@ try {
         await page.getByRole("button", { name: "Dialog schließen" }).click();
         await page.locator(".calendar-modal-backdrop.red-themed-portal").waitFor({ state: "detached" });
 
+        stage = "documents";
         await page.goto(base + "#/documents", { waitUntil: "domcontentloaded" });
         const addFiles = page.locator(".red-documents-primary").first();
         await addFiles.waitFor({ state: "visible" });
@@ -388,13 +401,47 @@ try {
         await page.getByRole("dialog", { name: "Dateien hinzufügen" }).waitFor({ state: "detached" });
       }
       assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
+      profileResults.push({ profile: scenario.id, status: "passed" });
       console.log("OK: " + scenario.id);
+    } catch (error) {
+      // Do not abandon the other viewports when one assertion fails. Preserve
+      // the original error even if a screenshot itself cannot be captured.
+      const message = error instanceof Error ? error.message : String(error);
+      let screenshot = null;
+      let screenshotError = null;
+      try {
+        if (page && !page.isClosed()) {
+          screenshot = scenario.id + "-failure.png";
+          await page.screenshot({
+            path: join(output, screenshot), fullPage: true, timeout: 5000,
+            animations: "disabled",
+          });
+        }
+      } catch (captureError) {
+        screenshot = null;
+        screenshotError = captureError instanceof Error ? captureError.message : String(captureError);
+      }
+      profileResults.push({
+        profile: scenario.id, status: "failed", stage, message, screenshot,
+        ...(screenshotError ? { screenshotError } : {}),
+        ...(errors.length ? { pageErrors: errors } : {}),
+      });
+      console.error("FAIL: " + scenario.id + " (" + stage + "): " + message);
     } finally {
-      await context.close();
+      await context?.close();
     }
   }
 } finally {
   await browser?.close();
   server.close();
 }
-console.log("RED MORPH BROWSER: four responsive profiles, Learning/Knowledge/Finance/Projects UI and three calendar/documents dialog pairs passed. Screenshots: " + output);
+writeFileSync(join(output, "report.json"), JSON.stringify({ profiles: profileResults }, null, 2) + "\n");
+const failures = profileResults.filter((result) => result.status === "failed");
+if (failures.length > 0) {
+  throw new Error(
+    "RED MORPH BROWSER: " + failures.length + "/" + variants.length +
+    " device profiles failed. Diagnostics: " + join(output, "report.json")
+  );
+}
+console.log("RED MORPH BROWSER: " + variants.length +
+  " device profiles passed. Screenshots and report: " + output);
