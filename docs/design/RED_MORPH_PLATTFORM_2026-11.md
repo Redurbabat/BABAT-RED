@@ -97,3 +97,15 @@ Native Abnahme: Swift-Parse, Xcode-Typecheck, Codemagic-Build, Dynamic Island, D
 - **GitHub-Actions-Blockade:** CI und Gitleaks enden derzeit mit `failure`, bevor ein Runner oder ein Testschritt ausgeführt wird (0 Steps, Runnername leer). Ursache in GitHub Runner-/Abrechnungs-/Repository-Einstellungen prüfen; aus diesen Checks lässt sich kein Codefehler ableiten. Den Workflow nicht durch Lockern der Prüfungen grün färben.
 - **Cloudflare:** Die Vorschau für Commit `8eb0d35` wurde laut Cloudflare-Check erfolgreich gebaut. Dies bestätigt nicht den Stand der späteren Portal-Korrektur oder die native IPA.
 - **Abnahmeschritt:** Nach Wiederherstellung der GitHub-Runners Build/CI ausführen, danach Kalender-/Dokumente-Portale in Dark, Light und Auto auf iPhone sowie Desktop visuell prüfen; anschließend bestehende visuelle Baseline kontrollieren und ggf. mit echten Browserwerten aktualisieren.
+
+## Browser-Gate für die Plattform-Shell (2026-11-08)
+
+Der folgende inkrementelle Schritt ergänzt die bestehenden statischen RED-Morph-Tests um eine tatsächlich zu startende Chromium-Abnahme. Die alte visuelle Baseline wird **nicht** durch erfundene Geometriewerte oder unbelegte Screenshots ersetzt.
+
+- **Skript:** `npm run test:red-morph-browser` ruft `tools/e2e/red-morph-browser.mjs` auf. Erforderlich ist der gebaute React-Artefaktordner `react/` und ein lokales Chromium.
+- **Vier Geräteprofile:** iPhone-artiges 390 × 844 im Dunkelmodus; 320 × 700 im Hellmodus; Tablet 1024 × 768 mit System-Hellmodus; Desktop 1440 × 900 im Hellmodus. Browser-Emulation ersetzt keinen Test auf physischer Hardware.
+- **Prüfungen:** aktive RED-Morph-Shell und berechnete CSS-Variablen, geeignete obere Navigation bzw. Mobile-Dock, fünf sichtbare mobile Ziele, 44-px-Profilziel, kein horizontaler Overflow, keine JavaScript-Seitenfehler.
+- **Echte Portal-Interaktion:** Bei drei Profilen wird ein neuer Kalendertermin-Dialog geöffnet und ohne Speicherung geschlossen; danach wird der Dokumenten-Upload-Dialog geöffnet und ebenfalls ohne Dateiaktion geschlossen. Geprüft werden die `document.body`-Portalgrenzen sowie berechnete Marken-, Oberflächen- und Scheme-Werte.
+- **CI:** `.github/workflows/ci.yml` führt das Gate nach dem Vite-Build und vor den bestehenden UX-Gates aus und lädt seine Screenshots bei Erfolg oder Fehler als `red-morph-browser`-Artefakt hoch.
+- **Ausführungsstatus:** Die Browserprüfung wurde als Quellcode auf ECMAScript-Syntax kontrolliert, aber noch nicht in Chromium ausgeführt. GitHub Actions scheitert derzeit vor der Runner-Zuweisung. Auch für die neue Prüfung gilt: kein grünes Ergebnis behaupten, bevor der Runner das Gate tatsächlich ausgeführt hat.
+
