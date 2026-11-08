@@ -90,7 +90,7 @@ function contrastRatio(left, right) {
 test("RED Morph main text, secondary text and brand ink pass AA contrast in both themes", () => {
   const themes = [
     ["dunkel", paletteBlock('.red-os-shell[data-shell-version="2"][data-red-design="morph"]')],
-    ["hell", paletteBlock('.red-os-shell[data-shell-version="2"][data-red-design="morph"][data-theme-mode="hell"]')],
+    ["hell", paletteBlock('.red-os-shell[data-red-design="morph"][data-theme-mode="hell"]')],
   ];
   for (const [theme, body] of themes) {
     const surface = paletteColor(body, "red-bg-2");
