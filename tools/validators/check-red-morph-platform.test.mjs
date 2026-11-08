@@ -340,3 +340,21 @@ test("WCAG browser color parser rejects alpha instead of treating it as opaque",
   assert.throws(() => parser("rgba(300, 45, 54, 1)"), /outside 0\.\.\.255/);
   assert.throws(() => parser("transparent"), /expected an sRGB/);
 });
+
+test("Chromium mobile matrix exercises the second Dock and restores keyboard focus", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  const dock = read("app/src/app/shell/RedionMobileDock.tsx");
+  const model = read("app/src/app/shell/quietAreas.ts");
+  assert.match(browser, /await dock\.first\(\)\.press\("ArrowUp"\)/);
+  assert.match(browser, /\.redion-dock-shelf\[role='menu'\]/);
+  assert.match(browser, /\[role="menuitem"\]\[data-redion-target\]/);
+  assert.match(browser, /shelfState\.targets === 5/);
+  assert.match(browser, /box\.width >= 44 && box\.height >= 44/);
+  assert.match(browser, /await page\.keyboard\.press\("Escape"\)/);
+  assert.match(browser, /shelf\.waitFor\(\{ state: "detached" \}\)/);
+  assert.match(browser, /second dock Escape restores origin focus/);
+  assert.match(dock, /event\.key !== "ArrowUp"/);
+  assert.match(dock, /if \(event\.key === "Escape" && shelfAreaRef\.current\)/);
+  assert.match(dock, /role="menuitem" data-redion-target=\{entry\.tab\}/);
+  assert.match(model, /id: "heute"[\s\S]*?entries: \[/);
+});
