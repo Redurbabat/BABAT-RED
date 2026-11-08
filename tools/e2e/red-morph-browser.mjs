@@ -187,6 +187,32 @@ try {
         scenario.id + " Knowledge / Notiz erstellen");
       await page.screenshot({ path: join(output, scenario.id + "-knowledge.png") });
 
+      // Financial booking data stays read-only during this test. On compact
+      // screens only the table scrolls horizontally, never the whole document.
+      await page.goto(base + "#/finanzen", { waitUntil: "domcontentloaded" });
+      const bookingRegion = page.locator(".red-finance-booking-scroll");
+      await bookingRegion.waitFor({ state: "visible" });
+      const financeLayout = await bookingRegion.evaluate((element) => ({
+        regionWidth: element.clientWidth,
+        contentWidth: element.scrollWidth,
+        viewportWidth: innerWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        keyboardTabStop: element.tabIndex,
+        scrollMode: getComputedStyle(element).overflowX,
+        tableWidth: element.querySelector("table")?.getBoundingClientRect().width ?? 0,
+      }));
+      check(financeLayout.pageWidth <= financeLayout.viewportWidth + 2,
+        scenario.id + " Finance page has no horizontal viewport overflow");
+      check(financeLayout.keyboardTabStop === 0 && financeLayout.scrollMode === "auto",
+        scenario.id + " Finance bookings are keyboard-scrollable");
+      if (scenario.width < 640) {
+        check(financeLayout.contentWidth > financeLayout.regionWidth,
+          scenario.id + " Finance wide table scrolls within its region");
+      }
+      check(financeLayout.tableWidth >= 640,
+        scenario.id + " Finance table keeps readable columns");
+      await page.screenshot({ path: join(output, scenario.id + "-finance.png") });
+
       if (scenario.dialogs) {
         // Read-only UI flow; do not submit forms or upload files.
         await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
