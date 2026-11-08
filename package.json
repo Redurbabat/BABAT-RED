@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "build": "npm run build:cloudflare",
-    "build:cloudflare": "node tools/ensure-app-deps.mjs && npm run build --prefix app && node tools/build-cloudflare.mjs",
+    "build:cloudflare": "npm run test:red-morph-platform && node --check tools/e2e/red-morph-browser.mjs && node tools/ensure-app-deps.mjs && npm run build --prefix app && node tools/build-cloudflare.mjs",
     "preview:cloudflare": "npx wrangler@latest pages dev dist",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@latest pages deploy dist --project-name=babat-red --branch=main",
     "graph": "uvx --from graphifyy graphify extract .",
