@@ -50,3 +50,70 @@
   .red-os-shell[data-red-design="morph"] .red-space-item {transition:none}
 }
 html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar-track {backdrop-filter:none}
+
+/* React portals are mounted under body, outside .red-os-shell.
+ * Give calendar/documents dialogs the same explicit theme without touching
+ * the data model or spreading product tokens to unrelated third-party UI. */
+.red-themed-portal[data-red-design="morph"] {
+  --red-bg-1: #0d1014;
+  --red-bg-2: #141920;
+  --red-bg-3: #1d242c;
+  --red-bg-hover: #242c36;
+  --red-border: rgba(225,232,240,.13);
+  --red-border-soft: rgba(225,232,240,.075);
+  --red-border-strong: rgba(225,232,240,.22);
+  --red-text: #f1f3f5;
+  --red-text-secondary: #b4bbc4;
+  --red-brand: #ef2d36;
+  --red-brand-hover: #fb434c;
+  --red-brand-ink: #ff858b;
+  --red-brand-soft: rgba(239,45,54,.15);
+  --red-on-brand: #fff;
+  --red-radius-sheet: 20px;
+  --red-focus-ring: 2px solid var(--red-brand-ink);
+  --accent-c: var(--red-brand);
+  color-scheme: dark;
+}
+.red-themed-portal[data-red-design="morph"][data-theme-mode="hell"] {
+  --red-bg-1: #f5f3ef;
+  --red-bg-2: #fffcf8;
+  --red-bg-3: #eae6e0;
+  --red-bg-hover: #e5dfd8;
+  --red-border: rgba(39,44,49,.14);
+  --red-border-soft: rgba(39,44,49,.075);
+  --red-border-strong: rgba(39,44,49,.24);
+  --red-text: #20252a;
+  --red-text-secondary: #4e5863;
+  --red-brand: #b92530;
+  --red-brand-hover: #a61b25;
+  --red-brand-ink: #a21e29;
+  --red-brand-soft: rgba(185,37,48,.09);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  .red-themed-portal[data-red-design="morph"][data-theme-mode="auto"] {
+    --red-bg-1: #f5f3ef;
+    --red-bg-2: #fffcf8;
+    --red-bg-3: #eae6e0;
+    --red-bg-hover: #e5dfd8;
+    --red-border: rgba(39,44,49,.14);
+    --red-border-soft: rgba(39,44,49,.075);
+    --red-border-strong: rgba(39,44,49,.24);
+    --red-text: #20252a;
+    --red-text-secondary: #4e5863;
+    --red-brand: #b92530;
+    --red-brand-hover: #a61b25;
+    --red-brand-ink: #a21e29;
+    --red-brand-soft: rgba(185,37,48,.09);
+    color-scheme: light;
+  }
+}
+/* The full-screen document preview must use the same shell surface; its
+ * paper/document canvas retains its own document-specific styling. */
+.red-document-preview.red-themed-portal[data-red-design="morph"] {
+  background: var(--red-bg-1);
+  color: var(--red-text);
+}
+.red-document-preview.red-themed-portal[data-red-design="morph"] > header > button {
+  border-color: var(--red-border);
+}
