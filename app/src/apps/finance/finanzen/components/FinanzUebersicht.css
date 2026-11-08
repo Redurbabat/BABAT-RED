@@ -1,0 +1,35 @@
+/* Finance / Buchungen: a local, keyboard-scrollable table instead of page overflow.
+ * Shared RED Morph tokens keep both dark and light appearance readable. */
+.red-finance-overview { min-width: 0; }
+.red-finance-overview-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--red-border);
+  border-radius: 16px;
+}
+.red-finance-summary-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.red-finance-summary-breakdown > span { min-width: 0; overflow-wrap: anywhere; }
+.red-finance-booking-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.red-finance-booking-scroll:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-finance-booking-scroll > table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+.red-finance-booking-scroll td { overflow-wrap: anywhere; }
+.red-finance-booking-scroll td button {
+  min-width: 44px;
+  min-height: 44px;
+}
