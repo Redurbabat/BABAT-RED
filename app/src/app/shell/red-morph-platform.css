@@ -1,0 +1,453 @@
+/* RED Morph platform shell — November 2026.
+ * Scoped product adapter: never modify the pinned Touch Kit or the eleven
+ * domain registries. RED Morph is a design language, not a new runtime.
+ * Calm at rest; tactile on direct interaction.
+ */
+
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] {
+  color-scheme: dark;
+  --red-bg-0: #080a0d;
+  --red-bg-1: #0d1014;
+  --red-bg-2: #141920;
+  --red-bg-3: #1d242c;
+  --red-bg-hover: #242c36;
+  --red-bg-press: #2a343f;
+  --red-border-soft: rgba(225, 232, 240, 0.075);
+  --red-border: rgba(225, 232, 240, 0.13);
+  --red-border-strong: rgba(225, 232, 240, 0.22);
+  --red-text: #f1f3f5;
+  --red-text-secondary: #b4bbc4;
+  --red-text-muted: #8f99a6;
+  --red-brand: #ef2d36;
+  --red-brand-hover: #fb434c;
+  --red-brand-ink: #ff858b;
+  --red-brand-soft: rgba(239, 45, 54, 0.15);
+  --red-on-brand: #fff;
+  --red-gold: #c9b78f;
+  --red-gold-ink: #d4c29d;
+  --red-gold-line: rgba(201, 183, 143, 0.27);
+  --red-radius-control: 10px;
+  --red-radius-card: 12px;
+  --red-radius-panel: 12px;
+  --red-radius-sheet: 20px;
+  --red-focus-ring: 2px solid var(--red-brand-ink);
+  --red-dur-fast: 160ms;
+  --red-dur-base: 240ms;
+  --red-dur-slow: 320ms;
+  --red-ease: cubic-bezier(0.2, 0.82, 0.24, 1);
+  --shell-ink: var(--red-bg-1);
+  --shell-panel: var(--red-bg-2);
+  --shell-raised: var(--red-bg-3);
+  --shell-text: var(--red-text);
+  --shell-muted: var(--red-text-secondary);
+  --shell-border: var(--red-border);
+  --bg: var(--red-bg-1);
+  --panel: var(--red-bg-2);
+  --panel-2: var(--red-bg-3);
+  --border-c: var(--red-border);
+  --text-c: var(--red-text);
+  --muted-c: var(--red-text-secondary);
+  --accent-c: var(--red-brand);
+  --active-accent: var(--red-brand);
+  --wow-accent: var(--red-brand);
+  --wow-accent-2: #ff858b;
+  --wow-accent-3: var(--red-gold);
+  background: var(--red-bg-1);
+}
+
+/* Warm stone, not glaring white. Keep semantic red readable as text. */
+.red-os-shell[data-shell-version="2"][data-red-design="morph"][data-theme-mode="hell"] {
+  color-scheme: light;
+  --red-bg-0: #edeae4;
+  --red-bg-1: #f5f3ef;
+  --red-bg-2: #fffcf8;
+  --red-bg-3: #eae6e0;
+  --red-bg-hover: #e5dfd8;
+  --red-bg-press: #dad3cc;
+  --red-border-soft: rgba(39, 44, 49, 0.075);
+  --red-border: rgba(39, 44, 49, 0.14);
+  --red-border-strong: rgba(39, 44, 49, 0.24);
+  --red-text: #20252a;
+  --red-text-secondary: #4e5863;
+  --red-text-muted: #59636d;
+  --red-brand: #b92530;
+  --red-brand-hover: #a61b25;
+  --red-brand-ink: #a21e29;
+  --red-brand-soft: rgba(185, 37, 48, 0.09);
+  --red-on-brand: #fff;
+  --red-gold-ink: #77603b;
+  --red-focus-ring: 2px solid var(--red-brand-ink);
+  --wow-ink: #20252a;
+  --wow-muted: #4e5863;
+  --wow-glass: rgba(25, 30, 38, 0.035);
+  --wow-glass-strong: rgba(25, 30, 38, 0.055);
+}
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"][data-theme-mode="auto"] {
+    color-scheme: light;
+    --red-bg-0: #edeae4;
+    --red-bg-1: #f5f3ef;
+    --red-bg-2: #fffcf8;
+    --red-bg-3: #eae6e0;
+    --red-bg-hover: #e5dfd8;
+    --red-bg-press: #dad3cc;
+    --red-border-soft: rgba(39, 44, 49, 0.075);
+    --red-border: rgba(39, 44, 49, 0.14);
+    --red-border-strong: rgba(39, 44, 49, 0.24);
+    --red-text: #20252a;
+    --red-text-secondary: #4e5863;
+    --red-text-muted: #59636d;
+    --red-brand: #b92530;
+    --red-brand-hover: #a61b25;
+    --red-brand-ink: #a21e29;
+    --red-brand-soft: rgba(185, 37, 48, 0.09);
+    --red-gold-ink: #77603b;
+    --red-focus-ring: 2px solid var(--red-brand-ink);
+    --wow-ink: #20252a;
+    --wow-muted: #4e5863;
+  }
+}
+
+/* Stable surfaces: no perpetual glow and no decorative blur on content. */
+.red-os-shell[data-red-design="morph"] .red-background {
+  opacity: 0.07;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-main-frame {
+  min-width: 0;
+  background: var(--red-bg-1);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-sidebar {
+  gap: 14px;
+  border-right: 1px solid var(--red-border-soft);
+  background: var(--red-bg-2);
+  backdrop-filter: none;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-nav {
+  gap: 5px;
+  padding-block: 12px;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-item {
+  position: relative;
+  min-height: 46px;
+  gap: 12px;
+  padding-inline: 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--red-text-secondary);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 550;
+  transition: background-color var(--red-dur-fast) var(--red-ease),
+    border-color var(--red-dur-fast) var(--red-ease),
+    color var(--red-dur-fast) var(--red-ease);
+}
+.red-os-shell[data-red-design="morph"] .red-space-item:hover {
+  color: var(--red-text);
+  background: var(--red-bg-hover);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-item.active {
+  color: var(--red-text);
+  background: var(--red-brand-soft);
+  border-color: color-mix(in srgb, var(--red-brand) 24%, transparent);
+  box-shadow: inset 3px 0 var(--red-brand);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  color: var(--red-text-muted);
+  border-radius: 8px;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-item.active .red-space-icon {
+  color: var(--red-brand-ink);
+  background: color-mix(in srgb, var(--red-brand) 11%, transparent);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-label {
+  font-size: 13px;
+  font-weight: 620;
+}
+
+/* Navigation identity: one mark, no second floating brand. */
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand-mark {
+  border: 1px solid color-mix(in srgb, var(--red-brand) 42%, transparent);
+  border-radius: 10px;
+  color: var(--red-on-brand);
+  background: var(--red-brand);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
+}
+.red-os-shell[data-red-design="morph"] .red-brand-copy strong {
+  color: var(--red-text);
+  font-size: 13px;
+  font-weight: 760;
+}
+.red-os-shell[data-red-design="morph"] .red-brand-copy span {
+  color: var(--red-text-muted);
+  font-size: 10px;
+  text-transform: none;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-topbar {
+  border-bottom: 1px solid var(--red-border-soft);
+  background: var(--red-bg-1);
+  backdrop-filter: none;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-command-search {
+  min-height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--red-border);
+  border-radius: 12px;
+  color: var(--red-text-secondary);
+  background: var(--red-bg-2);
+  font-size: 13px;
+}
+.red-os-shell[data-red-design="morph"] .red-command-search:hover,
+.red-os-shell[data-red-design="morph"] .red-command-search:focus-visible {
+  border-color: color-mix(in srgb, var(--red-brand) 35%, var(--red-border));
+}
+.red-os-shell[data-red-design="morph"] .red-command-search kbd {
+  color: var(--red-text-muted);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"]
+:is(.red-brand-search, .red-collapse, .red-fokus-knopf, .red-mobile-trigger) {
+  color: var(--red-text-secondary);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+}
+.red-os-shell[data-red-design="morph"]
+:is(.red-brand-search, .red-collapse, .red-fokus-knopf, .red-mobile-trigger):hover {
+  color: var(--red-text);
+  border-color: var(--red-border-soft);
+  background: var(--red-bg-hover);
+}
+.red-os-shell[data-red-design="morph"] .red-jarvis-knopf {
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--red-brand) 25%, var(--red-border));
+  color: var(--red-brand-ink);
+  background: var(--red-brand-soft);
+}
+.red-os-shell[data-red-design="morph"] .red-pfadzeile {
+  min-height: 54px;
+  padding-inline: clamp(12px, 2vw, 28px);
+  gap: 5px;
+  background: var(--red-bg-1);
+  border-bottom: 1px solid var(--red-border-soft);
+}
+.red-os-shell[data-red-design="morph"] .red-pfadzeile > button {
+  width: 40px;
+  height: 40px;
+  color: var(--red-text-secondary);
+  border-radius: 10px;
+}
+.red-os-shell[data-red-design="morph"] .red-pfadzeile > button:hover {
+  color: var(--red-text);
+  background: var(--red-bg-hover);
+}
+.red-os-shell[data-red-design="morph"] .red-pfad {
+  gap: 8px;
+  color: var(--red-text-secondary);
+  font-size: 13px;
+}
+.red-os-shell[data-red-design="morph"] .red-pfad svg {
+  color: var(--red-brand-ink);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"]
+.red-main-content:not([data-active-tab="dashboard"]) {
+  max-width: 1500px;
+  padding: clamp(18px, 2.5vw, 36px) clamp(16px, 3vw, 48px) 96px;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"]
+.red-main-content :is(.wow-card, .red-ui-panel, .panel) {
+  border-color: var(--red-border-soft);
+  border-radius: var(--red-radius-card);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"]
+:is(.red-space-item, .red-product-section-list > button, .red-command-search,
+  .red-brand-search, .red-collapse, .red-pfadzeile > button):focus-visible {
+  outline: 2px solid var(--red-brand-ink);
+  outline-offset: 2px;
+}
+
+/* Context rail: same catalog and routes, more usable spacing on pointers. */
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-product-section-nav {
+  border-right: 1px solid var(--red-border-soft);
+  background: var(--red-bg-1);
+}
+.red-os-shell[data-red-design="morph"] .red-product-section-title {
+  min-height: 50px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--red-border-soft);
+  border-radius: 0;
+  color: var(--red-text);
+}
+.red-os-shell[data-red-design="morph"] .red-product-section-list {
+  gap: 3px;
+}
+.red-os-shell[data-red-design="morph"] .red-product-section-list > button,
+.red-os-shell[data-red-design="morph"] .red-product-section-favorites > button {
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--red-text-secondary);
+  font-size: 13px;
+}
+.red-os-shell[data-red-design="morph"] .red-product-section-list > button.active,
+.red-os-shell[data-red-design="morph"] .red-product-section-favorites > button.active {
+  border-color: color-mix(in srgb, var(--red-brand) 24%, transparent);
+  color: var(--red-text);
+  background: var(--red-brand-soft);
+}
+.red-os-shell[data-red-design="morph"] .red-product-section-list > button.active svg {
+  color: var(--red-brand-ink);
+}
+
+@media (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] {
+    grid-template-columns: 228px minmax(0, 1fr);
+    grid-template-rows: 64px minmax(0, 1fr);
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"].is-collapsed {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .red-os-shell[data-red-design="morph"] .red-brand[data-brand="topbar"] {
+    width: 228px;
+    min-height: 64px;
+  }
+  .red-os-shell[data-red-design="morph"].is-collapsed .red-brand[data-brand="topbar"] {
+    width: 64px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-sidebar {
+    top: 64px;
+    height: calc(100dvh - 64px);
+    padding: 12px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-workspace:not([data-active-tab="dashboard"]) {
+    grid-template-columns: 212px minmax(0, 1fr);
+    min-height: calc(100dvh - 64px);
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-workspace[data-section-compact="1"]:not([data-active-tab="dashboard"]) {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .red-os-shell[data-red-design="morph"] .red-product-section-nav:not(.is-compact) {
+    width: 212px;
+    min-width: 212px;
+    height: calc(100dvh - 64px);
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-topbar {
+    min-height: 64px;
+    padding-inline: 16px;
+  }
+}
+
+@media (min-width: 841px) and (max-width: 1100px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+  .red-os-shell[data-red-design="morph"] .red-brand[data-brand="topbar"] {
+    width: 196px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-workspace:not([data-active-tab="dashboard"]) {
+    grid-template-columns: 178px minmax(0, 1fr);
+  }
+  .red-os-shell[data-red-design="morph"] .red-product-section-nav:not(.is-compact) {
+    width: 178px;
+    min-width: 178px;
+  }
+  .red-os-shell[data-red-design="morph"] .red-command-search {
+    width: min(320px, 30vw);
+  }
+}
+
+@media (max-width: 840px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"],
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"].is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-sidebar {
+    min-height: 64px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--red-border);
+    background: var(--red-bg-1);
+  }
+  .red-os-shell[data-red-design="morph"] .red-brand[data-brand="mobil"] {
+    gap: 6px;
+    min-height: 48px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"]
+  :is(.red-mobile-trigger, .red-brand-search, .red-mobile-profile-button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-navigation {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    border-bottom-color: var(--red-border-soft);
+    background: var(--red-bg-2);
+  }
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-menu > summary {
+    min-height: 50px;
+    font-size: 14px;
+    padding-inline: 16px;
+  }
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-menu[open] {
+    border-bottom: 1px solid var(--red-border);
+    background: var(--red-bg-2);
+  }
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-sections > button {
+    font-size: 13px;
+  }
+  .red-os-shell[data-red-design="morph"] .red-pfadzeile {
+    min-height: 48px;
+    padding-inline: 10px;
+  }
+  .red-os-shell[data-red-design="morph"] .red-pfadzeile > button {
+    width: 44px;
+    height: 44px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"]
+  .red-main-content:not([data-active-tab="dashboard"]) {
+    max-width: 100%;
+    padding: 20px 16px calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar--floating {
+    --ui-touch-tabbar-height: 62px;
+    padding-inline: 10px;
+  }
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track {
+    border-color: var(--red-border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--red-bg-2) 94%, transparent);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.26);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar-material-fill {
+    background: color-mix(in srgb, var(--red-brand) 18%, var(--red-bg-3));
+    box-shadow: inset 0 1px color-mix(in srgb, var(--red-brand) 18%, transparent);
+  }
+  .red-os-shell[data-red-design="morph"] .redion-dock-shelf {
+    border-color: var(--red-border);
+    background: var(--red-bg-2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Input parity and low-power fallbacks. */
+@media (prefers-reduced-transparency: reduce) {
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track,
+  .red-os-shell[data-red-design="morph"] .redion-dock-shelf {
+    background: var(--red-bg-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-red-design="morph"] .red-space-item,
+  .red-os-shell[data-red-design="morph"] .red-product-section-list > button,
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-menu > summary > svg {
+    transition: none;
+  }
+}
+html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
