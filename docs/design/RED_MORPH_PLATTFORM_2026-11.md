@@ -219,3 +219,11 @@ Im RED-Morph-Browsertest wurden `#/board` und `#/fokus` bisher mit einer minimal
 - **Regression:** Neuer Source-Vertrag für Fixture-Opt-in und nicht-leere Bedingungen. Projektboard-, Fokus- und neuer Fixture-Quelltest wurden gegen die aktuellen Branch-Dateien erfolgreich in der V8-Testhülle ausgeführt (**3/3**); die Browser- und Helper-Skripte wurden syntaktisch überprüft. Die Speicherinitialisierung wurde zusätzlich in zwei V8-Testfällen mit simuliertem localStorage geprüft (Fixtures aus/an: **2/2**).
 - **Grenze:** Eine echte React-/Chromium-Ausführung ist weiterhin ausstehend; die Build-Konfiguration und Runner-Blockade erlauben keine Bestätigung der visuellen Laufzeit. Es wurden keine Nutzerdaten erstellt oder verändert.
 
+## WCAG-Parser: transparente CTA-Farben nicht als deckend behandeln (2026-11-08)
+
+Der RED-Morph-Chromium-Test `checkModulePrimaryAction` liest die tatsächliche `getComputedStyle(...).backgroundColor`- und Textfarbe und berechnet daraus WCAG-Textkontraste. Bei der Prüfung fiel ein echter Messfehler auf: der bestehende Regex `/^rgba?\\(.../` akzeptierte `rgba(r,g,b,0.2)`, wandelte die ersten drei Zahlen aber ohne Berücksichtigung des **Alpha-Kanals** in ein opakes HEX um. Dadurch konnte z. B. ein sehr transparenter Button-Hintergrund einen fälschlichen AA-Erfolg erzeugen.
+
+- **Korrektur:** Der sRGB-Parser erfasst den Alpha-Kanal vollständig und verwirft nichtdeckende Farben ausdrücklich, statt ohne Hintergrund-Compositing einen Kontrastwert zu behaupten. Gültige RGB-Kanäle werden auf `0..255` geprüft; unbekannte/ungültige CSS-Formate schlagen ebenfalls fehl. Die vorhandenen primären Lernen-/Wissen-CTAs verwenden feste `--red-brand`-Hintergründe, für die ein opaker Farbvergleich valide ist.
+- **Regression:** Ein neuer, tatsächlich ausführbarer Node-Test extrahiert denselben Parser aus der Browser-Testdatei und prüft neun Beispiele: opake RGB-/RGBA-Farben werden korrekt umgewandelt, teiltransparente RGBA-Farben, ungültige Kanäle und `transparent` werden verworfen.
+- **Prüfstand:** Dieser konkrete Test wurde mit den aktuellen Branch-Dateien in V8 ausgeführt: **1/1 bestanden**, plus erfolgreiche Syntaxprüfung des Chromium-Testskripts. Der vollständige React-/Chromium-Testlauf sowie die GitHub-Actions-Runner stehen weiterhin aus; diese Prüfung stellt ausdrücklich **keine** visuelle Abnahme dar.
+
