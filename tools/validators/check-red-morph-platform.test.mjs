@@ -254,3 +254,25 @@ test("Projects Kanban stays responsive with 44px actions and descriptive labels"
   assert.match(browser, /Projects board keeps all four Kanban lanes/);
   assert.match(browser, /Projects creation controls meet touch and label requirements/);
 });
+
+test("Fokus task controls have 44px targets and item-specific screenreader labels", () => {
+  const focus = read("app/src/apps/projects/fokus/RedFokus.tsx");
+  const styles = read("app/src/apps/projects/fokus/RedFokus.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(focus, /import "\.\/RedFokus\.css"/);
+  assert.match(focus, /className="red-focus-view"/);
+  assert.match(focus, /className="red-focus-create"/);
+  assert.match(focus, /className="red-focus-complete"/);
+  assert.match(focus, /aria-label=\{`Aufgabe „\$\{p\.text\}“ als erledigt markieren`\}/);
+  assert.match(focus, /aria-label=\{`„\$\{p\.text\}“ öffnen`\}/);
+  assert.match(focus, /update\(toggleTodo\(p\.id\.slice\(5\)\)\)/);
+  assert.match(focus, /onNavigate\(p\.tab\)/);
+  assert.doesNotMatch(focus, /width:\s*22,\s*height:\s*22/);
+  assert.match(styles, /\.red-focus-complete\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
+  assert.match(styles, /\.red-main-content :is\([\s\S]*?\.red-focus-complete,[\s\S]*?\)\s*\{[^}]*min-width:\s*44px !important;[^}]*min-height:\s*44px !important/);
+  assert.match(styles, /\.red-focus-create\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(styles, /\.red-focus-item-copy\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(styles, /\.red-focus-view :is\(button, input\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(browser, /page\.goto\(base \+ "#\/fokus"/);
+  assert.match(browser, /Fokus completion and navigation controls are accessible/);
+});
