@@ -147,3 +147,12 @@ Nach dem globalen Shell-/Portal-Redesign beginnt die gezielte Prüfung der tats�
 
 **Prüfung:** Zwölf RED-Morph-Quelltestfälle bestanden gegen die aktuellen Branch-Dateien in der JS-Testhülle, ebenso die ECMAScript-Syntaxkontrolle des Browser-Skripts. Ein vollständiger Playwright-Lauf gegen das React-Bundle war aus der verfügbaren Laufzeit nicht möglich: Die öffentliche Preview-Adresse ließ sich hier nicht per DNS auflösen, und der private Projekt-Build war nicht lokal verfügbar. GitHub-Actions-Jobs starten weiterhin ohne Runner/Steps. Deshalb keine Behauptung einer erfolgreichen echten Geräte- oder Browserabnahme.
 
+## Fachmodule: Lernen und Wissen – primäre Aktionen (2026-11-08)
+
+Nach der Home-Anpassung wurden die bestehenden Einstiege von **Lernen** und **Wissen/Notizen** auf neue RED-Morph-Farbrollen geprüft. Die Daten, Lernlogik, Notizfunktionen, Registries, Routen und vorhandenen Oberflächenvarianten bleiben erhalten.
+
+- **Lernen:** `LearningOsOverview.css` zeigte beim Knopf `Jetzt üben` weiterhin `color: white` auf `var(--red-brand)`. Im dunklen BABAT-Rot ist das mit ca. **4,12:1** für normalen Text zu schwach. Der Knopf verwendet jetzt `var(--red-on-brand)` (Dunkelmodus ca. **4,63:1**, Hellmodus **6,23:1**). Die Beschriftung der nächsten Lerneinheit darf auf 320-px-Displays umbrechen; der umgebende Grid-Inhalt hat `min-width: 0`.
+- **Wissen:** `WissenView.css` verwendet denselben Farbrollen-Fix für den Hauptknopf `＋ Notiz`. Zusätzlich wurden in `WissenView.tsx` die beiden dynamischen Akzentknöpfe `Neue Notiz aus Vorlage` und `✓ Fertig` von hartem Weiß auf `var(--red-on-brand)` umgestellt; die Hintergrundvariable `--accent-c` bleibt bewusst erhalten. Eine separate Aktion mit festem Hintergrund `#8f2d38` bleibt unverändert, da Weiß darauf ca. **8,08:1** erreicht.
+- **Automatische Kontrolle:** `check-red-morph-platform.test.mjs` sichert die neuen Farbrollen und die kompakte Lernüberschrift. Das bestehende Chromium-Gate ruft nun in jedem der vier Geräteprofile auch `#/learning` und `#/wissen` auf und prüft dort am tatsächlich gerenderten Button die 44-px-Höhe und WCAG-AA-Text/Hintergrund-Kontrast; Screenshots werden bei einem echten Lauf gespeichert.
+- **Prüfstand:** **14 von 14 Quell-Vertragstests** gegen die aktuellen GitHub-Dateien in einer V8-Testhülle bestanden; Syntax des erweiterten Browser-Skripts ebenfalls geprüft. Das ist kein erfolgreicher Node- oder Chromium-Testlauf. Der vollständige GitHub-Actions-/Gerätetest bleibt wegen fehlender Runner und der nicht erreichbaren Preview-Domain offen.
+
