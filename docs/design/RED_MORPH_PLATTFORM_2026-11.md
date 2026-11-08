@@ -1,0 +1,90 @@
+# RED Morph: Plattform-Redesign für BABAT RED — Welle 1
+
+**Stand:** 2026-11-08. **Branch:** feat/red-morph-platform-shell-2026-11. **Status:** Implementierung zur Prüfung, keine produktive Freigabe.
+
+## Auftrag und Architekturgrenze
+
+BABAT RED erhält eine neue, ruhigere und hochwertigere Oberfläche für Smartphone, Tablet und Desktop. Die elf Implementierungsdomänen, Produkt-Registry, Modul-Registry, vorhandenen Tab-IDs, Deep Links, Services und Datenformate bleiben erhalten. Diese erste Welle ist ein Shell-Redesign, kein Umbau aller Fachmodule und kein neues Betriebssystem.
+
+Quellen: docs/design/RED_VISUAL_STANDARD.md, docs/design/BABAT_RED_2031_MOBILE.md, die bestehende .claude/skills/touch-kit/SKILL.md und RED-Morph/skills/red-morph/SKILL.md. Gelesene bereitgestellte Skills: swiftui-motion-director, swiftui-component-smith, swiftui-ux-auditor, swiftui-idea-lab, bbt-liquid-motion, bbt-ios-testing, bbt-apple-xcode, bbt-player, bbt-release und bbt-streaming. Diese enthalten Richtlinien, aber nicht den Xcode-Export offizieller Apple-Skills.
+
+BBT-Bit ist Inspirationsquelle für direkte taktile Rückmeldung und unterbrechbare Übergänge. Es wird weder Playback-Code noch GPL-Quellcode kopiert.
+
+## KEEP / REWORK / ARCHIVE / DELETE-CANDIDATE
+
+| Entscheidung | Umfang | Grund |
+| --- | --- | --- |
+| KEEP | Produkt- und Feature-Registries, Datenbank, Quick Capture, Suche, JARVIS, 11 Domänen | Bestehende Funktionen und Datenkompatibilität |
+| KEEP | Gepinntes Touch Kit, Touch-Kit-TabBar, Dock-Gestenmodell | Getestete Interaktion mit Fokus, Tastatur und Richtungssperre |
+| REWORK | Globale Shell, Brand, Pfad, Kontextleiste, responsive Flächen und Token | Einheitliche Material- und Farbrollen statt verschiedener historischer UI-Stände |
+| REWORK | iPhone-Tools, Launch-Fallback und WebView-Hintergrund | Stimmiger Übergang zwischen nativem und Web-Teil |
+| ARCHIVE (keine Löschung) | Experimentelle RED-Morph-/BBT-Bit-Labs | Ideenquelle, nicht produktiver Runtime-Code |
+| DELETE-CANDIDATE | Keine | Keine pauschalen Löschungen oder migrationspflichtigen Umbauten |
+
+## Implementierungsorte
+
+- app/src/app/RedOsShell.tsx: Design-Attribut und später importierter Produktadapter. Navigation und Zustand unverändert.
+- app/src/app/shell/red-morph-platform.css: eigenständige, auf die RED-OS-Shell begrenzte CSS-Cascade. Keine Änderung der geordneten Imports in app/src/index.css.
+- tools/ios-webview-app/MeineApp/App/RootView.swift: iOS-15-kompatible Druckbewegung und einheitliche Native-Tools-Farben; Safe-Area-Layout unverändert.
+- tools/ios-webview-app/MeineApp/WebView/WebsiteWebView.swift und LaunchBackground.colorset: Graphit-Hintergrund statt violettem Start-Farbblitz.
+- tools/validators/check-red-morph-platform.test.mjs: prüft Architekturanker, Themen, Gerätebreiten, Reduced Motion und native Farbparität.
+- codemagic.yaml: zusätzliche statische Prüfung und Swift-Parse für Native-Shell-Dateien; weiterhin nur manuelle unsignierte IPA.
+
+## Stil und Design-Token
+
+Dark: Deep #080a0d, Shell #0d1014, Nav #141920, Raised #1d242c, Text #f1f3f5.
+Brand: BABAT-Rot #ef2d36, kontrastgeeignete Texttinte #ff858b.
+Light: Stein #f5f3ef, Fläche #fffcf8, Text #20252a, Marken-Tinte #a21e29.
+
+Opake Flächen für Inhalte; Glas nur für das schwebende Smartphone-Dock. Keine dekorativen Dauerschleifen. Auswahlzustände werden durch leichte Materialänderungen und eine schmale Markierung erklärt. Statusfarben für Erfolg, Warnung und Gefahr behalten ihre eigene Semantik.
+
+## Gerätevertrag und Status
+
+| Ziel | Bedienmuster | Stand |
+| --- | --- | --- |
+| iPhone und Android-Browser bis 840px | fünf bestehende Hauptziele, Safe Areas, kontextuelle zweite Ebene, mindestens 44px Interaktionsziele | React/CSS geändert, Gerätetest offen |
+| Tablets / kleiner Desktop 841–1100px | 196px globale Leiste + 178px lokale Leiste, flexibler Arbeitsbereich | React/CSS geändert, Browserabnahme offen |
+| Windows / macOS im Browser ab 1101px | 228px globale Leiste + 212px lokale Leiste, einklappbar, Command Palette | React/CSS geändert, Browserabnahme offen |
+| Native iPhone-Hülle | bestehende WebView und eigene native Aktionen für Dateien / Health | Swift-Code geändert, Xcode- und Gerätetest offen |
+| Native iPad-/Android-/Windows-/macOS-App | noch kein natives Packaging aus diesem PR | Folgephase |
+
+Die vorhandene iOS-Konfiguration unterstützt derzeit nur iPhone (TARGETED_DEVICE_FAMILY: 1); eine Tablet-Browseransicht ist kein nativer iPad-Build.
+
+## Motion-Vertrag
+
+- Bereich wählen: leichte Farb-/Materialänderung an echter Auswahl; keine Dauerbewegung.
+- Tab-Wechsel: bestehende Touch-Kit-Feder und vorhandene Routen, mit reduziertem Glasmaterial.
+- Native Tools: nur während des Drückens 0.97-fache Skalierung mit kurzer Feder-Rückkehr; Accessibility Reduce Motion deaktiviert die Skalierung.
+- Seitenwechsel: bestehenden unterbrechbaren Router-Übergang nicht ersetzen.
+- Reduced Transparency und Low Power: opake Navigation statt teurer Unschärfe.
+- Fokus, Tastatur, Screenreader, Escape und sichtbare Alternativen zu Gesten bleiben Pflicht.
+
+## Prüftabelle vor Merge
+
+Quell-/CI-Befehle:
+- npm run test:red-morph-platform
+- npm run test:structure
+- npm run test:touch-kit
+- npm run test:mobile-2031
+- npm run test:bundle-budgets
+- npm run test:lazy-boundaries
+- npm run test:web-vitals
+- npm run test:visual-regression
+- npm run test:kontrast
+- npm run build
+- cd app && npm run test:unit
+
+Statische Tests beweisen **keine** Browseransicht und **keinen** nativen iPhone-Build.
+
+Browsermatrix: 320×568, 390×844, 428×926, 768×1024, 1024×768, 1280×800, 1440×900; Light/Dark/System, Tastatur, Touch, Pointer, Schriftvergrößerung, Offline, Reduced Motion und Reduced Transparency.
+
+Native Abnahme: Swift-Parse, Xcode-Typecheck, Codemagic-Build, Dynamic Island, Dateiaktionen, HealthKit-Einwilligung/Ablehnung und echte Touch-Gesten. Die bestehende Codemagic-Ausgabe ist **unsigniert und nicht direkt installierbar**; eine signierte IPA benötigt gültiges Apple-Provisioning und anschließenden echten Installationstest. Kein Deployment in diesem PR.
+
+## Nächste fachliche Arbeitspakete
+
+1. Fachmodule in allen elf Produkt-Apps einzeln an die neuen Tokens und responsive Flächen anpassen; echte Leer-, Fehler-, Lade- und Offlinezustände prüfen.
+2. Tablet-/Desktop-spezifische Split-Views, Tastatur-/Pointer-/Stiftsteuerung und große Arbeitsflächen ausbauen; native iPad-, Android- und Tauri-Packages getrennt evaluieren, ohne Architekturmigration.
+3. Signierten iPhone-Build in einem separat gesicherten Release-Workflow vorbereiten. Keine Zertifikate, Schlüssel oder Provisionsprofile im Git speichern.
+4. Browser-, Simulator- und Echtgeräteabnahme dokumentieren; erst dann Freigabe/Merge.
+
+**Offen:** Vollständige Builds, Browser-Screenshots, Performance-Abnahme und echter iPhone-Test dieses Branches. Die PR-Existenz allein bedeutet keine produktive Bereitstellung.
