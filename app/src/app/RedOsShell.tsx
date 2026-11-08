@@ -52,6 +52,8 @@ import "./shell/red-shell-2031.css";
 import "./shell/red-design-system.css";
 import "./shell/redion-accent.css";
 import "../components/standard/RedMotion.css";
+// Product-specific RED Morph layer; legacy styles and registries remain intact.
+import "./shell/red-morph-platform.css";
 
 const RedAppSwitcher = lazy(() => import("../components/red-os/RedAppSwitcher").then(module => ({ default: module.RedAppSwitcher })));
 
@@ -418,6 +420,7 @@ export function RedOsShell({ activeSpace, activeTab, activeDomainId, activeSecti
       data-domain={activeKernelDomain.id}
       data-red-effects={intensitaet}
       data-shell-version="2"
+      data-red-design="morph"
     >
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
