@@ -4,7 +4,7 @@
 .red-notes-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
 .red-notes-controls label { display: grid; gap: 4px; color: var(--red-text-secondary); font-size: 12px; }
 .red-notes-controls select { min-height: 44px; min-width: 160px; color: var(--red-text); background: var(--red-bg-2); border: 1px solid var(--red-border); border-radius: var(--red-radius-control); padding: 8px 12px; font-size: 14px; }
-.red-notes-controls .red-notes-create { min-height: 44px; border: 0; border-radius: var(--red-radius-control); background: var(--red-brand); color: white; padding: 8px 16px; }
+.red-notes-controls .red-notes-create { min-height: 44px; border: 0; border-radius: var(--red-radius-control); background: var(--red-brand); color: var(--red-on-brand); padding: 8px 16px; }
 .red-notes-management { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .red-notes-management-tools { display: grid; gap: 12px; }
 .red-notes-calm > .red-disclosure { margin-bottom: 16px; }
