@@ -230,3 +230,27 @@ test("Finance booking table stays keyboard-scrollable within the viewport", () =
   assert.match(browser, /Finance page has no horizontal viewport overflow/);
   assert.match(browser, /Finance bookings are keyboard-scrollable/);
 });
+
+test("Projects Kanban stays responsive with 44px actions and descriptive labels", () => {
+  const board = read("app/src/apps/projects/board/RedBoard.tsx");
+  const css = read("app/src/apps/projects/board/RedBoard.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(board, /import "\.\/RedBoard\.css"/);
+  assert.match(board, /className="red-projects-board-columns"/);
+  assert.match(board, /className="red-projects-board-card" data-status=\{sp\}/);
+  assert.match(board, /aria-label=\{`Karte „\$\{k\.titel\}“ zurück verschieben`\}/);
+  assert.match(board, /aria-label=\{`Karte „\$\{k\.titel\}“ weiter verschieben`\}/);
+  assert.match(board, /aria-label=\{`Notiz zu „\$\{k\.titel\}“ bearbeiten`\}/);
+  assert.match(board, /aria-label=\{`Karte „\$\{k\.titel\}“ löschen`\}/);
+  assert.doesNotMatch(board, /fontSize:\s*10,\s*padding:\s*"2px 6px"/);
+  assert.doesNotMatch(board, /opacity:\s*sp === "fertig"/);
+  assert.match(css, /grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(220px, 100%\), 1fr\)\)/);
+  assert.match(css, /\.red-projects-board-card\s*\{[^}]*border:\s*1px solid var\(--red-border\)/);
+  assert.match(css, /\.red-projects-board-card-actions > button\s*\{[^}]*background:\s*var\(--red-bg-3\)/);
+  assert.match(css, /\.red-main-content \.red-projects-board-card-actions > button\s*\{[^}]*min-width:\s*44px !important;[^}]*min-height:\s*44px !important/);
+  assert.match(css, /\.red-main-content \.red-projects-board-create > :is\(button, input\)\s*\{[^}]*min-height:\s*44px !important/);
+  assert.match(css, /:focus-visible\s*\{\s*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(browser, /page\.goto\(base \+ "#\/board"/);
+  assert.match(browser, /Projects board keeps all four Kanban lanes/);
+  assert.match(browser, /Projects creation controls meet touch and label requirements/);
+});
