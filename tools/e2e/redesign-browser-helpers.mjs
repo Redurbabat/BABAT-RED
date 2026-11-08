@@ -75,11 +75,26 @@ export function starteReactServer(root = ROOT) {
   });
 }
 
-export function setzeAuditSpeicher(page, { mode = "dunkel", appRoute = null } = {}) {
-  return page.addInitScript(({ themeMode, route }) => {
-    localStorage.setItem("meinOrganizer_v4", JSON.stringify({ schemaVersion: 2, theme: { mode: themeMode } }));
+export function setzeAuditSpeicher(page, { mode = "dunkel", appRoute = null, morphFixtures = false } = {}) {
+  return page.addInitScript(({ themeMode, route, seedMorph }) => {
+    // Every test context has its own temporary browser storage. Fixtures only
+    // exist if the caller explicitly opts in; real user data is never touched.
+    const seed = { schemaVersion: 2, theme: { mode: themeMode } };
+    if (seedMorph) {
+      seed.todos = [{
+        id: "red-morph-audit-todo", text: "RED Morph Prüfaufgabe",
+        done: false, prio: "mittel",
+      }];
+      seed.redOs = {
+        projektBoard: [{
+          id: "red-morph-audit-card", titel: "RED Morph Testkarte",
+          spalte: "idee", notiz: "Nur zur Darstellung im Testbrowser",
+        }],
+      };
+    }
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(seed));
     if (route) localStorage.setItem("redOs.appModus", route);
     else localStorage.removeItem("redOs.appModus");
     sessionStorage.setItem("redOs.booted", "1");
-  }, { themeMode: mode, route: appRoute });
+  }, { themeMode: mode, route: appRoute, seedMorph: morphFixtures });
 }
