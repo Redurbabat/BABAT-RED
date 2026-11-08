@@ -155,3 +155,12 @@ test("Brand buttons and hover states satisfy WCAG AA in shell and body portals",
   assert.match(css, /\.red-os-shell\[data-red-design="morph"\] \.red-brand-mark\s*\{[^}]*color:var\(--red-on-brand\)/);
   assert.doesNotMatch(css, /--red-brand-hover:\s*#7550ff/);
 });
+
+test("Chromium gate checks resolved CTA foreground and hover contrast", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(browser, /style\.getPropertyValue\("--red-brand-hover"\)/);
+  assert.match(browser, /style\.getPropertyValue\("--red-on-brand"\)/);
+  assert.match(browser, /function checkBrandContrast\(tokens, label\)/);
+  assert.match(browser, /checkBrandContrast\(shell, scenario\.id \+ " shell"\)/);
+  assert.match(browser, /checkBrandContrast\(tokens, scenario\.id \+ " " \+ rootSelector\)/);
+});
