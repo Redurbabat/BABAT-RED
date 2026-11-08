@@ -306,3 +306,19 @@ test("Cloudflare Pages build gates RED Morph Node contracts before packaging", (
   assert.equal(packageJson.scripts["test:red-morph-platform"],
     "node --test tools/validators/check-red-morph-platform.test.mjs");
 });
+
+test("Browser Board and Fokus checks cannot pass with empty fixture data", () => {
+  const helpers = read("tools/e2e/redesign-browser-helpers.mjs");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(helpers, /setzeAuditSpeicher\(page, \{ mode = "dunkel", appRoute = null, morphFixtures = false \}/);
+  assert.match(helpers, /if \(seedMorph\)\s*\{/);
+  assert.match(helpers, /id: "red-morph-audit-todo", text: "RED Morph Prüfaufgabe"/);
+  assert.match(helpers, /id: "red-morph-audit-card", titel: "RED Morph Testkarte"/);
+  assert.match(helpers, /seedMorph: morphFixtures/);
+  assert.match(browser, /setzeAuditSpeicher\(page, \{ mode: scenario\.mode, morphFixtures: true \}\)/);
+  assert.match(browser, /fixtureCard: cards\.some\(/);
+  assert.match(browser, /boardLayout\.fixtureCard && boardLayout\.actionCount >= 3 && boardLayout\.cardActionsValid/);
+  assert.match(browser, /fixtureTodoPresent: completionButtons\.some\(/);
+  assert.match(browser, /focusLayout\.fixtureTodoPresent && focusLayout\.completionCount >= 1 &&/);
+  assert.match(browser, /focusLayout\.actionCount >= 2 && focusLayout\.actionsValid/);
+});
