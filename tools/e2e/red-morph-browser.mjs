@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/**
+ * RED Morph visual behaviour contract (real Chromium, built app, synthetic data).
+ *
+ * Unlike the historical pixel/geometry baseline this checks what the new design
+ * must guarantee across platforms: responsive navigation, readable theme tokens,
+ * body-mounted dialogs and absence of viewport overflow. It does not write data.
+ */
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ROOT, ladeChromium, setzeAuditSpeicher, starteReactServer } from "./redesign-browser-helpers.mjs";
+
+const output = process.env.RED_MORPH_ARTIFACT_DIR || join(tmpdir(), "red-morph-browser");
+const variants = [
+  { id: "iphone-dark", width: 390, height: 844, mode: "dunkel", scheme: "dark", mobile: true, surface: "#141920", dialogs: true },
+  { id: "compact-phone-light", width: 320, height: 700, mode: "hell", scheme: "light", mobile: true, surface: "#fffcf8", dialogs: false },
+  { id: "tablet-auto-light", width: 1024, height: 768, mode: "auto", scheme: "light", mobile: false, surface: "#fffcf8", dialogs: true },
+  { id: "desktop-light", width: 1440, height: 900, mode: "hell", scheme: "light", mobile: false, surface: "#fffcf8", dialogs: true },
+];
+
+function check(condition, description) {
+  assert.ok(condition, description);
+  console.log("OK: " + description);
+}
+
+function themeTokens(locator) {
+  return locator.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      design: node.getAttribute("data-red-design"),
+      mode: node.getAttribute("data-theme-mode"),
+      surface: style.getPropertyValue("--red-bg-2").trim().toLowerCase(),
+      brand: style.getPropertyValue("--red-brand").trim().toLowerCase(),
+      colorScheme: style.colorScheme,
+      isBodyPortal: node.parentElement === document.body,
+    };
+  });
+}
+
+async function checkPortal(page, rootSelector, scenario) {
+  const element = page.locator(rootSelector);
+  await element.waitFor({ state: "visible" });
+  const tokens = await themeTokens(element);
+  assert.equal(tokens.design, "morph", "Portal has no RED Morph theme marker: " + rootSelector);
+  assert.equal(tokens.mode, scenario.mode, "Portal does not follow the selected theme");
+  assert.equal(tokens.surface, scenario.surface, "Portal uses stale surface: " + rootSelector);
+  assert.equal(tokens.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
+  assert.equal(tokens.colorScheme, scenario.scheme);
+  assert.ok(tokens.isBodyPortal, "Expected a real body portal");
+  console.log(`OK: ${scenario.id} ${rootSelector} follows RED Morph`);
+}
+
+if (!existsSync(join(ROOT, "react", "index.html"))) {
+  throw new Error("React-Build fehlt – zuerst npm run build --prefix app ausführen.");
+}
+mkdirSync(output, { recursive: true });
+const { chromium, executablePath } = await ladeChromium();
+const { server, base } = await starteReactServer();
+let browser;
+try {
+  browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+
+  for (const scenario of variants) {
+    const context = await browser.newContext({
+      viewport: { width: scenario.width, height: scenario.height },
+      colorScheme: scenario.scheme,
+      reducedMotion: "reduce",
+      isMobile: scenario.mobile,
+      hasTouch: scenario.mobile,
+      deviceScaleFactor: scenario.mobile ? 2 : 1,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await setzeAuditSpeicher(page, { mode: scenario.mode });
+      await page.goto(base + "#/dashboard", { waitUntil: "domcontentloaded" });
+      await page.locator(".red-os-shell[data-red-design='morph']").waitFor();
+      await page.locator(".red-main-content").waitFor({ state: "visible" });
+
+      const shell = await themeTokens(page.locator(".red-os-shell"));
+      assert.equal(shell.surface, scenario.surface, scenario.id + " shell has wrong surface");
+      assert.equal(shell.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
+      assert.equal(shell.colorScheme, scenario.scheme);
+      const bounds = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth + 2,
+        topbarVisible: getComputedStyle(document.querySelector(".red-topbar")).display !== "none",
+        sidebarVisible: getComputedStyle(document.querySelector(".red-sidebar")).display !== "none",
+      }));
+      check(!bounds.overflow, scenario.id + " has no horizontal viewport overflow");
+      check(bounds.topbarVisible !== scenario.mobile, scenario.id + " uses correct topbar layout");
+      check(bounds.sidebarVisible, scenario.id + " has global navigation");
+
+      if (scenario.mobile) {
+        const dock = page.locator(".redion-mobile-dock .ui-touch-tabbar-tab:visible");
+        await dock.first().waitFor({ state: "visible" });
+        assert.equal(await dock.count(), 5, "Mobile dock must retain exactly five navigation goals");
+        const profile = page.getByRole("button", { name: "Profil und App-Wechsel öffnen" }).filter({ visible: true });
+        await profile.first().waitFor();
+        const rect = await profile.first().boundingBox();
+        check(Boolean(rect && rect.width >= 44 && rect.height >= 44), scenario.id + " profile touch target >= 44px");
+      } else {
+        const rail = page.locator(".red-sidebar");
+        const box = await rail.boundingBox();
+        check(Boolean(box && box.width > 100), scenario.id + " has usable desktop/tablet navigation");
+      }
+      await page.screenshot({ path: join(output, scenario.id + "-shell.png") });
+
+      if (scenario.dialogs) {
+        // Read-only UI flow; do not submit forms or upload files.
+        await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
+        const newEvent = page.locator(".calendar-toolbar .calendar-primary-action");
+        await newEvent.waitFor({ state: "visible" });
+        await newEvent.click();
+        await checkPortal(page, ".calendar-modal-backdrop.red-themed-portal", scenario);
+        await page.screenshot({ path: join(output, scenario.id + "-calendar.png") });
+        await page.getByRole("button", { name: "Dialog schließen" }).click();
+        await page.locator(".calendar-modal-backdrop.red-themed-portal").waitFor({ state: "detached" });
+
+        await page.goto(base + "#/documents", { waitUntil: "domcontentloaded" });
+        const addFiles = page.locator(".red-documents-primary").first();
+        await addFiles.waitFor({ state: "visible" });
+        await addFiles.click();
+        await checkPortal(page, ".red-document-portals.red-themed-portal", scenario);
+        await page.getByRole("dialog", { name: "Dateien hinzufügen" }).waitFor({ state: "visible" });
+        await page.screenshot({ path: join(output, scenario.id + "-documents.png") });
+        await page.getByRole("button", { name: "Dateien hinzufügen schließen" }).click();
+        await page.getByRole("dialog", { name: "Dateien hinzufügen" }).waitFor({ state: "detached" });
+      }
+      assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
+      console.log("OK: " + scenario.id);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser?.close();
+  server.close();
+}
+console.log("RED MORPH BROWSER: four responsive profiles and three calendar/documents dialog pairs passed. Screenshots: " + output);
