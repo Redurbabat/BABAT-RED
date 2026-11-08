@@ -39,9 +39,12 @@ function themeTokens(locator) {
   });
 }
 
-async function checkPortal(page, rootSelector, scenario) {
+async function checkPortal(page, rootSelector, visibleDialogSelector, scenario) {
   const element = page.locator(rootSelector);
-  await element.waitFor({ state: "visible" });
+  // Body-mounted portal hosts can be zero-height: their fixed-position
+  // children are visible while the host itself has no layout box.
+  await element.waitFor({ state: "attached" });
+  await page.locator(visibleDialogSelector).waitFor({ state: "visible" });
   const tokens = await themeTokens(element);
   assert.equal(tokens.design, "morph", "Portal has no RED Morph theme marker: " + rootSelector);
   assert.equal(tokens.mode, scenario.mode, "Portal does not follow the selected theme");
@@ -114,7 +117,7 @@ try {
         const newEvent = page.locator(".calendar-toolbar .calendar-primary-action");
         await newEvent.waitFor({ state: "visible" });
         await newEvent.click();
-        await checkPortal(page, ".calendar-modal-backdrop.red-themed-portal", scenario);
+        await checkPortal(page, ".calendar-modal-backdrop.red-themed-portal", ".calendar-event-dialog[role='dialog']", scenario);
         await page.screenshot({ path: join(output, scenario.id + "-calendar.png") });
         await page.getByRole("button", { name: "Dialog schließen" }).click();
         await page.locator(".calendar-modal-backdrop.red-themed-portal").waitFor({ state: "detached" });
@@ -123,7 +126,7 @@ try {
         const addFiles = page.locator(".red-documents-primary").first();
         await addFiles.waitFor({ state: "visible" });
         await addFiles.click();
-        await checkPortal(page, ".red-document-portals.red-themed-portal", scenario);
+        await checkPortal(page, ".red-document-portals.red-themed-portal", ".red-document-portals .red-bottom-sheet[role='dialog']", scenario);
         await page.getByRole("dialog", { name: "Dateien hinzufügen" }).waitFor({ state: "visible" });
         await page.screenshot({ path: join(output, scenario.id + "-documents.png") });
         await page.getByRole("button", { name: "Dateien hinzufügen schließen" }).click();
