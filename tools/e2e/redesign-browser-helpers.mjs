@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -68,13 +68,20 @@ export function resolveAuditPath(root, requestUrl) {
   if (pathname.endsWith("/")) pathname += "index.html";
   const base = resolve(root);
   const file = resolve(base, "." + pathname);
-  const rel = relative(base, file);
-  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) return null;
+  if (!isPathWithinRoot(base, file)) return null;
   return file;
+}
+
+/** A lexical path can remain inside root while a symlink points outside it.
+ * Compare canonical paths before reading any file from disk. */
+function isPathWithinRoot(root, file) {
+  const rel = relative(root, file);
+  return rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel);
 }
 
 export function starteReactServer(root = ROOT) {
   return new Promise((resolveServer, reject) => {
+    const canonicalRoot = realpathSync(root);
     const server = createServer((request, response) => {
       const file = resolveAuditPath(root, request.url ?? "/");
       if (!file) {
@@ -83,9 +90,17 @@ export function starteReactServer(root = ROOT) {
         return;
       }
       try {
+        // readFileSync follows symlinks: checking only the lexical filename
+        // would disclose files beyond the test build directory.
+        const canonicalFile = realpathSync(file);
+        if (!isPathWithinRoot(canonicalRoot, canonicalFile)) {
+          response.statusCode = 400;
+          response.end("invalid path");
+          return;
+        }
         response.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
         response.setHeader("Cache-Control", "no-store");
-        response.end(readFileSync(file));
+        response.end(readFileSync(canonicalFile));
       } catch {
         response.statusCode = 404;
         response.end("not found");
