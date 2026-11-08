@@ -1,0 +1,72 @@
+/* RED Morph / Fokus: accessible task actions without changing the To-do model. */
+.red-focus-view { min-width: 0; }
+.red-focus-content {
+  position: relative;
+  min-width: 0;
+  max-width: var(--red-b-standard);
+  margin: 0 auto;
+  padding: 4px 2px 24px;
+}
+.red-focus-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.red-focus-heading-copy { min-width: 0; }
+.red-focus-heading-copy > div { color: var(--red-text-secondary); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.red-focus-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.red-focus-create > input { flex: 1 1 180px; min-width: 0; }
+.red-focus-items { display: grid; gap: 8px; min-width: 0; }
+.red-focus-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 12px;
+  padding: 12px;
+  border-left: 3px solid var(--red-border);
+}
+.red-focus-item[data-overdue="true"] { border-left-color: var(--red-ink-schlecht); }
+.red-focus-item-copy { flex: 1 1 130px; min-width: 0; overflow-wrap: anywhere; }
+.red-focus-item-title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.red-focus-item-detail { font-size: 12px; color: var(--red-text-secondary); line-height: 1.5; overflow-wrap: anywhere; }
+.red-focus-complete {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--red-border);
+  border-radius: 10px;
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  cursor: pointer;
+}
+.red-focus-complete::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--red-text-secondary);
+  border-radius: 5px;
+}
+.red-focus-open { flex: 0 0 auto; margin-left: auto; }
+.red-os-shell[data-shell-version="2"] .red-main-content :is(
+  .red-focus-complete, .red-focus-open,
+  .red-focus-create > input, .red-focus-create > button
+) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+.red-focus-view :is(button, input):focus-visible { outline: var(--red-focus-ring); outline-offset: 3px; }
+@media (max-width: 420px) {
+  .red-focus-heading { align-items: flex-start; }
+  .red-focus-create > input { flex-basis: 100%; }
+  .red-focus-open { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-focus-view :is(button, input) { animation: none; transition: none; }
+}
