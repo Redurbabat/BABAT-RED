@@ -42,6 +42,17 @@ jobs:
         run: npm run test:bundle-budgets
       - name: Lazy-Import-Grenzen
         run: npm run test:lazy-boundaries
+      - name: RED Morph Browser-Abnahme (Telefon, Tablet, Desktop, Portale)
+        env:
+          RED_MORPH_ARTIFACT_DIR: ${{ runner.temp }}/red-morph
+        run: npm run test:red-morph-browser
+      - name: RED Morph Screenshots sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: red-morph-browser
+          path: ${{ runner.temp }}/red-morph
+          if-no-files-found: ignore
       - name: Redesign-Qualitaet (Kontrast + 320px + A11y)
         run: node tools/e2e/redesign-quality.mjs --ci
       - name: Bedarfs-Loading, Profil und Musik
