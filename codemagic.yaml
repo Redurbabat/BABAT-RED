@@ -15,9 +15,11 @@ workflows:
       - name: Website-Adresse und Projekt prüfen
         script: |
           set -euo pipefail
-          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts
+          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts tools/validators/check-red-morph-platform.test.mjs
           # Native parser and real category tests run before Xcode.
           swiftc -frontend -parse \
+            tools/ios-webview-app/MeineApp/App/RootView.swift \
+            tools/ios-webview-app/MeineApp/WebView/WebsiteWebView.swift \
             tools/ios-webview-app/MeineApp/Services/CleanCategory.swift \
             tools/ios-webview-app/MeineApp/Services/FolderOrganizer.swift \
             tools/ios-webview-app/MeineApp/Services/JevFileClassifier.swift \
