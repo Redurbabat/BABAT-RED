@@ -296,3 +296,13 @@ test("Calendar seven-day cockpit scrolls locally with native labelled buttons", 
   assert.match(browser, /Calendar day columns scroll instead of shrinking/);
   assert.match(browser, /Calendar dates retain native 44px buttons and spoken labels/);
 });
+
+test("Cloudflare Pages build gates RED Morph Node contracts before packaging", () => {
+  const packageJson = JSON.parse(read("package.json"));
+  const command = packageJson.scripts["build:cloudflare"];
+  assert.match(command, /^npm run test:red-morph-platform && node --check tools\/e2e\/red-morph-browser\.mjs && /);
+  assert.match(command, /&& node tools\/ensure-app-deps\.mjs && npm run build --prefix app && node tools\/build-cloudflare\.mjs$/);
+  assert.equal(packageJson.scripts.build, "npm run build:cloudflare");
+  assert.equal(packageJson.scripts["test:red-morph-platform"],
+    "node --test tools/validators/check-red-morph-platform.test.mjs");
+});
