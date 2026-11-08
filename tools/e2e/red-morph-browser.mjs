@@ -106,6 +106,30 @@ async function checkModulePrimaryAction(page, selector, name) {
   check(ratio >= 4.5, name + " has WCAG AA contrast (" + ratio.toFixed(2) + ":1)");
 }
 
+/** A context teardown failure must not abort other device profiles or hide
+ * the assertion that caused a screenshot/report entry. */
+async function closeProfileContext(context, scenario, results, log = console) {
+  if (!context) return;
+  try {
+    await context.close();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const record = results.findLast((entry) => entry.profile === scenario.id);
+    if (record) {
+      if (record.status === "passed") {
+        record.status = "failed";
+        record.stage = "context-close";
+        record.message = message;
+      } else {
+        record.cleanupError = message;
+      }
+    } else {
+      results.push({ profile: scenario.id, status: "failed", stage: "context-close", message });
+    }
+    log.error("FAIL: " + scenario.id + " (context-close): " + message);
+  }
+}
+
 if (!existsSync(join(ROOT, "react", "index.html"))) {
   throw new Error("React-Build fehlt – zuerst npm run build --prefix app ausführen.");
 }
@@ -113,6 +137,7 @@ mkdirSync(output, { recursive: true });
 const { chromium, executablePath } = await ladeChromium();
 const { server, base } = await starteReactServer();
 const profileResults = [];
+let browserCleanupError = null;
 let browser;
 try {
   browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
@@ -428,19 +453,28 @@ try {
       });
       console.error("FAIL: " + scenario.id + " (" + stage + "): " + message);
     } finally {
-      await context?.close();
+      await closeProfileContext(context, scenario, profileResults);
     }
   }
 } finally {
-  await browser?.close();
-  server.close();
+  try {
+    await browser?.close();
+  } catch (error) {
+    browserCleanupError = error instanceof Error ? error.message : String(error);
+  } finally {
+    server.close();
+  }
 }
-writeFileSync(join(output, "report.json"), JSON.stringify({ profiles: profileResults }, null, 2) + "\n");
+writeFileSync(join(output, "report.json"), JSON.stringify({
+  profiles: profileResults,
+  ...(browserCleanupError ? { browserCleanupError } : {}),
+}, null, 2) + "\n");
 const failures = profileResults.filter((result) => result.status === "failed");
-if (failures.length > 0) {
+if (failures.length > 0 || browserCleanupError) {
   throw new Error(
     "RED MORPH BROWSER: " + failures.length + "/" + variants.length +
-    " device profiles failed. Diagnostics: " + join(output, "report.json")
+    " device profiles failed" + (browserCleanupError ? " (browser cleanup also failed)" : "") +
+    ". Diagnostics: " + join(output, "report.json")
   );
 }
 console.log("RED MORPH BROWSER: " + variants.length +
