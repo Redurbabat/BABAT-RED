@@ -322,3 +322,21 @@ test("Browser Board and Fokus checks cannot pass with empty fixture data", () =>
   assert.match(browser, /focusLayout\.fixtureTodoPresent && focusLayout\.completionCount >= 1 &&/);
   assert.match(browser, /focusLayout\.actionCount >= 2 && focusLayout\.actionsValid/);
 });
+
+test("WCAG browser color parser rejects alpha instead of treating it as opaque", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  const start = browser.indexOf("  const rgbToHex = (css) => {");
+  const end = browser.indexOf("\n  const ratio = contrastRatio(", start);
+  assert.ok(start > 0 && end > start, "Expected CTA RGB parser before contrast check");
+  const parser = new Function("assert", "name",
+    browser.slice(start, end) + "\nreturn rgbToHex;")(assert, "WCAG parser");
+  assert.equal(parser("rgb(239, 45, 54)"), "#ef2d36");
+  assert.equal(parser("rgb(239 45 54)"), "#ef2d36");
+  assert.equal(parser("rgba(239, 45, 54, 1)"), "#ef2d36");
+  assert.equal(parser("rgba(239, 45, 54, 0.9999)"), "#ef2d36");
+  assert.throws(() => parser("rgba(239, 45, 54, 0.2)"), /translucent/);
+  assert.throws(() => parser("rgba(239, 45, 54, 0)"), /translucent/);
+  assert.throws(() => parser("rgb(239 45 54 \/ 0.3)"), /translucent/);
+  assert.throws(() => parser("rgba(300, 45, 54, 1)"), /outside 0\.\.\.255/);
+  assert.throws(() => parser("transparent"), /expected an sRGB/);
+});
