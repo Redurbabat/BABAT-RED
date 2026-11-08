@@ -32,7 +32,7 @@ BBT-Bit ist Inspirationsquelle für direkte taktile Rückmeldung und unterbrechb
 
 ## Stil und Design-Token
 
-Dark: Deep #080a0d, Shell #0d1014, Nav #141920, Raised #1d242c, Text #f1f3f5.
+Dark: Shell #0d1014, Nav #141920, Raised #1d242c, Text #f1f3f5.
 Brand: BABAT-Rot #ef2d36, kontrastgeeignete Texttinte #ff858b.
 Light: Stein #f5f3ef, Fläche #fffcf8, Text #20252a, Marken-Tinte #a21e29.
 
@@ -43,8 +43,8 @@ Opake Flächen für Inhalte; Glas nur für das schwebende Smartphone-Dock. Keine
 | Ziel | Bedienmuster | Stand |
 | --- | --- | --- |
 | iPhone und Android-Browser bis 840px | fünf bestehende Hauptziele, Safe Areas, kontextuelle zweite Ebene, mindestens 44px Interaktionsziele | React/CSS geändert, Gerätetest offen |
-| Tablets / kleiner Desktop 841–1100px | 196px globale Leiste + 178px lokale Leiste, flexibler Arbeitsbereich | React/CSS geändert, Browserabnahme offen |
-| Windows / macOS im Browser ab 1101px | 228px globale Leiste + 212px lokale Leiste, einklappbar, Command Palette | React/CSS geändert, Browserabnahme offen |
+| Tablets / kleiner Desktop 841–1100px | vorhandene adaptive Desktop-Leiste, kompakter Suchbereich und Kontextnavigation | React/CSS ergänzt, Browserabnahme offen |
+| Windows / macOS im Browser ab 1101px | bestehende einklappbare Haupt- und Kontextnavigation, Command Palette, angepasste Shell-Höhe | React/CSS ergänzt, Browserabnahme offen |
 | Native iPhone-Hülle | bestehende WebView und eigene native Aktionen für Dateien / Health | Swift-Code geändert, Xcode- und Gerätetest offen |
 | Native iPad-/Android-/Windows-/macOS-App | noch kein natives Packaging aus diesem PR | Folgephase |
 
