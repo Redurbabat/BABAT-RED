@@ -368,7 +368,7 @@ test("Chromium gate preserves per-profile failures, screenshots and machine-read
   assert.match(browser, /fullPage: true, timeout: 5000/);
   assert.match(browser, /screenshotError = captureError instanceof Error/);
   assert.match(browser, /profileResults\.push\(\{[\s\S]*?profile: scenario\.id, status: "failed", stage, message, screenshot/);
-  assert.match(browser, /await context\?\.close\(\)/);
+  assert.match(browser, /await closeProfileContext\(context, scenario, profileResults\)/);
   assert.match(browser, /stage = "dashboard"/);
   assert.match(browser, /stage = "documents"/);
 
@@ -381,10 +381,10 @@ test("Chromium gate preserves per-profile failures, screenshots and machine-read
   const fakeWrite = (path, body) => { files.push({ path, body }); };
   const fakeJoin = (...parts) => parts.join("/");
   const fakeLog = { log: () => undefined };
-  const finish = (results) => new Function(
-    "writeFileSync", "join", "output", "profileResults", "variants", "console",
+  const finish = (results, cleanupError = null) => new Function(
+    "writeFileSync", "join", "output", "profileResults", "variants", "console", "browserCleanupError",
     snippet,
-  )(fakeWrite, fakeJoin, "/audit", results, [1, 2, 3, 4], fakeLog);
+  )(fakeWrite, fakeJoin, "/audit", results, [1, 2, 3, 4], fakeLog, cleanupError);
 
   const passing = ["iphone-dark", "compact-phone-light", "tablet-auto-light", "desktop-light"]
     .map((profile) => ({ profile, status: "passed" }));
@@ -398,4 +398,37 @@ test("Chromium gate preserves per-profile failures, screenshots and machine-read
   const report = JSON.parse(files.at(-1).body);
   assert.equal(report.profiles[1].stage, "board");
   assert.equal(report.profiles[1].screenshot, "failure.png");
+  assert.throws(() => finish(passing, "browser disconnected"), /browser cleanup also failed/);
+  assert.equal(JSON.parse(files.at(-1).body).browserCleanupError, "browser disconnected");
+});
+
+test("Chromium context cleanup failure preserves earlier failure and remaining device reports", async () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  const begin = browser.indexOf("async function closeProfileContext(");
+  const end = browser.indexOf("\nif (!existsSync(", begin);
+  assert.ok(begin > 0 && end > begin, "Expected isolated context lifecycle helper");
+  const close = new Function(browser.slice(begin, end) + "\nreturn closeProfileContext;")();
+  const errors = [];
+  const log = { error: (message) => errors.push(message) };
+  const failsClose = { close: async () => { throw new Error("renderer disconnected"); } };
+  const successful = [{ profile: "iphone-dark", status: "passed" }];
+  await close(failsClose, { id: "iphone-dark" }, successful, log);
+  assert.equal(successful[0].status, "failed");
+  assert.equal(successful[0].stage, "context-close");
+  assert.equal(successful[0].message, "renderer disconnected");
+
+  const failed = [{ profile: "compact-phone-light", status: "failed",
+    stage: "board", message: "Original accessibility assertion failed" }];
+  await close(failsClose, { id: "compact-phone-light" }, failed, log);
+  assert.equal(failed[0].stage, "board");
+  assert.equal(failed[0].message, "Original accessibility assertion failed");
+  assert.equal(failed[0].cleanupError, "renderer disconnected");
+
+  const absent = [];
+  await close(failsClose, { id: "tablet-auto-light" }, absent, log);
+  assert.equal(absent[0].status, "failed");
+  assert.equal(absent[0].stage, "context-close");
+  await close(null, { id: "desktop-light" }, absent, log);
+  assert.equal(absent.length, 1);
+  assert.equal(errors.length, 3);
 });
