@@ -193,3 +193,20 @@ Die bestehende Kalenderübersicht (`CalendarOverview.tsx`) verwendete sieben Spa
 - **Abnahme:** Die Chromium-Matrix lädt jetzt die Kalenderübersicht in **allen vier** Bildschirmprofilen und prüft Tageszahl, 44px breite Buttons, Beschriftungen und fehlenden globalen Überlauf. Bei kleinen Breiten wird lokales horizontales Scrolling geprüft, ohne einen Termin anzulegen. Bestehende Kalender- und Dokumentdialogtests bleiben erhalten.
 - **Prüfstand:** Der **neue Kalender-Vertragstest** wurde gegen fünf aktuelle GitHub-Dateien erfolgreich ausgeführt; Browser-Skript-ECMAScript-Syntax erfolgreich geprüft. Die übrigen 17 Vertragstests wurden in diesem Schritt **nicht** erneut ausgeführt. Kein echter Chromium-/React-Build- oder iPhone-Test; GitHub-Actions-Runner zuletzt weiterhin nicht zugewiesen.
 
+## Alternativer Build-Gate bei blockierten GitHub-Actions-Runnern (2026-11-08)
+
+GitHub Actions für PR #566 bricht auch im kleinsten Job `red-morph-contracts` weiterhin vor der Runner-Zuweisung ab (`0 steps`), während Cloudflare Pages den bestehenden Branch weiterhin erfolgreich baut. Daher ist im **bereits vorhandenen** Root-`package.json` das Skript `build:cloudflare` um zwei verpflichtende, buildunabhängige Prüfungen ergänzt worden:
+
+```text
+npm run test:red-morph-platform
+  && node --check tools/e2e/red-morph-browser.mjs
+  && node tools/ensure-app-deps.mjs
+  && npm run build --prefix app
+  && node tools/build-cloudflare.mjs
+```
+
+- **Fail-closed:** Ein fehlerhafter RED-Morph-Quelltest oder ungültiges Browser-Skript stoppt den Build vor der Ausgabe; der bestehende Vite- und Cloudflare-Artefaktpfad bleibt unverändert.
+- **Dauerhafte Absicherung:** Der neue Vertragstest `Cloudflare Pages build gates RED Morph Node contracts before packaging` prüft, dass `build` weiterhin auf `build:cloudflare` verweist und die Reihenfolge korrekt ist.
+- **Nachweis:** Der neue Vertragstest wurde mit den tatsächlichen GitHub-Inhalten von `package.json` erfolgreich in der V8-Testhülle ausgeführt. Der Cloudflare-Check für den ersten Gate-Commit `f9d9934` meldet ein erfolgreiches Deployment. **Ob der Cloudflare-Dashboard-Build tatsächlich dieses npm-Skript ausgeführt hat, ist aus dem PR-Status allein nicht belegbar**; dafür wären die Cloudflare-Build-Logs notwendig.
+- **Nicht erledigt:** GitHub Actions selbst und die echte Chromium-Gerätematrix sind weiterhin blockiert; ein vollständiger lokaler Node- oder React-Build wurde in diesem Chat nicht durchgeführt.
+
