@@ -109,3 +109,9 @@ Der folgende inkrementelle Schritt ergänzt die bestehenden statischen RED-Morph
 - **CI:** `.github/workflows/ci.yml` führt das Gate nach dem Vite-Build und vor den bestehenden UX-Gates aus und lädt seine Screenshots bei Erfolg oder Fehler als `red-morph-browser`-Artefakt hoch.
 - **Ausführungsstatus:** Die Browserprüfung wurde als Quellcode auf ECMAScript-Syntax kontrolliert, aber noch nicht in Chromium ausgeführt. GitHub Actions scheitert derzeit vor der Runner-Zuweisung. Auch für die neue Prüfung gilt: kein grünes Ergebnis behaupten, bevor der Runner das Gate tatsächlich ausgeführt hat.
 
+## Browser-Gate: Portals ohne eigene Layout-Höhe (2026-11-08)
+
+Bei der Überprüfung des neuen Chromium-Skripts fiel ein falsch-negativer Wartepunkt auf: `.red-document-portals` wird unter `document.body` gerendert; sein sichtbarer `.red-sheet-backdrop` ist jedoch `position: fixed`, wodurch der äußere Portal-Host keine eigene Höhe haben muss. Playwrights `waitFor({ state: "visible" })` auf diesem Host kann daher trotz sichtbarem Dialog in einen Timeout laufen.
+
+**Behebung:** Das Browser-Gate wartet auf den Portal-Host mit `state: "attached"`, anschließend ausdrücklich auf den sichtbaren Dialog `[role="dialog"]`; danach verifiziert es die berechneten CSS-Tokens am Host. Der neue Quell-Vertragstest verhindert die Rückkehr der falschen Visible-Abfrage. Syntax des Browser-Skripts und der neue Vertragstest wurden erfolgreich geprüft; eine tatsächliche Chromium-Ausführung bleibt offen, solange die CI-Runner nicht zugewiesen werden.
+
