@@ -4,6 +4,7 @@
   --red-border:rgba(225,232,240,.13);--red-text:#f1f3f5;
   --red-text-secondary:#b4bbc4;--red-brand:#ef2d36;
   --red-brand-ink:#ff858b;--red-brand-soft:rgba(239,45,54,.15);
+  --red-brand-hover:#fb434c;--red-on-brand:#0d1014;
   --accent-c:var(--red-brand);--wow-accent:var(--red-brand);
   color-scheme:dark;background:var(--red-bg-1);
 }
@@ -12,6 +13,7 @@
   --red-border:rgba(39,44,49,.14);--red-text:#20252a;
   --red-text-secondary:#4e5863;--red-brand:#b92530;
   --red-brand-ink:#a21e29;--red-brand-soft:rgba(185,37,48,.09);
+  --red-brand-hover:#a61b25;--red-on-brand:#ffffff;
   color-scheme:light;
 }
 @media (prefers-color-scheme: light) {
@@ -20,13 +22,14 @@
     --red-border:rgba(39,44,49,.14);--red-text:#20252a;
     --red-text-secondary:#4e5863;--red-brand:#b92530;
     --red-brand-ink:#a21e29;--red-brand-soft:rgba(185,37,48,.09);
+    --red-brand-hover:#a61b25;--red-on-brand:#ffffff;
     color-scheme:light;
   }
 }
 .red-os-shell[data-red-design="morph"] :is(.red-sidebar,.red-topbar,.red-product-section-nav) {
   background:var(--red-bg-2);border-color:var(--red-border);backdrop-filter:none;
 }
-.red-os-shell[data-red-design="morph"] .red-brand-mark {background:var(--red-brand);color:#fff;border-radius:10px}
+.red-os-shell[data-red-design="morph"] .red-brand-mark {background:var(--red-brand);color:var(--red-on-brand);border-radius:10px}
 .red-os-shell[data-red-design="morph"] .red-space-item {min-height:44px;border-radius:10px}
 .red-os-shell[data-red-design="morph"] .red-space-item.active {background:var(--red-brand-soft);box-shadow:inset 3px 0 var(--red-brand)}
 @media (min-width: 841px) {
@@ -68,7 +71,7 @@ html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-m
   --red-brand-hover: #fb434c;
   --red-brand-ink: #ff858b;
   --red-brand-soft: rgba(239,45,54,.15);
-  --red-on-brand: #fff;
+  --red-on-brand: #0d1014;
   --red-radius-sheet: 20px;
   --red-focus-ring: 2px solid var(--red-brand-ink);
   --accent-c: var(--red-brand);
@@ -88,6 +91,7 @@ html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-m
   --red-brand-hover: #a61b25;
   --red-brand-ink: #a21e29;
   --red-brand-soft: rgba(185,37,48,.09);
+  --red-on-brand: #ffffff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
@@ -105,6 +109,7 @@ html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-m
     --red-brand-hover: #a61b25;
     --red-brand-ink: #a21e29;
     --red-brand-soft: rgba(185,37,48,.09);
+    --red-on-brand: #ffffff;
     color-scheme: light;
   }
 }
