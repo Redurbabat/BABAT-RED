@@ -244,6 +244,37 @@ try {
         scenario.id + " Projects creation controls meet touch and label requirements");
       await page.screenshot({ path: join(output, scenario.id + "-projects-board.png") });
 
+      // RED Fokus: inspect creation controls in every profile and any existing
+      // synthetic To-do controls without ticking items or changing stored data.
+      await page.goto(base + "#/fokus", { waitUntil: "domcontentloaded" });
+      const focus = page.locator(".red-focus-view");
+      await focus.waitFor({ state: "visible" });
+      const focusLayout = await focus.evaluate((root) => {
+        const create = root.querySelector(".red-focus-create");
+        const input = create?.querySelector("input");
+        const add = create?.querySelector("button");
+        const actions = [...root.querySelectorAll(".red-focus-item")].flatMap((item) =>
+          [...item.querySelectorAll(".red-focus-complete, .red-focus-open")]);
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+          inputHeight: input?.getBoundingClientRect().height ?? 0,
+          addHeight: add?.getBoundingClientRect().height ?? 0,
+          inputLabel: input?.getAttribute("aria-label"),
+          actionsValid: actions.every((action) => {
+            const box = action.getBoundingClientRect();
+            return box.width >= 44 && box.height >= 44 &&
+              Boolean(action.getAttribute("aria-label")?.trim());
+          }),
+        };
+      });
+      check(!focusLayout.pageOverflow, scenario.id + " Fokus page has no horizontal overflow");
+      check(focusLayout.inputHeight >= 44 && focusLayout.addHeight >= 44 &&
+        focusLayout.inputLabel === "Neue Aufgabe",
+        scenario.id + " Fokus creation controls meet 44px and label requirements");
+      check(focusLayout.actionsValid,
+        scenario.id + " Fokus completion and navigation controls are accessible");
+      await page.screenshot({ path: join(output, scenario.id + "-fokus.png") });
+
       if (scenario.dialogs) {
         // Read-only UI flow; do not submit forms or upload files.
         await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
