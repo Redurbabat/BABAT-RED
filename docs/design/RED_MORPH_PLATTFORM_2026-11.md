@@ -115,3 +115,13 @@ Bei der Überprüfung des neuen Chromium-Skripts fiel ein falsch-negativer Warte
 
 **Behebung:** Das Browser-Gate wartet auf den Portal-Host mit `state: "attached"`, anschließend ausdrücklich auf den sichtbaren Dialog `[role="dialog"]`; danach verifiziert es die berechneten CSS-Tokens am Host. Der neue Quell-Vertragstest verhindert die Rückkehr der falschen Visible-Abfrage. Syntax des Browser-Skripts und der neue Vertragstest wurden erfolgreich geprüft; eine tatsächliche Chromium-Ausführung bleibt offen, solange die CI-Runner nicht zugewiesen werden.
 
+## Barrierefreiheit: Text auf rotem Aktionshintergrund (2026-11-08)
+
+Bei einer gezielten Prüfung der Aktionsfarben wurde festgestellt, dass `#ffffff` auf dem unveränderten dunklen BABAT-Rot `#ef2d36` nur etwa **4,12:1** Kontrast bietet. Das liegt unter WCAG AA für normalen Text (4,5:1). Zudem erbte die Shell zuvor einen violetten `--red-brand-hover`-Wert aus dem alten Thema.
+
+- Die Dunkelmodus-Markentöne bleiben `#ef2d36` und `#fb434c` für Normal/Hover. Für Text darauf gilt jetzt `--red-on-brand: #0d1014` (ungefähr **4,63:1** bzw. **5,46:1**).
+- Im Hellmodus und im automatischen Hellmodus wird das kontrastreich dunklere Rot `#b92530`, Hover `#a61b25`, mit `--red-on-brand: #ffffff` kombiniert (**6,23:1** bzw. **7,49:1**).
+- Die gleichen Rollen sind ausdrücklich in der Shell und in den direkt unter `body` angehängten Portalen definiert. Die Brand-Marke verwendet das neue Ink-Token statt fest kodiertem Weiß.
+- `tools/validators/check-red-morph-platform.test.mjs` prüft zwölf normale/hover-Kombinationen über sechs Theme-Oberflächen sowie die Nutzung im Shell-Branding. `tools/e2e/red-morph-browser.mjs` kontrolliert zusätzlich die **berechneten Browser-Tokens**, sobald Chromium im CI durchläuft.
+- **Prüfstatus:** 11 Quelltestfälle erfolgreich mit einer JS-Testhülle ausgewertet; ECMAScript-Syntax des Browser-Gates geprüft. Kein vollständiger npm-/Chromium-/Xcode-Lauf und keine physische iPhone-Abnahme. GitHub-Actions-Runner weiterhin blockiert.
+
