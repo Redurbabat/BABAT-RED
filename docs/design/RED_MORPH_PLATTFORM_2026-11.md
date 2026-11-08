@@ -88,3 +88,12 @@ Native Abnahme: Swift-Parse, Xcode-Typecheck, Codemagic-Build, Dynamic Island, D
 4. Browser-, Simulator- und Echtgeräteabnahme dokumentieren; erst dann Freigabe/Merge.
 
 **Offen:** Vollständige Builds, Browser-Screenshots, Performance-Abnahme und echter iPhone-Test dieses Branches. Die PR-Existenz allein bedeutet keine produktive Bereitstellung.
+
+
+## Welle 1 – Theme-Parität für Body-Portale und CI-Befund (2026-11-08)
+
+- **Behobener UI-Bruch:** Kalender-Ereignisdialog und Dokumenten-Sheets/Vorschau werden per `createPortal` unter `document.body` gerendert. Sie erben die Variablen der RED-OS-Shell deshalb nicht. Ihr Root trägt nun explizit `data-red-design="morph"`, und `red-morph-platform.css` bietet dafür eigenständige Dark-/Light-/Auto-Light-Tokens.
+- **Automatisierte Quellverträge:** `tools/validators/check-red-morph-platform.test.mjs` sichert die Portal-Markierungen und prüft den WCAG-AA-Kontrast von Fließtext, Sekundärtext und Brand-Tinte für alle drei Portalpaletten. Acht Testfälle wurden mit dem aktuellen Branch-Quelltext in einer JS-Testhülle erfolgreich ausgewertet; der echte Node-Testlauf und visuelle Browserabnahme bleiben offen.
+- **GitHub-Actions-Blockade:** CI und Gitleaks enden derzeit mit `failure`, bevor ein Runner oder ein Testschritt ausgeführt wird (0 Steps, Runnername leer). Ursache in GitHub Runner-/Abrechnungs-/Repository-Einstellungen prüfen; aus diesen Checks lässt sich kein Codefehler ableiten. Den Workflow nicht durch Lockern der Prüfungen grün färben.
+- **Cloudflare:** Die Vorschau für Commit `8eb0d35` wurde laut Cloudflare-Check erfolgreich gebaut. Dies bestätigt nicht den Stand der späteren Portal-Korrektur oder die native IPA.
+- **Abnahmeschritt:** Nach Wiederherstellung der GitHub-Runners Build/CI ausführen, danach Kalender-/Dokumente-Portale in Dark, Light und Auto auf iPhone sowie Desktop visuell prüfen; anschließend bestehende visuelle Baseline kontrollieren und ggf. mit echten Browserwerten aktualisieren.
