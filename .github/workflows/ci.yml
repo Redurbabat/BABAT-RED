@@ -84,6 +84,22 @@ jobs:
       - name: Crawler-Dateien direkt ausgeliefert (robots/sitemap/ai)
         run: npm run test:static-files
 
+  # Build-unabhaengiges Gate: diese Quelltests brauchen weder npm ci noch Vite.
+  # Daher separat vom langen React-/Chromium-Job pruefen, damit Fehler
+  # auch bei einem frueh abbrechenden app/ Build sichtbar bleiben.
+  red-morph-contracts:
+    name: RED Morph Verträge + Browser-Syntax (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: RED Morph Design- und Barrierefreiheits-Vertraege
+        run: npm run test:red-morph-platform
+      - name: Syntax des RED Morph Browser-Gates
+        run: node --check tools/e2e/red-morph-browser.mjs
+
   grabstein-worker:
     name: Syntax-Check Grabstein-Worker (sw.js)
     runs-on: ubuntu-latest
