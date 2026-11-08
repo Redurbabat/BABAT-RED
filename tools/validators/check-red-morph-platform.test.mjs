@@ -134,3 +134,24 @@ test("Browser gate waits for rendered portal dialogs, not zero-height portal hos
   assert.match(browser, /"\.red-document-portals \.red-bottom-sheet\[role='dialog'\]"/);
   assert.match(browser, /"\.calendar-event-dialog\[role='dialog'\]"/);
 });
+
+test("Brand buttons and hover states satisfy WCAG AA in shell and body portals", () => {
+  const modes = [
+    ["shell-dark", paletteBlock('.red-os-shell[data-shell-version="2"][data-red-design="morph"]')],
+    ["shell-light", paletteBlock('.red-os-shell[data-red-design="morph"][data-theme-mode="hell"]')],
+    ["shell-auto-light", paletteBlock('.red-os-shell[data-red-design="morph"][data-theme-mode="auto"]')],
+    ["portal-dark", paletteBlock('.red-themed-portal[data-red-design="morph"]')],
+    ["portal-light", paletteBlock('.red-themed-portal[data-red-design="morph"][data-theme-mode="hell"]')],
+    ["portal-auto-light", paletteBlock('.red-themed-portal[data-red-design="morph"][data-theme-mode="auto"]')],
+  ];
+  for (const [mode, body] of modes) {
+    const foreground = paletteColor(body, "red-on-brand");
+    for (const token of ["red-brand", "red-brand-hover"]) {
+      const background = paletteColor(body, token);
+      assert.ok(contrastRatio(foreground, background) >= 4.5,
+        `${mode} ${token}: label fails WCAG AA (${contrastRatio(foreground, background).toFixed(2)}:1)`);
+    }
+  }
+  assert.match(css, /\.red-os-shell\[data-red-design="morph"\] \.red-brand-mark\s*\{[^}]*color:var\(--red-on-brand\)/);
+  assert.doesNotMatch(css, /--red-brand-hover:\s*#7550ff/);
+});
