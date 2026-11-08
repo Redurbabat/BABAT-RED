@@ -211,3 +211,22 @@ test("Chromium device matrix audits actual Learning and Knowledge CTAs", () => {
   assert.match(browser, /"\.red-learning-calm \.red-learning-start"/);
   assert.match(browser, /"\.red-notes-controls \.red-notes-create"/);
 });
+
+test("Finance booking table stays keyboard-scrollable within the viewport", () => {
+  const finance = read("app/src/apps/finance/finanzen/components/FinanzUebersicht.tsx");
+  const styles = read("app/src/apps/finance/finanzen/components/FinanzUebersicht.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(finance, /import "\.\/FinanzUebersicht\.css"/);
+  assert.match(finance, /className="red-finance-booking-scroll" role="region" aria-label="[^"]+" tabIndex=\{0\}/);
+  assert.match(finance, /<div className="red-finance-booking-scroll"[^>]*>\s*<table>/);
+  assert.equal((finance.match(/className="red-finance-overview-panel"/g) ?? []).length, 2);
+  assert.doesNotMatch(finance, /#e5e4e7/);
+  assert.match(styles, /\.red-finance-overview-panel\s*\{[^}]*border:\s*1px solid var\(--red-border\)/);
+  assert.match(styles, /\.red-finance-booking-scroll\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(styles, /\.red-finance-booking-scroll:focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(styles, /\.red-finance-booking-scroll > table\s*\{[^}]*min-width:\s*640px/);
+  assert.match(styles, /\.red-finance-booking-scroll td button\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/);
+  assert.match(browser, /page\.goto\(base \+ "#\/finanzen"/);
+  assert.match(browser, /Finance page has no horizontal viewport overflow/);
+  assert.match(browser, /Finance bookings are keyboard-scrollable/);
+});
