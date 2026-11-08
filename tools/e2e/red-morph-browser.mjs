@@ -288,7 +288,7 @@ try {
         scenario.id + " Fokus creation controls meet 44px and label requirements");
       check(focusLayout.fixtureTodoPresent && focusLayout.completionCount >= 1 &&
         focusLayout.actionCount >= 2 && focusLayout.actionsValid,
-        scenario.id + " Fokus seeded completion and navigation controls are accessible");
+        scenario.id + " Fokus completion and navigation controls are accessible (seeded)");
       await page.screenshot({ path: join(output, scenario.id + "-fokus.png") });
 
       // Seven-day cockpit on 320px: retain seven accessible 44px date
