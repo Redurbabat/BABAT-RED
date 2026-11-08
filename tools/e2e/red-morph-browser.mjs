@@ -78,6 +78,27 @@ async function checkPortal(page, rootSelector, visibleDialogSelector, scenario) 
   console.log(`OK: ${scenario.id} ${rootSelector} follows RED Morph`);
 }
 
+/* Verify the actual rendered button foreground and background, not only tokens.
+ * Both module entry views are read-only here: no cards or notes get created. */
+async function checkModulePrimaryAction(page, selector, name) {
+  const button = page.locator(selector);
+  await button.waitFor({ state: "visible" });
+  const paint = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return { color: style.color, background: style.backgroundColor, height: rect.height };
+  });
+  const rgbToHex = (css) => {
+    const match = css.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    assert.ok(match, name + ": expected opaque RGB from computed style, got " + css);
+    return "#" + match.slice(1, 4).map((part) =>
+      Math.round(Number(part)).toString(16).padStart(2, "0")).join("");
+  };
+  const ratio = contrastRatio(rgbToHex(paint.color), rgbToHex(paint.background));
+  check(paint.height >= 44, name + " has 44px touch height");
+  check(ratio >= 4.5, name + " has WCAG AA contrast (" + ratio.toFixed(2) + ":1)");
+}
+
 if (!existsSync(join(ROOT, "react", "index.html"))) {
   throw new Error("React-Build fehlt – zuerst npm run build --prefix app ausführen.");
 }
@@ -156,6 +177,16 @@ try {
       }
       await page.screenshot({ path: join(output, scenario.id + "-shell.png") });
 
+      await page.goto(base + "#/learning", { waitUntil: "domcontentloaded" });
+      await checkModulePrimaryAction(page, ".red-learning-calm .red-learning-start",
+        scenario.id + " Learning / Jetzt üben");
+      await page.screenshot({ path: join(output, scenario.id + "-learning.png") });
+
+      await page.goto(base + "#/wissen", { waitUntil: "domcontentloaded" });
+      await checkModulePrimaryAction(page, ".red-notes-controls .red-notes-create",
+        scenario.id + " Knowledge / Notiz erstellen");
+      await page.screenshot({ path: join(output, scenario.id + "-knowledge.png") });
+
       if (scenario.dialogs) {
         // Read-only UI flow; do not submit forms or upload files.
         await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
@@ -187,4 +218,4 @@ try {
   await browser?.close();
   server.close();
 }
-console.log("RED MORPH BROWSER: four responsive profiles and three calendar/documents dialog pairs passed. Screenshots: " + output);
+console.log("RED MORPH BROWSER: four responsive profiles, Learning/Knowledge primary actions and three calendar/documents dialog pairs passed. Screenshots: " + output);
