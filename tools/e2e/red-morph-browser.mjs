@@ -177,6 +177,35 @@ try {
         await profile.first().waitFor();
         const rect = await profile.first().boundingBox();
         check(Boolean(rect && rect.width >= 44 && rect.height >= 44), scenario.id + " profile touch target >= 44px");
+
+        // Exercise the actual secondary dock in Chromium, not just its source:
+        // ArrowUp opens the focused area's registered destinations, Escape
+        // closes them and restores keyboard focus without navigating.
+        await dock.first().press("ArrowUp");
+        const shelf = page.locator(".redion-mobile-dock .redion-dock-shelf[role='menu']");
+        await shelf.waitFor({ state: "visible" });
+        const targets = shelf.locator('[role="menuitem"][data-redion-target]');
+        const shelfState = await shelf.evaluate((root) => {
+          const buttons = [...root.querySelectorAll('[role="menuitem"][data-redion-target]')];
+          return {
+            label: root.getAttribute("aria-label") || "",
+            targets: buttons.length,
+            actionsValid: buttons.every((button) => {
+              const box = button.getBoundingClientRect();
+              return box.width >= 44 && box.height >= 44 &&
+                Boolean(button.getAttribute("aria-label")?.trim());
+            }),
+          };
+        });
+        check(shelfState.label.includes("Heute") && shelfState.targets === 5 &&
+          shelfState.actionsValid && (await targets.count()) === 5,
+          scenario.id + " mobile second dock has five accessible quick targets");
+        await page.screenshot({ path: join(output, scenario.id + "-second-dock.png") });
+        await page.keyboard.press("Escape");
+        await shelf.waitFor({ state: "detached" });
+        await page.waitForFunction(() => document.activeElement?.classList.contains("ui-touch-tabbar-tab"));
+        check(await dock.first().evaluate((tab) => document.activeElement === tab),
+          scenario.id + " second dock Escape restores origin focus");
       } else {
         const rail = page.locator(".red-sidebar");
         const box = await rail.boundingBox();
