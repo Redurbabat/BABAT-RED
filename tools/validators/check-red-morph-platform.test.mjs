@@ -304,7 +304,7 @@ test("Cloudflare Pages build gates RED Morph Node contracts before packaging", (
   assert.match(command, /&& node tools\/ensure-app-deps\.mjs && npm run build --prefix app && node tools\/build-cloudflare\.mjs$/);
   assert.equal(packageJson.scripts.build, "npm run build:cloudflare");
   assert.equal(packageJson.scripts["test:red-morph-platform"],
-    "node --test tools/validators/check-red-morph-platform.test.mjs");
+    "node --test tools/validators/check-red-morph-platform.test.mjs tools/e2e/redesign-browser-helpers.test.mjs");
 });
 
 test("Browser Board and Fokus checks cannot pass with empty fixture data", () => {
