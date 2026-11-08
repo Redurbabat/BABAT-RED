@@ -105,6 +105,27 @@ try {
       await page.goto(base + "#/dashboard", { waitUntil: "domcontentloaded" });
       await page.locator(".red-os-shell[data-red-design='morph']").waitFor();
       await page.locator(".red-main-content").waitFor({ state: "visible" });
+      await page.locator(".red-home-2031").waitFor({ state: "visible" });
+      // Startseite, Welle 2: the calm layout must be as usable as glass mode.
+      // Read the actually rendered control rather than trusting CSS source.
+      const homeCustomize = page.locator(".red-home-header > button");
+      const homeCustomizeBox = await homeCustomize.boundingBox();
+      check(Boolean(homeCustomizeBox && homeCustomizeBox.height >= 44),
+        scenario.id + " Home customize target >= 44px");
+      const insightAction = page.locator(".red-home-insight > button");
+      if (await insightAction.count()) {
+        const insight = await insightAction.evaluate((button) => {
+          const css = getComputedStyle(button);
+          const reference = document.createElement("span");
+          reference.style.color = css.getPropertyValue("--red-on-brand").trim();
+          button.append(reference);
+          const expectedInk = getComputedStyle(reference).color;
+          reference.remove();
+          return { actualInk: css.color, expectedInk, height: button.getBoundingClientRect().height };
+        });
+        check(insight.actualInk === insight.expectedInk && insight.height >= 44,
+          scenario.id + " Insight CTA uses brand ink and 44px target");
+      }
 
       const shell = await themeTokens(page.locator(".red-os-shell"));
       assert.equal(shell.surface, scenario.surface, scenario.id + " shell has wrong surface");
