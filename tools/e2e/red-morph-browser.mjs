@@ -89,10 +89,17 @@ async function checkModulePrimaryAction(page, selector, name) {
     return { color: style.color, background: style.backgroundColor, height: rect.height };
   });
   const rgbToHex = (css) => {
-    const match = css.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
-    assert.ok(match, name + ": expected opaque RGB from computed style, got " + css);
-    return "#" + match.slice(1, 4).map((part) =>
-      Math.round(Number(part)).toString(16).padStart(2, "0")).join("");
+    // Computed styles may be rgba(..., 0.2). Dropping alpha would compare
+    // an invented opaque fill and could falsely pass WCAG AA.
+    // Primary CTAs have solid brand fills; fail closed if not truly opaque.
+    const match = css.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
+    assert.ok(match, name + ": expected an sRGB color from computed style, got " + css);
+    const alpha = match[4] === undefined ? 1 : Number(match[4]);
+    assert.ok(alpha >= 0.999, name + ": translucent color needs compositing before WCAG check: " + css);
+    const channels = match.slice(1, 4).map(Number);
+    assert.ok(channels.every((value) => Number.isFinite(value) && value >= 0 && value <= 255),
+      name + ": computed sRGB channel outside 0...255: " + css);
+    return "#" + channels.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("");
   };
   const ratio = contrastRatio(rgbToHex(paint.color), rgbToHex(paint.background));
   check(paint.height >= 44, name + " has 44px touch height");
