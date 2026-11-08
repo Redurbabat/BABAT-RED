@@ -134,3 +134,16 @@ Bei der Prüfung der bestehenden `.github/workflows/ci.yml` fiel auf, dass zwar 
 - Die bisherigen Build-, Touch-Kit-, Sicherheits- und Chromium-Gates bleiben unverändert bestehen. Das neue Gate **ersetzt** keine dieser Prüfungen.
 - **Nachweis:** Das Workflow-Job-Fragment wurde als YAML eingelesen und beide Skriptbefehle wurden bestätigt. Ein tatsächlicher GitHub-Actions-Lauf bleibt unbestätigt; zuletzt scheiterten die Runner vor dem ersten Schritt.
 
+## Erste Modul-Anpassung: Home / RED Today (2026-11-08)
+
+Nach dem globalen Shell-/Portal-Redesign beginnt die gezielte Prüfung der tatsächlichen Fachansichten mit der Startseite `app/src/apps/home/home/components/RedHome2031.css`. Anwendungszustand, Dashboard-Widgets, persönliche Einstellungen, lokale Speicherung, Navigation und beide vorhandenen Home-Designvarianten (`ruhig` und `glas`) bleiben erhalten.
+
+**Gefundene Fehler und Änderungen:**
+
+- Der `RED Insight`-Aktionsknopf hatte noch `color: #fff` auf `background: var(--red-brand)`. Im neuen Dunkelmodus ergibt dies nur ca. 4,12:1 Textkontrast; mit dem bereits definierten `--red-on-brand` erreicht die dunkle Variante mindestens 4,63:1. Die bestehende Hover-Farbe verwendet denselben sicheren Textkontrast.
+- `Anpassen`, `RED Insight`, die Inline-Aktion unter Statuswerten und die Schaltflächen des Dashboard-Editors hatten nominelle Mindesthöhen von 38 bzw. 40 px. Sie verwenden jetzt `min-height: var(--red-touch, 44px)`. Für die bestehende optionale Glas-Ansicht bleibt die Gestaltung erhalten.
+- Die Home-Überschrift kann lange Profilnamen ohne horizontalen Overflow umbrechen. Bei Bildschirmen unter 421 px darf die Home-Kopfzeile umbrechen und behält die Aktion `Anpassen` erreichbar.
+- Ein neuer Quellvertragstest kontrolliert die vier 44-px-Regeln, den CSS-Farbtoken und die 320-px-Umbruchregeln. Das bestehende Chromium-Gate prüft jetzt die *berechnete* Höhe des Home-Anpassen-Ziels und bei vorhandener Insight-Aktion die berechnete Textfarbe und Höhe.
+
+**Prüfung:** Zwölf RED-Morph-Quelltestfälle bestanden gegen die aktuellen Branch-Dateien in der JS-Testhülle, ebenso die ECMAScript-Syntaxkontrolle des Browser-Skripts. Ein vollständiger Playwright-Lauf gegen das React-Bundle war aus der verfügbaren Laufzeit nicht möglich: Die öffentliche Preview-Adresse ließ sich hier nicht per DNS auflösen, und der private Projekt-Build war nicht lokal verfügbar. GitHub-Actions-Jobs starten weiterhin ohne Runner/Steps. Deshalb keine Behauptung einer erfolgreichen echten Geräte- oder Browserabnahme.
+
