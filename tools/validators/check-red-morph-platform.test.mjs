@@ -261,7 +261,7 @@ test("Fokus task controls have 44px targets and item-specific screenreader label
   const browser = read("tools/e2e/red-morph-browser.mjs");
   assert.match(focus, /import "\.\/RedFokus\.css"/);
   assert.match(focus, /className="red-focus-view"/);
-  assert.match(focus, /className="red-focus-create"/);
+  assert.match(focus, /className="wow-card red-focus-create"/);
   assert.match(focus, /className="red-focus-complete"/);
   assert.match(focus, /aria-label=\{`Aufgabe „\$\{p\.text\}“ als erledigt markieren`\}/);
   assert.match(focus, /aria-label=\{`„\$\{p\.text\}“ öffnen`\}/);
