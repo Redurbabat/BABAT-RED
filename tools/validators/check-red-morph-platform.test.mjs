@@ -125,3 +125,12 @@ test("Body-Portale erhalten eigene, kontrastreiche Dunkel-, Hell- und System-Pal
   }
   assert.match(css, /@media \(prefers-color-scheme: light\)/);
 });
+
+test("Browser gate waits for rendered portal dialogs, not zero-height portal hosts", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(browser, /element\.waitFor\(\{ state: "attached" \}\)/);
+  assert.match(browser, /page\.locator\(visibleDialogSelector\)\.waitFor\(\{ state: "visible" \}\)/);
+  assert.doesNotMatch(browser, /element\.waitFor\(\{ state: "visible" \}\)/);
+  assert.match(browser, /"\.red-document-portals \.red-bottom-sheet\[role='dialog'\]"/);
+  assert.match(browser, /"\.calendar-event-dialog\[role='dialog'\]"/);
+});
