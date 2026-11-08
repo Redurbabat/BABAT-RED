@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -52,12 +52,36 @@ export async function ladeChromium() {
   return { chromium, executablePath };
 }
 
+/** Resolve only URLs contained within the audit server's root.
+ * Encoded ../ sequences, malformed UTF-8 and Windows separators are denied
+ * before filesystem access. Unlike path.join(), resolve() + relative() can
+ * reliably detect attempts to escape the root on every supported OS. */
+export function resolveAuditPath(root, requestUrl) {
+  if (typeof requestUrl !== "string" || !requestUrl.startsWith("/")) return null;
+  let pathname;
+  try {
+    pathname = decodeURIComponent(requestUrl.split("?")[0]);
+  } catch {
+    return null; // A bad URI must not crash the entire Chromium test server.
+  }
+  if (!pathname.startsWith("/") || pathname.includes("\\") || pathname.includes("\0")) return null;
+  if (pathname.endsWith("/")) pathname += "index.html";
+  const base = resolve(root);
+  const file = resolve(base, "." + pathname);
+  const rel = relative(base, file);
+  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) return null;
+  return file;
+}
+
 export function starteReactServer(root = ROOT) {
   return new Promise((resolveServer, reject) => {
     const server = createServer((request, response) => {
-      let path = decodeURIComponent((request.url ?? "/").split("?")[0]);
-      if (path.endsWith("/")) path += "index.html";
-      const file = join(root, path);
+      const file = resolveAuditPath(root, request.url ?? "/");
+      if (!file) {
+        response.statusCode = 400;
+        response.end("invalid path");
+        return;
+      }
       try {
         response.setHeader("Content-Type", MIME[extname(file)] ?? "application/octet-stream");
         response.setHeader("Cache-Control", "no-store");
