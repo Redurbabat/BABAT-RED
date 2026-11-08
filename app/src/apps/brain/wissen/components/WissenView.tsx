@@ -537,7 +537,7 @@ function NotizEditor({ onNavigate,
           <button onClick={einordnen} title="PARA-Vorschlag: passenden Ordner wählen">📥 Einordnen</button>
         )}
         {notiz.vorlage && (
-          <button onClick={onAusVorlage} style={{ background: "var(--accent-c)", color: "#fff" }}>
+          <button onClick={onAusVorlage} style={{ background: "var(--accent-c)", color: "var(--red-on-brand)" }}>
             📐 Neue Notiz aus Vorlage
           </button>
         )}
@@ -547,7 +547,7 @@ function NotizEditor({ onNavigate,
         {/* 500er #219: einzelne Notiz als .md herunterladen */}
         <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
           aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen" data-e2e="notiz-md-export">⬇️ .md</button>
-        <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
+        <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "var(--red-on-brand)" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
         <button onClick={onArchiv} aria-label="Löschen" title="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
