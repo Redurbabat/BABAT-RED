@@ -276,3 +276,23 @@ test("Fokus task controls have 44px targets and item-specific screenreader label
   assert.match(browser, /page\.goto\(base \+ "#\/fokus"/);
   assert.match(browser, /Fokus completion and navigation controls are accessible/);
 });
+
+test("Calendar seven-day cockpit scrolls locally with native labelled buttons", () => {
+  const calendar = read("app/src/apps/projects/kalender/components/CalendarOverview.tsx");
+  const premium = read("app/src/apps/projects/kalender/components/CalendarPremium.css");
+  const legacy = read("app/src/apps/projects/kalender/components/CalendarApp.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(legacy, /grid-template-columns:\s*repeat\(7, minmax\(44px, 1fr\)\)/);
+  assert.match(premium, /@media\(max-width:500px\)\s*\{\s*\.redion-calendar \.calendar-horizon\s*\{/);
+  assert.match(premium, /\.redion-calendar \.calendar-horizon\s*\{[^}]*max-width:100%;[^}]*grid-template-columns:repeat\(7,minmax\(44px,1fr\)\);[^}]*overflow-x:auto;/);
+  assert.match(premium, /\.redion-calendar \.calendar-horizon > button\s*\{\s*min-width:44px;/);
+  assert.match(calendar, /className="calendar-horizon" role="group" aria-label="[^"]+" tabIndex=\{0\}/);
+  assert.match(calendar, /<motion\.button\s+key=\{date\}\s+type="button"/);
+  assert.match(calendar, /aria-label=\{\x60\$\{new Date\(/);
+  assert.match(calendar, /count === 1 \? "Termin" : "Termine"/);
+  assert.doesNotMatch(calendar, /role="listitem"/);
+  assert.match(browser, /page\.goto\(base \+ "#\/kalender"/);
+  assert.match(browser, /Calendar cockpit has no horizontal viewport overflow/);
+  assert.match(browser, /Calendar day columns scroll instead of shrinking/);
+  assert.match(browser, /Calendar dates retain native 44px buttons and spoken labels/);
+});
