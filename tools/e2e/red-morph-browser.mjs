@@ -213,6 +213,37 @@ try {
         scenario.id + " Finance table keeps readable columns");
       await page.screenshot({ path: join(output, scenario.id + "-finance.png") });
 
+      // Projects: the four Kanban lanes must reflow on compact phones. Only
+      // inspect the creation controls and lanes; do not create or move cards.
+      await page.goto(base + "#/board", { waitUntil: "domcontentloaded" });
+      const board = page.locator(".red-projects-board");
+      await board.waitFor({ state: "visible" });
+      const boardLayout = await board.evaluate((root) => {
+        const create = root.querySelector(".red-projects-board-create");
+        const input = create?.querySelector("input");
+        const add = create?.querySelector("button");
+        const columns = [...root.querySelectorAll(".red-projects-board-column")];
+        const laneBounds = columns.map((lane) => lane.getBoundingClientRect());
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+          rootWidth: root.getBoundingClientRect().width,
+          viewportWidth: innerWidth,
+          lanes: columns.length,
+          laneOverflow: laneBounds.some((box) => box.right > innerWidth + 2 || box.left < -2),
+          inputHeight: input?.getBoundingClientRect().height ?? 0,
+          addHeight: add?.getBoundingClientRect().height ?? 0,
+          inputLabel: input?.getAttribute("aria-label"),
+        };
+      });
+      check(!boardLayout.pageOverflow && !boardLayout.laneOverflow &&
+        boardLayout.rootWidth <= boardLayout.viewportWidth + 2,
+        scenario.id + " Projects board has no horizontal overflow");
+      check(boardLayout.lanes === 4, scenario.id + " Projects board keeps all four Kanban lanes");
+      check(boardLayout.inputHeight >= 44 && boardLayout.addHeight >= 44 &&
+        boardLayout.inputLabel === "Neues Vorhaben",
+        scenario.id + " Projects creation controls meet touch and label requirements");
+      await page.screenshot({ path: join(output, scenario.id + "-projects-board.png") });
+
       if (scenario.dialogs) {
         // Read-only UI flow; do not submit forms or upload files.
         await page.goto(base + "#/kalender", { waitUntil: "domcontentloaded" });
@@ -244,4 +275,4 @@ try {
   await browser?.close();
   server.close();
 }
-console.log("RED MORPH BROWSER: four responsive profiles, Learning/Knowledge primary actions and three calendar/documents dialog pairs passed. Screenshots: " + output);
+console.log("RED MORPH BROWSER: four responsive profiles, Learning/Knowledge/Finance/Projects UI and three calendar/documents dialog pairs passed. Screenshots: " + output);
