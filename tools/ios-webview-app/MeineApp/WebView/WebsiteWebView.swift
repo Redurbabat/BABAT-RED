@@ -23,9 +23,9 @@ struct WebsiteWebView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.isOpaque = false
         webView.backgroundColor = UIColor(
-            red: 0.043,
-            green: 0.043,
-            blue: 0.071,
+            red: 0.051,
+            green: 0.063,
+            blue: 0.078,
             alpha: 1
         )
         webView.scrollView.backgroundColor = webView.backgroundColor
