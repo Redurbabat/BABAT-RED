@@ -122,7 +122,7 @@ try {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await setzeAuditSpeicher(page, { mode: scenario.mode });
+      await setzeAuditSpeicher(page, { mode: scenario.mode, morphFixtures: true });
       await page.goto(base + "#/dashboard", { waitUntil: "domcontentloaded" });
       await page.locator(".red-os-shell[data-red-design='morph']").waitFor();
       await page.locator(".red-main-content").waitFor({ state: "visible" });
@@ -223,12 +223,21 @@ try {
         const input = create?.querySelector("input");
         const add = create?.querySelector("button");
         const columns = [...root.querySelectorAll(".red-projects-board-column")];
+        const cards = [...root.querySelectorAll(".red-projects-board-card")];
+        const cardActions = cards.flatMap((card) => [...card.querySelectorAll(".red-projects-board-card-actions > button")]);
         const laneBounds = columns.map((lane) => lane.getBoundingClientRect());
         return {
           pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
           rootWidth: root.getBoundingClientRect().width,
           viewportWidth: innerWidth,
           lanes: columns.length,
+          fixtureCard: cards.some((card) => card.textContent?.includes("RED Morph Testkarte")),
+          actionCount: cardActions.length,
+          cardActionsValid: cardActions.every((action) => {
+            const box = action.getBoundingClientRect();
+            return box.width >= 44 && box.height >= 44 &&
+              Boolean(action.getAttribute("aria-label")?.includes("RED Morph Testkarte"));
+          }),
           laneOverflow: laneBounds.some((box) => box.right > innerWidth + 2 || box.left < -2),
           inputHeight: input?.getBoundingClientRect().height ?? 0,
           addHeight: add?.getBoundingClientRect().height ?? 0,
@@ -239,6 +248,8 @@ try {
         boardLayout.rootWidth <= boardLayout.viewportWidth + 2,
         scenario.id + " Projects board has no horizontal overflow");
       check(boardLayout.lanes === 4, scenario.id + " Projects board keeps all four Kanban lanes");
+      check(boardLayout.fixtureCard && boardLayout.actionCount >= 3 && boardLayout.cardActionsValid,
+        scenario.id + " Projects seeded card actions are actually rendered and accessible");
       check(boardLayout.inputHeight >= 44 && boardLayout.addHeight >= 44 &&
         boardLayout.inputLabel === "Neues Vorhaben",
         scenario.id + " Projects creation controls meet touch and label requirements");
@@ -253,6 +264,7 @@ try {
         const create = root.querySelector(".red-focus-create");
         const input = create?.querySelector("input");
         const add = create?.querySelector("button");
+        const completionButtons = [...root.querySelectorAll(".red-focus-complete")];
         const actions = [...root.querySelectorAll(".red-focus-item")].flatMap((item) =>
           [...item.querySelectorAll(".red-focus-complete, .red-focus-open")]);
         return {
@@ -260,6 +272,9 @@ try {
           inputHeight: input?.getBoundingClientRect().height ?? 0,
           addHeight: add?.getBoundingClientRect().height ?? 0,
           inputLabel: input?.getAttribute("aria-label"),
+          fixtureTodoPresent: completionButtons.some((button) => button.getAttribute("aria-label")?.includes("RED Morph Prüfaufgabe")),
+          completionCount: completionButtons.length,
+          actionCount: actions.length,
           actionsValid: actions.every((action) => {
             const box = action.getBoundingClientRect();
             return box.width >= 44 && box.height >= 44 &&
@@ -271,8 +286,9 @@ try {
       check(focusLayout.inputHeight >= 44 && focusLayout.addHeight >= 44 &&
         focusLayout.inputLabel === "Neue Aufgabe",
         scenario.id + " Fokus creation controls meet 44px and label requirements");
-      check(focusLayout.actionsValid,
-        scenario.id + " Fokus completion and navigation controls are accessible");
+      check(focusLayout.fixtureTodoPresent && focusLayout.completionCount >= 1 &&
+        focusLayout.actionCount >= 2 && focusLayout.actionsValid,
+        scenario.id + " Fokus seeded completion and navigation controls are accessible");
       await page.screenshot({ path: join(output, scenario.id + "-fokus.png") });
 
       // Seven-day cockpit on 320px: retain seven accessible 44px date
