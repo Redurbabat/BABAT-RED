@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const root = new URL("../../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+const shell = read("app/src/app/RedOsShell.tsx");
+const css = read("app/src/app/shell/red-morph-platform.css");
+const native = read("tools/ios-webview-app/MeineApp/App/RootView.swift");
+const webView = read("tools/ios-webview-app/MeineApp/WebView/WebsiteWebView.swift");
+const launch = JSON.parse(read("tools/ios-webview-app/MeineApp/Resources/Assets.xcassets/LaunchBackground.colorset/Contents.json"));
+
+test("RED Morph stays a scoped adapter over the existing shell and registries", () => {
+  assert.match(shell, /import "\.\/shell\/red-morph-platform\.css";/);
+  assert.match(shell, /data-shell-version="2"\s+data-red-design="morph"/);
+  assert.match(css, /\.red-os-shell\[data-shell-version="2"\]\[data-red-design="morph"\]/);
+  assert.match(shell, /<RedionMobileDock/);
+  assert.match(shell, /<RedDesktopDomainNavigation/);
+  assert.match(shell, /<RedMobileDomainNavigation/);
+  assert.match(shell, /<RedAppBibliothek/);
+});
+
+test("The adapter has readable light and dark themes, not a permanently purple accent", () => {
+  assert.match(css, /--red-brand:\s*#ef2d36;/);
+  assert.match(css, /\[data-theme-mode="hell"\]/);
+  assert.match(css, /@media \(prefers-color-scheme: light\)/);
+  assert.match(css, /\[data-theme-mode="auto"\]/);
+  assert.match(css, /--red-brand-ink:\s*#a21e29;/);
+  assert.match(css, /--red-text-secondary:\s*#4e5863;/);
+});
+
+test("Desktop, tablet and mobile remain adaptive without rerouting product domains", () => {
+  assert.match(css, /@media \(min-width: 841px\)/);
+  assert.match(css, /@media \(min-width: 841px\) and \(max-width: 1100px\)/);
+  assert.match(css, /@media \(max-width: 840px\)/);
+  assert.match(css, /grid-template-columns:\s*56px minmax\(0, 1fr\)/);
+  assert.match(css, /safe-area-inset-top/);
+  assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /\.redion-mobile-dock \.ui-touch-tabbar-material-fill/);
+});
+
+test("Effects are bounded and honour reduced motion, transparency and power", () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(css, /html\[data-red-low-power="true"\]/);
+  assert.doesNotMatch(css, /transition:\s*all\b|animation:[^;]*infinite/i);
+  assert.match(native, /@Environment\(\\\.accessibilityReduceMotion\)/);
+  assert.match(native, /scaleEffect\(reduceMotion \? 1/);
+  assert.match(native, /\.safeAreaInset\(edge: \.bottom, spacing: 0\)/);
+});
+
+test("Native launch screen, WebView and SwiftUI toolbar share the same dark substrate", () => {
+  const colors = launch.colors[0].color.components;
+  assert.deepEqual([colors.red, colors.green, colors.blue], ["0.051", "0.063", "0.078"]);
+  assert.match(native, /Color\(red: 0\.051, green: 0\.063, blue: 0\.078\)/);
+  assert.match(webView, /red: 0\.051,\s+green: 0\.063,\s+blue: 0\.078,/);
+  assert.match(native, /Button \{ showCleanStudio = true \}/);
+  assert.match(native, /Button \{ showAppleHealth = true \}/);
+  assert.match(native, /\.buttonStyle\(RedNativeToolButtonStyle\(\)\)/);
+});
