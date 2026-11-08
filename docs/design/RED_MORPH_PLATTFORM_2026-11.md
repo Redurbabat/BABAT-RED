@@ -125,3 +125,12 @@ Bei einer gezielten Prüfung der Aktionsfarben wurde festgestellt, dass `#ffffff
 - `tools/validators/check-red-morph-platform.test.mjs` prüft zwölf normale/hover-Kombinationen über sechs Theme-Oberflächen sowie die Nutzung im Shell-Branding. `tools/e2e/red-morph-browser.mjs` kontrolliert zusätzlich die **berechneten Browser-Tokens**, sobald Chromium im CI durchläuft.
 - **Prüfstatus:** 11 Quelltestfälle erfolgreich mit einer JS-Testhülle ausgewertet; ECMAScript-Syntax des Browser-Gates geprüft. Kein vollständiger npm-/Chromium-/Xcode-Lauf und keine physische iPhone-Abnahme. GitHub-Actions-Runner weiterhin blockiert.
 
+## Eigenständiges CI-Gate für die RED-Morph-Quelltests (2026-11-08)
+
+Bei der Prüfung der bestehenden `.github/workflows/ci.yml` fiel auf, dass zwar der lange Chromium-Test `npm run test:red-morph-browser` nach dem Vite-Build eingebunden war, die unabhängig ausführbaren Quell- und WCAG-Vertragstests unter `npm run test:red-morph-platform` jedoch im GitHub-Workflow **nicht aufgerufen** wurden.
+
+- Neuer, separater GitHub-Actions-Job `red-morph-contracts`: verwendet Node 22 und führt `npm run test:red-morph-platform` sowie `node --check tools/e2e/red-morph-browser.mjs` aus.
+- Keine Installation von `app/node_modules`, kein Vite-Build und keine Browser-Installation nötig; der Job ist vom React-Build unabhängig und kann eigene, eindeutige Fehlermeldungen liefern.
+- Die bisherigen Build-, Touch-Kit-, Sicherheits- und Chromium-Gates bleiben unverändert bestehen. Das neue Gate **ersetzt** keine dieser Prüfungen.
+- **Nachweis:** Das Workflow-Job-Fragment wurde als YAML eingelesen und beide Skriptbefehle wurden bestätigt. Ein tatsächlicher GitHub-Actions-Lauf bleibt unbestätigt; zuletzt scheiterten die Runner vor dem ersten Schritt.
+
