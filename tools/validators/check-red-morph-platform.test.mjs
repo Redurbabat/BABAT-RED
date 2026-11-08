@@ -200,3 +200,14 @@ test("Learning and Knowledge primary actions use theme-safe brand ink", () => {
   assert.match(learning, /\.red-learning-next > div\s*\{\s*min-width:\s*0/);
   assert.match(learning, /\.red-learning-next h2\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
+
+test("Chromium device matrix audits actual Learning and Knowledge CTAs", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(browser, /async function checkModulePrimaryAction\(page, selector, name\)/);
+  assert.match(browser, /contrastRatio\(rgbToHex\(paint\.color\), rgbToHex\(paint\.background\)\)/);
+  assert.match(browser, /check\(paint\.height >= 44/);
+  assert.match(browser, /page\.goto\(base \+ "#\/learning"/);
+  assert.match(browser, /page\.goto\(base \+ "#\/wissen"/);
+  assert.match(browser, /"\.red-learning-calm \.red-learning-start"/);
+  assert.match(browser, /"\.red-notes-controls \.red-notes-create"/);
+});
