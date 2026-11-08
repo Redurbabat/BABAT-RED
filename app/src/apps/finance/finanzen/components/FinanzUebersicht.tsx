@@ -16,6 +16,7 @@ import {
 import { konten, KONTO_ICONS } from "../services/KontenService";
 import { katIcon } from "../services/KategorieEngine";
 import { leseBudgets, budgetUebersicht } from "../../budget/services/BudgetService";
+import "./FinanzUebersicht.css";
 
 interface FinanzUebersichtProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -130,7 +131,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="red-finance-overview" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div
         style={{
           background: "linear-gradient(135deg,#2a251c,#1c1f27)",
@@ -143,13 +144,13 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
         <div style={{ fontSize: 32, fontWeight: 800, marginBottom: 12 }}>
           {formatCHF(bilanz)}
         </div>
-        <div style={{ display: "flex", gap: 16 }}>
+        <div className="red-finance-summary-breakdown">
           <span>Einnahmen: +{formatCHF(einnahmen)}</span>
           <span>Ausgaben: -{formatCHF(ausgaben)}</span>
         </div>
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-finance-overview-panel">
         <h2 style={{ marginTop: 0 }}>{editId ? "Eintrag bearbeiten" : "Eintrag hinzufügen"}</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input
@@ -219,7 +220,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
         </div>
       </div>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <div className="red-finance-overview-panel">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <h2 style={{ margin: 0 }}>Einträge ({sichtbar.length}{sichtbar.length !== eintraege.length ? ` von ${eintraege.length}` : ""})</h2>
           {/* 500er #258: Suche in Buchungen (Text, Kategorie oder Betrag) */}
@@ -236,7 +237,8 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           )}
         </div>
         {sichtbar.length === 0 && <p role="status">📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div className="red-finance-booking-scroll" role="region" aria-label="Buchungen-Tabelle, horizontal scrollbar" tabIndex={0}>
+        <table>
           <tbody>
             {[...sichtbar]
               .sort((a, b) => b.date.localeCompare(a.date))
@@ -260,6 +262,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
               ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );
