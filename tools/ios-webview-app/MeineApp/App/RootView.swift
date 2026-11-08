@@ -31,9 +31,10 @@ private struct WebContainerView: View {
         )
     }
 
-    private let ivory = Color(red: 0.96, green: 0.95, blue: 0.92)
-    private let gold = Color(red: 0.84, green: 0.72, blue: 0.51)
-    private let graphite = Color(red: 0.05, green: 0.06, blue: 0.066)
+    // Match RED Morph web shell without introducing a second navigation model.
+    private let ivory = Color(red: 0.95, green: 0.96, blue: 0.97)
+    private let brand = Color(red: 0.937, green: 0.176, blue: 0.212)
+    private let graphite = Color(red: 0.051, green: 0.063, blue: 0.078)
 
     var body: some View {
         ZStack {
@@ -45,7 +46,7 @@ private struct WebContainerView: View {
                 VStack(spacing: 0) {
                     ProgressView(value: model.progress)
                         .progressViewStyle(.linear)
-                        .tint(gold)
+                        .tint(brand)
                     Spacer()
                 }
                 .allowsHitTesting(false)
@@ -105,7 +106,7 @@ private struct WebContainerView: View {
             }
             .accessibilityIdentifier("openAppleHealth")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RedNativeToolButtonStyle())
         .foregroundStyle(ivory)
         .padding(.horizontal, 14)
         .padding(.top, 8)
@@ -113,10 +114,30 @@ private struct WebContainerView: View {
         .background {
             graphite
                 .overlay(alignment: .top) {
-                    Rectangle().fill(gold.opacity(0.25)).frame(height: 1)
+                    Rectangle().fill(brand.opacity(0.34)).frame(height: 1)
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+}
+
+// iOS 15 compatible: tactile response only while pressed, no idle animation.
+private struct RedNativeToolButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 8)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(configuration.isPressed ? 0.16 : 0.055))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.white.opacity(configuration.isPressed ? 0.3 : 0.12), lineWidth: 1)
+            }
+            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.97 : 1))
+            .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82), value: configuration.isPressed)
     }
 }
 
