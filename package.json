@@ -28,6 +28,7 @@
     "test:structure-ui": "node tools/e2e/structure-regression.mjs",
     "test:touch-kit": "node --test tools/validators/check-touch-kit.test.mjs && node tools/validators/check-touch-kit.mjs",
     "test:startup-ui": "node tools/e2e/startup-boundaries.mjs",
-    "test:touch-kit-ui": "node tools/e2e/touch-kit-repairs.mjs"
+    "test:touch-kit-ui": "node tools/e2e/touch-kit-repairs.mjs",
+    "test:red-morph-platform": "node --test tools/validators/check-red-morph-platform.test.mjs"
   }
 }
