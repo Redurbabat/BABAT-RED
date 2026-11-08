@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,6 +38,12 @@ test("Audit HTTP server serves React build assets but rejects path escapes and i
   writeFileSync(join(root, "react", "index.html"), "AUDIT INDEX", "utf8");
   writeFileSync(join(root, "favicon.svg"), "<svg/>", "utf8");
   writeFileSync(join(directory, "private.txt"), "SECRET OUTSIDE ROOT", "utf8");
+  mkdirSync(join(root, "assets"));
+  writeFileSync(join(root, "assets", "safe.txt"), "INSIDE ROOT", "utf8");
+  // A symlink can evade a lexical ../ check while readFileSync follows it.
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  symlinkSync(directory, join(root, "react", "outside-link"), linkType);
+  symlinkSync(join(root, "assets"), join(root, "react", "inside-link"), linkType);
 
   let server;
   try {
@@ -55,6 +61,14 @@ test("Audit HTTP server serves React build assets but rejects path escapes and i
     const traversal = await readFromServer(started.base, "/react/%2e%2e/%2e%2e/private.txt");
     assert.equal(traversal.status, 400);
     assert.doesNotMatch(traversal.body, /SECRET OUTSIDE ROOT/);
+
+    const outsideSymlink = await readFromServer(started.base, "/react/outside-link/private.txt");
+    assert.equal(outsideSymlink.status, 400);
+    assert.doesNotMatch(outsideSymlink.body, /SECRET OUTSIDE ROOT/);
+
+    const insideSymlink = await readFromServer(started.base, "/react/inside-link/safe.txt");
+    assert.equal(insideSymlink.status, 200);
+    assert.equal(insideSymlink.body, "INSIDE ROOT");
 
     const malformed = await readFromServer(started.base, "/%E0%A4%A");
     assert.equal(malformed.status, 400);
