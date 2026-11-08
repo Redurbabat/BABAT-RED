@@ -58,3 +58,45 @@ test("Native launch screen, WebView and SwiftUI toolbar share the same dark subs
   assert.match(native, /Button \{ showAppleHealth = true \}/);
   assert.match(native, /\.buttonStyle\(RedNativeToolButtonStyle\(\)\)/);
 });
+
+/* Check actual palette values, not just the presence of light/dark selectors.
+ * WCAG AA requires a >= 4.5:1 ratio for ordinary text. */
+function paletteBlock(selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = css.match(new RegExp(escaped + "\\s*\\{([^}]*)\\}"));
+  assert.ok(match, "Missing palette: " + selector);
+  return match[1];
+}
+
+function paletteColor(block, token) {
+  const match = block.match(new RegExp("--" + token + ":\\s*(#[0-9a-fA-F]{6})\\s*;"));
+  assert.ok(match, "Missing literal token: --" + token);
+  return match[1];
+}
+
+function luminance(hex) {
+  const channels = hex.slice(1).match(/.{2}/g).map((part) => parseInt(part, 16) / 255);
+  const [r, g, b] = channels.map((value) =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(left, right) {
+  const [high, low] = [luminance(left), luminance(right)].sort((a, b) => b - a);
+  return (high + 0.05) / (low + 0.05);
+}
+
+test("RED Morph main text, secondary text and brand ink pass AA contrast in both themes", () => {
+  const themes = [
+    ["dunkel", paletteBlock('.red-os-shell[data-shell-version="2"][data-red-design="morph"]')],
+    ["hell", paletteBlock('.red-os-shell[data-shell-version="2"][data-red-design="morph"][data-theme-mode="hell"]')],
+  ];
+  for (const [theme, body] of themes) {
+    const surface = paletteColor(body, "red-bg-2");
+    for (const inkToken of ["red-text", "red-text-secondary", "red-brand-ink"]) {
+      const ink = paletteColor(body, inkToken);
+      assert.ok(contrastRatio(ink, surface) >= 4.5, theme + ": " + inkToken + " falls below WCAG AA");
+    }
+  }
+});
