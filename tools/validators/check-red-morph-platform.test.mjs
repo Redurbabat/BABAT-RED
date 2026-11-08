@@ -358,3 +358,44 @@ test("Chromium mobile matrix exercises the second Dock and restores keyboard foc
   assert.match(dock, /role="menuitem" data-redion-target=\{entry\.tab\}/);
   assert.match(model, /id: "heute"[\s\S]*?entries: \[/);
 });
+
+test("Chromium gate preserves per-profile failures, screenshots and machine-readable results", () => {
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.match(browser, /const profileResults = \[\];/);
+  assert.match(browser, /for \(const scenario of variants\)/);
+  assert.match(browser, /profileResults\.push\(\{ profile: scenario\.id, status: "passed" \}\)/);
+  assert.match(browser, /catch \(error\) \{[\s\S]*?scenario\.id \+ "-failure\.png"/);
+  assert.match(browser, /fullPage: true, timeout: 5000/);
+  assert.match(browser, /screenshotError = captureError instanceof Error/);
+  assert.match(browser, /profileResults\.push\(\{[\s\S]*?profile: scenario\.id, status: "failed", stage, message, screenshot/);
+  assert.match(browser, /await context\?\.close\(\)/);
+  assert.match(browser, /stage = "dashboard"/);
+  assert.match(browser, /stage = "documents"/);
+
+  // Execute the REAL reporting/exit logic, not a copied implementation.
+  // The other devices must not mask the failure of any single profile.
+  const start = browser.indexOf('writeFileSync(join(output, "report.json")');
+  assert.ok(start > 0, "Missing machine-readable diagnostics");
+  const snippet = browser.slice(start);
+  const files = [];
+  const fakeWrite = (path, body) => { files.push({ path, body }); };
+  const fakeJoin = (...parts) => parts.join("/");
+  const fakeLog = { log: () => undefined };
+  const finish = (results) => new Function(
+    "writeFileSync", "join", "output", "profileResults", "variants", "console",
+    snippet,
+  )(fakeWrite, fakeJoin, "/audit", results, [1, 2, 3, 4], fakeLog);
+
+  const passing = ["iphone-dark", "compact-phone-light", "tablet-auto-light", "desktop-light"]
+    .map((profile) => ({ profile, status: "passed" }));
+  assert.doesNotThrow(() => finish(passing));
+  assert.equal(files.at(-1).path, "/audit/report.json");
+  assert.equal(JSON.parse(files.at(-1).body).profiles.length, 4);
+  const failed = passing.map((entry, index) => index === 1
+    ? { profile: entry.profile, status: "failed", stage: "board", message: "Missing button", screenshot: "failure.png" }
+    : entry);
+  assert.throws(() => finish(failed), /1\/4 device profiles failed/);
+  const report = JSON.parse(files.at(-1).body);
+  assert.equal(report.profiles[1].stage, "board");
+  assert.equal(report.profiles[1].screenshot, "failure.png");
+});
