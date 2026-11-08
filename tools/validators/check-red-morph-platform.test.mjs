@@ -183,3 +183,20 @@ test("Home actions use AA-safe brand ink and 44px touch targets", () => {
   assert.match(rule(".red-home-header h1"), /overflow-wrap:\s*anywhere/);
   assert.match(home, /@media \(max-width: 420px\)\s*\{\s*\.red-home-header\s*\{\s*flex-wrap:\s*wrap;/);
 });
+
+test("Learning and Knowledge primary actions use theme-safe brand ink", () => {
+  const learning = read("app/src/apps/learning/overview/LearningOsOverview.css");
+  const knowledge = read("app/src/apps/brain/wissen/components/WissenView.css");
+  const notes = read("app/src/apps/brain/wissen/components/WissenView.tsx");
+
+  assert.match(learning, /\.red-learning-calm \.red-learning-start\s*\{[^}]*background:\s*var\(--red-brand\);\s*color:\s*var\(--red-on-brand\)/);
+  assert.match(knowledge, /\.red-notes-controls \.red-notes-create\s*\{[^}]*background:\s*var\(--red-brand\);\s*color:\s*var\(--red-on-brand\)/);
+  const coloredNotesActions = notes.match(/background: "var\(--accent-c\)", color: "var\(--red-on-brand\)"/g) ?? [];
+  assert.equal(coloredNotesActions.length, 2, "Template and active edit actions must be readable");
+  assert.doesNotMatch(notes, /background: "var\(--accent-c\)", color: "#fff"/);
+  // The separate fixed #8f2d38 empty-state CTA already has sufficient
+  // white contrast and must not be conflated with dynamic brand red.
+  assert.ok(contrastRatio("#ffffff", "#8f2d38") >= 4.5);
+  assert.match(learning, /\.red-learning-next > div\s*\{\s*min-width:\s*0/);
+  assert.match(learning, /\.red-learning-next h2\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});
