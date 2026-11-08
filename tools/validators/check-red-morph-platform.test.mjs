@@ -100,3 +100,28 @@ test("RED Morph main text, secondary text and brand ink pass AA contrast in both
     }
   }
 });
+
+test("Kalender und Dokumente behalten RED Morph auch in body-Portalen", () => {
+  const calendar = read("app/src/apps/projects/kalender/components/EventForm.tsx");
+  const documents = read("app/src/apps/documents/dokumente/components/DokumenteView.tsx");
+  assert.match(calendar, /className="calendar-modal-backdrop red-themed-portal"\s+data-red-design="morph"\s+data-theme-mode=/);
+  assert.match(documents, /className="red-document-portals red-themed-portal" data-red-design="morph" data-theme-mode=/);
+  assert.match(documents, /className="red-document-preview red-themed-portal" data-red-design="morph" data-theme-mode=/);
+  assert.match(css, /\.red-document-preview\.red-themed-portal\[data-red-design="morph"\]/);
+});
+
+test("Body-Portale erhalten eigene, kontrastreiche Dunkel-, Hell- und System-Paletten", () => {
+  const blocks = [
+    ["dunkel", paletteBlock('.red-themed-portal[data-red-design="morph"]')],
+    ["hell", paletteBlock('.red-themed-portal[data-red-design="morph"][data-theme-mode="hell"]')],
+    ["auto-light", paletteBlock('.red-themed-portal[data-red-design="morph"][data-theme-mode="auto"]')],
+  ];
+  for (const [theme, body] of blocks) {
+    const surface = paletteColor(body, "red-bg-2");
+    for (const token of ["red-text", "red-text-secondary", "red-brand-ink"]) {
+      const ink = paletteColor(body, token);
+      assert.ok(contrastRatio(ink, surface) >= 4.5, `${theme}: ${token} falls below WCAG AA`);
+    }
+  }
+  assert.match(css, /@media \(prefers-color-scheme: light\)/);
+});
