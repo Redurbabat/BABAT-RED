@@ -164,3 +164,22 @@ test("Chromium gate checks resolved CTA foreground and hover contrast", () => {
   assert.match(browser, /checkBrandContrast\(shell, scenario\.id \+ " shell"\)/);
   assert.match(browser, /checkBrandContrast\(tokens, scenario\.id \+ " " \+ rootSelector\)/);
 });
+
+test("Home actions use AA-safe brand ink and 44px touch targets", () => {
+  const home = read("app/src/apps/home/home/components/RedHome2031.css");
+  const rule = (selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = home.match(new RegExp(escaped + "\\s*\\{([^}]*)\\}"));
+    assert.ok(match, "Missing Home selector: " + selector);
+    return match[1];
+  };
+  assert.match(rule(".red-home-insight > button"), /color:\s*var\(--red-on-brand,\s*#fff\)/);
+  for (const selector of [".red-home-header > button", ".red-home-insight > button",
+    ".red-home-inline", ".red-home-editor button"]) {
+    assert.match(rule(selector), /min-height:\s*var\(--red-touch,\s*44px\)/,
+      selector + " needs at least 44px touch height");
+  }
+  assert.match(rule(".red-home-header > div"), /min-width:\s*0/);
+  assert.match(rule(".red-home-header h1"), /overflow-wrap:\s*anywhere/);
+  assert.match(home, /@media \(max-width: 420px\)\s*\{\s*\.red-home-header\s*\{\s*flex-wrap:\s*wrap;/);
+});
