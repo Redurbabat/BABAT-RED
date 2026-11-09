@@ -131,6 +131,22 @@ export async function ladeExportOrdner(): Promise<FSDirHandle | null> {
   }
 }
 
+/** Delete a previously exported sensitive file before writing any new data.
+ * A browser lacking removeEntry cannot prove that old sensitive files are
+ * absent. Only the documented NotFoundError is an acceptable outcome. */
+async function entferneAbgewaehlteDatei(handle: FSDirHandle, name: string): Promise<void> {
+  if (!handle.removeEntry) {
+    throw new Error("Sicherer Ordnerexport nicht möglich: Der Browser unterstützt das Entfernen alter sensibler Dateien nicht. Bitte JSON-Download verwenden.");
+  }
+  try {
+    await handle.removeEntry(name);
+  } catch (error) {
+    if (error !== null && typeof error === "object" && "name" in error &&
+      error.name === "NotFoundError") return;
+    throw new Error(`Sicherer Ordnerexport abgebrochen: ${name} konnte nicht entfernt werden. Prüfe die Ordnerrechte.`);
+  }
+}
+
 /** Datenpaket in den lokalen Ordner schreiben; gibt Anzahl Dateien zurück. */
 export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen): Promise<number> {
   const opts = { mode: "readwrite" as const };
@@ -139,11 +155,10 @@ export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: Dat
       throw new Error("Kein Schreibrecht für den Ordner. Bitte Ordner neu wählen.");
     }
   }
-  // Abgewählte sensible Dateien aus früheren Exporten aktiv entfernen,
-  // damit keine Altdaten (Finanzen/Gesundheit) im Ordner liegen bleiben.
-  const entferner = handle as unknown as { removeEntry?: (name: string) => Promise<void> };
-  if (!opt.mitFinanzen) await entferner.removeEntry?.("finanzen.json").catch(() => {});
-  if (!opt.mitGesundheit) await entferner.removeEntry?.("gesundheit.json").catch(() => {});
+  // Fail closed: never write an apparently sanitised package while an old
+  // finanzen.json or gesundheit.json remains in the chosen export directory.
+  if (!opt.mitFinanzen) await entferneAbgewaehlteDatei(handle, "finanzen.json");
+  if (!opt.mitGesundheit) await entferneAbgewaehlteDatei(handle, "gesundheit.json");
   return schreibeVault(handle, baueDatenpaket(db, opt));
 }
 
