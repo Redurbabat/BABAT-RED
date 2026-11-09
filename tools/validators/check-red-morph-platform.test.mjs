@@ -1020,3 +1020,93 @@ test("Mobile JSON data-package fallback preserves Blob URL and reports errors wi
   assert.match(view, /className="red-data-package-primary" onClick=\{\(\) => \{/);
   assert.match(css, /\.red-data-package \.red-data-package-primary\s*\{[^}]*background:\s*var\(--red-brand\);[^}]*color:\s*var\(--red-on-brand\)/);
 });
+
+test("Data package self-test blocks nested secret keys on both export paths without certifying free text", async () => {
+  const service = read("app/src/apps/settings/einstellungen/services/DatenpaketExport.ts");
+  const view = read("app/src/apps/settings/einstellungen/components/DatenpaketExport.tsx");
+  const keySet = service.match(/const GESPERRTE_DATENPAKET_FELDER = new Set\(\[[\s\S]*?\]\);/);
+  const scan = service.match(/export function pruefeDatenpaketAufSensibleSchluessel\(dateien: VaultDatei\[\]\): string\[\] \{[\s\S]*?\n\}/);
+  const safe = service.match(/function stelleSicheresDatenpaketZusammen\(db: DB, opt: DatenpaketOptionen\): VaultDatei\[\] \{[\s\S]*?\n\}/);
+  assert.ok(keySet && scan && safe, "Missing structural secret-key gate");
+
+  const jsScan = scan[0]
+    .replace("export function pruefeDatenpaketAufSensibleSchluessel(dateien: VaultDatei[]): string[]",
+      "function pruefeDatenpaketAufSensibleSchluessel(dateien)")
+    .replace("new Set<string>()", "new Set()")
+    .replace("const wurzel: unknown =", "const wurzel =")
+    .replace("const offen: unknown[] =", "const offen =");
+  const jsSafe = safe[0].replace(
+    "function stelleSicheresDatenpaketZusammen(db: DB, opt: DatenpaketOptionen): VaultDatei[]",
+    "function stelleSicheresDatenpaketZusammen(db, opt)",
+  );
+  const build = (db, options) => [
+    { pfad: "README.md", inhalt: "README may mention openaiKey as ordinary text." },
+    { pfad: "kontakte.json", inhalt: JSON.stringify(db.kontakte ?? []) },
+    ...(options.mitFinanzen
+      ? [{ pfad: "finanzen.json", inhalt: JSON.stringify(db.finanzen ?? {}) }]
+      : []),
+  ];
+  const exports = new Function("baueDatenpaket",
+    keySet[0] + "\n" + jsScan + "\n" + jsSafe +
+      "\nreturn { pruefeDatenpaketAufSensibleSchluessel, stelleSicheresDatenpaketZusammen };",
+  )(build);
+  const { pruefeDatenpaketAufSensibleSchluessel: scanKeys,
+    stelleSicheresDatenpaketZusammen: safeBuild } = exports;
+  const options = { mitFinanzen: false, mitGesundheit: false };
+  const ordinaryText = { kontakte: [{ name: "The word openaiKey is not a JSON key" }] };
+  const innocent = safeBuild(ordinaryText, options);
+  assert.deepEqual(scanKeys(innocent), []);
+  const nested = { kontakte: [{ name: "Sample", extra: [{ OPENAIKEY: "mock-api-value" }] }] };
+  const findings = scanKeys(build(nested, options));
+  assert.deepEqual(findings, ["kontakte.json → OPENAIKEY"]);
+  assert.ok(!findings.join(" ").includes("mock-api-value"));
+  assert.throws(() => safeBuild(nested, options), /Export abgebrochen: 1 gesperrte Schlüsselfelder/);
+  assert.deepEqual(scanKeys(build({ kontakte: [{ token: "mock-credential" }] }, options)),
+    ["kontakte.json → token"]);
+  const optedIn = { kontakte: [], finanzen: { meta: { api_key: "mock-key" } } };
+  assert.throws(() => safeBuild(optedIn, { mitFinanzen: true, mitGesundheit: false }),
+    /finanzen\.json → api_key/);
+
+  // Both real exports must validate before permissions, file mutations, or
+  // creation of a browser Blob URL.
+  const folderSource = service.match(/export async function exportiereDatenpaket\(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen\): Promise<number> \{[\s\S]*?\n\}/);
+  assert.ok(folderSource);
+  const folderJs = folderSource[0]
+    .replace("export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen): Promise<number>",
+      "async function exportiereDatenpaket(handle, db, opt)")
+    .replace('const opts = { mode: "readwrite" as const };', 'const opts = { mode: "readwrite" };');
+  let filesystemCalls = 0;
+  const folderExport = new Function("stelleSicheresDatenpaketZusammen", "entferneAbgewaehlteDatei", "schreibeVault",
+    folderJs + "\nreturn exportiereDatenpaket;",
+  )(safeBuild,
+    async () => { filesystemCalls++; },
+    async () => { filesystemCalls++; return 1; });
+  await assert.rejects(folderExport({
+    queryPermission: async () => { filesystemCalls++; return "granted"; },
+  }, nested, options), /gesperrte Schlüsselfelder/);
+  assert.equal(filesystemCalls, 0);
+
+  const mobileSource = service.match(/export function ladeDatenpaketHerunter\(db: DB, opt: DatenpaketOptionen\): void \{[\s\S]*?\n\}/);
+  assert.ok(mobileSource);
+  const mobileJs = mobileSource[0]
+    .replace("export function ladeDatenpaketHerunter(db: DB, opt: DatenpaketOptionen): void",
+      "function ladeDatenpaketHerunter(db, opt)")
+    .replace("const paket: Record<string, unknown> = {};", "const paket = {};")
+    .replace("let url: string | null = null;", "let url = null;")
+    .replace("let link: HTMLAnchorElement | null = null;", "let link = null;");
+  let blobCalls = 0;
+  const download = new Function("stelleSicheresDatenpaketZusammen", "Blob", "URL", "document", "window",
+    mobileJs + "\nreturn ladeDatenpaketHerunter;",
+  )(safeBuild,
+    class { constructor() { blobCalls++; } },
+    { createObjectURL: () => { blobCalls++; return "blob:unreachable"; } }, {}, {});
+  assert.throws(() => download(nested, options), /gesperrte Schlüsselfelder/);
+  assert.equal(blobCalls, 0);
+
+  assert.match(view, /pruefeDatenpaketAufSensibleSchluessel\(vorschau\.dateien\)/);
+  assert.match(view, /Freitexte, Kontakte und Termine können trotzdem persönliche Angaben enthalten/);
+  assert.doesNotMatch(view, /Sauber — keine privaten Felder/);
+  assert.match(view, /role=\{selbsttest\.startsWith\("⛔"\) \? "alert" : "status"\}/);
+  assert.match(view, /setMitFinanzen\(e\.target\.checked\); setSelbsttest\(null\)/);
+  assert.match(view, /setMitGesundheit\(e\.target\.checked\); setSelbsttest\(null\)/);
+});
