@@ -577,7 +577,7 @@ try {
       const dataControl = privacyPage.locator(".red-data-control");
       await dataControl.waitFor({ state: "visible" });
       const backupControls = await dataControl.evaluate((root) => {
-        const exportButton = root.querySelector('button[aria-label="Backup exportieren"]');
+        const exportButton = root.querySelector('button[aria-label="Vollständiges Backup exportieren"]');
         const fileButton = [...root.querySelectorAll("button")].find((button) =>
           button.textContent?.includes("Datei wählen"));
         const input = root.querySelector('textarea[aria-label="Import-JSON"]');
@@ -590,11 +590,28 @@ try {
             area.height >= 90),
           initialApplyVisible: [...root.querySelectorAll("button")].some((button) =>
             button.textContent?.trim() === "Anwenden"),
+          fullExportLocked: exportButton?.disabled === true,
+          warningVisible: (root.querySelector("#red-data-control-export-warning")?.textContent || "")
+            .includes("API-Schlüssel") &&
+            (root.querySelector("#red-data-control-export-warning")?.textContent || "")
+            .includes("Sync-Zugangsdaten"),
         };
       });
       check(backupControls.exportAndFileTargets && backupControls.textareaFits &&
-        !backupControls.initialApplyVisible,
-        scenario.id + " Backup form has accessible 44px controls and no premature apply");
+        !backupControls.initialApplyVisible && backupControls.fullExportLocked &&
+        backupControls.warningVisible,
+        scenario.id + " Backup form has 44px targets, protected export and no premature apply");
+      // Exercise the opt-in without triggering a download or exposing backup data.
+      const exportCheckbox = dataControl.locator(".red-data-control-export-confirm input[type='checkbox']");
+      const exportAction = dataControl.getByRole("button", { name: "Vollständiges Backup exportieren" });
+      check(!(await exportCheckbox.isChecked()) && (await exportAction.isDisabled()),
+        scenario.id + " Sensitive full backup starts disabled");
+      await exportCheckbox.check();
+      check(await exportAction.isEnabled(),
+        scenario.id + " Sensitive full backup requires explicit acknowledgement");
+      await exportCheckbox.uncheck();
+      check(await exportAction.isDisabled(),
+        scenario.id + " Revoked backup acknowledgement disables export again");
       const importTextArea = dataControl.getByRole("textbox", { name: "Import-JSON" });
       const checkBackup = dataControl.getByRole("button", { name: "Backup prüfen" });
       check(await checkBackup.isDisabled(),
