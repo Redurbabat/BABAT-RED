@@ -586,7 +586,7 @@ test("Backup replace demands explicit confirmation and serializes restore operat
   assert.match(css, /\.red-data-control-json\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%/);
   assert.match(css, /\.red-data-control :is\(button, input, select, textarea\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
   assert.match(browser, /stage = "datenkontrolle"/);
-  assert.match(browser, /Backup form has accessible 44px controls and no premature apply/);
+  assert.match(browser, /Backup form has 44px targets, protected export and no premature apply/);
   assert.match(browser, /Invalid backup never exposes apply action/);
 
   // Execute the same conditions used by the actual React button.
@@ -726,4 +726,104 @@ test("Backup file selection discards stale JSON and ignores out-of-order FileRea
   lock.current = true;
   selectFile({ name: "during-import.json" });
   assert.equal(readers.length, 5);
+});
+
+test("Complete JSON export requires consent and keeps iOS blob URL until after download starts", () => {
+  const view = read("app/src/apps/documents/datenkontrolle/DatenKontrolle.tsx");
+  const styles = read("app/src/apps/documents/datenkontrolle/DatenKontrolle.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  const envelope = read("app/src/database/backupEnvelope.ts");
+  const defaults = read("app/src/database/schema.ts");
+
+  assert.match(envelope, /return JSON\.stringify\(erstelleBackupEnvelope\(db, metadaten\), null, 2\)/);
+  assert.match(defaults, /openaiKey:\s*""/);
+  assert.match(defaults, /sync:\s*\{\s*url:\s*"", key:\s*""/);
+  assert.match(view, /API-Schlüssel sowie Sync-Zugangsdaten im Klartext enthalten/);
+  assert.match(view, /aria-describedby="red-data-control-export-warning"/);
+  assert.match(view, /type="checkbox" checked=\{exportBestaetigt\}/);
+  assert.match(view, /disabled=\{!exportBestaetigt \|\| importLaeuft\}/);
+  assert.match(view, /if \(!exportBestaetigt \|\| importSperre\.current\) return;/);
+  assert.match(view, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(urlForCleanup\), 60_000\)/);
+  assert.doesNotMatch(view, /showToast\("Backup heruntergeladen"\)/);
+  assert.match(styles, /\.red-data-control-export-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(browser, /Sensitive full backup starts disabled/);
+  assert.match(browser, /Sensitive full backup requires explicit acknowledgement/);
+  assert.match(browser, /Revoked backup acknowledgement disables export again/);
+
+  // Execute the actual component's export function with simulated browser
+  // objects, verifying both timing and failure cleanup, without a real file.
+  const match = view.match(/const exportieren = \(\) => \{[\s\S]*?\n  \};/);
+  assert.ok(match, "Missing export handler");
+  const handler = match[0]
+    .replace("let objectUrl: string | null = null;", "let objectUrl = null;")
+    .replace("let link: HTMLAnchorElement | null = null;", "let link = null;");
+  const make = (ack, throwOnClick = false, locked = false) => {
+    const calls = [];
+    const messages = [];
+    const revoked = [];
+    const scheduled = [];
+    let resetConsent = false;
+    const link = {
+      href: "", download: "",
+      click: () => { calls.push("click"); if (throwOnClick) throw Error("download blocked"); },
+      remove: () => calls.push("remove"),
+    };
+    const fakeUrl = {
+      createObjectURL: () => { calls.push("create"); return "blob:mock"; },
+      revokeObjectURL: (url) => revoked.push(url),
+    };
+    const fakeDocument = {
+      createElement: (tag) => { assert.equal(tag, "a"); return link; },
+      body: { appendChild: (a) => { assert.equal(a, link); calls.push("append"); } },
+    };
+    const fakeWindow = {
+      setTimeout: (cb, ms) => { scheduled.push({ cb, ms }); return 1; },
+    };
+    const fakeBlob = class {
+      constructor(parts, type) {
+        assert.ok(parts[0].includes("fake-key"));
+        assert.equal(type.type, "application/json");
+      }
+    };
+    const exportieren = new Function(
+      "exportBestaetigt", "importSperre", "db", "exportiereAlles",
+      "Blob", "URL", "document", "iso", "showToast",
+      "setExportBestaetigt", "window",
+      handler + "\nreturn exportieren;"
+    )(
+      ack, { current: locked }, { redOs: { openaiKey: "fake-key" } },
+      (db) => JSON.stringify(db), fakeBlob, fakeUrl, fakeDocument,
+      () => "2026-11-09", (text) => messages.push(text),
+      (v) => { assert.equal(v, false); resetConsent = true; }, fakeWindow,
+    );
+    return { exportieren, calls, messages, revoked, scheduled, getReset: () => resetConsent, link };
+  };
+
+  const noConsent = make(false);
+  noConsent.exportieren();
+  assert.deepEqual(noConsent.calls, []);
+  assert.deepEqual(noConsent.messages, []);
+  const importLocked = make(true, false, true);
+  importLocked.exportieren();
+  assert.deepEqual(importLocked.calls, []);
+
+  const success = make(true);
+  success.exportieren();
+  assert.deepEqual(success.calls, ["create", "append", "click", "remove"]);
+  assert.equal(success.scheduled.length, 1);
+  assert.equal(success.scheduled[0].ms, 60_000);
+  assert.deepEqual(success.revoked, []); // Must not revoke before browser consumes the download.
+  assert.match(success.messages[0], /Backup-Download gestartet/);
+  assert.equal(success.link.download, "babat-red-backup-2026-11-09.json");
+  assert.equal(success.getReset(), true);
+  success.scheduled[0].cb();
+  assert.deepEqual(success.revoked, ["blob:mock"]);
+
+  const failed = make(true, true);
+  failed.exportieren();
+  assert.deepEqual(failed.calls, ["create", "append", "click", "remove"]);
+  assert.deepEqual(failed.revoked, ["blob:mock"]);
+  assert.equal(failed.scheduled.length, 0);
+  assert.match(failed.messages[0], /nicht für den Download vorbereitet/);
+  assert.equal(failed.getReset(), true);
 });
