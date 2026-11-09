@@ -483,3 +483,21 @@ test("Health record and medication actions have contextual labels and 44px targe
   assert.match(browser, /healthRecordActions\.count === 2 && new Set\(healthRecordActions\.names\)\.size === 2/);
   assert.match(browser, /Health weight-record deletion controls are unique and 44px/);
 });
+
+test("Documents primary action and search focus follow accessible Morph tokens", () => {
+  const styles = read("app/src/apps/documents/dokumente/components/DokumenteView.css");
+  const view = read("app/src/apps/documents/dokumente/components/DokumenteView.tsx");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+
+  assert.match(styles, /\.red-documents-primary\s*\{[^}]*background:\s*var\(--red-brand\);\s*color:\s*var\(--red-on-brand\)/);
+  assert.doesNotMatch(styles, /\.red-documents-primary\s*\{[^}]*color:\s*white/);
+  assert.match(styles, /\.red-documents-calm :is\(button, input, select\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(styles, /\.red-documents-search:focus-within\s*\{[^}]*border-color:\s*var\(--red-brand\)/);
+  assert.match(view, /className="red-documents-primary" onClick=\{\(\) => setUploadOpen\(true\)\}/);
+  assert.match(view, /aria-label="Dokumente durchsuchen"/);
+  assert.match(browser, /stage = "documents-overview";/);
+  assert.match(browser, /checkModulePrimaryAction\(page, "\.red-documents-calm \.red-documents-primary"/);
+  assert.match(browser, /Documents search input has visible keyboard focus/);
+  assert.match(browser, /outlineStyle !== "none" && focusStyle\.outlineWidth >= 2/);
+  assert.match(browser, /scenario\.id \+ "-documents-library\.png"/);
+});
