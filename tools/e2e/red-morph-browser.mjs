@@ -509,6 +509,34 @@ try {
         scenario.id + " Documents search input has visible keyboard focus");
       await page.screenshot({ path: join(output, scenario.id + "-documents-library.png") });
 
+      // PDF tools: the test fixture has no Stirling endpoint configured.
+      // Never select a real file or trigger the sidecar network operation.
+      stage = "pdftools";
+      await page.goto(base + "#/pdftools", { waitUntil: "domcontentloaded" });
+      const pdfPanel = page.locator(".red-pdf-tools");
+      await pdfPanel.waitFor({ state: "visible" });
+      const pdfState = await pdfPanel.evaluate((root) => {
+        const status = root.querySelector('[role="status"]');
+        const sidecarsLink = root.querySelector(".red-pdf-tools-unavailable button");
+        const linkBounds = sidecarsLink?.getBoundingClientRect();
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+          statusText: status?.textContent || "",
+          linkText: sidecarsLink?.textContent || "",
+          linkHeight: linkBounds?.height ?? 0,
+          privacyText: root.querySelector(".red-pdf-tools-privacy")?.textContent || "",
+          activeForm: Boolean(root.querySelector(".red-pdf-tools-form")),
+        };
+      });
+      check(!pdfState.pageOverflow && !pdfState.activeForm &&
+        pdfState.statusText.includes("Stirling-PDF ist nicht verbunden") &&
+        pdfState.linkText.includes("RED Sidecars") && pdfState.linkHeight >= 44,
+        scenario.id + " PDF tools respect disconnected sidecar state and accessible setup target");
+      check(pdfState.privacyText.includes("konfigurierten Stirling-PDF-Dienst") &&
+        pdfState.privacyText.includes("externen Servern"),
+        scenario.id + " PDF tools clearly disclose the configured processing destination");
+      await page.screenshot({ path: join(output, scenario.id + "-pdf-tools.png") });
+
       assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
       profileResults.push({ profile: scenario.id, status: "passed" });
       console.log("OK: " + scenario.id);
