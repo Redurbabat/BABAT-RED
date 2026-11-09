@@ -827,3 +827,81 @@ test("Complete JSON export requires consent and keeps iOS blob URL until after d
   assert.match(failed.messages[0], /nicht für den Download vorbereitet/);
   assert.equal(failed.getReset(), true);
 });
+
+test("Local data package export fails closed when excluded sensitive files remain", async () => {
+  const service = read("app/src/apps/settings/einstellungen/services/DatenpaketExport.ts");
+  const types = read("app/src/apps/brain/wissen/services/VaultSync.ts");
+  assert.match(types, /removeEntry\?\(name: string, opts\?: \{ recursive\?: boolean \}\): Promise<void>/);
+  assert.doesNotMatch(service, /removeEntry\?\.\("finanzen\.json"\)\.catch\(\(\) => \{\}\)/);
+  const helper = service.match(/async function entferneAbgewaehlteDatei\(handle: FSDirHandle, name: string\): Promise<void> \{[\s\S]*?\n\}/);
+  const handler = service.match(/export async function exportiereDatenpaket\(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen\): Promise<number> \{[\s\S]*?\n\}/);
+  assert.ok(helper && handler, "Expected the actual exported function and removal helper");
+  const helperJs = helper[0].replace("(handle: FSDirHandle, name: string): Promise<void>", "(handle, name)");
+  const handlerJs = handler[0]
+    .replace("export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen): Promise<number>",
+      "async function exportiereDatenpaket(handle, db, opt)")
+    .replace('const opts = { mode: "readwrite" as const };', 'const opts = { mode: "readwrite" };');
+  const history = [];
+  const runExport = new Function("baueDatenpaket", "schreibeVault",
+    helperJs + "\n" + handlerJs + "\nreturn exportiereDatenpaket;"
+  )(
+    (_db, options) => [{ pfad: "readme.md", inhalt: JSON.stringify(options) }],
+    async (_handle, files) => { history.push("write:" + files.length); return files.length; },
+  );
+  const db = {};
+  const noSensitive = { mitFinanzen: false, mitGesundheit: false };
+  const handle = (removeEntry, permission = "granted") => ({
+    queryPermission: async () => permission,
+    requestPermission: async () => permission,
+    ...(removeEntry ? { removeEntry } : {}),
+  });
+
+  await assert.rejects(runExport(handle(null), db, noSensitive),
+    /Browser unterstützt das Entfernen alter sensibler Dateien nicht/);
+  assert.deepEqual(history, []); // No write even when the API itself is missing.
+
+  const denied = [];
+  await assert.rejects(runExport({
+    queryPermission: async () => "denied",
+    requestPermission: async () => "denied",
+    removeEntry: async (name) => { denied.push(name); },
+  }, db, noSensitive), /Kein Schreibrecht/);
+  assert.deepEqual(denied, []);
+
+  const forbidden = [];
+  await assert.rejects(runExport(handle(async (name) => {
+    forbidden.push(name);
+    throw Object.assign(new Error("blocked"), { name: "NotAllowedError" });
+  }), db, noSensitive), /finanzen\.json konnte nicht entfernt werden/);
+  assert.deepEqual(forbidden, ["finanzen.json"]);
+  assert.deepEqual(history, []);
+
+  const secondBlocked = [];
+  await assert.rejects(runExport(handle(async (name) => {
+    secondBlocked.push(name);
+    if (name === "gesundheit.json") throw Error("permission revoked");
+  }), db, noSensitive), /gesundheit\.json konnte nicht entfernt werden/);
+  assert.deepEqual(secondBlocked, ["finanzen.json", "gesundheit.json"]);
+  assert.deepEqual(history, []);
+
+  const removed = [];
+  const count = await runExport(handle(async (name) => {
+    removed.push(name);
+    throw Object.assign(new Error("not found"), { name: "NotFoundError" });
+  }), db, noSensitive);
+  assert.equal(count, 1);
+  assert.deepEqual(removed, ["finanzen.json", "gesundheit.json"]);
+  assert.deepEqual(history, ["write:1"]);
+
+  history.length = 0;
+  const optedIn = await runExport(handle(null), db, { mitFinanzen: true, mitGesundheit: true });
+  assert.equal(optedIn, 1);
+  assert.deepEqual(history, ["write:1"]);
+
+  history.length = 0;
+  const oneExcluded = [];
+  await runExport(handle(async (name) => { oneExcluded.push(name); }),
+    db, { mitFinanzen: true, mitGesundheit: false });
+  assert.deepEqual(oneExcluded, ["gesundheit.json"]);
+  assert.deepEqual(history, ["write:1"]);
+});
