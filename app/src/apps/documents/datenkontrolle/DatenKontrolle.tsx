@@ -28,6 +28,8 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const [ersetzenBestaetigt, setErsetzenBestaetigt] = useState(false);
   const [importLaeuft, setImportLaeuft] = useState(false);
   const importSperre = useRef(false);
+  // An earlier FileReader must never overwrite JSON edited or selected later.
+  const dateiLeseVersion = useRef(0);
   const importFreigegeben = Boolean(befund?.ok && befund.daten) &&
     !importLaeuft && !importSperre.current &&
     (modus !== "ersetzen" || ersetzenBestaetigt);
@@ -48,15 +50,18 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
 
   const dateiGewaehlt = (f: File | undefined) => {
     if (!f || importSperre.current) return;
+    const lesung = ++dateiLeseVersion.current;
     setBefund(null);
     setErsetzenBestaetigt(false);
     const r = new FileReader();
     r.onload = () => {
+      if (lesung !== dateiLeseVersion.current || importSperre.current) return;
       const inhalt = String(r.result || "");
       setText(inhalt);
       setBefund(pruefeImport(inhalt));
     };
     r.onerror = () => {
+      if (lesung !== dateiLeseVersion.current) return;
       setBefund(null);
       showToast("Die ausgewählte Backup-Datei konnte nicht gelesen werden.");
     };
@@ -94,6 +99,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
       showToast(modus === "ersetzen"
         ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)"
         : "Daten zusammengeführt (Ist-Stand vorher als Snapshot gesichert)");
+      ++dateiLeseVersion.current;
       setText("");
       setBefund(null);
       setErsetzenBestaetigt(false);
@@ -109,7 +115,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
     <section className="wow-card red-data-control" aria-labelledby="red-data-control-title">
       <h2 id="red-data-control-title" className="red-data-control-title">Volle Datenkontrolle</h2>
       <div style={{ fontSize: 12.5, opacity: 0.7, marginBottom: 12 }}>
-        Alles bleibt bei dir. Lade dein komplettes Backup als Datei — oder stelle es hier wieder her.
+        Du kannst deine lokalen App-Daten als JSON-Datei sichern oder ein geprüftes Backup wiederherstellen.
       </div>
 
       {/* Export */}
@@ -152,6 +158,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         value={text}
         onChange={(e) => {
           if (importSperre.current) return;
+          ++dateiLeseVersion.current;
           setText(e.target.value);
           setBefund(null);
           setErsetzenBestaetigt(false);
@@ -166,6 +173,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         <button type="button" className="wow-chip" onClick={pruefen} disabled={!text.trim() || importLaeuft}>Backup prüfen</button>
       </div>
 
+      {importLaeuft && <p role="status" className="red-data-control-note">Sicherheits-Snapshot und Import werden verarbeitet…</p>}
       {befund && (
         <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
           {befund.ok ? (
@@ -202,7 +210,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
               )}
             </>
           ) : (
-            <div style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>✗ {befund.fehler}</div>
+            <div role="alert" style={{ fontSize: 13, color: "var(--red-ink-schlecht)" }}>✗ {befund.fehler}</div>
           )}
         </div>
       )}
