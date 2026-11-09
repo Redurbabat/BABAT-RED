@@ -47,6 +47,18 @@
   accent-color: var(--red-brand);
 }
 .red-data-control-confirm span { min-width: 0; overflow-wrap: anywhere; }
+.red-data-control-export-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+.red-data-control-export-actions .wow-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .red-data-control-apply:disabled { cursor: not-allowed; opacity: 0.6; }
 .red-data-control-note {
   margin: 12px 0 0;
