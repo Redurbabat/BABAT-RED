@@ -130,6 +130,22 @@ export function setzeAuditSpeicher(page, { mode = "dunkel", appRoute = null, mor
           spalte: "idee", notiz: "Nur zur Darstellung im Testbrowser",
         }],
       };
+      // Two synthetic measurement days make table sorting observable. These
+      // values never leave the disposable Chromium context.
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      const localIso = (d) => [
+        d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0"),
+      ].join("-");
+      seed.gesundheit = {
+        gewicht: [
+          { id: "red-morph-weight-today", date: localIso(today), kg: 72 },
+          { id: "red-morph-weight-yesterday", date: localIso(yesterday), kg: 70 },
+        ],
+        wasser: [], schlaf: [], blutdruck: [], schritte: [],
+      };
     }
     localStorage.setItem("meinOrganizer_v4", JSON.stringify(seed));
     if (route) localStorage.setItem("redOs.appModus", route);
