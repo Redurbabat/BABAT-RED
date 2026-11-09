@@ -27,11 +27,12 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const [modus, setModus] = useState<ImportModus>("zusammenfuehren");
   const [ersetzenBestaetigt, setErsetzenBestaetigt] = useState(false);
   const [importLaeuft, setImportLaeuft] = useState(false);
+  const [dateiWirdGelesen, setDateiWirdGelesen] = useState(false);
   const importSperre = useRef(false);
   // An earlier FileReader must never overwrite JSON edited or selected later.
   const dateiLeseVersion = useRef(0);
   const importFreigegeben = Boolean(befund?.ok && befund.daten) &&
-    !importLaeuft && !importSperre.current &&
+    !dateiWirdGelesen && !importLaeuft && !importSperre.current &&
     (modus !== "ersetzen" || ersetzenBestaetigt);
 
   const exportieren = () => {
@@ -51,30 +52,45 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const dateiGewaehlt = (f: File | undefined) => {
     if (!f || importSperre.current) return;
     const lesung = ++dateiLeseVersion.current;
+    // Stale JSON must not remain executable while the next file is pending.
+    setText("");
     setBefund(null);
     setErsetzenBestaetigt(false);
+    setDateiWirdGelesen(true);
     const r = new FileReader();
     r.onload = () => {
       if (lesung !== dateiLeseVersion.current || importSperre.current) return;
+      setDateiWirdGelesen(false);
       const inhalt = String(r.result || "");
       setText(inhalt);
       setBefund(pruefeImport(inhalt));
     };
     r.onerror = () => {
       if (lesung !== dateiLeseVersion.current) return;
+      setDateiWirdGelesen(false);
       setBefund(null);
       showToast("Die ausgewählte Backup-Datei konnte nicht gelesen werden.");
     };
-    r.readAsText(f);
+    try {
+      r.readAsText(f);
+    } catch {
+      if (lesung !== dateiLeseVersion.current) return;
+      setDateiWirdGelesen(false);
+      showToast("Die ausgewählte Backup-Datei konnte nicht geöffnet werden.");
+    }
   };
 
-  const pruefen = () => setBefund(pruefeImport(text));
+  const pruefen = () => {
+    if (dateiWirdGelesen || importSperre.current) return;
+    setErsetzenBestaetigt(false);
+    setBefund(pruefeImport(text));
+  };
 
   const anwenden = async () => {
     // Never replace data without an explicit user acknowledgement, even if a
     // programmatic handler bypasses the disabled button. Ref blocks double
     // submission before React can render the async loading state.
-    if (importSperre.current || !befund?.ok || !befund.daten ||
+    if (importSperre.current || dateiWirdGelesen || !befund?.ok || !befund.daten ||
       (modus === "ersetzen" && !ersetzenBestaetigt)) return;
     importSperre.current = true;
     setImportLaeuft(true);
@@ -100,6 +116,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)"
         : "Daten zusammengeführt (Ist-Stand vorher als Snapshot gesichert)");
       ++dateiLeseVersion.current;
+      setDateiWirdGelesen(false);
       setText("");
       setBefund(null);
       setErsetzenBestaetigt(false);
@@ -159,6 +176,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         onChange={(e) => {
           if (importSperre.current) return;
           ++dateiLeseVersion.current;
+          setDateiWirdGelesen(false);
           setText(e.target.value);
           setBefund(null);
           setErsetzenBestaetigt(false);
@@ -170,9 +188,10 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         style={{ fontFamily: "ui-monospace, monospace", resize: "vertical" }}
       />
       <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-        <button type="button" className="wow-chip" onClick={pruefen} disabled={!text.trim() || importLaeuft}>Backup prüfen</button>
+        <button type="button" className="wow-chip" onClick={pruefen} disabled={!text.trim() || dateiWirdGelesen || importLaeuft}>Backup prüfen</button>
       </div>
 
+      {dateiWirdGelesen && <p role="status" className="red-data-control-note">Backup-Datei wird gelesen…</p>}
       {importLaeuft && <p role="status" className="red-data-control-note">Sicherheits-Snapshot und Import werden verarbeitet…</p>}
       {befund && (
         <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
