@@ -655,3 +655,75 @@ test("Backup replace demands explicit confirmation and serializes restore operat
   await failedHandler();
   assert.equal(failedApplied, false);
 });
+
+test("Backup file selection discards stale JSON and ignores out-of-order FileReaders", () => {
+  const view = read("app/src/apps/documents/datenkontrolle/DatenKontrolle.tsx");
+  const match = view.match(/const dateiGewaehlt = \(f: File \| undefined\) => \{[\s\S]*?\n  \};/);
+  assert.ok(match, "Missing file-selection handler");
+  assert.match(view, /disabled=\{!text\.trim\(\) \|\| dateiWirdGelesen \|\| importLaeuft\}/);
+  assert.match(view, /if \(dateiWirdGelesen \|\| importSperre\.current\) return;/);
+
+  const readers = [];
+  class FakeFileReader {
+    constructor() { readers.push(this); }
+    readAsText(file) {
+      if (file.throwOnRead) throw new Error("read failed");
+      this.file = file;
+    }
+  }
+  const state = {
+    text: "OLD_VALID_JSON", befund: { ok: true }, confirmed: true,
+    reading: false, messages: [],
+  };
+  const version = { current: 0 };
+  const lock = { current: false };
+  const selectFile = new Function(
+    "FileReader", "dateiLeseVersion", "importSperre",
+    "setText", "setBefund", "setErsetzenBestaetigt", "setDateiWirdGelesen",
+    "pruefeImport", "showToast",
+    match[0].replace("(f: File | undefined)", "(f)") + "\nreturn dateiGewaehlt;",
+  )(
+    FakeFileReader, version, lock,
+    (x) => { state.text = x; },
+    (x) => { state.befund = x; },
+    (x) => { state.confirmed = x; },
+    (x) => { state.reading = x; },
+    (x) => ({ ok: true, daten: { text: x } }),
+    (x) => { state.messages.push(x); },
+  );
+
+  selectFile({ name: "one.json" });
+  assert.equal(state.text, "");
+  assert.equal(state.befund, null);
+  assert.equal(state.confirmed, false);
+  assert.equal(state.reading, true);
+  selectFile({ name: "two.json" });
+  readers[0].result = "STALE";
+  readers[0].onload();
+  assert.equal(state.text, "");
+  assert.equal(state.reading, true);
+  readers[1].result = "LATEST";
+  readers[1].onload();
+  assert.equal(state.text, "LATEST");
+  assert.equal(state.befund.daten.text, "LATEST");
+  assert.equal(state.reading, false);
+
+  // An old onload must not overwrite newly typed contents after version bump.
+  selectFile({ name: "three.json" });
+  version.current++;
+  state.text = "MANUALLY_TYPED";
+  readers[2].result = "STALE_AFTER_EDIT";
+  readers[2].onload();
+  assert.equal(state.text, "MANUALLY_TYPED");
+  selectFile({ name: "broken.json", throwOnRead: true });
+  assert.equal(state.reading, false);
+  assert.equal(state.befund, null);
+  assert.equal(state.messages.length, 1);
+  selectFile({ name: "error.json" });
+  readers[4].onerror();
+  assert.equal(state.reading, false);
+  assert.equal(state.messages.length, 2);
+  lock.current = true;
+  selectFile({ name: "during-import.json" });
+  assert.equal(readers.length, 5);
+});
