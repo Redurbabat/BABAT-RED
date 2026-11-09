@@ -5,6 +5,7 @@ import {
   baueDatenpaket,
   exportiereDatenpaket,
   ladeDatenpaketHerunter,
+  pruefeDatenpaketAufSensibleSchluessel,
   ladeExportOrdner,
   waehleExportOrdner,
 } from "../services/DatenpaketExport";
@@ -29,21 +30,14 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
     return { dateien, gesamtKb: gesamt / 1024 };
   }, [db, mitFinanzen, mitGesundheit]);
 
-  // 🛡 500er #397: Selbsttest — simuliert den Export und sucht nach privaten
-  // Feldern (Tresor/Tagebuch/Intima/Keys). Deterministisch, rein lesend.
+  // Structure-aware preview checks JSON field names, never contents, for
+  // known blocked secrets. It cannot certify that free text is non-personal.
   const [selbsttest, setSelbsttest] = useState<string | null>(null);
   const testePrivates = () => {
-    const dateien = baueDatenpaket(db, { mitFinanzen, mitGesundheit });
-    const verboten = ["passwoerter", "tagebuch", "intima", "openaiKey", "anthropicKey", "supabaseKey", "masterKey", "BABAT_RED_VAULT"];
-    const funde: string[] = [];
-    for (const d of dateien) {
-      for (const wort of verboten) {
-        if (d.inhalt.includes(`"${wort}`)) funde.push(`${d.pfad} → ${wort}`);
-      }
-    }
+    const funde = pruefeDatenpaketAufSensibleSchluessel(vorschau.dateien);
     setSelbsttest(funde.length
-      ? `⛔ ${funde.length} Fund(e): ${funde.slice(0, 3).join(" · ")} — NICHT exportieren, bitte melden!`
-      : `🛡 Sauber — keine privaten Felder im simulierten Export (${dateien.length} Dateien geprüft).`);
+      ? `⛔ Export gesperrt: ${funde.length} vertrauliche Schlüsselfelder (${funde.slice(0, 3).join(" · ")}). Entferne diese Daten vor dem Export.`
+      : `🛡 Keine bekannten gesperrten Schlüsselfelder in ${vorschau.dateien.length} Dateien erkannt. Freitexte, Kontakte und Termine können trotzdem persönliche Angaben enthalten.`);
   };
 
   useEffect(() => {
@@ -86,11 +80,11 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
       </p>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
         <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
-          <input type="checkbox" checked={mitFinanzen} onChange={(e) => setMitFinanzen(e.target.checked)} />
+          <input type="checkbox" checked={mitFinanzen} onChange={(e) => { setMitFinanzen(e.target.checked); setSelbsttest(null); }} />
           Finanzen mitnehmen (sensibel)
         </label>
         <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
-          <input type="checkbox" checked={mitGesundheit} onChange={(e) => setMitGesundheit(e.target.checked)} />
+          <input type="checkbox" checked={mitGesundheit} onChange={(e) => { setMitGesundheit(e.target.checked); setSelbsttest(null); }} />
           Gesundheit mitnehmen (sensibel)
         </label>
       </div>
@@ -100,11 +94,11 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
         Falls das Entfernen scheitert, wird der Export aus Datenschutzgründen abgebrochen.
         Bereits vorhandene Kopien in anderen Ordnern werden nicht verändert.
       </p>
-      {/* 🛡 500er #397: „Privates gesendet?"-Selbsttest */}
+      {/* Checks known secret-bearing JSON keys; not a guarantee of anonymous content. */}
       <div style={{ marginBottom: 8 }}>
-        <button onClick={testePrivates} style={{ fontSize: 12.5 }}>🛡 Selbsttest: Ist Privates im Paket?</button>
+        <button type="button" onClick={testePrivates} style={{ fontSize: 12.5 }}>Schlüsselfelder im Paket prüfen</button>
         {selbsttest && (
-          <div data-e2e="privat-selbsttest" style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("🛡") ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
+          <div data-e2e="privat-selbsttest" role={selbsttest.startsWith("⛔") ? "alert" : "status"} style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("⛔") ? "var(--red-ink-schlecht)" : "var(--red-text-secondary)" }}>
             {selbsttest}
           </div>
         )}
