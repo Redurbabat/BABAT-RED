@@ -28,6 +28,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const [ersetzenBestaetigt, setErsetzenBestaetigt] = useState(false);
   const [importLaeuft, setImportLaeuft] = useState(false);
   const [dateiWirdGelesen, setDateiWirdGelesen] = useState(false);
+  const [exportBestaetigt, setExportBestaetigt] = useState(false);
   const importSperre = useRef(false);
   // An earlier FileReader must never overwrite JSON edited or selected later.
   const dateiLeseVersion = useRef(0);
@@ -36,17 +37,33 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
     (modus !== "ersetzen" || ersetzenBestaetigt);
 
   const exportieren = () => {
-    const json = exportiereAlles(db, new Date().toISOString());
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `babat-red-backup-${iso(new Date())}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast("Backup heruntergeladen");
+    // A full unencrypted JSON backup includes secrets and private records.
+    // Recheck consent inside the handler, not only on the disabled button.
+    if (!exportBestaetigt || importSperre.current) return;
+    let objectUrl: string | null = null;
+    let link: HTMLAnchorElement | null = null;
+    try {
+      const json = exportiereAlles(db, new Date().toISOString());
+      const blob = new Blob([json], { type: "application/json" });
+      objectUrl = URL.createObjectURL(blob);
+      link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `babat-red-backup-${iso(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      // Mobile Safari may consume the blob after click returns. Immediate
+      // revokeObjectURL can cancel the download before it starts.
+      const urlForCleanup = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(urlForCleanup), 60_000);
+      objectUrl = null;
+      showToast("Backup-Download gestartet. Bewahre die Datei sicher auf.");
+    } catch {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      showToast("Backup konnte nicht für den Download vorbereitet werden.");
+    } finally {
+      link?.remove();
+      setExportBestaetigt(false);
+    }
   };
 
   const dateiGewaehlt = (f: File | undefined) => {
@@ -135,14 +152,24 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         Du kannst deine lokalen App-Daten als JSON-Datei sichern oder ein geprüftes Backup wiederherstellen.
       </div>
 
-      {/* Export */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
-        <button type="button" className="wow-btn" onClick={exportieren} aria-label="Backup exportieren">
-          ⬇ Komplett-Backup (JSON)
+      {/* Export — explicit acknowledgement for potentially plaintext secrets. */}
+      <p id="red-data-control-export-warning" className="red-data-control-note">
+        Achtung: Das vollständige JSON-Backup enthält persönliche Daten und kann
+        API-Schlüssel sowie Sync-Zugangsdaten im Klartext enthalten. Nur die
+        verschlüsselten Tresoreinträge bleiben als Chiffrat gespeichert.
+        Gib die Datei nicht an andere weiter und lade sie nicht öffentlich hoch.
+      </p>
+      <label className="red-data-control-confirm red-data-control-export-confirm">
+        <input type="checkbox" checked={exportBestaetigt}
+          onChange={(e) => setExportBestaetigt(e.target.checked)}
+          disabled={importLaeuft} aria-describedby="red-data-control-export-warning" />
+        <span>Ich habe verstanden, dass dieses vollständige Backup sensible Daten und Zugangsschlüssel enthalten kann.</span>
+      </label>
+      <div className="red-data-control-export-actions">
+        <button type="button" className="wow-btn" onClick={exportieren}
+          aria-label="Vollständiges Backup exportieren" disabled={!exportBestaetigt || importLaeuft}>
+          Komplett-Backup herunterladen (JSON)
         </button>
-        <span style={{ fontSize: 11.5, opacity: 0.55 }}>
-          Enthält alles inkl. verschlüsseltem Tresor (Chiffrat) — sicher aufbewahren.
-        </span>
       </div>
 
       <hr style={{ border: "none", borderTop: "1px solid var(--panel-2)", margin: "14px 0" }} />
