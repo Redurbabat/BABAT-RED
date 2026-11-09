@@ -458,3 +458,28 @@ test("Health measurement table exposes keyboard sorting, aria-sort and responsiv
   assert.match(browser, /\/\\b70\\b\//);
   assert.match(browser, /\/\\b72\\b\//);
 });
+
+test("Health record and medication actions have contextual labels and 44px targets", () => {
+  const view = read("app/src/apps/health/gesundheit/components/GesundheitView.tsx");
+  const styles = read("app/src/apps/health/gesundheit/components/GesundheitPremium.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+  assert.equal((view.match(/className="red-health-record-action"/g) ?? []).length, 6);
+  assert.equal((view.match(/className="red-health-record-row"/g) ?? []).length, 4);
+  assert.match(view, /aria-label=\{`Gewichtseintrag vom \$\{fmtDate\(e\.date\)\}, \$\{e\.kg\} kg löschen`\}/);
+  assert.match(view, /aria-label=\{`Schlafeintrag vom \$\{fmtDate\(s\.date\)\}, \$\{s\.ein\} bis \$\{s\.auf\} löschen`\}/);
+  assert.match(view, /aria-label=\{`Blutdruckeintrag vom \$\{fmtDate\(b\.date\)\}, \$\{b\.sys\}\/\$\{b\.dia\} mmHg löschen`\}/);
+  assert.match(view, /aria-label=\{`Vorrat von \$\{m\.name\} um ein Stück verringern`\}/);
+  assert.match(view, /aria-label=\{`Vorrat von \$\{m\.name\} um 30 Stück erhöhen`\}/);
+  assert.match(view, /aria-label=\{`Medikament \$\{m\.name\} löschen`\}/);
+  assert.doesNotMatch(view, /aria-label="Löschen"/);
+  assert.match(view, /update\(deleteGewicht\(e\.id\)\)/);
+  assert.match(view, /update\(deleteSchlaf\(s\.id\)\)/);
+  assert.match(view, /update\(deleteBlutdruck\(b\.id\)\)/);
+  assert.match(view, /update\(aenderMedikamentVorrat\(m\.id, -1\)\)/);
+  assert.match(view, /update\(aenderMedikamentVorrat\(m\.id, 30\)\)/);
+  assert.match(view, /update\(deleteMedikament\(m\.id\)\)/);
+  assert.match(styles, /\.red-health-panel \.red-health-record-action\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/);
+  assert.match(styles, /\.red-health-panel \.red-health-record-row\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(browser, /healthRecordActions\.count === 2 && new Set\(healthRecordActions\.names\)\.size === 2/);
+  assert.match(browser, /Health weight-record deletion controls are unique and 44px/);
+});
