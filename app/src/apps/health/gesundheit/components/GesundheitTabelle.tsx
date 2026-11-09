@@ -5,6 +5,7 @@ import { iso, fmtDate } from "../../../../utils/date";
 import { ladeCsvHerunter } from "../../../../utils/portabel";
 import { schlafStunden } from "../services/GesundheitService";
 import { WASSER_ZIEL_ML } from "../services/GesundheitKonstanten";
+import "./GesundheitTabelle.css";
 
 /* ============================================================
  * 📋 Gesundheits-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -150,6 +151,8 @@ export function GesundheitTabelle() {
     else { setSortFeld(feld); setSortRichtung(feld === "datum" ? "desc" : "asc"); }
   };
   const pfeil = (feld: SortFeld) => (feld === sortFeld ? (sortRichtung === "asc" ? " ▲" : " ▼") : "");
+  const sortAria = (feld: SortFeld): "ascending" | "descending" | undefined =>
+    feld === sortFeld ? (sortRichtung === "asc" ? "ascending" : "descending") : undefined;
 
   const exportCsv = () => {
     ladeCsvHerunter(
@@ -170,7 +173,7 @@ export function GesundheitTabelle() {
   };
 
   const zelleStil: CSSProperties = { padding: "7px 10px", fontSize: 13 };
-  const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none" };
+  const kopfStil: CSSProperties = { ...zelleStil, padding: "0 4px", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--red-text-secondary)" };
   const num: CSSProperties = { ...zelleStil, textAlign: "right", fontVariantNumeric: "tabular-nums" };
   const kopfNum: CSSProperties = { ...kopfStil, textAlign: "right" };
   const leer = <span style={{ opacity: 0.3 }}>—</span>;
@@ -225,7 +228,7 @@ export function GesundheitTabelle() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div className="red-health-table-view" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {/* Filter-/Ansichts-Leiste (Notion-Datenbank-Kopf) */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <select value={metrik} onChange={(e) => setMetrik(e.target.value as MetrikFilter)} aria-label="Nach Metrik filtern" style={{ width: "auto" }}>
@@ -249,16 +252,16 @@ export function GesundheitTabelle() {
       </div>
 
       {/* Tabelle */}
-      <div className="panel" style={{ padding: 0, overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 560 }}>
+      <div className="panel red-health-table-scroll" role="region" aria-label="Gesundheitsmessungen, horizontal scrollbar" tabIndex={0} style={{ padding: 0 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("datum")}>Datum{pfeil("datum")}</th>
-              <th scope="col" style={kopfNum} onClick={() => sortieren("gewicht")}>⚖️ Gewicht{pfeil("gewicht")}</th>
-              <th scope="col" style={kopfNum} onClick={() => sortieren("wasser")}>💧 Wasser{pfeil("wasser")}</th>
-              <th scope="col" style={kopfNum} onClick={() => sortieren("schlaf")}>😴 Schlaf{pfeil("schlaf")}</th>
-              <th scope="col" style={kopfNum} onClick={() => sortieren("bp")}>❤️ Blutdruck{pfeil("bp")}</th>
-              <th scope="col" style={kopfNum} onClick={() => sortieren("schritte")}>🚶 Schritte{pfeil("schritte")}</th>
+              <th scope="col" aria-sort={sortAria("datum")} style={kopfStil}><button type="button" className="red-health-table-sort" onClick={() => sortieren("datum")}>Datum<span aria-hidden="true">{pfeil("datum")}</span></button></th>
+              <th scope="col" aria-sort={sortAria("gewicht")} style={kopfNum}><button type="button" className="red-health-table-sort" data-numeric="true" onClick={() => sortieren("gewicht")}>⚖️ Gewicht<span aria-hidden="true">{pfeil("gewicht")}</span></button></th>
+              <th scope="col" aria-sort={sortAria("wasser")} style={kopfNum}><button type="button" className="red-health-table-sort" data-numeric="true" onClick={() => sortieren("wasser")}>💧 Wasser<span aria-hidden="true">{pfeil("wasser")}</span></button></th>
+              <th scope="col" aria-sort={sortAria("schlaf")} style={kopfNum}><button type="button" className="red-health-table-sort" data-numeric="true" onClick={() => sortieren("schlaf")}>😴 Schlaf<span aria-hidden="true">{pfeil("schlaf")}</span></button></th>
+              <th scope="col" aria-sort={sortAria("bp")} style={kopfNum}><button type="button" className="red-health-table-sort" data-numeric="true" onClick={() => sortieren("bp")}>❤️ Blutdruck<span aria-hidden="true">{pfeil("bp")}</span></button></th>
+              <th scope="col" aria-sort={sortAria("schritte")} style={kopfNum}><button type="button" className="red-health-table-sort" data-numeric="true" onClick={() => sortieren("schritte")}>🚶 Schritte<span aria-hidden="true">{pfeil("schritte")}</span></button></th>
             </tr>
           </thead>
           <tbody>
