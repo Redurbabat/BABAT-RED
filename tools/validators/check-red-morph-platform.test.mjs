@@ -432,3 +432,29 @@ test("Chromium context cleanup failure preserves earlier failure and remaining d
   assert.equal(absent.length, 1);
   assert.equal(errors.length, 3);
 });
+
+test("Health measurement table exposes keyboard sorting, aria-sort and responsive scrolling", () => {
+  const table = read("app/src/apps/health/gesundheit/components/GesundheitTabelle.tsx");
+  const css = read("app/src/apps/health/gesundheit/components/GesundheitTabelle.css");
+  const helpers = read("tools/e2e/redesign-browser-helpers.mjs");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+
+  assert.match(table, /import "\.\/GesundheitTabelle\.css"/);
+  assert.equal((table.match(/aria-sort=\{sortAria\(/g) ?? []).length, 6);
+  assert.equal((table.match(/className="red-health-table-sort"/g) ?? []).length, 6);
+  assert.doesNotMatch(table, /<th[^>]*onClick=/);
+  assert.match(table, /sortRichtung === "asc" \? "ascending" : "descending"/);
+  assert.match(table, /className="panel red-health-table-scroll" role="region" aria-label="[^"]+" tabIndex=\{0\}/);
+  assert.match(css, /\.red-health-table-sort\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/);
+  assert.match(css, /\.red-health-table-sort:focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(css, /\.red-health-table-scroll\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(helpers, /seed\.gesundheit = \{/);
+  assert.match(helpers, /id: "red-morph-weight-today"/);
+  assert.match(helpers, /id: "red-morph-weight-yesterday"/);
+  assert.match(browser, /page\.goto\(base \+ "#\/gesundheit"/);
+  assert.match(browser, /Health announces ascending weight order/);
+  assert.match(browser, /Health announces descending weight order/);
+  assert.match(browser, /Health has six accessible sorting buttons and locally scrollable measurements/);
+  assert.match(browser, /\/\\b70\\b\//);
+  assert.match(browser, /\/\\b72\\b\//);
+});
