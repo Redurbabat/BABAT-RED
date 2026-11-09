@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { sichereSnapshotMitRevisionJetzt } from "../../../settings/autoBackup";
+import "./DatenKontrolle.css";
 import {
   exportiereAlles,
   pruefeImport,
@@ -24,6 +25,12 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const [text, setText] = useState("");
   const [befund, setBefund] = useState<ImportBefund | null>(null);
   const [modus, setModus] = useState<ImportModus>("zusammenfuehren");
+  const [ersetzenBestaetigt, setErsetzenBestaetigt] = useState(false);
+  const [importLaeuft, setImportLaeuft] = useState(false);
+  const importSperre = useRef(false);
+  const importFreigegeben = Boolean(befund?.ok && befund.daten) &&
+    !importLaeuft && !importSperre.current &&
+    (modus !== "ersetzen" || ersetzenBestaetigt);
 
   const exportieren = () => {
     const json = exportiereAlles(db, new Date().toISOString());
@@ -40,12 +47,18 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   };
 
   const dateiGewaehlt = (f: File | undefined) => {
-    if (!f) return;
+    if (!f || importSperre.current) return;
+    setBefund(null);
+    setErsetzenBestaetigt(false);
     const r = new FileReader();
     r.onload = () => {
       const inhalt = String(r.result || "");
       setText(inhalt);
       setBefund(pruefeImport(inhalt));
+    };
+    r.onerror = () => {
+      setBefund(null);
+      showToast("Die ausgewählte Backup-Datei konnte nicht gelesen werden.");
     };
     r.readAsText(f);
   };
@@ -53,41 +66,55 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
   const pruefen = () => setBefund(pruefeImport(text));
 
   const anwenden = async () => {
-    if (!befund?.ok || !befund.daten) return;
-    // Merge und Replace können große Teile des Bestands verändern. Beide Wege
-    // warten deshalb auf denselben Vorher-Snapshot, bevor der Store mutiert.
-    const sicherung = await sichereSnapshotMitRevisionJetzt(
-      `vor-import-${modus}-${new Date().toISOString()}-${crypto.randomUUID()}`,
-    );
-    if (!sicherung.ok) {
-      showToast("❌ Import abgebrochen: Der Sicherheits-Snapshot konnte nicht gespeichert werden.");
-      return;
+    // Never replace data without an explicit user acknowledgement, even if a
+    // programmatic handler bypasses the disabled button. Ref blocks double
+    // submission before React can render the async loading state.
+    if (importSperre.current || !befund?.ok || !befund.daten ||
+      (modus === "ersetzen" && !ersetzenBestaetigt)) return;
+    importSperre.current = true;
+    setImportLaeuft(true);
+    try {
+      // Merge and Replace both require a persisted pre-import snapshot
+      // before the optimistically revision-guarded store mutation.
+      const sicherung = await sichereSnapshotMitRevisionJetzt(
+        `vor-import-${modus}-${new Date().toISOString()}-${crypto.randomUUID()}`,
+      );
+      if (!sicherung.ok) {
+        showToast("Import abgebrochen: Der Sicherheits-Snapshot konnte nicht gespeichert werden.");
+        return;
+      }
+      const gespeichert = dbStore.updateBestaetigt(
+        wendeImportAn(befund.daten, modus, { snapshot: () => undefined }),
+        sicherung.revision,
+      );
+      if (!gespeichert) {
+        showToast("Import abgebrochen: Daten wurden parallel geändert oder konnten nicht dauerhaft gespeichert werden.");
+        return;
+      }
+      showToast(modus === "ersetzen"
+        ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)"
+        : "Daten zusammengeführt (Ist-Stand vorher als Snapshot gesichert)");
+      setText("");
+      setBefund(null);
+      setErsetzenBestaetigt(false);
+    } catch {
+      showToast("Import abgebrochen: Der Sicherheits-Snapshot oder das Anwenden ist fehlgeschlagen.");
+    } finally {
+      importSperre.current = false;
+      setImportLaeuft(false);
     }
-    const gespeichert = dbStore.updateBestaetigt(
-      wendeImportAn(befund.daten, modus, { snapshot: () => undefined }),
-      sicherung.revision,
-    );
-    if (!gespeichert) {
-      showToast("❌ Import abgebrochen: Daten wurden parallel geändert oder konnten nicht dauerhaft gespeichert werden.");
-      return;
-    }
-    showToast(modus === "ersetzen"
-      ? "Daten ersetzt (Ist-Stand vorher als Snapshot gesichert)"
-      : "Daten zusammengeführt (Ist-Stand vorher als Snapshot gesichert)");
-    setText("");
-    setBefund(null);
   };
 
   return (
-    <div className="wow-card" style={{ padding: 16, marginTop: 16 }}>
-      <div style={{ fontWeight: 700, marginBottom: 6 }}>💾 Volle Datenkontrolle</div>
+    <section className="wow-card red-data-control" aria-labelledby="red-data-control-title">
+      <h2 id="red-data-control-title" className="red-data-control-title">Volle Datenkontrolle</h2>
       <div style={{ fontSize: 12.5, opacity: 0.7, marginBottom: 12 }}>
         Alles bleibt bei dir. Lade dein komplettes Backup als Datei — oder stelle es hier wieder her.
       </div>
 
       {/* Export */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
-        <button className="wow-btn" style={{ fontWeight: 600 }} onClick={exportieren} aria-label="Backup exportieren">
+        <button type="button" className="wow-btn" onClick={exportieren} aria-label="Backup exportieren">
           ⬇ Komplett-Backup (JSON)
         </button>
         <span style={{ fontSize: 11.5, opacity: 0.55 }}>
@@ -104,6 +131,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
           type="button"
           className="wow-chip"
           onClick={() => dateiInput.current?.click()}
+          disabled={importLaeuft}
         >
           📂 Datei wählen
         </button>
@@ -122,13 +150,20 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
       </div>
       <textarea
         value={text}
-        onChange={(e) => { setText(e.target.value); setBefund(null); }}
+        onChange={(e) => {
+          if (importSperre.current) return;
+          setText(e.target.value);
+          setBefund(null);
+          setErsetzenBestaetigt(false);
+        }}
+        disabled={importLaeuft}
         placeholder='{ "app": "BABAT RED", "daten": { … } }'
         aria-label="Import-JSON"
-        style={{ width: "100%", minHeight: 90, fontFamily: "ui-monospace, monospace", fontSize: 12, resize: "vertical" }}
+        className="red-data-control-json"
+        style={{ fontFamily: "ui-monospace, monospace", resize: "vertical" }}
       />
       <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-        <button className="wow-chip" onClick={pruefen} disabled={!text.trim()}>🔍 Prüfen</button>
+        <button type="button" className="wow-chip" onClick={pruefen} disabled={!text.trim() || importLaeuft}>Backup prüfen</button>
       </div>
 
       {befund && (
@@ -146,16 +181,24 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
                 </div>
               )}
               <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
-                <select value={modus} onChange={(e) => setModus(e.target.value as ImportModus)} style={{ width: "auto" }} aria-label="Import-Modus">
+                <select value={modus} onChange={(e) => {
+                  setModus(e.target.value as ImportModus);
+                  setErsetzenBestaetigt(false);
+                }} disabled={importLaeuft} aria-label="Import-Modus">
                   <option value="zusammenfuehren">Zusammenführen (Bestehendes bleibt)</option>
                   <option value="ersetzen">Ersetzen (komplettes Backup einspielen)</option>
                 </select>
-                <button className="wow-btn" style={{ fontWeight: 600 }} onClick={anwenden}>Anwenden</button>
+                <button type="button" className="wow-btn red-data-control-apply" onClick={anwenden} disabled={!importFreigegeben}>
+                  {importLaeuft ? "Import läuft…" : "Anwenden"}
+                </button>
               </div>
               {modus === "ersetzen" && (
-                <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 6, color: "var(--red-gold-ink)" }}>
-                  ⚠️ „Ersetzen" überschreibt deine aktuellen Daten vollständig mit dem Backup.
-                </div>
+                <label className="red-data-control-confirm">
+                  <input type="checkbox" checked={ersetzenBestaetigt}
+                    onChange={(e) => setErsetzenBestaetigt(e.target.checked)}
+                    disabled={importLaeuft} />
+                  <span>Ich bestätige, dass meine aktuellen Daten vollständig durch dieses Backup ersetzt werden. Vorher wird ein Sicherheits-Snapshot gespeichert.</span>
+                </label>
               )}
             </>
           ) : (
@@ -164,9 +207,9 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
         </div>
       )}
 
-      <div style={{ fontSize: 11, opacity: 0.45, marginTop: 12 }}>
-        Export/Import laufen komplett lokal im Browser — es wird nichts hochgeladen.
-      </div>
-    </div>
+      <p className="red-data-control-note">
+        Dieser JSON-Export und -Import läuft lokal im Browser. Die heruntergeladene Backup-Datei kann persönliche Daten enthalten: bewahre sie sicher auf.
+      </p>
+    </section>
   );
 }
