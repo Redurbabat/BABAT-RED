@@ -9,8 +9,9 @@ workflows:
     environment:
       xcode: latest
       node: 22.20.0
-      vars:
-        WEBSITE_URL: "https://babat-red.pages.dev/"
+      # WEBSITE_URL may be provided explicitly in Codemagic environment vars.
+      # Without an override, the resolver selects the current PR preview or
+      # falls back to production for other branches.
     scripts:
       - name: Website-Adresse und Projekt prüfen
         script: |
@@ -34,6 +35,10 @@ workflows:
           swiftc tools/ios-webview-app/MeineApp/Health/HealthAnalysis.swift \
             tools/ios-webview-app/Tests/HealthAnalysisTests.swift -o "$TEST_DIR/health-analysis-tests"
           "$TEST_DIR/health-analysis-tests"
+          # PR #566 must display its Cloudflare preview, not the old main site.
+          # Honour an explicitly configured WEBSITE_URL for custom test builds.
+          export WEBSITE_URL="$(node tools/ios-webview-app/resolve-website-url.mjs)"
+          echo "WKWebView target: $WEBSITE_URL (branch: ${CM_BRANCH:-unknown})"
           : "${WEBSITE_URL:?Bitte WEBSITE_URL in Codemagic auf die aktuelle öffentliche BABAT-RED-HTTPS-Adresse setzen.}"
           node --input-type=module -e '
             const url = new URL(process.env.WEBSITE_URL);
