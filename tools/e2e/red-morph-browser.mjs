@@ -537,6 +537,40 @@ try {
         scenario.id + " PDF tools clearly disclose the configured processing destination");
       await page.screenshot({ path: join(output, scenario.id + "-pdf-tools.png") });
 
+      // Datenschutz: inspect the real consent controls and data-flow copy in
+      // four viewport profiles. No switch is toggled and no data is exported.
+      stage = "datenschutz";
+      await page.goto(base + "#/datenschutz", { waitUntil: "domcontentloaded" });
+      const privacyPage = page.locator(".red-privacy");
+      await privacyPage.waitFor({ state: "visible" });
+      const privacyState = await privacyPage.evaluate((root) => {
+        const switches = [...root.querySelectorAll('.red-privacy-consent-row [role="switch"]')];
+        const regions = [...root.querySelectorAll('.red-privacy-panel[aria-labelledby]')];
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+          switchCount: switches.length,
+          switchTargetsValid: switches.every((button) => {
+            const bounds = button.getBoundingClientRect();
+            return bounds.width >= 44 && bounds.height >= 44 &&
+              Boolean(button.getAttribute("aria-label")?.trim()) &&
+              ["true", "false"].includes(button.getAttribute("aria-checked") || "");
+          }),
+          regionCount: regions.length,
+          flows: root.querySelectorAll(".red-privacy-dataflows li").length,
+          copy: root.textContent || "",
+        };
+      });
+      check(!privacyState.pageOverflow && privacyState.regionCount === 4 &&
+        privacyState.switchCount === 4 && privacyState.switchTargetsValid,
+        scenario.id + " Privacy consent controls are labelled 44px switches without viewport overflow");
+      check(privacyState.flows === 4 &&
+        privacyState.copy.includes("PDF- und andere Sidecars") &&
+        privacyState.copy.includes("Cloud-KI") &&
+        privacyState.copy.includes("Komplett-Backup (JSON)") &&
+        privacyState.copy.includes("standardmässig an"),
+        scenario.id + " Privacy copy discloses separate data paths and legacy-on consent");
+      await page.screenshot({ path: join(output, scenario.id + "-privacy.png") });
+
       assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
       profileResults.push({ profile: scenario.id, status: "passed" });
       console.log("OK: " + scenario.id);
