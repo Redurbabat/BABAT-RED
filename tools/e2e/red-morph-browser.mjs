@@ -367,6 +367,21 @@ try {
       // No personal health information is read, written or uploaded.
       stage = "gesundheit";
       await page.goto(base + "#/gesundheit", { waitUntil: "domcontentloaded" });
+      // The two synthetic weight records must have distinguishable, tappable
+      // Delete actions. Do not activate either destructive button.
+      const weightDeleteActions = page.getByRole("button", { name: /^Gewichtseintrag vom .* kg löschen$/ });
+      await weightDeleteActions.first().waitFor({ state: "visible" });
+      const healthRecordActions = await weightDeleteActions.evaluateAll((buttons) => ({
+        count: buttons.length,
+        names: buttons.map((button) => button.getAttribute("aria-label") || ""),
+        touchTargetsValid: buttons.every((button) => {
+          const box = button.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44;
+        }),
+      }));
+      check(healthRecordActions.count === 2 && new Set(healthRecordActions.names).size === 2 &&
+        healthRecordActions.touchTargetsValid,
+        scenario.id + " Health weight-record deletion controls are unique and 44px");
       const tableMode = page.locator(".red-health-modes").getByRole("button", { name: /Tabelle/ });
       await tableMode.waitFor({ state: "visible" });
       await tableMode.click();
