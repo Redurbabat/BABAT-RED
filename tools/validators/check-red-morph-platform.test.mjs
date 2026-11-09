@@ -581,7 +581,7 @@ test("Backup replace demands explicit confirmation and serializes restore operat
   assert.match(view, /role="status"/);
   assert.match(view, /role="alert"/);
   assert.match(view, /if \(lesung !== dateiLeseVersion\.current \|\| importSperre\.current\) return/);
-  assert.match(view, /\+\+dateiLeseVersion\.current;\s*setText\(e\.target\.value\)/);
+  assert.match(view, /\+\+dateiLeseVersion\.current;\s*setDateiWirdGelesen\(false\);\s*setText\(e\.target\.value\)/);
   assert.match(css, /\.red-data-control :is\(button, select\)\s*\{[^}]*min-height:\s*44px/);
   assert.match(css, /\.red-data-control-json\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%/);
   assert.match(css, /\.red-data-control :is\(button, input, select, textarea\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
@@ -592,28 +592,29 @@ test("Backup replace demands explicit confirmation and serializes restore operat
   // Execute the same conditions used by the actual React button.
   const expression = view.match(/const importFreigegeben = ([\s\S]*?);/);
   assert.ok(expression, "Missing restore gate");
-  const allowed = new Function("befund", "importLaeuft", "importSperre", "modus", "ersetzenBestaetigt",
+  const allowed = new Function("befund", "dateiWirdGelesen", "importLaeuft", "importSperre", "modus", "ersetzenBestaetigt",
     "return " + expression[1] + ";");
   const valid = { ok: true, daten: { todos: [] } };
   const idle = { current: false };
-  assert.equal(allowed(valid, false, idle, "zusammenfuehren", false), true);
-  assert.equal(allowed(valid, false, idle, "ersetzen", false), false);
-  assert.equal(allowed(valid, false, idle, "ersetzen", true), true);
-  assert.equal(allowed({ ok: false }, false, idle, "ersetzen", true), false);
-  assert.equal(allowed(valid, true, idle, "ersetzen", true), false);
-  assert.equal(allowed(valid, false, { current: true }, "ersetzen", true), false);
+  assert.equal(allowed(valid, false, false, idle, "zusammenfuehren", false), true);
+  assert.equal(allowed(valid, false, false, idle, "ersetzen", false), false);
+  assert.equal(allowed(valid, false, false, idle, "ersetzen", true), true);
+  assert.equal(allowed({ ok: false }, false, false, idle, "ersetzen", true), false);
+  assert.equal(allowed(valid, false, true, idle, "ersetzen", true), false);
+  assert.equal(allowed(valid, false, false, { current: true }, "ersetzen", true), false);
+  assert.equal(allowed(valid, true, false, idle, "ersetzen", true), false);
 
   // Execute the actual async action body with injected no-op DB dependencies:
   // only one snapshot may begin while a second click races with the first.
   const handlerSource = view.match(/const anwenden = async \(\) => \{[\s\S]*?\n  \};/);
   assert.ok(handlerSource, "Missing async restore handler");
   const makeHandler = (isConfirmed, lock, snapshot, updated, uiState) => new Function(
-    "befund", "modus", "ersetzenBestaetigt", "importSperre",
-    "setImportLaeuft", "sichereSnapshotMitRevisionJetzt", "dbStore",
+    "befund", "modus", "ersetzenBestaetigt", "importSperre", "dateiWirdGelesen",
+    "setImportLaeuft", "setDateiWirdGelesen", "sichereSnapshotMitRevisionJetzt", "dbStore",
     "wendeImportAn", "showToast", "setText", "setBefund", "setErsetzenBestaetigt", "dateiLeseVersion", "crypto",
     handlerSource[0] + "\nreturn anwenden;"
   )(
-    valid, "ersetzen", isConfirmed, lock, (x) => uiState.push(x), snapshot,
+    valid, "ersetzen", isConfirmed, lock, false, (x) => uiState.push(x), () => undefined, snapshot,
     { updateBestaetigt: (_fn, revision) => { assert.equal(revision, "rev1"); updated.push(true); return true; } },
     () => () => undefined, () => undefined, () => undefined, () => undefined, () => undefined,
     { current: 0 }, { randomUUID: () => "test-uuid" },
@@ -641,12 +642,12 @@ test("Backup replace demands explicit confirmation and serializes restore operat
   // No store mutation when the safety snapshot fails.
   let failedApplied = false;
   const failedHandler = new Function(
-    "befund", "modus", "ersetzenBestaetigt", "importSperre",
-    "setImportLaeuft", "sichereSnapshotMitRevisionJetzt", "dbStore",
+    "befund", "modus", "ersetzenBestaetigt", "importSperre", "dateiWirdGelesen",
+    "setImportLaeuft", "setDateiWirdGelesen", "sichereSnapshotMitRevisionJetzt", "dbStore",
     "wendeImportAn", "showToast", "setText", "setBefund", "setErsetzenBestaetigt", "dateiLeseVersion", "crypto",
     handlerSource[0] + "\nreturn anwenden;"
   )(
-    valid, "ersetzen", true, { current: false }, () => undefined, async () => ({ ok: false }),
+    valid, "ersetzen", true, { current: false }, false, () => undefined, () => undefined, async () => ({ ok: false }),
     { updateBestaetigt: () => { failedApplied = true; return true; } },
     () => () => undefined, () => undefined, () => undefined, () => undefined, () => undefined,
     { current: 0 }, { randomUUID: () => "test-uuid" },
