@@ -1,0 +1,39 @@
+/* RED Morph / selected-data package: readable, touch-sized export actions. */
+.red-data-package { min-width: 0; }
+.red-data-package :is(button, summary) {
+  min-height: 44px;
+}
+.red-data-package button {
+  padding: 10px 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.red-data-package button:focus-visible,
+.red-data-package input:focus-visible,
+.red-data-package summary:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+.red-data-package .red-data-package-primary {
+  border: 0;
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-brand);
+  color: var(--red-on-brand);
+  font-weight: 650;
+}
+.red-data-package .red-data-package-option {
+  min-height: 44px;
+  align-items: center;
+}
+.red-data-package .red-data-package-note {
+  margin: 10px 0;
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.red-data-package [data-e2e="datenpaket-vorschau"] { min-width: 0; }
+.red-data-package [data-e2e="datenpaket-vorschau"] summary { display: flex; align-items: center; }
+@media (max-width: 420px) {
+  .red-data-package .red-data-package-primary { width: 100%; }
+}
