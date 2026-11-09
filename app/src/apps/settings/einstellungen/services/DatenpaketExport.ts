@@ -162,17 +162,32 @@ export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: Dat
   return schreibeVault(handle, baueDatenpaket(db, opt));
 }
 
-/** Fallback für Browser ohne File System Access API: eine JSON-Datei herunterladen. */
+/** Fallback für Browser ohne File System Access API: eine JSON-Datei herunterladen.
+ * The browser can consume the Blob URL asynchronously after anchor.click().
+ * Keep it alive briefly for iOS Safari and revoke it even when clicking fails. */
 export function ladeDatenpaketHerunter(db: DB, opt: DatenpaketOptionen): void {
   const paket: Record<string, unknown> = {};
   for (const d of baueDatenpaket(db, opt)) {
     paket[d.pfad] = d.pfad.endsWith(".json") ? JSON.parse(d.inhalt) : d.inhalt;
   }
   const blob = new Blob([JSON.stringify(paket, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "red-datenpaket.json";
-  a.click();
-  URL.revokeObjectURL(url);
+  let url: string | null = null;
+  let link: HTMLAnchorElement | null = null;
+  try {
+    url = URL.createObjectURL(blob);
+    link = document.createElement("a");
+    link.href = url;
+    link.download = "red-datenpaket.json";
+    document.body.appendChild(link);
+    link.click();
+    // Immediate revokeObjectURL after click can cancel mobile downloads.
+    const urlForCleanup = url;
+    window.setTimeout(() => URL.revokeObjectURL(urlForCleanup), 60_000);
+    url = null;
+  } catch (error) {
+    if (url) URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    link?.remove();
+  }
 }
