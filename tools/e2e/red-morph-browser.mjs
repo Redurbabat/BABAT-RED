@@ -485,6 +485,30 @@ try {
         await page.getByRole("button", { name: "Dateien hinzufügen schließen" }).click();
         await page.getByRole("dialog", { name: "Dateien hinzufügen" }).waitFor({ state: "detached" });
       }
+      // Documents: audit the real primary CTA and keyboard focus in all
+      // viewports, without opening an upload picker or writing user files.
+      stage = "documents-overview";
+      await page.goto(base + "#/documents", { waitUntil: "domcontentloaded" });
+      await checkModulePrimaryAction(page, ".red-documents-calm .red-documents-primary",
+        scenario.id + " Documents / Dateien hinzufügen");
+      const documentSearch = page.locator(".red-documents-calm .red-documents-search input");
+      await documentSearch.waitFor({ state: "visible" });
+      await documentSearch.focus();
+      const focusStyle = await documentSearch.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          outlineStyle: style.outlineStyle,
+          outlineWidth: Number.parseFloat(style.outlineWidth),
+          height: rect.height,
+          active: document.activeElement === element,
+        };
+      });
+      check(focusStyle.active && focusStyle.height >= 44 &&
+        focusStyle.outlineStyle !== "none" && focusStyle.outlineWidth >= 2,
+        scenario.id + " Documents search input has visible keyboard focus");
+      await page.screenshot({ path: join(output, scenario.id + "-documents-library.png") });
+
       assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
       profileResults.push({ profile: scenario.id, status: "passed" });
       console.log("OK: " + scenario.id);
