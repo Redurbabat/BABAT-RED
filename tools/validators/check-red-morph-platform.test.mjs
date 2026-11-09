@@ -547,7 +547,7 @@ test("Privacy explains independent data transfers and exposes accessible consent
   assert.match(view, /Cloud-Backup/);
   assert.match(view, /Cloud-KI/);
   assert.match(view, /PDF- und andere Sidecars/);
-  assert.match(view, /separate Datenwege/);
+  assert.match(view, /eigene Datenwege/);
   assert.match(view, /Bisherige Voreinstellung: an/);
   assert.match(view, /Aus Rückwärtskompatibilität standardmässig an/);
   assert.doesNotMatch(view, /<strong>Nur<\/strong> beim Cloud-Backup/);
