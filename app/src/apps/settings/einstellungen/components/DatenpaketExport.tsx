@@ -8,6 +8,7 @@ import {
   ladeExportOrdner,
   waehleExportOrdner,
 } from "../services/DatenpaketExport";
+import "./DatenpaketExport.css";
 
 /* RED-Datenpaket (MCP-Plan Stufe M1): unverschlüsselte Bereiche als JSON in
  * einen lokalen Ordner exportieren, damit Claude Code sie lesen kann.
@@ -75,24 +76,30 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
   };
 
   return (
-    <section style={{ marginBottom: 16 }}>
+    <section className="red-data-package" style={{ marginBottom: 16 }}>
       <h3>🤖 RED-Datenpaket (für Claude / lokale KI)</h3>
       <p className="red-muted" style={{ fontSize: 12, maxWidth: 560 }}>
         Exportiert Kalender, Schule, Aufgaben, Gewohnheiten, Ziele u. v. m. als lesbare
         JSON-Dateien in einen Ordner auf diesem Gerät — dort kann Claude Code sie direkt
-        lesen. <strong>Nie enthalten:</strong> Passwort-Tresor, Tagebuch, API-Keys.
-        Die Daten bleiben lokal.
+        lesen. <strong>Standardmässig ausgelassen:</strong> Passwort-Tresor, Tagebuch und API-Key-Felder.
+        Prüfe das Paket vor der Weitergabe, denn Notizen und Kontakte können persönliche Inhalte enthalten.
       </p>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+        <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
           <input type="checkbox" checked={mitFinanzen} onChange={(e) => setMitFinanzen(e.target.checked)} />
           Finanzen mitnehmen (sensibel)
         </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+        <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
           <input type="checkbox" checked={mitGesundheit} onChange={(e) => setMitGesundheit(e.target.checked)} />
           Gesundheit mitnehmen (sensibel)
         </label>
       </div>
+      <p className="red-data-package-note">
+        Beim erneuten Ordnerexport werden früher exportierte Dateien
+        <code> finanzen.json</code> und <code> gesundheit.json</code> entfernt, wenn du sie abwählst.
+        Falls das Entfernen scheitert, wird der Export aus Datenschutzgründen abgebrochen.
+        Bereits vorhandene Kopien in anderen Ordnern werden nicht verändert.
+      </p>
       {/* 🛡 500er #397: „Privates gesendet?"-Selbsttest */}
       <div style={{ marginBottom: 8 }}>
         <button onClick={testePrivates} style={{ fontSize: 12.5 }}>🛡 Selbsttest: Ist Privates im Paket?</button>
@@ -120,7 +127,7 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {handle ? (
             <>
-              <button onClick={exportieren} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
+              <button type="button" className="red-data-package-primary" onClick={exportieren} disabled={busy}>
                 {busy ? "🤖 Exportiert…" : `🤖 In „${handle.name}" exportieren`}
               </button>
               <button onClick={waehlen} title="Anderen Ordner wählen">↻ Ordner</button>
