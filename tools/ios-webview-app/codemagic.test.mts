@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   resolveWebsiteUrl, PRODUCTION_WEBSITE_URL, RED_MORPH_BRANCH,
   RED_MORPH_PREVIEW_URL,
@@ -115,7 +116,7 @@ test('Codemagic-CLI verwendet dieselbe Branch-Auswahl', () => {
     const env = { ...process.env, CM_BRANCH: entry.branch };
     delete env.WEBSITE_URL;
     delete env.CM_PULL_REQUEST_SOURCE_BRANCH;
-    const run = spawnSync(process.execPath, [script.pathname], { env, encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [fileURLToPath(script)], { env, encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     assert.equal(run.stdout, entry.expected);
   }
