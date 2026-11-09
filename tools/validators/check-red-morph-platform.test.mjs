@@ -850,7 +850,7 @@ test("Local data package export fails closed when excluded sensitive files remai
       "async function exportiereDatenpaket(handle, db, opt)")
     .replace('const opts = { mode: "readwrite" as const };', 'const opts = { mode: "readwrite" };');
   const history = [];
-  const runExport = new Function("baueDatenpaket", "schreibeVault",
+  const runExport = new Function("stelleSicheresDatenpaketZusammen", "schreibeVault",
     helperJs + "\n" + handlerJs + "\nreturn exportiereDatenpaket;"
   )(
     (_db, options) => [{ pfad: "readme.md", inhalt: JSON.stringify(options) }],
@@ -968,7 +968,7 @@ test("Mobile JSON data-package fallback preserves Blob URL and reports errors wi
       scheduled.push({ fn, ms });
       return 1;
     } };
-    const fn = new Function("baueDatenpaket", "Blob", "URL", "document", "window",
+    const fn = new Function("stelleSicheresDatenpaketZusammen", "Blob", "URL", "document", "window",
       handler + "\nreturn ladeDatenpaketHerunter;")(
       (_db, opts) => {
         selection.push({ ...opts });
