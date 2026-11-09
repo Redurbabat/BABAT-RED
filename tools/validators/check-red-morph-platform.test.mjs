@@ -913,3 +913,110 @@ test("Local data package export fails closed when excluded sensitive files remai
   assert.deepEqual(oneExcluded, ["gesundheit.json"]);
   assert.deepEqual(history, ["write:1"]);
 });
+
+test("Mobile JSON data-package fallback preserves Blob URL and reports errors without changing selected data", () => {
+  const service = read("app/src/apps/settings/einstellungen/services/DatenpaketExport.ts");
+  const view = read("app/src/apps/settings/einstellungen/components/DatenpaketExport.tsx");
+  const css = read("app/src/apps/settings/einstellungen/components/DatenpaketExport.css");
+  const match = service.match(/export function ladeDatenpaketHerunter\(db: DB, opt: DatenpaketOptionen\): void \{[\s\S]*?\n\}/);
+  assert.ok(match, "Expected actual fallback download handler");
+  const handler = match[0]
+    .replace("export function ladeDatenpaketHerunter(db: DB, opt: DatenpaketOptionen): void",
+      "function ladeDatenpaketHerunter(db, opt)")
+    .replace("const paket: Record<string, unknown> = {};", "const paket = {};")
+    .replace("let url: string | null = null;", "let url = null;")
+    .replace("let link: HTMLAnchorElement | null = null;", "let link = null;");
+
+  const run = ({ clickError = null, urlError = null, options = { mitFinanzen: false, mitGesundheit: false } } = {}) => {
+    const events = [];
+    const scheduled = [];
+    const blobParts = [];
+    const selection = [];
+    const link = {
+      href: "", download: "",
+      click: () => {
+        events.push("click");
+        if (clickError) throw clickError;
+      },
+      remove: () => events.push("remove"),
+    };
+    const fakeBlob = class {
+      constructor(parts, opts) {
+        assert.equal(opts.type, "application/json");
+        blobParts.push(...parts);
+      }
+    };
+    const fakeURL = {
+      createObjectURL: () => {
+        if (urlError) throw urlError;
+        events.push("create");
+        return "blob:mobile-test";
+      },
+      revokeObjectURL: (url) => events.push("revoke:" + url),
+    };
+    const fakeDocument = {
+      createElement: (name) => {
+        assert.equal(name, "a");
+        return link;
+      },
+      body: { appendChild: (node) => {
+        assert.equal(node, link);
+        events.push("append");
+      } },
+    };
+    const fakeWindow = { setTimeout: (fn, ms) => {
+      scheduled.push({ fn, ms });
+      return 1;
+    } };
+    const fn = new Function("baueDatenpaket", "Blob", "URL", "document", "window",
+      handler + "\nreturn ladeDatenpaketHerunter;")(
+      (_db, opts) => {
+        selection.push({ ...opts });
+        return [
+          { pfad: "README.md", inhalt: "test notes" },
+          { pfad: "todos.json", inhalt: '[{"id":"mock"}]' },
+          ...(opts.mitFinanzen ? [{ pfad: "finanzen.json", inhalt: '{"summe":123}' }] : []),
+          ...(opts.mitGesundheit ? [{ pfad: "gesundheit.json", inhalt: '{"test":true}' }] : []),
+        ];
+      },
+      fakeBlob, fakeURL, fakeDocument, fakeWindow);
+    return { fn: () => fn({}, options), events, scheduled, blobParts, link, selection };
+  };
+
+  const defaultCase = run();
+  defaultCase.fn();
+  assert.deepEqual(defaultCase.events, ["create", "append", "click", "remove"]);
+  assert.equal(defaultCase.link.download, "red-datenpaket.json");
+  assert.equal(defaultCase.scheduled.length, 1);
+  assert.equal(defaultCase.scheduled[0].ms, 60_000);
+  const payload = JSON.parse(defaultCase.blobParts[0]);
+  assert.equal(payload["README.md"], "test notes");
+  assert.deepEqual(payload["todos.json"], [{ id: "mock" }]);
+  assert.equal(payload["finanzen.json"], undefined);
+  assert.equal(payload["gesundheit.json"], undefined);
+  assert.deepEqual(defaultCase.selection, [{ mitFinanzen: false, mitGesundheit: false }]);
+  defaultCase.scheduled[0].fn();
+  assert.deepEqual(defaultCase.events, ["create", "append", "click", "remove", "revoke:blob:mobile-test"]);
+
+  const optIn = run({ options: { mitFinanzen: true, mitGesundheit: true } });
+  optIn.fn();
+  const withSensitive = JSON.parse(optIn.blobParts[0]);
+  assert.deepEqual(withSensitive["finanzen.json"], { summe: 123 });
+  assert.deepEqual(withSensitive["gesundheit.json"], { test: true });
+
+  const clickFailure = run({ clickError: Error("download blocked") });
+  assert.throws(() => clickFailure.fn(), /download blocked/);
+  assert.deepEqual(clickFailure.events, ["create", "append", "click", "revoke:blob:mobile-test", "remove"]);
+  assert.equal(clickFailure.scheduled.length, 0);
+
+  const urlFailure = run({ urlError: Error("Blob URL unavailable") });
+  assert.throws(() => urlFailure.fn(), /Blob URL unavailable/);
+  assert.deepEqual(urlFailure.events, []);
+  assert.equal(urlFailure.scheduled.length, 0);
+
+  assert.match(view, /red-datenpaket\.json: Download gestartet/);
+  assert.match(view, /Datenpaket konnte nicht heruntergeladen werden/);
+  assert.doesNotMatch(view, /red-datenpaket\.json heruntergeladen/);
+  assert.match(view, /className="red-data-package-primary" onClick=\{\(\) => \{/);
+  assert.match(css, /\.red-data-package \.red-data-package-primary\s*\{[^}]*background:\s*var\(--red-brand\);[^}]*color:\s*var\(--red-on-brand\)/);
+});
