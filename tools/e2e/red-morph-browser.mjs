@@ -363,6 +363,51 @@ try {
         scenario.id + " Fokus completion and navigation controls are accessible (seeded)");
       await page.screenshot({ path: join(output, scenario.id + "-fokus.png") });
 
+      // Health: two synthetic measurements make keyboard sorting observable.
+      // No personal health information is read, written or uploaded.
+      stage = "gesundheit";
+      await page.goto(base + "#/gesundheit", { waitUntil: "domcontentloaded" });
+      const tableMode = page.locator(".red-health-modes").getByRole("button", { name: /Tabelle/ });
+      await tableMode.waitFor({ state: "visible" });
+      await tableMode.click();
+      const healthTable = page.locator(".red-health-table-scroll");
+      await healthTable.waitFor({ state: "visible" });
+      const healthLayout = await healthTable.evaluate((root) => {
+        const headers = [...root.querySelectorAll("thead th")];
+        const buttons = headers.map((th) => th.querySelector("button"));
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth + 2,
+          keyboardScroll: root.tabIndex === 0 && getComputedStyle(root).overflowX === "auto",
+          tableWidth: root.querySelector("table")?.getBoundingClientRect().width ?? 0,
+          headerCount: headers.length,
+          dateSort: headers[0]?.getAttribute("aria-sort"),
+          sortActionsValid: buttons.every((button) => {
+            if (!button) return false;
+            const rect = button.getBoundingClientRect();
+            return rect.width >= 44 && rect.height >= 44;
+          }),
+        };
+      });
+      check(!healthLayout.pageOverflow && healthLayout.keyboardScroll &&
+        healthLayout.tableWidth >= 640 && healthLayout.headerCount === 6 &&
+        healthLayout.dateSort === "descending" && healthLayout.sortActionsValid,
+        scenario.id + " Health has six accessible sorting buttons and locally scrollable measurements");
+      const weightHeader = healthTable.locator("thead th").nth(1);
+      const sortWeight = weightHeader.getByRole("button", { name: /Gewicht/ });
+      await sortWeight.click();
+      check(await weightHeader.getAttribute("aria-sort") === "ascending",
+        scenario.id + " Health announces ascending weight order");
+      const firstWeightAscending = await healthTable.locator("tbody tr").first().locator("td").nth(1).textContent();
+      check(/\\b70\\b/.test(firstWeightAscending ?? ""),
+        scenario.id + " Health ascending weight order uses the synthetic measurement rows");
+      await sortWeight.click();
+      check(await weightHeader.getAttribute("aria-sort") === "descending",
+        scenario.id + " Health announces descending weight order");
+      const firstWeightDescending = await healthTable.locator("tbody tr").first().locator("td").nth(1).textContent();
+      check(/\\b72\\b/.test(firstWeightDescending ?? ""),
+        scenario.id + " Health descending weight order uses the synthetic measurement rows");
+      await page.screenshot({ path: join(output, scenario.id + "-health-table.png") });
+
       // Seven-day cockpit on 320px: retain seven accessible 44px date
       // buttons and scroll inside the horizon, not the entire calendar.
       stage = "kalender";
