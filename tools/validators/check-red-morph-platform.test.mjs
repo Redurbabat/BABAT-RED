@@ -501,3 +501,34 @@ test("Documents primary action and search focus follow accessible Morph tokens",
   assert.match(browser, /outlineStyle !== "none" && focusStyle\.outlineWidth >= 2/);
   assert.match(browser, /scenario\.id \+ "-documents-library\.png"/);
 });
+
+test("PDF tools respect disabled Sidecars, announce transfer destination and keep 44px controls", () => {
+  const view = read("app/src/apps/documents/pdftools/RedPdfTools.tsx");
+  const styles = read("app/src/apps/documents/pdftools/RedPdfTools.css");
+  const service = read("app/src/apps/documents/pdftools/services/StirlingService.ts");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+
+  assert.match(view, /import "\.\/RedPdfTools\.css"/);
+  const connectedExpression = view.match(/const verbunden = ([^;]+);/);
+  assert.ok(connectedExpression, "Stirling connection predicate must remain explicit");
+  const isConnected = new Function("stirling", "return " + connectedExpression[1] + ";");
+  assert.equal(isConnected(undefined), false);
+  assert.equal(isConnected({ url: "" }), false);
+  assert.equal(isConnected({ url: "http://localhost:8080", enabled: false }), false);
+  assert.equal(isConnected({ url: "http://localhost:8080", enabled: true }), true);
+  assert.equal(isConnected({ url: "http://localhost:8080" }), true);
+  assert.match(view, /Stirling-PDF ist deaktiviert/);
+  assert.match(view, /role="status"/);
+  assert.match(view, /role="alert"/);
+  assert.match(view, /<label>PDF-Datei auswählen/);
+  assert.match(view, /accept="application\/pdf,\.pdf"/);
+  assert.match(view, /Beim Ausführen wird deine PDF-Datei an den unter RED Sidecars konfigurierten Stirling-PDF-Dienst übertragen/);
+  assert.doesNotMatch(view, /kein externer Upload/);
+  assert.match(service, /sidecarFetch\(cfg, op\.pfad, \{ method: "POST", body: fd/);
+  assert.match(styles, /\.red-pdf-tools-form :is\(input, select\)\s*\{[^}]*min-height:\s*44px/);
+  assert.match(styles, /\.red-pdf-tools-primary\s*\{[^}]*background:\s*var\(--red-brand\);\s*color:\s*var\(--red-on-brand\)/);
+  assert.match(styles, /\.red-pdf-tools :is\(button, input, select\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(browser, /page\.goto\(base \+ "#\/pdftools"/);
+  assert.match(browser, /PDF tools respect disconnected sidecar state and accessible setup target/);
+  assert.match(browser, /PDF tools clearly disclose the configured processing destination/);
+});
