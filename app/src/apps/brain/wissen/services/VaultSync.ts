@@ -17,6 +17,8 @@ export interface FSDirHandle {
   name: string;
   getDirectoryHandle(name: string, opts?: { create?: boolean }): Promise<FSDirHandle>;
   getFileHandle(name: string, opts?: { create?: boolean }): Promise<FSFileHandle>;
+  /** Standard File System Access API: delete a file by name from this folder. */
+  removeEntry?(name: string, opts?: { recursive?: boolean }): Promise<void>;
   entries?(): AsyncIterableIterator<[string, FSDirHandle | FSFileHandle]>;
   queryPermission?(opts: { mode: "read" | "readwrite" }): Promise<PermissionState>;
   requestPermission?(opts: { mode: "read" | "readwrite" }): Promise<PermissionState>;
