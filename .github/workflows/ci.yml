@@ -42,6 +42,17 @@ jobs:
         run: npm run test:bundle-budgets
       - name: Lazy-Import-Grenzen
         run: npm run test:lazy-boundaries
+      - name: RED Morph Browser-Abnahme (Telefon, Tablet, Desktop, Portale)
+        env:
+          RED_MORPH_ARTIFACT_DIR: ${{ runner.temp }}/red-morph
+        run: npm run test:red-morph-browser
+      - name: RED Morph Screenshots sichern
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: red-morph-browser
+          path: ${{ runner.temp }}/red-morph
+          if-no-files-found: ignore
       - name: Redesign-Qualitaet (Kontrast + 320px + A11y)
         run: node tools/e2e/redesign-quality.mjs --ci
       - name: Bedarfs-Loading, Profil und Musik
@@ -72,6 +83,22 @@ jobs:
           test -f dist/_redirects
       - name: Crawler-Dateien direkt ausgeliefert (robots/sitemap/ai)
         run: npm run test:static-files
+
+  # Build-unabhaengiges Gate: diese Quelltests brauchen weder npm ci noch Vite.
+  # Daher separat vom langen React-/Chromium-Job pruefen, damit Fehler
+  # auch bei einem frueh abbrechenden app/ Build sichtbar bleiben.
+  red-morph-contracts:
+    name: RED Morph Verträge + Browser-Syntax (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: RED Morph Design- und Barrierefreiheits-Vertraege
+        run: npm run test:red-morph-platform
+      - name: Syntax des RED Morph Browser-Gates
+        run: node --check tools/e2e/red-morph-browser.mjs
 
   grabstein-worker:
     name: Syntax-Check Grabstein-Worker (sw.js)

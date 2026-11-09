@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "build": "npm run build:cloudflare",
-    "build:cloudflare": "node tools/ensure-app-deps.mjs && npm run build --prefix app && node tools/build-cloudflare.mjs",
+    "build:cloudflare": "npm run test:red-morph-platform && node --check tools/e2e/red-morph-browser.mjs && node tools/ensure-app-deps.mjs && npm run build --prefix app && node tools/build-cloudflare.mjs",
     "preview:cloudflare": "npx wrangler@latest pages dev dist",
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@latest pages deploy dist --project-name=babat-red --branch=main",
     "graph": "uvx --from graphifyy graphify extract .",
@@ -28,6 +28,8 @@
     "test:structure-ui": "node tools/e2e/structure-regression.mjs",
     "test:touch-kit": "node --test tools/validators/check-touch-kit.test.mjs && node tools/validators/check-touch-kit.mjs",
     "test:startup-ui": "node tools/e2e/startup-boundaries.mjs",
-    "test:touch-kit-ui": "node tools/e2e/touch-kit-repairs.mjs"
+    "test:touch-kit-ui": "node tools/e2e/touch-kit-repairs.mjs",
+    "test:red-morph-platform": "node --test tools/validators/check-red-morph-platform.test.mjs tools/e2e/redesign-browser-helpers.test.mjs",
+    "test:red-morph-browser": "node tools/e2e/red-morph-browser.mjs"
   }
 }

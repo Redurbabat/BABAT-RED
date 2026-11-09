@@ -1,0 +1,124 @@
+/* RED Morph: scoped product adapter; registries and vendor Touch Kit unchanged. */
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] {
+  --red-bg-1:#0d1014;--red-bg-2:#141920;--red-bg-3:#1d242c;
+  --red-border:rgba(225,232,240,.13);--red-text:#f1f3f5;
+  --red-text-secondary:#b4bbc4;--red-brand:#ef2d36;
+  --red-brand-ink:#ff858b;--red-brand-soft:rgba(239,45,54,.15);
+  --red-brand-hover:#fb434c;--red-on-brand:#0d1014;
+  --accent-c:var(--red-brand);--wow-accent:var(--red-brand);
+  color-scheme:dark;background:var(--red-bg-1);
+}
+.red-os-shell[data-red-design="morph"][data-theme-mode="hell"] {
+  --red-bg-1:#f5f3ef;--red-bg-2:#fffcf8;--red-bg-3:#eae6e0;
+  --red-border:rgba(39,44,49,.14);--red-text:#20252a;
+  --red-text-secondary:#4e5863;--red-brand:#b92530;
+  --red-brand-ink:#a21e29;--red-brand-soft:rgba(185,37,48,.09);
+  --red-brand-hover:#a61b25;--red-on-brand:#ffffff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: light) {
+  .red-os-shell[data-red-design="morph"][data-theme-mode="auto"] {
+    --red-bg-1:#f5f3ef;--red-bg-2:#fffcf8;--red-bg-3:#eae6e0;
+    --red-border:rgba(39,44,49,.14);--red-text:#20252a;
+    --red-text-secondary:#4e5863;--red-brand:#b92530;
+    --red-brand-ink:#a21e29;--red-brand-soft:rgba(185,37,48,.09);
+    --red-brand-hover:#a61b25;--red-on-brand:#ffffff;
+    color-scheme:light;
+  }
+}
+.red-os-shell[data-red-design="morph"] :is(.red-sidebar,.red-topbar,.red-product-section-nav) {
+  background:var(--red-bg-2);border-color:var(--red-border);backdrop-filter:none;
+}
+.red-os-shell[data-red-design="morph"] .red-brand-mark {background:var(--red-brand);color:var(--red-on-brand);border-radius:10px}
+.red-os-shell[data-red-design="morph"] .red-space-item {min-height:44px;border-radius:10px}
+.red-os-shell[data-red-design="morph"] .red-space-item.active {background:var(--red-brand-soft);box-shadow:inset 3px 0 var(--red-brand)}
+@media (min-width: 841px) {
+  .red-os-shell[data-red-design="morph"] {grid-template-rows:64px minmax(0,1fr)}
+  .red-os-shell[data-red-design="morph"] .red-sidebar {top:64px;height:calc(100dvh - 64px)}
+  .red-os-shell[data-red-design="morph"] .red-workspace[data-section-compact="1"]:not([data-active-tab="dashboard"]) {grid-template-columns:56px minmax(0, 1fr)}
+}
+@media (min-width: 841px) and (max-width: 1100px) {
+  .red-os-shell[data-red-design="morph"] .red-command-search {width:min(320px,30vw)}
+}
+@media (max-width: 840px) {
+  .red-os-shell[data-red-design="morph"] .red-sidebar {min-height:64px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  .red-os-shell[data-red-design="morph"] .red-mobile-domain-navigation {top:calc(64px + env(safe-area-inset-top,0px))}
+  .red-os-shell[data-red-design="morph"] .red-main-content:not([data-active-tab="dashboard"]) {padding:20px 16px calc(108px + env(safe-area-inset-bottom,0px))}
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar-material-fill {background:var(--red-brand-soft)}
+}
+@media (prefers-reduced-transparency: reduce) {
+  .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar-track {backdrop-filter:none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-os-shell[data-red-design="morph"] .red-space-item {transition:none}
+}
+html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-mobile-dock .ui-touch-tabbar-track {backdrop-filter:none}
+
+/* React portals are mounted under body, outside .red-os-shell.
+ * Give calendar/documents dialogs the same explicit theme without touching
+ * the data model or spreading product tokens to unrelated third-party UI. */
+.red-themed-portal[data-red-design="morph"] {
+  --red-bg-1: #0d1014;
+  --red-bg-2: #141920;
+  --red-bg-3: #1d242c;
+  --red-bg-hover: #242c36;
+  --red-border: rgba(225,232,240,.13);
+  --red-border-soft: rgba(225,232,240,.075);
+  --red-border-strong: rgba(225,232,240,.22);
+  --red-text: #f1f3f5;
+  --red-text-secondary: #b4bbc4;
+  --red-brand: #ef2d36;
+  --red-brand-hover: #fb434c;
+  --red-brand-ink: #ff858b;
+  --red-brand-soft: rgba(239,45,54,.15);
+  --red-on-brand: #0d1014;
+  --red-radius-sheet: 20px;
+  --red-focus-ring: 2px solid var(--red-brand-ink);
+  --accent-c: var(--red-brand);
+  color-scheme: dark;
+}
+.red-themed-portal[data-red-design="morph"][data-theme-mode="hell"] {
+  --red-bg-1: #f5f3ef;
+  --red-bg-2: #fffcf8;
+  --red-bg-3: #eae6e0;
+  --red-bg-hover: #e5dfd8;
+  --red-border: rgba(39,44,49,.14);
+  --red-border-soft: rgba(39,44,49,.075);
+  --red-border-strong: rgba(39,44,49,.24);
+  --red-text: #20252a;
+  --red-text-secondary: #4e5863;
+  --red-brand: #b92530;
+  --red-brand-hover: #a61b25;
+  --red-brand-ink: #a21e29;
+  --red-brand-soft: rgba(185,37,48,.09);
+  --red-on-brand: #ffffff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  .red-themed-portal[data-red-design="morph"][data-theme-mode="auto"] {
+    --red-bg-1: #f5f3ef;
+    --red-bg-2: #fffcf8;
+    --red-bg-3: #eae6e0;
+    --red-bg-hover: #e5dfd8;
+    --red-border: rgba(39,44,49,.14);
+    --red-border-soft: rgba(39,44,49,.075);
+    --red-border-strong: rgba(39,44,49,.24);
+    --red-text: #20252a;
+    --red-text-secondary: #4e5863;
+    --red-brand: #b92530;
+    --red-brand-hover: #a61b25;
+    --red-brand-ink: #a21e29;
+    --red-brand-soft: rgba(185,37,48,.09);
+    --red-on-brand: #ffffff;
+    color-scheme: light;
+  }
+}
+/* The full-screen document preview must use the same shell surface; its
+ * paper/document canvas retains its own document-specific styling. */
+.red-document-preview.red-themed-portal[data-red-design="morph"] {
+  background: var(--red-bg-1);
+  color: var(--red-text);
+}
+.red-document-preview.red-themed-portal[data-red-design="morph"] > header > button {
+  border-color: var(--red-border);
+}

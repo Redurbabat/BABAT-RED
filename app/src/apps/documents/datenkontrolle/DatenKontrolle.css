@@ -1,0 +1,76 @@
+/* RED Morph / data-control restore: all controls remain inside their card. */
+.red-data-control { min-width: 0; padding: 16px; margin-top: 16px; }
+.red-data-control-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.red-data-control :is(button, select) {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+}
+.red-data-control :is(button, input, select, textarea):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+.red-data-control-json {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 100px;
+  padding: 12px;
+  border-radius: var(--red-radius-control, 8px);
+  border: 1px solid var(--red-border);
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  font-size: 16px;
+}
+.red-data-control-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px;
+  margin-top: 12px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-3);
+  color: var(--red-text);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.red-data-control-confirm input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--red-brand);
+}
+.red-data-control-confirm span { min-width: 0; overflow-wrap: anywhere; }
+.red-data-control-export-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+.red-data-control-export-actions .wow-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.red-data-control-apply:disabled { cursor: not-allowed; opacity: 0.6; }
+.red-data-control-note {
+  margin: 12px 0 0;
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .red-data-control { padding: 12px; }
+  .red-data-control :is(select, .red-data-control-apply) { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-data-control :is(button, input, select, textarea) { transition: none; animation: none; }
+}

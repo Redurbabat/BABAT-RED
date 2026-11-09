@@ -1,0 +1,54 @@
+/* RED Morph / Gesundheit: keyboard-operable table headers and local scrolling.
+ * Health data, CSV export and sorting rules remain in GesundheitTabelle.tsx. */
+.red-health-table-view { min-width: 0; }
+.red-health-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.red-health-table-scroll:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-health-table-scroll > table { min-width: 640px; }
+.red-health-table-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--red-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 670;
+  line-height: 1.3;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.red-health-table-sort[data-numeric="true"] { justify-content: flex-end; }
+.red-health-table-sort:is(:hover, :focus-visible) {
+  color: var(--red-text);
+  background: var(--red-bg-3);
+}
+.red-health-table-sort:focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 2px;
+}
+.red-health-table-scroll th[aria-sort="ascending"] .red-health-table-sort,
+.red-health-table-scroll th[aria-sort="descending"] .red-health-table-sort {
+  color: var(--red-text);
+}
+@media (max-width: 840px) {
+  .red-health-table-view > :first-child { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-health-table-sort { animation: none; transition: none; }
+}

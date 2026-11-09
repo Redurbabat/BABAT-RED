@@ -244,7 +244,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
       </RedDisclosure>
       </RedPage>
 
-      {createPortal(<div className="red-document-portals red-themed-portal" data-theme-mode={db.theme.mode || "dunkel"} data-red-effects={intensity}>
+      {createPortal(<div className="red-document-portals red-themed-portal" data-red-design="morph" data-theme-mode={db.theme.mode || "dunkel"} data-red-effects={intensity}>
         <BottomSheet open={uploadOpen} title="Dateien hinzufügen" description="Lokal auf diesem Gerät · maximal 25 MB pro Datei" onClose={() => setUploadOpen(false)}>
           <div className="red-documents-upload">
             <p>Wähle PDFs, Bilder, Textdateien oder andere Unterlagen. Deine Originaldateien werden nicht verändert.</p>
@@ -268,7 +268,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
       {/* In-App-Vorschau (PDF/Bild/Text) — sonst Download. Escape/Klick außerhalb schließt. */}
       {vorschau && createPortal(
         <div
-          ref={previewRef} className="red-document-preview" data-red-effects={intensity}
+          ref={previewRef} className="red-document-preview red-themed-portal" data-red-design="morph" data-theme-mode={db.theme.mode || "dunkel"} data-red-effects={intensity}
           role="dialog" aria-modal="true" aria-label={`Vorschau: ${vorschau.name}`}
           onClick={schliesseVorschau}
         >

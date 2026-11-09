@@ -76,7 +76,7 @@ export const DATENKLASSEN: DatenklasseInfo[] = [
   { id: "tagebuch", icon: "📔", name: "Tagebuch", klasse: "privat", hinweis: "Bleibt lokal, nie an KI, nie im Datenpaket." },
   { id: "intima", icon: "❤️", name: "RED Intima (18+)", klasse: "privat", hinweis: "Höchste Schutzklasse (FADP/Art. 9). Reflexionen bleiben lokal, nie an KI." },
   { id: "health", icon: "♡", name: "Gesundheit", klasse: "optin", hinweis: "Besondere Kategorie (Art. 9). Externer KI-Zugriff nur mit Opt-in." },
-  { id: "finanzen", icon: "CHF", name: "Finanzen", klasse: "optin", hinweis: "Sensibel — externer KI-Zugriff nur mit Opt-in." },
+  { id: "finanzen", icon: "CHF", name: "Finanzen", klasse: "optin", hinweis: "Sensibel — KI-Zugriff nur mit aktiver Freigabe. Für bestehende CEO-Briefings standardmässig erlaubt; abschaltbar." },
   { id: "notizen", icon: "□", name: "Notizen / Wissen", klasse: "lokal", hinweis: "Lokal; gehen nur mit aktivem KI-Master-Schalter an eine KI." },
   { id: "lernen", icon: "🎓", name: "Lernen / Karten", klasse: "lokal", hinweis: "Lokal; für Lernhilfen nutzbar." },
 ];

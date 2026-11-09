@@ -6,6 +6,24 @@ diese Quellen werden mitgeliefert, weil sie bisher nicht auf GitHub lagen.
 Es entsteht keine zweite Web-App, kein neues Datenmodell und kein Website-Deploy.
 Der ältere lokale Arbeitsbranch wird nicht mit dem aktuellen main vermischt.
 
+## Aktueller PR-Preview-Build (9. November 2026)
+
+Für den aktuellen einheitlichen PR **[#566](https://github.com/Redurbabat/BABAT-RED/pull/566)** muss die native iPhone-Hülle die zugehörige **Cloudflare-Branch-Vorschau** laden. Bisher zeigte jede Codemagic-IPA nur `https://babat-red.pages.dev/` und damit den öffentlichen Stand von `main` – nicht die ungemergten RED-Morph-Änderungen.
+
+Der Codemagic-Workflow löst die `WebsiteURL` nun vor dem Xcode-Build mit `tools/ios-webview-app/resolve-website-url.mjs` auf:
+
+| Codemagic-Branch | WKWebView-Startadresse |
+| --- | --- |
+| `feat/red-morph-platform-shell-2026-11` (PR #566) | `https://feat-red-morph-platform-shel.babat-red.pages.dev/` |
+| `main` und andere Branches | `https://babat-red.pages.dev/` |
+| Explizit gesetzte Codemagic-Variable `WEBSITE_URL` | Diese HTTPS-Adresse hat Vorrang |
+
+Die Branch-Vorschauadresse ist anhand des erfolgreichen Cloudflare-Checks für PR #566 bestätigt. Codemagic muss aus dem **Feature-Branch** gebaut werden, damit `CM_BRANCH` den richtigen Wert hat. Bei PR-Builds wird zusätzlich `CM_PULL_REQUEST_SOURCE_BRANCH` berücksichtigt. Die bestehende HTTPS-Validierung und alle Signierungsgrenzen bleiben erhalten.
+
+Der Workflow baut weiterhin **nur eine unsignierte IPA**. Eine Installation auf einem physischen iPhone erfordert deshalb separate Signierung (z. B. mit iPASide/SideStore). Der Wechsel der Startadresse ändert **nicht** die installierte App automatisch; ein erneuter nativer Build und eine neue Installation sind dafür nötig. Die Web-Inhalte dieser Vorschau können sich nach einem neuen Cloudflare-Deploy aktualisieren.
+
+**Prüfstand:** Die URL-Auswahl für PR, `main`, manuelle Überschreibung und alternative Branchangaben wurde gegen den tatsächlichen Resolver in V8 geprüft. Der Codemagic-Workflow enthält zusätzlich beide unabhängigen RED-Morph-Node-Testsuites (Quellverträge und HTTP-Helfertests). Ein vollständiger macOS-Xcode-Build und echte iPhone-Bedienung sind weiterhin offen. Die folgenden Oktober-Angaben sind ein älterer historischer Projektstand.
+
 ## Gemeinsamer Stand vom 31. Oktober 2026
 
 Auf ausdrückliches Ja des Nutzers enthält dieser Branch jetzt zusätzlich alle
@@ -73,12 +91,9 @@ bleiben; neue Produktfehler sind davon nicht ausgenommen. Die obige Notiz
 ## Einmalige Einrichtung
 
 1. In Codemagic das Repository `Redurbabat/BABAT-RED` öffnen.
-2. Den Branch `codex/babat-red-codemagic-ios-20261031` auswählen.
+2. Für den aktuellen PR-Test den Branch `feat/red-morph-platform-shell-2026-11` auswählen (für normale Produktions-Builds stattdessen `main`).
 3. Oben rechts **Check for configuration file** anklicken.
-4. Die Startadresse ist bereits mit der vom Nutzer bestätigten Adresse
-   `https://babat-red.pages.dev/` vorbelegt (`environment.vars.WEBSITE_URL`).
-   Bei einem späteren Domainwechsel dort ändern; keine Passwörter oder Tokens
-   in die URL setzen. Die alte Vercel-Adresse wird nicht verwendet.
+4. Die Startadresse wird jetzt abhängig vom gewählten Codemagic-Branch automatisch gesetzt: PR #566 lädt die Cloudflare-Branch-Vorschau, `main` lädt die öffentliche Website. Für abweichende Test-Adressen optional die Umgebungsvariable `WEBSITE_URL` in Codemagic selbst setzen. Nur HTTPS-Adressen und keine Passwörter oder Tokens in der URL verwenden.
 5. Workflow **BABAT RED iPhone (unsignierte IPA)** manuell starten.
 6. Nach erfolgreichem Xcode-Lauf das Artefakt `BABAT-RED-unsigned.ipa` laden.
 

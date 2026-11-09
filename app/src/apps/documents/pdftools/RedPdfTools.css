@@ -1,0 +1,76 @@
+/* RED Morph / PDF tools — presentation only; Stirling API remains untouched. */
+.red-pdf-tools { position: relative; min-height: 60vh; min-width: 0; }
+.red-pdf-tools-content {
+  position: relative;
+  min-width: 0;
+  max-width: var(--red-b-standard);
+  margin: 0 auto;
+  padding: 4px 2px 24px;
+}
+.red-pdf-tools-heading { margin-bottom: 14px; }
+.red-pdf-tools-heading h1 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
+.red-pdf-tools-subtitle, .red-pdf-tools-privacy {
+  color: var(--red-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.red-pdf-tools-unavailable { padding: 20px; text-align: center; }
+.red-pdf-tools-unavailable p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.red-pdf-tools-form { display: grid; gap: 12px; padding: 16px; min-width: 0; }
+.red-pdf-tools-form label { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
+.red-pdf-tools-form :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  font: inherit;
+  font-size: 16px;
+}
+.red-pdf-tools-form input[type="file"] { padding: 5px; overflow-wrap: anywhere; }
+.red-pdf-tools-form input[type="file"]::file-selector-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-right: 10px;
+  border: 1px solid var(--red-border);
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-bg-3);
+  color: var(--red-text);
+  cursor: pointer;
+}
+.red-pdf-tools .red-pdf-tools-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--red-radius-control, 8px);
+  background: var(--red-brand);
+  color: var(--red-on-brand);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.red-pdf-tools-primary:disabled { opacity: .6; cursor: not-allowed; }
+.red-pdf-tools :is(button, input, select):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+.red-pdf-tools-error { color: var(--red-ink-schlecht); font-size: 13px; overflow-wrap: anywhere; }
+.red-pdf-tools-privacy { text-align: center; margin: 16px 0 0; }
+@media (max-width: 840px) {
+  .red-pdf-tools { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 400px) {
+  .red-pdf-tools-form { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-pdf-tools :is(button, input, select) { transition: none; animation: none; }
+}

@@ -145,6 +145,25 @@
   outline: var(--red-focus-ring);
   outline-offset: 2px;
 }
+/* Record actions must remain large enough on phones, even when their
+ * glyph is only a cross or a compact inventory quantity. */
+.red-health-panel .red-health-record-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+}
+.red-health-panel .red-health-record-row {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.red-health-panel .red-health-record-row > :is(strong, span) {
+  overflow-wrap: anywhere;
+}
 .red-health-panel [role="progressbar"] {
   overflow: hidden;
   border: 1px solid var(--red-border-soft);

@@ -85,6 +85,53 @@ export function baueDatenpaket(db: DB, opt: DatenpaketOptionen): VaultDatei[] {
   return dateien;
 }
 
+/** A structure-aware gate for known secret-bearing fields in packages.
+ * Free text may still contain personal information; this is not a privacy
+ * certification and intentionally never searches or prints data values. */
+const GESPERRTE_DATENPAKET_FELDER = new Set([
+  "passwoerter", "passwordvault", "tagebuch", "intima",
+  "openaikey", "anthropickey", "supabasekey", "masterkey",
+  "ollamasecret", "babat_red_vault", "apikey", "api_key",
+  "password", "passwort", "secret", "token", "sync_key",
+  "pwhash", "pinhash",
+]);
+
+export function pruefeDatenpaketAufSensibleSchluessel(dateien: VaultDatei[]): string[] {
+  const funde = new Set<string>();
+  for (const datei of dateien) {
+    if (!datei.pfad.endsWith(".json")) continue;
+    const wurzel: unknown = JSON.parse(datei.inhalt);
+    const offen: unknown[] = [wurzel];
+    while (offen.length > 0) {
+      const wert = offen.pop();
+      if (!wert || typeof wert !== "object") continue;
+      if (Array.isArray(wert)) {
+        for (const eintrag of wert) offen.push(eintrag);
+        continue;
+      }
+      for (const [schluessel, inhalt] of Object.entries(wert)) {
+        if (GESPERRTE_DATENPAKET_FELDER.has(schluessel.toLowerCase())) {
+          funde.add(`${datei.pfad} → ${schluessel}`);
+        } else {
+          offen.push(inhalt);
+        }
+      }
+    }
+  }
+  return [...funde].sort();
+}
+
+function stelleSicheresDatenpaketZusammen(db: DB, opt: DatenpaketOptionen): VaultDatei[] {
+  const dateien = baueDatenpaket(db, opt);
+  const funde = pruefeDatenpaketAufSensibleSchluessel(dateien);
+  if (funde.length > 0) {
+    throw new Error(
+      `Datenpaket-Export abgebrochen: ${funde.length} gesperrte Schlüsselfelder gefunden (${funde.slice(0, 3).join(", ")}). Entferne sie aus den betroffenen Einträgen.`,
+    );
+  }
+  return dateien;
+}
+
 /* ===== Ordner-Handle merken (eigene IndexedDB, getrennt vom Vault-Sync) ===== */
 const DB_NAME = "redDatenpaket";
 const STORE = "handles";
@@ -131,33 +178,66 @@ export async function ladeExportOrdner(): Promise<FSDirHandle | null> {
   }
 }
 
+/** Delete a previously exported sensitive file before writing any new data.
+ * A browser lacking removeEntry cannot prove that old sensitive files are
+ * absent. Only the documented NotFoundError is an acceptable outcome. */
+async function entferneAbgewaehlteDatei(handle: FSDirHandle, name: string): Promise<void> {
+  if (!handle.removeEntry) {
+    throw new Error("Sicherer Ordnerexport nicht möglich: Der Browser unterstützt das Entfernen alter sensibler Dateien nicht. Bitte JSON-Download verwenden.");
+  }
+  try {
+    await handle.removeEntry(name);
+  } catch (error) {
+    if (error !== null && typeof error === "object" && "name" in error &&
+      error.name === "NotFoundError") return;
+    throw new Error(`Sicherer Ordnerexport abgebrochen: ${name} konnte nicht entfernt werden. Prüfe die Ordnerrechte.`);
+  }
+}
+
 /** Datenpaket in den lokalen Ordner schreiben; gibt Anzahl Dateien zurück. */
 export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: DatenpaketOptionen): Promise<number> {
+  // Validate the package before requesting rights or deleting old files.
+  const dateien = stelleSicheresDatenpaketZusammen(db, opt);
   const opts = { mode: "readwrite" as const };
   if ((await handle.queryPermission?.(opts)) !== "granted") {
     if ((await handle.requestPermission?.(opts)) !== "granted") {
       throw new Error("Kein Schreibrecht für den Ordner. Bitte Ordner neu wählen.");
     }
   }
-  // Abgewählte sensible Dateien aus früheren Exporten aktiv entfernen,
-  // damit keine Altdaten (Finanzen/Gesundheit) im Ordner liegen bleiben.
-  const entferner = handle as unknown as { removeEntry?: (name: string) => Promise<void> };
-  if (!opt.mitFinanzen) await entferner.removeEntry?.("finanzen.json").catch(() => {});
-  if (!opt.mitGesundheit) await entferner.removeEntry?.("gesundheit.json").catch(() => {});
-  return schreibeVault(handle, baueDatenpaket(db, opt));
+  // Fail closed: never write an apparently sanitised package while an old
+  // finanzen.json or gesundheit.json remains in the chosen export directory.
+  if (!opt.mitFinanzen) await entferneAbgewaehlteDatei(handle, "finanzen.json");
+  if (!opt.mitGesundheit) await entferneAbgewaehlteDatei(handle, "gesundheit.json");
+  return schreibeVault(handle, dateien);
 }
 
-/** Fallback für Browser ohne File System Access API: eine JSON-Datei herunterladen. */
+/** Fallback für Browser ohne File System Access API: eine JSON-Datei herunterladen.
+ * The browser can consume the Blob URL asynchronously after anchor.click().
+ * Keep it alive briefly for iOS Safari and revoke it even when clicking fails. */
 export function ladeDatenpaketHerunter(db: DB, opt: DatenpaketOptionen): void {
+  const dateien = stelleSicheresDatenpaketZusammen(db, opt);
   const paket: Record<string, unknown> = {};
-  for (const d of baueDatenpaket(db, opt)) {
+  for (const d of dateien) {
     paket[d.pfad] = d.pfad.endsWith(".json") ? JSON.parse(d.inhalt) : d.inhalt;
   }
   const blob = new Blob([JSON.stringify(paket, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "red-datenpaket.json";
-  a.click();
-  URL.revokeObjectURL(url);
+  let url: string | null = null;
+  let link: HTMLAnchorElement | null = null;
+  try {
+    url = URL.createObjectURL(blob);
+    link = document.createElement("a");
+    link.href = url;
+    link.download = "red-datenpaket.json";
+    document.body.appendChild(link);
+    link.click();
+    // Immediate revokeObjectURL after click can cancel mobile downloads.
+    const urlForCleanup = url;
+    window.setTimeout(() => URL.revokeObjectURL(urlForCleanup), 60_000);
+    url = null;
+  } catch (error) {
+    if (url) URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    link?.remove();
+  }
 }

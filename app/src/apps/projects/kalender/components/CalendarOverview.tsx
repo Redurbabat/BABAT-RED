@@ -117,14 +117,15 @@ export function CalendarOverview({
             <div><span>7-Tage-Horizont</span><h2>Woche in Tiefe</h2></div>
             <button onClick={() => onOpenView("woche")}><span>Woche öffnen</span><ArrowUpRight size={15} /></button>
           </div>
-          <div className="calendar-horizon" role="list" aria-label="Auslastung der nächsten sieben Tage">
+          <div className="calendar-horizon" role="group" aria-label="Auslastung der nächsten sieben Tage" tabIndex={0}>
             {week.map((date, index) => {
               const count = weekEvents.filter((event) => event.date === date).length;
               const height = 20 + (count / maxDaily) * 76;
               return (
                 <motion.button
                   key={date}
-                  role="listitem"
+                  type="button"
+                  aria-label={`${new Date(`${date}T12:00:00`).toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}: ${count} ${count === 1 ? "Termin" : "Termine"}`}
                   className={date === today ? "is-today" : ""}
                   style={{ "--calendar-load": `${height}%`, "--calendar-depth": index } as CSSProperties}
                   initial={reduceMotion ? false : { opacity: 0, y: 16 }}

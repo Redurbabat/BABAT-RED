@@ -22,6 +22,8 @@
   padding-bottom: 22px;
 }
 
+.red-home-header > div { min-width: 0; }
+
 .red-home-header > div > span {
   color: var(--red-text-secondary);
   font-size: 15px;
@@ -32,6 +34,7 @@
   font-size: clamp(28px, 3.4vw, 44px);
   font-weight: 680;
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .red-home-header p {
@@ -44,7 +47,7 @@
 .red-home-header > button {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
+  min-height: var(--red-touch, 44px);
   gap: 7px;
   padding: 0 12px;
   border: 1px solid var(--red-border-soft);
@@ -143,13 +146,13 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  min-height: 38px;
+  min-height: var(--red-touch, 44px);
   gap: 8px;
   margin-top: 8px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--red-radius-control, 8px);
-  color: #fff;
+  color: var(--red-on-brand, #fff);
   background: var(--red-brand);
   font-size: 13.5px;
   font-weight: 600;
@@ -346,7 +349,7 @@
 .red-home-inline {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--red-touch, 44px);
   gap: 6px;
   margin-top: 6px;
   border: 0;
@@ -398,7 +401,7 @@
 }
 .red-home-editor > p { margin: 0 0 8px; color: var(--red-text-secondary); font-size: 13px; line-height: 1.5; }
 .red-home-editor button {
-  min-height: 40px;
+  min-height: var(--red-touch, 44px);
   border: 1px solid var(--red-border-soft);
   border-radius: var(--red-radius-control, 8px);
   color: var(--red-text-secondary);
@@ -432,6 +435,8 @@
 }
 
 @media (max-width: 420px) {
+  .red-home-header { flex-wrap: wrap; }
+  .red-home-header > button { margin-left: auto; }
   .red-home-editor > div { grid-template-columns: minmax(0, 1fr) 44px 44px; }
   .red-home-editor > div > button:last-child { grid-column: 1 / -1; }
   .red-home-agenda button { grid-template-columns: 60px minmax(0, 1fr); gap: 10px; }

@@ -5,9 +5,11 @@ import {
   baueDatenpaket,
   exportiereDatenpaket,
   ladeDatenpaketHerunter,
+  pruefeDatenpaketAufSensibleSchluessel,
   ladeExportOrdner,
   waehleExportOrdner,
 } from "../services/DatenpaketExport";
+import "./DatenpaketExport.css";
 
 /* RED-Datenpaket (MCP-Plan Stufe M1): unverschlüsselte Bereiche als JSON in
  * einen lokalen Ordner exportieren, damit Claude Code sie lesen kann.
@@ -28,21 +30,14 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
     return { dateien, gesamtKb: gesamt / 1024 };
   }, [db, mitFinanzen, mitGesundheit]);
 
-  // 🛡 500er #397: Selbsttest — simuliert den Export und sucht nach privaten
-  // Feldern (Tresor/Tagebuch/Intima/Keys). Deterministisch, rein lesend.
+  // Structure-aware preview checks JSON field names, never contents, for
+  // known blocked secrets. It cannot certify that free text is non-personal.
   const [selbsttest, setSelbsttest] = useState<string | null>(null);
   const testePrivates = () => {
-    const dateien = baueDatenpaket(db, { mitFinanzen, mitGesundheit });
-    const verboten = ["passwoerter", "tagebuch", "intima", "openaiKey", "anthropicKey", "supabaseKey", "masterKey", "BABAT_RED_VAULT"];
-    const funde: string[] = [];
-    for (const d of dateien) {
-      for (const wort of verboten) {
-        if (d.inhalt.includes(`"${wort}`)) funde.push(`${d.pfad} → ${wort}`);
-      }
-    }
+    const funde = pruefeDatenpaketAufSensibleSchluessel(vorschau.dateien);
     setSelbsttest(funde.length
-      ? `⛔ ${funde.length} Fund(e): ${funde.slice(0, 3).join(" · ")} — NICHT exportieren, bitte melden!`
-      : `🛡 Sauber — keine privaten Felder im simulierten Export (${dateien.length} Dateien geprüft).`);
+      ? `⛔ Export gesperrt: ${funde.length} vertrauliche Schlüsselfelder (${funde.slice(0, 3).join(" · ")}). Entferne diese Daten vor dem Export.`
+      : `🛡 Keine bekannten gesperrten Schlüsselfelder in ${vorschau.dateien.length} Dateien erkannt. Freitexte, Kontakte und Termine können trotzdem persönliche Angaben enthalten.`);
   };
 
   useEffect(() => {
@@ -75,29 +70,35 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
   };
 
   return (
-    <section style={{ marginBottom: 16 }}>
+    <section className="red-data-package" style={{ marginBottom: 16 }}>
       <h3>🤖 RED-Datenpaket (für Claude / lokale KI)</h3>
       <p className="red-muted" style={{ fontSize: 12, maxWidth: 560 }}>
         Exportiert Kalender, Schule, Aufgaben, Gewohnheiten, Ziele u. v. m. als lesbare
         JSON-Dateien in einen Ordner auf diesem Gerät — dort kann Claude Code sie direkt
-        lesen. <strong>Nie enthalten:</strong> Passwort-Tresor, Tagebuch, API-Keys.
-        Die Daten bleiben lokal.
+        lesen. <strong>Standardmässig ausgelassen:</strong> Passwort-Tresor, Tagebuch und API-Key-Felder.
+        Prüfe das Paket vor der Weitergabe, denn Notizen und Kontakte können persönliche Inhalte enthalten.
       </p>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-          <input type="checkbox" checked={mitFinanzen} onChange={(e) => setMitFinanzen(e.target.checked)} />
+        <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
+          <input type="checkbox" checked={mitFinanzen} onChange={(e) => { setMitFinanzen(e.target.checked); setSelbsttest(null); }} />
           Finanzen mitnehmen (sensibel)
         </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-          <input type="checkbox" checked={mitGesundheit} onChange={(e) => setMitGesundheit(e.target.checked)} />
+        <label className="red-data-package-option" style={{ display: "flex", gap: 6, fontSize: 13 }}>
+          <input type="checkbox" checked={mitGesundheit} onChange={(e) => { setMitGesundheit(e.target.checked); setSelbsttest(null); }} />
           Gesundheit mitnehmen (sensibel)
         </label>
       </div>
-      {/* 🛡 500er #397: „Privates gesendet?"-Selbsttest */}
+      <p className="red-data-package-note">
+        Beim erneuten Ordnerexport werden früher exportierte Dateien
+        <code> finanzen.json</code> und <code> gesundheit.json</code> entfernt, wenn du sie abwählst.
+        Falls das Entfernen scheitert, wird der Export aus Datenschutzgründen abgebrochen.
+        Bereits vorhandene Kopien in anderen Ordnern werden nicht verändert.
+      </p>
+      {/* Checks known secret-bearing JSON keys; not a guarantee of anonymous content. */}
       <div style={{ marginBottom: 8 }}>
-        <button onClick={testePrivates} style={{ fontSize: 12.5 }}>🛡 Selbsttest: Ist Privates im Paket?</button>
+        <button type="button" onClick={testePrivates} style={{ fontSize: 12.5 }}>Schlüsselfelder im Paket prüfen</button>
         {selbsttest && (
-          <div data-e2e="privat-selbsttest" style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("🛡") ? "var(--red-ink-gut)" : "var(--red-ink-schlecht)" }}>
+          <div data-e2e="privat-selbsttest" role={selbsttest.startsWith("⛔") ? "alert" : "status"} style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("⛔") ? "var(--red-ink-schlecht)" : "var(--red-text-secondary)" }}>
             {selbsttest}
           </div>
         )}
@@ -120,7 +121,7 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {handle ? (
             <>
-              <button onClick={exportieren} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
+              <button type="button" className="red-data-package-primary" onClick={exportieren} disabled={busy}>
                 {busy ? "🤖 Exportiert…" : `🤖 In „${handle.name}" exportieren`}
               </button>
               <button onClick={waehlen} title="Anderen Ordner wählen">↻ Ordner</button>
@@ -131,8 +132,17 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
           )}
         </div>
       ) : (
-        <button onClick={() => { ladeDatenpaketHerunter(db, { mitFinanzen, mitGesundheit }); showToast("🤖 red-datenpaket.json heruntergeladen."); }}>
-          🤖 Als Datei herunterladen (dieser Browser kann keinen Ordner-Sync)
+        <button type="button" className="red-data-package-primary" onClick={() => {
+          try {
+            ladeDatenpaketHerunter(db, { mitFinanzen, mitGesundheit });
+            showToast("red-datenpaket.json: Download gestartet. Datei sicher aufbewahren.");
+          } catch (error) {
+            showToast(error instanceof Error
+              ? `Datenpaket konnte nicht heruntergeladen werden: ${error.message}`
+              : "Datenpaket konnte nicht heruntergeladen werden.");
+          }
+        }}>
+          Als JSON-Datei herunterladen (ohne Ordnerzugriff)
         </button>
       )}
     </section>

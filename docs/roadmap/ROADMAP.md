@@ -7,6 +7,14 @@ Ergebnisse; `BACKLOG-500.md` und ältere Audit-/Ideenlisten sind Referenzen,
 keine konkurrierenden Arbeitsaufträge. Bei neuen Nutzeraufträgen diese Tabelle
 aktualisieren. Eine laufende Welle zuerst abschliessen und verifizieren.
 
+## Neuer Nutzerauftrag: RED Morph Plattform-Redesign (2026-11-08)
+
+- **Priorität:** Bestehende elf Implementierungsdomänen, Daten und Routen bewahren; sichtbare Oberfläche für iPhone, Android, Tablet, Windows und macOS systematisch neu gestalten.
+- **Welle 1 / aktueller Feature-Branch:** globaler RED-Morph-Shell-Adapter für Desktop/Tablet/Telefon, kontrastierte Graphit-/Rot-/Stein-Themen, mobile Dock-Materialien und native iPhone-Tools. Draft-PR zur Prüfung; keine Änderung an main oder Live-Deployment.
+- **Verifikation:** Statische Plattform-Vertragstests und Codemagic-Swift-Parse ergänzt. Browser-Build, Performance, Accessibility, Simulator und echtes iPhone bleiben getrennte Freigabegates; eine unsignierte IPA ist nicht installierbar.
+- **Weitere Wellen:** alle elf Produkt-Apps in priorisierten Modulen überarbeiten; danach plattformspezifische Tablet-/Desktop-Arbeitsweisen, native Packaging-Fragen und signierte iPhone-Abnahme.
+- **Ausführlicher Vertrag:** [RED Morph Plattform 2026-11](../design/RED_MORPH_PLATTFORM_2026-11.md).
+
 ## Neuer Nutzerauftrag: iPhone Clean Studio (Codemagic, 2026-11-01)
 
 - **Implementiert im Feature-Branch:** native Ordnerfreigabe, Vorschau, explizites Start-Sortieren, Rückgängig, lokale Dateityp-Kategorien und optionales Jev-Schlüsselfeld ohne persistierte Geheimnisse.
