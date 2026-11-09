@@ -1,0 +1,72 @@
+/* RED Morph / Datenschutz: clear data-flow disclosures and compact controls. */
+.red-privacy { position: relative; min-height: 60vh; min-width: 0; }
+.red-privacy-content {
+  position: relative;
+  min-width: 0;
+  max-width: var(--red-b-standard);
+  margin: 0 auto;
+  padding: 4px 2px 24px;
+}
+.red-privacy-intro { margin-bottom: 12px; }
+.red-privacy-intro h1 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
+.red-privacy-description, .red-privacy-note {
+  color: var(--red-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.red-privacy-panel { padding: 16px; margin-bottom: 16px; min-width: 0; }
+.red-privacy-panel-title { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.red-privacy-dataflows { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.red-privacy-dataflows li { padding-left: 2px; overflow-wrap: anywhere; line-height: 1.5; }
+.red-privacy-dataflows li strong { display: block; }
+.red-privacy-consent-list, .red-privacy-class-list { display: grid; gap: 12px; min-width: 0; }
+.red-privacy-consent-row, .red-privacy-class-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+.red-privacy-consent-copy, .red-privacy-class-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.red-privacy-consent-copy strong, .red-privacy-class-copy strong { font-size: 14px; }
+.red-privacy-consent-copy p, .red-privacy-class-copy p {
+  margin: 4px 0 0;
+  color: var(--red-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.red-privacy-class-row { padding-bottom: 8px; border-bottom: 1px solid var(--red-border); }
+.red-privacy-class-icon { flex: 0 0 26px; width: 26px; text-align: center; font-size: 18px; }
+.red-privacy-class-label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--red-border);
+  border-radius: 9px;
+  background: var(--red-bg-3);
+  color: var(--red-text);
+  font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.red-privacy :is(button, input, select, textarea):focus-visible {
+  outline: var(--red-focus-ring);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .red-privacy-panel { padding: 12px; }
+  .red-privacy-consent-row, .red-privacy-class-row { align-items: flex-start; flex-wrap: wrap; }
+  .red-privacy-consent-row > .wow-toggle { margin-left: auto; }
+  .red-privacy-class-label { margin-left: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-privacy :is(button, input, select, textarea) { transition: none; animation: none; }
+}
