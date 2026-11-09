@@ -108,7 +108,7 @@ export function RedDatenschutz({ showToast }: {
           </div>
         </section>
 
-        {/* 💾 Volle Datenkontrolle — Export/Import */
+        {/* 💾 Volle Datenkontrolle — Export/Import */}
         <DatenKontrolle showToast={showToast} />
       </div>
     </div>
