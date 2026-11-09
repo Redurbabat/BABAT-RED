@@ -138,8 +138,17 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
           )}
         </div>
       ) : (
-        <button onClick={() => { ladeDatenpaketHerunter(db, { mitFinanzen, mitGesundheit }); showToast("🤖 red-datenpaket.json heruntergeladen."); }}>
-          🤖 Als Datei herunterladen (dieser Browser kann keinen Ordner-Sync)
+        <button type="button" className="red-data-package-primary" onClick={() => {
+          try {
+            ladeDatenpaketHerunter(db, { mitFinanzen, mitGesundheit });
+            showToast("red-datenpaket.json: Download gestartet. Datei sicher aufbewahren.");
+          } catch (error) {
+            showToast(error instanceof Error
+              ? `Datenpaket konnte nicht heruntergeladen werden: ${error.message}`
+              : "Datenpaket konnte nicht heruntergeladen werden.");
+          }
+        }}>
+          Als JSON-Datei herunterladen (ohne Ordnerzugriff)
         </button>
       )}
     </section>
