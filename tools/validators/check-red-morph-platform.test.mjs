@@ -567,3 +567,90 @@ test("Privacy explains independent data transfers and exposes accessible consent
   assert.match(browser, /Privacy copy discloses separate data paths and legacy-on consent/);
   assert.match(browser, /scenario\.id \+ "-privacy\.png"/);
 });
+
+test("Backup replace demands explicit confirmation and serializes restore operations", async () => {
+  const view = read("app/src/apps/documents/datenkontrolle/DatenKontrolle.tsx");
+  const css = read("app/src/apps/documents/datenkontrolle/DatenKontrolle.css");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+
+  assert.match(view, /import "\.\/DatenKontrolle\.css"/);
+  assert.match(view, /type="checkbox" checked=\{ersetzenBestaetigt\}/);
+  assert.match(view, /setModus\(e\.target\.value as ImportModus\);\s*setErsetzenBestaetigt\(false\);/);
+  assert.match(view, /onClick=\{anwenden\} disabled=\{!importFreigegeben\}/);
+  assert.match(view, /Vorher wird ein Sicherheits-Snapshot gespeichert/);
+  assert.match(view, /role="status"/);
+  assert.match(view, /role="alert"/);
+  assert.match(view, /if \(lesung !== dateiLeseVersion\.current \|\| importSperre\.current\) return/);
+  assert.match(view, /\+\+dateiLeseVersion\.current;\s*setText\(e\.target\.value\)/);
+  assert.match(css, /\.red-data-control :is\(button, select\)\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.red-data-control-json\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%/);
+  assert.match(css, /\.red-data-control :is\(button, input, select, textarea\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(browser, /stage = "datenkontrolle"/);
+  assert.match(browser, /Backup form has accessible 44px controls and no premature apply/);
+  assert.match(browser, /Invalid backup never exposes apply action/);
+
+  // Execute the same conditions used by the actual React button.
+  const expression = view.match(/const importFreigegeben = ([\s\S]*?);/);
+  assert.ok(expression, "Missing restore gate");
+  const allowed = new Function("befund", "importLaeuft", "importSperre", "modus", "ersetzenBestaetigt",
+    "return " + expression[1] + ";");
+  const valid = { ok: true, daten: { todos: [] } };
+  const idle = { current: false };
+  assert.equal(allowed(valid, false, idle, "zusammenfuehren", false), true);
+  assert.equal(allowed(valid, false, idle, "ersetzen", false), false);
+  assert.equal(allowed(valid, false, idle, "ersetzen", true), true);
+  assert.equal(allowed({ ok: false }, false, idle, "ersetzen", true), false);
+  assert.equal(allowed(valid, true, idle, "ersetzen", true), false);
+  assert.equal(allowed(valid, false, { current: true }, "ersetzen", true), false);
+
+  // Execute the actual async action body with injected no-op DB dependencies:
+  // only one snapshot may begin while a second click races with the first.
+  const handlerSource = view.match(/const anwenden = async \(\) => \{[\s\S]*?\n  \};/);
+  assert.ok(handlerSource, "Missing async restore handler");
+  const makeHandler = (isConfirmed, lock, snapshot, updated, uiState) => new Function(
+    "befund", "modus", "ersetzenBestaetigt", "importSperre",
+    "setImportLaeuft", "sichereSnapshotMitRevisionJetzt", "dbStore",
+    "wendeImportAn", "showToast", "setText", "setBefund", "setErsetzenBestaetigt", "dateiLeseVersion", "crypto",
+    handlerSource[0] + "\nreturn anwenden;"
+  )(
+    valid, "ersetzen", isConfirmed, lock, (x) => uiState.push(x), snapshot,
+    { updateBestaetigt: (_fn, revision) => { assert.equal(revision, "rev1"); updated.push(true); return true; } },
+    () => () => undefined, () => undefined, () => undefined, () => undefined, () => undefined,
+    { current: 0 }, { randomUUID: () => "test-uuid" },
+  );
+  const unconfirmed = [];
+  await makeHandler(false, { current: false }, async () => { unconfirmed.push("snapshot"); }, [], [])();
+  assert.deepEqual(unconfirmed, []);
+
+  let resolveSnapshot;
+  const waiting = new Promise((resolve) => { resolveSnapshot = resolve; });
+  let snapshots = 0;
+  const applied = [];
+  const uiState = [];
+  const lock = { current: false };
+  const action = makeHandler(true, lock, () => { snapshots++; return waiting; }, applied, uiState);
+  const first = action();
+  await action();
+  assert.equal(snapshots, 1);
+  assert.equal(applied.length, 0);
+  resolveSnapshot({ ok: true, revision: "rev1" });
+  await first;
+  assert.equal(applied.length, 1);
+  assert.deepEqual(uiState, [true, false]);
+  assert.equal(lock.current, false);
+  // No store mutation when the safety snapshot fails.
+  let failedApplied = false;
+  const failedHandler = new Function(
+    "befund", "modus", "ersetzenBestaetigt", "importSperre",
+    "setImportLaeuft", "sichereSnapshotMitRevisionJetzt", "dbStore",
+    "wendeImportAn", "showToast", "setText", "setBefund", "setErsetzenBestaetigt", "dateiLeseVersion", "crypto",
+    handlerSource[0] + "\nreturn anwenden;"
+  )(
+    valid, "ersetzen", true, { current: false }, () => undefined, async () => ({ ok: false }),
+    { updateBestaetigt: () => { failedApplied = true; return true; } },
+    () => () => undefined, () => undefined, () => undefined, () => undefined, () => undefined,
+    { current: 0 }, { randomUUID: () => "test-uuid" },
+  );
+  await failedHandler();
+  assert.equal(failedApplied, false);
+});
