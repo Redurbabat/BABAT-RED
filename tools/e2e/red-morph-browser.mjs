@@ -398,13 +398,13 @@ try {
       check(await weightHeader.getAttribute("aria-sort") === "ascending",
         scenario.id + " Health announces ascending weight order");
       const firstWeightAscending = await healthTable.locator("tbody tr").first().locator("td").nth(1).textContent();
-      check(/\\b70\\b/.test(firstWeightAscending ?? ""),
+      check(/\b70\b/.test(firstWeightAscending ?? ""),
         scenario.id + " Health ascending weight order uses the synthetic measurement rows");
       await sortWeight.click();
       check(await weightHeader.getAttribute("aria-sort") === "descending",
         scenario.id + " Health announces descending weight order");
       const firstWeightDescending = await healthTable.locator("tbody tr").first().locator("td").nth(1).textContent();
-      check(/\\b72\\b/.test(firstWeightDescending ?? ""),
+      check(/\b72\b/.test(firstWeightDescending ?? ""),
         scenario.id + " Health descending weight order uses the synthetic measurement rows");
       await page.screenshot({ path: join(output, scenario.id + "-health-table.png") });
 
