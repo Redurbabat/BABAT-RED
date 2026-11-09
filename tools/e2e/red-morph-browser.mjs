@@ -571,6 +571,41 @@ try {
         scenario.id + " Privacy copy discloses separate data paths and legacy-on consent");
       await page.screenshot({ path: join(output, scenario.id + "-privacy.png") });
 
+      // Backup/restore: check the real data-control form without downloading,
+      // importing, replacing, or changing the current browser database.
+      stage = "datenkontrolle";
+      const dataControl = privacyPage.locator(".red-data-control");
+      await dataControl.waitFor({ state: "visible" });
+      const backupControls = await dataControl.evaluate((root) => {
+        const exportButton = root.querySelector('button[aria-label="Backup exportieren"]');
+        const fileButton = [...root.querySelectorAll("button")].find((button) =>
+          button.textContent?.includes("Datei wählen"));
+        const input = root.querySelector('textarea[aria-label="Import-JSON"]');
+        const bounds = [exportButton, fileButton].map((element) => element?.getBoundingClientRect());
+        const area = input?.getBoundingClientRect();
+        return {
+          exportAndFileTargets: bounds.every((rect) =>
+            Boolean(rect && rect.width >= 44 && rect.height >= 44)),
+          textareaFits: Boolean(area && area.width > 0 && area.right <= innerWidth + 2 &&
+            area.height >= 90),
+          initialApplyVisible: [...root.querySelectorAll("button")].some((button) =>
+            button.textContent?.trim() === "Anwenden"),
+        };
+      });
+      check(backupControls.exportAndFileTargets && backupControls.textareaFits &&
+        !backupControls.initialApplyVisible,
+        scenario.id + " Backup form has accessible 44px controls and no premature apply");
+      const importTextArea = dataControl.getByRole("textbox", { name: "Import-JSON" });
+      const checkBackup = dataControl.getByRole("button", { name: "Backup prüfen" });
+      check(await checkBackup.isDisabled(),
+        scenario.id + " Backup verification requires content");
+      await importTextArea.fill('{"invalid":true}');
+      await checkBackup.click();
+      await dataControl.getByRole("alert").waitFor({ state: "visible" });
+      check(await dataControl.getByRole("button", { name: "Anwenden" }).count() === 0,
+        scenario.id + " Invalid backup never exposes apply action");
+      await page.screenshot({ path: join(output, scenario.id + "-data-control.png") });
+
       assert.deepEqual(errors, [], scenario.id + " had unexpected page errors");
       profileResults.push({ profile: scenario.id, status: "passed" });
       console.log("OK: " + scenario.id);
