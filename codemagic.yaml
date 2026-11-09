@@ -16,7 +16,7 @@ workflows:
       - name: Website-Adresse und Projekt prüfen
         script: |
           set -euo pipefail
-          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts tools/validators/check-red-morph-platform.test.mjs
+          node --test tools/ios-webview-app/codemagic.test.mts tools/ios-webview-app/cleanstudio.test.mts tools/ios-webview-app/health-native.test.mts tools/validators/check-red-morph-platform.test.mjs tools/e2e/redesign-browser-helpers.test.mjs
           # Native parser and real category tests run before Xcode.
           swiftc -frontend -parse \
             tools/ios-webview-app/MeineApp/App/RootView.swift \
