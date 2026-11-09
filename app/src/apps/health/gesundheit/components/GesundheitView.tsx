@@ -255,10 +255,10 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzteGew.length === 0 && <p>Noch keine Einträge.</p>}
         {letzteGew.slice(0, 7).map((e) => (
-          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
+          <div key={e.id} className="red-health-record-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
             <strong>{e.kg} kg</strong>
             <span style={{ opacity: 0.7 }}>{fmtDate(e.date)}</span>
-            <button onClick={() => update(deleteGewicht(e.id))} aria-label="Löschen" title="Löschen">✕</button>
+            <button type="button" className="red-health-record-action" onClick={() => update(deleteGewicht(e.id))} aria-label={`Gewichtseintrag vom ${fmtDate(e.date)}, ${e.kg} kg löschen`} title="Gewichtseintrag löschen">✕</button>
           </div>
         ))}
       </div>
@@ -280,13 +280,13 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzterSc.length === 0 && <p>Noch keine Einträge.</p>}
         {letzterSc.slice(0, 5).map((s) => (
-          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
+          <div key={s.id} className="red-health-record-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
             <span>
               {s.ein}–{s.auf}
             </span>
             <span style={{ fontWeight: 700 }}>{schlafStunden(s).toFixed(1)} h</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(s.date)}</span>
-            <button onClick={() => update(deleteSchlaf(s.id))} aria-label="Löschen" title="Löschen">✕</button>
+            <button type="button" className="red-health-record-action" onClick={() => update(deleteSchlaf(s.id))} aria-label={`Schlafeintrag vom ${fmtDate(s.date)}, ${s.ein} bis ${s.auf} löschen`} title="Schlafeintrag löschen">✕</button>
           </div>
         ))}
       </div>
@@ -306,14 +306,14 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           const warn = !high && (b.sys >= 130 || b.dia >= 85);
           const kat = high ? "🔴 Hoch" : warn ? "🟡 Grenzwertig" : "🟢 Normal";
           return (
-            <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
+            <div key={b.id} className="red-health-record-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }}>
               <strong>
                 {b.sys}/{b.dia} mmHg
               </strong>
               {b.puls ? <span>{b.puls} bpm</span> : <span />}
               <span>{kat}</span>
               <span style={{ opacity: 0.7 }}>{fmtDate(b.date)}</span>
-              <button onClick={() => update(deleteBlutdruck(b.id))} aria-label="Löschen" title="Löschen">✕</button>
+              <button type="button" className="red-health-record-action" onClick={() => update(deleteBlutdruck(b.id))} aria-label={`Blutdruckeintrag vom ${fmtDate(b.date)}, ${b.sys}/${b.dia} mmHg löschen`} title="Blutdruckeintrag löschen">✕</button>
             </div>
           );
         })}
@@ -344,7 +344,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           const tage = m.proTag > 0 ? Math.floor(m.vorrat / m.proTag) : null;
           const knapp = tage !== null && tage <= 7;
           return (
-            <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }} data-e2e="medi-zeile">
+            <div key={m.id} className="red-health-record-row" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: 8, borderRadius: 10, background: "var(--red-bg-3)", marginBottom: 6 }} data-e2e="medi-zeile">
               <div style={{ flex: 1, minWidth: 140 }}>
                 <strong>{m.name}</strong>{m.dosis && <span style={{ opacity: 0.7 }}> · {m.dosis}</span>}
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
@@ -356,9 +356,9 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
                   )}
                 </div>
               </div>
-              <button onClick={() => update(aenderMedikamentVorrat(m.id, -1))} aria-label="Eine Einnahme abziehen" data-e2e="medi-minus">−1</button>
-              <button onClick={() => update(aenderMedikamentVorrat(m.id, 30))} aria-label="30 Stück nachfüllen">+30</button>
-              <button onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label="Medikament löschen" title="Medikament löschen">✕</button>
+              <button type="button" className="red-health-record-action" onClick={() => update(aenderMedikamentVorrat(m.id, -1))} aria-label={`Vorrat von ${m.name} um ein Stück verringern`} data-e2e="medi-minus">−1</button>
+              <button type="button" className="red-health-record-action" onClick={() => update(aenderMedikamentVorrat(m.id, 30))} aria-label={`Vorrat von ${m.name} um 30 Stück erhöhen`}>+30</button>
+              <button type="button" className="red-health-record-action" onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label={`Medikament ${m.name} löschen`} title="Medikament löschen">✕</button>
             </div>
           );
         })}
