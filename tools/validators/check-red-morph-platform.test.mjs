@@ -831,6 +831,14 @@ test("Complete JSON export requires consent and keeps iOS blob URL until after d
 test("Local data package export fails closed when excluded sensitive files remain", async () => {
   const service = read("app/src/apps/settings/einstellungen/services/DatenpaketExport.ts");
   const types = read("app/src/apps/brain/wissen/services/VaultSync.ts");
+  const view = read("app/src/apps/settings/einstellungen/components/DatenpaketExport.tsx");
+  const styles = read("app/src/apps/settings/einstellungen/components/DatenpaketExport.css");
+  assert.match(view, /import "\.\/DatenpaketExport\.css"/);
+  assert.match(view, /Falls das Entfernen scheitert, wird der Export aus Datenschutzgründen abgebrochen/);
+  assert.match(view, /className="red-data-package-primary"/);
+  assert.match(styles, /\.red-data-package \.red-data-package-primary\s*\{[^}]*background:\s*var\(--red-brand\);[^}]*color:\s*var\(--red-on-brand\)/);
+  assert.match(styles, /\.red-data-package \.red-data-package-option\s*\{[^}]*min-height:\s*44px/);
+  assert.match(view, /showToast\(e instanceof Error \? e\.message : "Export fehlgeschlagen\."\)/);
   assert.match(types, /removeEntry\?\(name: string, opts\?: \{ recursive\?: boolean \}\): Promise<void>/);
   assert.doesNotMatch(service, /removeEntry\?\.\("finanzen\.json"\)\.catch\(\(\) => \{\}\)/);
   const helper = service.match(/async function entferneAbgewaehlteDatei\(handle: FSDirHandle, name: string\): Promise<void> \{[\s\S]*?\n\}/);
