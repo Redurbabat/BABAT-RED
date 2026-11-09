@@ -106,7 +106,7 @@ export function pruefeDatenpaketAufSensibleSchluessel(dateien: VaultDatei[]): st
       const wert = offen.pop();
       if (!wert || typeof wert !== "object") continue;
       if (Array.isArray(wert)) {
-        offen.push(...wert);
+        for (const eintrag of wert) offen.push(eintrag);
         continue;
       }
       for (const [schluessel, inhalt] of Object.entries(wert)) {
