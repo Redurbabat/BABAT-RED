@@ -532,3 +532,38 @@ test("PDF tools respect disabled Sidecars, announce transfer destination and kee
   assert.match(browser, /PDF tools respect disconnected sidecar state and accessible setup target/);
   assert.match(browser, /PDF tools clearly disclose the configured processing destination/);
 });
+
+test("Privacy explains independent data transfers and exposes accessible consent switches", () => {
+  const view = read("app/src/apps/documents/datenschutz/RedDatenschutz.tsx");
+  const styles = read("app/src/apps/documents/datenschutz/RedDatenschutz.css");
+  const consent = read("app/src/apps/documents/datenschutz/services/ConsentService.ts");
+  const toggle = read("app/src/components/wow/WowBits.tsx");
+  const browser = read("tools/e2e/red-morph-browser.mjs");
+
+  assert.match(view, /import "\.\/RedDatenschutz\.css"/);
+  assert.equal((view.match(/className="wow-card red-privacy-panel"/g) ?? []).length, 4);
+  assert.equal((view.match(/<li><strong>/g) ?? []).length, 4);
+  assert.match(view, /Komplett-Backup \(JSON\)/);
+  assert.match(view, /Cloud-Backup/);
+  assert.match(view, /Cloud-KI/);
+  assert.match(view, /PDF- und andere Sidecars/);
+  assert.match(view, /separate Datenwege/);
+  assert.match(view, /Bisherige Voreinstellung: an/);
+  assert.match(view, /Aus Rückwärtskompatibilität standardmässig an/);
+  assert.doesNotMatch(view, /<strong>Nur<\/strong> beim Cloud-Backup/);
+  assert.doesNotMatch(view, /verlassen das Gerät NIE|gehen NIE/);
+  assert.match(view, /<Toggle label=\{s\.label\} on=\{c\[s\.key\]\} onChange=/);
+  assert.match(toggle, /role="switch"/);
+  assert.match(toggle, /aria-checked=\{on\}/);
+  assert.match(styles, /\.red-privacy \.wow-toggle\s*\{[^}]*min-width:\s*50px;[^}]*min-height:\s*44px;[^}]*height:\s*44px/);
+  assert.match(styles, /\.red-privacy :is\(button, input, select, textarea\):focus-visible\s*\{[^}]*outline:\s*var\(--red-focus-ring\)/);
+  assert.match(styles, /\.red-privacy-class-row\s*\{[^}]*min-width:\s*0/);
+  assert.match(consent, /aiExtern:\s*c\.aiExtern \?\? true/);
+  assert.match(consent, /finanzen:\s*c\.finanzen \?\? ceo\.finanzen \?\? true/);
+  assert.match(consent, /Gesundheitsdaten|Gesundheit/);
+  assert.match(consent, /Für bestehende CEO-Briefings standardmässig erlaubt/);
+  assert.match(browser, /page\.goto\(base \+ "#\/datenschutz"/);
+  assert.match(browser, /Privacy consent controls are labelled 44px switches without viewport overflow/);
+  assert.match(browser, /Privacy copy discloses separate data paths and legacy-on consent/);
+  assert.match(browser, /scenario\.id \+ "-privacy\.png"/);
+});
