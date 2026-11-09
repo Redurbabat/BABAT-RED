@@ -156,7 +156,7 @@ export function DatenKontrolle({ showToast }: { showToast: (msg: string) => void
       <p id="red-data-control-export-warning" className="red-data-control-note">
         Achtung: Das vollständige JSON-Backup enthält persönliche Daten und kann
         API-Schlüssel sowie Sync-Zugangsdaten im Klartext enthalten. Nur die
-        verschlüsselten Tresoreinträge bleiben als Chiffrat gespeichert.
+        bereits verschlüsselten Tresoreinträge bleiben als Chiffrat gespeichert.
         Gib die Datei nicht an andere weiter und lade sie nicht öffentlich hoch.
       </p>
       <label className="red-data-control-confirm red-data-control-export-confirm">
