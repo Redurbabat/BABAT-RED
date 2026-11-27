@@ -1,3 +1,4 @@
+import RedHomeIdentity from "./red-id/RedHomeIdentity";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useDB } from "../../../hooks/useDB";
@@ -278,6 +279,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       {
         id: "sicherheit", label: "Sicherheit", ico: "🔒",
         sektionen: [
+          { titel: "RED Home Server", rows: [{ ico: "🔑", label: "Private RED ID", kw: "red id home server konto", wide: true, node: <RedHomeIdentity /> }] },
           { titel: "Sperre", rows: [
             { ico: "⏳", label: "Auto-Sperre (Minuten)", sub: "0 = aus", kw: "sperre auto lock timeout sicherheit minuten",
               node: <NumFeld label="Automatische Sperre (Minuten)" def={s.autoLockMin} step={1} onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} /> },
