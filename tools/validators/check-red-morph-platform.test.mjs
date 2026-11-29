@@ -1137,3 +1137,13 @@ test("Native toolbar adapts to iOS accessibility settings and retains all action
   assert.match(native, /\.sheet\(isPresented: \$showAppleHealth\)/);
   assert.match(native, /\.safeAreaInset\(edge: \.bottom, spacing: 0\)/);
 });
+
+test("Home keeps readable titles, 44px section actions and keyboard focus in both appearances", () => {
+  const home = read("app/src/apps/home/home/components/RedHome2031.css");
+  const polish = home.slice(home.indexOf("/* Platform polish shared"));
+  assert.match(polish, /\.red-home-section > header\s*\{[^}]*flex-wrap: wrap;/);
+  assert.match(polish, /\.red-home-section > header button\s*\{[^}]*min-height: 44px;[^}]*min-width: 44px;[^}]*white-space: normal;/);
+  assert.match(polish, /button:focus-visible\s*\{[^}]*outline: 2px solid var\(--red-brand-ink/);
+  assert.match(polish, /:is\(\.red-home-agenda,\.red-home-tasks\) strong\s*\{[^}]*overflow-wrap: anywhere;[^}]*white-space: normal;/);
+  assert.doesNotMatch(polish, /data-appearance=|display:\s*none|!important/);
+});
