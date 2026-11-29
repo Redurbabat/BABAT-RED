@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   resolveWebsiteUrl, PRODUCTION_WEBSITE_URL, RED_MORPH_BRANCH,
-  RED_MORPH_PREVIEW_URL,
+  RED_MORPH_PREVIEW_URL, APPLE_UI_BRANCH,
 } from './resolve-website-url.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -120,4 +120,29 @@ test('Codemagic-CLI verwendet dieselbe Branch-Auswahl', () => {
     assert.equal(run.status, 0, run.stderr);
     assert.equal(run.stdout, entry.expected);
   }
+});
+
+
+test('PR #570 darf ohne bestätigte Vorschau nicht die Produktion laden', () => {
+  for (const env of [
+    { CM_BRANCH: APPLE_UI_BRANCH },
+    { CM_BRANCH: 'refs/heads/' + APPLE_UI_BRANCH },
+    { CM_BRANCH: 'main', CM_PULL_REQUEST_SOURCE_BRANCH: APPLE_UI_BRANCH },
+    { CM_BRANCH: APPLE_UI_BRANCH, WEBSITE_URL: ' ' },
+  ]) assert.throws(() => resolveWebsiteUrl(env), /PR #570.*WEBSITE_URL/);
+  assert.equal(resolveWebsiteUrl({
+    CM_BRANCH: APPLE_UI_BRANCH,
+    WEBSITE_URL: ' https://preview.example.org/ ',
+  }), 'https://preview.example.org/');
+});
+
+test('CLI stoppt bei fehlender PR-570-Vorschau ohne Produktions-URL', () => {
+  const env = { ...process.env, CM_BRANCH: APPLE_UI_BRANCH };
+  delete env.WEBSITE_URL;
+  delete env.CM_PULL_REQUEST_SOURCE_BRANCH;
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('./resolve-website-url.mjs', import.meta.url))], { env, encoding: 'utf8' });
+  assert.equal(run.error, undefined);
+  assert.notEqual(run.status, 0);
+  assert.equal(run.stdout, '');
+  assert.match(run.stderr, /PR #570.*WEBSITE_URL/);
 });
