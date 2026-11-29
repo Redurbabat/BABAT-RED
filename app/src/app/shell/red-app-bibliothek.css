@@ -307,3 +307,42 @@
 :root[data-glas="reduziert"] .red-bib-quick-paths > button {
   box-shadow: none;
 }
+
+
+/* Adaptive app library: preserve long module names and allow the shared
+ * sheet's scroll region to shrink without imposing a minimum viewport width. */
+.red-bibliothek .red-bib-liste {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.red-bibliothek .red-bib-liste button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 3px 10px;
+  align-content: center;
+}
+.red-bibliothek .red-bib-liste button > svg { grid-row: span 2; }
+.red-bibliothek .red-bib-liste strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.red-bibliothek .red-bib-liste small {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--red-text-secondary);
+}
+.red-bibliothek .red-bib-textknopf {
+  min-height: 44px;
+  min-width: 44px;
+  margin-left: 0;
+  text-align: left;
+}
+.red-bibliothek .red-bib-textknopf:focus-visible,
+.red-bibliothek .red-bib-more-results:focus-visible {
+  outline: 2px solid var(--red-brand-ink, var(--red-brand));
+  outline-offset: 2px;
+}
+@media (min-width: 841px) {
+  .red-bottom-sheet.red-bibliothek { border-radius: 22px; }
+}
