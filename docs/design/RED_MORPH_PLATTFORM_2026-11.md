@@ -382,3 +382,11 @@ Der vorhandene Datenpaket-„Selbsttest“ suchte lediglich nach Textsequenzen (
 - Keine Änderungen an Vendor Touch Kit, Routing, Daten, Berechtigungen oder Synchronisation. PWA-Cacheversion 137.
 - Prüfung: neuer Quellvertrag wurde in V8 gegen den tatsächlichen Branch-CSS/TSX ausgeführt und bestand. Ein erweiterter Chromium-Test prüft gerenderte Navigationsfarben und Touch-Ziele innerhalb des Viewports. Der echte Browserlauf, die visuellen Baselines und die vollständige CI-Abnahme stehen noch aus.
 - Nicht Bestandteil dieser Welle: vollständiger SwiftUI-Neubau, nativer Windows-Installer, IPA-Signierung oder Produktivdeployment. Erst nach erfolgreicher Abnahme der Grundlage weitere Module migrieren.
+
+
+### Fortsetzung: Native Bedienleiste und Home
+
+- Native SwiftUI-Bedienleiste: systemeigenes Material auf Graphit, bei reduzierter Transparenz nur Graphit; Dynamic Type stapelt die echten Aktionen bei Accessibility-Schriftgrössen. Zurück, Clean Studio und Apple Health lösen bei Betätigung eine native Selection-Haptik aus. Sheets, Datenzugriff, Health-Berechtigungen und Safe-Area-Inset bleiben unverändert. Die Hülle bleibt auf iOS 15 ausgerichtet und verwendet weiterhin ihren bisherigen Dunkelmodus; Web-Themes sind davon unabhängig.
+- Home (beide vorhandenen Darstellungsstile): 44px grosse Abschnittsaktionen, sichtbar fokussierbare Buttons, umbrechende Termintitel und Aufgaben, mobile Typografie sowie flexible Kennzahlenzeilen. Keine neue Datenhaltung, keine neuen Dashboard-Funktionen.
+- Neue fokussierte Quellverträge für SwiftUI und Home wurden jeweils gegen den tatsächlichen Branch-Inhalt in V8 ausgeführt und bestanden. Die bisherigen Native-Action-Verträge wurden an die mehrzeiligen Button-Aktionen angepasst, ohne die Prüfung der echten Zielaktionen zu entfernen. Browser-Gate erweitert um tatsächlichen Home-Tabwechsel, Touch-Ziel und Tastaturfokus. PWA-Cacheversion 138.
+- CI für den vorigen HEAD `e4ad98b` meldete sowohl CI (Run 46280398558) als auch Secret-Scan (Run 46280398492) als failure. Die Job-Log-Endpunkte lieferten HTTP 404 / BlobNotFound; daher ist die Fehlerursache nicht nachgewiesen. Keine Scanner deaktiviert und kein Merge. Vollständige Browser-, Xcode-, IPA- und Windows-Installer-Abnahme bleibt offen.
