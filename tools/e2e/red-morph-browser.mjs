@@ -296,6 +296,39 @@ try {
       }
       await page.screenshot({ path: join(output, scenario.id + "-shell.png") });
 
+      stage = "app-library";
+      const more = scenario.mobile
+        ? page.locator(".redion-mobile-dock .ui-touch-tabbar-tab").last()
+        : page.locator(".red-sidebar").getByRole("button", { name: "Mehr — alle Apps", exact: true });
+      await more.click();
+      const library = page.getByRole("dialog", { name: "Mehr", exact: true });
+      await library.waitFor({ state: "visible" });
+      const librarySearch = library.getByRole("searchbox", { name: "In allen Funktionen suchen" });
+      await librarySearch.fill("Kalender");
+      const results = library.locator(".red-bib-liste button");
+      await results.first().waitFor({ state: "visible" });
+      const layout = await library.evaluate((sheet) => {
+        const content = sheet.querySelector(".red-sheet-content");
+        const rect = sheet.getBoundingClientRect();
+        const bodyRect = content.getBoundingClientRect();
+        const actions = [...sheet.querySelectorAll(".red-bib-liste button")];
+        return {
+          flex: getComputedStyle(sheet).flexDirection,
+          withinViewport: rect.left >= -1 && rect.right <= innerWidth + 1,
+          contentFits: bodyRect.bottom <= rect.bottom + 1 && content.scrollWidth <= content.clientWidth + 1,
+          actionsFit: actions.length > 0 && actions.every((button) => {
+            const box = button.getBoundingClientRect();
+            return box.height >= 44 && box.width >= 44 &&
+              getComputedStyle(button.querySelector("strong")).whiteSpace === "normal";
+          }),
+        };
+      });
+      check(layout.flex === "column" && layout.withinViewport && layout.contentFits && layout.actionsFit,
+        scenario.id + " library search results fit and scroll inside sheet");
+      await page.screenshot({ path: join(output, scenario.id + "-library.png") });
+      await page.keyboard.press("Escape");
+      await library.waitFor({ state: "detached" });
+
       stage = "learning";
       await page.goto(base + "#/learning", { waitUntil: "domcontentloaded" });
       await checkModulePrimaryAction(page, ".red-learning-calm .red-learning-start",
