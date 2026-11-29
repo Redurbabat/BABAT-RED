@@ -1147,3 +1147,30 @@ test("Home keeps readable titles, 44px section actions and keyboard focus in bot
   assert.match(polish, /:is\(\.red-home-agenda,\.red-home-tasks\) strong\s*\{[^}]*overflow-wrap: anywhere;[^}]*white-space: normal;/);
   assert.doesNotMatch(polish, /data-appearance=|display:\s*none|!important/);
 });
+
+
+test("Installed RED PWA retains its identity and permits landscape", () => {
+  const manifest = JSON.parse(read("app/public/manifest.json"));
+  assert.equal(manifest.id, "/react/");
+  assert.equal(manifest.start_url, "/react/");
+  assert.equal(manifest.scope, "/react/");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.orientation, "any");
+});
+
+test("Both mobile docks disable standard and WebKit blur in reduced-effects modes", () => {
+  const dock = read("app/src/app/shell/RedionMobileDock.css");
+  const polish = dock.slice(dock.indexOf("/* The two dock surfaces"));
+  for (const block of [
+    polish.slice(0, polish.indexOf('html[data-red-low-power="true"]')),
+    polish.slice(polish.indexOf('html[data-red-low-power="true"]')),
+  ]) {
+    assert.match(block, /\.ui-touch-tabbar-track/);
+    assert.match(block, /\.redion-dock-shelf/);
+    assert.match(block, /background: var\(--red-bg-2, #202127\)/);
+    assert.match(block, /\n\s+backdrop-filter: none;/);
+    assert.match(block, /-webkit-backdrop-filter: none;/);
+  }
+  assert.match(polish, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(polish, /html\[data-red-low-power="true"\]/);
+});
