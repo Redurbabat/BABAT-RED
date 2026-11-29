@@ -1110,3 +1110,16 @@ test("Data package self-test blocks nested secret keys on both export paths with
   assert.match(view, /setMitFinanzen\(e\.target\.checked\); setSelbsttest\(null\)/);
   assert.match(view, /setMitGesundheit\(e\.target\.checked\); setSelbsttest\(null\)/);
 });
+
+test("Apple-inspired shell uses shared theme tokens and retains actual navigation controls", () => {
+  const polish = css.slice(css.indexOf("/* Apple-inspired product polish."));
+  assert.match(polish, /--shell-text:\s*var\(--red-text\)/);
+  assert.match(polish, /--shell-muted:\s*var\(--red-text-secondary\)/);
+  assert.match(polish, /\.red-section-sidebar\s*\{\s*background:\s*var\(--red-bg-2\)/);
+  assert.match(polish, /:focus-visible\s*\{\s*outline:\s*2px solid var\(--red-brand-ink\)/);
+  assert.match(polish, /\.red-brand\[data-brand="mobil"\] :is\(\.red-brand-search,\.red-mobile-trigger,\.red-mobile-profile-button\)\s*\{\s*min-width:\s*44px;\s*min-height:\s*44px;/);
+  assert.match(polish, /@media \(max-width: 360px\)/);
+  assert.doesNotMatch(polish, /display:\s*none|pointer-events:\s*none|!important/);
+  assert.match(shell, /<RedionMobileDock/);
+  assert.match(shell, /className="red-command-search"/);
+});
