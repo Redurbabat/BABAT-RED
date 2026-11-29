@@ -10,7 +10,7 @@
   "display": "standalone",
   "background_color": "#080909",
   "theme_color": "#080909",
-  "orientation": "portrait",
+  "orientation": "any",
   "categories": [
     "productivity",
     "lifestyle",
