@@ -54,8 +54,8 @@ test("Native launch screen, WebView and SwiftUI toolbar share the same dark subs
   assert.deepEqual([colors.red, colors.green, colors.blue], ["0.051", "0.063", "0.078"]);
   assert.match(native, /Color\(red: 0\.051, green: 0\.063, blue: 0\.078\)/);
   assert.match(webView, /red: 0\.051,\s+green: 0\.063,\s+blue: 0\.078,/);
-  assert.match(native, /Button \{ showCleanStudio = true \}/);
-  assert.match(native, /Button \{ showAppleHealth = true \}/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showCleanStudio = true\s*\}/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showAppleHealth = true\s*\}/);
   assert.match(native, /\.buttonStyle\(RedNativeToolButtonStyle\(\)\)/);
 });
 
@@ -1122,4 +1122,18 @@ test("Apple-inspired shell uses shared theme tokens and retains actual navigatio
   assert.doesNotMatch(polish, /display:\s*none|pointer-events:\s*none|!important/);
   assert.match(shell, /<RedionMobileDock/);
   assert.match(shell, /className="red-command-search"/);
+});
+
+test("Native toolbar adapts to iOS accessibility settings and retains all actions", () => {
+  assert.match(native, /@Environment\(\\\.accessibilityReduceTransparency\)/);
+  assert.match(native, /@Environment\(\\\.sizeCategory\)/);
+  assert.match(native, /if sizeCategory\.isAccessibilityCategory\s*\{\s*VStack\(spacing: 6\) \{ nativeToolActions \}/);
+  assert.match(native, /else\s*\{\s*HStack\(spacing: 9\) \{ nativeToolActions \}/);
+  assert.match(native, /graphite\s*if !reduceTransparency\s*\{\s*Rectangle\(\)\.fill\(\.regularMaterial\)/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*model\.goBack\(\)/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showCleanStudio = true/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showAppleHealth = true/);
+  assert.match(native, /\.sheet\(isPresented: \$showCleanStudio\)/);
+  assert.match(native, /\.sheet\(isPresented: \$showAppleHealth\)/);
+  assert.match(native, /\.safeAreaInset\(edge: \.bottom, spacing: 0\)/);
 });
