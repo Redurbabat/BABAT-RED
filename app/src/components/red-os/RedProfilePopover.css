@@ -346,3 +346,75 @@
     background: var(--panel);
   }
 }
+
+
+/* Platform-specific profile panel, using the same RED Morph palette as Home. */
+.red-os-shell[data-red-design="morph"] .red-profile-popover {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  max-height: calc(100dvh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  border-color: var(--red-border);
+  border-radius: 20px;
+  background: var(--red-bg-2);
+  color: var(--red-text);
+  overscroll-behavior: contain;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-popover :is(small,.red-profile-mode-note,.red-profile-form label) {
+  color: var(--red-text-secondary);
+  overflow-wrap: anywhere;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-head {
+  grid-template-columns: 46px minmax(0, 1fr) 44px;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-head > button {
+  width: 44px;
+  height: 44px;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-popover :is(input,.red-profile-form-actions button) {
+  min-width: 0;
+  min-height: 44px;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-form input {
+  font-size: 16px;
+  color: var(--red-text);
+  background: var(--red-bg-1);
+  border-color: var(--red-border);
+}
+.red-os-shell[data-red-design="morph"] .red-profile-form-actions .primary {
+  background: var(--red-brand);
+  color: var(--red-on-brand);
+  border-color: var(--red-brand);
+}
+.red-os-shell[data-red-design="morph"] .red-profile-popover :is(button,input):focus-visible {
+  outline: 2px solid var(--red-brand-ink);
+  outline-offset: 2px;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-popover :is(strong,.red-profile-switch-app > span:nth-child(2)) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.red-os-shell[data-red-design="morph"] .red-profile-actions > button {
+  border-radius: 12px;
+}
+@media (max-width: 840px) {
+  .red-os-shell[data-red-design="morph"] .red-profile-popover {
+    left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  .red-os-shell[data-red-design="morph"] .red-profile-switch-app {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+  }
+  .red-os-shell[data-red-design="morph"] .red-profile-switch-app > span:last-child {
+    max-width: 90px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .red-os-shell[data-red-design="morph"] .red-profile-popover {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .red-profile-popover {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
