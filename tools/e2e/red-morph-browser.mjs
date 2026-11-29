@@ -186,6 +186,26 @@ try {
           scenario.id + " Insight CTA uses brand ink and 44px target");
       }
 
+      // Exercise both Home tabs without writing personal data. Körper has a
+      // section-header action even when the synthetic database is empty.
+      const homeView = page.locator(".red-home-view-switch");
+      await homeView.getByRole("button", { name: "Überblick", exact: true }).click();
+      const bodyAction = page.locator(".red-home-section[aria-labelledby='red-home-status'] > header button");
+      await bodyAction.waitFor({ state: "visible" });
+      const bodyRect = await bodyAction.boundingBox();
+      check(Boolean(bodyRect && bodyRect.width >= 44 && bodyRect.height >= 44),
+        scenario.id + " Home section action has 44px target");
+      await bodyAction.focus();
+      // Focus visibility is checked after keyboard navigation to avoid
+      // pointer-mode heuristics suppressing :focus-visible.
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      check(await bodyAction.evaluate((el) =>
+        document.activeElement === el && getComputedStyle(el).outlineStyle !== "none" &&
+        Number.parseFloat(getComputedStyle(el).outlineWidth) >= 2),
+        scenario.id + " Home section keyboard focus visible");
+      await homeView.getByRole("button", { name: "Mein Tag", exact: true }).click();
+
       const shell = await themeTokens(page.locator(".red-os-shell"));
       assert.equal(shell.surface, scenario.surface, scenario.id + " shell has wrong surface");
       assert.equal(shell.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
