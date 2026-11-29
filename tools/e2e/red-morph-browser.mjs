@@ -200,6 +200,38 @@ try {
       check(bounds.topbarVisible !== scenario.mobile, scenario.id + " uses correct topbar layout");
       check(bounds.sidebarVisible, scenario.id + " has global navigation");
 
+      // Apple-inspired chrome: verify live token resolution and actionable
+      // touch targets, rather than screenshot appearance alone.
+      const chrome = await page.evaluate(() => {
+        const shell = document.querySelector(".red-os-shell");
+        const style = getComputedStyle(shell);
+        const token = document.createElement("span");
+        token.style.color = style.getPropertyValue("--red-text-secondary").trim();
+        shell.append(token);
+        const secondary = getComputedStyle(token).color;
+        token.remove();
+        const sidebar = shell.querySelector(".red-sidebar");
+        const inactive = sidebar.querySelector(".red-space-item:not(.active)");
+        const controls = [...sidebar.querySelectorAll('[data-brand="mobil"] :is(.red-brand-search,.red-mobile-trigger,.red-mobile-profile-button)')]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => {
+            const rect = el.getBoundingClientRect();
+            return { width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+          });
+        return {
+          navInk: inactive ? getComputedStyle(inactive).color : null,
+          secondary,
+          controls,
+          width: innerWidth,
+        };
+      });
+      check(chrome.navInk === chrome.secondary, scenario.id + " inactive navigation follows the selected theme");
+      if (scenario.mobile) {
+        check(chrome.controls.length >= 3 && chrome.controls.every((r) =>
+          r.width >= 44 && r.height >= 44 && r.left >= -1 && r.right <= chrome.width + 1),
+          scenario.id + " header controls fit the viewport with 44px touch targets");
+      }
+
       if (scenario.mobile) {
         const dock = page.locator(".redion-mobile-dock .ui-touch-tabbar-tab:visible");
         await dock.first().waitFor({ state: "visible" });
