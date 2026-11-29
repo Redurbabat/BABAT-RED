@@ -13,6 +13,10 @@
 .red-bottom-sheet {
   width: min(100%, 620px);
   max-height: min(88dvh, 820px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--red-border, rgba(255, 255, 255, 0.11));
   border-bottom: 0;
@@ -27,6 +31,7 @@
   display: block;
   width: 42px;
   height: 4px;
+  flex: 0 0 4px;
   margin: 8px auto 2px;
   border-radius: 999px;
   background: var(--red-border-strong, rgba(255, 255, 255, 0.18));
@@ -34,13 +39,14 @@
 
 .red-sheet-header {
   display: flex;
+  flex: 0 0 auto;
   align-items: flex-start;
   gap: 16px;
   padding: 12px 16px 14px;
   border-bottom: 1px solid var(--red-border-soft, rgba(255, 255, 255, 0.07));
 }
 
-.red-sheet-header > div { min-width: 0; }
+.red-sheet-header > div { min-width: 0; overflow-wrap: anywhere; }
 .red-sheet-header h2 { margin: 0; font: 700 20px/1.2 system-ui, sans-serif; letter-spacing: 0; }
 .red-sheet-header p { margin: 5px 0 0; color: var(--red-text-secondary, #a6abb2); font-size: 13px; line-height: 1.45; }
 
@@ -61,7 +67,9 @@
 .red-sheet-close:focus-visible { outline: 2px solid var(--red-brand, #ef2d36); outline-offset: 2px; }
 
 .red-sheet-content {
-  max-height: calc(88dvh - 94px);
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
