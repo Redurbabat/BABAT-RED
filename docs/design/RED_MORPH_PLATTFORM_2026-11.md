@@ -372,3 +372,13 @@ Der vorhandene Datenpaket-„Selbsttest“ suchte lediglich nach Textsequenzen (
 - **Prüfung:** Alle **3/3** gezielten Quellvertragstests bestanden gegen die neuesten GitHub-Dateien in V8: bestehender Fail-closed-Ordnerexport, mobiler JSON-Download und neuer verschachtelter Schlüsselfeld-Preflight. Der neue Test führt den tatsächlichen Scan-/Preflight-Code aus, prüft verschachtelte `OPENAIKEY`-/`token`-/`api_key`-Eigenschaften, gewöhnlichen Text mit denselben Wörtern und den Abbruch vor simulierten Dateisystem- bzw. Blob-Zugriffen. Keine echten Dateien, Benutzerwerte oder Netzwerke übertragen.
 - **Grenze:** Die Prüfung ist eine bekannte Schlüsselfeld-Sperrliste, **keine vollständige Vertraulichkeitsklassifikation**. Geheimnisse in beliebigen Textwerten werden dadurch nicht zuverlässig erkannt. Vollständige Node-/React-/Chromium-/Gerätetests bleiben offen, solange GitHub Actions vor Runnerstart scheitert.
 
+
+
+## Apple-inspirierte Plattform-Oberfläche (2026-11-29, separate Folgewelle)
+
+- Basis: Draft-PR #566, HEAD `6ef620f24768db3d920d246ac26e20f85160fa58`. Eigener gestapelter Branch, damit die laufende RED-Morph-Arbeit nicht dupliziert oder überschrieben wird.
+- Windows/macOS-Browser: bestehende Sidebar, Kontextnavigation und Suchleiste mit grösserer Typografie, ruhigen Auswahlflächen und gemeinsamen Light-/Dark-Tokens; keine falschen Fensterknöpfe.
+- iPhone-WebView/PWA: vorhandene Hauptnavigation und beide Docks bleiben erhalten. Header-Aktionen erhalten 44px Mindesttrefferflächen, kleinere Zwischenräume und kompakte Markenanzeige bis 360px. Safe-Area-Abstand der Kontextnavigation an den 64px-Header angepasst.
+- Keine Änderungen an Vendor Touch Kit, Routing, Daten, Berechtigungen oder Synchronisation. PWA-Cacheversion 137.
+- Prüfung: neuer Quellvertrag wurde in V8 gegen den tatsächlichen Branch-CSS/TSX ausgeführt und bestand. Ein erweiterter Chromium-Test prüft gerenderte Navigationsfarben und Touch-Ziele innerhalb des Viewports. Der echte Browserlauf, die visuellen Baselines und die vollständige CI-Abnahme stehen noch aus.
+- Nicht Bestandteil dieser Welle: vollständiger SwiftUI-Neubau, nativer Windows-Installer, IPA-Signierung oder Produktivdeployment. Erst nach erfolgreicher Abnahme der Grundlage weitere Module migrieren.
