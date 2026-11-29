@@ -88,19 +88,20 @@
   background: transparent;
   color: var(--red-text);
   font: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   outline: none;
 }
 
 .red-jarvis-feld button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--red-radius-chip, 6px);
   background: var(--red-brand);
-  color: #fff;
+  color: var(--red-on-brand, #fff);
   cursor: pointer;
 }
 
@@ -203,7 +204,7 @@
 .red-jarvis-ja {
   border-color: transparent !important;
   background: var(--red-brand) !important;
-  color: #fff !important;
+  color: var(--red-on-brand, #fff) !important;
 }
 
 /* Der Weg zu den Geräten: ein Verweis, kein zweiter Bereich. */
@@ -219,3 +220,61 @@
 }
 
 .red-jarvis-verweis:focus-visible { outline: var(--red-focus-ring, 2px solid var(--red-brand)); outline-offset: 2px; }
+
+
+/* Shared platform polish: actual JARVIS actions, no new execution path. */
+.red-jarvis {
+  box-sizing: border-box;
+  min-width: 0;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.red-jarvis-feld {
+  min-height: 54px;
+  border-radius: 14px;
+}
+.red-jarvis-feld:focus-within {
+  outline: 2px solid var(--red-brand-ink, var(--red-brand));
+  outline-offset: 2px;
+}
+.red-jarvis button:focus-visible {
+  outline: 2px solid var(--red-brand-ink, var(--red-brand));
+  outline-offset: 2px;
+}
+.red-jarvis-treffer > button:not(.red-jarvis-weiter) {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px 10px;
+}
+.red-jarvis-treffer > button:not(.red-jarvis-weiter) > svg { grid-row: span 2; }
+.red-jarvis-treffer strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.red-jarvis-treffer small {
+  grid-column: 2;
+  min-width: 0;
+  color: var(--red-text-secondary);
+  overflow-wrap: anywhere;
+}
+.red-jarvis-status,
+.red-jarvis-fuss { color: var(--red-text-secondary); }
+.red-jarvis-wahl { flex-wrap: wrap; }
+.red-jarvis-wahl button { min-width: 44px; }
+.red-jarvis-verweis {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 4px;
+  text-align: left;
+}
+@media (max-width: 640px) {
+  .red-jarvis {
+    border-radius: 22px 22px 0 0;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+}
+html[data-red-low-power="true"] :is(.red-jarvis-backdrop,.red-jarvis) {
+  animation: none;
+}

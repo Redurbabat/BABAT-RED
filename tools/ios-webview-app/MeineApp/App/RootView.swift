@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     private let configurationResult = Result {
@@ -20,6 +21,8 @@ struct RootView: View {
 }
 
 private struct WebContainerView: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.sizeCategory) private var sizeCategory
     @StateObject private var connectivity = ConnectivityMonitor()
     @StateObject private var model: WebViewModel
     @State private var showCleanStudio = false
@@ -78,33 +81,12 @@ private struct WebContainerView: View {
     }
 
     private var nativeTools: some View {
-        HStack(spacing: 9) {
-            if model.canGoBack && model.error == nil {
-                Button(action: model.goBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(width: 46, height: 46)
-                }
-                .accessibilityLabel("In der Webseite zurück")
-                .accessibilityIdentifier("nativeBack")
+        Group {
+            if sizeCategory.isAccessibilityCategory {
+                VStack(spacing: 6) { nativeToolActions }
+            } else {
+                HStack(spacing: 9) { nativeToolActions }
             }
-
-            Button { showCleanStudio = true } label: {
-                Label("Dateien", systemImage: "folder")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
-            }
-            .accessibilityLabel("Dateien aufräumen")
-            .accessibilityIdentifier("openCleanStudio")
-
-            Button { showAppleHealth = true } label: {
-                Label("Apple Health", systemImage: "heart.text.square")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
-            }
-            .accessibilityIdentifier("openAppleHealth")
         }
         .buttonStyle(RedNativeToolButtonStyle())
         .foregroundStyle(ivory)
@@ -112,13 +94,60 @@ private struct WebContainerView: View {
         .padding(.top, 8)
         .padding(.bottom, 6)
         .background {
-            graphite
-                .overlay(alignment: .top) {
-                    Rectangle().fill(brand.opacity(0.34)).frame(height: 1)
+            ZStack {
+                graphite
+                if !reduceTransparency {
+                    Rectangle().fill(.regularMaterial)
                 }
-                .ignoresSafeArea(edges: .bottom)
+            }
+            .overlay(alignment: .top) {
+                Rectangle().fill(brand.opacity(0.34)).frame(height: 1)
+            }
+            .ignoresSafeArea(edges: .bottom)
         }
     }
+
+    @ViewBuilder
+    private var nativeToolActions: some View {
+        if model.canGoBack && model.error == nil {
+            Button {
+                UISelectionFeedbackGenerator().selectionChanged()
+                model.goBack()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(minWidth: 46, minHeight: 46)
+            }
+            .accessibilityLabel("In der Webseite zurück")
+            .accessibilityIdentifier("nativeBack")
+        }
+
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            showCleanStudio = true
+        } label: {
+            Label("Dateien", systemImage: "folder")
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 46)
+        }
+        .accessibilityLabel("Dateien aufräumen")
+        .accessibilityIdentifier("openCleanStudio")
+
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            showAppleHealth = true
+        } label: {
+            Label("Apple Health", systemImage: "heart.text.square")
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 46)
+        }
+        .accessibilityIdentifier("openAppleHealth")
+    }
+
 }
 
 // iOS 15 compatible: tactile response only while pressed, no idle animation.

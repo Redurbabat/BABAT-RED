@@ -186,6 +186,26 @@ try {
           scenario.id + " Insight CTA uses brand ink and 44px target");
       }
 
+      // Exercise both Home tabs without writing personal data. Körper has a
+      // section-header action even when the synthetic database is empty.
+      const homeView = page.locator(".red-home-view-switch");
+      await homeView.getByRole("button", { name: "Überblick", exact: true }).click();
+      const bodyAction = page.locator(".red-home-section[aria-labelledby='red-home-status'] > header button");
+      await bodyAction.waitFor({ state: "visible" });
+      const bodyRect = await bodyAction.boundingBox();
+      check(Boolean(bodyRect && bodyRect.width >= 44 && bodyRect.height >= 44),
+        scenario.id + " Home section action has 44px target");
+      await bodyAction.focus();
+      // Focus visibility is checked after keyboard navigation to avoid
+      // pointer-mode heuristics suppressing :focus-visible.
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      check(await bodyAction.evaluate((el) =>
+        document.activeElement === el && getComputedStyle(el).outlineStyle !== "none" &&
+        Number.parseFloat(getComputedStyle(el).outlineWidth) >= 2),
+        scenario.id + " Home section keyboard focus visible");
+      await homeView.getByRole("button", { name: "Mein Tag", exact: true }).click();
+
       const shell = await themeTokens(page.locator(".red-os-shell"));
       assert.equal(shell.surface, scenario.surface, scenario.id + " shell has wrong surface");
       assert.equal(shell.brand, scenario.mode === "dunkel" ? "#ef2d36" : "#b92530");
@@ -199,6 +219,38 @@ try {
       check(!bounds.overflow, scenario.id + " has no horizontal viewport overflow");
       check(bounds.topbarVisible !== scenario.mobile, scenario.id + " uses correct topbar layout");
       check(bounds.sidebarVisible, scenario.id + " has global navigation");
+
+      // Apple-inspired chrome: verify live token resolution and actionable
+      // touch targets, rather than screenshot appearance alone.
+      const chrome = await page.evaluate(() => {
+        const shell = document.querySelector(".red-os-shell");
+        const style = getComputedStyle(shell);
+        const token = document.createElement("span");
+        token.style.color = style.getPropertyValue("--red-text-secondary").trim();
+        shell.append(token);
+        const secondary = getComputedStyle(token).color;
+        token.remove();
+        const sidebar = shell.querySelector(".red-sidebar");
+        const inactive = sidebar.querySelector(".red-space-item:not(.active)");
+        const controls = [...sidebar.querySelectorAll('[data-brand="mobil"] :is(.red-brand-search,.red-mobile-trigger,.red-mobile-profile-button)')]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => {
+            const rect = el.getBoundingClientRect();
+            return { width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+          });
+        return {
+          navInk: inactive ? getComputedStyle(inactive).color : null,
+          secondary,
+          controls,
+          width: innerWidth,
+        };
+      });
+      check(chrome.navInk === chrome.secondary, scenario.id + " inactive navigation follows the selected theme");
+      if (scenario.mobile) {
+        check(chrome.controls.length >= 3 && chrome.controls.every((r) =>
+          r.width >= 44 && r.height >= 44 && r.left >= -1 && r.right <= chrome.width + 1),
+          scenario.id + " header controls fit the viewport with 44px touch targets");
+      }
 
       if (scenario.mobile) {
         const dock = page.locator(".redion-mobile-dock .ui-touch-tabbar-tab:visible");
@@ -243,6 +295,39 @@ try {
         check(Boolean(box && box.width > 100), scenario.id + " has usable desktop/tablet navigation");
       }
       await page.screenshot({ path: join(output, scenario.id + "-shell.png") });
+
+      stage = "app-library";
+      const more = scenario.mobile
+        ? page.locator(".redion-mobile-dock .ui-touch-tabbar-tab").last()
+        : page.locator(".red-sidebar").getByRole("button", { name: "Mehr — alle Apps", exact: true });
+      await more.click();
+      const library = page.getByRole("dialog", { name: "Mehr", exact: true });
+      await library.waitFor({ state: "visible" });
+      const librarySearch = library.getByRole("searchbox", { name: "In allen Funktionen suchen" });
+      await librarySearch.fill("Kalender");
+      const results = library.locator(".red-bib-liste button");
+      await results.first().waitFor({ state: "visible" });
+      const layout = await library.evaluate((sheet) => {
+        const content = sheet.querySelector(".red-sheet-content");
+        const rect = sheet.getBoundingClientRect();
+        const bodyRect = content.getBoundingClientRect();
+        const actions = [...sheet.querySelectorAll(".red-bib-liste button")];
+        return {
+          flex: getComputedStyle(sheet).flexDirection,
+          withinViewport: rect.left >= -1 && rect.right <= innerWidth + 1,
+          contentFits: bodyRect.bottom <= rect.bottom + 1 && content.scrollWidth <= content.clientWidth + 1,
+          actionsFit: actions.length > 0 && actions.every((button) => {
+            const box = button.getBoundingClientRect();
+            return box.height >= 44 && box.width >= 44 &&
+              getComputedStyle(button.querySelector("strong")).whiteSpace === "normal";
+          }),
+        };
+      });
+      check(layout.flex === "column" && layout.withinViewport && layout.contentFits && layout.actionsFit,
+        scenario.id + " library search results fit and scroll inside sheet");
+      await page.screenshot({ path: join(output, scenario.id + "-library.png") });
+      await page.keyboard.press("Escape");
+      await library.waitFor({ state: "detached" });
 
       stage = "learning";
       await page.goto(base + "#/learning", { waitUntil: "domcontentloaded" });

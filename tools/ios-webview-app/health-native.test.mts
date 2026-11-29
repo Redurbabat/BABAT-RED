@@ -25,8 +25,8 @@ test('iPhone-Statusleiste ist sichtbar und WKWebView überdeckt die Safe Area ni
 
 test('Native Bedienleiste statt überlagerter Dock-Schaltfläche', () => {
   assert.match(swift, /private var nativeTools: some View/);
-  assert.match(swift, /Button \{ showCleanStudio = true \}/);
-  assert.match(swift, /Button \{ showAppleHealth = true \}/);
+  assert.match(swift, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showCleanStudio = true\s*\}/);
+  assert.match(swift, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showAppleHealth = true\s*\}/);
   assert.match(swift, /\.sheet\(isPresented: \$showCleanStudio\)/);
   assert.match(swift, /\.sheet\(isPresented: \$showAppleHealth\)/);
   assert.match(swift, /AppleHealthDashboard\(\)/);

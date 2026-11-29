@@ -54,8 +54,8 @@ test("Native launch screen, WebView and SwiftUI toolbar share the same dark subs
   assert.deepEqual([colors.red, colors.green, colors.blue], ["0.051", "0.063", "0.078"]);
   assert.match(native, /Color\(red: 0\.051, green: 0\.063, blue: 0\.078\)/);
   assert.match(webView, /red: 0\.051,\s+green: 0\.063,\s+blue: 0\.078,/);
-  assert.match(native, /Button \{ showCleanStudio = true \}/);
-  assert.match(native, /Button \{ showAppleHealth = true \}/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showCleanStudio = true\s*\}/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showAppleHealth = true\s*\}/);
   assert.match(native, /\.buttonStyle\(RedNativeToolButtonStyle\(\)\)/);
 });
 
@@ -1109,4 +1109,82 @@ test("Data package self-test blocks nested secret keys on both export paths with
   assert.match(view, /role=\{selbsttest\.startsWith\("⛔"\) \? "alert" : "status"\}/);
   assert.match(view, /setMitFinanzen\(e\.target\.checked\); setSelbsttest\(null\)/);
   assert.match(view, /setMitGesundheit\(e\.target\.checked\); setSelbsttest\(null\)/);
+});
+
+test("Apple-inspired shell uses shared theme tokens and retains actual navigation controls", () => {
+  const polish = css.slice(css.indexOf("/* Apple-inspired product polish."));
+  assert.match(polish, /--shell-text:\s*var\(--red-text\)/);
+  assert.match(polish, /--shell-muted:\s*var\(--red-text-secondary\)/);
+  assert.match(polish, /\.red-section-sidebar\s*\{\s*background:\s*var\(--red-bg-2\)/);
+  assert.match(polish, /:focus-visible\s*\{\s*outline:\s*2px solid var\(--red-brand-ink\)/);
+  assert.match(polish, /\.red-brand\[data-brand="mobil"\] :is\(\.red-brand-search,\.red-mobile-trigger,\.red-mobile-profile-button\)\s*\{\s*min-width:\s*44px;\s*min-height:\s*44px;/);
+  assert.match(polish, /@media \(max-width: 360px\)/);
+  assert.doesNotMatch(polish, /display:\s*none|pointer-events:\s*none|!important/);
+  assert.match(shell, /<RedionMobileDock/);
+  assert.match(shell, /className="red-command-search"/);
+});
+
+test("Native toolbar adapts to iOS accessibility settings and retains all actions", () => {
+  assert.match(native, /@Environment\(\\\.accessibilityReduceTransparency\)/);
+  assert.match(native, /@Environment\(\\\.sizeCategory\)/);
+  assert.match(native, /if sizeCategory\.isAccessibilityCategory\s*\{\s*VStack\(spacing: 6\) \{ nativeToolActions \}/);
+  assert.match(native, /else\s*\{\s*HStack\(spacing: 9\) \{ nativeToolActions \}/);
+  assert.match(native, /graphite\s*if !reduceTransparency\s*\{\s*Rectangle\(\)\.fill\(\.regularMaterial\)/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*model\.goBack\(\)/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showCleanStudio = true/);
+  assert.match(native, /Button\s*\{\s*UISelectionFeedbackGenerator\(\)\.selectionChanged\(\)\s*showAppleHealth = true/);
+  assert.match(native, /\.sheet\(isPresented: \$showCleanStudio\)/);
+  assert.match(native, /\.sheet\(isPresented: \$showAppleHealth\)/);
+  assert.match(native, /\.safeAreaInset\(edge: \.bottom, spacing: 0\)/);
+});
+
+test("Home keeps readable titles, 44px section actions and keyboard focus in both appearances", () => {
+  const home = read("app/src/apps/home/home/components/RedHome2031.css");
+  const polish = home.slice(home.indexOf("/* Platform polish shared"));
+  assert.match(polish, /\.red-home-section > header\s*\{[^}]*flex-wrap: wrap;/);
+  assert.match(polish, /\.red-home-section > header button\s*\{[^}]*min-height: 44px;[^}]*min-width: 44px;[^}]*white-space: normal;/);
+  assert.match(polish, /button:focus-visible\s*\{[^}]*outline: 2px solid var\(--red-brand-ink/);
+  assert.match(polish, /:is\(\.red-home-agenda,\.red-home-tasks\) strong\s*\{[^}]*overflow-wrap: anywhere;[^}]*white-space: normal;/);
+  assert.doesNotMatch(polish, /data-appearance=|display:\s*none|!important/);
+});
+
+
+test("Installed RED PWA retains its identity and permits landscape", () => {
+  const manifest = JSON.parse(read("app/public/manifest.json"));
+  assert.equal(manifest.id, "/react/");
+  assert.equal(manifest.start_url, "/react/");
+  assert.equal(manifest.scope, "/react/");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.orientation, "any");
+});
+
+test("Both mobile docks disable standard and WebKit blur in reduced-effects modes", () => {
+  const dock = read("app/src/app/shell/RedionMobileDock.css");
+  const polish = dock.slice(dock.indexOf("/* The two dock surfaces"));
+  for (const block of [
+    polish.slice(0, polish.indexOf('html[data-red-low-power="true"]')),
+    polish.slice(polish.indexOf('html[data-red-low-power="true"]')),
+  ]) {
+    assert.match(block, /\.ui-touch-tabbar-track/);
+    assert.match(block, /\.redion-dock-shelf/);
+    assert.match(block, /background: var\(--red-bg-2, #202127\)/);
+    assert.match(block, /\n\s+backdrop-filter: none;/);
+    assert.match(block, /-webkit-backdrop-filter: none;/);
+  }
+  assert.match(polish, /@media \(prefers-reduced-transparency: reduce\)/);
+  assert.match(polish, /html\[data-red-low-power="true"\]/);
+});
+
+
+test("Shared sheets allocate remaining height to scroll and app-library results wrap", () => {
+  const sheet = read("app/src/shared/ui/shared-ui.css");
+  const library = read("app/src/app/shell/red-app-bibliothek.css");
+  assert.match(sheet, /\.red-bottom-sheet\s*\{[^}]*display: flex;[^}]*flex-direction: column;[^}]*min-height: 0;/);
+  assert.match(sheet, /\.red-sheet-header\s*\{[^}]*flex: 0 0 auto;/);
+  assert.match(sheet, /\.red-sheet-content\s*\{[^}]*flex: 1 1 auto;[^}]*min-height: 0;[^}]*overflow: auto;/);
+  assert.doesNotMatch(sheet, /88dvh - 94px/);
+  const polish = library.slice(library.indexOf("/* Adaptive app library"));
+  assert.match(polish, /minmax\(min\(100%, 230px\), 1fr\)/);
+  assert.match(polish, /\.red-bib-liste strong\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/);
+  assert.match(polish, /\.red-bib-textknopf\s*\{[^}]*min-height: 44px;[^}]*min-width: 44px;/);
 });

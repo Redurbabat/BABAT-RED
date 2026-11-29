@@ -122,3 +122,102 @@ html[data-red-low-power="true"] .red-os-shell[data-red-design="morph"] .redion-m
 .red-document-preview.red-themed-portal[data-red-design="morph"] > header > button {
   border-color: var(--red-border);
 }
+
+
+/* Apple-inspired product polish. Use RED's existing controls and tokens,
+ * not a second shell or simulated operating-system window controls. */
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] {
+  --shell-ink: var(--red-bg-1);
+  --shell-panel: var(--red-bg-2);
+  --shell-raised: var(--red-bg-3);
+  --shell-text: var(--red-text);
+  --shell-muted: var(--red-text-secondary);
+  --shell-border: var(--red-border);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] :is(.red-brand-copy span,.red-space-item,.red-space-icon,.red-command-search,.red-command-search > span,.red-command-search kbd,.red-brand-search,.red-collapse,.red-mobile-trigger,.red-fokus-knopf,.red-section-item,.red-section-title,.red-section-title strong) {
+  color: var(--red-text-secondary);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] :is(.red-space-item,.red-section-item).active {
+  color: var(--red-text);
+  background: var(--red-brand-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-item.active .red-space-icon {
+  color: var(--red-brand-ink);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] :is(.red-space-item,.red-section-item,.red-brand-search,.red-collapse,.red-mobile-trigger,.red-fokus-knopf,.red-command-search,.red-mobile-profile-button,.red-jarvis-knopf):focus-visible {
+  outline: 2px solid var(--red-brand-ink);
+  outline-offset: 2px;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] :is(.red-brand-search,.red-collapse,.red-mobile-trigger,.red-fokus-knopf,.red-command-search) {
+  border-color: var(--red-border);
+  background: var(--red-bg-3);
+  box-shadow: none;
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-command-search kbd {
+  border-color: var(--red-border);
+  background: var(--red-bg-2);
+}
+.red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-section-sidebar {
+  background: var(--red-bg-2);
+  border-color: var(--red-border);
+  backdrop-filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] :is(.red-space-item,.red-section-item):not(.active):hover {
+    color: var(--red-text);
+    background: var(--red-bg-3);
+  }
+}
+@media (min-width: 841px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-sidebar {
+    padding-inline: 12px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-space-label {
+    font-size: 13px;
+    font-weight: 560;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-command-search {
+    min-height: 40px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-section-sidebar {
+    top: 64px;
+    height: calc(100dvh - 64px);
+  }
+}
+@media (max-width: 840px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand[data-brand="mobil"] :is(.red-brand-search,.red-mobile-trigger,.red-mobile-profile-button) {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand[data-brand="mobil"] {
+    gap: 4px;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand[data-brand="mobil"] .red-brand-copy {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand[data-brand="mobil"] .red-brand-copy strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-section-sidebar {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}
+/* Compact phones: retain the brand mark and every real action. */
+@media (max-width: 360px) {
+  .red-os-shell[data-shell-version="2"][data-red-design="morph"] .red-brand[data-brand="mobil"] .red-brand-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

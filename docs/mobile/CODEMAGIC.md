@@ -141,3 +141,8 @@ Referenz: [Codemagic: native iOS quick start](https://docs.codemagic.io/yaml-qui
   für diese isolierte Build-Ergänzung. Ein erfolgreicher Codemagic-Lauf bleibt offen.
 - Graphify-Aktualisierung versucht, aber lokal wegen des nicht zugänglichen
   uv/Python-Caches nicht ausführbar. Keine Graph-Dateien erzeugt oder eingecheckt.
+
+
+### Apple-UI-Folgewelle PR #570
+
+Für `feat/red-apple-platform-ui-20261129` in Codemagic ausdrücklich `WEBSITE_URL` auf die verifizierte HTTPS-Vorschau dieses Branches setzen. Ohne diese Variable bricht der URL-Resolver ab, statt unbemerkt die Produktions-Web-App zu laden. Erst den Cloudflare-Preview-Commit und dessen erfolgreichen Build kontrollieren; keine Vorschau-Adresse raten. Signierung und echtes iPhone-Testing bleiben separat erforderlich.

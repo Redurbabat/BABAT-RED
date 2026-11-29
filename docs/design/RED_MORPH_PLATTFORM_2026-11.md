@@ -372,3 +372,38 @@ Der vorhandene Datenpaket-„Selbsttest“ suchte lediglich nach Textsequenzen (
 - **Prüfung:** Alle **3/3** gezielten Quellvertragstests bestanden gegen die neuesten GitHub-Dateien in V8: bestehender Fail-closed-Ordnerexport, mobiler JSON-Download und neuer verschachtelter Schlüsselfeld-Preflight. Der neue Test führt den tatsächlichen Scan-/Preflight-Code aus, prüft verschachtelte `OPENAIKEY`-/`token`-/`api_key`-Eigenschaften, gewöhnlichen Text mit denselben Wörtern und den Abbruch vor simulierten Dateisystem- bzw. Blob-Zugriffen. Keine echten Dateien, Benutzerwerte oder Netzwerke übertragen.
 - **Grenze:** Die Prüfung ist eine bekannte Schlüsselfeld-Sperrliste, **keine vollständige Vertraulichkeitsklassifikation**. Geheimnisse in beliebigen Textwerten werden dadurch nicht zuverlässig erkannt. Vollständige Node-/React-/Chromium-/Gerätetests bleiben offen, solange GitHub Actions vor Runnerstart scheitert.
 
+
+
+## Apple-inspirierte Plattform-Oberfläche (2026-11-29, separate Folgewelle)
+
+- Basis: Draft-PR #566, HEAD `6ef620f24768db3d920d246ac26e20f85160fa58`. Eigener gestapelter Branch, damit die laufende RED-Morph-Arbeit nicht dupliziert oder überschrieben wird.
+- Windows/macOS-Browser: bestehende Sidebar, Kontextnavigation und Suchleiste mit grösserer Typografie, ruhigen Auswahlflächen und gemeinsamen Light-/Dark-Tokens; keine falschen Fensterknöpfe.
+- iPhone-WebView/PWA: vorhandene Hauptnavigation und beide Docks bleiben erhalten. Header-Aktionen erhalten 44px Mindesttrefferflächen, kleinere Zwischenräume und kompakte Markenanzeige bis 360px. Safe-Area-Abstand der Kontextnavigation an den 64px-Header angepasst.
+- Keine Änderungen an Vendor Touch Kit, Routing, Daten, Berechtigungen oder Synchronisation. PWA-Cacheversion 137.
+- Prüfung: neuer Quellvertrag wurde in V8 gegen den tatsächlichen Branch-CSS/TSX ausgeführt und bestand. Ein erweiterter Chromium-Test prüft gerenderte Navigationsfarben und Touch-Ziele innerhalb des Viewports. Der echte Browserlauf, die visuellen Baselines und die vollständige CI-Abnahme stehen noch aus.
+- Nicht Bestandteil dieser Welle: vollständiger SwiftUI-Neubau, nativer Windows-Installer, IPA-Signierung oder Produktivdeployment. Erst nach erfolgreicher Abnahme der Grundlage weitere Module migrieren.
+
+
+### Fortsetzung: Native Bedienleiste und Home
+
+- Native SwiftUI-Bedienleiste: systemeigenes Material auf Graphit, bei reduzierter Transparenz nur Graphit; Dynamic Type stapelt die echten Aktionen bei Accessibility-Schriftgrössen. Zurück, Clean Studio und Apple Health lösen bei Betätigung eine native Selection-Haptik aus. Sheets, Datenzugriff, Health-Berechtigungen und Safe-Area-Inset bleiben unverändert. Die Hülle bleibt auf iOS 15 ausgerichtet und verwendet weiterhin ihren bisherigen Dunkelmodus; Web-Themes sind davon unabhängig.
+- Home (beide vorhandenen Darstellungsstile): 44px grosse Abschnittsaktionen, sichtbar fokussierbare Buttons, umbrechende Termintitel und Aufgaben, mobile Typografie sowie flexible Kennzahlenzeilen. Keine neue Datenhaltung, keine neuen Dashboard-Funktionen.
+- Neue fokussierte Quellverträge für SwiftUI und Home wurden jeweils gegen den tatsächlichen Branch-Inhalt in V8 ausgeführt und bestanden. Die bisherigen Native-Action-Verträge wurden an die mehrzeiligen Button-Aktionen angepasst, ohne die Prüfung der echten Zielaktionen zu entfernen. Browser-Gate erweitert um tatsächlichen Home-Tabwechsel, Touch-Ziel und Tastaturfokus. PWA-Cacheversion 138.
+- CI für den vorigen HEAD `e4ad98b` meldete sowohl CI (Run 46280398558) als auch Secret-Scan (Run 46280398492) als failure. Die Job-Log-Endpunkte lieferten HTTP 404 / BlobNotFound; daher ist die Fehlerursache nicht nachgewiesen. Keine Scanner deaktiviert und kein Merge. Vollständige Browser-, Xcode-, IPA- und Windows-Installer-Abnahme bleibt offen.
+
+
+### Fortsetzung 29. November: App-Installation, Preview-Schutz und beide Docks
+
+- iPhone-Testbuilds aus PR #570 dürfen nicht stillschweigend die Produktions-Webseite laden. Der URL-Resolver verlangt für diesen Branch eine ausdrücklich konfigurierte, überprüfte `WEBSITE_URL`. Sieben Fälle des echten Resolver-Funktionskörpers wurden in V8 erfolgreich geprüft. Der bestehende Codemagic-HTTPS-Validator bleibt aktiv; neue Node-/CLI-Tests sind vorhanden, aber noch nicht im vollständigen Testlauf bestätigt.
+- Die installierbare PWA erlaubt jetzt Hoch- und Querformat; Manifest-ID, Scope, Start-URL und Standalone-Modus bleiben gleich. Windows kann die vorhandene Browser-App-Installation verwenden; kein neuer nativer EXE-Installer in dieser Etappe.
+- Beide vorhandenen iPhone-Docks verwenden bei reduzierter Transparenz oder RED-Energiesparmodus opake Flächen ohne Standard- oder WebKit-Backdrop-Filter. Gesten, Navigation und Zielbereiche bleiben unverändert.
+- Installationshinweis: React-StrictMode zählt den Besuch nur einmal; gesperrter Speicher blockiert die App nicht. Nicht angebotene Hinweise unterdrücken den Browser-Dialog nicht. Doppelklicks, abgelehnte Browser-Prompts und das externe `appinstalled`-Ereignis werden behandelt. Drei neue React/Vitest-Tests sind im Repository, ihre Ausführung ist noch offen.
+- Manifest- und Dock-Quellverträge wurden separat in V8 erfolgreich ausgeführt. Vollständige CI-/Browser-/Xcode- und Geräteabnahme bleibt offen. Kein Merge, keine Signierung oder Änderung der Produktivadresse.
+
+
+### Fortsetzung: App-Bibliothek und gemeinsame Dialoge
+
+- Die gemeinsame BottomSheet-Komponente verwendete für den Inhaltsbereich eine feste Schätzung der Kopfzeilenhöhe (94px). Bei umgebrochener Beschreibung oder grossen Schriften konnte das untere Ende abgeschnitten werden. Flex-Spaltenlayout mit nicht schrumpfendem Header und flexibel scrollendem Inhaltsbereich ersetzt die Schätzung. Fokusfalle, Escape, Dialogrollen und bestehende Aktionen bleiben unverändert.
+- Die App-Bibliothek nutzt anpassbare Ergebnis-Spalten ohne erzwungene 230px Mindestbreite. Modulnamen und Bereichsbezeichnungen dürfen umbrechen; die Aktion für die globale Suche erhält 44px Mindestgrösse und sichtbaren Fokus. Keine Routen- oder Datenänderung.
+- Neuer Quellvertrag gegen die tatsächlichen CSS-Dateien in V8 erfolgreich ausgeführt. Bestehender Chromium-Test erweitert: Mehr öffnen, Kalender suchen, Ergebniszeilen und Scrollgrenzen prüfen, Screenshot, Escape. Der echte Browserlauf ist nicht bestätigt. PWA-Cacheversion 140.
+- Letzter vor dieser Etappe bestätigter CI-Stand `d9f3083`: CI und Secret-Scan failure. Kein Merge oder Deployment; native Windows-/iOS-Abnahme weiterhin offen.

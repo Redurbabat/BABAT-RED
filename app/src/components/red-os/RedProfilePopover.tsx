@@ -55,6 +55,14 @@ export function RedProfilePopover({
   const [draftRole, setDraftRole] = useState(role);
   const [editing, setEditing] = useState(false);
 
+  const abbrechen = () => {
+    setDraftName(name || "");
+    setDraftEmoji(emoji || "🙂");
+    setDraftEmail(email || "");
+    setDraftRole(role);
+    setEditing(false);
+  };
+
   const speichern = () => {
     onSave(draftName, draftEmoji, draftEmail, draftRole);
     setEditing(false);
@@ -109,7 +117,7 @@ export function RedProfilePopover({
           </label>
           <div className="red-profile-form-actions">
             <button type="button" className="primary" onClick={speichern}>Speichern</button>
-            <button type="button" onClick={() => setEditing(false)}>Abbrechen</button>
+            <button type="button" onClick={abbrechen}>Abbrechen</button>
           </div>
         </div>
       ) : (
