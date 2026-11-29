@@ -176,3 +176,21 @@
   .redion-dock-shelf { left: 5px; right: 5px; padding: 5px; }
   .redion-dock-shelf-items > button span:last-child { font-size: 9px; }
 }
+
+
+/* The two dock surfaces must both become opaque without blur. In particular,
+ * WebKit needs the prefixed property cleared as well as the standard one. */
+@media (prefers-reduced-transparency: reduce) {
+  .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track,
+  .redion-mobile-dock .redion-dock-shelf {
+    background: var(--red-bg-2, #202127);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+html[data-red-low-power="true"] .redion-mobile-dock .ui-touch-tabbar--floating > .ui-touch-tabbar-track,
+html[data-red-low-power="true"] .redion-mobile-dock .redion-dock-shelf {
+  background: var(--red-bg-2, #202127);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
