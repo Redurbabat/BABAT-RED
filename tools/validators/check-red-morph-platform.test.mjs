@@ -1174,3 +1174,17 @@ test("Both mobile docks disable standard and WebKit blur in reduced-effects mode
   assert.match(polish, /@media \(prefers-reduced-transparency: reduce\)/);
   assert.match(polish, /html\[data-red-low-power="true"\]/);
 });
+
+
+test("Shared sheets allocate remaining height to scroll and app-library results wrap", () => {
+  const sheet = read("app/src/shared/ui/shared-ui.css");
+  const library = read("app/src/app/shell/red-app-bibliothek.css");
+  assert.match(sheet, /\.red-bottom-sheet\s*\{[^}]*display: flex;[^}]*flex-direction: column;[^}]*min-height: 0;/);
+  assert.match(sheet, /\.red-sheet-header\s*\{[^}]*flex: 0 0 auto;/);
+  assert.match(sheet, /\.red-sheet-content\s*\{[^}]*flex: 1 1 auto;[^}]*min-height: 0;[^}]*overflow: auto;/);
+  assert.doesNotMatch(sheet, /88dvh - 94px/);
+  const polish = library.slice(library.indexOf("/* Adaptive app library"));
+  assert.match(polish, /minmax\(min\(100%, 230px\), 1fr\)/);
+  assert.match(polish, /\.red-bib-liste strong\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/);
+  assert.match(polish, /\.red-bib-textknopf\s*\{[^}]*min-height: 44px;[^}]*min-width: 44px;/);
+});
