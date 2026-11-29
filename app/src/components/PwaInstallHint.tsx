@@ -38,8 +38,8 @@ export function PwaInstallHint() {
       // React StrictMode may replay the effect: count this mount only once.
       if (visitsRef.current === null) {
         visits = nextPwaVisit(localStorage.getItem(PWA_VISIT_KEY));
-        visitsRef.current = visits;
         localStorage.setItem(PWA_VISIT_KEY, String(visits));
+        visitsRef.current = visits;
       }
       dismissed = localStorage.getItem(PWA_DISMISSED_KEY) === "true";
     } catch {
