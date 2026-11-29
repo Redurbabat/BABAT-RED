@@ -399,3 +399,11 @@ Der vorhandene Datenpaket-„Selbsttest“ suchte lediglich nach Textsequenzen (
 - Beide vorhandenen iPhone-Docks verwenden bei reduzierter Transparenz oder RED-Energiesparmodus opake Flächen ohne Standard- oder WebKit-Backdrop-Filter. Gesten, Navigation und Zielbereiche bleiben unverändert.
 - Installationshinweis: React-StrictMode zählt den Besuch nur einmal; gesperrter Speicher blockiert die App nicht. Nicht angebotene Hinweise unterdrücken den Browser-Dialog nicht. Doppelklicks, abgelehnte Browser-Prompts und das externe `appinstalled`-Ereignis werden behandelt. Drei neue React/Vitest-Tests sind im Repository, ihre Ausführung ist noch offen.
 - Manifest- und Dock-Quellverträge wurden separat in V8 erfolgreich ausgeführt. Vollständige CI-/Browser-/Xcode- und Geräteabnahme bleibt offen. Kein Merge, keine Signierung oder Änderung der Produktivadresse.
+
+
+### Fortsetzung: App-Bibliothek und gemeinsame Dialoge
+
+- Die gemeinsame BottomSheet-Komponente verwendete für den Inhaltsbereich eine feste Schätzung der Kopfzeilenhöhe (94px). Bei umgebrochener Beschreibung oder grossen Schriften konnte das untere Ende abgeschnitten werden. Flex-Spaltenlayout mit nicht schrumpfendem Header und flexibel scrollendem Inhaltsbereich ersetzt die Schätzung. Fokusfalle, Escape, Dialogrollen und bestehende Aktionen bleiben unverändert.
+- Die App-Bibliothek nutzt anpassbare Ergebnis-Spalten ohne erzwungene 230px Mindestbreite. Modulnamen und Bereichsbezeichnungen dürfen umbrechen; die Aktion für die globale Suche erhält 44px Mindestgrösse und sichtbaren Fokus. Keine Routen- oder Datenänderung.
+- Neuer Quellvertrag gegen die tatsächlichen CSS-Dateien in V8 erfolgreich ausgeführt. Bestehender Chromium-Test erweitert: Mehr öffnen, Kalender suchen, Ergebniszeilen und Scrollgrenzen prüfen, Screenshot, Escape. Der echte Browserlauf ist nicht bestätigt. PWA-Cacheversion 140.
+- Letzter vor dieser Etappe bestätigter CI-Stand `d9f3083`: CI und Secret-Scan failure. Kein Merge oder Deployment; native Windows-/iOS-Abnahme weiterhin offen.
